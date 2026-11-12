@@ -9,7 +9,7 @@ import { defaultRows } from './defaults'
 import { prepareZzz, type ZzzOptimizeInput } from './problem'
 import { sampleDiscs } from './sample'
 import { sampleInventory } from './sampleBuilds'
-import { greedySubs, makeFullEvaluator, perfectBuild, scoreBuild } from './score'
+import { discGradeOf, gradeOf, greedySubs, makeFullEvaluator, perfectBuild, scoreBuild } from './score'
 import { DISC_SETS, defaultSetControls } from './sets'
 import type { Disc, DiscMainKey } from './types'
 
@@ -110,5 +110,35 @@ describe('imagens', () => {
     }
     for (const w of WENGINES) expect(existsSync(join(pub, 'wengines', `${w.key}.webp`)), w.key).toBe(true)
     for (const s of DISC_SETS) expect(existsSync(join(pub, 'discs', `${s.key}.webp`)), s.key).toBe(true)
+  })
+})
+
+describe('faixas da nota (como no Fribbels)', () => {
+  it('tem notas com + e faixas acima da referência', () => {
+    expect(gradeOf(0.1)).toBe('D')
+    expect(gradeOf(0.2)).toBe('D+')
+    expect(gradeOf(0.57)).toBe('S')
+    expect(gradeOf(0.62)).toBe('S+')
+    expect(gradeOf(0.8)).toBe('SSS')
+    expect(gradeOf(0.9)).toBe('SSS+')
+    expect(gradeOf(1.02)).toBe('WTF')
+    expect(gradeOf(1.3)).toBe('WTF+')
+    expect(discGradeOf(0.97)).toBe('SSS+')
+    expect(discGradeOf(0.5)).toBe('B+')
+  })
+
+  it('build que rende mais que a referência passa de 100% e ganha WTF', () => {
+    const discs = sampleDiscs(300, 11)
+    const prep = prepareZzz(input('Ellen', discs))
+    const ev = compileZzz(prep.config)
+    const problem = pruneDominated(sortCandidates(prep.problem, ev)).problem
+    const best = searchAll(problem, ev).results[0]
+    const build = best.picks.map((i, s) => prep.discById.get(problem.slots[s].ids[i])!)
+    // Referência propositalmente ruim para a Ellen: sets de Defesa e mains de HP.
+    const weak = { four: ['ProtoPunk'], two: ['SoulRock'], mains: { '4': ['hp_'], '5': ['hp_'], '6': ['hp_'] } } as const
+    const score = scoreBuild(prep, build, undefined, { four: [...weak.four], two: [...weak.two], mains: { '4': ['hp_'], '5': ['hp_'], '6': ['hp_'] } })
+    expect(score.normalized).toBeGreaterThan(1)
+    expect(score.ofPerfect).toBeGreaterThan(1)
+    expect(['WTF', 'WTF+']).toContain(score.grade)
   })
 })

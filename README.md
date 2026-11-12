@@ -14,9 +14,11 @@ Genshin e Star Rail podem entrar como novos pacotes sem mexer no solver.
   e o núcleo reais. Só aparecem os agentes que estão na vitrine do perfil, com os detalhes visíveis.
 - **Avaliar builds** (aba inicial): para cada agente com discos equipados no inventário, mostra retrato, W-Engine, stats
   em combate, os 6 discos com os rolls de cada substat e uma **nota de SSS a D**, sem precisar rodar a busca.
-  - A nota compara o dano do combo com duas referências: a build com sets e mains perfeitos mas nenhum substat útil (0%)
-    e a **build perfeita** (100%), que usa o melhor 4p + 2p, as melhores mains e os 54 rolls de seis discos S +15 nos
-    stats que dão mais dano. Faixas: SSS ≥ 75%, SS ≥ 65%, S ≥ 55%, A ≥ 45%, B ≥ 35%, C ≥ 25%.
+  - A nota compara o dano do combo com duas referências: a build com sets e mains de referência mas nenhum substat útil
+    (0%) e a **build de referência** (100%), com os sets e as mains recomendados pelos guias e os 54 rolls de seis discos
+    S +15 nos stats que dão mais dano. Como no Fribbels, 100% não é teto: builds que rendem mais (por exemplo, com sets que
+    o cálculo prefere aos dos guias) ganham SSS+, WTF e WTF+. Faixas: WTF+ ≥ 110%, WTF ≥ 100%, SSS+ ≥ 85%, SSS ≥ 75%,
+    SS+ ≥ 70%, SS ≥ 65%, S+ ≥ 60%, S ≥ 55%, A+ ≥ 50%, A ≥ 45%, B+ ≥ 40%, B ≥ 35%, C+ ≥ 30%, C ≥ 25%, D+ ≥ 15%.
   - O peso de cada substat é o ganho de dano de 1 roll na build atual, comparado com o melhor stat. A nota de cada disco é
     a soma dos rolls ponderados dividida pelo máximo possível com aquela main.
   - Aponta main stat errada, quanto um disco perfeito do mesmo set renderia em cada slot e compara os seus rolls com os
@@ -42,7 +44,7 @@ Genshin e Star Rail podem entrar como novos pacotes sem mexer no solver.
     (e Icy Veins/U7BUY/TopUpLive para o Severian), com cada set e main validados pelo slot. Miyabi, Jane, Ye Shunguang,
     Velina, Phoenix e Remielle têm uma versão curada com mais de uma opção. A build perfeita da nota usa esses sets e
     mains (efeitos de acúmulo de anomalia, como Freedom Blues 4p, não aparecem num cálculo por golpe); se os sets do
-    jogador renderem mais no cálculo, a referência passa a ser a ideal com os sets dele, e a nota nunca passa de 100%.
+    jogador renderem mais no cálculo, a nota passa de 100% e a tela avisa quanto os sets dele rendem a mais.
 - **Imagens** de agentes, W-Engines e sets (WebP em `public/zzz/`, cerca de 4,6 MB).
 - **Importa discos** no formato ZOOD (export do [Zenless Optimizer](https://frzyc.github.io/zenless-optimizer/), que tem
   scanner por screenshot). Também gera um inventário de exemplo, com builds já equipadas em seis agentes.

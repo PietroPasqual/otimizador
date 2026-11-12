@@ -12,24 +12,49 @@ const SUBS = DISC_SUB_KEYS
 const SUB_IDX = SUBS.map((k) => IDX[DISC_STAT_TO_KEY[k]])
 const SUB_STEP = SUBS.map((k) => SUB_ROLL[k].S)
 
-export type Grade = 'SSS' | 'SS' | 'S' | 'A' | 'B' | 'C' | 'D'
+export const GRADES = ['WTF+', 'WTF', 'SSS+', 'SSS', 'SS+', 'SS', 'S+', 'S', 'A+', 'A', 'B+', 'B', 'C+', 'C', 'D+', 'D'] as const
+export type Grade = (typeof GRADES)[number]
 
-const BUILD_GRADES: [number, Grade][] = [
+/**
+ * Faixas da nota da build (progresso entre a build sem substats úteis = 0% e a de referência = 100%).
+ * Como no Fribbels, a referência não é teto: builds acima dela (sets que rendem mais que os dos guias neste cálculo,
+ * ou rolls melhores que a distribuição de referência) ganham SSS+, WTF e WTF+.
+ */
+export const BUILD_GRADES: [number, Grade][] = [
+  [1.1, 'WTF+'],
+  [1.0, 'WTF'],
+  [0.85, 'SSS+'],
   [0.75, 'SSS'],
+  [0.7, 'SS+'],
   [0.65, 'SS'],
+  [0.6, 'S+'],
   [0.55, 'S'],
+  [0.5, 'A+'],
   [0.45, 'A'],
+  [0.4, 'B+'],
   [0.35, 'B'],
+  [0.3, 'C+'],
   [0.25, 'C'],
+  [0.15, 'D+'],
 ]
-const DISC_GRADES: [number, Grade][] = [
+export const DISC_GRADES: [number, Grade][] = [
+  [0.96, 'SSS+'],
   [0.9, 'SSS'],
+  [0.84, 'SS+'],
   [0.78, 'SS'],
+  [0.72, 'S+'],
   [0.66, 'S'],
+  [0.6, 'A+'],
   [0.54, 'A'],
+  [0.48, 'B+'],
   [0.42, 'B'],
+  [0.36, 'C+'],
   [0.3, 'C'],
+  [0.2, 'D+'],
 ]
+
+/** Classe CSS da nota ("SS+" vira "SSp"). */
+export const gradeClass = (g: Grade) => g.replace('+', 'p')
 
 export const gradeOf = (x: number, table = BUILD_GRADES): Grade => table.find(([t]) => x >= t)?.[1] ?? 'D'
 export const discGradeOf = (x: number): Grade => gradeOf(x, DISC_GRADES)
@@ -63,7 +88,7 @@ export interface DiscScore {
 
 export interface BuildScore {
   value: number
-  /** 0 = mains e sets ideais sem nenhum substat útil, 1 = build perfeita (54 rolls no melhor lugar). */
+  /** 0 = sets e mains de referência sem nenhum substat útil, 1 = referência (54 rolls no melhor lugar); pode passar de 1. */
   normalized: number
   grade: Grade
   ofPerfect: number
@@ -320,12 +345,11 @@ export function scoreBuild(prep: ZzzPrepared, discs: Disc[], perfect?: IdealBuil
   const evaluate = makeFullEvaluator(prep.config)
   const cur = fullVector(prep, discs)
   const value = evaluate(cur)
-  const recPerf = perfect ?? perfectBuild(prep, evaluate, allowed)
+  // Referência fixa: sets e mains dos guias com os rolls distribuídos no melhor lugar. Não é teto: se a build do
+  // jogador render mais (por exemplo, com sets que o cálculo prefere), a nota passa de 100%.
+  const perf = perfect ?? perfectBuild(prep, evaluate, allowed)
   const sets = setsOf(discs)
-  const sameSets = sets.four || sets.two.length ? idealFor(prep, evaluate, sets, true, undefined, allowed?.mains) : recPerf
-  // A referência é a melhor entre a build dos guias e a ideal com os sets que o jogador usa: se os sets dele rendem
-  // mais no cálculo, a nota não passa de 100% por causa disso.
-  const perf = sameSets.value > recPerf.value ? sameSets : recPerf
+  const sameSets = sets.four || sets.two.length ? idealFor(prep, evaluate, sets, true, undefined, allowed?.mains) : perf
 
   const baseFull = Float64Array.from(prep.config.constants)
   addSets(baseFull, prep, perf.sets)
@@ -385,13 +409,13 @@ export function scoreBuild(prep: ZzzPrepared, discs: Disc[], perfect?: IdealBuil
   }
 
   const span = perf.value - baseline
-  const normalized = span > 0 ? Math.max(0, Math.min(1, (value - baseline) / span)) : 1
+  const normalized = span > 0 ? Math.max(0, (value - baseline) / span) : 1
   const present = new Set(discs.map((d) => d.slotKey))
   return {
     value,
     normalized,
     grade: gradeOf(normalized),
-    ofPerfect: perf.value > 0 ? Math.min(1, value / perf.value) : 0,
+    ofPerfect: perf.value > 0 ? value / perf.value : 0,
     ofSameSets: sameSets.value > 0 ? value / sameSets.value : 0,
     perfect: perf,
     sameSets,

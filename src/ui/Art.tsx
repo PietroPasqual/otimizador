@@ -1,7 +1,7 @@
 import { useState } from 'react'
 import { agentIcon, discSetImage, wengineImage } from '../games/zzz/assets'
 import { AGENT_BY_KEY, WENGINE_BY_KEY } from '../games/zzz/data'
-import type { Grade } from '../games/zzz/score'
+import { type Grade, gradeClass } from '../games/zzz/score'
 import { SET_BY_KEY } from '../games/zzz/sets'
 import { SET_COLOR } from './format'
 
@@ -45,7 +45,7 @@ export function SetIcon({ setKey, size = 28, decorative }: { setKey: string; siz
 
 export function GradeBadge({ grade, size = 'm' }: { grade: Grade; size?: 's' | 'm' | 'l' }) {
   return (
-    <span className={`grade grade-${size} g-${grade}`} aria-label={`Nota ${grade}`}>
+    <span className={`grade grade-${size} g-${gradeClass(grade)}${grade.length > 3 ? ' long' : ''}`} aria-label={`Nota ${grade}`}>
       {grade}
     </span>
   )

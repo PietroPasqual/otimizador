@@ -821,26 +821,51 @@ details.disclosure > summary {
   border-width: 2px;
 }
 
+.g-WTFp,
+.g-WTF {
+  --g: #ff5fa2;
+}
+.g-WTFp,
+.g-WTF,
+.g-SSSp {
+  background: linear-gradient(135deg, color-mix(in srgb, var(--g) 30%, transparent), color-mix(in srgb, #ffd447 22%, transparent));
+  box-shadow: 0 0 14px color-mix(in srgb, var(--g) 45%, transparent);
+}
+.g-SSSp,
 .g-SSS {
   --g: #ffd447;
 }
+.g-SSp,
 .g-SS {
   --g: #ffb347;
 }
+.g-Sp,
 .g-S {
   --g: #ff8a5c;
 }
+.g-Ap,
 .g-A {
   --g: #b892ff;
 }
+.g-Bp,
 .g-B {
   --g: #5fd3f3;
 }
+.g-Cp,
 .g-C {
   --g: #9aa3b8;
 }
+.g-Dp,
 .g-D {
   --g: #ff7a7a;
+}
+
+.grade-l.long {
+  font-size: 26px;
+}
+
+.grade-s.long {
+  font-size: 11.5px;
 }
 
 .showcase {
@@ -1017,8 +1042,18 @@ details.disclosure > summary {
 
 .meter > div {
   height: 100%;
+  max-width: 100%;
   background: linear-gradient(90deg, color-mix(in srgb, var(--accent) 50%, var(--label)), var(--label));
   border-radius: 4px;
+}
+
+.meter.over > div {
+  background: linear-gradient(90deg, #ffd447, #ff5fa2);
+}
+
+.meter i.ref {
+  width: 2px;
+  background: var(--ink-2);
 }
 
 .meter i {

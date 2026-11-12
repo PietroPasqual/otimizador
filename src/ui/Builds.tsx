@@ -5,7 +5,8 @@ import { F } from '../games/zzz/calc'
 import { AGENT_BY_KEY, ATTRIBUTE_LABELS, SPECIALTY_LABELS, WENGINE_BY_KEY } from '../games/zzz/data'
 import { DISC_MAX_LEVEL, MAIN_LABELS, mainStatValue, SUB_LABELS, subStatValue, SUB_ROLL } from '../games/zzz/discs'
 import { attrDmgKey, IDX } from '../games/zzz/layout'
-import { type DiscScore, ROLLS_PER_DISC, type SetCombo } from '../games/zzz/score'
+import { BUILD_GRADES, type DiscScore, ROLLS_PER_DISC, type SetCombo } from '../games/zzz/score'
+
 import { SET_BY_KEY } from '../games/zzz/sets'
 import { DISC_SLOTS, DISC_SUB_KEYS, type DiscSubKey } from '../games/zzz/types'
 import { useStore } from '../state/store'
@@ -15,6 +16,9 @@ import { fmtInt, fmtOne, fmtPct } from './format'
 import { progressText } from './progress'
 import { Inventory } from './Inventory'
 import { KitPanel } from './KitPanel'
+
+/** A barra vai até 120% para mostrar as faixas acima da referência (WTF). */
+const METER_MAX = 1.2
 
 const isPct = (k: string) => k.endsWith('_')
 const fmtVal = (k: string, v: number) => (isPct(k) ? fmtPct(v) : fmtInt(v))
@@ -59,7 +63,7 @@ function Roster({ evals, selected, onSelect }: { evals: Evaluation[]; selected: 
                   <AgentIcon agentKey={e.agentKey} size={44} decorative />
                   <span className="roster-name">
                     {agent?.name ?? e.agentKey}
-                    <small>{e.score ? `${fmtPct(e.score.ofPerfect)} do dano máximo` : '—'}</small>
+                    <small>{e.score ? `${fmtPct(e.score.ofPerfect)} da referência` : '—'}</small>
                   </span>
                   {e.score && <GradeBadge grade={e.score.grade} size="s" />}
                 </button>
@@ -161,14 +165,18 @@ function ScorePanel({ ev, onEdit }: { ev: Evaluation; onEdit: () => void }) {
           <p className="sc-grade-title">Nota da build</p>
           <p className="sc-grade-pct">{fmtPct(s.ofPerfect)}</p>
           <p className="hint" style={{ margin: 0 }}>
-            do dano da build perfeita
+            do dano da build de referência
           </p>
         </div>
       </div>
-      <div className="meter" role="img" aria-label={`Nota ${s.grade}: ${fmtPct(s.normalized)} do caminho entre a build sem substats úteis e a perfeita`}>
-        <div style={{ width: `${Math.round(s.normalized * 100)}%` }} />
-        {[0.25, 0.35, 0.45, 0.55, 0.65, 0.75].map((t) => (
-          <i key={t} style={{ left: `${t * 100}%` }} />
+      <div
+        className={`meter${s.normalized >= 1 ? ' over' : ''}`}
+        role="img"
+        aria-label={`Nota ${s.grade}: ${fmtPct(s.normalized)} do caminho entre a build sem substats úteis e a de referência`}
+      >
+        <div style={{ width: `${Math.min(100, (s.normalized / METER_MAX) * 100)}%` }} />
+        {BUILD_GRADES.filter(([t]) => t <= METER_MAX).map(([t, g]) => (
+          <i key={g} className={t === 1 ? 'ref' : undefined} style={{ left: `${(t / METER_MAX) * 100}%` }} />
         ))}
       </div>
       <dl className="sc-facts">
@@ -318,7 +326,7 @@ function Upgrades({ ev }: { ev: Evaluation }) {
     .slice(0, 3)
   return (
     <div>
-      <h3>Build perfeita para este combo</h3>
+      <h3>Build de referência (guias)</h3>
       <dl className="sc-facts compact">
         <div>
           <dt>Sets</dt>
@@ -335,6 +343,12 @@ function Upgrades({ ev }: { ev: Evaluation }) {
       </dl>
       {!sameSets && s.sameSets.value < s.perfect.value && (
         <p className="hint">Mesmo com discos perfeitos, os seus sets rendem {fmtPct(1 - s.sameSets.value / s.perfect.value)} menos dano que os de cima.</p>
+      )}
+      {!sameSets && s.sameSets.value > s.perfect.value && (
+        <p className="hint">
+          Neste cálculo, os seus sets rendem {fmtPct(s.sameSets.value / s.perfect.value - 1)} mais que os dos guias, então a nota pode passar de 100%. Os guias
+          também pesam coisas que o cálculo por golpe não mede (acúmulo de anomalia, energia, rotação).
+        </p>
       )}
       <h3 style={{ marginTop: 18 }}>Onde está o maior ganho</h3>
       {tips.length ? (
@@ -362,17 +376,20 @@ function Explainer() {
     <details className="explain">
       <summary>Como a nota é calculada</summary>
       <p>
-        O número grande é o dano do combo dividido pelo da build perfeita. A nota (a letra) compara o dano com duas referências calculadas para este agente, W-Engine, combo e buffs: a <b>build sem substats úteis</b> (sets e main
-        stats perfeitos, nenhum roll que ajude) vale 0%, e a <b>build perfeita</b> vale 100%. A perfeita usa os sets e as mains recomendados pelos guias para o agente (ou os seus sets, se
-        renderem mais no cálculo) e os 54 rolls de seis discos S +15 distribuídos onde dão mais dano (4 substats distintos por disco, nenhum igual à
-        main).
+        O número grande é o dano do combo dividido pelo da <b>build de referência</b>: os sets e as mains recomendados pelos guias para o agente, com os
+        54 rolls de seis discos S +15 distribuídos onde dão mais dano (4 substats distintos por disco, nenhum igual à main), no mesmo W-Engine, combo e
+        buffs. A nota (a letra) mede o caminho entre a <b>build sem substats úteis</b> (sets e mains de referência, nenhum roll que ajude) = 0% e a de
+        referência = 100%.
       </p>
       <p>
-        Faixas: SSS a partir de 75%, SS 65%, S 55%, A 45%, B 35%, C 25%. A melhor build de um inventário aleatório de 900 discos costuma ficar perto de 55%.
+        Como no Fribbels, a referência não é teto: se a sua build render mais (sets que o cálculo prefere aos dos guias, por exemplo), a nota passa de
+        100%. Faixas: WTF+ a partir de 110%, WTF 100%, SSS+ 85%, SSS 75%, SS+ 70%, SS 65%, S+ 60%, S 55%, A+ 50%, A 45%, B+ 40%, B 35%, C+ 30%, C
+        25%, D+ 15%. A melhor build de um inventário aleatório de 900 discos costuma ficar perto de 55%.
       </p>
       <p>
         A nota de cada disco é a soma dos rolls ponderada pelo peso de cada substat, dividida pelo máximo possível para aquela main (6 rolls no melhor stat e os
-        outros 3 substats nos seguintes). Faixas por disco: SSS 90%, SS 78%, S 66%, A 54%, B 42%, C 30%.
+        outros 3 substats nos seguintes). Faixas por disco: SSS+ 96%, SSS 90%, SS+ 84%, SS 78%, S+ 72%, S 66%, A+ 60%, A 54%, B+ 48%, B 42%, C+ 36%, C
+        30%, D+ 20%.
       </p>
     </details>
   )
