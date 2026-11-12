@@ -14,6 +14,7 @@ import { AgentIcon, GradeBadge, SetIcon, WengineIcon } from './Art'
 import { fmtInt, fmtOne, fmtPct } from './format'
 import { progressText } from './progress'
 import { Inventory } from './Inventory'
+import { KitPanel } from './KitPanel'
 
 const isPct = (k: string) => k.endsWith('_')
 const fmtVal = (k: string, v: number) => (isPct(k) ? fmtPct(v) : fmtInt(v))
@@ -126,6 +127,10 @@ function StatsPanel({ ev }: { ev: Evaluation }) {
     ['Regen. Energia', fmtOne(f[F.enerRegen]), false],
   ]
   if (agent.specialty === 'rupture') stats.push(['Sheer Force', fmtInt(f[F.sheerForce]), true])
+  const anomCrit = full[IDX.anom_crit_] + f[F.anomCrit]
+  const anomCritDmg = full[IDX.anom_crit_dmg_] + f[F.anomCritDmg]
+  if (anomCrit > 0) stats.push(['Crít. de Anomalia', `${fmtPct(Math.min(1, anomCrit))} / ${fmtPct(anomCritDmg)}`, true])
+  if (f[F.dmgExtra] > 0) stats.push(['Dano do kit (por stat)', fmtPct(f[F.dmgExtra]), true])
   return (
     <div className="sc-stats">
       <h3>Stats em combate</h3>
@@ -139,7 +144,7 @@ function StatsPanel({ ev }: { ev: Evaluation }) {
       </dl>
       <p className="hint">
         {ev.progress ? 'No nível e núcleo do perfil importado' : 'No nível 60 com núcleo F'}, com discos, W-Engine e os buffs configurados no otimizador.
-        Passivas do kit e do W-Engine não entram.
+        Passivas do kit e do W-Engine: veja “O que o cálculo sabe” mais abaixo.
       </p>
     </div>
   )
@@ -216,7 +221,7 @@ const weightClass = (w: number) => (w >= 0.7 ? 'w-hi' : w >= 0.3 ? 'w-mid' : w >
 function DiscCard({ ds, weights }: { ds: DiscScore; weights: Record<DiscSubKey, number> }) {
   const d = ds.disc
   const main = mainStatValue(d.rarity, d.mainStatKey, d.level)
-  const weakMain = ds.mainRatio < 0.97
+  const weakMain = ds.mainRatio < 0.97 && !ds.mainRecommended
   return (
     <article className="dcard" aria-label={`Disco ${d.slotKey}, ${SET_BY_KEY[d.setKey]?.name ?? d.setKey}, nota ${ds.grade}`}>
       <header>
@@ -339,7 +344,7 @@ function Upgrades({ ev }: { ev: Evaluation }) {
               <SetIcon setKey={d.disc.setKey} size={28} decorative />
               <span>
                 <b>Disco {d.disc.slotKey}</b>
-                {d.mainRatio < 0.97 ? `: trocar a main para ${MAIN_LABELS[d.bestMain]}` : `: ${fmtOne(d.usefulRolls)} rolls úteis`}. Um disco perfeito do mesmo
+                {d.mainRatio < 0.97 && !d.mainRecommended ? `: trocar a main para ${MAIN_LABELS[d.bestMain]}` : `: ${fmtOne(d.usefulRolls)} rolls úteis`}. Um disco perfeito do mesmo
                 set aqui daria <b>+{fmtPct(d.upside)}</b> de dano.
               </span>
             </li>
@@ -421,6 +426,7 @@ export function BuildsPage({ onOptimize }: { onOptimize: () => void }) {
               <RollsCompare ev={ev} />
               <Upgrades ev={ev} />
             </div>
+            <KitPanel agentKey={ev.agentKey} wengineKey={ev.wengineKey} kit={ev.kit} />
             <Explainer />
           </>
         )}

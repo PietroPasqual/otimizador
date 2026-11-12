@@ -88,6 +88,8 @@ export interface ComboRow {
   scaling: Scaling
   multiplier: number
   count: number
+  /** Bônus de dano só deste golpe (vem dos presets de kit). */
+  bonus?: number
 }
 
 export type CritMode = 'avg' | 'crit'

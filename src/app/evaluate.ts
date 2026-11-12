@@ -3,11 +3,12 @@ import { AGENT_BY_KEY, defaultWengineFor } from '../games/zzz/data'
 import { defaultRows } from '../games/zzz/defaults'
 import type { AgentProgress } from '../games/zzz/level'
 import { describeDiscs, prepareZzz } from '../games/zzz/problem'
+import { AGENT_PRESETS, type ResolvedKit } from '../games/zzz/kit'
 import { type BuildScore, scoreBuild } from '../games/zzz/score'
 import { equippedDiscs } from '../games/zzz/team'
 import type { Disc } from '../games/zzz/types'
 import type { AppState } from '../state/store'
-import { buildInput, teamContext } from './optimize'
+import { buildInput, kitFor, teamContext } from './optimize'
 
 export interface Evaluation {
   agentKey: string
@@ -19,6 +20,7 @@ export interface Evaluation {
   teamMode: boolean
   rowCount: number
   progress: AgentProgress | null
+  kit: ResolvedKit
 }
 
 /** O estado do otimizador visto como se `agentKey` fosse o agente selecionado. */
@@ -43,12 +45,14 @@ export function evaluateAgent(state: AppState, agentKey: string): Evaluation {
     teamMode: s.mode === 'team',
     rowCount: (s.rowsByAgent[agentKey] ?? []).length,
     progress: state.progressByAgent[agentKey] ?? null,
+    kit: kitFor(s),
   }
   if (!discs.length) return { ...base, detail: null, score: null, error: null }
   try {
     const input = buildInput(s, teamContext(s))
     const prep = prepareZzz({ ...input, discs: [] })
-    return { ...base, detail: describeDiscs(prep, discs), score: scoreBuild(prep, discs), error: null }
+    const rec = AGENT_PRESETS[agentKey]?.recommended
+    return { ...base, detail: describeDiscs(prep, discs), score: scoreBuild(prep, discs, undefined, rec), error: null }
   } catch (e) {
     return { ...base, detail: null, score: null, error: e instanceof Error ? e.message : String(e) }
   }

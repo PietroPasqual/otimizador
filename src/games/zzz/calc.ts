@@ -22,6 +22,25 @@ export interface ResolvedRow {
   scaling: Scaling
   multiplier: number
   count: number
+  /** Bônus de dano só deste golpe (ex.: adicional da Miyabi no Shimotsuki), somado ao bônus de dano. */
+  bonus?: number
+}
+
+/**
+ * Efeito que depende de um stat do próprio agente: valor = min(cap, max(0, (fonte - limiar) * razão)).
+ * Ex.: Jane ganha +2 de ATK por ponto de Proficiência acima de 120 (até 600).
+ */
+export const CONV_SOURCES = ['anomProf', 'anomMasInitial', 'enerRegenInitial', 'atkInitial'] as const
+export type ConvSource = (typeof CONV_SOURCES)[number]
+export const CONV_TARGETS = ['c_atk', 'c_anomMas', 'crit_', 'dmg_', 'anom_crit_', 'anom_crit_dmg_'] as const
+export type ConvTarget = (typeof CONV_TARGETS)[number]
+
+export interface Conversion {
+  source: ConvSource
+  threshold: number
+  ratio: number
+  cap: number
+  target: ConvTarget
 }
 
 export interface ZzzEvalConfig {
@@ -33,6 +52,7 @@ export interface ZzzEvalConfig {
   critMode: CritMode
   enemy: EnemyConfig
   constraints: MinConstraint[]
+  conversions?: Conversion[]
 }
 
 export const F = {
@@ -51,8 +71,13 @@ export const F = {
   impact: 12,
   enerRegen: 13,
   sheerForce: 14,
+  /** Bônus de dano vindo de conversões (somado ao bônus de dano de todo golpe). */
+  dmgExtra: 15,
+  /** Taxa e dano crítico de Anomalia vindos de conversões (só para Anomalia, não Desordem). */
+  anomCrit: 16,
+  anomCritDmg: 17,
 } as const
-export const FINAL_COUNT = 15
+export const FINAL_COUNT = 18
 
 export const FINAL_INDEX: Record<FinalStat, number> = {
   atk: F.atk,
@@ -71,9 +96,24 @@ export const FINAL_INDEX: Record<FinalStat, number> = {
 
 const I = IDX
 
-export function computeFinals(v: Float64Array, b: BaseStats, rupture: boolean, out: Float64Array) {
+/** Conversões compiladas: [fonte, limiar, razão, teto, alvo] em sequência. */
+export type CompiledConv = Float64Array
+
+export function compileConversions(list: Conversion[] | undefined): CompiledConv | undefined {
+  if (!list || !list.length) return undefined
+  const out = new Float64Array(list.length * 5)
+  list.forEach((c, i) => {
+    out[i * 5] = CONV_SOURCES.indexOf(c.source)
+    out[i * 5 + 1] = c.threshold
+    out[i * 5 + 2] = c.ratio
+    out[i * 5 + 3] = c.cap
+    out[i * 5 + 4] = CONV_TARGETS.indexOf(c.target)
+  })
+  return out
+}
+
+export function computeFinals(v: Float64Array, b: BaseStats, rupture: boolean, out: Float64Array, conv?: CompiledConv) {
   const atkI = b.atk * (1 + v[I.atk_]) + v[I.atk]
-  const atk = atkI * (1 + v[I.c_atk_]) + v[I.c_atk]
   const hpI = b.hp * (1 + v[I.hp_]) + v[I.hp]
   const hp = hpI * (1 + v[I.c_hp_]) + v[I.c_hp]
   const defI = b.def * (1 + v[I.def_]) + v[I.def]
@@ -81,11 +121,35 @@ export function computeFinals(v: Float64Array, b: BaseStats, rupture: boolean, o
   const apI = b.anomProf * (1 + v[I.anomProf_]) + v[I.anomProf]
   const ap = apI * (1 + v[I.c_anomProf_]) + v[I.c_anomProf]
   const amI = b.anomMas * (1 + v[I.anomMas_]) + v[I.anomMas]
-  const am = amI * (1 + v[I.c_anomMas_]) + v[I.c_anomMas]
   const impI = b.impact * (1 + v[I.impact_]) + v[I.impact]
   const imp = impI * (1 + v[I.c_impact_]) + v[I.c_impact]
-  const er = (b.enerRegen * (1 + v[I.enerRegen_]) + v[I.enerRegen]) * (1 + v[I.c_enerRegen_])
-  let cr = v[I.crit_] + v[I.c_crit_]
+  const erI = b.enerRegen * (1 + v[I.enerRegen_]) + v[I.enerRegen]
+  const er = erI * (1 + v[I.c_enerRegen_])
+  let atkAdd = 0
+  let amAdd = 0
+  let crAdd = 0
+  let dmgAdd = 0
+  let acr = 0
+  let acd = 0
+  if (conv) {
+    for (let c = 0; c < conv.length; c += 5) {
+      const src = conv[c]
+      const x = src === 0 ? ap : src === 1 ? amI : src === 2 ? erI : atkI
+      let val = (x - conv[c + 1]) * conv[c + 2]
+      if (val < 0) val = 0
+      else if (val > conv[c + 3]) val = conv[c + 3]
+      const t = conv[c + 4]
+      if (t === 0) atkAdd += val
+      else if (t === 1) amAdd += val
+      else if (t === 2) crAdd += val
+      else if (t === 3) dmgAdd += val
+      else if (t === 4) acr += val
+      else acd += val
+    }
+  }
+  const atk = atkI * (1 + v[I.c_atk_]) + v[I.c_atk] + atkAdd
+  const am = amI * (1 + v[I.c_anomMas_]) + v[I.c_anomMas] + amAdd
+  let cr = v[I.crit_] + v[I.c_crit_] + crAdd
   let cd = v[I.crit_dmg_] + v[I.c_crit_dmg_]
   if (v[I.ind_thorned] >= 1) cr += defI >= 1800 ? 0.16 : defI >= 1000 ? 0.08 : 0
   if (v[I.ind_bbs] >= 1 && am >= 115) cd += 0.3
@@ -105,6 +169,9 @@ export function computeFinals(v: Float64Array, b: BaseStats, rupture: boolean, o
   out[F.impact] = imp
   out[F.enerRegen] = er
   out[F.sheerForce] = (rupture ? 0.3 * atk + 0.1 * hp : 0) + v[I.c_sheerForce]
+  out[F.dmgExtra] = dmgAdd
+  out[F.anomCrit] = acr
+  out[F.anomCritDmg] = acd
 }
 
 export interface RowBreakdown {
@@ -131,6 +198,7 @@ export interface CompiledRow {
   scaling: number
   mult: number
   count: number
+  bonus: number
 }
 
 const KIND_CODE: Record<HitKind, 0 | 1 | 2 | 3> = { standard: 0, sheer: 1, anomaly: 2, disorder: 3 }
@@ -147,6 +215,7 @@ export function compileRow(row: ResolvedRow): CompiledRow {
     scaling: row.scaling === 'hp' ? F.hp : row.scaling === 'def' ? F.def : F.atk,
     mult: row.multiplier / 100,
     count: row.count,
+    bonus: row.bonus ?? 0,
   }
 }
 
@@ -159,7 +228,7 @@ export function rowDamage(
   detail?: RowBreakdown,
 ): number {
   const kind = r.kind
-  let dmgBonus = 1 + v[I.dmg_] + v[r.attrIdx]
+  let dmgBonus = 1 + v[I.dmg_] + v[r.attrIdx] + f[F.dmgExtra] + r.bonus
   if (r.typeIdx >= 0) dmgBonus += v[r.typeIdx]
   if (r.kindDmgIdx >= 0) dmgBonus += v[r.kindDmgIdx]
   const resMult = 1 - enemy.res + v[I.resRed_] + v[I.resIgn_]
@@ -184,7 +253,10 @@ export function rowDamage(
     }
   } else {
     base = r.mult * f[F.atk] * (1 + v[I.anom_base_])
-    crit = critMode === 'avg' ? 1 + clamp01(v[I.anom_crit_]) * v[I.anom_crit_dmg_] : 1 + v[I.anom_crit_dmg_]
+    if (kind === 2) {
+      const acd = v[I.anom_crit_dmg_] + f[F.anomCritDmg]
+      crit = critMode === 'avg' ? 1 + clamp01(v[I.anom_crit_] + f[F.anomCrit]) * acd : 1 + acd
+    } else crit = 1
     other *= (1 + (kind === 2 ? v[I.buff_anomaly_] : v[I.buff_disorder_])) * (f[F.anomProf] / 100) * ANOMALY_LEVEL_MULT
   }
   const perHit = base * crit * dmgBonus * defMult * resMult * other
@@ -211,10 +283,11 @@ export function compileZzz(config: ZzzEvalConfig): Evaluator {
   const rows = config.rows.map(compileRow)
   const cons = config.constraints.map((c) => [FINAL_INDEX[c.stat], c.min] as const)
   const { base, rupture, enemy, critMode } = config
+  const conv = compileConversions(config.conversions)
   return {
     evaluate(s: Float64Array): number {
       for (let j = 0; j < act.length; j++) full[act[j]] = kAct[j] + s[j]
-      computeFinals(full, base, rupture, fin)
+      computeFinals(full, base, rupture, fin, conv)
       for (let c = 0; c < cons.length; c++) if (fin[cons[c][0]] < cons[c][1]) return -Infinity
       let total = 0
       for (let r = 0; r < rows.length; r++) total += rowDamage(full, fin, rows[r], enemy, critMode)
@@ -234,8 +307,12 @@ function makeLinearBound(config: ZzzEvalConfig, act: Int32Array, kAct: Float64Ar
   const a = new Float64Array(FULL_DIMS)
   const dims = act.length
   const { base, rupture, enemy, critMode } = config
+  const conv = compileConversions(config.conversions)
   let b = 0
   let ok = true
+  // Conversões são crescentes nos stats de origem, então o valor no canto "hi" é um teto para toda a caixa
+  // e entra como constante no limite (o que mantém o limite válido).
+  let atkConvHi = 0
 
   const addLog = (c0: number, terms: number[]) => {
     let L = c0
@@ -256,7 +333,7 @@ function makeLinearBound(config: ZzzEvalConfig, act: Int32Array, kAct: Float64Ar
     const cFlat = I[`c_${kind}` as const]
     const r = 1 + hi[cPct]
     out.push(pct, scale * bv * r, flat, scale * r, cFlat, scale)
-    return scale * bv * r
+    return scale * bv * r + (kind === 'atk' ? scale * atkConvHi : 0)
   }
 
   return (sLo: Float64Array, sHi: Float64Array, A: Float64Array, B: Float64Array): number => {
@@ -264,8 +341,9 @@ function makeLinearBound(config: ZzzEvalConfig, act: Int32Array, kAct: Float64Ar
       lo[act[j]] = kAct[j] + sLo[j]
       hi[act[j]] = kAct[j] + sHi[j]
     }
-    computeFinals(hi, base, rupture, fHi)
-    computeFinals(lo, base, rupture, fLo)
+    computeFinals(hi, base, rupture, fHi, conv)
+    computeFinals(lo, base, rupture, fLo, conv)
+    atkConvHi = fHi[F.atk] - (fHi[F.atkInitial] * (1 + hi[I.c_atk_]) + hi[I.c_atk])
     let t = 0
     for (const r of rows) {
       a.fill(0)
@@ -292,8 +370,11 @@ function makeLinearBound(config: ZzzEvalConfig, act: Int32Array, kAct: Float64Ar
         addLog(base.anomProf * rAp, [I.anomProf_, base.anomProf * rAp, I.anomProf, rAp, I.c_anomProf, 1])
         b += Math.log(ANOMALY_LEVEL_MULT / 100)
         addLog(1, [kind === 2 ? I.buff_anomaly_ : I.buff_disorder_, 1])
-        const ac = clamp01(hi[I.anom_crit_])
-        b += Math.log(critMode === 'avg' ? 1 + ac * hi[I.anom_crit_dmg_] : 1 + hi[I.anom_crit_dmg_])
+        if (kind === 2) {
+          const ac = clamp01(hi[I.anom_crit_] + fHi[F.anomCrit])
+          const acd = hi[I.anom_crit_dmg_] + fHi[F.anomCritDmg]
+          b += Math.log(critMode === 'avg' ? 1 + ac * acd : 1 + acd)
+        }
       }
       if (kind <= 1) {
         const thrCR = fHi[F.crit_] - (hi[I.crit_] + hi[I.c_crit_])
@@ -311,7 +392,7 @@ function makeLinearBound(config: ZzzEvalConfig, act: Int32Array, kAct: Float64Ar
       const dmgTerms = [I.dmg_, 1, r.attrIdx, 1]
       if (r.typeIdx >= 0) dmgTerms.push(r.typeIdx, 1)
       if (r.kindDmgIdx >= 0) dmgTerms.push(r.kindDmgIdx, 1)
-      addLog(1, dmgTerms)
+      addLog(1 + fHi[F.dmgExtra] + r.bonus, dmgTerms)
       addLog(1 - enemy.res, [I.resRed_, 1, I.resIgn_, 1])
       addLog(1, [I.dmgInc_, 1])
       if (enemy.stunned) addLog(enemy.stunMultiplier / 100, [I.stunBonus_, 1])
@@ -359,7 +440,7 @@ export function describe(config: ZzzEvalConfig, s: Float64Array): BuildDetail {
 
 export function describeFull(config: ZzzEvalConfig, full: Float64Array): BuildDetail {
   const fin = new Float64Array(FINAL_COUNT)
-  computeFinals(full, config.base, config.rupture, fin)
+  computeFinals(full, config.base, config.rupture, fin, compileConversions(config.conversions))
   const rows: RowBreakdown[] = config.rows.map((row) => {
     const d = {} as RowBreakdown
     rowDamage(full, fin, compileRow(row), config.enemy, config.critMode, d)

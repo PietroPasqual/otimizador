@@ -1,4 +1,4 @@
-import { compileRow, computeFinals, FINAL_COUNT, rowDamage, type ZzzEvalConfig } from './calc'
+import { compileConversions, compileRow, computeFinals, FINAL_COUNT, rowDamage, type ZzzEvalConfig } from './calc'
 import { mainStatValue, SLOT_MAIN_KEYS, SUB_ROLL } from './discs'
 import { DISC_STAT_TO_KEY, FULL_DIMS, IDX } from './layout'
 import { fullVector, type ZzzPrepared } from './problem'
@@ -55,6 +55,8 @@ export interface DiscScore {
   /** Main stat do slot 4/5/6: dano com ela dividido pelo dano com a melhor main possível. */
   mainRatio: number
   bestMain: DiscMainKey
+  /** A main está entre as recomendadas pelos guias (quando o agente tem preset). */
+  mainRecommended: boolean
   /** Ganho de dano se este disco fosse trocado por um perfeito do mesmo set. */
   upside: number
 }
@@ -82,8 +84,9 @@ export function makeFullEvaluator(config: ZzzEvalConfig): EvalFn {
   const rows = config.rows.map(compileRow)
   const fin = new Float64Array(FINAL_COUNT)
   const { base, rupture, enemy, critMode } = config
+  const conv = compileConversions(config.conversions)
   return (full) => {
-    computeFinals(full, base, rupture, fin)
+    computeFinals(full, base, rupture, fin, conv)
     let t = 0
     for (let r = 0; r < rows.length; r++) t += rowDamage(full, fin, rows[r], enemy, critMode)
     return t
@@ -176,9 +179,10 @@ export function greedySubs(evaluate: EvalFn, start: Float64Array, mains: DiscMai
   return { value: evaluate(cur), rolls: totals }
 }
 
-function mainOptions(evaluate: EvalFn, base: Float64Array, slot: '4' | '5' | '6'): DiscMainKey[] {
+function mainOptions(evaluate: EvalFn, base: Float64Array, slot: '4' | '5' | '6', allowed?: DiscMainKey[]): DiscMainKey[] {
   const v0 = evaluate(base)
-  const scored = SLOT_MAIN_KEYS[slot].map((k) => {
+  const pool = allowed?.length ? SLOT_MAIN_KEYS[slot].filter((k) => allowed.includes(k)) : SLOT_MAIN_KEYS[slot]
+  const scored = (pool.length ? pool : SLOT_MAIN_KEYS[slot]).map((k) => {
     const i = mainIdx(k)
     base[i] += mainS15(k)
     const v = evaluate(base)
@@ -196,12 +200,19 @@ function withMains(base: Float64Array, mains: DiscMainKey[]): Float64Array {
   return full
 }
 
-function idealFor(prep: ZzzPrepared, evaluate: EvalFn, sets: SetCombo, exhaustiveMains: boolean, mainsHint?: DiscMainKey[]): IdealBuild {
+function idealFor(
+  prep: ZzzPrepared,
+  evaluate: EvalFn,
+  sets: SetCombo,
+  exhaustiveMains: boolean,
+  mainsHint?: DiscMainKey[],
+  allowedMains?: AllowedSets['mains'],
+): IdealBuild {
   const base = Float64Array.from(prep.config.constants)
   addSets(base, prep, sets)
   const fixed = [FIXED_MAINS['1'], FIXED_MAINS['2'], FIXED_MAINS['3']]
   for (const m of fixed) base[mainIdx(m)] += mainS15(m)
-  const opts = (['4', '5', '6'] as const).map((s) => mainOptions(evaluate, base, s))
+  const opts = (['4', '5', '6'] as const).map((s) => mainOptions(evaluate, base, s, allowedMains?.[s]))
   const combos: DiscMainKey[][] = []
   if (exhaustiveMains) {
     for (const a of opts[0]) for (const b of opts[1]) for (const c of opts[2]) combos.push([a, b, c])
@@ -233,17 +244,27 @@ export function setsOf(discs: Disc[]): SetCombo {
   return { four, two }
 }
 
+/** Sets e mains aceitos na build perfeita (os recomendados pelos guias, quando o agente tem preset). */
+export interface AllowedSets {
+  four: string[]
+  two: string[]
+  mains?: Partial<Record<'4' | '5' | '6', DiscMainKey[]>>
+}
+
 /** Melhor build teórica: testa todo 4p + 2p, refina as mais promissoras com todas as combinações de main. */
-export function perfectBuild(prep: ZzzPrepared, evaluate: EvalFn): IdealBuild {
+export function perfectBuild(prep: ZzzPrepared, evaluate: EvalFn, allowed?: AllowedSets | null): IdealBuild {
   const keys = DISC_SETS.map((s) => s.key)
-  const rough = idealFor(prep, evaluate, { four: null, two: [] }, false)
+  const fours = allowed?.four.length ? allowed.four.filter((k) => keys.includes(k)) : keys
+  const twos = allowed?.two.length ? allowed.two.filter((k) => keys.includes(k)) : keys
+  const mains = allowed?.mains
+  const rough = idealFor(prep, evaluate, { four: null, two: [] }, false, undefined, mains)
   const mainsHint = [rough.mains['4'], rough.mains['5'], rough.mains['6']]
   const probe = Float64Array.from(prep.config.constants)
   for (const m of [...Object.values(FIXED_MAINS), ...mainsHint]) probe[mainIdx(m)] += mainS15(m)
   for (const [k, n] of Object.entries(rough.rolls)) probe[IDX[DISC_STAT_TO_KEY[k]]] += n! * SUB_ROLL[k as DiscSubKey].S
   const ranked: { sets: SetCombo; v: number }[] = []
-  for (const f of keys) {
-    for (const t of keys) {
+  for (const f of fours.length ? fours : keys) {
+    for (const t of twos.length ? twos : keys) {
       if (t === f) continue
       const full = Float64Array.from(probe)
       const sets = { four: f, two: [t] }
@@ -252,9 +273,9 @@ export function perfectBuild(prep: ZzzPrepared, evaluate: EvalFn): IdealBuild {
     }
   }
   ranked.sort((a, b) => b.v - a.v)
-  const refined = ranked.slice(0, 10).map((r) => idealFor(prep, evaluate, r.sets, false, mainsHint))
+  const refined = ranked.slice(0, 10).map((r) => idealFor(prep, evaluate, r.sets, false, mainsHint, mains))
   refined.sort((a, b) => b.value - a.value)
-  const finalists = refined.slice(0, 3).map((r) => idealFor(prep, evaluate, r.sets, true))
+  const finalists = refined.slice(0, 3).map((r) => idealFor(prep, evaluate, r.sets, true, undefined, mains))
   return finalists.reduce((a, b) => (b.value > a.value ? b : a))
 }
 
@@ -295,13 +316,13 @@ function bestDiscValue(evaluate: EvalFn, without: Float64Array, slot: DiscSlot):
   return best
 }
 
-export function scoreBuild(prep: ZzzPrepared, discs: Disc[], perfect?: IdealBuild): BuildScore {
+export function scoreBuild(prep: ZzzPrepared, discs: Disc[], perfect?: IdealBuild, allowed?: AllowedSets | null): BuildScore {
   const evaluate = makeFullEvaluator(prep.config)
   const cur = fullVector(prep, discs)
   const value = evaluate(cur)
-  const perf = perfect ?? perfectBuild(prep, evaluate)
+  const perf = perfect ?? perfectBuild(prep, evaluate, allowed)
   const sets = setsOf(discs)
-  const sameSets = sets.four || sets.two.length ? idealFor(prep, evaluate, sets, true) : perf
+  const sameSets = sets.four || sets.two.length ? idealFor(prep, evaluate, sets, true, undefined, allowed?.mains) : perf
 
   const baseFull = Float64Array.from(prep.config.constants)
   addSets(baseFull, prep, perf.sets)
@@ -317,11 +338,15 @@ export function scoreBuild(prep: ZzzPrepared, discs: Disc[], perfect?: IdealBuil
     for (const [i, v] of discVector(d)) without[i] -= v
     let mainRatio = 1
     let bestMain = d.mainStatKey
+    let mainRecommended = false
     if (d.slotKey === '4' || d.slotKey === '5' || d.slotKey === '6') {
+      const recMains = allowed?.mains?.[d.slotKey]
+      mainRecommended = !!recMains?.includes(d.mainStatKey)
       const subsOnly = Float64Array.from(cur)
       subsOnly[mainIdx(d.mainStatKey)] -= mainStatValue(d.rarity, d.mainStatKey, d.level)
       let bestV = -Infinity
-      for (const m of SLOT_MAIN_KEYS[d.slotKey]) {
+      const pool = recMains?.length ? SLOT_MAIN_KEYS[d.slotKey].filter((m) => recMains.includes(m) || m === d.mainStatKey) : SLOT_MAIN_KEYS[d.slotKey]
+      for (const m of pool) {
         if (d.substats.some((s) => s.key === (m as string))) continue
         subsOnly[mainIdx(m)] += mainS15(m)
         const v = evaluate(subsOnly)
@@ -343,6 +368,7 @@ export function scoreBuild(prep: ZzzPrepared, discs: Disc[], perfect?: IdealBuil
       grade: discGradeOf(ratio),
       mainRatio,
       bestMain,
+      mainRecommended,
       upside: value > 0 ? Math.max(0, ideal.value / value - 1) : 0,
     }
   })

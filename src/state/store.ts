@@ -5,6 +5,7 @@ import { defaultRows } from '../games/zzz/defaults'
 import type { EnkaImport } from '../games/zzz/enka'
 import type { StatKey } from '../games/zzz/layout'
 import type { AgentProgress } from '../games/zzz/level'
+import { AGENT_PRESETS } from '../games/zzz/kit'
 import { defaultSetControls } from '../games/zzz/sets'
 import { emptyManualStats, type TeammateConfig } from '../games/zzz/team'
 import type { ComboRow, CritMode, Disc, DiscMainKey, EnemyConfig, MinConstraint } from '../games/zzz/types'
@@ -45,6 +46,8 @@ export interface AppState {
   /** Nível, núcleo e W-Engine reais (vindos do UID). Agente sem entrada usa nível 60, núcleo F e W-Engine 60/60. */
   progressByAgent: Record<string, AgentProgress>
   profile: ImportedProfile | null
+  /** Efeitos de kit/W-Engine desligados pelo usuário (chave de KitLine). */
+  kitDisabled: Record<string, boolean>
   agentKey: string
   wengineKey: string | null
   rowsByAgent: Record<string, ComboRow[]>
@@ -60,6 +63,7 @@ export interface AppState {
   setDiscs: (discs: Disc[], wengineByAgent?: Record<string, string>, progressByAgent?: Record<string, AgentProgress>) => void
   importProfile: (data: EnkaImport) => void
   setProgress: (agentKey: string, progress: AgentProgress | null) => void
+  toggleKit: (key: string) => void
   setAgent: (key: string) => void
   setWengine: (key: string | null) => void
   setRows: (rows: ComboRow[]) => void
@@ -104,6 +108,7 @@ export const useStore = create<AppState>()(
       wengineByAgent: {},
       progressByAgent: {},
       profile: null,
+      kitDisabled: {},
       agentKey: initialAgent.key,
       wengineKey: defaultWengineFor(initialAgent),
       rowsByAgent: { [initialAgent.key]: defaultRows(initialAgent) },
@@ -146,6 +151,13 @@ export const useStore = create<AppState>()(
             rowsByAgent: s.rowsByAgent[agentKey] ? s.rowsByAgent : { ...s.rowsByAgent, [agentKey]: defaultRows(agent) },
             view: 'builds',
           }
+        }),
+      toggleKit: (key) =>
+        set((s) => {
+          const kitDisabled = { ...s.kitDisabled }
+          if (kitDisabled[key]) delete kitDisabled[key]
+          else kitDisabled[key] = true
+          return { kitDisabled }
         }),
       setProgress: (agentKey, progress) =>
         set((s) => {
@@ -195,7 +207,19 @@ export const useStore = create<AppState>()(
     }),
     {
       name: 'otimizador-zzz',
-      version: 1,
+      version: 2,
+      // v2: agentes com preset de kit trocam o combo genérico salvo pelo do preset.
+      migrate: (persisted, version) => {
+        const p = (persisted ?? {}) as Partial<AppState>
+        if (version < 2 && p.rowsByAgent) {
+          const rowsByAgent = { ...p.rowsByAgent }
+          for (const key of Object.keys(AGENT_PRESETS)) delete rowsByAgent[key]
+          const agent = p.agentKey ? AGENT_BY_KEY[p.agentKey] : undefined
+          if (agent && !rowsByAgent[agent.key]) rowsByAgent[agent.key] = defaultRows(agent)
+          return { ...p, rowsByAgent } as AppState
+        }
+        return p as AppState
+      },
       storage: createJSONStorage(() => localStorage),
       merge: (persisted, current) => {
         const p = (persisted ?? {}) as Partial<AppState>

@@ -6,6 +6,9 @@ import { AGENT_BY_KEY, WENGINE_BY_KEY } from './data'
 import { mainStatValue } from './discs'
 import { IDX, type StatKey } from './layout'
 import { agentBase, describeDiscs, prepareZzz, type ZzzOptimizeInput } from './problem'
+import { defaultRows } from './defaults'
+import { resolveKit } from './kit'
+import { MAX_PROGRESS } from './level'
 import { sampleDiscs } from './sample'
 import { defaultSetControls } from './sets'
 import type { Disc } from './types'
@@ -161,6 +164,20 @@ describe('otimização ponta a ponta', () => {
   })
 })
 
+describe('busca com preset de kit', () => {
+  it('Jane e Phoenix (conversões de Proficiência e Maestria): busca exata = força bruta', () => {
+    const discs = sampleDiscs(60, 21)
+    for (const agentKey of ['Jane', 'Phoenix', 'Velina'] as const) {
+      const kit = resolveKit(agentKey, null, MAX_PROGRESS, {})
+      const input = baseInput(discs, { agentKey, wengineKey: null, rows: defaultRows(AGENT_BY_KEY[agentKey]), buffs: kit.buffs, conversions: kit.conversions })
+      const prep = prepareZzz(input)
+      const ev = compileZzz(prep.config)
+      const { results } = searchAll(pruneDominated(sortCandidates(prep.problem, ev)).problem, ev)
+      expect(results.map((r) => r.value)).toEqual(bruteBest(input).map((v) => expect.closeTo(v, 6)))
+    }
+  })
+})
+
 describe('limite superior log-linear', () => {
   const discs = sampleDiscs(120, 9)
   const cases: [string, Partial<ZzzOptimizeInput>][] = [
@@ -182,6 +199,14 @@ describe('limite superior log-linear', () => {
         ],
       },
     ],
+    // Presets de kit: conversões dependentes de stat (Jane, Phoenix, Velina, Remielle) e crítico de anomalia.
+    ...(['Jane', 'Phoenix', 'Velina', 'Remielle', 'Miyabi', 'YeShunguang'] as const).map((agentKey): [string, Partial<ZzzOptimizeInput>] => {
+      const kit = resolveKit(agentKey, null, { ...MAX_PROGRESS, mindscape: 1 }, {})
+      return [
+        `preset ${agentKey}`,
+        { agentKey, wengineKey: null, rows: defaultRows(AGENT_BY_KEY[agentKey]), buffs: kit.buffs, conversions: kit.conversions },
+      ]
+    }),
   ]
   for (const [name, over] of cases) {
     it(`nunca fica abaixo do dano real (${name})`, () => {

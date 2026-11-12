@@ -1,5 +1,5 @@
 import type { SolverProblem } from '../../core/types'
-import { type BaseStats, describeFull, type ResolvedRow, type ZzzEvalConfig } from './calc'
+import { type BaseStats, type Conversion, describeFull, type ResolvedRow, type ZzzEvalConfig } from './calc'
 import { AGENT_BY_KEY, WENGINE_BY_KEY } from './data'
 import { discStats } from './discs'
 import { type AgentProgress, agentStatsAt, wengineStatsAt } from './level'
@@ -43,6 +43,8 @@ export interface ZzzOptimizeInput {
   topK: number
   /** Nível real do agente e do W-Engine; sem isso, nível 60, núcleo F e W-Engine 60/60. */
   progress?: AgentProgress
+  /** Efeitos do kit que dependem de stats do próprio agente (ver kit/). */
+  conversions?: Conversion[]
 }
 
 export interface ZzzPrepared {
@@ -100,7 +102,7 @@ export function resolveRows(rows: ComboRow[], agent: AgentData): ResolvedRow[] {
     .map((r) => ({ ...r, attribute: r.attribute === 'agent' ? agent.attribute : r.attribute }))
 }
 
-function relevantKeys(rows: ResolvedRow[], constraints: MinConstraint[], rupture: boolean): Set<StatKey> {
+function relevantKeys(rows: ResolvedRow[], constraints: MinConstraint[], rupture: boolean, conversions: Conversion[] = []): Set<StatKey> {
   const rel = new Set<StatKey>()
   const add = (...keys: StatKey[]) => keys.forEach((k) => rel.add(k))
   const atk = () => add('atk', 'atk_', 'c_atk', 'c_atk_')
@@ -150,6 +152,12 @@ function relevantKeys(rows: ResolvedRow[], constraints: MinConstraint[], rupture
     else if (c.stat === 'impact') add('impact', 'impact_', 'c_impact', 'c_impact_')
     else if (c.stat === 'enerRegen') add('enerRegen', 'enerRegen_', 'c_enerRegen_')
     else if (c.stat === 'sheerForce') sf()
+  }
+  for (const c of conversions) {
+    if (c.source === 'anomProf') ap()
+    else if (c.source === 'anomMasInitial') add('anomMas', 'anomMas_')
+    else if (c.source === 'enerRegenInitial') add('enerRegen', 'enerRegen_')
+    else atk()
   }
   if (rel.has('ind_bbs')) add('anomMas', 'anomMas_', 'c_anomMas', 'c_anomMas_')
   if (rel.has('ind_thorned')) add('def', 'def_')
@@ -207,7 +215,7 @@ export function prepareZzz(input: ZzzOptimizeInput): ZzzPrepared {
   const rows = resolveRows(input.rows, agent)
   if (!rows.length) throw new Error('Adicione pelo menos um golpe ao combo.')
   const rupture = agent.specialty === 'rupture'
-  const relevant = relevantKeys(rows, input.filters.constraints, rupture)
+  const relevant = relevantKeys(rows, input.filters.constraints, rupture, input.conversions)
 
   const ctx: EffectContext = {
     specialty: agent.specialty,
@@ -266,6 +274,7 @@ export function prepareZzz(input: ZzzOptimizeInput): ZzzPrepared {
     critMode: input.critMode,
     enemy: input.enemy,
     constraints: input.filters.constraints.filter((c) => c.min > 0),
+    conversions: input.conversions?.length ? input.conversions : undefined,
   }
 
   const problem: SolverProblem = {

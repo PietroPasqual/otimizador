@@ -1,0 +1,61 @@
+import type { Conversion } from '../calc'
+import type { StatKey } from '../layout'
+import type { ComboRow, DiscMainKey, DiscSubKey } from '../types'
+
+/** Estado do agente que muda o kit: núcleo (0 a 6, F = 6), mindscape (0 a 6) e refino do W-Engine (1 a 5). */
+export interface KitCtx {
+  core: number
+  mindscape: number
+  phase: number
+}
+
+/** Buff fixo do kit ou do W-Engine (somado ao vetor de stats do agente). */
+export interface KitBuff {
+  id: string
+  label: string
+  stat: StatKey
+  value: number
+}
+
+/** Efeito que depende de um stat do próprio agente (ver Conversion em calc.ts). */
+export interface KitConversion extends Conversion {
+  id: string
+  label: string
+}
+
+export interface KitEffects {
+  buffs: KitBuff[]
+  conversions: KitConversion[]
+}
+
+export interface Recommended {
+  four: string[]
+  two: string[]
+  mains: Record<'4' | '5' | '6', DiscMainKey[]>
+  subs: DiscSubKey[]
+  note?: string
+}
+
+export type Confidence = 'alta' | 'média' | 'aproximada'
+
+export interface AgentPreset {
+  agentKey: string
+  confidence: Confidence
+  /** O que o preset representa e o que ficou de fora, em uma ou duas frases. */
+  summary: string
+  rows: (ctx: KitCtx) => Omit<ComboRow, 'id'>[]
+  effects: (ctx: KitCtx) => KitEffects
+  recommended: Recommended
+  sources: { label: string; url: string }[]
+}
+
+export interface WenginePassive {
+  wengineKey: string
+  effects: (ctx: KitCtx) => KitEffects
+  note?: string
+}
+
+/** Valor por nível de núcleo (índice 0 = sem núcleo, 6 = F). */
+export const byCore = (values: number[], core: number) => values[Math.max(0, Math.min(values.length - 1, core))]
+/** Valor por refino (R1 a R5). */
+export const byPhase = (values: number[], phase: number) => values[Math.max(0, Math.min(values.length - 1, phase - 1))]

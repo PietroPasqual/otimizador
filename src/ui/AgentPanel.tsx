@@ -1,10 +1,12 @@
 import { useMemo } from 'react'
 import { AGENT_BY_KEY, AGENTS, ATTRIBUTE_LABELS, SPECIALTY_LABELS, WENGINE_BY_KEY, WENGINES } from '../games/zzz/data'
+import { resolveKit } from '../games/zzz/kit'
 import { agentBase } from '../games/zzz/problem'
 import { IDX } from '../games/zzz/layout'
 import { SPECIALTIES, type AgentData } from '../games/zzz/types'
 import { useStore } from '../state/store'
 import { AgentIcon, WengineIcon } from './Art'
+import { KitPanel } from './KitPanel'
 import { progressText } from './progress'
 import { ATTRIBUTE_COLOR, fmtInt, fmtPct } from './format'
 
@@ -107,6 +109,8 @@ export function AgentPanel() {
   const setWengine = useStore((s) => s.setWengine)
   const progress = useStore((s) => s.progressByAgent[s.agentKey])
   const setProgress = useStore((s) => s.setProgress)
+  const kitDisabled = useStore((s) => s.kitDisabled)
+  const kit = useMemo(() => resolveKit(agentKey, wengineKey, progress, kitDisabled), [agentKey, wengineKey, progress, kitDisabled])
   const agent = AGENT_BY_KEY[agentKey]
   const wengine = wengineKey ? WENGINE_BY_KEY[wengineKey] : null
 
@@ -167,13 +171,14 @@ export function AgentPanel() {
         {progress
           ? `${progressText(progress).agent}, W-Engine ${progressText(progress).wengine}, do perfil importado pelo UID.`
           : 'Nível 60, núcleo F e W-Engine 60/60.'}
-        {wengine ? ` Secundário do W-Engine: ${SECOND_LABELS[wengine.secondStat] ?? wengine.secondStat}.` : ''} Passivas do kit e do W-Engine entram como buffs.{' '}
+        {wengine ? ` Secundário do W-Engine: ${SECOND_LABELS[wengine.secondStat] ?? wengine.secondStat}.` : ''} O que falta do kit entra como buff manual.{' '}
         {progress && (
           <button className="linkish" onClick={() => setProgress(agentKey, null)}>
             Calcular no nível 60
           </button>
         )}
       </p>
+      <KitPanel agentKey={agentKey} wengineKey={wengineKey} kit={kit} compact />
     </section>
   )
 }

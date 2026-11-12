@@ -22,6 +22,13 @@ Genshin e Star Rail podem entrar como novos pacotes sem mexer no solver.
   - Aponta main stat errada, quanto um disco perfeito do mesmo set renderia em cada slot e compara os seus rolls com os
     da build perfeita.
   - Usa o mesmo combo, W-Engine, inimigo e time configurados no otimizador, então a nota muda se o agente estiver em time.
+- **Presets de kit por agente** (Miyabi, Jane, Ye Shunguang, Velina, Phoenix e Remielle, por enquanto): combo com os
+  multiplicadores reais das habilidades (nível 12), passivas de núcleo, adicional e mindscape, efeitos que dependem de
+  stat (Paixão da Jane, crítico da Sear da Phoenix por Maestria, Regen. de Energia que vira Dano na Velina, crítico do
+  Assalto da Jane por Proficiência) e passivas de W-Engine por refino. Cada efeito pode ser desligado. A build perfeita
+  da nota usa os sets e as mains recomendados pelos guias, porque efeitos de acúmulo de anomalia (Freedom Blues 4p,
+  Regen. de Energia, Maestria) não aparecem num cálculo por golpe. Fontes: fórmulas e dados do Zenless Optimizer e guias
+  da comunidade (links em `src/games/zzz/kit/agents.ts` e na própria tela).
 - **Imagens** de agentes, W-Engines e sets (WebP em `public/zzz/`, cerca de 4,6 MB).
 - **Importa discos** no formato ZOOD (export do [Zenless Optimizer](https://frzyc.github.io/zenless-optimizer/), que tem
   scanner por screenshot). Também gera um inventário de exemplo, com builds já equipadas em seis agentes.

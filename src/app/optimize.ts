@@ -6,6 +6,7 @@ import { AGENT_BY_KEY } from '../games/zzz/data'
 import type { StatKey } from '../games/zzz/layout'
 import { describeDiscs, prepareZzz, type ZzzOptimizeInput, type ZzzPrepared } from '../games/zzz/problem'
 import { type BuffLine, computeTeammate, equippedDiscs, sumBuffs, teamBuffs, type TeammateInfo } from '../games/zzz/team'
+import { resolveKit } from '../games/zzz/kit'
 import type { Disc } from '../games/zzz/types'
 import type { AppState } from '../state/store'
 
@@ -34,7 +35,14 @@ function manualLines(state: AppState): BuffLine[] {
   return state.manualBuffs.filter((b) => b.value).map((b) => ({ source: 'Manual', label: b.label || 'Buff manual', stat: b.stat, value: b.value }))
 }
 
+export function kitFor(state: AppState) {
+  return resolveKit(state.agentKey, state.wengineKey, state.progressByAgent[state.agentKey], state.kitDisabled)
+}
+
 export function buildInput(state: AppState, team: TeamContext): ZzzOptimizeInput {
+  const kit = kitFor(state)
+  const buffs = sumBuffs(team.lines) as Partial<Record<StatKey, number>>
+  for (const [k, v] of Object.entries(kit.buffs)) buffs[k as StatKey] = (buffs[k as StatKey] ?? 0) + (v ?? 0)
   const reserved = state.mode === 'team' ? state.teammates.filter((t) => t.agentKey && t.source === 'equipped').map((t) => t.agentKey!) : []
   const f = state.filters
   return {
@@ -44,7 +52,7 @@ export function buildInput(state: AppState, team: TeamContext): ZzzOptimizeInput
     rows: state.rowsByAgent[state.agentKey] ?? [],
     critMode: state.critMode,
     enemy: state.enemy,
-    buffs: sumBuffs(team.lines) as Partial<Record<StatKey, number>>,
+    buffs,
     setControls: state.setControls,
     teamProvidedSets: team.providedSets,
     filters: {
@@ -60,6 +68,7 @@ export function buildInput(state: AppState, team: TeamContext): ZzzOptimizeInput
     },
     topK: f.topK,
     progress: state.progressByAgent[state.agentKey],
+    conversions: kit.conversions,
   }
 }
 
@@ -70,6 +79,7 @@ export interface ResultRow {
 }
 
 export interface OptimizeOutcome {
+  agentKey: string
   prep: ZzzPrepared
   results: ResultRow[]
   current: ResultRow | null
@@ -101,6 +111,7 @@ export async function optimize(state: AppState, onProgress: (p: SearchProgress) 
     return { value: r.value, discs, detail }
   })
   return {
+    agentKey: state.agentKey,
     prep,
     results,
     current: currentBuild(prep, state),
