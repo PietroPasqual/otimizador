@@ -10,7 +10,7 @@ import { BUILD_GRADES, type DiscScore, ROLLS_PER_DISC, type SetCombo } from '../
 import { SET_BY_KEY } from '../games/zzz/sets'
 import { DISC_SLOTS, DISC_SUB_KEYS, type DiscSubKey } from '../games/zzz/types'
 import { useStore } from '../state/store'
-import { AgentSelect, WengineSelect } from './AgentPanel'
+import { AgentSelect, ProgressPicker, WengineSelect } from './AgentPanel'
 import { AgentIcon, GradeBadge, SetIcon, WengineIcon } from './Art'
 import { fmtInt, fmtOne, fmtPct } from './format'
 import { progressText } from './progress'
@@ -101,7 +101,8 @@ function Portrait({ ev }: { ev: Evaluation }) {
             <span className="art art-wengine art-fallback" style={{ width: 52, height: 52 }} aria-hidden />
           )}
           <div className="sc-wengine-pick">
-            <WengineSelect label={`W-Engine (${prog.wengine})`} agent={agent} value={ev.wengineKey} onChange={setWengine} />
+            <WengineSelect label="W-Engine (nível 60, mod. 5)" agent={agent} value={ev.wengineKey} onChange={setWengine} />
+            <ProgressPicker agentKey={ev.agentKey} compact />
           </div>
         </div>
       </div>
@@ -147,7 +148,7 @@ function StatsPanel({ ev }: { ev: Evaluation }) {
         ))}
       </dl>
       <p className="hint">
-        {ev.progress ? 'No nível e núcleo do perfil importado' : 'No nível 60 com núcleo F'}, com discos, W-Engine e os buffs configurados no otimizador.
+        No nível 60 com núcleo F e habilidades no 12, com discos, W-Engine, mindscape, refino e os buffs configurados no otimizador.
         Passivas do kit e do W-Engine: veja “O que o cálculo sabe” mais abaixo.
       </p>
     </div>

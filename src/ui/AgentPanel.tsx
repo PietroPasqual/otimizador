@@ -1,5 +1,7 @@
 import { useMemo } from 'react'
+import { signatureWengine } from '../games/zzz/assets'
 import { AGENT_BY_KEY, AGENTS, ATTRIBUTE_LABELS, SPECIALTY_LABELS, WENGINE_BY_KEY, WENGINES } from '../games/zzz/data'
+import { accountProgress } from '../games/zzz/level'
 import { resolveKit } from '../games/zzz/kit'
 import { agentBase } from '../games/zzz/problem'
 import { IDX } from '../games/zzz/layout'
@@ -7,7 +9,6 @@ import { SPECIALTIES, type AgentData } from '../games/zzz/types'
 import { useStore } from '../state/store'
 import { AgentIcon, WengineIcon } from './Art'
 import { KitPanel } from './KitPanel'
-import { progressText } from './progress'
 import { ATTRIBUTE_COLOR, fmtInt, fmtPct } from './format'
 
 export function AgentSelect({
@@ -46,6 +47,9 @@ export function AgentSelect({
   )
 }
 
+const RARITY_LABEL: Record<string, string> = { S: 'S-rank', A: 'A-rank', B: 'B-rank' }
+
+/** W-Engines da especialidade do agente, por raridade, com o de assinatura no topo. */
 export function WengineSelect({
   agent,
   value,
@@ -57,35 +61,75 @@ export function WengineSelect({
   onChange: (key: string | null) => void
   label: string
 }) {
-  const own = WENGINES.filter((w) => agent && w.type === agent.specialty)
-  const others = WENGINES.filter((w) => !agent || w.type !== agent.specialty)
-  const describe = (key: string) => {
-    const w = WENGINE_BY_KEY[key]
-    return `${w.name} (${w.rarity})`
-  }
+  const signature = agent ? signatureWengine(agent.key) : null
+  const own = WENGINES.filter((w) => !agent || w.type === agent.specialty)
+  const current = value ? WENGINE_BY_KEY[value] : null
+  const offSpec = current && agent && current.type !== agent.specialty ? current : null
+  const groups = (['S', 'A', 'B'] as const)
+    .map((r) => ({
+      rarity: r,
+      items: own
+        .filter((w) => w.rarity === r)
+        .sort((a, b) => (a.key === signature ? -1 : b.key === signature ? 1 : a.name.localeCompare(b.name))),
+    }))
+    .filter((g) => g.items.length)
   return (
     <label className="field">
       <span>{label}</span>
       <select value={value ?? ''} onChange={(e) => onChange(e.target.value || null)}>
         <option value="">Sem W-Engine</option>
-        {own.length > 0 && (
-          <optgroup label={`${agent ? SPECIALTY_LABELS[agent.specialty] : ''}`}>
-            {own.map((w) => (
+        {offSpec && (
+          <optgroup label="Equipado (outra especialidade, passiva não ativa)">
+            <option value={offSpec.key}>
+              {offSpec.name} ({offSpec.rarity})
+            </option>
+          </optgroup>
+        )}
+        {groups.map((g) => (
+          <optgroup key={g.rarity} label={`${RARITY_LABEL[g.rarity]}${agent ? ` · ${SPECIALTY_LABELS[agent.specialty]}` : ''}`}>
+            {g.items.map((w) => (
               <option key={w.key} value={w.key}>
-                {describe(w.key)}
+                {w.name}
+                {w.key === signature ? ' (assinatura)' : ''}
               </option>
             ))}
           </optgroup>
-        )}
-        <optgroup label="Outras especialidades">
-          {others.map((w) => (
-            <option key={w.key} value={w.key}>
-              {describe(w.key)}
-            </option>
-          ))}
-        </optgroup>
+        ))}
       </select>
     </label>
+  )
+}
+
+/** Mindscape do agente e refino do W-Engine: o que muda de conta para conta (o resto é tratado como no máximo). */
+export function ProgressPicker({ agentKey, compact }: { agentKey: string; compact?: boolean }) {
+  const progress = useStore((s) => s.progressByAgent[agentKey])
+  const setProgress = useStore((s) => s.setProgress)
+  const m = progress?.mindscape ?? 0
+  const r = progress?.wenginePhase ?? 1
+  const update = (mindscape: number, phase: number) => setProgress(agentKey, mindscape === 0 && phase === 1 ? null : accountProgress(mindscape, phase))
+  return (
+    <div className={`progress-pick${compact ? ' compact' : ''}`}>
+      <label className="field">
+        <span>Mindscape</span>
+        <select value={m} onChange={(e) => update(Number(e.target.value), r)}>
+          {[0, 1, 2, 3, 4, 5, 6].map((x) => (
+            <option key={x} value={x}>
+              M{x}
+            </option>
+          ))}
+        </select>
+      </label>
+      <label className="field">
+        <span>Refino</span>
+        <select value={r} onChange={(e) => update(m, Number(e.target.value))}>
+          {[1, 2, 3, 4, 5].map((x) => (
+            <option key={x} value={x}>
+              R{x}
+            </option>
+          ))}
+        </select>
+      </label>
+    </div>
   )
 }
 
@@ -108,7 +152,6 @@ export function AgentPanel() {
   const setAgent = useStore((s) => s.setAgent)
   const setWengine = useStore((s) => s.setWengine)
   const progress = useStore((s) => s.progressByAgent[s.agentKey])
-  const setProgress = useStore((s) => s.setProgress)
   const kitDisabled = useStore((s) => s.kitDisabled)
   const kit = useMemo(() => resolveKit(agentKey, wengineKey, progress, kitDisabled), [agentKey, wengineKey, progress, kitDisabled])
   const agent = AGENT_BY_KEY[agentKey]
@@ -139,6 +182,7 @@ export function AgentPanel() {
         {wengineKey ? <WengineIcon wengineKey={wengineKey} size={44} /> : <span className="art art-fallback" style={{ width: 44, height: 44 }} aria-hidden />}
         <WengineSelect label="W-Engine" agent={agent} value={wengineKey} onChange={setWengine} />
       </div>
+      <ProgressPicker agentKey={agentKey} />
       {summary && (
         <dl className="statline" aria-label="Stats base no nível 60 com núcleo F">
           <div>
@@ -168,15 +212,8 @@ export function AgentPanel() {
         </dl>
       )}
       <p className="hint">
-        {progress
-          ? `${progressText(progress).agent}, W-Engine ${progressText(progress).wengine}, do perfil importado pelo UID.`
-          : 'Nível 60, núcleo F e W-Engine 60/60.'}
+        Nível 60, núcleo F, habilidades no 12 e W-Engine 60/60; mindscape e refino como escolhidos acima (vêm do UID quando importado).
         {wengine ? ` Secundário do W-Engine: ${SECOND_LABELS[wengine.secondStat] ?? wengine.secondStat}.` : ''} O que falta do kit entra como buff manual.{' '}
-        {progress && (
-          <button className="linkish" onClick={() => setProgress(agentKey, null)}>
-            Calcular no nível 60
-          </button>
-        )}
       </p>
       <KitPanel agentKey={agentKey} wengineKey={wengineKey} kit={kit} compact />
     </section>

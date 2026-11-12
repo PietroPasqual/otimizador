@@ -66,7 +66,8 @@ describe('importação pelo UID (Enka)', () => {
     expect(r.nickname).toBe('Proxy')
     expect(r.agents).toEqual(['Ellen', 'Soukaku'])
     expect(r.wengineByAgent).toEqual({ Ellen: 'DeepSeaVisitor' })
-    expect(r.progressByAgent.Ellen).toEqual({ level: 50, promotion: 5, core: 4, mindscape: 2, wengineLevel: 50, wengineBreak: 4, wenginePhase: 1 })
+    // nível, núcleo e nível do W-Engine da conta são ignorados (tratados como no máximo); mindscape e refino ficam
+    expect(r.progressByAgent.Ellen).toEqual({ level: 60, promotion: 6, core: 6, mindscape: 2, wengineLevel: 60, wengineBreak: 5, wenginePhase: 1 })
     expect(r.discs).toEqual([
       {
         id: 'enka_609',

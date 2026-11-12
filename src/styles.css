@@ -731,6 +731,17 @@ details.disclosure > summary {
   gap: 8px;
 }
 
+.progress-pick {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+  margin-top: 8px;
+}
+
+.progress-pick.compact {
+  margin-top: 6px;
+}
+
 .pick-row {
   display: grid;
   grid-template-columns: 44px minmax(0, 1fr);

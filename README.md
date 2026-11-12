@@ -10,8 +10,10 @@ Genshin e Star Rail podem entrar como novos pacotes sem mexer no solver.
 ## O que já faz
 
 - **Puxar pelo UID**: digite o UID do jogo e o site traz os agentes da vitrine do perfil (até 6) com W-Engine, nível,
-  núcleo, mindscape e os 6 discos, pela API pública do [Enka.Network](https://enka.network). Os stats passam a usar o nível
-  e o núcleo reais. Só aparecem os agentes que estão na vitrine do perfil, com os detalhes visíveis.
+  núcleo, mindscape e os 6 discos, pela API pública do [Enka.Network](https://enka.network). Da conta só contam os discos,
+  o W-Engine (e o refino dele) e o mindscape: o agente é tratado como nível 60, núcleo F e habilidades no 12, e o
+  W-Engine como 60/60. Mindscape e refino também podem ser escolhidos na tela. Só aparecem os agentes que estão na
+  vitrine do perfil, com os detalhes visíveis.
 - **Avaliar builds** (aba inicial): para cada agente com discos equipados no inventário, mostra retrato, W-Engine, stats
   em combate, os 6 discos com os rolls de cada substat e uma **nota de SSS a D**, sem precisar rodar a busca.
   - A nota segue o [Benchmark Scoring do Fribbels](https://github.com/fribbels/hsr-optimizer/blob/main/docs/guides/en/benchmarks.md),
@@ -59,7 +61,7 @@ Genshin e Star Rail podem entrar como novos pacotes sem mexer no solver.
 - **Importa discos** no formato ZOOD (export do [Zenless Optimizer](https://frzyc.github.io/zenless-optimizer/), que tem
   scanner por screenshot). Também gera um inventário de exemplo, com builds já equipadas em seis agentes.
 - **Agente + W-Engine** no nível 60 com núcleo F, a partir dos dados do jogo (62 agentes, 103 W-Engines, 30 sets).
-  O W-Engine padrão de cada agente é o de assinatura.
+  O W-Engine padrão de cada agente é o de assinatura, e o seletor só mostra os W-Engines da especialidade do agente.
 - **Modo solo ou com time.** Com time, cada teammate usa os discos equipados nele no inventário (ou stats digitados), e os
   buffs entram na conta: efeitos de 4 peças de time (Swing Jazz, Astral Voice, Moonlight Lullaby, King of the Summit…)
   e kits de suportes pré-configurados (Astra Yao, Nicole, Lucia, Yuzuha, Rina, Soukaku, Caesar, Lycaon, Qingyi, Trigger),

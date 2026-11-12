@@ -4,7 +4,7 @@ import { AGENT_BY_KEY, AGENTS, defaultWengineFor } from '../games/zzz/data'
 import { defaultRows } from '../games/zzz/defaults'
 import type { EnkaImport } from '../games/zzz/enka'
 import type { StatKey } from '../games/zzz/layout'
-import type { AgentProgress } from '../games/zzz/level'
+import { type AgentProgress, accountProgress } from '../games/zzz/level'
 import { AGENT_PRESETS } from '../games/zzz/kit'
 import { defaultSetControls } from '../games/zzz/sets'
 import { emptyManualStats, type TeammateConfig } from '../games/zzz/team'
@@ -218,10 +218,16 @@ export const useStore = create<AppState>()(
     }),
     {
       name: 'otimizador-zzz',
-      version: 3,
+      version: 4,
       // v2: agentes com preset de kit trocam o combo genérico salvo pelo do preset.
       migrate: (persisted, version) => {
         const p = (persisted ?? {}) as Partial<AppState>
+        // v4: da conta só valem mindscape e refino; nível, núcleo e nível do W-Engine passam a ser o máximo.
+        if (version < 4 && p.progressByAgent) {
+          p.progressByAgent = Object.fromEntries(
+            Object.entries(p.progressByAgent).map(([k, v]) => [k, accountProgress(v.mindscape ?? 0, v.wenginePhase ?? 1)]),
+          )
+        }
         if (version < 3 && p.rowsByAgent) {
           // v3: todo agente ganhou combo com multiplicadores reais; o combo genérico salvo é trocado.
           const rowsByAgent: AppState['rowsByAgent'] = {}

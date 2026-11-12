@@ -1,7 +1,7 @@
 import assets from './data/assets.json'
 import { AGENTS, WENGINE_BY_KEY } from './data'
 import { SLOT_MAIN_KEYS, SUB_ROLL } from './discs'
-import type { AgentProgress } from './level'
+import { type AgentProgress, accountProgress } from './level'
 import { SET_INDEX } from './sets'
 import { DISC_SUB_KEYS, type Disc, type DiscMainKey, type DiscRarity, type DiscSlot, type DiscSubKey } from './types'
 
@@ -177,15 +177,8 @@ export function parseEnka(data: unknown, uid = ''): EnkaImport {
     const wengineKey = w ? WENGINE_BY_ID[String(num(w.Id))] : undefined
     if (wengineKey && WENGINE_BY_KEY[wengineKey]) wengineByAgent[agentKey] = wengineKey
     else if (w) warnings.add(`W-Engine desconhecido (id ${num(w.Id)})`)
-    progressByAgent[agentKey] = {
-      level: num(a.Level, 60),
-      promotion: num(a.PromotionLevel, 6),
-      core: num(a.CoreSkillEnhancement, 6),
-      mindscape: num(a.TalentLevel),
-      wengineLevel: w ? num(w.Level, 60) : 60,
-      wengineBreak: w ? num(w.BreakLevel, 5) : 5,
-      wenginePhase: w ? num(w.UpgradeLevel, 1) : 1,
-    }
+    // Da conta só valem mindscape e refino do W-Engine; nível, núcleo e nível do W-Engine são tratados como no máximo.
+    progressByAgent[agentKey] = accountProgress(num(a.TalentLevel), w ? num(w.UpgradeLevel, 1) : 1)
     for (const raw of list(a.EquippedList)) {
       const d = parseDisc(raw, agentKey, warnings)
       if (d) discs.push(d)

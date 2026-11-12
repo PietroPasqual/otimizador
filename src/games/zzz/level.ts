@@ -35,6 +35,11 @@ export const CORE_LETTERS = ['—', 'A', 'B', 'C', 'D', 'E', 'F']
 
 export const MAX_PROGRESS: AgentProgress = { level: 60, promotion: 6, core: 6, mindscape: 0, wengineLevel: 60, wengineBreak: 5, wenginePhase: 1 }
 
+/** O que vem da conta: só mindscape e refino do W-Engine; o resto é tratado como no máximo (nível 60, núcleo F, 60/60). */
+export function accountProgress(mindscape: number, wenginePhase: number): AgentProgress {
+  return { ...MAX_PROGRESS, mindscape: Math.max(0, Math.min(6, mindscape)), wenginePhase: Math.max(1, Math.min(5, wenginePhase)) }
+}
+
 export const isMaxed = (p: AgentProgress) => p.level >= 60 && p.core >= 6 && p.wengineLevel >= 60 && p.wengineBreak >= 5
 
 /** HP, ATK e DEF base e stats de núcleo no nível, ascensão e núcleo dados. Fórmula da documentação do Enka. */
