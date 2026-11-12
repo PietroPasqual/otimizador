@@ -10,6 +10,8 @@ import { useStore } from '../state/store'
 import { AgentIcon, WengineIcon } from './Art'
 import { KitPanel } from './KitPanel'
 import { WenginePicker } from './WenginePicker'
+import { AgentPicker } from './AgentPicker'
+import { equippedAgents } from '../app/evaluate'
 import { ATTRIBUTE_COLOR, fmtInt, fmtPct } from './format'
 
 export function AgentSelect({
@@ -156,6 +158,8 @@ export function AgentPanel() {
   const kitDisabled = useStore((s) => s.kitDisabled)
   const kit = useMemo(() => resolveKit(agentKey, wengineKey, progress, kitDisabled), [agentKey, wengineKey, progress, kitDisabled])
   const agent = AGENT_BY_KEY[agentKey]
+  const discs = useStore((s) => s.discs)
+  const withDiscs = useMemo(() => new Set(equippedAgents(discs)), [discs])
   const wengine = wengineKey ? WENGINE_BY_KEY[wengineKey] : null
 
   const summary = useMemo(() => {
@@ -177,7 +181,7 @@ export function AgentPanel() {
       </h2>
       <div className="pick-row">
         <AgentIcon agentKey={agentKey} size={44} decorative />
-        <AgentSelect label="Quem otimizar" value={agentKey} onChange={(k) => k && setAgent(k)} />
+        <AgentPicker label="Quem otimizar" value={agentKey} onChange={(k) => k && setAgent(k)} highlight={withDiscs} />
       </div>
       <div className="pick-row" style={{ marginTop: 8 }}>
         {wengineKey ? <WengineIcon wengineKey={wengineKey} size={44} /> : <span className="art art-fallback" style={{ width: 44, height: 44 }} aria-hidden />}

@@ -10,7 +10,8 @@ import { BUILD_GRADES, type DiscScore, ROLLS_PER_DISC, type SetCombo } from '../
 import { SET_BY_KEY } from '../games/zzz/sets'
 import { DISC_SLOTS, DISC_SUB_KEYS, type DiscSubKey } from '../games/zzz/types'
 import { useStore } from '../state/store'
-import { AgentSelect, ProgressPicker } from './AgentPanel'
+import { ProgressPicker } from './AgentPanel'
+import { AgentPicker } from './AgentPicker'
 import { WenginePicker } from './WenginePicker'
 import { AgentIcon, GradeBadge, SetIcon, WengineIcon } from './Art'
 import { fmtInt, fmtOne, fmtPct } from './format'
@@ -74,7 +75,7 @@ function Roster({ evals, selected, onSelect }: { evals: Evaluation[]; selected: 
         </ul>
       )}
       <div style={{ marginTop: evals.length ? 12 : 0 }}>
-        <AgentSelect label="Ver outro agente" value={selected} onChange={(k) => k && onSelect(k)} />
+        <AgentPicker label="Ver outro agente" value={selected} onChange={(k) => k && onSelect(k)} highlight={new Set(evals.map((e) => e.agentKey))} />
       </div>
     </section>
   )

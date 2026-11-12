@@ -6,7 +6,8 @@ import { BUFFABLE_KEYS, PERCENT_KEYS, STAT_LABELS, type StatKey } from '../games
 import { DISC_SETS, SET_BY_KEY } from '../games/zzz/sets'
 import { computeTeammate, kitControlValue, type TeammateConfig, type TeammateKitView } from '../games/zzz/team'
 import { type ManualBuff, useStore } from '../state/store'
-import { AgentSelect } from './AgentPanel'
+import { AgentPicker } from './AgentPicker'
+import { equippedAgents } from '../app/evaluate'
 import { WenginePicker } from './WenginePicker'
 import { fmtInt, fmtPct, fmtStat } from './format'
 import { TeammateKit } from './KitPanel'
@@ -27,6 +28,7 @@ function Teammate({ index, config, view }: { index: number; config: TeammateConf
   const update = useStore((s) => s.updateTeammate)
   const mainKey = useStore((s) => s.agentKey)
   const discs = useStore((s) => s.discs)
+  const withDiscs = useMemo(() => new Set(equippedAgents(discs)), [discs])
   const progressByAgent = useStore((s) => s.progressByAgent)
   const kitControls = useStore((s) => s.kitControls)
   const setKitControl = useStore((s) => s.setKitControl)
@@ -37,7 +39,14 @@ function Teammate({ index, config, view }: { index: number; config: TeammateConf
   return (
     <div className="teammate">
       <div className="grid-2">
-        <AgentSelect label={`Teammate ${index + 1}`} value={config.agentKey} exclude={mainKey} allowEmpty onChange={(k) => update(index, { agentKey: k })} />
+        <AgentPicker
+          label={`Teammate ${index + 1}`}
+          value={config.agentKey}
+          exclude={mainKey}
+          allowEmpty
+          onChange={(k) => update(index, { agentKey: k })}
+          highlight={withDiscs}
+        />
         <WenginePicker label="W-Engine" agent={agent} value={config.wengineKey} onChange={(k) => update(index, { wengineKey: k })} />
       </div>
       {agent && (
