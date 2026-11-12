@@ -63,9 +63,10 @@ npm run bench      # benchmark com inventário sintético (DISCS=1200 npm run be
 
 ### Deploy
 
-- **GitHub Pages**: o workflow em `.github/workflows/deploy.yml` testa, builda e publica a cada push na `main`.
-  Ative em *Settings → Pages → Source: GitHub Actions*.
-- **Vercel**: importe o repositório; o preset Vite funciona sem configuração.
+- **Cloudflare Pages**: conecte o repositório em *Workers & Pages → Create → Pages → Connect to Git*,
+  com o preset **Vite** (build `npm run build`, saída `dist`). A versão do Node vem de `.node-version`.
+  Cada push na `main` publica; outros branches ganham URL de preview.
+- O workflow `.github/workflows/ci.yml` roda testes e build a cada push e PR.
 
 ### Atualizando os dados do jogo
 
