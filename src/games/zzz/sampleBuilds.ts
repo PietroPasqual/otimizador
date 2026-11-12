@@ -3,6 +3,7 @@ import { defaultRows } from './defaults'
 import { SLOT_MAIN_KEYS } from './discs'
 import { prepareZzz } from './problem'
 import { rng, sampleDiscs } from './sample'
+import { recommendedFor } from './kit'
 import { makeFullEvaluator, perfectBuild, subWeights } from './score'
 import { defaultSetControls } from './sets'
 import { DISC_SLOTS, DISC_SUB_KEYS, type Disc, type DiscMainKey, type DiscSubKey } from './types'
@@ -43,7 +44,7 @@ function demoBuild(agentKey: string, quality: number, seed: number): Disc[] {
     topK: 1,
   })
   const evaluate = makeFullEvaluator(prep.config)
-  const ideal = perfectBuild(prep, evaluate)
+  const ideal = perfectBuild(prep, evaluate, recommendedFor(agentKey))
   const weights = subWeights(evaluate, Float64Array.from(prep.config.constants))
   const r = rng(seed)
   const pickWeighted = <T>(items: T[], w: (x: T) => number): T => {

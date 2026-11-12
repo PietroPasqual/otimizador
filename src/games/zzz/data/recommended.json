@@ -1,0 +1,1759 @@
+{
+ "Alice": {
+  "four": [
+   "FangedMetal"
+  ],
+  "two": [
+   "PhaethonsMelody"
+  ],
+  "mains": {
+   "4": [
+    "anomProf"
+   ],
+   "5": [
+    "physical_dmg_",
+    "pen_"
+   ],
+   "6": [
+    "anomMas_"
+   ]
+  },
+  "subs": [
+   "anomProf",
+   "atk_",
+   "pen"
+  ],
+  "sources": [
+   {
+    "label": "GenshinBuilds: Alice",
+    "url": "https://genshin-builds.com/en/zenless/characters/alice"
+   }
+  ]
+ },
+ "Anby": {
+  "four": [
+   "ShockstarDisco"
+  ],
+  "two": [
+   "SwingJazz"
+  ],
+  "mains": {
+   "4": [
+    "crit_",
+    "crit_dmg_"
+   ],
+   "5": [
+    "electric_dmg_"
+   ],
+   "6": [
+    "impact_"
+   ]
+  },
+  "subs": [
+   "crit_dmg_",
+   "crit_",
+   "atk_",
+   "atk"
+  ],
+  "sources": [
+   {
+    "label": "GenshinBuilds: Anby",
+    "url": "https://genshin-builds.com/en/zenless/characters/anby"
+   }
+  ]
+ },
+ "Anton": {
+  "four": [
+   "DawnsBloom"
+  ],
+  "two": [
+   "SwingJazz"
+  ],
+  "mains": {
+   "4": [
+    "crit_",
+    "crit_dmg_"
+   ],
+   "5": [
+    "electric_dmg_",
+    "pen_"
+   ],
+   "6": [
+    "atk_"
+   ]
+  },
+  "subs": [
+   "crit_",
+   "crit_dmg_",
+   "atk_",
+   "pen"
+  ],
+  "sources": [
+   {
+    "label": "GenshinBuilds: Anton",
+    "url": "https://genshin-builds.com/en/zenless/characters/anton"
+   }
+  ]
+ },
+ "Aria": {
+  "four": [
+   "ShiningAria"
+  ],
+  "two": [
+   "PhaethonsMelody"
+  ],
+  "mains": {
+   "4": [
+    "anomProf"
+   ],
+   "5": [
+    "ether_dmg_"
+   ],
+   "6": [
+    "anomMas_"
+   ]
+  },
+  "subs": [
+   "anomProf",
+   "atk_",
+   "pen"
+  ],
+  "sources": [
+   {
+    "label": "GenshinBuilds: Aria",
+    "url": "https://genshin-builds.com/en/zenless/characters/aria"
+   }
+  ]
+ },
+ "AstraYao": {
+  "four": [
+   "AstralVoice"
+  ],
+  "two": [
+   "SwingJazz"
+  ],
+  "mains": {
+   "4": [
+    "atk_"
+   ],
+   "5": [
+    "atk_"
+   ],
+   "6": [
+    "enerRegen_",
+    "atk_"
+   ]
+  },
+  "subs": [
+   "atk_",
+   "crit_",
+   "crit_dmg_"
+  ],
+  "sources": [
+   {
+    "label": "GenshinBuilds: Astra Yao",
+    "url": "https://genshin-builds.com/en/zenless/characters/astra_yao"
+   }
+  ]
+ },
+ "Banyue": {
+  "four": [
+   "YunkuiTales"
+  ],
+  "two": [
+   "BranchBladeSong"
+  ],
+  "mains": {
+   "4": [
+    "crit_dmg_",
+    "crit_"
+   ],
+   "5": [
+    "fire_dmg_"
+   ],
+   "6": [
+    "hp_"
+   ]
+  },
+  "subs": [
+   "crit_",
+   "crit_dmg_",
+   "hp_",
+   "atk_"
+  ],
+  "sources": [
+   {
+    "label": "GenshinBuilds: Banyue",
+    "url": "https://genshin-builds.com/en/zenless/characters/banyue"
+   }
+  ]
+ },
+ "Ben": {
+  "four": [
+   "SwingJazz"
+  ],
+  "two": [
+   "SoulRock"
+  ],
+  "mains": {
+   "4": [
+    "def_"
+   ],
+   "5": [
+    "def_"
+   ],
+   "6": [
+    "enerRegen_",
+    "impact_"
+   ]
+  },
+  "subs": [
+   "def_",
+   "crit_",
+   "crit_dmg_"
+  ],
+  "sources": [
+   {
+    "label": "GenshinBuilds: Ben",
+    "url": "https://genshin-builds.com/en/zenless/characters/ben"
+   }
+  ]
+ },
+ "Billy": {
+  "four": [
+   "DawnsBloom"
+  ],
+  "two": [
+   "PufferElectro"
+  ],
+  "mains": {
+   "4": [
+    "crit_",
+    "crit_dmg_"
+   ],
+   "5": [
+    "physical_dmg_"
+   ],
+   "6": [
+    "atk_"
+   ]
+  },
+  "subs": [
+   "crit_dmg_",
+   "crit_",
+   "atk_"
+  ],
+  "sources": [
+   {
+    "label": "GenshinBuilds: Billy",
+    "url": "https://genshin-builds.com/en/zenless/characters/billy"
+   }
+  ]
+ },
+ "Burnice": {
+  "four": [
+   "ChaosJazz"
+  ],
+  "two": [
+   "InfernoMetal"
+  ],
+  "mains": {
+   "4": [
+    "anomProf"
+   ],
+   "5": [
+    "fire_dmg_",
+    "pen_"
+   ],
+   "6": [
+    "anomMas_"
+   ]
+  },
+  "subs": [
+   "anomProf",
+   "atk_",
+   "pen"
+  ],
+  "sources": [
+   {
+    "label": "GenshinBuilds: Burnice",
+    "url": "https://genshin-builds.com/en/zenless/characters/burnice"
+   }
+  ]
+ },
+ "Caesar": {
+  "four": [
+   "ProtoPunk"
+  ],
+  "two": [
+   "ShockstarDisco"
+  ],
+  "mains": {
+   "4": [
+    "crit_"
+   ],
+   "5": [
+    "physical_dmg_",
+    "pen_"
+   ],
+   "6": [
+    "impact_"
+   ]
+  },
+  "subs": [
+   "crit_",
+   "crit_dmg_",
+   "atk_",
+   "pen"
+  ],
+  "sources": [
+   {
+    "label": "GenshinBuilds: Caesar",
+    "url": "https://genshin-builds.com/en/zenless/characters/caesar"
+   }
+  ]
+ },
+ "Cissia": {
+  "four": [
+   "DawnsBloom"
+  ],
+  "two": [
+   "SwingJazz"
+  ],
+  "mains": {
+   "4": [
+    "crit_",
+    "crit_dmg_"
+   ],
+   "5": [
+    "atk_",
+    "electric_dmg_"
+   ],
+   "6": [
+    "enerRegen_"
+   ]
+  },
+  "subs": [
+   "crit_",
+   "atk_",
+   "atk",
+   "crit_dmg_"
+  ],
+  "sources": [
+   {
+    "label": "GenshinBuilds: Cissia",
+    "url": "https://genshin-builds.com/en/zenless/characters/cissia"
+   }
+  ]
+ },
+ "Claret": {
+  "four": [
+   "ThornedRose"
+  ],
+  "two": [
+   "WoodpeckerElectro"
+  ],
+  "mains": {
+   "4": [
+    "def_"
+   ],
+   "5": [
+    "electric_dmg_",
+    "pen_"
+   ],
+   "6": [
+    "def_"
+   ]
+  },
+  "subs": [
+   "crit_",
+   "def_"
+  ],
+  "sources": [
+   {
+    "label": "GenshinBuilds: Claret",
+    "url": "https://genshin-builds.com/en/zenless/characters/claret"
+   }
+  ]
+ },
+ "Corin": {
+  "four": [
+   "FangedMetal"
+  ],
+  "two": [
+   "WoodpeckerElectro"
+  ],
+  "mains": {
+   "4": [
+    "crit_",
+    "crit_dmg_"
+   ],
+   "5": [
+    "physical_dmg_"
+   ],
+   "6": [
+    "atk_"
+   ]
+  },
+  "subs": [
+   "crit_dmg_",
+   "crit_",
+   "atk_"
+  ],
+  "sources": [
+   {
+    "label": "GenshinBuilds: Corin",
+    "url": "https://genshin-builds.com/en/zenless/characters/corin"
+   }
+  ]
+ },
+ "Dialyn": {
+  "four": [
+   "KingOfTheSummit"
+  ],
+  "two": [
+   "WoodpeckerElectro"
+  ],
+  "mains": {
+   "4": [
+    "crit_"
+   ],
+   "5": [
+    "physical_dmg_",
+    "atk_"
+   ],
+   "6": [
+    "impact_",
+    "enerRegen_"
+   ]
+  },
+  "subs": [
+   "crit_",
+   "crit_dmg_",
+   "atk_"
+  ],
+  "sources": [
+   {
+    "label": "GenshinBuilds: Dialyn",
+    "url": "https://genshin-builds.com/en/zenless/characters/dialyn"
+   }
+  ]
+ },
+ "Ellen": {
+  "four": [
+   "PolarMetal"
+  ],
+  "two": [
+   "WoodpeckerElectro"
+  ],
+  "mains": {
+   "4": [
+    "crit_",
+    "crit_dmg_"
+   ],
+   "5": [
+    "ice_dmg_"
+   ],
+   "6": [
+    "atk_"
+   ]
+  },
+  "subs": [
+   "crit_dmg_",
+   "crit_",
+   "atk_"
+  ],
+  "sources": [
+   {
+    "label": "GenshinBuilds: Ellen",
+    "url": "https://genshin-builds.com/en/zenless/characters/ellen"
+   }
+  ]
+ },
+ "Evelyn": {
+  "four": [
+   "WoodpeckerElectro"
+  ],
+  "two": [
+   "InfernoMetal"
+  ],
+  "mains": {
+   "4": [
+    "crit_",
+    "crit_dmg_"
+   ],
+   "5": [
+    "fire_dmg_"
+   ],
+   "6": [
+    "atk_"
+   ]
+  },
+  "subs": [
+   "crit_",
+   "crit_dmg_",
+   "atk_",
+   "pen"
+  ],
+  "sources": [
+   {
+    "label": "GenshinBuilds: Evelyn",
+    "url": "https://genshin-builds.com/en/zenless/characters/evelyn"
+   }
+  ]
+ },
+ "Grace": {
+  "four": [
+   "FreedomBlues"
+  ],
+  "two": [
+   "SwingJazz"
+  ],
+  "mains": {
+   "4": [
+    "anomProf"
+   ],
+   "5": [
+    "electric_dmg_",
+    "pen_"
+   ],
+   "6": [
+    "anomMas_"
+   ]
+  },
+  "subs": [
+   "anomProf",
+   "atk_",
+   "pen"
+  ],
+  "sources": [
+   {
+    "label": "GenshinBuilds: Grace",
+    "url": "https://genshin-builds.com/en/zenless/characters/grace"
+   }
+  ]
+ },
+ "Harumasa": {
+  "four": [
+   "ShadowHarmony"
+  ],
+  "two": [
+   "BranchBladeSong"
+  ],
+  "mains": {
+   "4": [
+    "crit_",
+    "crit_dmg_"
+   ],
+   "5": [
+    "electric_dmg_"
+   ],
+   "6": [
+    "atk_"
+   ]
+  },
+  "subs": [
+   "crit_dmg_",
+   "crit_",
+   "atk_",
+   "pen"
+  ],
+  "sources": [
+   {
+    "label": "GenshinBuilds: Harumasa",
+    "url": "https://genshin-builds.com/en/zenless/characters/harumasa"
+   }
+  ]
+ },
+ "Hugo": {
+  "four": [
+   "PufferElectro"
+  ],
+  "two": [
+   "WoodpeckerElectro"
+  ],
+  "mains": {
+   "4": [
+    "crit_",
+    "crit_dmg_"
+   ],
+   "5": [
+    "ice_dmg_"
+   ],
+   "6": [
+    "atk_"
+   ]
+  },
+  "subs": [
+   "crit_",
+   "crit_dmg_",
+   "atk_"
+  ],
+  "sources": [
+   {
+    "label": "GenshinBuilds: Hugo",
+    "url": "https://genshin-builds.com/en/zenless/characters/hugo"
+   }
+  ]
+ },
+ "JuFufu": {
+  "four": [
+   "KingOfTheSummit"
+  ],
+  "two": [
+   "WoodpeckerElectro"
+  ],
+  "mains": {
+   "4": [
+    "crit_",
+    "atk_"
+   ],
+   "5": [
+    "atk_"
+   ],
+   "6": [
+    "impact_"
+   ]
+  },
+  "subs": [
+   "atk_",
+   "crit_"
+  ],
+  "sources": [
+   {
+    "label": "GenshinBuilds: Ju Fufu",
+    "url": "https://genshin-builds.com/en/zenless/characters/ju_fufu"
+   }
+  ]
+ },
+ "Koleda": {
+  "four": [
+   "KingOfTheSummit"
+  ],
+  "two": [
+   "ShockstarDisco"
+  ],
+  "mains": {
+   "4": [
+    "crit_"
+   ],
+   "5": [
+    "fire_dmg_",
+    "atk_"
+   ],
+   "6": [
+    "impact_"
+   ]
+  },
+  "subs": [
+   "crit_dmg_",
+   "crit_"
+  ],
+  "sources": [
+   {
+    "label": "GenshinBuilds: Koleda",
+    "url": "https://genshin-builds.com/en/zenless/characters/koleda"
+   }
+  ]
+ },
+ "Lighter": {
+  "four": [
+   "KingOfTheSummit"
+  ],
+  "two": [
+   "SwingJazz"
+  ],
+  "mains": {
+   "4": [
+    "crit_",
+    "crit_dmg_"
+   ],
+   "5": [
+    "fire_dmg_",
+    "atk_"
+   ],
+   "6": [
+    "impact_"
+   ]
+  },
+  "subs": [
+   "crit_dmg_",
+   "crit_",
+   "atk_"
+  ],
+  "sources": [
+   {
+    "label": "GenshinBuilds: Lighter",
+    "url": "https://genshin-builds.com/en/zenless/characters/lighter"
+   }
+  ]
+ },
+ "Lucia": {
+  "four": [
+   "MoonlightLullaby"
+  ],
+  "two": [
+   "YunkuiTales"
+  ],
+  "mains": {
+   "4": [
+    "hp_"
+   ],
+   "5": [
+    "hp_"
+   ],
+   "6": [
+    "hp_",
+    "enerRegen_"
+   ]
+  },
+  "subs": [
+   "hp_",
+   "hp",
+   "crit_"
+  ],
+  "sources": [
+   {
+    "label": "GenshinBuilds: Lucia",
+    "url": "https://genshin-builds.com/en/zenless/characters/lucia"
+   }
+  ]
+ },
+ "Lucy": {
+  "four": [
+   "AstralVoice"
+  ],
+  "two": [
+   "SwingJazz"
+  ],
+  "mains": {
+   "4": [
+    "crit_",
+    "crit_dmg_",
+    "atk_"
+   ],
+   "5": [
+    "atk_"
+   ],
+   "6": [
+    "atk_",
+    "enerRegen_"
+   ]
+  },
+  "subs": [
+   "crit_dmg_",
+   "crit_",
+   "atk_"
+  ],
+  "sources": [
+   {
+    "label": "GenshinBuilds: Lucy",
+    "url": "https://genshin-builds.com/en/zenless/characters/lucy"
+   }
+  ]
+ },
+ "Lycaon": {
+  "four": [
+   "ShockstarDisco"
+  ],
+  "two": [
+   "SwingJazz"
+  ],
+  "mains": {
+   "4": [
+    "crit_",
+    "crit_dmg_"
+   ],
+   "5": [
+    "ice_dmg_"
+   ],
+   "6": [
+    "impact_"
+   ]
+  },
+  "subs": [
+   "crit_dmg_",
+   "crit_"
+  ],
+  "sources": [
+   {
+    "label": "GenshinBuilds: Lycaon",
+    "url": "https://genshin-builds.com/en/zenless/characters/lycaon"
+   }
+  ]
+ },
+ "Manato": {
+  "four": [
+   "YunkuiTales"
+  ],
+  "two": [
+   "BranchBladeSong"
+  ],
+  "mains": {
+   "4": [
+    "crit_",
+    "crit_dmg_"
+   ],
+   "5": [
+    "fire_dmg_"
+   ],
+   "6": [
+    "hp_"
+   ]
+  },
+  "subs": [
+   "crit_",
+   "crit_dmg_",
+   "hp_",
+   "atk_"
+  ],
+  "sources": [
+   {
+    "label": "GenshinBuilds: Manato",
+    "url": "https://genshin-builds.com/en/zenless/characters/manato"
+   }
+  ]
+ },
+ "NangongYu": {
+  "four": [
+   "PhaethonsMelody"
+  ],
+  "two": [
+   "FreedomBlues"
+  ],
+  "mains": {
+   "4": [
+    "anomProf"
+   ],
+   "5": [
+    "ether_dmg_",
+    "pen_"
+   ],
+   "6": [
+    "anomMas_"
+   ]
+  },
+  "subs": [
+   "anomProf",
+   "atk_",
+   "atk",
+   "pen"
+  ],
+  "sources": [
+   {
+    "label": "GenshinBuilds: Nangong Yu",
+    "url": "https://genshin-builds.com/en/zenless/characters/nangong_yu"
+   }
+  ]
+ },
+ "Nekomata": {
+  "four": [
+   "PufferElectro"
+  ],
+  "two": [
+   "WoodpeckerElectro"
+  ],
+  "mains": {
+   "4": [
+    "crit_"
+   ],
+   "5": [
+    "physical_dmg_",
+    "pen_"
+   ],
+   "6": [
+    "atk_"
+   ]
+  },
+  "subs": [
+   "crit_dmg_",
+   "crit_",
+   "atk_",
+   "pen"
+  ],
+  "sources": [
+   {
+    "label": "GenshinBuilds: Nekomata",
+    "url": "https://genshin-builds.com/en/zenless/characters/nekomata"
+   }
+  ]
+ },
+ "Nicole": {
+  "four": [
+   "SwingJazz"
+  ],
+  "two": [
+   "ChaoticMetal"
+  ],
+  "mains": {
+   "4": [
+    "anomProf"
+   ],
+   "5": [
+    "ether_dmg_"
+   ],
+   "6": [
+    "enerRegen_"
+   ]
+  },
+  "subs": [
+   "anomProf"
+  ],
+  "sources": [
+   {
+    "label": "GenshinBuilds: Nicole",
+    "url": "https://genshin-builds.com/en/zenless/characters/nicole"
+   }
+  ]
+ },
+ "Norma": {
+  "four": [
+   "KingOfTheSummit"
+  ],
+  "two": [
+   "WoodpeckerElectro"
+  ],
+  "mains": {
+   "4": [
+    "crit_"
+   ],
+   "5": [
+    "fire_dmg_",
+    "atk_"
+   ],
+   "6": [
+    "impact_",
+    "enerRegen_"
+   ]
+  },
+  "subs": [
+   "crit_",
+   "crit_dmg_",
+   "atk_"
+  ],
+  "sources": [
+   {
+    "label": "GenshinBuilds: Norma",
+    "url": "https://genshin-builds.com/en/zenless/characters/norma"
+   }
+  ]
+ },
+ "OrphieMagus": {
+  "four": [
+   "ShadowHarmony"
+  ],
+  "two": [
+   "SwingJazz"
+  ],
+  "mains": {
+   "4": [
+    "atk_",
+    "crit_"
+   ],
+   "5": [
+    "atk_"
+   ],
+   "6": [
+    "enerRegen_"
+   ]
+  },
+  "subs": [
+   "crit_",
+   "crit_dmg_",
+   "atk_"
+  ],
+  "sources": [
+   {
+    "label": "GenshinBuilds: Orphie & Magus",
+    "url": "https://genshin-builds.com/en/zenless/characters/orphie_magus"
+   }
+  ]
+ },
+ "PanYinhu": {
+  "four": [
+   "AstralVoice"
+  ],
+  "two": [
+   "SwingJazz"
+  ],
+  "mains": {
+   "4": [
+    "atk_"
+   ],
+   "5": [
+    "atk_"
+   ],
+   "6": [
+    "enerRegen_",
+    "atk_"
+   ]
+  },
+  "subs": [
+   "atk_",
+   "crit_",
+   "crit_dmg_"
+  ],
+  "sources": [
+   {
+    "label": "GenshinBuilds: Pan Yinhu",
+    "url": "https://genshin-builds.com/en/zenless/characters/pan_yinhu"
+   }
+  ]
+ },
+ "Piper": {
+  "four": [
+   "FreedomBlues"
+  ],
+  "two": [
+   "SwingJazz"
+  ],
+  "mains": {
+   "4": [
+    "anomProf"
+   ],
+   "5": [
+    "physical_dmg_",
+    "pen_"
+   ],
+   "6": [
+    "anomMas_"
+   ]
+  },
+  "subs": [
+   "anomProf",
+   "atk_",
+   "pen"
+  ],
+  "sources": [
+   {
+    "label": "GenshinBuilds: Piper",
+    "url": "https://genshin-builds.com/en/zenless/characters/piper"
+   }
+  ]
+ },
+ "Promeia": {
+  "four": [
+   "NotesFromTheChained"
+  ],
+  "two": [
+   "PhaethonsMelody"
+  ],
+  "mains": {
+   "4": [
+    "anomProf"
+   ],
+   "5": [
+    "ice_dmg_"
+   ],
+   "6": [
+    "anomMas_"
+   ]
+  },
+  "subs": [
+   "anomProf"
+  ],
+  "sources": [
+   {
+    "label": "GenshinBuilds: Promeia",
+    "url": "https://genshin-builds.com/en/zenless/characters/promeia"
+   }
+  ]
+ },
+ "Pulchra": {
+  "four": [
+   "KingOfTheSummit"
+  ],
+  "two": [
+   "ShockstarDisco"
+  ],
+  "mains": {
+   "4": [
+    "crit_"
+   ],
+   "5": [
+    "physical_dmg_"
+   ],
+   "6": [
+    "impact_"
+   ]
+  },
+  "subs": [
+   "crit_dmg_",
+   "crit_",
+   "atk_"
+  ],
+  "sources": [
+   {
+    "label": "GenshinBuilds: Pulchra",
+    "url": "https://genshin-builds.com/en/zenless/characters/pulchra"
+   }
+  ]
+ },
+ "Pyrois": {
+  "four": [
+   "TheSkyAblaze"
+  ],
+  "two": [
+   "WoodpeckerElectro"
+  ],
+  "mains": {
+   "4": [
+    "crit_",
+    "crit_dmg_"
+   ],
+   "5": [
+    "ether_dmg_",
+    "atk_"
+   ],
+   "6": [
+    "atk_"
+   ]
+  },
+  "subs": [
+   "crit_",
+   "crit_dmg_",
+   "atk_",
+   "atk"
+  ],
+  "sources": [
+   {
+    "label": "GenshinBuilds: Pyrois",
+    "url": "https://genshin-builds.com/en/zenless/characters/pyrois"
+   }
+  ]
+ },
+ "Qingyi": {
+  "four": [
+   "ShockstarDisco"
+  ],
+  "two": [
+   "SwingJazz"
+  ],
+  "mains": {
+   "4": [
+    "crit_",
+    "crit_dmg_"
+   ],
+   "5": [
+    "electric_dmg_",
+    "pen_"
+   ],
+   "6": [
+    "impact_"
+   ]
+  },
+  "subs": [
+   "crit_",
+   "crit_dmg_",
+   "atk_",
+   "pen"
+  ],
+  "sources": [
+   {
+    "label": "GenshinBuilds: Qingyi",
+    "url": "https://genshin-builds.com/en/zenless/characters/qingyi"
+   }
+  ]
+ },
+ "Rina": {
+  "four": [
+   "MoonlightLullaby"
+  ],
+  "two": [
+   "PufferElectro"
+  ],
+  "mains": {
+   "4": [
+    "anomProf"
+   ],
+   "5": [
+    "pen_"
+   ],
+   "6": [
+    "anomMas_",
+    "enerRegen_"
+   ]
+  },
+  "subs": [
+   "anomProf",
+   "pen",
+   "atk_"
+  ],
+  "sources": [
+   {
+    "label": "GenshinBuilds: Rina",
+    "url": "https://genshin-builds.com/en/zenless/characters/rina"
+   }
+  ]
+ },
+ "Roxy": {
+  "four": [
+   "SwingJazz"
+  ],
+  "two": [
+   "WoodpeckerElectro"
+  ],
+  "mains": {
+   "4": [
+    "crit_"
+   ],
+   "5": [
+    "pen_",
+    "wind_dmg_",
+    "atk_"
+   ],
+   "6": [
+    "enerRegen_"
+   ]
+  },
+  "subs": [
+   "crit_",
+   "crit_dmg_",
+   "atk_"
+  ],
+  "sources": [
+   {
+    "label": "GenshinBuilds: Roxy",
+    "url": "https://genshin-builds.com/en/zenless/characters/roxy"
+   }
+  ]
+ },
+ "Seed": {
+  "four": [
+   "DawnsBloom"
+  ],
+  "two": [
+   "WoodpeckerElectro"
+  ],
+  "mains": {
+   "4": [
+    "crit_"
+   ],
+   "5": [
+    "electric_dmg_"
+   ],
+   "6": [
+    "atk_"
+   ]
+  },
+  "subs": [
+   "crit_",
+   "crit_dmg_",
+   "atk_"
+  ],
+  "sources": [
+   {
+    "label": "GenshinBuilds: Seed",
+    "url": "https://genshin-builds.com/en/zenless/characters/seed"
+   }
+  ]
+ },
+ "Seth": {
+  "four": [
+   "ProtoPunk"
+  ],
+  "two": [
+   "HormonePunk"
+  ],
+  "mains": {
+   "4": [
+    "atk_"
+   ],
+   "5": [
+    "atk_"
+   ],
+   "6": [
+    "enerRegen_"
+   ]
+  },
+  "subs": [
+   "atk_",
+   "anomProf"
+  ],
+  "sources": [
+   {
+    "label": "GenshinBuilds: Seth",
+    "url": "https://genshin-builds.com/en/zenless/characters/seth"
+   }
+  ]
+ },
+ "Severian": {
+  "four": [
+   "DawnsBloom"
+  ],
+  "two": [
+   "WoodpeckerElectro"
+  ],
+  "mains": {
+   "4": [
+    "crit_",
+    "crit_dmg_"
+   ],
+   "5": [
+    "wind_dmg_",
+    "pen_",
+    "atk_"
+   ],
+   "6": [
+    "atk_"
+   ]
+  },
+  "subs": [
+   "crit_",
+   "crit_dmg_",
+   "atk_",
+   "pen"
+  ],
+  "sources": [
+   {
+    "label": "Icy Veins: Severian",
+    "url": "https://www.icy-veins.com/zenless-zone-zero/severian-guide-best-builds"
+   },
+   {
+    "label": "U7BUY: Severian",
+    "url": "https://www.u7buy.com/blog/zenless-zone-zero-severian-build/"
+   },
+   {
+    "label": "TopUpLive: Severian",
+    "url": "https://www.topuplive.com/news/zzz-severian-build-guide.html"
+   }
+  ]
+ },
+ "Sigrid": {
+  "four": [
+   "DawnsBloom"
+  ],
+  "two": [
+   "BranchBladeSong"
+  ],
+  "mains": {
+   "4": [
+    "crit_dmg_"
+   ],
+   "5": [
+    "ice_dmg_"
+   ],
+   "6": [
+    "atk_"
+   ]
+  },
+  "subs": [
+   "crit_dmg_",
+   "crit_",
+   "atk_"
+  ],
+  "sources": [
+   {
+    "label": "GenshinBuilds: Sigrid",
+    "url": "https://genshin-builds.com/en/zenless/characters/sigrid"
+   }
+  ]
+ },
+ "Soldier0Anby": {
+  "four": [
+   "ShadowHarmony"
+  ],
+  "two": [
+   "WoodpeckerElectro"
+  ],
+  "mains": {
+   "4": [
+    "crit_"
+   ],
+   "5": [
+    "electric_dmg_"
+   ],
+   "6": [
+    "atk_"
+   ]
+  },
+  "subs": [
+   "crit_dmg_",
+   "crit_",
+   "atk_",
+   "pen"
+  ],
+  "sources": [
+   {
+    "label": "GenshinBuilds: Soldier 0 - Anby",
+    "url": "https://genshin-builds.com/en/zenless/characters/soldier_0_anby"
+   }
+  ]
+ },
+ "Soldier11": {
+  "four": [
+   "DawnsBloom"
+  ],
+  "two": [
+   "WoodpeckerElectro"
+  ],
+  "mains": {
+   "4": [
+    "crit_",
+    "crit_dmg_"
+   ],
+   "5": [
+    "fire_dmg_"
+   ],
+   "6": [
+    "atk_"
+   ]
+  },
+  "subs": [
+   "crit_dmg_",
+   "crit_",
+   "atk_"
+  ],
+  "sources": [
+   {
+    "label": "GenshinBuilds: Soldier 11",
+    "url": "https://genshin-builds.com/en/zenless/characters/soldier_11"
+   }
+  ]
+ },
+ "Soukaku": {
+  "four": [
+   "MoonlightLullaby"
+  ],
+  "two": [
+   "HormonePunk"
+  ],
+  "mains": {
+   "4": [
+    "atk_"
+   ],
+   "5": [
+    "atk_"
+   ],
+   "6": [
+    "atk_",
+    "enerRegen_"
+   ]
+  },
+  "subs": [
+   "atk_",
+   "crit_",
+   "crit_dmg_"
+  ],
+  "sources": [
+   {
+    "label": "GenshinBuilds: Soukaku",
+    "url": "https://genshin-builds.com/en/zenless/characters/soukaku"
+   }
+  ]
+ },
+ "StarlightBilly": {
+  "four": [
+   "YunkuiTales"
+  ],
+  "two": [
+   "WoodpeckerElectro"
+  ],
+  "mains": {
+   "4": [
+    "crit_",
+    "crit_dmg_"
+   ],
+   "5": [
+    "physical_dmg_",
+    "hp_"
+   ],
+   "6": [
+    "hp_"
+   ]
+  },
+  "subs": [
+   "crit_",
+   "crit_dmg_",
+   "hp_"
+  ],
+  "sources": [
+   {
+    "label": "GenshinBuilds: Starlight - Billy",
+    "url": "https://genshin-builds.com/en/zenless/characters/starlight_billy"
+   }
+  ]
+ },
+ "Sunna": {
+  "four": [
+   "MoonlightLullaby"
+  ],
+  "two": [
+   "AstralVoice"
+  ],
+  "mains": {
+   "4": [
+    "atk_"
+   ],
+   "5": [
+    "atk_"
+   ],
+   "6": [
+    "enerRegen_",
+    "atk_"
+   ]
+  },
+  "subs": [
+   "atk_",
+   "crit_",
+   "crit_dmg_"
+  ],
+  "sources": [
+   {
+    "label": "GenshinBuilds: Sunna",
+    "url": "https://genshin-builds.com/en/zenless/characters/sunna"
+   }
+  ]
+ },
+ "Trigger": {
+  "four": [
+   "ShadowHarmony"
+  ],
+  "two": [
+   "WoodpeckerElectro"
+  ],
+  "mains": {
+   "4": [
+    "crit_"
+   ],
+   "5": [
+    "electric_dmg_"
+   ],
+   "6": [
+    "impact_"
+   ]
+  },
+  "subs": [
+   "crit_",
+   "crit_dmg_",
+   "atk_"
+  ],
+  "sources": [
+   {
+    "label": "GenshinBuilds: Trigger",
+    "url": "https://genshin-builds.com/en/zenless/characters/trigger"
+   }
+  ]
+ },
+ "Vivian": {
+  "four": [
+   "PhaethonsMelody"
+  ],
+  "two": [
+   "ChaosJazz"
+  ],
+  "mains": {
+   "4": [
+    "anomProf"
+   ],
+   "5": [
+    "ether_dmg_",
+    "pen_"
+   ],
+   "6": [
+    "anomMas_"
+   ]
+  },
+  "subs": [
+   "anomProf",
+   "atk_",
+   "pen"
+  ],
+  "sources": [
+   {
+    "label": "GenshinBuilds: Vivian",
+    "url": "https://genshin-builds.com/en/zenless/characters/vivian"
+   }
+  ]
+ },
+ "Yanagi": {
+  "four": [
+   "ThunderMetal"
+  ],
+  "two": [
+   "ChaosJazz"
+  ],
+  "mains": {
+   "4": [
+    "anomProf"
+   ],
+   "5": [
+    "electric_dmg_",
+    "pen_"
+   ],
+   "6": [
+    "atk_",
+    "anomMas_"
+   ]
+  },
+  "subs": [
+   "anomProf",
+   "atk_",
+   "pen"
+  ],
+  "sources": [
+   {
+    "label": "GenshinBuilds: Yanagi",
+    "url": "https://genshin-builds.com/en/zenless/characters/yanagi"
+   }
+  ]
+ },
+ "Yidhari": {
+  "four": [
+   "YunkuiTales"
+  ],
+  "two": [
+   "WoodpeckerElectro"
+  ],
+  "mains": {
+   "4": [
+    "crit_",
+    "crit_dmg_"
+   ],
+   "5": [
+    "ice_dmg_",
+    "hp_"
+   ],
+   "6": [
+    "hp_"
+   ]
+  },
+  "subs": [
+   "crit_",
+   "crit_dmg_",
+   "hp_",
+   "atk_"
+  ],
+  "sources": [
+   {
+    "label": "GenshinBuilds: Yidhari",
+    "url": "https://genshin-builds.com/en/zenless/characters/yidhari"
+   }
+  ]
+ },
+ "Yixuan": {
+  "four": [
+   "YunkuiTales"
+  ],
+  "two": [
+   "WoodpeckerElectro"
+  ],
+  "mains": {
+   "4": [
+    "crit_",
+    "crit_dmg_"
+   ],
+   "5": [
+    "ether_dmg_"
+   ],
+   "6": [
+    "hp_"
+   ]
+  },
+  "subs": [
+   "crit_",
+   "crit_dmg_",
+   "hp_",
+   "atk_"
+  ],
+  "sources": [
+   {
+    "label": "GenshinBuilds: Yixuan",
+    "url": "https://genshin-builds.com/en/zenless/characters/yixuan"
+   }
+  ]
+ },
+ "Yuzuha": {
+  "four": [
+   "MoonlightLullaby"
+  ],
+  "two": [
+   "PhaethonsMelody"
+  ],
+  "mains": {
+   "4": [
+    "atk_"
+   ],
+   "5": [
+    "atk_"
+   ],
+   "6": [
+    "anomMas_"
+   ]
+  },
+  "subs": [
+   "atk_",
+   "anomProf"
+  ],
+  "sources": [
+   {
+    "label": "GenshinBuilds: Yuzuha",
+    "url": "https://genshin-builds.com/en/zenless/characters/yuzuha"
+   }
+  ]
+ },
+ "Zhao": {
+  "four": [
+   "BunnyInWonderland"
+  ],
+  "two": [
+   "YunkuiTales"
+  ],
+  "mains": {
+   "4": [
+    "hp_",
+    "crit_dmg_"
+   ],
+   "5": [
+    "hp_"
+   ],
+   "6": [
+    "hp_",
+    "enerRegen_"
+   ]
+  },
+  "subs": [
+   "hp_",
+   "hp",
+   "crit_dmg_"
+  ],
+  "sources": [
+   {
+    "label": "GenshinBuilds: Zhao",
+    "url": "https://genshin-builds.com/en/zenless/characters/zhao"
+   }
+  ]
+ },
+ "ZhuYuan": {
+  "four": [
+   "DawnsBloom"
+  ],
+  "two": [
+   "WoodpeckerElectro"
+  ],
+  "mains": {
+   "4": [
+    "crit_",
+    "crit_dmg_"
+   ],
+   "5": [
+    "ether_dmg_"
+   ],
+   "6": [
+    "atk_"
+   ]
+  },
+  "subs": [
+   "crit_dmg_",
+   "crit_",
+   "atk_",
+   "pen"
+  ],
+  "sources": [
+   {
+    "label": "GenshinBuilds: Zhu Yuan",
+    "url": "https://genshin-builds.com/en/zenless/characters/zhu_yuan"
+   }
+  ]
+ }
+}

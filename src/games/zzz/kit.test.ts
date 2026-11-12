@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest'
 import { compileConversions, computeFinals, F, FINAL_COUNT } from './calc'
 import { AGENT_BY_KEY, AGENTS, defaultWengineFor, WENGINES } from './data'
 import { SLOT_MAIN_KEYS } from './discs'
-import { AGENT_PRESETS, applyRowLines, DEFAULT_KIT_OPTIONS, kitCtx, presetRows, resolveKit, resolveTeammateKit } from './kit'
+import { AGENT_PRESETS, applyRowLines, DEFAULT_KIT_OPTIONS, kitCtx, presetRows, recommendedFor, resolveKit, resolveTeammateKit } from './kit'
 import { IDX } from './layout'
 import { MAX_PROGRESS } from './level'
 import { agentBase } from './problem'
@@ -71,6 +71,23 @@ describe('presets de kit', () => {
     const line = on.lines.find((l) => l.stat === 'crit_dmg_')!
     const off = resolveKit('Miyabi', 'HailstormShrine', MAX_PROGRESS, { [line.key]: true })
     expect(off.buffs.crit_dmg_).toBeUndefined()
+  })
+})
+
+describe('build recomendada', () => {
+  it('todo agente tem build recomendada com sets, mains por slot e fonte válidos', () => {
+    for (const a of AGENTS) {
+      const rec = recommendedFor(a.key)
+      expect(rec, a.key).toBeTruthy()
+      expect(rec!.four.length, a.key).toBeGreaterThan(0)
+      expect(rec!.two.length, a.key).toBeGreaterThan(0)
+      for (const k of [...rec!.four, ...rec!.two]) expect(SET_INDEX[k], `${a.key} ${k}`).toBeDefined()
+      for (const slot of ['4', '5', '6'] as const) {
+        expect(rec!.mains[slot].length, `${a.key} disco ${slot}`).toBeGreaterThan(0)
+        for (const m of rec!.mains[slot]) expect(SLOT_MAIN_KEYS[slot], `${a.key} disco ${slot}`).toContain(m)
+      }
+      expect(rec!.sources.length, a.key).toBeGreaterThan(0)
+    }
   })
 })
 

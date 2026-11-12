@@ -22,7 +22,8 @@ import {
   type RowMatch,
   rowMatchFor,
 } from './generated'
-import type { AgentPreset, KitCtx } from './types'
+import recommendedJson from '../data/recommended.json'
+import type { AgentPreset, KitCtx, Recommended } from './types'
 
 export { AGENT_PRESETS } from './agents'
 export { GENERATED_AGENTS, GENERATED_WENGINES, hasGeneratedKit, KITS_META } from './generated'
@@ -74,6 +75,19 @@ export interface ResolvedKit {
   rowLines: KitLine[]
   wengineOffSpec: boolean
   wengineUnmodeled: boolean
+}
+
+export interface RecommendedBuild extends Recommended {
+  sources: { label: string; url: string }[]
+}
+
+const RECOMMENDED = recommendedJson as unknown as Record<string, RecommendedBuild>
+
+/** Build recomendada pelos guias: a do preset (curada) ou a da tabela de todos os agentes (data/recommended.json). */
+export function recommendedFor(agentKey: string): RecommendedBuild | null {
+  const preset = AGENT_PRESETS[agentKey]
+  if (preset?.recommended) return { ...preset.recommended, sources: preset.sources }
+  return RECOMMENDED[agentKey] ?? null
 }
 
 export const DEFAULT_KIT_OPTIONS: KitOptions = { disabled: {}, condValues: {}, enemyStunned: false, team: null }

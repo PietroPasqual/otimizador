@@ -37,9 +37,12 @@ Genshin e Star Rail podem entrar como novos pacotes sem mexer no solver.
     mas não entram na conta.
   - Ficha provisória no ZO (Aria, Cissia, Nangong Yu, Norma, Promeia, Pyrois, Remielle, Sigrid, Starlight Billy, Sunna
     e Velina): efeitos escritos à mão a partir do texto do jogo, marcados como aproximados.
-  - Miyabi, Jane, Ye Shunguang, Velina, Phoenix e Remielle também têm combo e build recomendada pelos guias; para eles, a
-    build perfeita da nota usa os sets e as mains recomendados (efeitos de acúmulo de anomalia não aparecem num cálculo
-    por golpe).
+  - **Build recomendada pelos guias para todos os 62 agentes** (sets 4p/2p, mains dos discos 4/5/6 e substats), em
+    `src/games/zzz/data/recommended.json`, gerado por `scripts/build-recommended.py` a partir das páginas do GenshinBuilds
+    (e Icy Veins/U7BUY/TopUpLive para o Severian), com cada set e main validados pelo slot. Miyabi, Jane, Ye Shunguang,
+    Velina, Phoenix e Remielle têm uma versão curada com mais de uma opção. A build perfeita da nota usa esses sets e
+    mains (efeitos de acúmulo de anomalia, como Freedom Blues 4p, não aparecem num cálculo por golpe); se os sets do
+    jogador renderem mais no cálculo, a referência passa a ser a ideal com os sets dele, e a nota nunca passa de 100%.
 - **Imagens** de agentes, W-Engines e sets (WebP em `public/zzz/`, cerca de 4,6 MB).
 - **Importa discos** no formato ZOOD (export do [Zenless Optimizer](https://frzyc.github.io/zenless-optimizer/), que tem
   scanner por screenshot). Também gera um inventário de exemplo, com builds já equipadas em seis agentes.

@@ -1,6 +1,6 @@
 import { AGENT_BY_KEY, WENGINE_BY_KEY } from '../games/zzz/data'
 import { MAIN_LABELS, SUB_LABELS } from '../games/zzz/discs'
-import { AGENT_PRESETS, type KitCond, type KitLine, type ResolvedKit } from '../games/zzz/kit'
+import { AGENT_PRESETS, type KitCond, type KitLine, recommendedFor, type ResolvedKit } from '../games/zzz/kit'
 import { STAT_LABELS } from '../games/zzz/layout'
 import { SET_BY_KEY } from '../games/zzz/sets'
 import type { TeammateKitView } from '../games/zzz/team'
@@ -130,7 +130,7 @@ export function KitPanel({ agentKey, wengineKey, kit, compact }: { agentKey: str
   const preset = kit.preset
   const agentName = AGENT_BY_KEY[agentKey]?.name ?? agentKey
   const wengineName = wengineKey ? (WENGINE_BY_KEY[wengineKey]?.name ?? wengineKey) : null
-  const rec = preset?.recommended
+  const rec = recommendedFor(agentKey)
 
   return (
     <div className="kit">
@@ -183,8 +183,8 @@ export function KitPanel({ agentKey, wengineKey, kit, compact }: { agentKey: str
           </dl>
           {rec.note && <p className="hint">{rec.note}</p>}
           <p className="hint">
-            A build perfeita da nota usa esses sets e mains. Fontes:{' '}
-            {preset!.sources.map((src, i) => (
+            A build perfeita da nota usa esses sets e mains (ou os seus, se renderem mais). Fontes:{' '}
+            {rec.sources.map((src, i) => (
               <span key={src.url}>
                 {i > 0 && ', '}
                 <a href={src.url} target="_blank" rel="noreferrer">

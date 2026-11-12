@@ -3,7 +3,7 @@ import { AGENT_BY_KEY, defaultWengineFor } from '../games/zzz/data'
 import { defaultRows } from '../games/zzz/defaults'
 import type { AgentProgress } from '../games/zzz/level'
 import { describeDiscs, prepareZzz } from '../games/zzz/problem'
-import { AGENT_PRESETS, type ResolvedKit } from '../games/zzz/kit'
+import { recommendedFor, type ResolvedKit } from '../games/zzz/kit'
 import { type BuildScore, scoreBuild } from '../games/zzz/score'
 import { equippedDiscs } from '../games/zzz/team'
 import type { Disc } from '../games/zzz/types'
@@ -51,7 +51,7 @@ export function evaluateAgent(state: AppState, agentKey: string): Evaluation {
   try {
     const input = buildInput(s, teamContext(s))
     const prep = prepareZzz({ ...input, discs: [] })
-    const rec = AGENT_PRESETS[agentKey]?.recommended
+    const rec = recommendedFor(agentKey)
     return { ...base, detail: describeDiscs(prep, discs), score: scoreBuild(prep, discs, undefined, rec), error: null }
   } catch (e) {
     return { ...base, detail: null, score: null, error: e instanceof Error ? e.message : String(e) }

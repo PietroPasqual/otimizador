@@ -363,8 +363,9 @@ function Explainer() {
       <summary>Como a nota é calculada</summary>
       <p>
         O número grande é o dano do combo dividido pelo da build perfeita. A nota (a letra) compara o dano com duas referências calculadas para este agente, W-Engine, combo e buffs: a <b>build sem substats úteis</b> (sets e main
-        stats perfeitos, nenhum roll que ajude) vale 0%, e a <b>build perfeita</b> vale 100%. A perfeita usa o melhor 4p + 2p, as melhores mains e os 54 rolls
-        de seis discos S +15 distribuídos onde dão mais dano (4 substats distintos por disco, nenhum igual à main).
+        stats perfeitos, nenhum roll que ajude) vale 0%, e a <b>build perfeita</b> vale 100%. A perfeita usa os sets e as mains recomendados pelos guias para o agente (ou os seus sets, se
+        renderem mais no cálculo) e os 54 rolls de seis discos S +15 distribuídos onde dão mais dano (4 substats distintos por disco, nenhum igual à
+        main).
       </p>
       <p>
         Faixas: SSS a partir de 75%, SS 65%, S 55%, A 45%, B 35%, C 25%. A melhor build de um inventário aleatório de 900 discos costuma ficar perto de 55%.

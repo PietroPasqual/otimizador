@@ -320,9 +320,12 @@ export function scoreBuild(prep: ZzzPrepared, discs: Disc[], perfect?: IdealBuil
   const evaluate = makeFullEvaluator(prep.config)
   const cur = fullVector(prep, discs)
   const value = evaluate(cur)
-  const perf = perfect ?? perfectBuild(prep, evaluate, allowed)
+  const recPerf = perfect ?? perfectBuild(prep, evaluate, allowed)
   const sets = setsOf(discs)
-  const sameSets = sets.four || sets.two.length ? idealFor(prep, evaluate, sets, true, undefined, allowed?.mains) : perf
+  const sameSets = sets.four || sets.two.length ? idealFor(prep, evaluate, sets, true, undefined, allowed?.mains) : recPerf
+  // A referência é a melhor entre a build dos guias e a ideal com os sets que o jogador usa: se os sets dele rendem
+  // mais no cálculo, a nota não passa de 100% por causa disso.
+  const perf = sameSets.value > recPerf.value ? sameSets : recPerf
 
   const baseFull = Float64Array.from(prep.config.constants)
   addSets(baseFull, prep, perf.sets)
@@ -388,7 +391,7 @@ export function scoreBuild(prep: ZzzPrepared, discs: Disc[], perfect?: IdealBuil
     value,
     normalized,
     grade: gradeOf(normalized),
-    ofPerfect: perf.value > 0 ? value / perf.value : 0,
+    ofPerfect: perf.value > 0 ? Math.min(1, value / perf.value) : 0,
     ofSameSets: sameSets.value > 0 ? value / sameSets.value : 0,
     perfect: perf,
     sameSets,
