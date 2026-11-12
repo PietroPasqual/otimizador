@@ -252,6 +252,31 @@ export function computeFinals(v: Float64Array, b: BaseStats, rupture: boolean, o
   out[F.anomCritDmg] = acd
 }
 
+export interface ConversionState {
+  /** Valor da fonte (ex.: Maestria inicial) na build. */
+  source: number
+  value: number
+  /** O efeito bateu no teto e a fonte passou do ponto em que ele satura. */
+  capped: boolean
+  /** Valor da fonte a partir do qual o efeito não cresce mais. */
+  saturation: number
+}
+
+/** Estado de cada conversão do kit na build (na mesma ordem de config.conversions). */
+export function conversionStates(config: ZzzEvalConfig, full: Float64Array): ConversionState[] {
+  const conv = compileConversions(config.conversions)
+  if (!conv || !config.conversions) return []
+  const fin = new Float64Array(FINAL_COUNT)
+  computeFinals(full, config.base, config.rupture, fin, conv)
+  return config.conversions.map((c, i) => {
+    const x = src[conv[i * CONV_STRIDE]]
+    const raw = c.a + c.b * x
+    const value = Math.min(c.hi, Math.max(c.lo, raw))
+    const saturation = c.b > 0 && Number.isFinite(c.hi) ? (c.hi - c.a) / c.b : Infinity
+    return { source: x, value, capped: c.b > 0 && raw > c.hi + 1e-9, saturation }
+  })
+}
+
 export interface RowBreakdown {
   id: string
   label: string

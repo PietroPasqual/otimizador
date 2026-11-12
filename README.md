@@ -29,6 +29,10 @@ Genshin e Star Rail podem entrar como novos pacotes sem mexer no solver.
     Fribbels (S 50%, SS 60%, SSS 70%, WTF 80%, PHAETHON 90%).
   - Aponta main stat errada, quanto um disco perfeito do mesmo set renderia em cada slot e compara os seus rolls com os
     da build perfeita.
+  - **Stats sobrando:** rolls que dá para tirar sem perder dano. Acima do teto (Taxa Crít. acima de 100%, por exemplo),
+    com quanto renderia mover esses rolls para o melhor stat; efeitos de kit que já estão no máximo (Paixão da Jane em
+    420 de Proficiência, crítico da Sear da Phoenix em 255 de Maestria, bônus de Regen. da Velina); e rolls em stats
+    sem efeito para o agente (DEF e HP para atacantes, por exemplo). Substats acima do teto ficam marcados nos discos.
   - Usa o mesmo combo, W-Engine, inimigo e time configurados no otimizador, então a nota muda se o agente estiver em time.
 - **Kits de todos os 62 agentes e 103 W-Engines**, como no Fribbels: passivas de núcleo, adicional, mindscapes e
   passiva do W-Engine por refino, com as condições de cada um (liga/desliga, stacks, opções). Vêm das fichas do

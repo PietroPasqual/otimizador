@@ -1,4 +1,4 @@
-import { compileConversions, compileRow, computeFinals, FINAL_COUNT, rowDamage, type ZzzEvalConfig } from './calc'
+import { compileConversions, compileRow, computeFinals, conversionStates, type ConversionState, F, FINAL_COUNT, rowDamage, type ZzzEvalConfig } from './calc'
 import { mainStatValue, SLOT_MAIN_KEYS, SUB_ROLL } from './discs'
 import { DISC_STAT_TO_KEY, FULL_DIMS, IDX } from './layout'
 import { fullVector, type ZzzPrepared } from './problem'
@@ -118,8 +118,27 @@ export interface DiscScore {
   upside: number
 }
 
+export interface WasteItem {
+  /** cap: stat útil que passou do teto (ex.: Taxa Crít. acima de 100%); useless: stat que não faz nada para o agente. */
+  kind: 'cap' | 'useless'
+  key: DiscSubKey
+  /** Rolls (em rolls de disco S) que podem sair sem perder dano. */
+  rolls: number
+  /** Rolls que a build tem nesse stat. */
+  total: number
+  /** Melhor stat para onde mover esses rolls e o ganho de dano estimado. */
+  moveTo: DiscSubKey | null
+  gain: number
+}
+
 export interface BuildScore {
   value: number
+  /** Rolls sobrando (acima do teto) ou em stats sem efeito. */
+  waste: WasteItem[]
+  /** Ganho de mover todos os rolls sem efeito para o melhor stat. */
+  uselessGain: number
+  /** Estado das conversões do kit (mesma ordem de config.conversions). */
+  conversions: ConversionState[]
   /** Nota em fração: 0 = sem substats úteis, 1 = benchmark realista (100%), 2 = perfeição (200%). */
   normalized: number
   grade: Grade
@@ -421,6 +440,82 @@ function bestDiscValue(evaluate: EvalFn, without: Float64Array, slot: DiscSlot):
   return best
 }
 
+/** Perda de dano tolerada ao tirar rolls para dizer que eles "não fazem nada" (0,05%). */
+const WASTE_TOLERANCE = 5e-4
+
+/**
+ * Rolls sobrando: para cada substat da build, quantos rolls (em rolls de disco S) dá para tirar sem perder dano.
+ * Se dá para tirar todos, o stat não faz nada para o agente; se só uma parte, ele passou de um teto (Taxa Crít. acima
+ * de 100%, por exemplo). Para os dois casos, estima o ganho de mover esses rolls para o stat de maior peso.
+ */
+function findWaste(
+  evaluate: EvalFn,
+  cur: Float64Array,
+  value: number,
+  discs: Disc[],
+  weights: Record<DiscSubKey, number>,
+  critOver: boolean,
+): WasteItem[] {
+  const totals = new Map<DiscSubKey, number>()
+  for (const d of discs) for (const x of d.substats) totals.set(x.key, (totals.get(x.key) ?? 0) + (x.upgrades * SUB_ROLL[x.key][d.rarity]) / SUB_ROLL[x.key].S)
+  const out: WasteItem[] = []
+  const work = Float64Array.from(cur)
+  const ranked = [...SUBS].sort((a, b) => weights[b] - weights[a])
+  // ganho de 1 roll no melhor stat: régua para saber se um stat "valia" antes de passar do teto
+  const best = SUBS.indexOf(ranked[0])
+  work[SUB_IDX[best]] += SUB_STEP[best]
+  const bestGain = evaluate(work) - value
+  work[SUB_IDX[best]] = cur[SUB_IDX[best]]
+  for (const [key, total] of totals) {
+    const k = SUBS.indexOf(key)
+    const i = SUB_IDX[k]
+    let rolls = 0
+    while (rolls + 1 <= total + 1e-9) {
+      work[i] = cur[i] - (rolls + 1) * SUB_STEP[k]
+      if (evaluate(work) < value * (1 - WASTE_TOLERANCE)) break
+      rolls++
+    }
+    // quanto o próximo roll (depois dos que sobram) vale: se vale bem, o stat é útil e só passou do teto
+    // (mesmo que todos os rolls sobrem: um roll a menos que isso, vindo de main ou buff, ainda valeria?)
+    work[i] = cur[i] - rolls * SUB_STEP[k]
+    const a = evaluate(work)
+    work[i] = cur[i] - (rolls + 1) * SUB_STEP[k]
+    const nextGain = a - evaluate(work)
+    work[i] = cur[i]
+    if (rolls < 1) continue
+    // Taxa Crít. acima de 100% é sempre "acima do teto", mesmo quando o excesso vem de buffs e cobre todos os rolls.
+    const overCap = (key === 'crit_' && critOver) || (bestGain > 0 && nextGain >= 0.3 * bestGain)
+    const useless = !overCap && rolls >= Math.floor(total + 1e-9) && weights[key] <= 0.02
+    if (!useless && !overCap) continue
+    const moveTo = ranked.find((x) => x !== key && weights[x] > 0.02) ?? null
+    let gain = 0
+    if (moveTo) {
+      const j = SUBS.indexOf(moveTo)
+      work[i] = cur[i] - rolls * SUB_STEP[k]
+      work[SUB_IDX[j]] += rolls * SUB_STEP[j]
+      gain = Math.max(0, evaluate(work) / value - 1)
+      work[i] = cur[i]
+      work[SUB_IDX[j]] = cur[SUB_IDX[j]]
+    }
+    out.push({ kind: useless ? 'useless' : 'cap', key, rolls, total, moveTo, gain })
+  }
+  return out.sort((a, b) => (a.kind === b.kind ? b.gain - a.gain : a.kind === 'cap' ? -1 : 1))
+}
+
+/** Ganho estimado de mover todos os rolls sem efeito para o melhor stat. */
+function uselessMoveGain(evaluate: EvalFn, cur: Float64Array, value: number, waste: WasteItem[]): number {
+  const useless = waste.filter((w) => w.kind === 'useless' && w.moveTo)
+  if (!useless.length) return 0
+  const work = Float64Array.from(cur)
+  for (const w of useless) {
+    const k = SUBS.indexOf(w.key)
+    const j = SUBS.indexOf(w.moveTo!)
+    work[SUB_IDX[k]] -= w.rolls * SUB_STEP[k]
+    work[SUB_IDX[j]] += w.rolls * SUB_STEP[j]
+  }
+  return Math.max(0, evaluate(work) / value - 1)
+}
+
 /** Discos importados do jogo pelo UID (id enka_*): contam como verificados, como no Fribbels. */
 export const isVerified = (discs: Disc[]) => discs.length === 6 && discs.every((d) => d.id.startsWith('enka_'))
 
@@ -520,6 +615,12 @@ export function scoreBuild(
     }
   })
 
+  const fin = new Float64Array(FINAL_COUNT)
+  computeFinals(cur, prep.config.base, prep.config.rupture, fin, compileConversions(prep.config.conversions))
+  const critRows = prep.config.rows.some((r) => r.kind === 'standard' || r.kind === 'sheer')
+  const waste = findWaste(evaluate, cur, value, discs, weights, critRows && fin[F.crit_] > 1)
+  const uselessGain = uselessMoveGain(evaluate, cur, value, waste)
+
   let critValue = 0
   for (const d of discs) {
     for (const s of d.substats) {
@@ -544,6 +645,9 @@ export function scoreBuild(
     verified: opts.verified ?? false,
     ofSameSets: sameSets.value > 0 ? value / sameSets.value : 0,
     perfect: perf,
+    waste,
+    uselessGain,
+    conversions: conversionStates(prep.config, cur),
     sameSets,
     baseline,
     weights,

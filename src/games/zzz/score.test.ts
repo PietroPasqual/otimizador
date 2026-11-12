@@ -149,3 +149,32 @@ describe('faixas da nota (como no Fribbels)', () => {
     expect(scoreBuild(prep, build, undefined, { four: [...weak.four], two: [...weak.two], mains: { '4': ['hp_'], '5': ['hp_'], '6': ['hp_'] } }, { verified: true }).grade).toBe('PHAETHON')
   })
 })
+
+describe('stats sobrando', () => {
+  it('aponta rolls de Taxa Crít. acima de 100% e sugere mover para outro stat', () => {
+    const { discs } = sampleInventory(5)
+    const ellen = discs.filter((d) => d.location === 'Ellen')
+    const withCrit = ellen.map((d) =>
+      d.slotKey === '1' ? { ...d, substats: [{ key: 'crit_' as const, upgrades: 6 }, { key: 'crit_dmg_' as const, upgrades: 1 }, { key: 'atk_' as const, upgrades: 1 }, { key: 'pen' as const, upgrades: 1 }] } : d,
+    )
+    const prep = prepareZzz({ ...input('Ellen', []), buffs: { crit_: 0.8 } })
+    const score = scoreBuild(prep, withCrit)
+    const cap = score.waste.find((w) => w.kind === 'cap' && w.key === 'crit_')
+    expect(cap).toBeTruthy()
+    expect(cap!.rolls).toBeGreaterThanOrEqual(1)
+    expect(cap!.moveTo).not.toBe('crit_')
+    expect(cap!.gain).toBeGreaterThan(0)
+    // sem o buff, a Taxa Crít. fica abaixo de 100% e nada sobra
+    const normal = scoreBuild(prepareZzz(input('Ellen', [])), ellen)
+    expect(normal.waste.find((w) => w.kind === 'cap' && w.key === 'crit_')).toBeUndefined()
+  })
+
+  it('DEF para atacante conta como stat sem efeito', () => {
+    const { discs } = sampleInventory(5)
+    const ellen = discs.filter((d) => d.location === 'Ellen').map((d) => (d.slotKey === '1' ? { ...d, substats: [{ key: 'def' as const, upgrades: 4 }, ...d.substats.filter((x) => x.key !== 'def').slice(0, 3)] } : d))
+    const score = scoreBuild(prepareZzz(input('Ellen', [])), ellen)
+    const def = score.waste.find((w) => w.key === 'def')
+    expect(def?.kind).toBe('useless')
+    expect(score.uselessGain).toBeGreaterThan(0)
+  })
+})

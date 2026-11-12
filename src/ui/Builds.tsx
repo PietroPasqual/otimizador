@@ -233,7 +233,7 @@ function rollPips(n: number) {
 
 const weightClass = (w: number) => (w >= 0.7 ? 'w-hi' : w >= 0.3 ? 'w-mid' : w > 0.02 ? 'w-lo' : 'w-none')
 
-function DiscCard({ ds, weights }: { ds: DiscScore; weights: Record<DiscSubKey, number> }) {
+function DiscCard({ ds, weights, capped }: { ds: DiscScore; weights: Record<DiscSubKey, number>; capped: Set<DiscSubKey> }) {
   const d = ds.disc
   const main = mainStatValue(d.rarity, d.mainStatKey, d.level)
   const weakMain = ds.mainRatio < 0.97 && !ds.mainRecommended
@@ -261,7 +261,11 @@ function DiscCard({ ds, weights }: { ds: DiscScore; weights: Record<DiscSubKey, 
       )}
       <ul className="dsubs">
         {d.substats.map((s) => (
-          <li key={s.key} className={weightClass(weights[s.key])}>
+          <li
+            key={s.key}
+            className={capped.has(s.key) ? 'w-over' : weightClass(weights[s.key])}
+            title={capped.has(s.key) ? 'Acima do teto: parte desses rolls não aumenta o dano' : undefined}
+          >
             <span className="dsub-name">{SUB_LABELS[s.key]}</span>
             {rollPips(s.upgrades)}
             <b>{fmtVal(s.key, subStatValue(d.rarity, s.key, s.upgrades))}</b>
@@ -378,6 +382,84 @@ function Upgrades({ ev }: { ev: Evaluation }) {
   )
 }
 
+const SOURCE_LABEL: Record<string, string> = {
+  'final.anomProf': 'Proficiência de Anomalia',
+  'initial.anomProf': 'Proficiência de Anomalia inicial',
+  'initial.anomMas': 'Maestria de Anomalia inicial',
+  'final.anomMas': 'Maestria de Anomalia',
+  'initial.enerRegen': 'Regen. de Energia inicial',
+  'final.enerRegen': 'Regen. de Energia',
+  'initial.atk': 'ATK inicial',
+  'final.atk': 'ATK',
+  'initial.hp': 'HP inicial',
+  'final.hp': 'HP',
+  'initial.def': 'DEF inicial',
+  'final.def': 'DEF',
+  'initial.crit_': 'Taxa Crít. inicial',
+  'final.crit_': 'Taxa Crít.',
+  'initial.crit_dmg_': 'Dano Crít. inicial',
+  'final.crit_dmg_': 'Dano Crít.',
+  'final.impact': 'Impacto',
+  'initial.impact': 'Impacto inicial',
+  'final.sheerForce': 'Sheer Force',
+  'final.pen_': 'PEN Ratio',
+}
+const fmtSource = (src: string, x: number) => (src.endsWith('crit_') || src.endsWith('crit_dmg_') || src.endsWith('pen_') ? fmtPct(x) : src.endsWith('enerRegen') ? fmtOne(x) : fmtInt(x))
+
+/** Rolls e stats que não aumentam o dano: acima de um teto ou sem efeito para o agente. */
+function WastePanel({ ev }: { ev: Evaluation }) {
+  const s = ev.score!
+  const caps = s.waste.filter((w) => w.kind === 'cap')
+  const useless = s.waste.filter((w) => w.kind === 'useless')
+  const convLines = ev.kit.lines.filter((l) => l.conversion && l.on && !l.ignored)
+  const convCaps = s.conversions
+    .map((c, i) => ({ c, line: convLines[i] }))
+    .filter(({ c, line }) => c.capped && line && Number.isFinite(c.saturation) && c.source > c.saturation * 1.005)
+  const uselessRolls = useless.reduce((a, w) => a + w.rolls, 0)
+  const best = useless.find((w) => w.moveTo)?.moveTo ?? caps.find((w) => w.moveTo)?.moveTo ?? null
+  const cr = ev.detail?.finals[F.crit_] ?? 0
+  const nothing = !caps.length && !convCaps.length && !useless.length
+  return (
+    <div className="sc-waste">
+      <h3>Stats sobrando</h3>
+      {nothing && <p className="hint">Nenhum stat passou do teto e nenhum roll está em stat sem efeito para este agente.</p>}
+      <ul className="waste-list">
+        {caps.map((w) => (
+          <li key={w.key} className="waste-cap">
+            <b>{SUB_LABELS[w.key]}</b>: {fmtOne(w.rolls)} de {fmtOne(w.total)} rolls passam do teto
+            {w.key === 'crit_' ? ` (Taxa Crít. em ${fmtPct(cr)}; o crítico para em 100%)` : ''}.
+            {w.moveTo && (
+              <>
+                {' '}
+                Se fossem {SUB_LABELS[w.moveTo]}: <b>+{fmtPct(w.gain)}</b> de dano.
+              </>
+            )}
+          </li>
+        ))}
+        {convCaps.map(({ c, line }) => (
+          <li key={line!.key} className="waste-cap">
+            <b>{line!.label}</b>: já está no máximo. {SOURCE_LABEL[line!.conversion!.source] ?? line!.conversion!.source} em{' '}
+            {fmtSource(line!.conversion!.source, c.source)}; o efeito para de crescer em {fmtSource(line!.conversion!.source, c.saturation)}. O que passar
+            disso só conta se o stat servir para outra coisa no kit.
+          </li>
+        ))}
+        {useless.length > 0 && (
+          <li className="waste-useless">
+            <b>{fmtOne(uselessRolls)} rolls</b> em stats sem efeito para {AGENT_BY_KEY[ev.agentKey]?.name}:{' '}
+            {useless.map((w) => `${SUB_LABELS[w.key]} ×${fmtOne(w.rolls)}`).join(', ')}.
+            {best && s.uselessGain > 0 && (
+              <>
+                {' '}
+                Se fossem {SUB_LABELS[best]}: <b>+{fmtPct(s.uselessGain)}</b> de dano.
+              </>
+            )}
+          </li>
+        )}
+      </ul>
+    </div>
+  )
+}
+
 function Explainer() {
   return (
     <details className="explain">
@@ -425,6 +507,7 @@ export function BuildsPage({ onOptimize }: { onOptimize: () => void }) {
   const evals = useMemo(() => roster.map((k) => evaluateAgent(state, k)), [state, roster])
   const ev = evals.find((e) => e.agentKey === agentKey) ?? evaluateAgent(state, agentKey)
   const accent = agentAccent(agentKey)
+  const capKeys = new Set(ev.score?.waste.filter((w) => w.kind === 'cap').map((w) => w.key) ?? [])
 
   return (
     <div className={`builds${discs.length ? '' : ' no-discs'}`}>
@@ -460,9 +543,10 @@ export function BuildsPage({ onOptimize }: { onOptimize: () => void }) {
             <div className="sc-discs">
               {DISC_SLOTS.map((slot) => {
                 const ds = ev.score!.discs.find((d) => d.disc.slotKey === slot)
-                return ds ? <DiscCard key={slot} ds={ds} weights={ev.score!.weights} /> : <EmptySlot key={slot} slot={slot} />
+                return ds ? <DiscCard key={slot} ds={ds} weights={ev.score!.weights} capped={capKeys} /> : <EmptySlot key={slot} slot={slot} />
               })}
             </div>
+            <WastePanel ev={ev} />
             <div className="sc-bottom">
               <RollsCompare ev={ev} />
               <Upgrades ev={ev} />
