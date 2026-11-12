@@ -1,5 +1,6 @@
 #!/usr/bin/env python3
 """Baixa as imagens de agentes, W-Engines e sets de discos do ZZZ e grava em public/zzz/ como WebP.
+Também gera src/games/zzz/data/assets.json (cores, W-Engine de assinatura, IDs do jogo) e growth.json (stats por nível).
 
 Fonte: os dados públicos do Enka.Network (github.com/EnkaNetwork/API-docs, pasta store/zzz) e as
 imagens servidas em enka.network/ui/zzz/. As imagens são da HoYoverse.
@@ -48,6 +49,46 @@ def save(url: str, dest: Path, box: tuple[int, int], quality: int) -> int:
     return dest.stat().st_size
 
 
+# Stats do núcleo (CoreEnhancementProps): id do Enka -> (chave nossa, divisor)
+CORE_PROPS = {
+    "11101": ("hp", 1),
+    "11102": ("hp_", 10000),
+    "12101": ("atk", 1),
+    "12102": ("atk_", 10000),
+    "13101": ("def", 1),
+    "12201": ("impact", 1),
+    "20101": ("crit_", 10000),
+    "21101": ("crit_dmg_", 10000),
+    "23101": ("pen_", 10000),
+    "30501": ("enerRegen", 100),
+    "31201": ("anomProf", 1),
+    "31401": ("anomMas", 1),
+}
+
+
+def growth_of(av: dict) -> dict:
+    """Base, crescimento por nível, bônus de ascensão e núcleo (A-F) de HP/ATK/DEF, no formato do Enka."""
+    out = {}
+    for key, pid in (("hp", "11101"), ("atk", "12101"), ("def", "13101")):
+        out[key] = {
+            "base": av["BaseProps"].get(pid, 0),
+            "growth": av["GrowthProps"].get(pid, 0) / 10000,
+            "promotion": [p.get(pid, 0) for p in av["PromotionProps"]],
+        }
+    core = []
+    for c in av["CoreEnhancementProps"]:
+        row = {}
+        for pid, v in c.items():
+            if pid in CORE_PROPS and v:
+                k, div = CORE_PROPS[pid]
+                row[k] = round(v / div, 6)
+            elif v:
+                raise SystemExit(f"stat de núcleo desconhecido {pid} em {av['Name']}")
+        core.append(row)
+    out["core"] = core
+    return out
+
+
 def norm(s: str) -> str:
     return "".join(ch for ch in s.lower() if ch.isalnum())
 
@@ -71,7 +112,8 @@ def main() -> int:
     suit_by_name = {norm(en.get(s["Name"], "")): s for s in suits.values()}
 
     jobs: list[tuple[str, Path, tuple[int, int], int]] = []
-    meta: dict = {"agents": {}, "wengines": [], "discs": []}
+    meta: dict = {"agents": {}, "wengines": [], "discs": [], "wengineIds": {}, "suitIds": {}}
+    growth: dict = {}
     missing: list[str] = []
 
     for a in agents:
@@ -81,6 +123,7 @@ def main() -> int:
             continue
         jobs.append((UI + av["Image"], OUT / "agents" / f"{a['key']}.webp", (560, 760), 82))
         jobs.append((UI + av["CircleIcon"], OUT / "icons" / f"{a['key']}.webp", (128, 128), 85))
+        growth[a["key"]] = growth_of(av)
         colors = av.get("Colors") or {}
         meta["agents"][a["key"]] = {
             "accent": colors.get("Accent"),
@@ -103,15 +146,21 @@ def main() -> int:
             continue
         jobs.append((UI + src["Icon"], OUT / "discs" / f"{key}.webp", (112, 112), 85))
         meta["discs"].append(key)
+        for sid, suit in suits.items():
+            if suit is src:
+                meta["suitIds"][str(sid)] = key
 
     total = 0
     with ThreadPoolExecutor(max_workers=8) as pool:
         for size in pool.map(lambda j: save(*j), jobs):
             total += size
 
+    meta["wengineIds"] = dict(sorted(wengine_key_by_id.items()))
+    meta["suitIds"] = dict(sorted(meta["suitIds"].items()))
     meta["agents"] = dict(sorted(meta["agents"].items()))
     meta["wengines"].sort()
     meta["discs"].sort()
+    (DATA / "growth.json").write_text(json.dumps(dict(sorted(growth.items())), separators=(",", ":")) + "\n")
     (DATA / "assets.json").write_text(json.dumps(meta, indent=1, ensure_ascii=False) + "\n")
     print(f"{len(jobs)} imagens, {total / 1024 / 1024:.1f} MB")
     if missing:

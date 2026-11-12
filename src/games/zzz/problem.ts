@@ -2,6 +2,7 @@ import type { SolverProblem } from '../../core/types'
 import { type BaseStats, describeFull, type ResolvedRow, type ZzzEvalConfig } from './calc'
 import { AGENT_BY_KEY, WENGINE_BY_KEY } from './data'
 import { discStats } from './discs'
+import { type AgentProgress, agentStatsAt, wengineStatsAt } from './level'
 import { attrDmgKey, FULL_DIMS, IDX, STAT_KEYS, type StatKey, typeDmgKey } from './layout'
 import { DISC_SETS, effectMultiplier, type EffectContext, SET_INDEX } from './sets'
 import {
@@ -40,6 +41,8 @@ export interface ZzzOptimizeInput {
   teamProvidedSets: string[]
   filters: ZzzFilters
   topK: number
+  /** Nível real do agente e do W-Engine; sem isso, nível 60, núcleo F e W-Engine 60/60. */
+  progress?: AgentProgress
 }
 
 export interface ZzzPrepared {
@@ -66,20 +69,27 @@ const WENGINE_SECOND_TO_KEY: Record<string, StatKey> = {
 
 const CORE_FLAT_TO_BASE = new Set(['atk', 'hp', 'def', 'impact', 'anomMas', 'anomProf', 'enerRegen'])
 
-export function agentBase(agent: AgentData, wengine: WengineData | null): { base: BaseStats; constants: Float64Array } {
+export function agentBase(agent: AgentData, wengine: WengineData | null, progress?: AgentProgress): { base: BaseStats; constants: Float64Array } {
   const base: BaseStats = { ...agent.base }
+  const at = progress ? agentStatsAt(agent, progress) : null
+  if (at) {
+    base.hp = at.hp
+    base.atk = at.atk
+    base.def = at.def
+  }
   const constants = new Float64Array(FULL_DIMS)
   constants[IDX.crit_] += 0.05
   constants[IDX.crit_dmg_] += 0.5
-  for (const [k, v] of Object.entries(agent.core)) {
+  for (const [k, v] of Object.entries(at ? at.core : agent.core)) {
     if (CORE_FLAT_TO_BASE.has(k)) base[k as keyof BaseStats] += v
     else if (k in IDX) constants[IDX[k as StatKey]] += v
   }
   if (wengine) {
-    if (wengine.baseStat === 'def') base.def += wengine.baseValue
-    else base.atk += wengine.baseValue
+    const w = progress ? wengineStatsAt(wengine, progress) : { base: wengine.baseValue, second: wengine.secondValue }
+    if (wengine.baseStat === 'def') base.def += w.base
+    else base.atk += w.base
     const key = WENGINE_SECOND_TO_KEY[wengine.secondStat]
-    if (key) constants[IDX[key]] += wengine.secondValue
+    if (key) constants[IDX[key]] += w.second
   }
   return { base, constants }
 }
@@ -191,7 +201,7 @@ export function prepareZzz(input: ZzzOptimizeInput): ZzzPrepared {
   const agent = AGENT_BY_KEY[input.agentKey]
   if (!agent) throw new Error(`Agente desconhecido: ${input.agentKey}`)
   const wengine = input.wengineKey ? WENGINE_BY_KEY[input.wengineKey] ?? null : null
-  const { base, constants } = agentBase(agent, wengine)
+  const { base, constants } = agentBase(agent, wengine, input.progress)
   for (const [k, v] of Object.entries(input.buffs)) if (v) constants[IDX[k as StatKey]] += v
 
   const rows = resolveRows(input.rows, agent)

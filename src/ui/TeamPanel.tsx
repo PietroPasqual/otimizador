@@ -25,10 +25,11 @@ function Teammate({ index, config }: { index: number; config: TeammateConfig }) 
   const update = useStore((s) => s.updateTeammate)
   const mainKey = useStore((s) => s.agentKey)
   const discs = useStore((s) => s.discs)
+  const progressByAgent = useStore((s) => s.progressByAgent)
   const kitControls = useStore((s) => s.kitControls)
   const setKitControl = useStore((s) => s.setKitControl)
   const agent = config.agentKey ? AGENT_BY_KEY[config.agentKey] : undefined
-  const info = useMemo(() => computeTeammate(config, discs), [config, discs])
+  const info = useMemo(() => computeTeammate(config, discs, config.agentKey ? progressByAgent[config.agentKey] : undefined), [config, discs, progressByAgent])
   const kit = kitFor(config.agentKey)
 
   return (
@@ -84,8 +85,8 @@ function Teammate({ index, config }: { index: number; config: TeammateConfig }) 
               <p className="hint">
                 {info.discs.length ? `${info.discs.length} discos equipados no inventário` : 'Nenhum disco equipado nesse agente no inventário importado'}
                 {info.missingSlots.length > 0 && info.discs.length > 0 ? ` (faltam slots ${info.missingSlots.join(', ')})` : ''}.
-                {info.fourSets.length > 0 && ` 4p: ${info.fourSets.map((k) => SET_BY_KEY[k]?.name ?? k).join(', ')}.`} ATK inicial {fmtInt(info.stats.atkInitial)}, HP{' '}
-                {fmtInt(info.stats.hpInitial)}, Taxa Crít. {fmtPct(info.stats.crit_)}. Esses discos ficam fora da busca.
+                {info.fourSets.length > 0 && ` 4p: ${info.fourSets.map((k) => SET_BY_KEY[k]?.name ?? k).join(', ')}.`} ATK inicial{' '}
+                {fmtInt(info.stats.atkInitial)}, HP {fmtInt(info.stats.hpInitial)}, Taxa Crít. {fmtPct(info.stats.crit_)}. Esses discos ficam fora da busca.
               </p>
             )
           )}
@@ -103,7 +104,14 @@ function Teammate({ index, config }: { index: number; config: TeammateConfig }) 
                     ) : (
                       <>
                         <span>{b.label}</span>
-                        <input type="number" min={0} max={b.max} value={v} aria-label={b.label} onChange={(e) => setKitControl(b.id, Math.max(0, Math.min(b.max, Number(e.target.value) || 0)))} />
+                        <input
+                          type="number"
+                          min={0}
+                          max={b.max}
+                          value={v}
+                          aria-label={b.label}
+                          onChange={(e) => setKitControl(b.id, Math.max(0, Math.min(b.max, Number(e.target.value) || 0)))}
+                        />
                       </>
                     )}
                   </div>
@@ -138,7 +146,9 @@ export function TeamPanel() {
         </button>
       </div>
       {mode === 'solo' ? (
-        <p className="hint">Só o agente e os buffs extras que você adicionar. Use “Com time” para incluir os buffs dos teammates com a build que eles já têm.</p>
+        <p className="hint">
+          Só o agente e os buffs extras que você adicionar. Use “Com time” para incluir os buffs dos teammates com a build que eles já têm.
+        </p>
       ) : (
         <>
           {teammates.map((t, i) => (

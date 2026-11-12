@@ -3,7 +3,7 @@ import { equippedAgents, type Evaluation, evaluateAgent } from '../app/evaluate'
 import { agentAccent, agentPortrait } from '../games/zzz/assets'
 import { F } from '../games/zzz/calc'
 import { AGENT_BY_KEY, ATTRIBUTE_LABELS, SPECIALTY_LABELS, WENGINE_BY_KEY } from '../games/zzz/data'
-import { MAIN_LABELS, mainStatValue, SUB_LABELS, subStatValue, SUB_ROLL } from '../games/zzz/discs'
+import { DISC_MAX_LEVEL, MAIN_LABELS, mainStatValue, SUB_LABELS, subStatValue, SUB_ROLL } from '../games/zzz/discs'
 import { attrDmgKey, IDX } from '../games/zzz/layout'
 import { type DiscScore, ROLLS_PER_DISC, type SetCombo } from '../games/zzz/score'
 import { SET_BY_KEY } from '../games/zzz/sets'
@@ -12,6 +12,7 @@ import { useStore } from '../state/store'
 import { AgentSelect, WengineSelect } from './AgentPanel'
 import { AgentIcon, GradeBadge, SetIcon, WengineIcon } from './Art'
 import { fmtInt, fmtOne, fmtPct } from './format'
+import { progressText } from './progress'
 import { Inventory } from './Inventory'
 
 const isPct = (k: string) => k.endsWith('_')
@@ -57,7 +58,7 @@ function Roster({ evals, selected, onSelect }: { evals: Evaluation[]; selected: 
                   <AgentIcon agentKey={e.agentKey} size={44} decorative />
                   <span className="roster-name">
                     {agent?.name ?? e.agentKey}
-                    <small>{e.score ? `${fmtPct(e.score.normalized)} do ideal` : e.discs.length < 6 ? `${e.discs.length}/6 discos` : '—'}</small>
+                    <small>{e.score ? `${fmtPct(e.score.ofPerfect)} do dano máximo` : '—'}</small>
                   </span>
                   {e.score && <GradeBadge grade={e.score.grade} size="s" />}
                 </button>
@@ -78,6 +79,7 @@ function Portrait({ ev }: { ev: Evaluation }) {
   const setWengine = useStore((s) => s.setWengine)
   const wengine = ev.wengineKey ? WENGINE_BY_KEY[ev.wengineKey] : null
   const src = agentPortrait(ev.agentKey)
+  const prog = progressText(ev.progress)
   return (
     <div className="sc-portrait">
       {src && <img src={src} alt="" className="sc-portrait-img" decoding="async" />}
@@ -86,6 +88,7 @@ function Portrait({ ev }: { ev: Evaluation }) {
           {agent.rarity}-rank · {ATTRIBUTE_LABELS[agent.attribute]} · {SPECIALTY_LABELS[agent.specialty]}
         </p>
         <h2 className="sc-name">{agent.name}</h2>
+        <p className="sc-level">{prog.agent}</p>
         <div className="sc-wengine">
           {wengine ? (
             <WengineIcon wengineKey={wengine.key} size={52} />
@@ -93,7 +96,7 @@ function Portrait({ ev }: { ev: Evaluation }) {
             <span className="art art-wengine art-fallback" style={{ width: 52, height: 52 }} aria-hidden />
           )}
           <div className="sc-wengine-pick">
-            <WengineSelect label="W-Engine (nível 60, refino 1)" agent={agent} value={ev.wengineKey} onChange={setWengine} />
+            <WengineSelect label={`W-Engine (${prog.wengine})`} agent={agent} value={ev.wengineKey} onChange={setWengine} />
           </div>
         </div>
       </div>
@@ -134,7 +137,10 @@ function StatsPanel({ ev }: { ev: Evaluation }) {
           </div>
         ))}
       </dl>
-      <p className="hint">Com discos, W-Engine, núcleo F e os buffs configurados no otimizador.</p>
+      <p className="hint">
+        {ev.progress ? 'No nível e núcleo do perfil importado' : 'No nível 60 com núcleo F'}, com discos, W-Engine e os buffs configurados no otimizador.
+        Passivas do kit e do W-Engine não entram.
+      </p>
     </div>
   )
 }
@@ -148,13 +154,13 @@ function ScorePanel({ ev, onEdit }: { ev: Evaluation; onEdit: () => void }) {
         <GradeBadge grade={s.grade} size="l" />
         <div>
           <p className="sc-grade-title">Nota da build</p>
-          <p className="sc-grade-pct">{fmtPct(s.normalized)}</p>
+          <p className="sc-grade-pct">{fmtPct(s.ofPerfect)}</p>
           <p className="hint" style={{ margin: 0 }}>
-            do caminho até a build perfeita
+            do dano da build perfeita
           </p>
         </div>
       </div>
-      <div className="meter" role="img" aria-label={`${fmtPct(s.normalized)} do caminho até a build perfeita`}>
+      <div className="meter" role="img" aria-label={`Nota ${s.grade}: ${fmtPct(s.normalized)} do caminho entre a build sem substats úteis e a perfeita`}>
         <div style={{ width: `${Math.round(s.normalized * 100)}%` }} />
         {[0.25, 0.35, 0.45, 0.55, 0.65, 0.75].map((t) => (
           <i key={t} style={{ left: `${t * 100}%` }} />
@@ -162,8 +168,8 @@ function ScorePanel({ ev, onEdit }: { ev: Evaluation; onEdit: () => void }) {
       </div>
       <dl className="sc-facts">
         <div>
-          <dt>Dano vs. build perfeita</dt>
-          <dd>{fmtPct(s.ofPerfect)}</dd>
+          <dt>Progresso da nota (0% = sem substats úteis)</dt>
+          <dd>{fmtPct(s.normalized)}</dd>
         </div>
         <div>
           <dt>Dano vs. perfeita com os seus sets</dt>
@@ -218,7 +224,8 @@ function DiscCard({ ds, weights }: { ds: DiscScore; weights: Record<DiscSubKey, 
         <div className="dcard-title">
           <b>{SET_BY_KEY[d.setKey]?.name ?? d.setKey}</b>
           <small>
-            Slot {d.slotKey} · {d.rarity} +{d.level}
+            Slot {d.slotKey} · {d.rarity}{' '}
+            <span className={d.level < DISC_MAX_LEVEL[d.rarity] ? 'underlevel' : undefined}>+{d.level}</span>
           </small>
         </div>
         <GradeBadge grade={ds.grade} size="s" />
@@ -350,7 +357,7 @@ function Explainer() {
     <details className="explain">
       <summary>Como a nota é calculada</summary>
       <p>
-        A nota compara o dano do combo com duas referências calculadas para este agente, W-Engine, combo e buffs: a <b>build sem substats úteis</b> (sets e main
+        O número grande é o dano do combo dividido pelo da build perfeita. A nota (a letra) compara o dano com duas referências calculadas para este agente, W-Engine, combo e buffs: a <b>build sem substats úteis</b> (sets e main
         stats perfeitos, nenhum roll que ajude) vale 0%, e a <b>build perfeita</b> vale 100%. A perfeita usa o melhor 4p + 2p, as melhores mains e os 54 rolls
         de seis discos S +15 distribuídos onde dão mais dano (4 substats distintos por disco, nenhum igual à main).
       </p>
@@ -374,7 +381,7 @@ export function BuildsPage({ onOptimize }: { onOptimize: () => void }) {
   const accent = agentAccent(agentKey)
 
   return (
-    <div className="builds">
+    <div className={`builds${discs.length ? '' : ' no-discs'}`}>
       <aside className="builds-side">
         <Roster evals={evals} selected={agentKey} onSelect={setAgent} />
         <div className="builds-inv">
@@ -394,7 +401,7 @@ export function BuildsPage({ onOptimize }: { onOptimize: () => void }) {
               <h3>{ev.error ? 'Não deu para avaliar' : 'Nenhum disco equipado'}</h3>
               <p>
                 {ev.error ??
-                  `O inventário não tem discos equipados em ${AGENT_BY_KEY[agentKey]?.name ?? agentKey}. Importe um export ZOOD com os discos equipados ou use o exemplo, que já vem com builds em alguns agentes.`}
+                  `O inventário não tem discos equipados em ${AGENT_BY_KEY[agentKey]?.name ?? agentKey}. Puxe o seu perfil pelo UID (traz os agentes da vitrine do jogo), importe um export ZOOD ou use o exemplo, que já vem com builds em alguns agentes.`}
               </p>
               <button className="btn" onClick={onOptimize}>
                 Otimizar uma build para {AGENT_BY_KEY[agentKey]?.name ?? agentKey}

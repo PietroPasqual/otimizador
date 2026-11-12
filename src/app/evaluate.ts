@@ -1,6 +1,7 @@
 import { type BuildDetail } from '../games/zzz/calc'
 import { AGENT_BY_KEY, defaultWengineFor } from '../games/zzz/data'
 import { defaultRows } from '../games/zzz/defaults'
+import type { AgentProgress } from '../games/zzz/level'
 import { describeDiscs, prepareZzz } from '../games/zzz/problem'
 import { type BuildScore, scoreBuild } from '../games/zzz/score'
 import { equippedDiscs } from '../games/zzz/team'
@@ -17,6 +18,7 @@ export interface Evaluation {
   error: string | null
   teamMode: boolean
   rowCount: number
+  progress: AgentProgress | null
 }
 
 /** O estado do otimizador visto como se `agentKey` fosse o agente selecionado. */
@@ -40,6 +42,7 @@ export function evaluateAgent(state: AppState, agentKey: string): Evaluation {
     discs,
     teamMode: s.mode === 'team',
     rowCount: (s.rowsByAgent[agentKey] ?? []).length,
+    progress: state.progressByAgent[agentKey] ?? null,
   }
   if (!discs.length) return { ...base, detail: null, score: null, error: null }
   try {

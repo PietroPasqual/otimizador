@@ -40,7 +40,9 @@ condicionais de time) foi estudada em https://github.com/fribbels/hsr-optimizer 
 As imagens em `public/zzz/` e as cores e W-Engines de assinatura em `src/games/zzz/data/assets.json` vêm dos dados
 públicos do Enka.Network (https://github.com/EnkaNetwork/API-docs, pasta `store/zzz`) e das imagens servidas em
 https://enka.network/ui/zzz/, baixadas e convertidas para WebP por `scripts/fetch-zzz-images.py`.
-As imagens são arte do jogo, da HoYoverse.
+As imagens são arte do jogo, da HoYoverse. A tabela de crescimento dos agentes (`growth.json`) e os IDs do jogo usados
+para ler perfis também vêm desses dados. A busca por UID usa a API pública do Enka.Network
+(https://github.com/EnkaNetwork/API-docs/blob/master/docs/zzz/api.md), com User-Agent próprio e cache pelo `ttl`.
 
 ## Zenless Zone Zero
 

@@ -1,7 +1,8 @@
-import { useRef, useState } from 'react'
+import { type FormEvent, useRef, useState } from 'react'
 import { AGENT_BY_KEY } from '../games/zzz/data'
 import { sampleInventory } from '../games/zzz/sampleBuilds'
 import { SET_BY_KEY } from '../games/zzz/sets'
+import { EnkaError, fetchEnka, isValidUid } from '../games/zzz/enka'
 import { parseZood, toZood } from '../games/zzz/zood'
 import { useStore } from '../state/store'
 import { fmtInt } from './format'
@@ -9,6 +10,10 @@ import { fmtInt } from './format'
 export function Inventory() {
   const discs = useStore((s) => s.discs)
   const setDiscs = useStore((s) => s.setDiscs)
+  const importProfile = useStore((s) => s.importProfile)
+  const profile = useStore((s) => s.profile)
+  const [uid, setUid] = useState(profile?.uid ?? '')
+  const [loadingUid, setLoadingUid] = useState(false)
   const fileRef = useRef<HTMLInputElement>(null)
   const [paste, setPaste] = useState('')
   const [showPaste, setShowPaste] = useState(false)
@@ -24,6 +29,42 @@ export function Inventory() {
       setPaste('')
     } catch (e) {
       setMessage({ kind: 'error', text: e instanceof Error ? e.message : String(e) })
+    }
+  }
+
+  const pullUid = async (e: FormEvent) => {
+    e.preventDefault()
+    const clean = uid.trim()
+    if (!isValidUid(clean)) {
+      setMessage({ kind: 'error', text: 'Digite o UID do seu perfil no jogo (9 ou 10 dígitos).' })
+      return
+    }
+    setLoadingUid(true)
+    setMessage(null)
+    try {
+      const res = await fetchEnka(clean)
+      const withDiscs = new Set(res.discs.map((d) => d.location))
+      if (!res.agents.length) {
+        setMessage({
+          kind: 'error',
+          text: 'A vitrine desse perfil está vazia ou com os detalhes ocultos. No jogo, coloque agentes na vitrine do perfil e deixe os detalhes visíveis.',
+        })
+        return
+      }
+      importProfile(res)
+      const who = res.nickname ? `${res.nickname}: ` : ''
+      const names = res.agents.map((k) => AGENT_BY_KEY[k]?.name ?? k).join(', ')
+      const noDiscs = res.agents.filter((k) => !withDiscs.has(k))
+      setMessage({
+        kind: 'ok',
+        text: `${who}${res.agents.length} ${res.agents.length === 1 ? 'agente' : 'agentes'} da vitrine (${names}), ${res.discs.length} discos.${
+          noDiscs.length ? ` Sem discos na vitrine: ${noDiscs.map((k) => AGENT_BY_KEY[k]?.name ?? k).join(', ')}.` : ''
+        }${res.warnings.length ? ` Avisos: ${res.warnings.join('; ')}.` : ''}`,
+      })
+    } catch (err) {
+      setMessage({ kind: 'error', text: err instanceof EnkaError ? err.message : 'Não deu para buscar esse UID agora. Tente de novo em alguns minutos.' })
+    } finally {
+      setLoadingUid(false)
     }
   }
 
@@ -52,6 +93,31 @@ export function Inventory() {
       <h2 id="inv-title">
         Inventário <small>{discs.length ? `${fmtInt(discs.length)} discos` : 'vazio'}</small>
       </h2>
+      <form className="uid-form" onSubmit={pullUid}>
+        <label className="field">
+          <span>Puxar pelo UID do jogo</span>
+          <input
+            type="text"
+            inputMode="numeric"
+            autoComplete="off"
+            placeholder="Ex.: 1500000000"
+            value={uid}
+            onChange={(e) => setUid(e.target.value.replace(/\D/g, '').slice(0, 10))}
+            aria-describedby="uid-hint"
+          />
+        </label>
+        <button className="btn primary" type="submit" disabled={loadingUid}>
+          {loadingUid ? 'Buscando…' : 'Buscar'}
+        </button>
+      </form>
+      <p className="hint" id="uid-hint">
+        Traz os agentes da vitrine do seu perfil com W-Engine, nível e discos, via Enka.Network.
+        {profile &&
+          ` Último: ${profile.nickname || profile.uid}, ${new Date(profile.fetchedAt).toLocaleString('pt-BR', { dateStyle: 'short', timeStyle: 'short' })}.`}
+      </p>
+      <p className="hint" style={{ margin: '12px 0 6px' }}>
+        Ou o inventário completo:
+      </p>
       <div className="row">
         <button className="btn" onClick={() => fileRef.current?.click()}>
           Importar arquivo
@@ -63,8 +129,11 @@ export function Inventory() {
           className="btn ghost"
           onClick={() => {
             const sample = sampleInventory(Date.now() % 100000)
-            setDiscs(sample.discs, sample.wengineByAgent)
-            setMessage({ kind: 'ok', text: `${fmtInt(sample.discs.length)} discos de exemplo, com builds equipadas em ${Object.keys(sample.wengineByAgent).length} agentes.` })
+            setDiscs(sample.discs, sample.wengineByAgent, {})
+            setMessage({
+              kind: 'ok',
+              text: `${fmtInt(sample.discs.length)} discos de exemplo, com builds equipadas em ${Object.keys(sample.wengineByAgent).length} agentes.`,
+            })
           }}
         >
           Usar exemplo
@@ -77,7 +146,7 @@ export function Inventory() {
             <button
               className="btn ghost danger"
               onClick={() => {
-                setDiscs([], {})
+                setDiscs([], {}, {})
                 setMessage(null)
               }}
             >
@@ -100,7 +169,11 @@ export function Inventory() {
           </div>
         </div>
       )}
-      {message && <p className={message.kind === 'error' ? 'error' : 'hint'} role="status">{message.text}</p>}
+      {message && (
+        <p className={message.kind === 'error' ? 'error' : 'hint'} role="status">
+          {message.text}
+        </p>
+      )}
       {discs.length > 0 ? (
         <p className="hint">
           Mais comuns: {topSets.map(([k, n]) => `${SET_BY_KEY[k]?.name ?? k} (${n})`).join(', ')}.
@@ -112,8 +185,11 @@ export function Inventory() {
         </p>
       ) : (
         <p className="hint">
-          Exporte seus discos do <a href="https://frzyc.github.io/zenless-optimizer/" target="_blank" rel="noreferrer">Zenless Optimizer</a> (que tem
-          scanner por screenshot) no formato ZOOD e importe aqui, ou use o exemplo para testar.
+          Exporte seus discos do{' '}
+          <a href="https://frzyc.github.io/zenless-optimizer/" target="_blank" rel="noreferrer">
+            Zenless Optimizer
+          </a>{' '}
+          (que tem scanner por screenshot) no formato ZOOD e importe aqui, ou use o exemplo para testar.
         </p>
       )}
     </section>

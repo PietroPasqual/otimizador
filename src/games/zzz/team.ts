@@ -3,6 +3,7 @@ import { AGENT_BY_KEY, WENGINE_BY_KEY } from './data'
 import { discStats } from './discs'
 import { kitFor, type KitBuff, type TeammateStats } from './kits'
 import { IDX, type StatKey } from './layout'
+import type { AgentProgress } from './level'
 import { agentBase } from './problem'
 import { effectMultiplier, SET_BY_KEY } from './sets'
 import type { AgentData, Disc } from './types'
@@ -50,14 +51,14 @@ export function equippedDiscs(agentKey: string, discs: Disc[]): Disc[] {
   return [...bySlot.values()].sort((a, b) => a.slotKey.localeCompare(b.slotKey))
 }
 
-export function computeTeammate(tm: TeammateConfig, discs: Disc[]): TeammateInfo | null {
+export function computeTeammate(tm: TeammateConfig, discs: Disc[], progress?: AgentProgress): TeammateInfo | null {
   const agent = tm.agentKey ? AGENT_BY_KEY[tm.agentKey] : undefined
   if (!agent) return null
   if (tm.source === 'manual') {
     return { agent, stats: tm.manual, fourSets: tm.manualFourSet ? [tm.manualFourSet] : [], discs: [], missingSlots: [] }
   }
   const wengine = tm.wengineKey ? WENGINE_BY_KEY[tm.wengineKey] ?? null : null
-  const { base, constants } = agentBase(agent, wengine)
+  const { base, constants } = agentBase(agent, wengine, progress)
   const used = equippedDiscs(agent.key, discs)
   const counts = new Map<string, number>()
   for (const d of used) {

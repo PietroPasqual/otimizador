@@ -724,6 +724,13 @@ details.disclosure > summary {
   gap: 14px;
 }
 
+.uid-form {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: end;
+  gap: 8px;
+}
+
 .pick-row {
   display: grid;
   grid-template-columns: 44px minmax(0, 1fr);
@@ -893,6 +900,17 @@ details.disclosure > summary {
   line-height: 1;
   color: var(--ink);
   text-shadow: 0 2px 18px color-mix(in srgb, var(--accent) 50%, transparent);
+}
+
+.sc-level {
+  margin: -6px 0 12px;
+  font-size: 13px;
+  font-weight: 700;
+  color: var(--ink);
+  display: inline-block;
+  padding: 2px 8px;
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--accent) 30%, var(--bg));
 }
 
 .sc-wengine {
@@ -1095,6 +1113,11 @@ details.disclosure > summary {
 .dcard-title small {
   color: var(--ink-3);
   font-size: 12px;
+}
+
+.underlevel {
+  color: var(--label);
+  font-weight: 700;
 }
 
 .dmain {
@@ -1318,6 +1341,9 @@ details.disclosure > summary {
   }
   .builds-inv {
     order: 3;
+  }
+  .no-discs .builds-inv {
+    order: 0;
   }
   .roster {
     flex-direction: row;

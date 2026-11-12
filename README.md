@@ -9,6 +9,9 @@ Genshin e Star Rail podem entrar como novos pacotes sem mexer no solver.
 
 ## O que já faz
 
+- **Puxar pelo UID**: digite o UID do jogo e o site traz os agentes da vitrine do perfil (até 6) com W-Engine, nível,
+  núcleo, mindscape e os 6 discos, pela API pública do [Enka.Network](https://enka.network). Os stats passam a usar o nível
+  e o núcleo reais. Só aparecem os agentes que estão na vitrine do perfil, com os detalhes visíveis.
 - **Avaliar builds** (aba inicial): para cada agente com discos equipados no inventário, mostra retrato, W-Engine, stats
   em combate, os 6 discos com os rolls de cada substat e uma **nota de SSS a D**, sem precisar rodar a busca.
   - A nota compara o dano do combo com duas referências: a build com sets e mains perfeitos mas nenhum substat útil (0%)
@@ -77,6 +80,10 @@ python3 scripts/fetch-zzz-images.py   # baixa imagens novas (agentes, W-Engines,
 
 ### Deploy
 
+- **Busca por UID**: o navegador não pode chamar o Enka.Network direto (sem CORS), então `/api/zzz/:uid` é respondido
+  pela Pages Function em `functions/api/zzz/[uid].ts`, que repassa a consulta e guarda a resposta no cache da Cloudflare
+  pelo `ttl` que o Enka indica. No `npm run dev`, o proxy do Vite faz o mesmo papel. Para testar a função localmente:
+  `npm run build && npx wrangler pages dev dist`.
 - **Cloudflare Pages**: conecte o repositório em *Workers & Pages → Create → Pages → Connect to Git*,
   com o preset **Vite** (build `npm run build`, saída `dist`). A versão do Node vem de `.node-version`.
   Cada push na `main` publica; outros branches ganham URL de preview.

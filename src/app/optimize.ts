@@ -24,7 +24,7 @@ export function teamContext(state: AppState): TeamContext {
   }
   const infos = state.teammates
     .filter((t) => t.agentKey && t.agentKey !== state.agentKey)
-    .map((t) => computeTeammate(t, state.discs))
+    .map((t) => computeTeammate(t, state.discs, t.agentKey ? state.progressByAgent[t.agentKey] : undefined))
     .filter((x): x is TeammateInfo => !!x)
   const { lines, providedSets } = teamBuffs(main, infos, state.setControls, state.kitControls, state.enemy.stunned)
   return { infos, lines: [...lines, ...manualLines(state)], providedSets }
@@ -59,6 +59,7 @@ export function buildInput(state: AppState, team: TeamContext): ZzzOptimizeInput
       constraints: f.constraints,
     },
     topK: f.topK,
+    progress: state.progressByAgent[state.agentKey],
   }
 }
 

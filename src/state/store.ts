@@ -2,7 +2,9 @@ import { create } from 'zustand'
 import { createJSONStorage, persist } from 'zustand/middleware'
 import { AGENT_BY_KEY, AGENTS, defaultWengineFor } from '../games/zzz/data'
 import { defaultRows } from '../games/zzz/defaults'
+import type { EnkaImport } from '../games/zzz/enka'
 import type { StatKey } from '../games/zzz/layout'
+import type { AgentProgress } from '../games/zzz/level'
 import { defaultSetControls } from '../games/zzz/sets'
 import { emptyManualStats, type TeammateConfig } from '../games/zzz/team'
 import type { ComboRow, CritMode, Disc, DiscMainKey, EnemyConfig, MinConstraint } from '../games/zzz/types'
@@ -29,10 +31,20 @@ export interface FilterState {
 
 export type View = 'builds' | 'optimizer'
 
+export interface ImportedProfile {
+  uid: string
+  nickname: string
+  fetchedAt: number
+  agents: string[]
+}
+
 export interface AppState {
   view: View
   discs: Disc[]
   wengineByAgent: Record<string, string>
+  /** Nível, núcleo e W-Engine reais (vindos do UID). Agente sem entrada usa nível 60, núcleo F e W-Engine 60/60. */
+  progressByAgent: Record<string, AgentProgress>
+  profile: ImportedProfile | null
   agentKey: string
   wengineKey: string | null
   rowsByAgent: Record<string, ComboRow[]>
@@ -45,7 +57,9 @@ export interface AppState {
   setControls: Record<string, number>
   kitControls: Record<string, number>
   setView: (view: View) => void
-  setDiscs: (discs: Disc[], wengineByAgent?: Record<string, string>) => void
+  setDiscs: (discs: Disc[], wengineByAgent?: Record<string, string>, progressByAgent?: Record<string, AgentProgress>) => void
+  importProfile: (data: EnkaImport) => void
+  setProgress: (agentKey: string, progress: AgentProgress | null) => void
   setAgent: (key: string) => void
   setWengine: (key: string | null) => void
   setRows: (rows: ComboRow[]) => void
@@ -88,6 +102,8 @@ export const useStore = create<AppState>()(
       view: 'builds',
       discs: [],
       wengineByAgent: {},
+      progressByAgent: {},
+      profile: null,
       agentKey: initialAgent.key,
       wengineKey: defaultWengineFor(initialAgent),
       rowsByAgent: { [initialAgent.key]: defaultRows(initialAgent) },
@@ -100,10 +116,43 @@ export const useStore = create<AppState>()(
       setControls: defaultSetControls(),
       kitControls: {},
       setView: (view) => set({ view }),
-      setDiscs: (discs, wengineByAgent) =>
+      setDiscs: (discs, wengineByAgent, progressByAgent) =>
         set((s) => {
           const map = wengineByAgent ?? s.wengineByAgent
-          return { discs, wengineByAgent: map, wengineKey: map[s.agentKey] ?? s.wengineKey }
+          return {
+            discs,
+            wengineByAgent: map,
+            wengineKey: map[s.agentKey] ?? s.wengineKey,
+            ...(progressByAgent ? { progressByAgent, profile: null } : {}),
+          }
+        }),
+      importProfile: (data) =>
+        set((s) => {
+          // Os discos do UID substituem os que já estavam equipados nesses agentes; os outros discos ficam.
+          const ids = new Set(data.discs.map((d) => d.id))
+          const owners = new Set(data.discs.map((d) => d.location))
+          const kept = s.discs.filter((d) => !ids.has(d.id)).map((d) => (owners.has(d.location) ? { ...d, location: '' } : d))
+          const wengineByAgent = { ...s.wengineByAgent, ...data.wengineByAgent }
+          const first = data.agents.find((k) => owners.has(k)) ?? data.agents[0]
+          const agentKey = first && AGENT_BY_KEY[first] ? first : s.agentKey
+          const agent = AGENT_BY_KEY[agentKey]
+          return {
+            discs: [...kept, ...data.discs],
+            wengineByAgent,
+            progressByAgent: { ...s.progressByAgent, ...data.progressByAgent },
+            profile: { uid: data.uid, nickname: data.nickname, fetchedAt: Date.now(), agents: data.agents },
+            agentKey,
+            wengineKey: wengineByAgent[agentKey] ?? defaultWengineFor(agent),
+            rowsByAgent: s.rowsByAgent[agentKey] ? s.rowsByAgent : { ...s.rowsByAgent, [agentKey]: defaultRows(agent) },
+            view: 'builds',
+          }
+        }),
+      setProgress: (agentKey, progress) =>
+        set((s) => {
+          const progressByAgent = { ...s.progressByAgent }
+          if (progress) progressByAgent[agentKey] = progress
+          else delete progressByAgent[agentKey]
+          return { progressByAgent }
         }),
       setAgent: (key) =>
         set((s) => {
@@ -131,7 +180,7 @@ export const useStore = create<AppState>()(
             const next = { ...t, ...patch }
             if (patch.agentKey !== undefined && patch.agentKey !== t.agentKey && patch.wengineKey === undefined) {
               const agent = patch.agentKey ? AGENT_BY_KEY[patch.agentKey] : null
-              next.wengineKey = agent ? s.wengineByAgent[agent.key] ?? defaultWengineFor(agent) : null
+              next.wengineKey = agent ? (s.wengineByAgent[agent.key] ?? defaultWengineFor(agent)) : null
             }
             return next
           })

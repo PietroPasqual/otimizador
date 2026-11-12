@@ -5,9 +5,22 @@ import { IDX } from '../games/zzz/layout'
 import { SPECIALTIES, type AgentData } from '../games/zzz/types'
 import { useStore } from '../state/store'
 import { AgentIcon, WengineIcon } from './Art'
+import { progressText } from './progress'
 import { ATTRIBUTE_COLOR, fmtInt, fmtPct } from './format'
 
-export function AgentSelect({ value, onChange, exclude, label, allowEmpty }: { value: string | null; onChange: (key: string | null) => void; exclude?: string; label: string; allowEmpty?: boolean }) {
+export function AgentSelect({
+  value,
+  onChange,
+  exclude,
+  label,
+  allowEmpty,
+}: {
+  value: string | null
+  onChange: (key: string | null) => void
+  exclude?: string
+  label: string
+  allowEmpty?: boolean
+}) {
   return (
     <label className="field">
       <span>{label}</span>
@@ -31,7 +44,17 @@ export function AgentSelect({ value, onChange, exclude, label, allowEmpty }: { v
   )
 }
 
-export function WengineSelect({ agent, value, onChange, label }: { agent: AgentData | undefined; value: string | null; onChange: (key: string | null) => void; label: string }) {
+export function WengineSelect({
+  agent,
+  value,
+  onChange,
+  label,
+}: {
+  agent: AgentData | undefined
+  value: string | null
+  onChange: (key: string | null) => void
+  label: string
+}) {
   const own = WENGINES.filter((w) => agent && w.type === agent.specialty)
   const others = WENGINES.filter((w) => !agent || w.type !== agent.specialty)
   const describe = (key: string) => {
@@ -82,14 +105,16 @@ export function AgentPanel() {
   const wengineKey = useStore((s) => s.wengineKey)
   const setAgent = useStore((s) => s.setAgent)
   const setWengine = useStore((s) => s.setWengine)
+  const progress = useStore((s) => s.progressByAgent[s.agentKey])
+  const setProgress = useStore((s) => s.setProgress)
   const agent = AGENT_BY_KEY[agentKey]
   const wengine = wengineKey ? WENGINE_BY_KEY[wengineKey] : null
 
   const summary = useMemo(() => {
     if (!agent) return null
-    const { base, constants } = agentBase(agent, wengine ?? null)
+    const { base, constants } = agentBase(agent, wengine ?? null, progress)
     return { base, cr: constants[IDX.crit_], cd: constants[IDX.crit_dmg_] }
-  }, [agent, wengine])
+  }, [agent, wengine, progress])
 
   return (
     <section className="section" aria-labelledby="agent-title">
@@ -139,7 +164,15 @@ export function AgentPanel() {
         </dl>
       )}
       <p className="hint">
-        Nível 60, núcleo F e W-Engine 60/60{wengine ? ` (${SECOND_LABELS[wengine.secondStat] ?? wengine.secondStat} ${wengine.secondStat.endsWith('_') ? fmtPct(wengine.secondValue) : fmtInt(wengine.secondValue)})` : ''}. Passivas do kit e do W-Engine entram como buffs.
+        {progress
+          ? `${progressText(progress).agent}, W-Engine ${progressText(progress).wengine}, do perfil importado pelo UID.`
+          : 'Nível 60, núcleo F e W-Engine 60/60.'}
+        {wengine ? ` Secundário do W-Engine: ${SECOND_LABELS[wengine.secondStat] ?? wengine.secondStat}.` : ''} Passivas do kit e do W-Engine entram como buffs.{' '}
+        {progress && (
+          <button className="linkish" onClick={() => setProgress(agentKey, null)}>
+            Calcular no nível 60
+          </button>
+        )}
       </p>
     </section>
   )
