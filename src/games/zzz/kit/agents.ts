@@ -1,5 +1,6 @@
 import { ANOMALY_MULTIPLIER } from '../data'
 import type { ComboRow } from '../types'
+import { linearConv } from '../calc'
 import { type AgentPreset, byCore, type KitBuff, type KitConversion } from './types'
 
 /**
@@ -100,35 +101,11 @@ const PRESETS: AgentPreset[] = [
         ...ifM(mindscape, 6, [buff('k.m6_cr', 'M6: Taxa Crít. +20%', 'crit_', 0.2), buff('k.m6_cd', 'M6: Dano Crít. +40%', 'crit_dmg_', 0.4)]),
       ],
       conversions: [
-        conv({
-          id: 'k.passion',
-          label: 'Paixão: +2 ATK por Proficiência acima de 120 (até 600)',
-          source: 'anomProf',
-          threshold: 120,
-          ratio: 2,
-          cap: 600,
-          target: 'c_atk',
-        }),
-        conv({
-          id: 'k.assault_ap',
-          label: 'Assalto: Taxa Crít. +0,16% por ponto de Proficiência',
-          source: 'anomProf',
-          threshold: 0,
-          ratio: byCore([0.001, 0.0011, 0.0012, 0.0013, 0.0014, 0.0015, 0.0016], core),
-          cap: 1,
-          target: 'anom_crit_',
-        }),
+        conv({ id: 'k.passion', label: 'Paixão: +2 ATK por Proficiência acima de 120 (até 600)', ...linearConv('final.anomProf', 120, 2, 600, 'c_atk') }),
+        conv({ id: 'k.assault_ap', label: 'Assalto: Taxa Crít. +0,16% por ponto de Proficiência', ...linearConv('final.anomProf', 0, byCore([0.001, 0.0011, 0.0012, 0.0013, 0.0014, 0.0015, 0.0016], core), 1, 'anom_crit_') }),
         ...(mindscape >= 1
           ? [
-              conv({
-                id: 'k.m1',
-                label: 'M1: Dano +0,1% por ponto de Proficiência (até 30%)',
-                source: 'anomProf',
-                threshold: 0,
-                ratio: 0.001,
-                cap: 0.3,
-                target: 'dmg_',
-              }),
+              conv({ id: 'k.m1', label: 'M1: Dano +0,1% por ponto de Proficiência (até 30%)', ...linearConv('final.anomProf', 0, 0.001, 0.3, 'dmg_') }),
             ]
           : []),
       ],
@@ -202,24 +179,8 @@ const PRESETS: AgentPreset[] = [
     effects: () => ({
       buffs: [],
       conversions: [
-        conv({
-          id: 'k.er_dmg',
-          label: 'Breeze in Bloom: Dano +0,21% a cada 0,01 de Regen. inicial acima de 1,2 (até 35%)',
-          source: 'enerRegenInitial',
-          threshold: 1.2,
-          ratio: 0.21,
-          cap: 0.35,
-          target: 'dmg_',
-        }),
-        conv({
-          id: 'k.er_am',
-          label: 'Breeze in Bloom: Maestria +0,5 a cada 0,01 de Regen. inicial acima de 1,2 (até 84)',
-          source: 'enerRegenInitial',
-          threshold: 1.2,
-          ratio: 50,
-          cap: 84,
-          target: 'c_anomMas',
-        }),
+        conv({ id: 'k.er_dmg', label: 'Breeze in Bloom: Dano +0,21% a cada 0,01 de Regen. inicial acima de 1,2 (até 35%)', ...linearConv('initial.enerRegen', 1.2, 0.21, 0.35, 'dmg_') }),
+        conv({ id: 'k.er_am', label: 'Breeze in Bloom: Maestria +0,5 a cada 0,01 de Regen. inicial acima de 1,2 (até 84)', ...linearConv('initial.enerRegen', 1.2, 50, 84, 'c_anomMas') }),
       ],
     }),
     recommended: {
@@ -258,15 +219,7 @@ const PRESETS: AgentPreset[] = [
         buff('k.ability_cd', 'Adicional: Dano Crít. de Anomalia +15%', 'anom_crit_dmg_', 0.15),
       ],
       conversions: [
-        conv({
-          id: 'k.sear_am',
-          label: 'Sear: Taxa Crít. +0,7% por ponto de Maestria inicial acima de 155 (até 255)',
-          source: 'anomMasInitial',
-          threshold: 155,
-          ratio: 0.007,
-          cap: 0.7,
-          target: 'anom_crit_',
-        }),
+        conv({ id: 'k.sear_am', label: 'Sear: Taxa Crít. +0,7% por ponto de Maestria inicial acima de 155 (até 255)', ...linearConv('initial.anomMas', 155, 0.007, 0.7, 'anom_crit_') }),
       ],
     }),
     recommended: {
@@ -301,17 +254,10 @@ const PRESETS: AgentPreset[] = [
     effects: () => ({
       buffs: [],
       conversions: [
-        conv({
-          id: 'k.team_atk',
-          label: 'Adicional: ATK +12% do ATK inicial dela (2 de Anomalia no time, até 1.600)',
-          source: 'atkInitial',
-          threshold: 0,
-          ratio: 0.12,
-          cap: 1600,
-          target: 'c_atk',
-        }),
+        conv({ id: 'k.team_atk', label: 'Adicional: ATK +12% do ATK inicial dela (2 de Anomalia no time, até 1.600)', ...linearConv('initial.atk', 0, 0.12, 1600, 'c_atk') }),
       ],
     }),
+    team: (_ctx, stat) => [buff('t.atk', 'Remielle: ATK +12% do ATK inicial dela (até 1.600)', 'c_atk', Math.min(1600, 0.12 * stat('initial.atk')))],
     recommended: {
       four: ['FeatheredFate'],
       two: ['FreedomBlues', 'ChaosJazz', 'HormonePunk'],
@@ -325,6 +271,111 @@ const PRESETS: AgentPreset[] = [
       { label: 'Icy Veins: Remielle', url: 'https://www.icy-veins.com/zenless-zone-zero/remielle-dan-guide-best-builds' },
     ],
   },
+  // ------------------------------------------------------------------------------------------------
+  // Agentes cuja ficha no Zenless Optimizer ainda é provisória: efeitos escritos a partir do texto do jogo
+  // (localização do ZO) e dos parâmetros de allStat_gen.json. Combo: o gerado com multiplicadores reais.
+  {
+    agentKey: 'Aria',
+    confidence: 'aproximada',
+    summary: 'Anomalia Etérea. A passiva central dá Proficiência; o Abloom do 3º golpe básico (que escala com Maestria inicial) fica de fora.',
+    effects: ({ core }) => ({ buffs: [buff('k.ap', 'Núcleo: Proficiência de Anomalia', 'anomProf', byCore([45, 52, 60, 67, 75, 82, 90], core))], conversions: [] }),
+    sources: [{ label: 'Texto do jogo (Zenless Optimizer, localização)', url: 'https://github.com/frzyc/genshin-optimizer/tree/master/libs/zzz/dm-localization' }],
+  },
+  {
+    agentKey: 'Cissia',
+    confidence: 'aproximada',
+    summary: 'Atacante Elétrica. Com Venom: o time ignora 6% de DEF (mais com Regen. de Energia) e ganha Dano Crít. +40% (+10% para ela).',
+    effects: () => ({
+      buffs: [buff('k.cd', 'Adicional: Dano Crít. +50% com Venom', 'crit_dmg_', 0.5), buff('k.def', 'Núcleo: ignora 6% de DEF com Venom', 'defIgn_', 0.06)],
+      conversions: [],
+    }),
+    team: () => [buff('t.cd', 'Cissia: Dano Crít. +40% com Venom', 'crit_dmg_', 0.4), buff('t.def', 'Cissia: Dano Elétrico ignora 6% de DEF', 'defIgn_', 0.06)],
+    sources: [{ label: 'Texto do jogo (Zenless Optimizer, localização)', url: 'https://github.com/frzyc/genshin-optimizer/tree/master/libs/zzz/dm-localization' }],
+  },
+  {
+    agentKey: 'NangongYu',
+    confidence: 'aproximada',
+    summary: 'Atordoadora Etérea de time de Anomalia. A passiva central dá Proficiência; os Abloom do Vibrato dependem do time e ficam de fora.',
+    effects: ({ core }) => ({ buffs: [buff('k.ap', 'Núcleo: Proficiência de Anomalia', 'anomProf', byCore([60, 70, 80, 90, 100, 110, 120], core))], conversions: [] }),
+    sources: [{ label: 'Texto do jogo (Zenless Optimizer, localização)', url: 'https://github.com/frzyc/genshin-optimizer/tree/master/libs/zzz/dm-localization' }],
+  },
+  {
+    agentKey: 'Norma',
+    confidence: 'aproximada',
+    summary: 'Atordoadora de Fogo. Taxa Crít. inicial acima de 50% vira Dano Crít. (+1,7% por ponto, até 85%). Tech Divide aumenta o multiplicador de atordoamento do inimigo em até 30%.',
+    effects: ({ core }) => ({
+      buffs: [],
+      conversions: [
+        conv({
+          id: 'k.cr_cd',
+          label: 'Núcleo: Dano Crít. +1,7% por 1% de Taxa Crít. inicial acima de 50% (até 85%)',
+          ...linearConv('initial.crit_', 0.5, byCore([0.86, 1, 1.14, 1.28, 1.42, 1.56, 1.7], core), byCore([0.43, 0.5, 0.57, 0.64, 0.71, 0.78, 0.85], core), 'crit_dmg_'),
+        }),
+      ],
+    }),
+    team: () => [buff('t.stun', 'Norma: Tech Divide (+30% de multiplicador de atordoamento)', 'stunBonus_', 0.3)],
+    sources: [{ label: 'Texto do jogo (Zenless Optimizer, localização)', url: 'https://github.com/frzyc/genshin-optimizer/tree/master/libs/zzz/dm-localization' }],
+  },
+  {
+    agentKey: 'Promeia',
+    confidence: 'aproximada',
+    summary: 'Anomalia de Gelo. Maestria inicial acima de 150 vira Proficiência (+1,5 por ponto). Os Abloom e a redução de DEF deles ficam de fora.',
+    effects: () => ({
+      buffs: [],
+      conversions: [conv({ id: 'k.am_ap', label: 'Núcleo: +1,5 de Proficiência por ponto de Maestria inicial acima de 150', ...linearConv('initial.anomMas', 150, 1.5, 1000, 'c_anomProf') })],
+    }),
+    sources: [{ label: 'Texto do jogo (Zenless Optimizer, localização)', url: 'https://github.com/frzyc/genshin-optimizer/tree/master/libs/zzz/dm-localization' }],
+  },
+  {
+    agentKey: 'Pyrois',
+    confidence: 'aproximada',
+    summary: 'Atacante Etéreo. Com atordoador ou suporte no time, Dano Crít. +40%; no estado Sunflare (Ultimate Triumphant Return), Dano +40%.',
+    effects: () => ({
+      buffs: [buff('k.cd', 'Adicional: Dano Crít. +40%', 'crit_dmg_', 0.4), buff('k.sunflare', 'Núcleo: Dano +40% em Sunflare', 'dmg_', 0.4)],
+      conversions: [],
+    }),
+    sources: [{ label: 'Texto do jogo (Zenless Optimizer, localização)', url: 'https://github.com/frzyc/genshin-optimizer/tree/master/libs/zzz/dm-localization' }],
+  },
+  {
+    agentKey: 'Sigrid',
+    confidence: 'aproximada',
+    summary: 'Atacante de Gelo. Aerial Patrol Spear dá Taxa Crít. +66%; com suporte ou atordoador no time, ATK +840 (nível 60) e Dano +15% contra Contaminação.',
+    effects: () => ({
+      buffs: [
+        buff('k.cr', 'Núcleo: Taxa Crít. +66% (Aerial Patrol Spear)', 'crit_', 0.66),
+        buff('k.atk', 'Adicional: ATK +840', 'c_atk', 840),
+        buff('k.dmg', 'Adicional: Dano +15% contra Contaminação', 'dmg_', 0.15),
+      ],
+      conversions: [],
+    }),
+    sources: [{ label: 'Texto do jogo (Zenless Optimizer, localização)', url: 'https://github.com/frzyc/genshin-optimizer/tree/master/libs/zzz/dm-localization' }],
+  },
+  {
+    agentKey: 'StarlightBilly',
+    confidence: 'aproximada',
+    summary: 'Ruptura Física: +0,1 de Sheer Force por ponto de HP, Dano Crít. +90% depois do Drive Suppression e +40% de dano em Cadeia, Ultimate e EX com 2 stacks de Starlight.',
+    effects: () => ({
+      buffs: [
+        buff('k.cd', 'Núcleo: Dano Crít. +90% (Drive Suppression)', 'crit_dmg_', 0.9),
+        buff('k.chain', 'Adicional: Cadeia +40% (2 stacks)', 'dmg_chain', 0.4),
+        buff('k.ult', 'Adicional: Ultimate +40% (2 stacks)', 'dmg_ult', 0.4),
+        buff('k.ex', 'Adicional: EX +40% (2 stacks)', 'dmg_exSpecial', 0.4),
+      ],
+      conversions: [conv({ id: 'k.hp_sf', label: 'Núcleo: +0,1 de Sheer Force por ponto de HP', ...linearConv('final.hp', 0, 0.1, 1e9, 'c_sheerForce') })],
+    }),
+    sources: [{ label: 'Texto do jogo (Zenless Optimizer, localização)', url: 'https://github.com/frzyc/genshin-optimizer/tree/master/libs/zzz/dm-localization' }],
+  },
+  {
+    agentKey: 'Sunna',
+    confidence: 'aproximada',
+    summary: 'Suporte Física: o time ganha ATK igual a 30% do ATK inicial dela (até 1.050) e o multiplicador de atordoamento do inimigo sobe 30%.',
+    effects: () => ({ buffs: [], conversions: [conv({ id: 'k.atk', label: 'Núcleo: ATK +30% do ATK inicial (até 1.050)', ...linearConv('initial.atk', 0, 0.3, 1050, 'c_atk') })] }),
+    team: (_ctx, stat) => [
+      buff('t.atk', 'Sunna: ATK +30% do ATK inicial dela (até 1.050)', 'c_atk', Math.min(1050, 0.3 * stat('initial.atk'))),
+      buff('t.stun', 'Sunna: +30% de multiplicador de atordoamento', 'stunBonus_', 0.3),
+    ],
+    sources: [{ label: 'Texto do jogo (Zenless Optimizer, localização)', url: 'https://github.com/frzyc/genshin-optimizer/tree/master/libs/zzz/dm-localization' }],
+  }
 ]
 
 export const AGENT_PRESETS: Record<string, AgentPreset> = Object.fromEntries(PRESETS.map((p) => [p.agentKey, p]))

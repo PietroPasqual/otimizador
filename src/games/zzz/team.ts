@@ -4,6 +4,7 @@ import { discStats } from './discs'
 import { kitFor, type KitBuff, type TeammateStats } from './kits'
 import { IDX, type StatKey } from './layout'
 import type { AgentProgress } from './level'
+import { applyRowLines, type KitCond, type KitLine, type KitOptions, resolveTeammateKit } from './kit'
 import { agentBase } from './problem'
 import { effectMultiplier, SET_BY_KEY } from './sets'
 import type { AgentData, Disc } from './types'
@@ -19,8 +20,12 @@ export interface TeammateConfig {
 export interface BuffLine {
   source: string
   label: string
-  stat: StatKey
+  stat?: StatKey
   value: number
+  /** Efeito que vale só para certos golpes do combo. */
+  row?: KitLine['row']
+  key?: string
+  on?: boolean
 }
 
 export interface TeammateInfo {
@@ -94,14 +99,61 @@ export function kitControlValue(buff: KitBuff, controls: Record<string, number>)
   return controls[buff.id] ?? buff.default
 }
 
+export function teammateStatGetter(st: TeammateStats): (s: string) => number {
+  return (name) => {
+    const n = name.replace(/^combat\./, 'final.')
+    switch (n) {
+      case 'final.atk':
+        return st.atk
+      case 'initial.atk':
+        return st.atkInitial
+      case 'final.hp':
+        return st.hp
+      case 'initial.hp':
+        return st.hpInitial
+      case 'final.def':
+      case 'initial.def':
+        return st.def
+      case 'final.crit_':
+      case 'initial.crit_':
+        return st.crit_
+      case 'final.crit_dmg_':
+      case 'initial.crit_dmg_':
+        return st.crit_dmg_
+      case 'final.pen_':
+        return st.pen_
+      case 'final.anomProf':
+      case 'initial.anomProf':
+        return st.anomProf
+      case 'final.anomMas':
+      case 'initial.anomMas':
+        return st.anomMas
+      case 'final.impact':
+      case 'initial.impact':
+        return st.impact
+      default:
+        return 0
+    }
+  }
+}
+
+export interface TeammateKitView {
+  agentKey: string
+  lines: KitLine[]
+  conds: KitCond[]
+  generated: boolean
+}
+
 export function teamBuffs(
   main: AgentData,
   infos: TeammateInfo[],
   setControls: Record<string, number>,
   kitControls: Record<string, number>,
   enemyStunned: boolean,
-): { lines: BuffLine[]; providedSets: string[] } {
+  kitOpts?: Omit<KitOptions, 'team' | 'enemyStunned'> & { progressByAgent?: Record<string, AgentProgress>; wengineByAgent?: Record<string, string | null> },
+): { lines: BuffLine[]; providedSets: string[]; views: TeammateKitView[] } {
   const lines: BuffLine[] = []
+  const views: TeammateKitView[] = []
   const providedSets = new Set<string>()
   const team = [main, ...infos.map((i) => i.agent)]
   for (const info of infos) {
@@ -122,6 +174,29 @@ export function teamBuffs(
         }
       }
     }
+    const opts: KitOptions = {
+      disabled: kitOpts?.disabled ?? {},
+      condValues: kitOpts?.condValues ?? {},
+      enemyStunned,
+      team,
+    }
+    const kit = resolveTeammateKit(
+      info.agent,
+      kitOpts?.wengineByAgent?.[info.agent.key] ?? null,
+      kitOpts?.progressByAgent?.[info.agent.key],
+      main,
+      teammateStatGetter(info.stats),
+      opts,
+    )
+    views.push({ agentKey: info.agent.key, lines: kit.lines, conds: kit.conds, generated: kit.generated })
+    if (kit.generated) {
+      for (const l of kit.lines) {
+        if (!l.on || l.ignored) continue
+        if (l.stat && l.value) lines.push({ source: src, label: l.label, stat: l.stat, value: l.value, key: l.key, on: true })
+        else if (l.row) lines.push({ source: src, label: l.label, value: l.row.value, row: l.row, key: l.key, on: true })
+      }
+      continue
+    }
     for (const buff of kitFor(info.agent.key)) {
       const on = kitControlValue(buff, kitControls)
       if (!on) continue
@@ -131,11 +206,13 @@ export function teamBuffs(
       if (value) lines.push({ source: src, label: buff.label, stat: buff.stat, value })
     }
   }
-  return { lines, providedSets: [...providedSets] }
+  return { lines, providedSets: [...providedSets], views }
 }
+
+export { applyRowLines }
 
 export function sumBuffs(lines: BuffLine[]): Partial<Record<StatKey, number>> {
   const out: Partial<Record<StatKey, number>> = {}
-  for (const l of lines) out[l.stat] = (out[l.stat] ?? 0) + l.value
+  for (const l of lines) if (l.stat && !l.row) out[l.stat] = (out[l.stat] ?? 0) + l.value
   return out
 }

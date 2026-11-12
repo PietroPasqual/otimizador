@@ -22,25 +22,72 @@ export interface ResolvedRow {
   scaling: Scaling
   multiplier: number
   count: number
-  /** Bônus de dano só deste golpe (ex.: adicional da Miyabi no Shimotsuki), somado ao bônus de dano. */
+  /** Bônus só deste golpe (buffs do kit que valem para certas habilidades ou tipos de dano). */
   bonus?: number
+  crit?: number
+  critDmg?: number
+  defIgn?: number
+  resIgn?: number
+  /** Aumento do multiplicador da habilidade (ex.: +30% = 0,3). */
+  mult?: number
 }
 
 /**
- * Efeito que depende de um stat do próprio agente: valor = min(cap, max(0, (fonte - limiar) * razão)).
- * Ex.: Jane ganha +2 de ATK por ponto de Proficiência acima de 120 (até 600).
+ * Efeito que depende de um stat do próprio agente: valor = clamp(a + b · fonte, lo, hi), somado ao alvo.
+ * Ex.: Jane ganha +2 de ATK por ponto de Proficiência acima de 120 (até 600): a = -240, b = 2, lo = 0, hi = 600.
  */
-export const CONV_SOURCES = ['anomProf', 'anomMasInitial', 'enerRegenInitial', 'atkInitial'] as const
+export const CONV_SOURCES = [
+  'final.anomProf',
+  'initial.anomMas',
+  'initial.enerRegen',
+  'initial.atk',
+  'final.atk',
+  'initial.hp',
+  'final.hp',
+  'final.def',
+  'initial.def',
+  'final.crit_',
+  'final.crit_dmg_',
+  'initial.crit_dmg_',
+  'initial.crit_',
+  'final.impact',
+  'initial.impact',
+  'final.anomMas',
+  'final.enerRegen',
+  'final.sheerForce',
+  'final.pen_',
+  'initial.anomProf',
+] as const
 export type ConvSource = (typeof CONV_SOURCES)[number]
-export const CONV_TARGETS = ['c_atk', 'c_anomMas', 'crit_', 'dmg_', 'anom_crit_', 'anom_crit_dmg_'] as const
+export const CONV_TARGETS = [
+  'c_atk',
+  'c_anomMas',
+  'crit_',
+  'dmg_',
+  'anom_crit_',
+  'anom_crit_dmg_',
+  'c_hp',
+  'crit_dmg_',
+  'c_anomProf',
+  'c_sheerForce',
+  'c_pen_',
+  'c_impact',
+  'c_def',
+] as const
 export type ConvTarget = (typeof CONV_TARGETS)[number]
 
 export interface Conversion {
   source: ConvSource
-  threshold: number
-  ratio: number
-  cap: number
+  a: number
+  b: number
+  lo: number
+  hi: number
   target: ConvTarget
+}
+
+/** Forma comum: (fonte - limiar) · razão, entre 0 e o teto. */
+export function linearConv(source: ConvSource, threshold: number, ratio: number, cap: number, target: ConvTarget): Conversion {
+  return { source, a: -threshold * ratio, b: ratio, lo: 0, hi: cap, target }
 }
 
 export interface ZzzEvalConfig {
@@ -96,61 +143,92 @@ export const FINAL_INDEX: Record<FinalStat, number> = {
 
 const I = IDX
 
-/** Conversões compiladas: [fonte, limiar, razão, teto, alvo] em sequência. */
+/** Conversões compiladas: [fonte, a, b, lo, hi, alvo] em sequência. */
 export type CompiledConv = Float64Array
+const CONV_STRIDE = 6
 
 export function compileConversions(list: Conversion[] | undefined): CompiledConv | undefined {
   if (!list || !list.length) return undefined
-  const out = new Float64Array(list.length * 5)
+  const out = new Float64Array(list.length * CONV_STRIDE)
   list.forEach((c, i) => {
-    out[i * 5] = CONV_SOURCES.indexOf(c.source)
-    out[i * 5 + 1] = c.threshold
-    out[i * 5 + 2] = c.ratio
-    out[i * 5 + 3] = c.cap
-    out[i * 5 + 4] = CONV_TARGETS.indexOf(c.target)
+    const o = i * CONV_STRIDE
+    out[o] = CONV_SOURCES.indexOf(c.source)
+    out[o + 1] = c.a
+    out[o + 2] = c.b
+    out[o + 3] = c.lo
+    out[o + 4] = c.hi
+    out[o + 5] = CONV_TARGETS.indexOf(c.target)
   })
   return out
 }
 
+const src = new Float64Array(CONV_SOURCES.length)
+const add = new Float64Array(CONV_TARGETS.length)
+
 export function computeFinals(v: Float64Array, b: BaseStats, rupture: boolean, out: Float64Array, conv?: CompiledConv) {
   const atkI = b.atk * (1 + v[I.atk_]) + v[I.atk]
   const hpI = b.hp * (1 + v[I.hp_]) + v[I.hp]
-  const hp = hpI * (1 + v[I.c_hp_]) + v[I.c_hp]
   const defI = b.def * (1 + v[I.def_]) + v[I.def]
-  const def = defI * (1 + v[I.c_def_]) + v[I.c_def]
   const apI = b.anomProf * (1 + v[I.anomProf_]) + v[I.anomProf]
-  const ap = apI * (1 + v[I.c_anomProf_]) + v[I.c_anomProf]
   const amI = b.anomMas * (1 + v[I.anomMas_]) + v[I.anomMas]
   const impI = b.impact * (1 + v[I.impact_]) + v[I.impact]
-  const imp = impI * (1 + v[I.c_impact_]) + v[I.c_impact]
   const erI = b.enerRegen * (1 + v[I.enerRegen_]) + v[I.enerRegen]
+  let atk = atkI * (1 + v[I.c_atk_]) + v[I.c_atk]
+  let hp = hpI * (1 + v[I.c_hp_]) + v[I.c_hp]
+  let def = defI * (1 + v[I.c_def_]) + v[I.c_def]
+  let ap = apI * (1 + v[I.c_anomProf_]) + v[I.c_anomProf]
+  let am = amI * (1 + v[I.c_anomMas_]) + v[I.c_anomMas]
+  let imp = impI * (1 + v[I.c_impact_]) + v[I.c_impact]
   const er = erI * (1 + v[I.c_enerRegen_])
-  let atkAdd = 0
-  let amAdd = 0
-  let crAdd = 0
+  let cr = v[I.crit_] + v[I.c_crit_]
+  let cd = v[I.crit_dmg_] + v[I.c_crit_dmg_]
+  let pen_ = v[I.pen_] + v[I.c_pen_]
+  let sfAdd = 0
   let dmgAdd = 0
   let acr = 0
   let acd = 0
   if (conv) {
-    for (let c = 0; c < conv.length; c += 5) {
-      const src = conv[c]
-      const x = src === 0 ? ap : src === 1 ? amI : src === 2 ? erI : atkI
-      let val = (x - conv[c + 1]) * conv[c + 2]
-      if (val < 0) val = 0
-      else if (val > conv[c + 3]) val = conv[c + 3]
-      const t = conv[c + 4]
-      if (t === 0) atkAdd += val
-      else if (t === 1) amAdd += val
-      else if (t === 2) crAdd += val
-      else if (t === 3) dmgAdd += val
-      else if (t === 4) acr += val
-      else acd += val
+    src[0] = ap
+    src[1] = amI
+    src[2] = erI
+    src[3] = atkI
+    src[4] = atk
+    src[5] = hpI
+    src[6] = hp
+    src[7] = def
+    src[8] = defI
+    src[9] = cr
+    src[10] = cd
+    src[11] = v[I.crit_dmg_]
+    src[12] = v[I.crit_]
+    src[13] = imp
+    src[14] = impI
+    src[15] = am
+    src[16] = er
+    src[17] = (rupture ? 0.3 * atk + 0.1 * hp : 0) + v[I.c_sheerForce]
+    src[18] = pen_
+    src[19] = apI
+    add.fill(0)
+    for (let c = 0; c < conv.length; c += CONV_STRIDE) {
+      let val = conv[c + 1] + conv[c + 2] * src[conv[c]]
+      if (val < conv[c + 3]) val = conv[c + 3]
+      else if (val > conv[c + 4]) val = conv[c + 4]
+      add[conv[c + 5]] += val
     }
+    atk += add[0]
+    am += add[1]
+    cr += add[2]
+    dmgAdd = add[3]
+    acr = add[4]
+    acd = add[5]
+    hp += add[6]
+    cd += add[7]
+    ap += add[8]
+    sfAdd = add[9]
+    pen_ += add[10]
+    imp += add[11]
+    def += add[12]
   }
-  const atk = atkI * (1 + v[I.c_atk_]) + v[I.c_atk] + atkAdd
-  const am = amI * (1 + v[I.c_anomMas_]) + v[I.c_anomMas] + amAdd
-  let cr = v[I.crit_] + v[I.c_crit_] + crAdd
-  let cd = v[I.crit_dmg_] + v[I.c_crit_dmg_]
   if (v[I.ind_thorned] >= 1) cr += defI >= 1800 ? 0.16 : defI >= 1000 ? 0.08 : 0
   if (v[I.ind_bbs] >= 1 && am >= 115) cd += 0.3
   if (v[I.ind_kots] >= 1) cd += cr >= 0.5 ? 0.3 : 0.15
@@ -162,13 +240,13 @@ export function computeFinals(v: Float64Array, b: BaseStats, rupture: boolean, o
   out[F.def] = def
   out[F.crit_] = cr
   out[F.crit_dmg_] = cd
-  out[F.pen_] = v[I.pen_] + v[I.c_pen_]
+  out[F.pen_] = pen_
   out[F.pen] = v[I.pen] + v[I.c_pen]
   out[F.anomProf] = ap
   out[F.anomMas] = am
   out[F.impact] = imp
   out[F.enerRegen] = er
-  out[F.sheerForce] = (rupture ? 0.3 * atk + 0.1 * hp : 0) + v[I.c_sheerForce]
+  out[F.sheerForce] = (rupture ? 0.3 * atk + 0.1 * hp : 0) + v[I.c_sheerForce] + sfAdd
   out[F.dmgExtra] = dmgAdd
   out[F.anomCrit] = acr
   out[F.anomCritDmg] = acd
@@ -199,6 +277,11 @@ export interface CompiledRow {
   mult: number
   count: number
   bonus: number
+  crit: number
+  critDmg: number
+  defIgn: number
+  resIgn: number
+  multUp: number
 }
 
 const KIND_CODE: Record<HitKind, 0 | 1 | 2 | 3> = { standard: 0, sheer: 1, anomaly: 2, disorder: 3 }
@@ -216,6 +299,11 @@ export function compileRow(row: ResolvedRow): CompiledRow {
     mult: row.multiplier / 100,
     count: row.count,
     bonus: row.bonus ?? 0,
+    crit: row.crit ?? 0,
+    critDmg: row.critDmg ?? 0,
+    defIgn: row.defIgn ?? 0,
+    resIgn: row.resIgn ?? 0,
+    multUp: row.mult ?? 0,
   }
 }
 
@@ -231,19 +319,20 @@ export function rowDamage(
   let dmgBonus = 1 + v[I.dmg_] + v[r.attrIdx] + f[F.dmgExtra] + r.bonus
   if (r.typeIdx >= 0) dmgBonus += v[r.typeIdx]
   if (r.kindDmgIdx >= 0) dmgBonus += v[r.kindDmgIdx]
-  const resMult = 1 - enemy.res + v[I.resRed_] + v[I.resIgn_]
+  const resMult = 1 - enemy.res + v[I.resRed_] + v[I.resIgn_] + r.resIgn
   let other = (1 + v[I.dmgInc_]) * (enemy.stunned ? enemy.stunMultiplier / 100 + v[I.stunBonus_] : 1)
   let base: number
   let crit: number
   let defMult = 1
   if (kind !== 1) {
-    const defFactor = Math.max(0, 1 - v[I.defRed_] - v[I.defIgn_])
+    const defFactor = Math.max(0, 1 - v[I.defRed_] - v[I.defIgn_] - r.defIgn)
     const effDef = Math.max(0, enemy.def * defFactor * (1 - f[F.pen_]) - f[F.pen])
     defMult = DEF_LEVEL_FACTOR / (DEF_LEVEL_FACTOR + effDef)
   }
   if (kind <= 1) {
-    const cr = clamp01(f[F.crit_])
-    crit = critMode === 'avg' ? 1 + cr * f[F.crit_dmg_] : 1 + f[F.crit_dmg_]
+    const cr = clamp01(f[F.crit_] + r.crit)
+    const cdr = f[F.crit_dmg_] + r.critDmg
+    crit = critMode === 'avg' ? 1 + cr * cdr : 1 + cdr
     other *= 1 + v[I.direct_dmg_]
     if (kind === 1) {
       base = r.mult * f[F.sheerForce]
@@ -259,7 +348,7 @@ export function rowDamage(
     } else crit = 1
     other *= (1 + (kind === 2 ? v[I.buff_anomaly_] : v[I.buff_disorder_])) * (f[F.anomProf] / 100) * ANOMALY_LEVEL_MULT
   }
-  const perHit = base * crit * dmgBonus * defMult * resMult * other
+  const perHit = base * (1 + r.multUp) * crit * dmgBonus * defMult * resMult * other
   if (detail) {
     detail.id = r.row.id
     detail.label = r.row.label
@@ -312,7 +401,13 @@ function makeLinearBound(config: ZzzEvalConfig, act: Int32Array, kAct: Float64Ar
   let ok = true
   // Conversões são crescentes nos stats de origem, então o valor no canto "hi" é um teto para toda a caixa
   // e entra como constante no limite (o que mantém o limite válido).
+  const fHi0 = new Float64Array(FINAL_COUNT)
   let atkConvHi = 0
+  let hpConvHi = 0
+  let defConvHi = 0
+  let apConvHi = 0
+  let sfConvHi = 0
+  let penConvHi = 0
 
   const addLog = (c0: number, terms: number[]) => {
     let L = c0
@@ -333,7 +428,7 @@ function makeLinearBound(config: ZzzEvalConfig, act: Int32Array, kAct: Float64Ar
     const cFlat = I[`c_${kind}` as const]
     const r = 1 + hi[cPct]
     out.push(pct, scale * bv * r, flat, scale * r, cFlat, scale)
-    return scale * bv * r + (kind === 'atk' ? scale * atkConvHi : 0)
+    return scale * bv * r + scale * (kind === 'atk' ? atkConvHi : kind === 'hp' ? hpConvHi : defConvHi)
   }
 
   return (sLo: Float64Array, sHi: Float64Array, A: Float64Array, B: Float64Array): number => {
@@ -343,7 +438,15 @@ function makeLinearBound(config: ZzzEvalConfig, act: Int32Array, kAct: Float64Ar
     }
     computeFinals(hi, base, rupture, fHi, conv)
     computeFinals(lo, base, rupture, fLo, conv)
-    atkConvHi = fHi[F.atk] - (fHi[F.atkInitial] * (1 + hi[I.c_atk_]) + hi[I.c_atk])
+    if (conv) {
+      computeFinals(hi, base, rupture, fHi0)
+      atkConvHi = Math.max(0, fHi[F.atk] - fHi0[F.atk])
+      hpConvHi = Math.max(0, fHi[F.hp] - fHi0[F.hp])
+      defConvHi = Math.max(0, fHi[F.def] - fHi0[F.def])
+      apConvHi = Math.max(0, fHi[F.anomProf] - fHi0[F.anomProf])
+      penConvHi = Math.max(0, fHi[F.pen_] - fHi0[F.pen_])
+      sfConvHi = Math.max(0, fHi[F.sheerForce] - fHi0[F.sheerForce] - 0.3 * atkConvHi - 0.1 * hpConvHi)
+    }
     let t = 0
     for (const r of rows) {
       a.fill(0)
@@ -361,13 +464,13 @@ function makeLinearBound(config: ZzzEvalConfig, act: Int32Array, kAct: Float64Ar
           c0 += statTerms('hp', 0.1, terms)
         }
         terms.push(I.c_sheerForce, 1)
-        addLog(c0, terms)
+        addLog(c0 + sfConvHi, terms)
       } else {
         const c0 = statTerms('atk', 1, terms)
         addLog(c0, terms)
         addLog(1, [I.anom_base_, 1])
         const rAp = 1 + hi[I.c_anomProf_]
-        addLog(base.anomProf * rAp, [I.anomProf_, base.anomProf * rAp, I.anomProf, rAp, I.c_anomProf, 1])
+        addLog(base.anomProf * rAp + apConvHi, [I.anomProf_, base.anomProf * rAp, I.anomProf, rAp, I.c_anomProf, 1])
         b += Math.log(ANOMALY_LEVEL_MULT / 100)
         addLog(1, [kind === 2 ? I.buff_anomaly_ : I.buff_disorder_, 1])
         if (kind === 2) {
@@ -377,13 +480,13 @@ function makeLinearBound(config: ZzzEvalConfig, act: Int32Array, kAct: Float64Ar
         }
       }
       if (kind <= 1) {
-        const thrCR = fHi[F.crit_] - (hi[I.crit_] + hi[I.c_crit_])
-        const thrCD = fHi[F.crit_dmg_] - (hi[I.crit_dmg_] + hi[I.c_crit_dmg_])
+        const thrCR = fHi[F.crit_] + r.crit - (hi[I.crit_] + hi[I.c_crit_])
+        const thrCD = fHi[F.crit_dmg_] + r.critDmg - (hi[I.crit_dmg_] + hi[I.c_crit_dmg_])
         if (critMode === 'crit') {
           addLog(1 + thrCD, [I.crit_dmg_, 1, I.c_crit_dmg_, 1])
         } else {
-          const xu = clamp01(fHi[F.crit_])
-          const yl = Math.max(0, fLo[F.crit_dmg_])
+          const xu = clamp01(fHi[F.crit_] + r.crit)
+          const yl = Math.max(0, fLo[F.crit_dmg_] + r.critDmg)
           addLog(1 + xu * thrCD + yl * thrCR - xu * yl, [I.crit_dmg_, xu, I.c_crit_dmg_, xu, I.crit_, yl, I.c_crit_, yl])
         }
         addLog(1, [I.direct_dmg_, 1])
@@ -393,14 +496,15 @@ function makeLinearBound(config: ZzzEvalConfig, act: Int32Array, kAct: Float64Ar
       if (r.typeIdx >= 0) dmgTerms.push(r.typeIdx, 1)
       if (r.kindDmgIdx >= 0) dmgTerms.push(r.kindDmgIdx, 1)
       addLog(1 + fHi[F.dmgExtra] + r.bonus, dmgTerms)
-      addLog(1 - enemy.res, [I.resRed_, 1, I.resIgn_, 1])
+      addLog(1 - enemy.res + r.resIgn, [I.resRed_, 1, I.resIgn_, 1])
+      if (r.multUp) b += Math.log(1 + r.multUp)
       addLog(1, [I.dmgInc_, 1])
       if (enemy.stunned) addLog(enemy.stunMultiplier / 100, [I.stunBonus_, 1])
       if (kind !== 1) {
-        const k = Math.max(0, 1 - hi[I.defRed_] - hi[I.defIgn_])
+        const k = Math.max(0, 1 - hi[I.defRed_] - hi[I.defIgn_] - r.defIgn)
         const dk = enemy.def * k
         const z = (v: Float64Array) => dk * (1 - v[I.pen_] - v[I.c_pen_]) - v[I.pen] - v[I.c_pen]
-        const zLo = z(hi)
+        const zLo = z(hi) - dk * penConvHi
         const zHi = z(lo)
         const logM = (x: number) => Math.log(DEF_LEVEL_FACTOR) - Math.log(DEF_LEVEL_FACTOR + Math.max(0, x))
         if (zLo >= 0) {

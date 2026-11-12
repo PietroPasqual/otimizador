@@ -154,10 +154,17 @@ function relevantKeys(rows: ResolvedRow[], constraints: MinConstraint[], rupture
     else if (c.stat === 'sheerForce') sf()
   }
   for (const c of conversions) {
-    if (c.source === 'anomProf') ap()
-    else if (c.source === 'anomMasInitial') add('anomMas', 'anomMas_')
-    else if (c.source === 'enerRegenInitial') add('enerRegen', 'enerRegen_')
-    else atk()
+    const stat = c.source.split('.')[1]
+    if (stat === 'anomProf') ap()
+    else if (stat === 'anomMas') add('anomMas', 'anomMas_', 'c_anomMas', 'c_anomMas_')
+    else if (stat === 'enerRegen') add('enerRegen', 'enerRegen_', 'c_enerRegen_')
+    else if (stat === 'atk') atk()
+    else if (stat === 'hp') hp()
+    else if (stat === 'def') def()
+    else if (stat === 'crit_' || stat === 'crit_dmg_') crit()
+    else if (stat === 'impact') add('impact', 'impact_', 'c_impact', 'c_impact_')
+    else if (stat === 'pen_') pen()
+    else if (stat === 'sheerForce') sf()
   }
   if (rel.has('ind_bbs')) add('anomMas', 'anomMas_', 'c_anomMas', 'c_anomMas_')
   if (rel.has('ind_thorned')) add('def', 'def_')

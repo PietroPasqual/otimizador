@@ -2,12 +2,12 @@ import { describe, expect, it } from 'vitest'
 import { searchAll } from '../../core/solver/bnb'
 import { pruneDominated, sortCandidates } from '../../core/solver/reduce'
 import { compileZzz, describeFull, F, type ResolvedRow, type ZzzEvalConfig } from './calc'
-import { AGENT_BY_KEY, WENGINE_BY_KEY } from './data'
+import { AGENT_BY_KEY, defaultWengineFor, WENGINE_BY_KEY } from './data'
 import { mainStatValue } from './discs'
 import { IDX, type StatKey } from './layout'
 import { agentBase, describeDiscs, prepareZzz, type ZzzOptimizeInput } from './problem'
 import { defaultRows } from './defaults'
-import { resolveKit } from './kit'
+import { applyRowLines, resolveKit } from './kit'
 import { MAX_PROGRESS } from './level'
 import { sampleDiscs } from './sample'
 import { defaultSetControls } from './sets'
@@ -200,13 +200,21 @@ describe('limite superior log-linear', () => {
       },
     ],
     // Presets de kit: conversões dependentes de stat (Jane, Phoenix, Velina, Remielle) e crítico de anomalia.
-    ...(['Jane', 'Phoenix', 'Velina', 'Remielle', 'Miyabi', 'YeShunguang'] as const).map((agentKey): [string, Partial<ZzzOptimizeInput>] => {
-      const kit = resolveKit(agentKey, null, { ...MAX_PROGRESS, mindscape: 1 }, {})
-      return [
-        `preset ${agentKey}`,
-        { agentKey, wengineKey: null, rows: defaultRows(AGENT_BY_KEY[agentKey]), buffs: kit.buffs, conversions: kit.conversions },
-      ]
-    }),
+    ...(['Jane', 'Phoenix', 'Velina', 'Remielle', 'Miyabi', 'YeShunguang', 'Ellen', 'ZhuYuan', 'Yixuan', 'StarlightBilly', 'Norma', 'Harumasa'] as const).map(
+      (agentKey): [string, Partial<ZzzOptimizeInput>] => {
+        const kit = resolveKit(agentKey, defaultWengineFor(AGENT_BY_KEY[agentKey]), { ...MAX_PROGRESS, mindscape: 1 }, {})
+        return [
+          `kit ${agentKey}`,
+          {
+            agentKey,
+            wengineKey: null,
+            rows: applyRowLines(defaultRows(AGENT_BY_KEY[agentKey]), kit.rowLines),
+            buffs: kit.buffs,
+            conversions: kit.conversions,
+          },
+        ]
+      },
+    ),
   ]
   for (const [name, over] of cases) {
     it(`nunca fica abaixo do dano real (${name})`, () => {

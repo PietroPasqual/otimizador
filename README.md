@@ -22,13 +22,24 @@ Genshin e Star Rail podem entrar como novos pacotes sem mexer no solver.
   - Aponta main stat errada, quanto um disco perfeito do mesmo set renderia em cada slot e compara os seus rolls com os
     da build perfeita.
   - Usa o mesmo combo, W-Engine, inimigo e time configurados no otimizador, então a nota muda se o agente estiver em time.
-- **Presets de kit por agente** (Miyabi, Jane, Ye Shunguang, Velina, Phoenix e Remielle, por enquanto): combo com os
-  multiplicadores reais das habilidades (nível 12), passivas de núcleo, adicional e mindscape, efeitos que dependem de
-  stat (Paixão da Jane, crítico da Sear da Phoenix por Maestria, Regen. de Energia que vira Dano na Velina, crítico do
-  Assalto da Jane por Proficiência) e passivas de W-Engine por refino. Cada efeito pode ser desligado. A build perfeita
-  da nota usa os sets e as mains recomendados pelos guias, porque efeitos de acúmulo de anomalia (Freedom Blues 4p,
-  Regen. de Energia, Maestria) não aparecem num cálculo por golpe. Fontes: fórmulas e dados do Zenless Optimizer e guias
-  da comunidade (links em `src/games/zzz/kit/agents.ts` e na própria tela).
+- **Kits de todos os 62 agentes e 103 W-Engines**, como no Fribbels: passivas de núcleo, adicional, mindscapes e
+  passiva do W-Engine por refino, com as condições de cada um (liga/desliga, stacks, opções). Vêm das fichas do
+  Zenless Optimizer, lidas por `scripts/extract-zzz-kits.py` (o script interpreta o texto das fichas, sem executar o
+  código delas) e gravadas em `src/games/zzz/data/kits.json`; o site avalia as expressões em `src/games/zzz/kit/`.
+  - Buffs que dependem de stat do próprio agente viram conversões recalculadas para cada build (Paixão da Jane,
+    crítico da Sear da Phoenix por Maestria, Regen. de Energia da Velina, Sheer Force por HP etc.); buffs que valem só
+    para certas habilidades entram só nelas (ex.: +60% da Miyabi no Shimotsuki).
+  - Combo padrão de todo agente com os multiplicadores reais (nível 12): Ultimate, Cadeia ×2, EX ×2, básico ×2,
+    contra-esquiva e assistência, mais a anomalia do atributo para agentes de Anomalia.
+  - **Times:** qualquer agente pode ser teammate; os buffs de time do kit e do W-Engine dele entram calculados com os
+    stats dele (discos equipados ou digitados), com as condições ajustáveis.
+  - Efeitos que não mudam o dano por golpe (atordoamento, acúmulo de anomalia, energia, escudos) aparecem listados,
+    mas não entram na conta.
+  - Ficha provisória no ZO (Aria, Cissia, Nangong Yu, Norma, Promeia, Pyrois, Remielle, Sigrid, Starlight Billy, Sunna
+    e Velina): efeitos escritos à mão a partir do texto do jogo, marcados como aproximados.
+  - Miyabi, Jane, Ye Shunguang, Velina, Phoenix e Remielle também têm combo e build recomendada pelos guias; para eles, a
+    build perfeita da nota usa os sets e as mains recomendados (efeitos de acúmulo de anomalia não aparecem num cálculo
+    por golpe).
 - **Imagens** de agentes, W-Engines e sets (WebP em `public/zzz/`, cerca de 4,6 MB).
 - **Importa discos** no formato ZOOD (export do [Zenless Optimizer](https://frzyc.github.io/zenless-optimizer/), que tem
   scanner por screenshot). Também gera um inventário de exemplo, com builds já equipadas em seis agentes.
@@ -83,6 +94,7 @@ npm test           # fórmulas, solver vs. força bruta, limite log-linear
 npm run build      # gera dist/
 npm run bench      # benchmark com inventário sintético (DISCS=1200 npm run bench)
 python3 scripts/fetch-zzz-images.py   # baixa imagens novas (agentes, W-Engines, sets) para public/zzz/
+python3 scripts/extract-zzz-kits.py ../genshin-optimizer   # regenera os kits a partir de um clone do ZO
 ```
 
 ### Deploy

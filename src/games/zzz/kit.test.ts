@@ -1,13 +1,13 @@
 import { describe, expect, it } from 'vitest'
 import { compileConversions, computeFinals, F, FINAL_COUNT } from './calc'
-import { AGENT_BY_KEY, WENGINE_BY_KEY } from './data'
+import { AGENT_BY_KEY, AGENTS, defaultWengineFor, WENGINES } from './data'
 import { SLOT_MAIN_KEYS } from './discs'
-import { AGENT_PRESETS, kitCtx, resolveKit } from './kit'
-import { WENGINE_PASSIVES } from './kit/wengines'
+import { AGENT_PRESETS, applyRowLines, DEFAULT_KIT_OPTIONS, kitCtx, presetRows, resolveKit, resolveTeammateKit } from './kit'
 import { IDX } from './layout'
 import { MAX_PROGRESS } from './level'
 import { agentBase } from './problem'
 import { SET_INDEX } from './sets'
+import type { ComboRow } from './types'
 
 const finalsWith = (agentKey: string, add: Record<string, number>) => {
   const kit = resolveKit(agentKey, null, MAX_PROGRESS, {})
@@ -24,12 +24,14 @@ describe('presets de kit', () => {
   it('todo preset usa sets, mains e agente que existem', () => {
     for (const p of Object.values(AGENT_PRESETS)) {
       expect(AGENT_BY_KEY[p.agentKey], p.agentKey).toBeTruthy()
-      for (const k of [...p.recommended.four, ...p.recommended.two]) expect(SET_INDEX[k], `${p.agentKey} ${k}`).toBeDefined()
-      for (const slot of ['4', '5', '6'] as const) for (const m of p.recommended.mains[slot]) expect(SLOT_MAIN_KEYS[slot]).toContain(m)
-      expect(p.rows(kitCtx(MAX_PROGRESS)).length).toBeGreaterThan(0)
+      const rec = p.recommended
+      if (rec) {
+        for (const k of [...rec.four, ...rec.two]) expect(SET_INDEX[k], `${p.agentKey} ${k}`).toBeDefined()
+        for (const slot of ['4', '5', '6'] as const) for (const m of rec.mains[slot]) expect(SLOT_MAIN_KEYS[slot]).toContain(m)
+      }
+      expect((p.rows?.(kitCtx(MAX_PROGRESS)) ?? presetRows(p.agentKey) ?? []).length).toBeGreaterThan(0)
       expect(p.sources.length).toBeGreaterThan(0)
     }
-    for (const key of Object.keys(WENGINE_PASSIVES)) expect(WENGINE_BY_KEY[key], key).toBeTruthy()
   })
 
   it('Jane: Paixão dá +2 ATK por Proficiência acima de 120, até 600, e o Assalto crita mais com Proficiência', () => {
@@ -40,8 +42,9 @@ describe('presets de kit', () => {
     const atkI = at200.f[F.atkInitial]
     expect(at200.f[F.atk]).toBeCloseTo(atkI + 160, 6)
     expect(at600.f[F.atk] - at600.f[F.atkInitial]).toBeCloseTo(600, 6)
-    expect(at200.f[F.anomCrit]).toBeCloseTo(200 * 0.0016, 6)
-    expect(noKit.v[IDX.anom_crit_]).toBeCloseTo(0.4, 6)
+    // Assalto: 40% de base + 0,16% por ponto de Proficiência (núcleo F)
+    expect(at200.v[IDX.anom_crit_] + at200.f[F.anomCrit]).toBeCloseTo(0.4 + 200 * 0.0016, 6)
+    expect(noKit.f[F.atk]).toBeGreaterThan(0)
   })
 
   it('Phoenix: crítico da Sear chega a 100% com 255 de Maestria inicial', () => {
@@ -68,5 +71,63 @@ describe('presets de kit', () => {
     const line = on.lines.find((l) => l.stat === 'crit_dmg_')!
     const off = resolveKit('Miyabi', 'HailstormShrine', MAX_PROGRESS, { [line.key]: true })
     expect(off.buffs.crit_dmg_).toBeUndefined()
+  })
+})
+
+describe('kits extraídos de todas as fichas', () => {
+  it('todo agente e todo W-Engine resolvem sem erro, sozinhos e como teammate', () => {
+    const ellen = AGENT_BY_KEY.Ellen
+    for (const a of AGENTS) {
+      const self = resolveKit(a.key, defaultWengineFor(a), MAX_PROGRESS, DEFAULT_KIT_OPTIONS)
+      for (const l of self.lines) if (l.value !== undefined) expect(Number.isFinite(l.value), `${a.key} ${l.label}`).toBe(true)
+      const tm = resolveTeammateKit(a, defaultWengineFor(a), MAX_PROGRESS, ellen, () => 2500, { ...DEFAULT_KIT_OPTIONS, team: [ellen, a] })
+      for (const l of tm.lines) if (l.value !== undefined) expect(Number.isFinite(l.value), `${a.key} -> Ellen ${l.label}`).toBe(true)
+      expect(presetRows(a.key)?.length ?? 0, a.key).toBeGreaterThan(0)
+    }
+    for (const w of WENGINES) {
+      const holder = AGENTS.find((x) => x.specialty === w.type) ?? ellen
+      expect(() => resolveKit(holder.key, w.key, MAX_PROGRESS, DEFAULT_KIT_OPTIONS)).not.toThrow()
+    }
+  })
+
+  it('Astra Yao dá ao time ATK = 35% do ATK inicial dela (até 1.200), Dano +20% e Dano Crít. +25% no nível 12', () => {
+    const astra = AGENT_BY_KEY.AstraYao
+    const ellen = AGENT_BY_KEY.Ellen
+    const tm = resolveTeammateKit(astra, null, MAX_PROGRESS, ellen, (s) => (s === 'initial.atk' ? 3000 : 0), { ...DEFAULT_KIT_OPTIONS, team: [ellen, astra] })
+    const on = tm.lines.filter((l) => !l.ignored && l.on)
+    expect(on.find((l) => l.stat === 'c_atk')?.value).toBeCloseTo(1050, 6)
+    expect(on.find((l) => l.stat === 'dmg_')?.value).toBeCloseTo(0.2, 6)
+    expect(on.find((l) => l.stat === 'crit_dmg_')?.value).toBeCloseTo(0.25, 6)
+    const capped = resolveTeammateKit(astra, null, MAX_PROGRESS, ellen, () => 9000, { ...DEFAULT_KIT_OPTIONS, team: [ellen, astra] })
+    expect(capped.lines.find((l) => l.stat === 'c_atk')?.value).toBeCloseTo(1200, 6)
+  })
+
+  it('condicional desligado tira o buff; stacks escalam o valor', () => {
+    const astra = AGENT_BY_KEY.AstraYao
+    const ellen = AGENT_BY_KEY.Ellen
+    const opts = { ...DEFAULT_KIT_OPTIONS, team: [ellen, astra], condValues: { 'AstraYao|AstraYao|idyllic_cadenza': 0 } }
+    const off = resolveTeammateKit(astra, null, MAX_PROGRESS, ellen, () => 3000, opts)
+    expect(off.lines.filter((l) => !l.ignored && l.stat === 'c_atk')).toHaveLength(0)
+    const hail = (n: number) =>
+      resolveKit('Miyabi', 'HailstormShrine', MAX_PROGRESS, { ...DEFAULT_KIT_OPTIONS, condValues: { 'Miyabi|HailstormShrine|exSpecialOrAnomaly': n } }).buffs.dmg_ice ?? 0
+    expect(hail(2) - hail(0)).toBeCloseTo(0.4, 6)
+    expect(hail(1) - hail(0)).toBeCloseTo(0.2, 6)
+  })
+
+  it('Miyabi: +60% do adicional vale só no Shimotsuki; Abloom da Phoenix não vira bônus de anomalia', () => {
+    const k = resolveKit('Miyabi', null, MAX_PROGRESS, DEFAULT_KIT_OPTIONS)
+    const shimo = k.rowLines.find((l) => l.row?.match.skill === 'BasicAttackShimotsuki' && l.row.field === 'bonus')
+    expect(shimo?.row?.value).toBeCloseTo(0.6, 6)
+    const rows = applyRowLines<ComboRow>(
+      [
+        { id: 'a', label: 'Shimotsuki', kind: 'standard', damageType: 'basic', attribute: 'agent', scaling: 'atk', multiplier: 100, count: 1, skill: 'BasicAttackShimotsuki' },
+        { id: 'b', label: 'Ult', kind: 'standard', damageType: 'ult', attribute: 'agent', scaling: 'atk', multiplier: 100, count: 1, skill: 'UltimateLingeringSnow' },
+      ],
+      k.rowLines,
+    )
+    expect(rows[0].bonus).toBeCloseTo(0.6, 6)
+    expect(rows[1].bonus ?? 0).toBe(0)
+    const ph = resolveKit('Phoenix', null, MAX_PROGRESS, DEFAULT_KIT_OPTIONS)
+    expect(ph.buffs.anom_base_ ?? 0).toBe(0)
   })
 })

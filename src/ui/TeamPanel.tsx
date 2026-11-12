@@ -4,10 +4,11 @@ import { AGENT_BY_KEY } from '../games/zzz/data'
 import { kitFor, type TeammateStats } from '../games/zzz/kits'
 import { BUFFABLE_KEYS, PERCENT_KEYS, STAT_LABELS, type StatKey } from '../games/zzz/layout'
 import { DISC_SETS, SET_BY_KEY } from '../games/zzz/sets'
-import { computeTeammate, kitControlValue, type TeammateConfig } from '../games/zzz/team'
+import { computeTeammate, kitControlValue, type TeammateConfig, type TeammateKitView } from '../games/zzz/team'
 import { type ManualBuff, useStore } from '../state/store'
 import { AgentSelect, WengineSelect } from './AgentPanel'
 import { fmtInt, fmtPct, fmtStat } from './format'
+import { TeammateKit } from './KitPanel'
 import { NumberField } from './NumberField'
 
 const TEAM_SETS = DISC_SETS.filter((s) => s.four.some((e) => e.scope === 'team'))
@@ -21,7 +22,7 @@ const MANUAL_FIELDS: { key: keyof TeammateStats; label: string; pct?: boolean }[
   { key: 'impact', label: 'Impacto' },
 ]
 
-function Teammate({ index, config }: { index: number; config: TeammateConfig }) {
+function Teammate({ index, config, view }: { index: number; config: TeammateConfig; view?: TeammateKitView }) {
   const update = useStore((s) => s.updateTeammate)
   const mainKey = useStore((s) => s.agentKey)
   const discs = useStore((s) => s.discs)
@@ -90,7 +91,9 @@ function Teammate({ index, config }: { index: number; config: TeammateConfig }) 
               </p>
             )
           )}
-          {kit.length > 0 && (
+          {view && (view.generated || view.lines.length > 0) ? (
+            <TeammateKit view={view} />
+          ) : kit.length > 0 ? (
             <div style={{ marginTop: 8 }}>
               {kit.map((b) => {
                 const v = kitControlValue(b, kitControls)
@@ -118,8 +121,9 @@ function Teammate({ index, config }: { index: number; config: TeammateConfig }) 
                 )
               })}
             </div>
+          ) : (
+            <p className="hint">Sem kit para esse agente ainda. Adicione os buffs dele em “Buffs extras”.</p>
           )}
-          {kit.length === 0 && <p className="hint">Sem kit pré-configurado para esse agente ainda. Adicione os buffs dele em “Buffs extras”.</p>}
         </>
       )}
     </div>
@@ -152,7 +156,7 @@ export function TeamPanel() {
       ) : (
         <>
           {teammates.map((t, i) => (
-            <Teammate key={i} index={i} config={t} />
+            <Teammate key={i} index={i} config={t} view={ctx.views.find((v) => v.agentKey === t.agentKey)} />
           ))}
           {lines.length > 0 && (
             <>
@@ -163,9 +167,7 @@ export function TeamPanel() {
                     <span>
                       {l.source}: {l.label}
                     </span>
-                    <span className="val">
-                      {STAT_LABELS[l.stat]} +{fmtStat(l.stat, l.value)}
-                    </span>
+                    <span className="val">{l.stat && !l.row ? `${STAT_LABELS[l.stat]} +${fmtStat(l.stat, l.value)}` : `+${fmtPct(l.value)}`}</span>
                   </li>
                 ))}
               </ul>

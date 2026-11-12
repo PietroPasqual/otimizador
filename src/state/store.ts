@@ -48,6 +48,8 @@ export interface AppState {
   profile: ImportedProfile | null
   /** Efeitos de kit/W-Engine desligados pelo usuário (chave de KitLine). */
   kitDisabled: Record<string, boolean>
+  /** Valor escolhido para cada condicional de kit/W-Engine (chave `${dono}|${ficha}|${condicional}`). */
+  condValues: Record<string, number | string>
   agentKey: string
   wengineKey: string | null
   rowsByAgent: Record<string, ComboRow[]>
@@ -64,6 +66,7 @@ export interface AppState {
   importProfile: (data: EnkaImport) => void
   setProgress: (agentKey: string, progress: AgentProgress | null) => void
   toggleKit: (key: string) => void
+  setCond: (key: string, value: number | string | null) => void
   setAgent: (key: string) => void
   setWengine: (key: string | null) => void
   setRows: (rows: ComboRow[]) => void
@@ -109,6 +112,7 @@ export const useStore = create<AppState>()(
       progressByAgent: {},
       profile: null,
       kitDisabled: {},
+      condValues: {},
       agentKey: initialAgent.key,
       wengineKey: defaultWengineFor(initialAgent),
       rowsByAgent: { [initialAgent.key]: defaultRows(initialAgent) },
@@ -151,6 +155,13 @@ export const useStore = create<AppState>()(
             rowsByAgent: s.rowsByAgent[agentKey] ? s.rowsByAgent : { ...s.rowsByAgent, [agentKey]: defaultRows(agent) },
             view: 'builds',
           }
+        }),
+      setCond: (key, value) =>
+        set((s) => {
+          const condValues = { ...s.condValues }
+          if (value === null) delete condValues[key]
+          else condValues[key] = value
+          return { condValues }
         }),
       toggleKit: (key) =>
         set((s) => {
@@ -207,13 +218,14 @@ export const useStore = create<AppState>()(
     }),
     {
       name: 'otimizador-zzz',
-      version: 2,
+      version: 3,
       // v2: agentes com preset de kit trocam o combo genérico salvo pelo do preset.
       migrate: (persisted, version) => {
         const p = (persisted ?? {}) as Partial<AppState>
-        if (version < 2 && p.rowsByAgent) {
-          const rowsByAgent = { ...p.rowsByAgent }
-          for (const key of Object.keys(AGENT_PRESETS)) delete rowsByAgent[key]
+        if (version < 3 && p.rowsByAgent) {
+          // v3: todo agente ganhou combo com multiplicadores reais; o combo genérico salvo é trocado.
+          const rowsByAgent: AppState['rowsByAgent'] = {}
+          void AGENT_PRESETS
           const agent = p.agentKey ? AGENT_BY_KEY[p.agentKey] : undefined
           if (agent && !rowsByAgent[agent.key]) rowsByAgent[agent.key] = defaultRows(agent)
           return { ...p, rowsByAgent } as AppState

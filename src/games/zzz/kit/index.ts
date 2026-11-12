@@ -1,91 +1,462 @@
 import type { Conversion } from '../calc'
-import { AGENT_BY_KEY, WENGINE_BY_KEY } from '../data'
-import type { StatKey } from '../layout'
+import { AGENT_BY_KEY, ANOMALY_MULTIPLIER, ANOMALY_NAMES, WENGINE_BY_KEY } from '../data'
+import { STAT_LABELS, type StatKey } from '../layout'
 import type { AgentProgress } from '../level'
-import type { ComboRow } from '../types'
+import type { AgentData, ComboRow } from '../types'
 import { AGENT_PRESETS } from './agents'
+import type { Expr } from './expr'
+import {
+  convTargetFor,
+  evalExpr,
+  type ExprEnv,
+  ExprUnsupported,
+  GENERATED_AGENTS,
+  GENERATED_WENGINES,
+  isLin,
+  linToConversion,
+  mapBuff,
+  nominal,
+  type RawBuff,
+  type RawSheet,
+  type RowField,
+  type RowMatch,
+  rowMatchFor,
+} from './generated'
 import type { AgentPreset, KitCtx } from './types'
-import { WENGINE_PASSIVES } from './wengines'
 
 export { AGENT_PRESETS } from './agents'
+export { GENERATED_AGENTS, GENERATED_WENGINES, hasGeneratedKit, KITS_META } from './generated'
 export type { AgentPreset, Confidence, Recommended } from './types'
 
 export interface KitLine {
-  /** Chave única para ligar/desligar (agente + origem + id). */
+  /** `${dono}|${ficha}|${buff}`: liga/desliga e identifica a linha. */
   key: string
   source: 'Kit' | 'W-Engine'
   label: string
   stat?: StatKey
   value?: number
   conversion?: Conversion
+  row?: { field: RowField; match: RowMatch & { skill?: string; skillLabel?: string }; value: number }
+  /** Buff que não muda o dano por golpe (atordoamento, acúmulo de anomalia, energia...). */
+  ignored?: string
   on: boolean
+}
+
+export interface KitCond {
+  key: string
+  source: 'Kit' | 'W-Engine'
+  name: string
+  label: string
+  type: 'bool' | 'num' | 'list'
+  min: number
+  max: number
+  options: string[]
+  value: number | string
+}
+
+export interface KitOptions {
+  disabled: Record<string, boolean>
+  condValues: Record<string, number | string>
+  enemyStunned: boolean
+  /** Time inteiro (com o próprio agente); null = solo, e as condições de time das passivas contam como cumpridas. */
+  team: AgentData[] | null
 }
 
 export interface ResolvedKit {
   preset: AgentPreset | null
   ctx: KitCtx
+  /** O kit vem das fichas do Zenless Optimizer (true) ou de um preset escrito à mão (false). */
+  generated: boolean
   lines: KitLine[]
+  conds: KitCond[]
   buffs: Partial<Record<StatKey, number>>
   conversions: Conversion[]
-  /** W-Engine equipado tem passiva modelada, mas é de outra especialidade (não ativa). */
+  rowLines: KitLine[]
   wengineOffSpec: boolean
-  /** W-Engine equipado sem passiva modelada ainda. */
   wengineUnmodeled: boolean
 }
+
+export const DEFAULT_KIT_OPTIONS: KitOptions = { disabled: {}, condValues: {}, enemyStunned: false, team: null }
 
 export function kitCtx(progress?: AgentProgress | null): KitCtx {
   return { core: progress?.core ?? 6, mindscape: progress?.mindscape ?? 0, phase: progress?.wenginePhase ?? 1 }
 }
 
-export function presetRows(agentKey: string, progress?: AgentProgress | null): Omit<ComboRow, 'id'>[] | null {
-  const preset = AGENT_PRESETS[agentKey]
-  return preset ? preset.rows(kitCtx(progress)) : null
+// ------------------------------------------------------------------------------------------------ textos
+
+const humanize = (s: string) =>
+  s
+    .replace(/^@/, '')
+    .replace(/_+$/, '')
+    .replace(/_/g, ' ')
+    .replace(/([a-z])([A-Z0-9])/g, '$1 $2')
+    .replace(/\s+/g, ' ')
+    .trim()
+    .replace(/^./, (c) => c.toUpperCase())
+
+const SPECIAL_CONDS: Record<string, string> = {
+  '@stunned': 'Inimigo atordoado',
+  '@windswept': 'Inimigo com Windswept',
+  '@frostbite': 'Inimigo com Frostbite',
+  '@anomTime': 'Segundos desde a anomalia',
+}
+export const condLabel = (name: string) => SPECIAL_CONDS[name] ?? humanize(name)
+
+function prefixOf(name: string): string {
+  const m = /^(m[1-6]|core|ability|passive|potential|team|cond|ult|ex|exSpecial)_/.exec(name)
+  if (!m) return ''
+  const p = m[1]
+  if (/^m[1-6]$/.test(p)) return p.toUpperCase()
+  return { core: 'Núcleo', ability: 'Adicional', passive: 'Passiva', potential: 'Potencial', team: 'Time', cond: '', ult: 'Ultimate', ex: 'EX', exSpecial: 'EX' }[p] ?? ''
 }
 
+const FIELD_LABEL: Record<RowField, string> = {
+  bonus: 'Dano',
+  crit: 'Taxa Crít.',
+  critDmg: 'Dano Crít.',
+  defIgn: 'Ignora DEF',
+  resIgn: 'Ignora RES',
+  mult: 'Multiplicador',
+}
+const MATCH_LABEL: Record<string, string> = {
+  basic: 'Básico',
+  dash: 'Investida',
+  dodgeCounter: 'Contra-esquiva',
+  special: 'Especial',
+  exSpecial: 'Especial EX',
+  chain: 'Cadeia',
+  ult: 'Ultimate',
+  assist: 'Assistência',
+  aftershock: 'Aftershock',
+  other: 'Entrada',
+  anomaly: 'Anomalia',
+  disorder: 'Desordem',
+  sheer: 'Sheer',
+}
+
+function condsIn(e: Expr, out: Set<string>) {
+  if (e === null || typeof e !== 'object') return
+  if ('if' in e) out.add(e.if)
+  if ('list' in e) out.add(e.list)
+  if ('condref' in e) out.add(e.condref)
+  if ('numc' in e) out.add(e.numc)
+  for (const v of Object.values(e)) {
+    if (Array.isArray(v)) v.forEach((x) => condsIn(x as Expr, out))
+    else if (v && typeof v === 'object') condsIn(v as Expr, out)
+  }
+}
+
+function buffLabel(b: RawBuff, mapped: ReturnType<typeof mapBuff>, rowSkillLabel?: string): string {
+  const name = b.name ?? ''
+  const prefix = prefixOf(name)
+  let what: string
+  if (mapped.kind === 'stat') what = STAT_LABELS[mapped.key]
+  else if (mapped.kind === 'row') {
+    const m = mapped.match
+    what = `${FIELD_LABEL[mapped.field]} ${rowSkillLabel ? `em ${rowSkillLabel}` : `de ${MATCH_LABEL[m.damageType ?? m.hitKind ?? ''] ?? '?'}`}`
+  } else what = humanize(name.replace(/^(m[1-6]|core|ability|passive|potential|team|cond)_/, '')) || 'Efeito'
+  const conds = new Set<string>()
+  condsIn(b.value, conds)
+  const when = [...conds].filter((c) => !c.startsWith('@')).map(condLabel)
+  return `${prefix ? `${prefix}: ` : ''}${what}${when.length ? ` (${when.join(', ')})` : ''}`
+}
+
+// ------------------------------------------------------------------------------------------------ avaliação
+
+interface SheetRun {
+  kind: 'agent' | 'wengine'
+  sheetKey: string
+  sheet: RawSheet
+  holder: AgentData
+  recipient: AgentData
+  role: 'self' | 'teammate'
+  progress: AgentProgress | null | undefined
+  opts: KitOptions
+  giverStat?: (s: string) => number
+}
+
+function envFor(run: SheetRun): ExprEnv {
+  const ctx = kitCtx(run.progress)
+  const m = ctx.mindscape
+  const team = run.opts.team
+  const holder = run.holder
+  const wengine = run.kind === 'wengine' ? WENGINE_BY_KEY[run.sheetKey] : null
+  return {
+    core: ctx.core,
+    mindscape: m,
+    skill: 12 + (m >= 3 ? 2 : 0) + (m >= 5 ? 2 : 0),
+    phase: ctx.phase,
+    potential: 0,
+    cond: (name) => condValue(run, name),
+    attribute: holder.attribute,
+    specialty: holder.specialty,
+    faction: holder.faction,
+    key: holder.key,
+    targetSpecialty: run.recipient.specialty,
+    specMatch: !wengine || wengine.type === holder.specialty,
+    teamCount: (kind, value) => {
+      if (!team) return 3
+      return team.filter((a) => (kind === 'specialty' ? a.specialty : kind === 'faction' ? a.faction : a.attribute) === value).length
+    },
+    stat: run.giverStat,
+  }
+}
+
+function condKey(run: SheetRun, name: string) {
+  return `${run.holder.key}|${run.sheetKey}|${name}`
+}
+
+function condMax(run: SheetRun, name: string): number {
+  const c = run.sheet.conds[name]
+  if (!c || c.type !== 'num') return 1
+  try {
+    const v = evalExpr(c.max ?? 1, { ...envFor({ ...run, sheet: { ...run.sheet, conds: {} } }), cond: () => 0 })
+    return isLin(v) ? 1 : v
+  } catch {
+    return 1
+  }
+}
+
+function condValue(run: SheetRun, name: string): number | string {
+  if (name === '@stunned') return run.opts.enemyStunned ? 1 : 0
+  const stored = run.opts.condValues[condKey(run, name)]
+  if (stored !== undefined) return stored
+  const c = run.sheet.conds[name]
+  if (name === '@anomTime') return 0
+  if (!c) return 1
+  if (c.type === 'list') return c.options?.[c.options.length - 1] ?? ''
+  if (c.type === 'num') return condMax(run, name)
+  return 1
+}
+
+function evalValue(run: SheetRun, e: Expr, mapped: ReturnType<typeof mapBuff>): { value?: number; conversion?: Conversion } {
+  const env = envFor(run)
+  try {
+    const v = evalExpr(e, env)
+    if (!isLin(v)) return { value: v }
+    if (run.role === 'self' && mapped.kind === 'stat') {
+      const target = convTargetFor(mapped.key)
+      const conv = target ? linToConversion(v, target) : null
+      if (conv) return { conversion: conv }
+    }
+    const nv = evalExpr(e, { ...env, stat: nominal })
+    return { value: isLin(nv) ? 0 : nv }
+  } catch (err) {
+    if (!(err instanceof ExprUnsupported)) throw err
+    try {
+      const nv = evalExpr(e, { ...env, stat: env.stat ?? nominal, tstat: nominal })
+      return { value: isLin(nv) ? 0 : nv }
+    } catch {
+      return { value: 0 }
+    }
+  }
+}
+
+function runSheet(run: SheetRun, source: KitLine['source'], lines: KitLine[], conds: KitCond[]) {
+  const scopes = run.role === 'self' ? ['ownBuff', 'teamBuff', 'enemyDebuff'] : ['teamBuff', 'notOwnBuff', 'enemyDebuff']
+  const used = new Set<string>()
+  for (const b of run.sheet.buffs) {
+    if (b.perHit || !scopes.includes(b.scope)) continue
+    const mapped = mapBuff(b, run.recipient)
+    const key = `${run.holder.key}|${run.sheetKey}|${b.name}`
+    const on = !run.opts.disabled[key]
+    condsIn(b.value, used)
+    if (mapped.kind === 'ignore') {
+      lines.push({ key, source, label: buffLabel(b, mapped), ignored: mapped.reason, on: false })
+      continue
+    }
+    const { value, conversion } = evalValue(run, b.value, mapped)
+    if (!conversion && !value) continue
+    const label = buffLabel(b, mapped)
+    if (mapped.kind === 'stat') lines.push({ key, source, label, stat: mapped.key, value, conversion, on })
+    else if (value) lines.push({ key, source, label, row: { field: mapped.field, match: mapped.match, value }, on })
+  }
+  if (run.role === 'self' && run.kind === 'agent' && run.sheet.hitBuffs) {
+    for (const [skill, buffs] of Object.entries(run.sheet.hitBuffs)) {
+      const label = run.sheet.combo?.find((r) => r.skill === skill)?.label ?? humanize(skill)
+      buffs.forEach((b, i) => {
+        const mapped = mapBuff({ ...b, dmgType: null }, run.recipient)
+        condsIn(b.value, used)
+        if (mapped.kind !== 'stat') return
+        const field = rowFieldForStat(mapped.key)
+        if (!field) return
+        const { value } = evalValue(run, b.value, { kind: 'row', field, match: {} })
+        if (!value) return
+        const key = `${run.holder.key}|${run.sheetKey}|hit:${skill}:${i}`
+        lines.push({
+          key,
+          source,
+          label: `${FIELD_LABEL[field]} em ${label}`,
+          row: { field, match: { skill, skillLabel: label }, value },
+          on: !run.opts.disabled[key],
+        })
+      })
+    }
+  }
+  for (const name of used) {
+    if (name === '@stunned') continue
+    const c = run.sheet.conds[name]
+    const type = c?.type === 'num' || c?.type === 'list' ? c.type : 'bool'
+    conds.push({
+      key: condKey(run, name),
+      source,
+      name,
+      label: condLabel(name),
+      type,
+      min: 0,
+      max: type === 'num' ? condMax(run, name) : 1,
+      options: c?.options ?? [],
+      value: condValue(run, name),
+    })
+  }
+}
+
+function rowFieldForStat(key: StatKey): RowField | null {
+  if (key === 'crit_' || key === 'c_crit_') return 'crit'
+  if (key === 'crit_dmg_' || key === 'c_crit_dmg_') return 'critDmg'
+  if (key === 'defIgn_') return 'defIgn'
+  if (key === 'resIgn_') return 'resIgn'
+  if (key === 'dmg_' || key.startsWith('dmg_')) return 'bonus'
+  return null
+}
+
+function presetLines(preset: AgentPreset, agentKey: string, ctx: KitCtx, disabled: Record<string, boolean>): KitLine[] {
+  const fx = preset.effects(ctx)
+  const lines: KitLine[] = []
+  for (const b of fx.buffs) {
+    const key = `${agentKey}|preset|${b.id}`
+    lines.push({ key, source: 'Kit', label: b.label, stat: b.stat, value: b.value, on: !disabled[key] })
+  }
+  for (const c of fx.conversions) {
+    const key = `${agentKey}|preset|${c.id}`
+    const { id: _id, label, ...conversion } = c
+    lines.push({ key, source: 'Kit', label, conversion, on: !disabled[key] })
+  }
+  return lines
+}
+
+function collect(lines: KitLine[]) {
+  const buffs: Partial<Record<StatKey, number>> = {}
+  const conversions: Conversion[] = []
+  const rowLines: KitLine[] = []
+  for (const l of lines) {
+    if (!l.on || l.ignored) continue
+    if (l.conversion) conversions.push(l.conversion)
+    else if (l.stat && l.value) buffs[l.stat] = (buffs[l.stat] ?? 0) + l.value
+    if (l.row) rowLines.push(l)
+  }
+  return { buffs, conversions, rowLines }
+}
+
+/** Kit do agente avaliado: buffs próprios e de time do kit e do W-Engine, mais efeitos por golpe. */
 export function resolveKit(
   agentKey: string,
   wengineKey: string | null,
   progress: AgentProgress | null | undefined,
-  disabled: Record<string, boolean>,
+  opts: KitOptions | Record<string, boolean> = DEFAULT_KIT_OPTIONS,
 ): ResolvedKit {
+  const o: KitOptions = 'disabled' in opts && 'condValues' in opts ? (opts as KitOptions) : { ...DEFAULT_KIT_OPTIONS, disabled: opts as Record<string, boolean> }
   const agent = AGENT_BY_KEY[agentKey]
   const preset = AGENT_PRESETS[agentKey] ?? null
   const ctx = kitCtx(progress)
   const lines: KitLine[] = []
-
-  const push = (source: KitLine['source'], prefix: string, effects: ReturnType<AgentPreset['effects']>) => {
-    for (const b of effects.buffs) {
-      const key = `${prefix}:${b.id}`
-      lines.push({ key, source, label: b.label, stat: b.stat, value: b.value, on: !disabled[key] })
-    }
-    for (const c of effects.conversions) {
-      const key = `${prefix}:${c.id}`
-      const { id: _id, label, ...conversion } = c
-      lines.push({ key, source, label, conversion, on: !disabled[key] })
-    }
-  }
-
-  if (preset) push('Kit', agentKey, preset.effects(ctx))
+  const conds: KitCond[] = []
+  const gen = GENERATED_AGENTS[agentKey]
+  const generated = !!gen && !gen.placeholder
+  if (agent && generated) runSheet({ kind: 'agent', sheetKey: agentKey, sheet: gen, holder: agent, recipient: agent, role: 'self', progress, opts: o }, 'Kit', lines, conds)
+  else if (preset) lines.push(...presetLines(preset, agentKey, ctx, o.disabled))
 
   const wengine = wengineKey ? WENGINE_BY_KEY[wengineKey] : null
-  const passive = wengineKey ? WENGINE_PASSIVES[wengineKey] : undefined
+  const wsheet = wengineKey ? GENERATED_WENGINES[wengineKey] : undefined
   const sameSpec = !!(wengine && agent && wengine.type === agent.specialty)
-  if (passive && sameSpec) push('W-Engine', `${agentKey}:${wengineKey}`, passive.effects(ctx))
+  if (agent && wsheet && sameSpec)
+    runSheet({ kind: 'wengine', sheetKey: wengineKey!, sheet: wsheet, holder: agent, recipient: agent, role: 'self', progress, opts: o }, 'W-Engine', lines, conds)
 
-  const buffs: Partial<Record<StatKey, number>> = {}
-  const conversions: Conversion[] = []
-  for (const l of lines) {
-    if (!l.on) continue
-    if (l.stat && l.value) buffs[l.stat] = (buffs[l.stat] ?? 0) + l.value
-    if (l.conversion) conversions.push(l.conversion)
-  }
   return {
     preset,
     ctx,
+    generated,
     lines,
-    buffs,
-    conversions,
-    wengineOffSpec: !!(passive && wengine && !sameSpec),
-    wengineUnmodeled: !!(wengine && !passive),
+    conds,
+    ...collect(lines),
+    wengineOffSpec: !!(wsheet && wsheet.buffs.length && wengine && !sameSpec),
+    wengineUnmodeled: !!(wengine && (!wsheet || !wsheet.buffs.length)),
   }
 }
+
+/** Buffs que um teammate dá ao agente avaliado (kit + W-Engine), calculados com os stats do teammate. */
+export function resolveTeammateKit(
+  holder: AgentData,
+  wengineKey: string | null,
+  progress: AgentProgress | null | undefined,
+  recipient: AgentData,
+  giverStat: (s: string) => number,
+  opts: KitOptions,
+): { lines: KitLine[]; conds: KitCond[]; generated: boolean } {
+  const lines: KitLine[] = []
+  const conds: KitCond[] = []
+  const gen = GENERATED_AGENTS[holder.key]
+  const generated = !!gen && !gen.placeholder
+  if (generated) runSheet({ kind: 'agent', sheetKey: holder.key, sheet: gen, holder, recipient, role: 'teammate', progress, opts, giverStat }, 'Kit', lines, conds)
+  const preset = AGENT_PRESETS[holder.key]
+  if (!generated && preset?.team) {
+    for (const b of preset.team(kitCtx(progress), giverStat)) {
+      const key = `${holder.key}|preset|${b.id}`
+      lines.push({ key, source: 'Kit', label: b.label, stat: b.stat, value: b.value, on: !opts.disabled[key] })
+    }
+  }
+  const wengine = wengineKey ? WENGINE_BY_KEY[wengineKey] : null
+  const wsheet = wengineKey ? GENERATED_WENGINES[wengineKey] : undefined
+  if (wsheet && wengine && wengine.type === holder.specialty)
+    runSheet({ kind: 'wengine', sheetKey: wengineKey!, sheet: wsheet, holder, recipient, role: 'teammate', progress, opts, giverStat }, 'W-Engine', lines, conds)
+  return { lines, conds, generated: generated || !!preset?.team }
+}
+
+/** Soma os efeitos por golpe (de kit e de time) nas linhas do combo que combinam com cada um. */
+export function applyRowLines<T extends ComboRow>(rows: T[], lines: { row?: KitLine['row']; on: boolean }[], attribute?: string): T[] {
+  return rows.map((r) => {
+    const out: T = { ...r }
+    for (const l of lines) {
+      if (!l.on || !l.row) continue
+      const m = l.row.match
+      const hit =
+        (m.skill && r.skill === m.skill) ||
+        (!m.skill && ((m.damageType && r.kind === 'standard' && r.damageType === m.damageType) || (m.hitKind && r.kind === m.hitKind)))
+      if (!hit) continue
+      const f = l.row.field
+      ;(out as ComboRow)[f] = ((out as ComboRow)[f] ?? 0) + l.row.value
+    }
+    void attribute
+    return out
+  })
+}
+
+// ------------------------------------------------------------------------------------------------ combo padrão
+
+export function presetRows(agentKey: string, progress?: AgentProgress | null): Omit<ComboRow, 'id'>[] | null {
+  const preset = AGENT_PRESETS[agentKey]
+  if (preset?.rows) return preset.rows(kitCtx(progress))
+  const gen = GENERATED_AGENTS[agentKey]
+  const agent = AGENT_BY_KEY[agentKey]
+  if (!gen?.combo?.length || !agent) return null
+  const rupture = agent.specialty === 'rupture'
+  const rows: Omit<ComboRow, 'id'>[] = gen.combo.map((r) => ({
+    label: r.label,
+    kind: rupture ? 'sheer' : 'standard',
+    damageType: r.damageType,
+    attribute: 'agent',
+    scaling: agent.specialty === 'armorer' ? 'def' : 'atk',
+    multiplier: r.multiplier,
+    count: r.count,
+    skill: r.skill,
+  }))
+  // Agentes de Anomalia: somam a anomalia do próprio atributo (por tick para Queimadura, Choque e Corrupção).
+  const anomMult = ANOMALY_MULTIPLIER[agent.attribute]
+  if (agent.specialty === 'anomaly' && anomMult) {
+    const ticks = agent.attribute === 'fire' || agent.attribute === 'ether' ? 20 : agent.attribute === 'electric' ? 10 : 1
+    rows.push({ label: ANOMALY_NAMES[agent.attribute] ?? 'Anomalia', kind: 'anomaly', damageType: 'other', attribute: 'agent', scaling: 'atk', multiplier: anomMult, count: ticks * 2 })
+  }
+  return rows
+}
+
+export { rowMatchFor }

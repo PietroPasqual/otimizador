@@ -88,8 +88,15 @@ export interface ComboRow {
   scaling: Scaling
   multiplier: number
   count: number
-  /** Bônus de dano só deste golpe (vem dos presets de kit). */
+  /** Habilidade do jogo (nome interno), para aplicar buffs que valem só para ela. */
+  skill?: string
+  /** Bônus só deste golpe, vindos do kit e do time (somados ao calcular). */
   bonus?: number
+  crit?: number
+  critDmg?: number
+  defIgn?: number
+  resIgn?: number
+  mult?: number
 }
 
 export type CritMode = 'avg' | 'crit'

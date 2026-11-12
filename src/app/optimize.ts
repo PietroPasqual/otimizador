@@ -5,8 +5,8 @@ import { type BuildDetail, compileZzz } from '../games/zzz/calc'
 import { AGENT_BY_KEY } from '../games/zzz/data'
 import type { StatKey } from '../games/zzz/layout'
 import { describeDiscs, prepareZzz, type ZzzOptimizeInput, type ZzzPrepared } from '../games/zzz/problem'
-import { type BuffLine, computeTeammate, equippedDiscs, sumBuffs, teamBuffs, type TeammateInfo } from '../games/zzz/team'
-import { resolveKit } from '../games/zzz/kit'
+import { type BuffLine, computeTeammate, equippedDiscs, sumBuffs, teamBuffs, type TeammateInfo, type TeammateKitView } from '../games/zzz/team'
+import { applyRowLines, resolveKit } from '../games/zzz/kit'
 import type { Disc } from '../games/zzz/types'
 import type { AppState } from '../state/store'
 
@@ -16,19 +16,26 @@ export interface TeamContext {
   infos: TeammateInfo[]
   lines: BuffLine[]
   providedSets: string[]
+  views: TeammateKitView[]
 }
 
 export function teamContext(state: AppState): TeamContext {
   const main = AGENT_BY_KEY[state.agentKey]
   if (state.mode !== 'team' || !main) {
-    return { infos: [], lines: manualLines(state), providedSets: [] }
+    return { infos: [], lines: manualLines(state), providedSets: [], views: [] }
   }
   const infos = state.teammates
     .filter((t) => t.agentKey && t.agentKey !== state.agentKey)
     .map((t) => computeTeammate(t, state.discs, t.agentKey ? state.progressByAgent[t.agentKey] : undefined))
     .filter((x): x is TeammateInfo => !!x)
-  const { lines, providedSets } = teamBuffs(main, infos, state.setControls, state.kitControls, state.enemy.stunned)
-  return { infos, lines: [...lines, ...manualLines(state)], providedSets }
+  const wengineByAgent = Object.fromEntries(state.teammates.filter((t) => t.agentKey).map((t) => [t.agentKey!, t.wengineKey]))
+  const { lines, providedSets, views } = teamBuffs(main, infos, state.setControls, state.kitControls, state.enemy.stunned, {
+    disabled: state.kitDisabled,
+    condValues: state.condValues,
+    progressByAgent: state.progressByAgent,
+    wengineByAgent,
+  })
+  return { infos, lines: [...lines, ...manualLines(state)], providedSets, views }
 }
 
 function manualLines(state: AppState): BuffLine[] {
@@ -36,7 +43,17 @@ function manualLines(state: AppState): BuffLine[] {
 }
 
 export function kitFor(state: AppState) {
-  return resolveKit(state.agentKey, state.wengineKey, state.progressByAgent[state.agentKey], state.kitDisabled)
+  const main = AGENT_BY_KEY[state.agentKey]
+  const team =
+    state.mode === 'team' && main
+      ? [main, ...state.teammates.map((t) => (t.agentKey ? AGENT_BY_KEY[t.agentKey] : undefined)).filter((a): a is NonNullable<typeof a> => !!a && a.key !== main.key)]
+      : null
+  return resolveKit(state.agentKey, state.wengineKey, state.progressByAgent[state.agentKey], {
+    disabled: state.kitDisabled,
+    condValues: state.condValues,
+    enemyStunned: state.enemy.stunned,
+    team,
+  })
 }
 
 export function buildInput(state: AppState, team: TeamContext): ZzzOptimizeInput {
@@ -49,7 +66,7 @@ export function buildInput(state: AppState, team: TeamContext): ZzzOptimizeInput
     agentKey: state.agentKey,
     wengineKey: state.wengineKey,
     discs: state.discs,
-    rows: state.rowsByAgent[state.agentKey] ?? [],
+    rows: applyRowLines(state.rowsByAgent[state.agentKey] ?? [], [...kit.rowLines, ...team.lines.filter((l) => l.row).map((l) => ({ row: l.row, on: true }))]),
     critMode: state.critMode,
     enemy: state.enemy,
     buffs,

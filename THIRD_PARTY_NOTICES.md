@@ -4,7 +4,8 @@
 
 Os números de agentes, W-Engines, discos e efeitos de set em `src/games/zzz/data/` e `src/games/zzz/*.ts`
 foram extraídos ou transcritos de https://github.com/frzyc/genshin-optimizer (pasta `libs/zzz`), sob a licença abaixo.
-O commit usado está em `src/games/zzz/data/meta.json`.
+O commit usado está em `src/games/zzz/data/meta.json` (dados base) e em `src/games/zzz/data/kits.json` (kits de agentes e
+W-Engines, extraídos das fichas em `libs/zzz/formula/src/data` por `scripts/extract-zzz-kits.py`).
 
 ```
 MIT License

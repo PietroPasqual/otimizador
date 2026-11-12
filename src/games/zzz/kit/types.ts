@@ -43,9 +43,12 @@ export interface AgentPreset {
   confidence: Confidence
   /** O que o preset representa e o que ficou de fora, em uma ou duas frases. */
   summary: string
-  rows: (ctx: KitCtx) => Omit<ComboRow, 'id'>[]
+  /** Combo próprio; sem isso, usa o combo com multiplicadores reais gerado das fichas. */
+  rows?: (ctx: KitCtx) => Omit<ComboRow, 'id'>[]
   effects: (ctx: KitCtx) => KitEffects
-  recommended: Recommended
+  /** Buffs que o agente dá aos teammates (valores calculados com os stats dele). */
+  team?: (ctx: KitCtx, stat: (name: string) => number) => KitBuff[]
+  recommended?: Recommended
   sources: { label: string; url: string }[]
 }
 
