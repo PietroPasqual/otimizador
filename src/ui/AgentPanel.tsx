@@ -9,6 +9,7 @@ import { SPECIALTIES, type AgentData } from '../games/zzz/types'
 import { useStore } from '../state/store'
 import { AgentIcon, WengineIcon } from './Art'
 import { KitPanel } from './KitPanel'
+import { WenginePicker } from './WenginePicker'
 import { ATTRIBUTE_COLOR, fmtInt, fmtPct } from './format'
 
 export function AgentSelect({
@@ -180,7 +181,7 @@ export function AgentPanel() {
       </div>
       <div className="pick-row" style={{ marginTop: 8 }}>
         {wengineKey ? <WengineIcon wengineKey={wengineKey} size={44} /> : <span className="art art-fallback" style={{ width: 44, height: 44 }} aria-hidden />}
-        <WengineSelect label="W-Engine" agent={agent} value={wengineKey} onChange={setWengine} />
+        <WenginePicker label="W-Engine" agent={agent} value={wengineKey} onChange={setWengine} />
       </div>
       <ProgressPicker agentKey={agentKey} />
       {summary && (

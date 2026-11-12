@@ -6,7 +6,8 @@ import { BUFFABLE_KEYS, PERCENT_KEYS, STAT_LABELS, type StatKey } from '../games
 import { DISC_SETS, SET_BY_KEY } from '../games/zzz/sets'
 import { computeTeammate, kitControlValue, type TeammateConfig, type TeammateKitView } from '../games/zzz/team'
 import { type ManualBuff, useStore } from '../state/store'
-import { AgentSelect, WengineSelect } from './AgentPanel'
+import { AgentSelect } from './AgentPanel'
+import { WenginePicker } from './WenginePicker'
 import { fmtInt, fmtPct, fmtStat } from './format'
 import { TeammateKit } from './KitPanel'
 import { NumberField } from './NumberField'
@@ -37,7 +38,7 @@ function Teammate({ index, config, view }: { index: number; config: TeammateConf
     <div className="teammate">
       <div className="grid-2">
         <AgentSelect label={`Teammate ${index + 1}`} value={config.agentKey} exclude={mainKey} allowEmpty onChange={(k) => update(index, { agentKey: k })} />
-        <WengineSelect label="W-Engine" agent={agent} value={config.wengineKey} onChange={(k) => update(index, { wengineKey: k })} />
+        <WenginePicker label="W-Engine" agent={agent} value={config.wengineKey} onChange={(k) => update(index, { wengineKey: k })} />
       </div>
       {agent && (
         <>
