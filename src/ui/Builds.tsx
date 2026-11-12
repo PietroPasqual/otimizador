@@ -17,8 +17,8 @@ import { progressText } from './progress'
 import { Inventory } from './Inventory'
 import { KitPanel } from './KitPanel'
 
-/** A barra vai até 120% para mostrar as faixas acima da referência (WTF). */
-const METER_MAX = 1.2
+/** A barra vai até 200% (perfeição), com marca no benchmark (100%). */
+const METER_MAX = 2
 
 const isPct = (k: string) => k.endsWith('_')
 const fmtVal = (k: string, v: number) => (isPct(k) ? fmtPct(v) : fmtInt(v))
@@ -63,7 +63,7 @@ function Roster({ evals, selected, onSelect }: { evals: Evaluation[]; selected: 
                   <AgentIcon agentKey={e.agentKey} size={44} decorative />
                   <span className="roster-name">
                     {agent?.name ?? e.agentKey}
-                    <small>{e.score ? `${fmtPct(e.score.ofPerfect)} da referência` : '—'}</small>
+                    <small>{e.score ? `${fmtPct(e.score.normalized)}${e.score.verified ? '' : ' (não verificado)'}` : '—'}</small>
                   </span>
                   {e.score && <GradeBadge grade={e.score.grade} size="s" />}
                 </button>
@@ -163,16 +163,16 @@ function ScorePanel({ ev, onEdit }: { ev: Evaluation; onEdit: () => void }) {
         <GradeBadge grade={s.grade} size="l" />
         <div>
           <p className="sc-grade-title">Nota da build</p>
-          <p className="sc-grade-pct">{fmtPct(s.ofPerfect)}</p>
+          <p className="sc-grade-pct">{fmtPct(s.normalized)}</p>
           <p className="hint" style={{ margin: 0 }}>
-            do dano da build de referência
+            100% = build forte e realista · 200% = perfeita
           </p>
         </div>
       </div>
       <div
         className={`meter${s.normalized >= 1 ? ' over' : ''}`}
         role="img"
-        aria-label={`Nota ${s.grade}: ${fmtPct(s.normalized)} do caminho entre a build sem substats úteis e a de referência`}
+        aria-label={`Nota ${s.grade}: ${fmtPct(s.normalized)}, onde 100% é a build forte de referência e 200% a perfeita`}
       >
         <div style={{ width: `${Math.min(100, (s.normalized / METER_MAX) * 100)}%` }} />
         {BUILD_GRADES.filter(([t]) => t <= METER_MAX).map(([t, g]) => (
@@ -181,8 +181,12 @@ function ScorePanel({ ev, onEdit }: { ev: Evaluation; onEdit: () => void }) {
       </div>
       <dl className="sc-facts">
         <div>
-          <dt>Progresso da nota (0% = sem substats úteis)</dt>
-          <dd>{fmtPct(s.normalized)}</dd>
+          <dt>Dano vs. benchmark (100%)</dt>
+          <dd>{fmtPct(s.ofBenchmark)}</dd>
+        </div>
+        <div>
+          <dt>Dano vs. perfeita (200%)</dt>
+          <dd>{fmtPct(s.ofPerfect)}</dd>
         </div>
         <div>
           <dt>Dano vs. perfeita com os seus sets</dt>
@@ -203,6 +207,9 @@ function ScorePanel({ ev, onEdit }: { ev: Evaluation; onEdit: () => void }) {
         <span className="muted">Sets</span>
         <SetsLine sets={{ four: s.sameSets.sets.four, two: s.sameSets.sets.two }} />
       </div>
+      {!s.verified && (
+        <p className="hint">Discos não verificados (fora do UID): a faixa máxima, PHAETHON, só vale para discos importados do jogo pelo UID.</p>
+      )}
       {s.missingSlots.length > 0 && <p className="warn">Faltam discos nos slots {s.missingSlots.join(', ')}: a nota conta esses slots como vazios.</p>}
       <p className="hint">
         Avaliado com o combo de {ev.rowCount} {ev.rowCount === 1 ? 'golpe' : 'golpes'} do otimizador{ev.teamMode ? ', com os buffs do time' : ', solo'}.{' '}
@@ -326,7 +333,7 @@ function Upgrades({ ev }: { ev: Evaluation }) {
     .slice(0, 3)
   return (
     <div>
-      <h3>Build de referência (guias)</h3>
+      <h3>Build perfeita (200%)</h3>
       <dl className="sc-facts compact">
         <div>
           <dt>Sets</dt>
@@ -346,7 +353,7 @@ function Upgrades({ ev }: { ev: Evaluation }) {
       )}
       {!sameSets && s.sameSets.value > s.perfect.value && (
         <p className="hint">
-          Neste cálculo, os seus sets rendem {fmtPct(s.sameSets.value / s.perfect.value - 1)} mais que os dos guias, então a nota pode passar de 100%. Os guias
+          Neste cálculo, os seus sets rendem {fmtPct(s.sameSets.value / s.perfect.value - 1)} mais que os dos guias, o que puxa a nota para cima. Os guias
           também pesam coisas que o cálculo por golpe não mede (acúmulo de anomalia, energia, rotação).
         </p>
       )}
@@ -376,20 +383,36 @@ function Explainer() {
     <details className="explain">
       <summary>Como a nota é calculada</summary>
       <p>
-        O número grande é o dano do combo dividido pelo da <b>build de referência</b>: os sets e as mains recomendados pelos guias para o agente, com os
-        54 rolls de seis discos S +15 distribuídos onde dão mais dano (4 substats distintos por disco, nenhum igual à main), no mesmo W-Engine, combo e
-        buffs. A nota (a letra) mede o caminho entre a <b>build sem substats úteis</b> (sets e mains de referência, nenhum roll que ajude) = 0% e a de
-        referência = 100%.
+        A nota segue o Benchmark Scoring do Fribbels (HSR Optimizer), adaptado ao ZZZ. O dano do combo, com o mesmo W-Engine, nível, kit, time e
+        buffs, é comparado com três builds geradas na hora, todas com os sets e as mains de referência (os seus sets, se estiverem entre os recomendados
+        pelos guias; senão, os melhores recomendados):
+      </p>
+      <ul>
+        <li>
+          <b>0% (base):</b> nenhum substat.
+        </li>
+        <li>
+          <b>100% (benchmark):</b> uma build forte mas realista. São 48 rolls (8 por disco); antes, 2 rolls vão para cada tipo de substat; o resto vai
+          para onde dá mais dano, com retorno decrescente acima de 12 rolls num stat (menos 2 por disco com a mesma main) e no máximo 10 rolls em
+          ATK, HP ou DEF fixos.
+        </li>
+        <li>
+          <b>200% (perfeita):</b> 54 rolls (9 por disco) distribuídos no melhor lugar, sem penalidade.
+        </li>
+      </ul>
+      <p>
+        Abaixo do benchmark, nota = (dano − base) / (benchmark − base). Acima, nota = 100% + (dano − benchmark) / (perfeita − benchmark). Sempre
+        respeitando 4 substats distintos por disco, nenhum igual à main.
       </p>
       <p>
-        Como no Fribbels, a referência não é teto: se a sua build render mais (sets que o cálculo prefere aos dos guias, por exemplo), a nota passa de
-        100%. Faixas: WTF+ a partir de 110%, WTF 100%, SSS+ 85%, SSS 75%, SS+ 70%, SS 65%, S+ 60%, S 55%, A+ 50%, A 45%, B+ 40%, B 35%, C+ 30%, C
-        25%, D+ 15%. A melhor build de um inventário aleatório de 900 discos costuma ficar perto de 55%.
+        Faixas: F+ 45%, D 50%, D+ 55%, C 60%, C+ 65%, B 70%, B+ 75%, A 80%, A+ 85%, S 90%, S+ 95%, <b>SS 100%</b>, SS+ 106%, SSS 113%, SSS+ 121%, WTF
+        130%, WTF+ 140% e <b>PHAETHON 150%</b>, o equivalente ao AEON do Fribbels, com o nome do Proxy lendário de New Eridu. Como lá, PHAETHON só vale
+        para discos verificados (importados do jogo pelo UID).
       </p>
       <p>
-        A nota de cada disco é a soma dos rolls ponderada pelo peso de cada substat, dividida pelo máximo possível para aquela main (6 rolls no melhor stat e os
-        outros 3 substats nos seguintes). Faixas por disco: SSS+ 96%, SSS 90%, SS+ 84%, SS 78%, S+ 72%, S 66%, A+ 60%, A 54%, B+ 48%, B 42%, C+ 36%, C
-        30%, D+ 20%.
+        A nota de cada disco é a soma dos rolls ponderada pelo peso de cada substat, dividida pelo máximo possível para aquela main (6 rolls no melhor stat e
+        os outros 3 substats nos seguintes), em passos de 5% como o Stat Score do Fribbels: F+ 5%, D 10%, C 20%, B 30%, A 40%, S 50%, SS 60%, SSS 70%, WTF
+        80%, WTF+ 85% e PHAETHON 90%.
       </p>
     </details>
   )

@@ -12,51 +12,83 @@ const SUBS = DISC_SUB_KEYS
 const SUB_IDX = SUBS.map((k) => IDX[DISC_STAT_TO_KEY[k]])
 const SUB_STEP = SUBS.map((k) => SUB_ROLL[k].S)
 
-export const GRADES = ['WTF+', 'WTF', 'SSS+', 'SSS', 'SS+', 'SS', 'S+', 'S', 'A+', 'A', 'B+', 'B', 'C+', 'C', 'D+', 'D'] as const
+export const GRADES = [
+  'PHAETHON',
+  'WTF+',
+  'WTF',
+  'SSS+',
+  'SSS',
+  'SS+',
+  'SS',
+  'S+',
+  'S',
+  'A+',
+  'A',
+  'B+',
+  'B',
+  'C+',
+  'C',
+  'D+',
+  'D',
+  'F+',
+  'F',
+] as const
 export type Grade = (typeof GRADES)[number]
 
 /**
- * Faixas da nota da build (progresso entre a build sem substats úteis = 0% e a de referência = 100%).
- * Como no Fribbels, a referência não é teto: builds acima dela (sets que rendem mais que os dos guias neste cálculo,
- * ou rolls melhores que a distribuição de referência) ganham SSS+, WTF e WTF+.
+ * Faixas da nota da build, as mesmas do Benchmark Scoring do Fribbels (HSR Optimizer): 100% = benchmark (build forte
+ * e realista), 200% = perfeição. A faixa máxima, AEON no Fribbels, aqui se chama PHAETHON (o Proxy lendário de New
+ * Eridu) e, como lá, só vale para discos verificados: importados do jogo pelo UID.
  */
 export const BUILD_GRADES: [number, Grade][] = [
-  [1.1, 'WTF+'],
-  [1.0, 'WTF'],
-  [0.85, 'SSS+'],
-  [0.75, 'SSS'],
-  [0.7, 'SS+'],
-  [0.65, 'SS'],
-  [0.6, 'S+'],
-  [0.55, 'S'],
-  [0.5, 'A+'],
-  [0.45, 'A'],
-  [0.4, 'B+'],
-  [0.35, 'B'],
-  [0.3, 'C+'],
-  [0.25, 'C'],
-  [0.15, 'D+'],
+  [1.5, 'PHAETHON'],
+  [1.4, 'WTF+'],
+  [1.3, 'WTF'],
+  [1.21, 'SSS+'],
+  [1.13, 'SSS'],
+  [1.06, 'SS+'],
+  [1.0, 'SS'],
+  [0.95, 'S+'],
+  [0.9, 'S'],
+  [0.85, 'A+'],
+  [0.8, 'A'],
+  [0.75, 'B+'],
+  [0.7, 'B'],
+  [0.65, 'C+'],
+  [0.6, 'C'],
+  [0.55, 'D+'],
+  [0.5, 'D'],
+  [0.45, 'F+'],
 ]
+/** Nota por disco: potencial pesado / potencial ideal da mesma main, em passos de 5% (Stat Score do Fribbels). */
 export const DISC_GRADES: [number, Grade][] = [
-  [0.96, 'SSS+'],
-  [0.9, 'SSS'],
-  [0.84, 'SS+'],
-  [0.78, 'SS'],
-  [0.72, 'S+'],
-  [0.66, 'S'],
-  [0.6, 'A+'],
-  [0.54, 'A'],
-  [0.48, 'B+'],
-  [0.42, 'B'],
-  [0.36, 'C+'],
-  [0.3, 'C'],
-  [0.2, 'D+'],
+  [0.9, 'PHAETHON'],
+  [0.85, 'WTF+'],
+  [0.8, 'WTF'],
+  [0.75, 'SSS+'],
+  [0.7, 'SSS'],
+  [0.65, 'SS+'],
+  [0.6, 'SS'],
+  [0.55, 'S+'],
+  [0.5, 'S'],
+  [0.45, 'A+'],
+  [0.4, 'A'],
+  [0.35, 'B+'],
+  [0.3, 'B'],
+  [0.25, 'C+'],
+  [0.2, 'C'],
+  [0.15, 'D+'],
+  [0.1, 'D'],
+  [0.05, 'F+'],
 ]
 
 /** Classe CSS da nota ("SS+" vira "SSp"). */
 export const gradeClass = (g: Grade) => g.replace('+', 'p')
 
-export const gradeOf = (x: number, table = BUILD_GRADES): Grade => table.find(([t]) => x >= t)?.[1] ?? 'D'
+export function gradeOf(x: number, table = BUILD_GRADES, verified = true): Grade {
+  const g = table.find(([t]) => x >= t)?.[1] ?? 'F'
+  return g === 'PHAETHON' && !verified && table === BUILD_GRADES ? 'WTF+' : g
+}
 export const discGradeOf = (x: number): Grade => gradeOf(x, DISC_GRADES)
 
 export interface SetCombo {
@@ -88,10 +120,14 @@ export interface DiscScore {
 
 export interface BuildScore {
   value: number
-  /** 0 = sets e mains de referência sem nenhum substat útil, 1 = referência (54 rolls no melhor lugar); pode passar de 1. */
+  /** Nota em fração: 0 = sem substats úteis, 1 = benchmark realista (100%), 2 = perfeição (200%). */
   normalized: number
   grade: Grade
   ofPerfect: number
+  ofBenchmark: number
+  benchmark: IdealBuild
+  /** Todos os discos vieram do jogo (UID): libera a faixa PHAETHON. */
+  verified: boolean
   ofSameSets: number
   perfect: IdealBuild
   sameSets: IdealBuild
@@ -135,12 +171,30 @@ function addSets(full: Float64Array, prep: ZzzPrepared, sets: SetCombo) {
   for (const t of sets.two) add(two[SET_INDEX[t]])
 }
 
+export interface RollRules {
+  /** Rolls por disco: 9 na build perfeita (4 iniciais + 5 upgrades), 8 no benchmark realista. */
+  rollsPerDisc: number
+  /** Rolls colocados antes em cada tipo de substat (2 no benchmark, como no Fribbels). */
+  floor: number
+  /** Retorno decrescente do Fribbels: acima de 12 - 2·(mains iguais) rolls, os excedentes valem excesso^0,75. */
+  diminishing: boolean
+  /** Teto de rolls em ATK/HP/DEF fixos (10 no benchmark). */
+  flatCap: number
+}
+
+export const PERFECT_RULES: RollRules = { rollsPerDisc: ROLLS_PER_DISC, floor: 0, diminishing: false, flatCap: Infinity }
+export const BENCHMARK_RULES: RollRules = { rollsPerDisc: 8, floor: 2, diminishing: true, flatCap: 10 }
+
+const FLAT_SUBS = new Set<DiscSubKey>(['hp', 'atk', 'def'])
+
 /**
- * Distribui os 54 rolls de substat de 6 discos S +15 de forma gulosa (cada roll vai para o stat com maior ganho
- * de dano naquele momento), respeitando: 4 substats distintos por disco, nenhum igual à main, no máximo 6 rolls
- * num mesmo substat e 9 rolls por disco.
+ * Distribui os rolls de substat de 6 discos S +15 de forma gulosa (cada roll vai para o stat com maior ganho de dano
+ * naquele momento), respeitando: 4 substats distintos por disco, nenhum igual à main, no máximo 6 rolls num mesmo
+ * substat e o limite de rolls por disco. Com as regras do benchmark, põe antes o piso de rolls em cada tipo e aplica o
+ * retorno decrescente.
  */
-export function greedySubs(evaluate: EvalFn, start: Float64Array, mains: DiscMainKey[]): { value: number; rolls: number[] } {
+export function greedySubs(evaluate: EvalFn, start: Float64Array, mains: DiscMainKey[], rules: RollRules = PERFECT_RULES): { value: number; rolls: number[] } {
+  const ROLLS_PER_DISC = rules.rollsPerDisc
   const cur = Float64Array.from(start)
   const nD = mains.length
   const has = Array.from({ length: nD }, () => new Int8Array(SUBS.length))
@@ -148,7 +202,11 @@ export function greedySubs(evaluate: EvalFn, start: Float64Array, mains: DiscMai
   const used = new Int8Array(nD)
   const totals = new Array<number>(SUBS.length).fill(0)
   const blocked = mains.map((m) => SUBS.indexOf(m as DiscSubKey))
-  let value = evaluate(cur)
+  const threshold = SUBS.map((k) => 12 - 2 * mains.filter((m) => (m as string) === k).length)
+  const eff = (k: number, n: number) => {
+    if (!rules.diminishing || n <= threshold[k]) return n
+    return threshold[k] + (n - threshold[k]) ** 0.75
+  }
   const gains = new Float64Array(SUBS.length)
   const order = SUBS.map((_, i) => i)
 
@@ -177,25 +235,46 @@ export function greedySubs(evaluate: EvalFn, start: Float64Array, mains: DiscMai
     return best
   }
 
-  for (let step = 0; step < nD * ROLLS_PER_DISC; step++) {
+  const place = (k: number, d: number) => {
+    const delta = eff(k, totals[k] + 1) - eff(k, totals[k])
+    if (has[d][k] === 0) subsOn[d]++
+    has[d][k]++
+    used[d]++
+    totals[k]++
+    cur[SUB_IDX[k]] += delta * SUB_STEP[k]
+  }
+
+  let placedTotal = 0
+  for (let r = 0; r < rules.floor; r++) {
     for (let k = 0; k < SUBS.length; k++) {
+      const d = pickDisc(k)
+      if (d >= 0) {
+        place(k, d)
+        placedTotal++
+      }
+    }
+  }
+  let value = evaluate(cur)
+  for (let step = placedTotal; step < nD * ROLLS_PER_DISC; step++) {
+    for (let k = 0; k < SUBS.length; k++) {
+      if (FLAT_SUBS.has(SUBS[k]) && totals[k] >= rules.flatCap) {
+        gains[k] = -Infinity
+        continue
+      }
       const i = SUB_IDX[k]
-      cur[i] += SUB_STEP[k]
+      const delta = (eff(k, totals[k] + 1) - eff(k, totals[k])) * SUB_STEP[k]
+      cur[i] += delta
       gains[k] = evaluate(cur) - value
-      cur[i] -= SUB_STEP[k]
+      cur[i] -= delta
     }
     order.sort((a, b) => gains[b] - gains[a])
     let placed = false
     for (const k of order) {
-      if (gains[k] <= value * 1e-12) break
+      if (!(gains[k] > value * 1e-12)) break
       const d = pickDisc(k)
       if (d < 0) continue
-      if (has[d][k] === 0) subsOn[d]++
-      has[d][k]++
-      used[d]++
-      totals[k]++
-      cur[SUB_IDX[k]] += SUB_STEP[k]
-      value += gains[k]
+      place(k, d)
+      value = evaluate(cur)
       placed = true
       break
     }
@@ -232,6 +311,7 @@ function idealFor(
   exhaustiveMains: boolean,
   mainsHint?: DiscMainKey[],
   allowedMains?: AllowedSets['mains'],
+  rules: RollRules = PERFECT_RULES,
 ): IdealBuild {
   const base = Float64Array.from(prep.config.constants)
   addSets(base, prep, sets)
@@ -247,7 +327,7 @@ function idealFor(
   let best: IdealBuild | null = null
   for (const m of combos) {
     const mains = [...fixed, ...m]
-    const r = greedySubs(evaluate, withMains(base, m), mains)
+    const r = greedySubs(evaluate, withMains(base, m), mains, rules)
     if (!best || r.value > best.value) {
       const rolls: Partial<Record<DiscSubKey, number>> = {}
       r.rolls.forEach((n, k) => n && (rolls[SUBS[k]] = n))
@@ -341,14 +421,54 @@ function bestDiscValue(evaluate: EvalFn, without: Float64Array, slot: DiscSlot):
   return best
 }
 
-export function scoreBuild(prep: ZzzPrepared, discs: Disc[], perfect?: IdealBuild, allowed?: AllowedSets | null): BuildScore {
+/** Discos importados do jogo pelo UID (id enka_*): contam como verificados, como no Fribbels. */
+export const isVerified = (discs: Disc[]) => discs.length === 6 && discs.every((d) => d.id.startsWith('enka_'))
+
+/** Referências calculadas uma vez e reaproveitadas entre builds do mesmo agente e configuração. */
+export interface ScoreCache {
+  best?: IdealBuild
+  bySets: Map<string, { perfect: IdealBuild; benchmark: IdealBuild }>
+}
+export const newScoreCache = (): ScoreCache => ({ bySets: new Map() })
+
+/** Os sets do jogador estão entre os recomendados (equivalentes ao melhor, como no Fribbels)? */
+function setsAreRecommended(sets: SetCombo, allowed?: AllowedSets | null): boolean {
+  if (!allowed?.four.length || !sets.four || !allowed.four.includes(sets.four)) return false
+  return sets.two.length > 0 && sets.two.every((t) => allowed.two.includes(t))
+}
+
+/**
+ * Nota da build pelo método do Benchmark Scoring do Fribbels, adaptado ao ZZZ:
+ * - 0% (base): sets e mains de referência, nenhum substat;
+ * - 100% (benchmark): build forte e realista, 48 rolls (8 por disco), 2 rolls antes em cada tipo de substat, retorno
+ *   decrescente acima de 12 - 2·(mains iguais) rolls num stat e no máximo 10 rolls em ATK/HP/DEF fixos;
+ * - 200% (perfeição): 54 rolls distribuídos no melhor lugar.
+ * Sets de referência: os do jogador se estiverem entre os recomendados; senão, os melhores recomendados.
+ */
+export function scoreBuild(
+  prep: ZzzPrepared,
+  discs: Disc[],
+  cache: ScoreCache = newScoreCache(),
+  allowed?: AllowedSets | null,
+  opts: { verified?: boolean } = {},
+): BuildScore {
   const evaluate = makeFullEvaluator(prep.config)
   const cur = fullVector(prep, discs)
   const value = evaluate(cur)
-  // Referência fixa: sets e mains dos guias com os rolls distribuídos no melhor lugar. Não é teto: se a build do
-  // jogador render mais (por exemplo, com sets que o cálculo prefere), a nota passa de 100%.
-  const perf = perfect ?? perfectBuild(prep, evaluate, allowed)
   const sets = setsOf(discs)
+  const ownRecommended = setsAreRecommended(sets, allowed)
+  if (!ownRecommended && !cache.best) cache.best = perfectBuild(prep, evaluate, allowed)
+  const refSets = ownRecommended ? sets : cache.best!.sets
+  const refKey = JSON.stringify(refSets)
+  let refs = cache.bySets.get(refKey)
+  if (!refs) {
+    const perfect = ownRecommended ? idealFor(prep, evaluate, refSets, true, undefined, allowed?.mains) : cache.best!
+    const benchmark = idealFor(prep, evaluate, refSets, true, undefined, allowed?.mains, BENCHMARK_RULES)
+    refs = { perfect, benchmark }
+    cache.bySets.set(refKey, refs)
+  }
+  const perf = refs.perfect
+  const bench = refs.benchmark
   const sameSets = sets.four || sets.two.length ? idealFor(prep, evaluate, sets, true, undefined, allowed?.mains) : perf
 
   const baseFull = Float64Array.from(prep.config.constants)
@@ -408,14 +528,20 @@ export function scoreBuild(prep: ZzzPrepared, discs: Disc[], perfect?: IdealBuil
     }
   }
 
-  const span = perf.value - baseline
-  const normalized = span > 0 ? Math.max(0, (value - baseline) / span) : 1
+  // Fórmula do Fribbels: abaixo do benchmark, (valor - base) / (benchmark - base); acima, 1 + (valor - benchmark) /
+  // (perfeição - benchmark).
+  let normalized: number
+  if (value < bench.value) normalized = bench.value > baseline ? Math.max(0, (value - baseline) / (bench.value - baseline)) : 0
+  else normalized = 1 + (perf.value > bench.value ? (value - bench.value) / (perf.value - bench.value) : 0)
   const present = new Set(discs.map((d) => d.slotKey))
   return {
     value,
     normalized,
-    grade: gradeOf(normalized),
+    grade: gradeOf(normalized, BUILD_GRADES, opts.verified ?? false),
     ofPerfect: perf.value > 0 ? value / perf.value : 0,
+    ofBenchmark: bench.value > 0 ? value / bench.value : 0,
+    benchmark: bench,
+    verified: opts.verified ?? false,
     ofSameSets: sameSets.value > 0 ? value / sameSets.value : 0,
     perfect: perf,
     sameSets,

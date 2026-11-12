@@ -183,7 +183,7 @@ export function KitPanel({ agentKey, wengineKey, kit, compact }: { agentKey: str
           </dl>
           {rec.note && <p className="hint">{rec.note}</p>}
           <p className="hint">
-            A build perfeita da nota usa esses sets e mains (ou os seus, se renderem mais). Fontes:{' '}
+            As referências da nota (100% e 200%) usam esses sets e mains, ou os seus sets, se estiverem entre os recomendados. Fontes:{' '}
             {rec.sources.map((src, i) => (
               <span key={src.url}>
                 {i > 0 && ', '}

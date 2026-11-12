@@ -9,7 +9,7 @@ import { defaultRows } from './defaults'
 import { prepareZzz, type ZzzOptimizeInput } from './problem'
 import { sampleDiscs } from './sample'
 import { sampleInventory } from './sampleBuilds'
-import { discGradeOf, gradeOf, greedySubs, makeFullEvaluator, perfectBuild, scoreBuild } from './score'
+import { BUILD_GRADES, discGradeOf, gradeOf, greedySubs, makeFullEvaluator, newScoreCache, perfectBuild, scoreBuild } from './score'
 import { DISC_SETS, defaultSetControls } from './sets'
 import type { Disc, DiscMainKey } from './types'
 
@@ -53,7 +53,7 @@ describe('nota da build', () => {
   })
 
   for (const key of ['Ellen', 'Jane']) {
-    it(`${key}: a melhor build real do inventário não passa da perfeita e fica entre 0 e 1`, () => {
+    it(`${key}: a melhor build real do inventário não passa da perfeita e fica entre 0% e 200%`, () => {
       const discs = sampleDiscs(300, 11)
       const prep = prepareZzz(input(key, discs))
       const ev = compileZzz(prep.config)
@@ -61,11 +61,16 @@ describe('nota da build', () => {
       const best = searchAll(problem, ev).results[0]
       const build = best.picks.map((i, s) => prep.discById.get(problem.slots[s].ids[i])!)
       const perfect = perfectBuild(prep, makeFullEvaluator(prep.config))
-      const score = scoreBuild(prep, build, perfect)
+      const cache = newScoreCache()
+      cache.best = perfect
+      const score = scoreBuild(prep, build, cache)
       expect(score.value).toBeCloseTo(best.value, 6)
       expect(score.value).toBeLessThanOrEqual(perfect.value)
+      // benchmark (100%) entre a base e a perfeição (200%)
+      expect(score.benchmark.value).toBeLessThan(perfect.value)
+      expect(score.benchmark.value).toBeGreaterThan(score.baseline)
       expect(score.normalized).toBeGreaterThan(0)
-      expect(score.normalized).toBeLessThan(1)
+      expect(score.normalized).toBeLessThan(2)
       expect(score.ofPerfect).toBeLessThanOrEqual(1)
       for (const d of score.discs) {
         expect(d.ratio).toBeGreaterThanOrEqual(0)
@@ -114,20 +119,21 @@ describe('imagens', () => {
 })
 
 describe('faixas da nota (como no Fribbels)', () => {
-  it('tem notas com + e faixas acima da referência', () => {
-    expect(gradeOf(0.1)).toBe('D')
-    expect(gradeOf(0.2)).toBe('D+')
-    expect(gradeOf(0.57)).toBe('S')
-    expect(gradeOf(0.62)).toBe('S+')
-    expect(gradeOf(0.8)).toBe('SSS')
-    expect(gradeOf(0.9)).toBe('SSS+')
-    expect(gradeOf(1.02)).toBe('WTF')
-    expect(gradeOf(1.3)).toBe('WTF+')
-    expect(discGradeOf(0.97)).toBe('SSS+')
-    expect(discGradeOf(0.5)).toBe('B+')
+  it('usa as faixas do Fribbels, com PHAETHON (AEON lá) só para discos verificados', () => {
+    expect(gradeOf(0.3)).toBe('F')
+    expect(gradeOf(0.46)).toBe('F+')
+    expect(gradeOf(0.92)).toBe('S')
+    expect(gradeOf(1.0)).toBe('SS')
+    expect(gradeOf(1.15)).toBe('SSS')
+    expect(gradeOf(1.35)).toBe('WTF')
+    expect(gradeOf(1.6, BUILD_GRADES, true)).toBe('PHAETHON')
+    expect(gradeOf(1.6, BUILD_GRADES, false)).toBe('WTF+')
+    expect(discGradeOf(0.92)).toBe('PHAETHON')
+    expect(discGradeOf(0.52)).toBe('S')
+    expect(discGradeOf(0.02)).toBe('F')
   })
 
-  it('build que rende mais que a referência passa de 100% e ganha WTF', () => {
+  it('build que rende mais que a referência passa de 200% (bem acima do benchmark)', () => {
     const discs = sampleDiscs(300, 11)
     const prep = prepareZzz(input('Ellen', discs))
     const ev = compileZzz(prep.config)
@@ -137,8 +143,9 @@ describe('faixas da nota (como no Fribbels)', () => {
     // Referência propositalmente ruim para a Ellen: sets de Defesa e mains de HP.
     const weak = { four: ['ProtoPunk'], two: ['SoulRock'], mains: { '4': ['hp_'], '5': ['hp_'], '6': ['hp_'] } } as const
     const score = scoreBuild(prep, build, undefined, { four: [...weak.four], two: [...weak.two], mains: { '4': ['hp_'], '5': ['hp_'], '6': ['hp_'] } })
-    expect(score.normalized).toBeGreaterThan(1)
+    expect(score.normalized).toBeGreaterThan(2)
     expect(score.ofPerfect).toBeGreaterThan(1)
-    expect(['WTF', 'WTF+']).toContain(score.grade)
+    expect(score.grade).toBe('WTF+')
+    expect(scoreBuild(prep, build, undefined, { four: [...weak.four], two: [...weak.two], mains: { '4': ['hp_'], '5': ['hp_'], '6': ['hp_'] } }, { verified: true }).grade).toBe('PHAETHON')
   })
 })

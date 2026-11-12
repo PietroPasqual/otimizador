@@ -14,13 +14,19 @@ Genshin e Star Rail podem entrar como novos pacotes sem mexer no solver.
   e o núcleo reais. Só aparecem os agentes que estão na vitrine do perfil, com os detalhes visíveis.
 - **Avaliar builds** (aba inicial): para cada agente com discos equipados no inventário, mostra retrato, W-Engine, stats
   em combate, os 6 discos com os rolls de cada substat e uma **nota de SSS a D**, sem precisar rodar a busca.
-  - A nota compara o dano do combo com duas referências: a build com sets e mains de referência mas nenhum substat útil
-    (0%) e a **build de referência** (100%), com os sets e as mains recomendados pelos guias e os 54 rolls de seis discos
-    S +15 nos stats que dão mais dano. Como no Fribbels, 100% não é teto: builds que rendem mais (por exemplo, com sets que
-    o cálculo prefere aos dos guias) ganham SSS+, WTF e WTF+. Faixas: WTF+ ≥ 110%, WTF ≥ 100%, SSS+ ≥ 85%, SSS ≥ 75%,
-    SS+ ≥ 70%, SS ≥ 65%, S+ ≥ 60%, S ≥ 55%, A+ ≥ 50%, A ≥ 45%, B+ ≥ 40%, B ≥ 35%, C+ ≥ 30%, C ≥ 25%, D+ ≥ 15%.
+  - A nota segue o [Benchmark Scoring do Fribbels](https://github.com/fribbels/hsr-optimizer/blob/main/docs/guides/en/benchmarks.md),
+    adaptado ao ZZZ. O dano do combo é comparado com três builds geradas na hora, com os sets e mains de referência
+    (os do jogador se estiverem entre os recomendados pelos guias; senão, os melhores recomendados):
+    **0%** sem substats; **100% (benchmark)** build forte e realista com 48 rolls (8 por disco), 2 rolls antes em cada
+    tipo de substat, retorno decrescente acima de 12 − 2·(mains iguais) rolls (excesso^0,75) e no máximo 10 rolls em
+    ATK/HP/DEF fixos; **200%** build perfeita com 54 rolls. Abaixo do benchmark, nota = (dano − base)/(benchmark − base);
+    acima, 1 + (dano − benchmark)/(perfeita − benchmark).
+  - Faixas do Fribbels: F+ 45%, D 50%, D+ 55%, C 60%, C+ 65%, B 70%, B+ 75%, A 80%, A+ 85%, S 90%, S+ 95%, SS 100%,
+    SS+ 106%, SSS 113%, SSS+ 121%, WTF 130%, WTF+ 140% e **PHAETHON** 150% (o AEON do Fribbels, com o nome do Proxy
+    lendário de New Eridu), que só vale para discos verificados: importados do jogo pelo UID.
   - O peso de cada substat é o ganho de dano de 1 roll na build atual, comparado com o melhor stat. A nota de cada disco é
-    a soma dos rolls ponderados dividida pelo máximo possível com aquela main.
+    a soma dos rolls ponderados dividida pelo máximo possível com aquela main, em passos de 5% como o Stat Score do
+    Fribbels (S 50%, SS 60%, SSS 70%, WTF 80%, PHAETHON 90%).
   - Aponta main stat errada, quanto um disco perfeito do mesmo set renderia em cada slot e compara os seus rolls com os
     da build perfeita.
   - Usa o mesmo combo, W-Engine, inimigo e time configurados no otimizador, então a nota muda se o agente estiver em time.
@@ -44,7 +50,7 @@ Genshin e Star Rail podem entrar como novos pacotes sem mexer no solver.
     (e Icy Veins/U7BUY/TopUpLive para o Severian), com cada set e main validados pelo slot. Miyabi, Jane, Ye Shunguang,
     Velina, Phoenix e Remielle têm uma versão curada com mais de uma opção. A build perfeita da nota usa esses sets e
     mains (efeitos de acúmulo de anomalia, como Freedom Blues 4p, não aparecem num cálculo por golpe); se os sets do
-    jogador renderem mais no cálculo, a nota passa de 100% e a tela avisa quanto os sets dele rendem a mais.
+    jogador renderem mais no cálculo, a tela avisa quanto os sets dele rendem a mais.
 - **Imagens** de agentes, W-Engines e sets (WebP em `public/zzz/`, cerca de 4,6 MB).
 - **Importa discos** no formato ZOOD (export do [Zenless Optimizer](https://frzyc.github.io/zenless-optimizer/), que tem
   scanner por screenshot). Também gera um inventário de exemplo, com builds já equipadas em seis agentes.

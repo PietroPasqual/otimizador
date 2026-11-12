@@ -6,7 +6,7 @@ import { MAIN_LABELS, mainStatValue, SUB_LABELS, subStatValue } from '../games/z
 import { SET_BY_KEY } from '../games/zzz/sets'
 import type { Disc } from '../games/zzz/types'
 import { recommendedFor } from '../games/zzz/kit'
-import { makeFullEvaluator, perfectBuild, scoreBuild } from '../games/zzz/score'
+import { isVerified, newScoreCache, scoreBuild } from '../games/zzz/score'
 import { GradeBadge, SetIcon } from './Art'
 import { fmtCompact, fmtDuration, fmtInt, fmtOne, fmtPct, SET_ABBR } from './format'
 
@@ -137,8 +137,9 @@ export function Results({ outcome }: { outcome: OptimizeOutcome }) {
   const all = current ? [...rows, { ...current, label: 'Atual' }] : rows
   const active = all[selected] ?? all[0]
   const scores = useMemo(() => {
-    const perfect = perfectBuild(outcome.prep, makeFullEvaluator(outcome.prep.config), recommendedFor(outcome.agentKey))
-    return all.map((r) => scoreBuild(outcome.prep, r.discs, perfect))
+    const cache = newScoreCache()
+    const rec = recommendedFor(outcome.agentKey)
+    return all.map((r) => scoreBuild(outcome.prep, r.discs, cache, rec, { verified: isVerified(r.discs) }))
   }, [outcome])
 
   if (!results.length) {
