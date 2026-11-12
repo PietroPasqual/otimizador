@@ -1,0 +1,123 @@
+#!/usr/bin/env python3
+"""Baixa as imagens de agentes, W-Engines e sets de discos do ZZZ e grava em public/zzz/ como WebP.
+
+Fonte: os dados públicos do Enka.Network (github.com/EnkaNetwork/API-docs, pasta store/zzz) e as
+imagens servidas em enka.network/ui/zzz/. As imagens são da HoYoverse.
+
+Uso: python3 scripts/fetch-zzz-images.py [--force]   (precisa de Pillow com suporte a WebP)
+Sem --force, imagens que já existem não são baixadas de novo.
+"""
+
+import io
+import json
+import sys
+import urllib.request
+from concurrent.futures import ThreadPoolExecutor
+from pathlib import Path
+
+from PIL import Image
+
+STORE = "https://raw.githubusercontent.com/EnkaNetwork/API-docs/master/store/zzz/"
+UI = "https://enka.network"
+ROOT = Path(__file__).resolve().parent.parent
+OUT = ROOT / "public" / "zzz"
+DATA = ROOT / "src" / "games" / "zzz" / "data"
+UA = {"User-Agent": "otimizador-zzz-assets/1.0"}
+
+
+def get(url: str) -> bytes:
+    req = urllib.request.Request(url, headers=UA)
+    with urllib.request.urlopen(req, timeout=60) as r:
+        return r.read()
+
+
+def get_json(name: str):
+    return json.loads(get(STORE + name))
+
+
+FORCE = "--force" in sys.argv
+
+
+def save(url: str, dest: Path, box: tuple[int, int], quality: int) -> int:
+    if dest.exists() and not FORCE:
+        return dest.stat().st_size
+    img = Image.open(io.BytesIO(get(url))).convert("RGBA")
+    img.thumbnail(box, Image.LANCZOS)
+    dest.parent.mkdir(parents=True, exist_ok=True)
+    img.save(dest, "WEBP", quality=quality, method=6)
+    return dest.stat().st_size
+
+
+def norm(s: str) -> str:
+    return "".join(ch for ch in s.lower() if ch.isalnum())
+
+
+def main() -> int:
+    avatars = get_json("avatars.json")
+    weapons = get_json("weapons.json")
+    suits = get_json("equipments.json")["Suits"]
+    en = get_json("locs.json")["en"]
+
+    agents = json.loads((DATA / "agents.json").read_text())
+    wengines = json.loads((DATA / "wengines.json").read_text())
+    set_names = json.loads((DATA / "discSetNames.json").read_text())
+
+    weapon_by_name = {norm(en.get(w["ItemName"], "")): w for w in weapons.values()}
+    wengine_key_by_id = {}
+    for w in wengines:
+        for wid, src in weapons.items():
+            if norm(en.get(src["ItemName"], "")) == norm(w["name"]):
+                wengine_key_by_id[str(wid)] = w["key"]
+    suit_by_name = {norm(en.get(s["Name"], "")): s for s in suits.values()}
+
+    jobs: list[tuple[str, Path, tuple[int, int], int]] = []
+    meta: dict = {"agents": {}, "wengines": [], "discs": []}
+    missing: list[str] = []
+
+    for a in agents:
+        av = avatars.get(a["id"])
+        if not av:
+            missing.append(f"agente {a['key']}")
+            continue
+        jobs.append((UI + av["Image"], OUT / "agents" / f"{a['key']}.webp", (560, 760), 82))
+        jobs.append((UI + av["CircleIcon"], OUT / "icons" / f"{a['key']}.webp", (128, 128), 85))
+        colors = av.get("Colors") or {}
+        meta["agents"][a["key"]] = {
+            "accent": colors.get("Accent"),
+            "accent2": colors.get("AccentExtra"),
+            "signature": wengine_key_by_id.get(str(av.get("WeaponId"))),
+        }
+
+    for w in wengines:
+        src = weapon_by_name.get(norm(w["name"]))
+        if not src:
+            missing.append(f"w-engine {w['key']}")
+            continue
+        jobs.append((UI + src["ImagePath"], OUT / "wengines" / f"{w['key']}.webp", (160, 160), 85))
+        meta["wengines"].append(w["key"])
+
+    for key, name in set_names.items():
+        src = suit_by_name.get(norm(name))
+        if not src:
+            missing.append(f"set {key}")
+            continue
+        jobs.append((UI + src["Icon"], OUT / "discs" / f"{key}.webp", (112, 112), 85))
+        meta["discs"].append(key)
+
+    total = 0
+    with ThreadPoolExecutor(max_workers=8) as pool:
+        for size in pool.map(lambda j: save(*j), jobs):
+            total += size
+
+    meta["agents"] = dict(sorted(meta["agents"].items()))
+    meta["wengines"].sort()
+    meta["discs"].sort()
+    (DATA / "assets.json").write_text(json.dumps(meta, indent=1, ensure_ascii=False) + "\n")
+    print(f"{len(jobs)} imagens, {total / 1024 / 1024:.1f} MB")
+    if missing:
+        print("sem imagem:", ", ".join(missing))
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())

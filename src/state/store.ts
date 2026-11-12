@@ -27,7 +27,10 @@ export interface FilterState {
   fast: boolean
 }
 
+export type View = 'builds' | 'optimizer'
+
 export interface AppState {
+  view: View
   discs: Disc[]
   wengineByAgent: Record<string, string>
   agentKey: string
@@ -41,6 +44,7 @@ export interface AppState {
   filters: FilterState
   setControls: Record<string, number>
   kitControls: Record<string, number>
+  setView: (view: View) => void
   setDiscs: (discs: Disc[], wengineByAgent?: Record<string, string>) => void
   setAgent: (key: string) => void
   setWengine: (key: string | null) => void
@@ -81,6 +85,7 @@ export const defaultFilters = (): FilterState => ({
 export const useStore = create<AppState>()(
   persist(
     (set) => ({
+      view: 'builds',
       discs: [],
       wengineByAgent: {},
       agentKey: initialAgent.key,
@@ -94,8 +99,12 @@ export const useStore = create<AppState>()(
       filters: defaultFilters(),
       setControls: defaultSetControls(),
       kitControls: {},
+      setView: (view) => set({ view }),
       setDiscs: (discs, wengineByAgent) =>
-        set((s) => ({ discs, wengineByAgent: wengineByAgent ?? s.wengineByAgent })),
+        set((s) => {
+          const map = wengineByAgent ?? s.wengineByAgent
+          return { discs, wengineByAgent: map, wengineKey: map[s.agentKey] ?? s.wengineKey }
+        }),
       setAgent: (key) =>
         set((s) => {
           const agent = AGENT_BY_KEY[key]
@@ -106,7 +115,13 @@ export const useStore = create<AppState>()(
             rowsByAgent: s.rowsByAgent[key] ? s.rowsByAgent : { ...s.rowsByAgent, [key]: defaultRows(agent) },
           }
         }),
-      setWengine: (key) => set({ wengineKey: key }),
+      setWengine: (key) =>
+        set((s) => {
+          const wengineByAgent = { ...s.wengineByAgent }
+          if (key) wengineByAgent[s.agentKey] = key
+          else delete wengineByAgent[s.agentKey]
+          return { wengineKey: key, wengineByAgent }
+        }),
       setRows: (rows) => set((s) => ({ rowsByAgent: { ...s.rowsByAgent, [s.agentKey]: rows } })),
       setMode: (mode) => set({ mode }),
       updateTeammate: (i, patch) =>

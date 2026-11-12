@@ -1,0 +1,59 @@
+import { type BuildDetail } from '../games/zzz/calc'
+import { AGENT_BY_KEY, defaultWengineFor } from '../games/zzz/data'
+import { defaultRows } from '../games/zzz/defaults'
+import { describeDiscs, prepareZzz } from '../games/zzz/problem'
+import { type BuildScore, scoreBuild } from '../games/zzz/score'
+import { equippedDiscs } from '../games/zzz/team'
+import type { Disc } from '../games/zzz/types'
+import type { AppState } from '../state/store'
+import { buildInput, teamContext } from './optimize'
+
+export interface Evaluation {
+  agentKey: string
+  wengineKey: string | null
+  discs: Disc[]
+  detail: BuildDetail | null
+  score: BuildScore | null
+  error: string | null
+  teamMode: boolean
+  rowCount: number
+}
+
+/** O estado do otimizador visto como se `agentKey` fosse o agente selecionado. */
+export function stateFor(state: AppState, agentKey: string): AppState {
+  if (agentKey === state.agentKey) return state
+  const agent = AGENT_BY_KEY[agentKey]
+  return {
+    ...state,
+    agentKey,
+    wengineKey: state.wengineByAgent[agentKey] ?? defaultWengineFor(agent),
+    rowsByAgent: state.rowsByAgent[agentKey] ? state.rowsByAgent : { ...state.rowsByAgent, [agentKey]: defaultRows(agent) },
+  }
+}
+
+export function evaluateAgent(state: AppState, agentKey: string): Evaluation {
+  const s = stateFor(state, agentKey)
+  const discs = equippedDiscs(agentKey, state.discs)
+  const base = {
+    agentKey,
+    wengineKey: s.wengineKey,
+    discs,
+    teamMode: s.mode === 'team',
+    rowCount: (s.rowsByAgent[agentKey] ?? []).length,
+  }
+  if (!discs.length) return { ...base, detail: null, score: null, error: null }
+  try {
+    const input = buildInput(s, teamContext(s))
+    const prep = prepareZzz({ ...input, discs: [] })
+    return { ...base, detail: describeDiscs(prep, discs), score: scoreBuild(prep, discs), error: null }
+  } catch (e) {
+    return { ...base, detail: null, score: null, error: e instanceof Error ? e.message : String(e) }
+  }
+}
+
+/** Agentes com pelo menos um disco equipado no inventário, na ordem em que aparecem. */
+export function equippedAgents(discs: Disc[]): string[] {
+  const seen = new Map<string, number>()
+  for (const d of discs) if (d.location && AGENT_BY_KEY[d.location]) seen.set(d.location, (seen.get(d.location) ?? 0) + 1)
+  return [...seen.keys()]
+}

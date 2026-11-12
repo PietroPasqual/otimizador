@@ -35,6 +35,13 @@ SOFTWARE.
 Nenhum código foi copiado. A arquitetura (filtros antes da busca, top-K com piso que sobe, pré-cálculo por golpe,
 condicionais de time) foi estudada em https://github.com/fribbels/hsr-optimizer (MIT, Copyright (c) 2024 Fribbels).
 
+## Imagens (Enka.Network)
+
+As imagens em `public/zzz/` e as cores e W-Engines de assinatura em `src/games/zzz/data/assets.json` vêm dos dados
+públicos do Enka.Network (https://github.com/EnkaNetwork/API-docs, pasta `store/zzz`) e das imagens servidas em
+https://enka.network/ui/zzz/, baixadas e convertidas para WebP por `scripts/fetch-zzz-images.py`.
+As imagens são arte do jogo, da HoYoverse.
+
 ## Zenless Zone Zero
 
-Zenless Zone Zero e seus nomes são marcas da HoYoverse. Este é um projeto de fã, sem afiliação.
+Zenless Zone Zero, seus nomes e sua arte são da HoYoverse. Este é um projeto de fã, sem afiliação.

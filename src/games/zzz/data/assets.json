@@ -1,0 +1,451 @@
+{
+ "agents": {
+  "Alice": {
+   "accent": "#d54553",
+   "accent2": "#f43638",
+   "signature": "PracticedPerfection"
+  },
+  "Anby": {
+   "accent": "#aece32",
+   "accent2": "#dcfa22",
+   "signature": "DemaraBatteryMarkII"
+  },
+  "Anton": {
+   "accent": "#d4d4d4",
+   "accent2": "#fe6600",
+   "signature": "DrillRigRedAxis"
+  },
+  "Aria": {
+   "accent": "#65dcc9",
+   "accent2": "#21b79c",
+   "signature": "AngelInTheShell"
+  },
+  "AstraYao": {
+   "accent": "#eef7fd",
+   "accent2": "#de184f",
+   "signature": "ElegantVanity"
+  },
+  "Banyue": {
+   "accent": "#adadad",
+   "accent2": "#daaf67",
+   "signature": "WrathfulVajra"
+  },
+  "Ben": {
+   "accent": "#d4d4d4",
+   "accent2": "#fa951c",
+   "signature": "BigCylinder"
+  },
+  "Billy": {
+   "accent": "#c94b3d",
+   "accent2": "#ff263b",
+   "signature": "StarlightEngineReplica"
+  },
+  "Burnice": {
+   "accent": "#ffdd4f",
+   "accent2": "#dfa337",
+   "signature": "FlamemakerShaker"
+  },
+  "Caesar": {
+   "accent": "#ffdd4f",
+   "accent2": "#d2ac47",
+   "signature": "TusksOfFury"
+  },
+  "Cissia": {
+   "accent": "#da3674",
+   "accent2": "#eb348e",
+   "signature": "SerpentineSeeker"
+  },
+  "Claret": {
+   "accent": "#e8e7ea",
+   "accent2": "#e6224d",
+   "signature": "CrimsonThirst"
+  },
+  "Corin": {
+   "accent": "#b2b2b2",
+   "accent2": "#b642ff",
+   "signature": "Housekeeper"
+  },
+  "Dialyn": {
+   "accent": "#adadad",
+   "accent2": "#6efceb",
+   "signature": "YesterdayCalls"
+  },
+  "Ellen": {
+   "accent": "#b2b2b2",
+   "accent2": "#fd3576",
+   "signature": "DeepSeaVisitor"
+  },
+  "Evelyn": {
+   "accent": "#eef7fd",
+   "accent2": "#a76efa",
+   "signature": "HeartstringNocturne"
+  },
+  "Grace": {
+   "accent": "#d4d4d4",
+   "accent2": "#e46035",
+   "signature": "FusionCompiler"
+  },
+  "Harumasa": {
+   "accent": "#22bdcc",
+   "accent2": "#ffcc00",
+   "signature": "ZanshinHerbCase"
+  },
+  "Hugo": {
+   "accent": "#8076e9",
+   "accent2": "#f76662",
+   "signature": "MyriadEclipse"
+  },
+  "Jane": {
+   "accent": "#91daed",
+   "accent2": "#fd3576",
+   "signature": "SharpenedStinger"
+  },
+  "JuFufu": {
+   "accent": "#ffbf16",
+   "accent2": "#efd050",
+   "signature": "RoaringFurnace"
+  },
+  "Koleda": {
+   "accent": "#d4d4d4",
+   "accent2": "#ff5a00",
+   "signature": "HellfireGears"
+  },
+  "Lighter": {
+   "accent": "#ffdd4f",
+   "accent2": "#c72b22",
+   "signature": "BlazingLaurel"
+  },
+  "Lucia": {
+   "accent": "#4bbbc0",
+   "accent2": "#2eaac7",
+   "signature": "DreamlitHearth"
+  },
+  "Lucy": {
+   "accent": "#ffdd4f",
+   "accent2": "#f5b635",
+   "signature": "KaboomTheCannon"
+  },
+  "Lycaon": {
+   "accent": "#b2b2b2",
+   "accent2": "#a7acc7",
+   "signature": "TheRestrained"
+  },
+  "Manato": {
+   "accent": "#ab373e",
+   "accent2": "#d7291d",
+   "signature": "GrillOWisp"
+  },
+  "Miyabi": {
+   "accent": "#22bdcc",
+   "accent2": "#0fa4c4",
+   "signature": "HailstormShrine"
+  },
+  "NangongYu": {
+   "accent": "#57ddca",
+   "accent2": "#d158e3",
+   "signature": "NeonFantasies"
+  },
+  "Nekomata": {
+   "accent": "#ca4b3d",
+   "accent2": "#f7553b",
+   "signature": "SteelCushion"
+  },
+  "Nicole": {
+   "accent": "#ff498c",
+   "accent2": "#ff7ca4",
+   "signature": "TheVault"
+  },
+  "Norma": {
+   "accent": "#e8e7ea",
+   "accent2": "#4a82e7",
+   "signature": "ChiefSidekick"
+  },
+  "OrphieMagus": {
+   "accent": "#db602a",
+   "accent2": "#e72d50",
+   "signature": "BellicoseBlaze"
+  },
+  "PanYinhu": {
+   "accent": "#ffbf16",
+   "accent2": "#fdcb7a",
+   "signature": "TremorTrigramVessel"
+  },
+  "Phoenix": {
+   "accent": "#e8e7ea",
+   "accent2": "#ff618a",
+   "signature": "PlumeOfRebirth"
+  },
+  "Piper": {
+   "accent": "#ffdd4f",
+   "accent2": "#ffbc00",
+   "signature": "RoaringRide"
+  },
+  "Promeia": {
+   "accent": "#9c69ff",
+   "accent2": "#854aed",
+   "signature": "FrostfallSickle"
+  },
+  "Pulchra": {
+   "accent": "#ff8916",
+   "accent2": "#ee8c23",
+   "signature": "BoxCutter"
+  },
+  "Pyrois": {
+   "accent": "#e8e7ea",
+   "accent2": "#324ae8",
+   "signature": "SolExuvia"
+  },
+  "Qingyi": {
+   "accent": "#0d75d9",
+   "accent2": "#2ee0bc",
+   "signature": "IceJadeTeapot"
+  },
+  "Remielle": {
+   "accent": "#e8e7ea",
+   "accent2": "#ff88b4",
+   "signature": "OdeOfResurrectedWings"
+  },
+  "Rina": {
+   "accent": "#b2b2b2",
+   "accent2": "#ee404f",
+   "signature": "WeepingCradle"
+  },
+  "Roxy": {
+   "accent": "#e8e7ea",
+   "accent2": "#e5214a",
+   "signature": "CrimsonMoonCasket"
+  },
+  "Seed": {
+   "accent": "#e9f1f2",
+   "accent2": "#f3c728",
+   "signature": "CordisGermina"
+  },
+  "Seth": {
+   "accent": "#0d75d9",
+   "accent2": "#4b9ce4",
+   "signature": "PeacekeeperSpecialized"
+  },
+  "Severian": {
+   "accent": "#e8e7ea",
+   "accent2": "#3458fd",
+   "signature": "IncarceratingGrip"
+  },
+  "Sigrid": {
+   "accent": "#e8e7ea",
+   "accent2": "#0d59d0",
+   "signature": "KnightsExtolment"
+  },
+  "Soldier0Anby": {
+   "accent": "#ffbc2e",
+   "accent2": "#ffbc25",
+   "signature": "SeveredInnocence"
+  },
+  "Soldier11": {
+   "accent": "#ffc300",
+   "accent2": "#ffc91c",
+   "signature": "TheBrimstone"
+  },
+  "Soukaku": {
+   "accent": "#22bdcc",
+   "accent2": "#00e4ff",
+   "signature": "BashfulDemon"
+  },
+  "StarlightBilly": {
+   "accent": "#c94b3d",
+   "accent2": "#ff263b",
+   "signature": "StarlightRiderFaceplate"
+  },
+  "Sunna": {
+   "accent": "#57ddca",
+   "accent2": "#fc9ab7",
+   "signature": "Thoughtbop"
+  },
+  "Trigger": {
+   "accent": "#ffc300",
+   "accent2": "#ffbe00",
+   "signature": "SpectralGaze"
+  },
+  "Velina": {
+   "accent": "#e8e7ea",
+   "accent2": "#908aff",
+   "signature": "JoyauDore"
+  },
+  "Vivian": {
+   "accent": "#8076e9",
+   "accent2": "#a656f9",
+   "signature": "FlightOfFancy"
+  },
+  "Yanagi": {
+   "accent": "#22bdcc",
+   "accent2": "#ff7289",
+   "signature": "Timeweaver"
+  },
+  "YeShunguang": {
+   "accent": "#f5b42e",
+   "accent2": "#d84620",
+   "signature": "CloudcleaveRadiance"
+  },
+  "Yidhari": {
+   "accent": "#ab373e",
+   "accent2": "#bb98e2",
+   "signature": "KrakensCradle"
+  },
+  "Yixuan": {
+   "accent": "#f1cc4d",
+   "accent2": "#fac53b",
+   "signature": "QingmingBirdcage"
+  },
+  "Yuzuha": {
+   "accent": "#d54553",
+   "accent2": "#f43638",
+   "signature": "Metanukimorphosis"
+  },
+  "Zhao": {
+   "accent": "#56c3c1",
+   "accent2": "#ff6993",
+   "signature": "HalfSugarBunny"
+  },
+  "ZhuYuan": {
+   "accent": "#0d75d9",
+   "accent2": "#0076d4",
+   "signature": "RiotSuppressorMarkVI"
+  }
+ },
+ "wengines": [
+  "AngelInTheShell",
+  "BashfulDemon",
+  "BellicoseBlaze",
+  "BigCylinder",
+  "BlazingLaurel",
+  "BloodmarrowCoffer",
+  "BoisterousEchoes",
+  "BoxCutter",
+  "BunnyBand",
+  "CandlelitScheme",
+  "CannonRotor",
+  "CattyLuck",
+  "CauldronOfClarity",
+  "ChiefSidekick",
+  "CinderCobalt",
+  "CloudcleaveRadiance",
+  "CordisGermina",
+  "CrimsonMoonCasket",
+  "CrimsonThirst",
+  "DeepSeaVisitor",
+  "DemaraBatteryMarkII",
+  "DreamlitHearth",
+  "DrillRigRedAxis",
+  "ElectroLipGloss",
+  "ElegantVanity",
+  "FlamemakerShaker",
+  "FlightOfFancy",
+  "FrostfallSickle",
+  "FusionCompiler",
+  "GildedBlossom",
+  "GrillOWisp",
+  "HailstormShrine",
+  "HalfSugarBunny",
+  "HeartstringNocturne",
+  "HellfireGears",
+  "Housekeeper",
+  "IceJadeTeapot",
+  "IdentityBase",
+  "IdentityInflection",
+  "IncarceratingGrip",
+  "JoyauDore",
+  "KaboomTheCannon",
+  "KnightsExtolment",
+  "KrakensCradle",
+  "LunarDecrescent",
+  "LunarNoviluna",
+  "LunarPleniluna",
+  "LunarSemiluna",
+  "MagneticStormAlpha",
+  "MagneticStormBravo",
+  "MagneticStormCharlie",
+  "MarcatoDesire",
+  "Metanukimorphosis",
+  "MyriadEclipse",
+  "NeonFantasies",
+  "OdeOfResurrectedWings",
+  "OriginalTransmorpher",
+  "PeacekeeperSpecialized",
+  "PlumeOfRebirth",
+  "PracticedPerfection",
+  "PreciousFossilizedCore",
+  "PuzzleSphere",
+  "QingmingBirdcage",
+  "RadiowaveJourney",
+  "RainforestGourmet",
+  "ReelProjector",
+  "ReverbMarkI",
+  "ReverbMarkII",
+  "ReverbMarkIII",
+  "RiotSuppressorMarkVI",
+  "RoaringFurnace",
+  "RoaringRide",
+  "SerpentineSeeker",
+  "SeveredInnocence",
+  "SharpenedStinger",
+  "SixShooter",
+  "SliceOfTime",
+  "SolExuvia",
+  "SpectralGaze",
+  "SpringEmbrace",
+  "StarlightEngine",
+  "StarlightEngineReplica",
+  "StarlightRiderFaceplate",
+  "SteamOven",
+  "SteelCushion",
+  "StreetSuperstar",
+  "TheBrimstone",
+  "TheRestrained",
+  "TheSimmeringPot",
+  "TheVault",
+  "Thoughtbop",
+  "Timeweaver",
+  "TremorTrigramVessel",
+  "TusksOfFury",
+  "UnfetteredGameBall",
+  "VortexArrow",
+  "VortexHatchet",
+  "VortexRevolver",
+  "WeepingCradle",
+  "WeepingGemini",
+  "WrathfulVajra",
+  "YesterdayCalls",
+  "ZanshinHerbCase"
+ ],
+ "discs": [
+  "AstralVoice",
+  "BranchBladeSong",
+  "BunnyInWonderland",
+  "ChaosJazz",
+  "ChaoticMetal",
+  "DawnsBloom",
+  "FangedMetal",
+  "FeatheredFate",
+  "FreedomBlues",
+  "HormonePunk",
+  "InfernoMetal",
+  "KingOfTheSummit",
+  "MoonlightLullaby",
+  "NotesFromTheChained",
+  "PhaethonsMelody",
+  "PolarMetal",
+  "ProtoPunk",
+  "PufferElectro",
+  "ShadowHarmony",
+  "ShiningAria",
+  "ShockstarDisco",
+  "SoulRock",
+  "SwingJazz",
+  "TheSkyAblaze",
+  "ThornedRose",
+  "ThunderMetal",
+  "WhiteWaterBallad",
+  "WoodpeckerElectro",
+  "WutheringSalon",
+  "YunkuiTales"
+ ]
+}

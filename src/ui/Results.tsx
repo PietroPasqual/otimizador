@@ -1,11 +1,13 @@
-import { useState } from 'react'
+import { useMemo, useState } from 'react'
 import type { OptimizeOutcome, ResultRow } from '../app/optimize'
 import { F } from '../games/zzz/calc'
 import { AGENT_BY_KEY } from '../games/zzz/data'
 import { MAIN_LABELS, mainStatValue, SUB_LABELS, subStatValue } from '../games/zzz/discs'
 import { SET_BY_KEY } from '../games/zzz/sets'
 import type { Disc } from '../games/zzz/types'
-import { fmtCompact, fmtDuration, fmtInt, fmtOne, fmtPct, SET_ABBR, SET_COLOR } from './format'
+import { makeFullEvaluator, perfectBuild, scoreBuild } from '../games/zzz/score'
+import { GradeBadge, SetIcon } from './Art'
+import { fmtCompact, fmtDuration, fmtInt, fmtOne, fmtPct, SET_ABBR } from './format'
 
 function setSummary(discs: Disc[]): string {
   const counts = new Map<string, number>()
@@ -21,7 +23,8 @@ function DiscStrip({ discs }: { discs: Disc[] }) {
   return (
     <div className="discs" aria-label={setSummary(discs)}>
       {discs.map((d) => (
-        <div key={d.id} className="disc" style={{ ['--c' as string]: SET_COLOR[d.setKey] }} title={`${d.slotKey}: ${SET_BY_KEY[d.setKey]?.name ?? d.setKey}`}>
+        <div key={d.id} className="disc" title={`${d.slotKey}: ${SET_BY_KEY[d.setKey]?.name ?? d.setKey}`}>
+          <SetIcon setKey={d.setKey} size={34} decorative />
           <span>{SET_ABBR[d.setKey]}</span>
         </div>
       ))}
@@ -47,7 +50,7 @@ function DiscTable({ discs }: { discs: Disc[] }) {
             <td>{d.slotKey}</td>
             <td>
               <div className="set">
-                <span className="swatch" style={{ background: SET_COLOR[d.setKey] }} />
+                <SetIcon setKey={d.setKey} size={20} decorative />
                 {SET_BY_KEY[d.setKey]?.name ?? d.setKey}
               </div>
               <div className="subs">
@@ -132,6 +135,10 @@ export function Results({ outcome }: { outcome: OptimizeOutcome }) {
   const rows: (ResultRow & { label: string })[] = results.map((r, i) => ({ ...r, label: String(i + 1) }))
   const all = current ? [...rows, { ...current, label: 'Atual' }] : rows
   const active = all[selected] ?? all[0]
+  const scores = useMemo(() => {
+    const perfect = perfectBuild(outcome.prep, makeFullEvaluator(outcome.prep.config))
+    return all.map((r) => scoreBuild(outcome.prep, r.discs, perfect))
+  }, [outcome])
 
   if (!results.length) {
     return (
@@ -164,9 +171,13 @@ export function Results({ outcome }: { outcome: OptimizeOutcome }) {
               <div className="sub">
                 {setSummary(r.discs)}. Crít. {fmtPct(r.detail.finals[F.crit_])}/{fmtPct(r.detail.finals[F.crit_dmg_])}, ATK {fmtInt(r.detail.finals[F.atk])}
                 {anomaly ? `, Prof. ${fmtInt(r.detail.finals[F.anomProf])}` : ''}
+                {scores[i] ? `. Nota ${scores[i].grade} (${fmtPct(scores[i].normalized)})` : ''}
               </div>
             </div>
-            <DiscStrip discs={r.discs} />
+            <div className="track-end">
+              {scores[i] && <GradeBadge grade={scores[i].grade} size="s" />}
+              <DiscStrip discs={r.discs} />
+            </div>
           </li>
         ))}
       </ol>

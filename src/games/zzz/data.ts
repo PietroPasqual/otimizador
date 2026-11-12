@@ -1,3 +1,4 @@
+import { signatureWengine } from './assets'
 import agentsJson from './data/agents.json'
 import meta from './data/meta.json'
 import wenginesJson from './data/wengines.json'
@@ -53,6 +54,8 @@ export const ANOMALY_NAMES: Partial<Record<Attribute, string>> = {
 }
 
 export function defaultWengineFor(agent: AgentData): string | null {
+  const sig = signatureWengine(agent.key)
+  if (sig && WENGINE_BY_KEY[sig]) return sig
   const own = WENGINES.filter((w) => w.type === agent.specialty)
   const best = own.find((w) => w.rarity === 'S') ?? own[0] ?? WENGINES[0]
   return best?.key ?? null

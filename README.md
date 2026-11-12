@@ -1,17 +1,29 @@
 # Otimizador ZZZ
 
 Otimizador de builds para **Zenless Zone Zero**, inspirado no [Fribbels HSR Optimizer](https://github.com/fribbels/hsr-optimizer).
-Encontra a combinação de Drive Discs que dá mais dano para um agente, sozinho ou dentro de um time em que os outros
-membros já têm build definida.
+Avalia a build que cada agente está usando (nota, rolls úteis, onde está o maior ganho) e encontra a combinação de
+Drive Discs que dá mais dano, sozinho ou dentro de um time em que os outros membros já têm build definida.
 
 O núcleo de busca é genérico (slots, sets de 2 e 4 peças, stats), e o ZZZ é o primeiro "pacote de jogo".
 Genshin e Star Rail podem entrar como novos pacotes sem mexer no solver.
 
 ## O que já faz
 
+- **Avaliar builds** (aba inicial): para cada agente com discos equipados no inventário, mostra retrato, W-Engine, stats
+  em combate, os 6 discos com os rolls de cada substat e uma **nota de SSS a D**, sem precisar rodar a busca.
+  - A nota compara o dano do combo com duas referências: a build com sets e mains perfeitos mas nenhum substat útil (0%)
+    e a **build perfeita** (100%), que usa o melhor 4p + 2p, as melhores mains e os 54 rolls de seis discos S +15 nos
+    stats que dão mais dano. Faixas: SSS ≥ 75%, SS ≥ 65%, S ≥ 55%, A ≥ 45%, B ≥ 35%, C ≥ 25%.
+  - O peso de cada substat é o ganho de dano de 1 roll na build atual, comparado com o melhor stat. A nota de cada disco é
+    a soma dos rolls ponderados dividida pelo máximo possível com aquela main.
+  - Aponta main stat errada, quanto um disco perfeito do mesmo set renderia em cada slot e compara os seus rolls com os
+    da build perfeita.
+  - Usa o mesmo combo, W-Engine, inimigo e time configurados no otimizador, então a nota muda se o agente estiver em time.
+- **Imagens** de agentes, W-Engines e sets (WebP em `public/zzz/`, cerca de 4,6 MB).
 - **Importa discos** no formato ZOOD (export do [Zenless Optimizer](https://frzyc.github.io/zenless-optimizer/), que tem
-  scanner por screenshot). Também gera um inventário de exemplo para testar.
+  scanner por screenshot). Também gera um inventário de exemplo, com builds já equipadas em seis agentes.
 - **Agente + W-Engine** no nível 60 com núcleo F, a partir dos dados do jogo (62 agentes, 103 W-Engines, 30 sets).
+  O W-Engine padrão de cada agente é o de assinatura.
 - **Modo solo ou com time.** Com time, cada teammate usa os discos equipados nele no inventário (ou stats digitados), e os
   buffs entram na conta: efeitos de 4 peças de time (Swing Jazz, Astral Voice, Moonlight Lullaby, King of the Summit…)
   e kits de suportes pré-configurados (Astra Yao, Nicole, Lucia, Yuzuha, Rina, Soukaku, Caesar, Lycaon, Qingyi, Trigger),
@@ -20,7 +32,8 @@ Genshin e Star Rail podem entrar como novos pacotes sem mexer no solver.
 - **Efeitos de set** com condições ajustáveis (stacks, toggles) e efeitos que dependem de stat
   (Branch & Blade Song com Maestria ≥ 115, Thorned Rose por DEF inicial, King of the Summit por Taxa Crít.).
 - **Filtros**: set 4p + opções de 2p, main stats por slot, mínimos de stat final, nível e raridade.
-- **Busca exata** com resultados ranqueados, comparação com a build equipada atual e detalhamento de stats e dano.
+- **Busca exata** com resultados ranqueados, nota de cada build, comparação com a build equipada atual e detalhamento de
+  stats e dano.
 
 ## Como a busca funciona
 
@@ -59,6 +72,7 @@ npm run dev        # http://localhost:5173
 npm test           # fórmulas, solver vs. força bruta, limite log-linear
 npm run build      # gera dist/
 npm run bench      # benchmark com inventário sintético (DISCS=1200 npm run bench)
+python3 scripts/fetch-zzz-images.py   # baixa imagens novas (agentes, W-Engines, sets) para public/zzz/
 ```
 
 ### Deploy

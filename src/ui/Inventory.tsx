@@ -1,6 +1,6 @@
 import { useRef, useState } from 'react'
 import { AGENT_BY_KEY } from '../games/zzz/data'
-import { sampleDiscs } from '../games/zzz/sample'
+import { sampleInventory } from '../games/zzz/sampleBuilds'
 import { SET_BY_KEY } from '../games/zzz/sets'
 import { parseZood, toZood } from '../games/zzz/zood'
 import { useStore } from '../state/store'
@@ -62,8 +62,9 @@ export function Inventory() {
         <button
           className="btn ghost"
           onClick={() => {
-            setDiscs(sampleDiscs(900, Date.now() % 100000), {})
-            setMessage({ kind: 'ok', text: '900 discos de exemplo gerados para testar.' })
+            const sample = sampleInventory(Date.now() % 100000)
+            setDiscs(sample.discs, sample.wengineByAgent)
+            setMessage({ kind: 'ok', text: `${fmtInt(sample.discs.length)} discos de exemplo, com builds equipadas em ${Object.keys(sample.wengineByAgent).length} agentes.` })
           }}
         >
           Usar exemplo
@@ -107,7 +108,7 @@ export function Inventory() {
             ` Equipados em ${equippedBy.size} ${equippedBy.size === 1 ? 'agente' : 'agentes'}: ${[...equippedBy.keys()]
               .slice(0, 4)
               .map((k) => AGENT_BY_KEY[k]?.name ?? k)
-              .join(', ')}${equippedBy.size > 4 ? '…' : ''}.`}
+              .join(', ')}${equippedBy.size > 4 ? '…' : '.'}`}
         </p>
       ) : (
         <p className="hint">

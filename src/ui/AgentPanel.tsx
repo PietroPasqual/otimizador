@@ -4,6 +4,7 @@ import { agentBase } from '../games/zzz/problem'
 import { IDX } from '../games/zzz/layout'
 import { SPECIALTIES, type AgentData } from '../games/zzz/types'
 import { useStore } from '../state/store'
+import { AgentIcon, WengineIcon } from './Art'
 import { ATTRIBUTE_COLOR, fmtInt, fmtPct } from './format'
 
 export function AgentSelect({ value, onChange, exclude, label, allowEmpty }: { value: string | null; onChange: (key: string | null) => void; exclude?: string; label: string; allowEmpty?: boolean }) {
@@ -101,8 +102,12 @@ export function AgentPanel() {
           </small>
         )}
       </h2>
-      <div className="grid-2">
+      <div className="pick-row">
+        <AgentIcon agentKey={agentKey} size={44} decorative />
         <AgentSelect label="Quem otimizar" value={agentKey} onChange={(k) => k && setAgent(k)} />
+      </div>
+      <div className="pick-row" style={{ marginTop: 8 }}>
+        {wengineKey ? <WengineIcon wengineKey={wengineKey} size={44} /> : <span className="art art-fallback" style={{ width: 44, height: 44 }} aria-hidden />}
         <WengineSelect label="W-Engine" agent={agent} value={wengineKey} onChange={setWengine} />
       </div>
       {summary && (
