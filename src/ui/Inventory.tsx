@@ -12,6 +12,9 @@ export function Inventory() {
   const setDiscs = useStore((s) => s.setDiscs)
   const importProfile = useStore((s) => s.importProfile)
   const profile = useStore((s) => s.profile)
+  const userEdits = useStore((s) => s.userEdits)
+  const clearUserEdits = useStore((s) => s.clearUserEdits)
+  const hasEdits = Object.keys(userEdits.progress).length + Object.keys(userEdits.wengine).length > 0
   const [uid, setUid] = useState(profile?.uid ?? '')
   const [loadingUid, setLoadingUid] = useState(false)
   const fileRef = useRef<HTMLInputElement>(null)
@@ -51,6 +54,7 @@ export function Inventory() {
         })
         return
       }
+      const kept = res.agents.filter((k) => useStore.getState().userEdits.progress[k] || useStore.getState().userEdits.wengine[k])
       importProfile(res)
       const who = res.nickname ? `${res.nickname}: ` : ''
       const names = res.agents.map((k) => AGENT_BY_KEY[k]?.name ?? k).join(', ')
@@ -59,7 +63,9 @@ export function Inventory() {
         kind: 'ok',
         text: `${who}${res.agents.length} ${res.agents.length === 1 ? 'agente' : 'agentes'} da vitrine (${names}), ${res.discs.length} discos.${
           noDiscs.length ? ` Sem discos na vitrine: ${noDiscs.map((k) => AGENT_BY_KEY[k]?.name ?? k).join(', ')}.` : ''
-        }${res.warnings.length ? ` Avisos: ${res.warnings.join('; ')}.` : ''}`,
+        }${kept.length ? ` Mantive as suas edições (mindscape, refino ou W-Engine) de: ${kept.map((k) => AGENT_BY_KEY[k]?.name ?? k).join(', ')}.` : ''}${
+          res.warnings.length ? ` Avisos: ${res.warnings.join('; ')}.` : ''
+        }`,
       })
     } catch (err) {
       setMessage({ kind: 'error', text: err instanceof EnkaError ? err.message : 'Não deu para buscar esse UID agora. Tente de novo em alguns minutos.' })
@@ -114,6 +120,15 @@ export function Inventory() {
         Traz os agentes da vitrine do seu perfil com W-Engine, nível e discos, via Enka.Network.
         {profile &&
           ` Último: ${profile.nickname || profile.uid}, ${new Date(profile.fetchedAt).toLocaleString('pt-BR', { dateStyle: 'short', timeStyle: 'short' })}.`}
+        {hasEdits && (
+          <>
+            {' '}
+            Suas edições de mindscape, refino e W-Engine ficam salvas neste navegador e não são trocadas ao buscar o UID de novo.{' '}
+            <button type="button" className="btn ghost small" onClick={clearUserEdits}>
+              Usar só os dados do UID
+            </button>
+          </>
+        )}
       </p>
       <p className="hint" style={{ margin: '12px 0 6px' }}>
         Ou o inventário completo:

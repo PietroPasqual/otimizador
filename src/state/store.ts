@@ -56,6 +56,10 @@ export interface AppState {
   /** Nível, núcleo e W-Engine reais (vindos do UID). Agente sem entrada usa nível 60, núcleo F e W-Engine 60/60. */
   progressByAgent: Record<string, AgentProgress>
   profile: ImportedProfile | null
+  /** Agentes cujo mindscape/refino e W-Engine o usuário alterou na tela: a reimportação do UID não sobrescreve esses valores. */
+  userEdits: { progress: Record<string, boolean>; wengine: Record<string, boolean> }
+  /** Esquece as edições (a próxima importação do UID volta a valer para todos os agentes). */
+  clearUserEdits: () => void
   /** Efeitos de kit/W-Engine desligados pelo usuário (chave de KitLine). */
   kitDisabled: Record<string, boolean>
   /** Valor escolhido para cada condicional de kit/W-Engine (chave `${dono}|${ficha}|${condicional}`). */
@@ -155,6 +159,7 @@ export const useStore = create<AppState>()(
       wengineByAgent: {},
       progressByAgent: {},
       profile: null,
+      userEdits: { progress: {}, wengine: {} },
       kitDisabled: {},
       condValues: {},
       agentKey: initialAgent.key,
@@ -178,23 +183,27 @@ export const useStore = create<AppState>()(
             discs,
             wengineByAgent: map,
             wengineKey: map[s.agentKey] ?? s.wengineKey,
-            ...(progressByAgent ? { progressByAgent, profile: null } : {}),
+            ...(progressByAgent ? { progressByAgent, profile: null, userEdits: { progress: {}, wengine: {} } } : {}),
           }
         }),
+      clearUserEdits: () => set({ userEdits: { progress: {}, wengine: {} } }),
       importProfile: (data) =>
         set((s) => {
           // Os discos do UID substituem os que já estavam equipados nesses agentes; os outros discos ficam.
           const ids = new Set(data.discs.map((d) => d.id))
           const owners = new Set(data.discs.map((d) => d.location))
           const kept = s.discs.filter((d) => !ids.has(d.id)).map((d) => (owners.has(d.location) ? { ...d, location: '' } : d))
-          const wengineByAgent = { ...s.wengineByAgent, ...data.wengineByAgent }
+          // o que o usuário alterou na tela (W-Engine, mindscape/refino) vale mais que o que vem do UID
+          const incomingWengine = Object.fromEntries(Object.entries(data.wengineByAgent).filter(([k]) => !s.userEdits.wengine[k]))
+          const incomingProgress = Object.fromEntries(Object.entries(data.progressByAgent).filter(([k]) => !s.userEdits.progress[k]))
+          const wengineByAgent = { ...s.wengineByAgent, ...incomingWengine }
           const first = data.agents.find((k) => owners.has(k)) ?? data.agents[0]
           const agentKey = first && AGENT_BY_KEY[first] ? first : s.agentKey
           const agent = AGENT_BY_KEY[agentKey]
           return {
             discs: [...kept, ...data.discs],
             wengineByAgent,
-            progressByAgent: { ...s.progressByAgent, ...data.progressByAgent },
+            progressByAgent: { ...s.progressByAgent, ...incomingProgress },
             profile: { uid: data.uid, nickname: data.nickname, fetchedAt: Date.now(), agents: data.agents },
             agentKey,
             wengineKey: wengineByAgent[agentKey] ?? defaultWengineFor(agent),
@@ -221,7 +230,7 @@ export const useStore = create<AppState>()(
           const progressByAgent = { ...s.progressByAgent }
           if (progress) progressByAgent[agentKey] = progress
           else delete progressByAgent[agentKey]
-          return { progressByAgent }
+          return { progressByAgent, userEdits: { ...s.userEdits, progress: { ...s.userEdits.progress, [agentKey]: true } } }
         }),
       setAgent: (key) =>
         set((s) => {
@@ -238,7 +247,7 @@ export const useStore = create<AppState>()(
           const wengineByAgent = { ...s.wengineByAgent }
           if (key) wengineByAgent[s.agentKey] = key
           else delete wengineByAgent[s.agentKey]
-          return { wengineKey: key, wengineByAgent }
+          return { wengineKey: key, wengineByAgent, userEdits: { ...s.userEdits, wengine: { ...s.userEdits.wengine, [s.agentKey]: true } } }
         }),
       setRows: (rows) => set((s) => ({ rowsByAgent: { ...s.rowsByAgent, [s.agentKey]: rows } })),
       setMode: (mode) => set({ mode }),
@@ -295,6 +304,7 @@ export const useStore = create<AppState>()(
         return {
           ...current,
           ...p,
+          userEdits: { progress: {}, wengine: {}, ...(p.userEdits ?? {}) },
           filters: { ...defaultFilters(), ...(p.filters ?? {}) },
           setControls: { ...defaultSetControls(), ...(p.setControls ?? {}) },
         }
