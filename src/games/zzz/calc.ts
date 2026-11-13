@@ -1,6 +1,6 @@
 import type { Evaluator } from '../../core/types'
 import { ANOMALY_LEVEL_MULT, DEF_LEVEL_FACTOR } from './data'
-import { type TriggerModel, triggerFactor } from './anomalyMath'
+import { disorderEvents, type TriggerModel, triggerFactor } from './anomalyMath'
 import { attrDmgKey, FULL_DIMS, IDX, typeDmgKey } from './layout'
 import type { Attribute, CritMode, DamageType, EnemyConfig, FinalStat, HitKind, MinConstraint, Scaling } from './types'
 
@@ -42,6 +42,8 @@ export interface ResolvedRow {
   trig?: TriggerModel
   /** Gatilhos fixos da linha quando a frequência não entra no dano. */
   fixedTriggers?: number
+  /** Disorder: gatilhos por rotação dos colegas de outro atributo (ver ComboRow.disorderTeam). */
+  disorderTeam?: number
 }
 
 /**
@@ -380,6 +382,8 @@ export interface CompiledRow {
   trig: TriggerModel | null
   /** Gatilhos fixos quando o modelo de frequência está desligado. */
   fixedTrig: number
+  /** Disorder: gatilhos de outro atributo dos colegas por rotação, ou -1 se a linha não é de Disorder. */
+  disTeam: number
 }
 
 const KIND_CODE: Record<HitKind, 0 | 1 | 2 | 3> = { standard: 0, sheer: 1, anomaly: 2, disorder: 3 }
@@ -405,8 +409,9 @@ export function compileRow(row: ResolvedRow): CompiledRow {
     scaleIdx: kind >= 2 && row.scaleStat && (row.scalePer ?? 0) > 0 ? F[row.scaleStat] : -1,
     scaleK: row.scalePer ?? 0,
     stunScale: kind >= 2 ? (row.stunScale ?? 0) : 0,
-    trig: kind === 2 ? (row.trig ?? null) : null,
+    trig: kind === 2 || (kind === 3 && row.disorderTeam !== undefined) ? (row.trig ?? null) : null,
     fixedTrig: kind === 2 ? (row.fixedTriggers ?? 1) : 1,
+    disTeam: kind === 3 && row.disorderTeam !== undefined ? row.disorderTeam : -1,
   }
 }
 
@@ -455,7 +460,12 @@ export function rowDamage(
   }
   const perHit = base * (1 + r.multUp) * crit * dmgBonus * defMult * resMult * other
   // anomalia padrão: `count` é por gatilho; os gatilhos da rotação saem do acúmulo (Maestria, bônus de acúmulo, resistência)
-  const triggers = r.trig && enemy.anomalyRotation ? triggerFactor(r.trig, f[F.anomMas], v[I.anomBuildup_], v[I.anomBuildupRes_], enemy.anomalyRotation) : r.fixedTrig
+  let triggers = r.fixedTrig
+  if (r.trig && enemy.anomalyRotation) {
+    triggers = triggerFactor(r.trig, f[F.anomMas], v[I.anomBuildup_], v[I.anomBuildupRes_], enemy.anomalyRotation)
+    // Disorder: explosões das anomalias do agente (gatilhos dele, gatilhos de outro atributo do time e janelas de 10 s da rotação)
+    if (r.disTeam >= 0) triggers = disorderEvents(triggers, r.disTeam, enemy.anomalyRotation)
+  } else if (r.disTeam >= 0) triggers = 0
   if (detail) {
     detail.id = r.row.id
     detail.label = r.row.label
@@ -590,7 +600,10 @@ function makeLinearBound(config: ZzzEvalConfig, act: Int32Array, kAct: Float64Ar
           addLog(base.anomMas * rAm + amConvHi, [I.anomMas_, base.anomMas * rAm, I.anomMas, rAm, I.c_anomMas, 1])
         }
         if (r.stunScale && enemy.stunned) b += Math.log(1 + r.stunScale)
-        if (r.trig && enemy.anomalyRotation) {
+        if (r.disTeam >= 0) {
+          // explosões de Disorder <= gatilhos de outro atributo dos colegas (constante da linha)
+          b += Math.log(enemy.anomalyRotation ? Math.max(1e-9, r.disTeam) : 1e-300)
+        } else if (r.trig && enemy.anomalyRotation) {
           // gatilhos <= acúmulo ÷ limiar (o log do crescimento do limiar e o teto das contínuas só diminuem o valor)
           const rAm = 1 + hi[I.c_anomMas_]
           b += Math.log((r.trig.base / 100) / r.trig.threshold)

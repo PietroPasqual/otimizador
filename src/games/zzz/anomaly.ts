@@ -1,7 +1,7 @@
 import { GENERATED_AGENTS } from './kit/generated'
 import type { KitLine } from './kit'
-import { DOT_SECONDS, isDotAnomaly, thresholdFor, triggerCount } from './anomalyMath'
-import type { AgentData } from './types'
+import { DISORDER_REMAINING_DEFAULT, disorderEvents, disorderMv, DOT_SECONDS, isDotAnomaly, thresholdFor, triggerCount } from './anomalyMath'
+import type { AgentData, ComboRow } from './types'
 
 /**
  * Acúmulo de anomalia (a barra de atributo do inimigo que, ao encher, vira a anomalia).
@@ -31,7 +31,69 @@ export interface BuildupBuff {
   kind: 'rate' | 'res'
 }
 
+/** Colega do time de referência: o que importa para os gatilhos dele (atributo, acúmulo da rotação e Maestria). */
+export interface AnomalyMate {
+  agent: AgentData
+  anomMas: number
+}
+
+export interface DisorderMate {
+  name: string
+  attribute: string
+  /** Gatilhos de anomalia do colega por rotação. */
+  triggers: number
+}
+
+export interface DisorderInfo {
+  /** MV (%) de uma explosão com o tempo restante médio. */
+  mv: number
+  /** Segundos de anomalia restantes (médios) quando ela explode. */
+  remaining: number
+  /** Colegas de outro atributo e os gatilhos deles. */
+  mates: DisorderMate[]
+  /** Soma dos gatilhos de outro atributo dos colegas por rotação. */
+  teamTriggers: number
+  /** Explosões das anomalias do agente por rotação (limitadas pelos gatilhos dele e pelas janelas de 10 s). */
+  events: number
+}
+
+/** Gatilhos de anomalia por rotação de cada colega de outro atributo (acúmulo da rotação padrão dele, sem bônus). */
+export function disorderMates(agent: AgentData, mates: AnomalyMate[]): DisorderMate[] {
+  return mates
+    .filter((m) => m.agent.key !== agent.key && m.agent.attribute !== agent.attribute)
+    .map((m) => ({
+      name: m.agent.name,
+      attribute: m.agent.attribute,
+      triggers: triggerCount(comboBuildup(m.agent.key).reduce((a, r) => a + r.count * r.each, 0) * (m.anomMas / 100), thresholdFor(m.agent.attribute)),
+    }))
+    .filter((m) => m.triggers > 0)
+}
+
+/**
+ * Linha de Disorder das anomalias do agente (ComboRow.disorderTeam): uma explosão por gatilho de outro atributo dos
+ * colegas, no máximo as anomalias do agente (calc.ts). Sem colega de outro atributo ou sem fórmula do atributo: null.
+ */
+export function disorderRow(agent: AgentData, mates: AnomalyMate[]): Omit<ComboRow, 'id'> | null {
+  const mv = disorderMv(agent.attribute)
+  const team = disorderMates(agent, mates).reduce((a, m) => a + m.triggers, 0)
+  if (mv === null || !(team > 0)) return null
+  return {
+    label: 'Disorder: explosão da anomalia (gatilho de outro atributo do time)',
+    kind: 'disorder',
+    damageType: 'other',
+    attribute: 'agent',
+    scaling: 'atk',
+    multiplier: mv,
+    count: 1,
+    disorderTeam: team,
+  }
+}
+
 export interface AnomalyInfo {
+  /** O combo do agente tem anomalia padrão (`trigger`): a frequência de gatilhos e o Disorder entram no dano. Combos calibrados à mão ficam com a contagem fixa. */
+  modeled: boolean
+  /** Disorder das anomalias do agente com os colegas do time de referência; null sem fórmula ou sem colega de outro atributo. */
+  disorder: DisorderInfo | null
   rows: BuildupRow[]
   /** Acúmulo base da rotação padrão (soma de contagem × base). */
   base: number
@@ -65,7 +127,7 @@ export function comboBuildup(agentKey: string): BuildupRow[] {
 }
 
 /** `lines`: linhas do kit do agente e dos colegas (KitLine.buildup); `disabled`: efeitos desligados pelo usuário. */
-export function anomalyInfo(agent: AgentData, am: number, lines: KitLine[], disabled: Record<string, boolean> = {}, rotation = 0): AnomalyInfo | null {
+export function anomalyInfo(agent: AgentData, am: number, lines: KitLine[], disabled: Record<string, boolean> = {}, rotation = 0, mates: AnomalyMate[] = [], modeled = true): AnomalyInfo | null {
   const rows = comboBuildup(agent.key)
   if (!rows.length || !(am > 0)) return null
   const buffs: BuildupBuff[] = lines
@@ -80,5 +142,12 @@ export function anomalyInfo(agent: AgentData, am: number, lines: KitLine[], disa
   const triggers = triggerCount(effective, threshold)
   const dot = isDotAnomaly(agent.attribute)
   const triggersUsed = rotation > 0 && dot ? Math.min(triggers, rotation / DOT_SECONDS) : triggers
-  return { rows, base, am, amMult, rateMult, resMult, effective, threshold, triggers, rotation, dot, triggersUsed, perTenMastery: 10 / am, buffs }
+  const mv = disorderMv(agent.attribute)
+  const dm = disorderMates(agent, mates)
+  const teamTriggers = dm.reduce((a, m) => a + m.triggers, 0)
+  const disorder: DisorderInfo | null =
+    modeled && rotation > 0 && mv !== null && teamTriggers > 0
+      ? { mv, remaining: DISORDER_REMAINING_DEFAULT, mates: dm, teamTriggers, events: disorderEvents(triggersUsed, teamTriggers, rotation) }
+      : null
+  return { rows, base, am, amMult, rateMult, resMult, effective, threshold, triggers, rotation, dot, triggersUsed, perTenMastery: 10 / am, buffs, disorder, modeled }
 }

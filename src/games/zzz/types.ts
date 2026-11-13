@@ -105,6 +105,8 @@ export interface ComboRow {
   trigger?: boolean
   /** Gatilhos que a linha `trigger` vale quando a frequência não entra no dano (otimizador); padrão 1. */
   fixedTriggers?: number
+  /** Disorder das anomalias do agente: `count` é por explosão e as explosões da rotação saem dos gatilhos de outro atributo do time (valor = gatilhos por rotação dos colegas de outro atributo). */
+  disorderTeam?: number
   scalePer?: number
   /** Aumento do multiplicador com o alvo atordoado (ex.: +50% = 0,5). */
   stunScale?: number
