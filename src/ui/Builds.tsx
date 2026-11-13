@@ -17,7 +17,7 @@ import { NumberField } from './NumberField'
 import { TeamRow } from './Scenario'
 import { WenginePicker } from './WenginePicker'
 import { AgentIcon, GradeBadge, SetIcon, WengineIcon } from './Art'
-import { fmtDmg, fmtInt, fmtOne, fmtPct } from './format'
+import { fmtDmg, fmtInt, fmtOne, fmtPct, fmtStat } from './format'
 import { progressText } from './progress'
 import { Inventory } from './Inventory'
 import { KitPanel } from './KitPanel'
@@ -324,6 +324,12 @@ function ScorePanel({ ev, onEdit }: { ev: Evaluation; onEdit: () => void }) {
         ))}
       </div>
       {c && <AxesPanel ev={ev} />}
+      {ev.teamValue && (
+        <p className="hint">
+          Esta nota mede o dano do próprio agente. O valor dele no time (os buffs que dá) está em “Valor no time”: com a sua build, o dano de {ev.teamValue.carryName} sobe{' '}
+          <b>+{fmtPct(ev.teamValue.gainPlayer)}</b> ({fmtPct(ev.teamValue.ofBench)} da contribuição do benchmark).
+        </p>
+      )}
       <dl className="sc-facts">
         <div className="sc-dmg">
           <dt>Dano do combo</dt>
@@ -681,6 +687,60 @@ function WastePanel({ ev }: { ev: Evaluation }) {
   )
 }
 
+/** Valor no time de agentes de suporte, atordoamento e defesa: o dano de um atacante de referência com e sem o agente. */
+function TeamValuePanel({ ev }: { ev: Evaluation }) {
+  const t = ev.teamValue!
+  const agent = AGENT_BY_KEY[ev.agentKey]
+  const matters = Math.abs(t.player - t.bench) / t.bench > 0.005
+  return (
+    <section className="sc-teamvalue" aria-label="Valor no time">
+      <h3>Valor no time</h3>
+      <p className="hint" style={{ marginTop: 0 }}>
+        O dano do próprio agente ({agent.name}) não é a função dele: o valor está nos buffs que ele dá. Aqui, o dano do combo de <b>{t.carryName}</b> (a build de benchmark dele, no cenário de
+        referência) sem {agent.name}, com {agent.name} na sua build e na build de benchmark. Os buffs dependem dos stats de {agent.name}.
+      </p>
+      <dl className="sc-facts compact">
+        <div>
+          <dt>Dano de {t.carryName} sem {agent.name}</dt>
+          <dd>{fmtDmg(t.none)}</dd>
+        </div>
+        <div>
+          <dt>Com {agent.name} na sua build</dt>
+          <dd>
+            {fmtDmg(t.player)} <span className="muted">· +{fmtPct(t.gainPlayer)}</span>
+          </dd>
+        </div>
+        <div>
+          <dt>Com {agent.name} na build de benchmark</dt>
+          <dd>
+            {fmtDmg(t.bench)} <span className="muted">· +{fmtPct(t.gainBench)}</span>
+          </dd>
+        </div>
+        <div>
+          <dt>Sua contribuição vs. benchmark</dt>
+          <dd>
+            <b>{fmtPct(t.ofBench)}</b>
+          </dd>
+        </div>
+      </dl>
+      {!matters && <p className="hint">Os buffs de {agent.name} não dependem da build (valores fixos): qualquer build dá o mesmo ganho ao time.</p>}
+      {t.buffs.length > 0 && (
+        <ul className="waste-list" aria-label="Buffs dados ao time">
+          {t.buffs.map((b, i) => (
+            <li key={i} className="waste-info">
+              <b>{b.stat ? `+${fmtStat(b.stat, b.value)}` : `+${fmtPct(b.value)}`}</b> {b.label}
+            </li>
+          ))}
+        </ul>
+      )}
+      <p className="hint">
+        A build de benchmark de {agent.name} é montada para o dano próprio dele, que pode não ser o melhor para os buffs (por exemplo, buffs de HP). Não há uma build “perfeita” para
+        buffs: a contribuição acima pode passar de 100%.
+      </p>
+    </section>
+  )
+}
+
 /** Disorder: explosão da anomalia do agente quando um colega de outro atributo dispara a dele dentro da janela de 10 s. */
 function DisorderBlock({ ev }: { ev: Evaluation }) {
   const d = ev.anomaly!.disorder!
@@ -920,6 +980,7 @@ export function BuildsPage({ onOptimize }: { onOptimize: () => void }) {
             </div>
             <WastePanel ev={ev} />
             {ev.anomaly && <AnomalyPanel ev={ev} />}
+            {ev.teamValue && <TeamValuePanel ev={ev} />}
             <div className="sc-bottom">
               <RollsCompare ev={ev} />
               <Upgrades ev={ev} />

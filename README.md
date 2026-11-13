@@ -63,6 +63,12 @@ Genshin e Star Rail podem entrar como novos pacotes sem mexer no solver.
     Maestria da build de benchmark deles), os gatilhos do agente e rotação ÷ 10. As fórmulas vêm de um guia de terceiros,
     conferido com o ZSim (que usa o tempo restante): **não são dado do jogo**. Vento e Lumiflux não têm fórmula e ficam
     sem Disorder; o Disorder das anomalias dos colegas que o agente sobrescreve não conta na nota dele.
+  - **Valor no time** (suporte, atordoamento e defesa): o dano próprio não é a função desses agentes, então o painel mede o
+    dano do combo de um atacante de referência (o primeiro atacante, anomalia ou ruptura da regra de time do agente, na
+    build de benchmark dele) **sem** o agente, **com** o agente na build do jogador e **com** o agente na build de
+    benchmark. Os buffs dependem dos stats do agente (ex.: o ATK de time da Astra Yao é 35% do ATK inicial dela, até
+    1.200); agentes com buffs fixos dão o mesmo ganho com qualquer build. A build de benchmark do agente é montada para o
+    dano próprio dele, que pode não ser a melhor para os buffs (não há build "perfeita" para buffs).
   - **Build recomendada:** os sets 4p/2p e as mains de cada slot que definem as builds de referência do dano vêm do
     Prydwen (`data/prydwenBuilds.json`) e da lista antiga curada, juntas (o Prydwen vem primeiro na ordem; 39 agentes não
     têm 4p na página dele). O eixo "Build recomendada" da nota composta usa as mesmas listas, então os dois eixos concordam.
