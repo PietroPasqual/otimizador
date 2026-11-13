@@ -165,6 +165,21 @@ export function compileConversions(list: Conversion[] | undefined): CompiledConv
 const src = new Float64Array(CONV_SOURCES.length)
 const add = new Float64Array(CONV_TARGETS.length)
 
+/** Bônus em degrau aplicados no último computeFinals: Thorned Rose (Taxa Crít.), BBS e KotS (Dano Crít.). */
+export const lastSteps = new Float64Array(3)
+let frozenSteps: Float64Array | null = null
+
+/** Roda fn com os bônus em degrau travados nos valores de `v` (a build atual); eles voltam ao normal depois. */
+export function withFrozenSteps<T>(v: Float64Array, config: ZzzEvalConfig, fn: () => T): T {
+  computeFinals(v, config.base, config.rupture, new Float64Array(FINAL_COUNT), compileConversions(config.conversions))
+  frozenSteps = Float64Array.from(lastSteps)
+  try {
+    return fn()
+  } finally {
+    frozenSteps = null
+  }
+}
+
 export function computeFinals(v: Float64Array, b: BaseStats, rupture: boolean, out: Float64Array, conv?: CompiledConv) {
   const atkI = b.atk * (1 + v[I.atk_]) + v[I.atk]
   const hpI = b.hp * (1 + v[I.hp_]) + v[I.hp]
@@ -229,9 +244,17 @@ export function computeFinals(v: Float64Array, b: BaseStats, rupture: boolean, o
     imp += add[11]
     def += add[12]
   }
-  if (v[I.ind_thorned] >= 1) cr += defI >= 1800 ? 0.16 : defI >= 1000 ? 0.08 : 0
-  if (v[I.ind_bbs] >= 1 && am >= 115) cd += 0.3
-  if (v[I.ind_kots] >= 1) cd += cr >= 0.5 ? 0.3 : 0.15
+  // Bônus em degrau dos sets (Thorned Rose por DEF, BBS por Maestria, KotS por Taxa Crít.). Para medir o peso de um
+  // substat só vale o ganho contínuo: freezeSteps trava os degraus no valor da build atual.
+  const sT = frozenSteps ? frozenSteps[0] : v[I.ind_thorned] >= 1 ? (defI >= 1800 ? 0.16 : defI >= 1000 ? 0.08 : 0) : 0
+  cr += sT
+  const sB = frozenSteps ? frozenSteps[1] : v[I.ind_bbs] >= 1 && am >= 115 ? 0.3 : 0
+  cd += sB
+  const sK = frozenSteps ? frozenSteps[2] : v[I.ind_kots] >= 1 ? (cr >= 0.5 ? 0.3 : 0.15) : 0
+  cd += sK
+  lastSteps[0] = sT
+  lastSteps[1] = sB
+  lastSteps[2] = sK
   out[F.atkInitial] = atkI
   out[F.atk] = atk
   out[F.hpInitial] = hpI

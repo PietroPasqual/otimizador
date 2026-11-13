@@ -1,4 +1,4 @@
-import { compileConversions, compileRow, computeFinals, conversionStates, type ConversionState, F, FINAL_COUNT, rowDamage, type ZzzEvalConfig } from './calc'
+import { withFrozenSteps, compileConversions, compileRow, computeFinals, conversionStates, type ConversionState, F, FINAL_COUNT, rowDamage, type ZzzEvalConfig } from './calc'
 import { mainStatValue, SLOT_MAIN_KEYS, SUB_ROLL } from './discs'
 import { DISC_STAT_TO_KEY, FULL_DIMS, IDX } from './layout'
 import { fullVector, type ZzzPrepared } from './problem'
@@ -571,7 +571,8 @@ export function scoreBuild(
   for (const m of [...Object.values(FIXED_MAINS), ...Object.values(perf.mains)]) baseFull[mainIdx(m)] += mainS15(m)
   const baseline = evaluate(baseFull)
 
-  const weights = subWeights(evaluate, Float64Array.from(cur))
+  // degraus dos sets travados na build atual: o peso é o ganho contínuo de 1 roll, sem o salto de cruzar o degrau
+  const weights = withFrozenSteps(cur, prep.config, () => subWeights(evaluate, Float64Array.from(cur)))
   const discScores = discs.map((d): DiscScore => {
     const usefulRolls = d.substats.reduce((a, s) => a + weights[s.key] * s.upgrades * (SUB_ROLL[s.key][d.rarity] / SUB_ROLL[s.key].S), 0)
     const maxUsefulRolls = maxUseful(weights, d.mainStatKey)
