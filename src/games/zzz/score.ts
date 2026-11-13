@@ -121,7 +121,7 @@ export interface DiscScore {
 }
 
 export interface WasteItem {
-  /** cap: stat útil que passou do teto (ex.: Taxa Crít. acima de 100%); useless: stat que não faz nada para o agente. */
+  /** cap: Taxa Crít. acima de 100% (o único stat com teto de verdade); useless: stat que não faz nada para o agente. */
   kind: 'cap' | 'useless'
   key: DiscSubKey
   /** Rolls (em rolls de disco S) que podem sair sem perder dano. */
@@ -574,8 +574,10 @@ function findWaste(
     const nextGain = a - evaluate(work)
     work[i] = cur[i]
     if (rolls < 1) continue
-    // Taxa Crít. acima de 100% é sempre "acima do teto", mesmo quando o excesso vem de buffs e cobre todos os rolls.
-    const overCap = (key === 'crit_' && critOver) || (bestGain > 0 && nextGain >= 0.3 * bestGain)
+    // Só a Taxa Crít. tem teto de verdade (o crítico para em 100%, mesmo quando o excesso vem de buffs e cobre todos os
+    // rolls). Os outros stats essenciais do agente nunca "passam do teto": mesmo com o efeito de kit no máximo, mais
+    // ATK, DEF, HP ou Proficiência continuam aumentando o dano direto.
+    const overCap = key === 'crit_' && (critOver || (bestGain > 0 && nextGain >= 0.3 * bestGain))
     const useless = !overCap && rolls >= Math.floor(total + 1e-9) && weights[key] <= 0.02
     if (!useless && !overCap) continue
     const moveTo = ranked.find((x) => x !== key && weights[x] > 0.02) ?? null

@@ -411,6 +411,22 @@ const SOURCE_LABEL: Record<string, string> = {
   'final.sheerForce': 'Sheer Force',
   'final.pen_': 'PEN Ratio',
 }
+/** Substats que aumentam cada stat de origem das conversões do kit. */
+const SOURCE_SUB: Record<string, DiscSubKey[]> = {
+  'final.atk': ['atk_', 'atk'],
+  'initial.atk': ['atk_', 'atk'],
+  'final.hp': ['hp_', 'hp'],
+  'initial.hp': ['hp_', 'hp'],
+  'final.def': ['def_', 'def'],
+  'initial.def': ['def_', 'def'],
+  'final.anomProf': ['anomProf'],
+  'initial.anomProf': ['anomProf'],
+  'final.crit_dmg_': ['crit_dmg_'],
+  'initial.crit_dmg_': ['crit_dmg_'],
+  'final.crit_': ['crit_'],
+  'initial.crit_': ['crit_'],
+  'final.pen_': ['pen'],
+}
 const fmtSource = (src: string, x: number) => (src.endsWith('crit_') || src.endsWith('crit_dmg_') || src.endsWith('pen_') ? fmtPct(x) : src.endsWith('enerRegen') ? fmtOne(x) : fmtInt(x))
 
 /** Rolls e stats que não aumentam o dano: acima de um teto ou sem efeito para o agente. */
@@ -425,11 +441,14 @@ function WastePanel({ ev }: { ev: Evaluation }) {
   const uselessRolls = useless.reduce((a, w) => a + w.rolls, 0)
   const best = useless.find((w) => w.moveTo)?.moveTo ?? caps.find((w) => w.moveTo)?.moveTo ?? null
   const cr = ev.detail?.finals[F.crit_] ?? 0
-  const nothing = !caps.length && !convCaps.length && !useless.length
+  const nothing = !caps.length && !useless.length
   return (
     <div className="sc-waste">
       <h3>Stats sobrando</h3>
-      {nothing && <p className="hint">Nenhum stat passou do teto e nenhum roll está em stat sem efeito para este agente.</p>}
+      <p className="hint" style={{ marginTop: 0 }}>
+        Só a Taxa Crít. tem teto de verdade (100%). Os outros stats essenciais do agente continuam valendo mesmo depois de o efeito do kit chegar no máximo.
+      </p>
+      {nothing && <p className="hint">Nenhum roll sobrando: a Taxa Crít. não passou de 100% e nenhum roll está em stat sem efeito para este agente.</p>}
       <ul className="waste-list">
         {caps.map((w) => (
           <li key={w.key} className="waste-cap">
@@ -443,13 +462,20 @@ function WastePanel({ ev }: { ev: Evaluation }) {
             )}
           </li>
         ))}
-        {convCaps.map(({ c, line }) => (
-          <li key={line!.key} className="waste-cap">
-            <b>{line!.label}</b>: já está no máximo. {SOURCE_LABEL[line!.conversion!.source] ?? line!.conversion!.source} em{' '}
-            {fmtSource(line!.conversion!.source, c.source)}; o efeito para de crescer em {fmtSource(line!.conversion!.source, c.saturation)}. O que passar
-            disso só conta se o stat servir para outra coisa no kit.
-          </li>
-        ))}
+        {convCaps.map(({ c, line }) => {
+          const src = line!.conversion!.source
+          const sub = SOURCE_SUB[src]
+          const direct = sub ? sub.filter((k) => s.weights[k] > 0.02) : []
+          return (
+            <li key={line!.key} className="waste-info">
+              <b>{line!.label}</b>: efeito do kit no máximo. {SOURCE_LABEL[src] ?? src} em {fmtSource(src, c.source)}; o efeito para de crescer em{' '}
+              {fmtSource(src, c.saturation)}.{' '}
+              {direct.length > 0
+                ? `Não é sobra: ${direct.map((k) => SUB_LABELS[k]).join(' e ')} continua aumentando o dano direto do agente.`
+                : 'O que passar disso só conta se o stat servir para outra coisa no kit.'}
+            </li>
+          )
+        })}
         {useless.length > 0 && (
           <li className="waste-useless">
             <b>{fmtOne(uselessRolls)} rolls</b> em stats sem efeito para {AGENT_BY_KEY[ev.agentKey]?.name}:{' '}
