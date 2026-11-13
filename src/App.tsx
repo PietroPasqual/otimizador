@@ -12,6 +12,7 @@ import { fmtCompact, fmtDuration, fmtInt } from './ui/format'
 import { Inventory } from './ui/Inventory'
 import { Results } from './ui/Results'
 import { TeamPanel } from './ui/TeamPanel'
+import { Ticker } from './ui/Ticker'
 
 export function App() {
   const discCount = useStore((s) => s.discs.length)
@@ -46,15 +47,28 @@ export function App() {
     <div className="app">
       <header className="topbar">
         <div className="brand">
-          <svg className="brand-mark" viewBox="0 0 32 32" aria-hidden>
-            <circle cx="16" cy="16" r="15" fill="#0b0b0d" stroke="currentColor" strokeWidth="2" />
-            <circle cx="16" cy="16" r="9" fill="currentColor" />
-            <circle cx="16" cy="16" r="3" fill="#0b0b0d" />
+          <svg className="brand-mark" viewBox="0 0 48 48" aria-hidden>
+            <g className="vinyl-spin">
+              <circle cx="24" cy="24" r="23" fill="#0b0b0d" stroke="#000" strokeWidth="2" />
+              <circle cx="24" cy="24" r="19.5" fill="none" stroke="#26262c" strokeWidth="1" />
+              <circle cx="24" cy="24" r="16.5" fill="none" stroke="#26262c" strokeWidth="1" />
+              <circle cx="24" cy="24" r="13.5" fill="none" stroke="#26262c" strokeWidth="1" />
+              <circle cx="24" cy="24" r="9.5" fill="currentColor" />
+              <path d="M24 14.5a9.5 9.5 0 0 1 9.5 9.5H24z" fill="#0b0b0d" opacity="0.85" />
+              <circle cx="24" cy="24" r="1.8" fill="#0b0b0d" />
+            </g>
+            <path d="M9 12a20 20 0 0 1 12-8" fill="none" stroke="rgb(255 255 255 / 0.4)" strokeWidth="2.2" strokeLinecap="round" />
+            <path d="M39 36a20 20 0 0 1-8 7" fill="none" stroke="rgb(255 255 255 / 0.18)" strokeWidth="2" strokeLinecap="round" />
           </svg>
           <div>
             <p className="kicker">New Eridu · ferramenta de Proxy</p>
-            <h1>
-              Otimizador <span className="zz">ZZZ</span>
+            <h1 className="wordmark" aria-label="ZZZ Optimizer">
+              <span className="wm-zzz" aria-hidden>
+                ZZZ
+              </span>
+              <span className="wm-opt" aria-hidden>
+                Optimizer
+              </span>
             </h1>
           </div>
         </div>
@@ -79,6 +93,7 @@ export function App() {
           commit {DATA_META.commit.slice(0, 7)}
         </div>
       </header>
+      <Ticker />
       <p className="lede">Avalie as builds dos seus agentes e encontre a combinação de Drive Discs que dá mais dano, sozinho ou com os buffs do time.</p>
 
       {view === 'builds' ? (

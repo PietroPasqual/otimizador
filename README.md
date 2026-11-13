@@ -1,4 +1,4 @@
-# Otimizador ZZZ
+# ZZZ Optimizer
 
 Otimizador de builds para **Zenless Zone Zero**, inspirado no [Fribbels HSR Optimizer](https://github.com/fribbels/hsr-optimizer).
 Avalia a build que cada agente está usando (nota, rolls úteis, onde está o maior ganho) e encontra a combinação de
