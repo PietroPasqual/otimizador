@@ -16,6 +16,9 @@ export interface TeammateConfig {
   source: 'equipped' | 'manual' | 'benchmark'
   manual: TeammateStats
   manualFourSet: string | null
+  /** Só no time de referência: mindscape e refino do colega (padrão M0 e R1). */
+  mindscape?: number
+  refine?: number
 }
 
 export interface BuffLine {

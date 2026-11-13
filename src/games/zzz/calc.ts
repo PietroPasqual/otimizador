@@ -275,6 +275,37 @@ export function computeFinals(v: Float64Array, b: BaseStats, rupture: boolean, o
   out[F.anomCritDmg] = acd
 }
 
+/** Stats da ficha do agente, sem os bônus de combate (buffs de kit e de time, conversões): o que o jogo mostra fora de combate. */
+export interface InitialStats {
+  atk: number
+  hp: number
+  def: number
+  crit_: number
+  crit_dmg_: number
+  pen_: number
+  pen: number
+  anomProf: number
+  anomMas: number
+  impact: number
+  enerRegen: number
+}
+
+export function initialStats(v: Float64Array, b: BaseStats): InitialStats {
+  return {
+    atk: b.atk * (1 + v[I.atk_]) + v[I.atk],
+    hp: b.hp * (1 + v[I.hp_]) + v[I.hp],
+    def: b.def * (1 + v[I.def_]) + v[I.def],
+    crit_: v[I.crit_],
+    crit_dmg_: v[I.crit_dmg_],
+    pen_: v[I.pen_],
+    pen: v[I.pen],
+    anomProf: b.anomProf * (1 + v[I.anomProf_]) + v[I.anomProf],
+    anomMas: b.anomMas * (1 + v[I.anomMas_]) + v[I.anomMas],
+    impact: b.impact * (1 + v[I.impact_]) + v[I.impact],
+    enerRegen: b.enerRegen * (1 + v[I.enerRegen_]) + v[I.enerRegen],
+  }
+}
+
 export interface ConversionState {
   /** Valor da fonte (ex.: Maestria inicial) na build. */
   source: number

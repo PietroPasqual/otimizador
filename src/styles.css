@@ -1960,3 +1960,77 @@ details.disclosure > summary {
     transition: none !important;
   }
 }
+
+/* Time de referência (cartão da nota) e bônus de combate */
+.team-row {
+  margin-top: 12px;
+  padding-top: 12px;
+  border-top: 1px solid var(--line);
+}
+
+.team-row-title {
+  margin: 0 0 8px;
+  font-size: 0.85rem;
+  color: var(--ink-2);
+}
+
+.team-members {
+  display: flex;
+  gap: 14px;
+  flex-wrap: wrap;
+}
+
+.team-members .tm {
+  display: grid;
+  grid-template-columns: auto auto;
+  grid-template-rows: auto auto;
+  gap: 2px 6px;
+  align-items: center;
+  justify-items: center;
+}
+
+.team-members .tm-tag {
+  font-size: 0.72rem;
+  font-weight: 700;
+  padding: 1px 6px;
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--ink) 12%, transparent);
+}
+
+.team-mode {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  margin-top: 10px;
+  padding: 3px;
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--ink) 8%, transparent);
+}
+
+.team-mode button {
+  border: 0;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  padding: 4px 12px;
+  border-radius: 999px;
+  cursor: pointer;
+}
+
+.team-mode button[aria-pressed='true'] {
+  background: var(--accent, #ffd23f);
+  color: #1b1b1b;
+  font-weight: 700;
+}
+
+.team-mode .gear {
+  padding: 4px 8px;
+}
+
+.sc-stats dd.buffed {
+  color: #7be08a;
+}
+
+.ref-scenario {
+  margin: 12px 0;
+}

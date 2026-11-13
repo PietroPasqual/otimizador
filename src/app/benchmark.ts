@@ -6,7 +6,8 @@ import { prepareZzz } from '../games/zzz/problem'
 import { benchmarkReference } from '../games/zzz/score'
 import type { TeammateConfig } from '../games/zzz/team'
 import type { EnemyConfig } from '../games/zzz/types'
-import type { AppState } from '../state/store'
+import { accountProgress, type AgentProgress } from '../games/zzz/level'
+import { DEFAULT_BENCH_TEAM, type AppState } from '../state/store'
 import { stateFor } from './evaluate'
 import { buildInput, teamContext } from './optimize'
 
@@ -27,12 +28,12 @@ export interface BenchStats {
 const cache = new Map<string, BenchStats>()
 
 /** Stats do agente com a sua build de benchmark (100%): igual para qualquer conta; só mindscape e refino vêm da conta. */
-export function benchStatsFor(state: AppState, agentKey: string, wengineKey: string | null): BenchStats {
-  const prog = state.progressByAgent[agentKey]
+export function benchStatsFor(state: AppState, agentKey: string, wengineKey: string | null, progress?: AgentProgress): BenchStats {
+  const prog = progress ?? state.progressByAgent[agentKey]
   const key = `${agentKey}|${wengineKey}|${prog?.mindscape ?? 0}|${prog?.wenginePhase ?? 1}`
   const hit = cache.get(key)
   if (hit) return hit
-  const solo: AppState = { ...state, mode: 'solo', manualBuffs: [], enemy: BENCH_ENEMY }
+  const solo: AppState = { ...state, mode: 'solo', manualBuffs: [], enemy: BENCH_ENEMY, progressByAgent: prog ? { ...state.progressByAgent, [agentKey]: prog } : state.progressByAgent }
   const s = { ...stateFor(solo, agentKey), wengineKey }
   const prep = prepareZzz({ ...buildInput(s, teamContext(s)), discs: [] })
   const { ideal, full } = benchmarkReference(prep, recommendedFor(agentKey))
@@ -58,10 +59,16 @@ export function benchStatsFor(state: AppState, agentKey: string, wengineKey: str
   return out
 }
 
+/** Mindscape e refino do colega no cenário (padrão M0 e R1): vêm da configuração do time, não da conta. */
+export const teammateProgress = (t: TeammateConfig): AgentProgress => accountProgress(t.mindscape ?? 0, t.refine ?? 1)
+
+/** Time do cenário em uso: o pronto (Padrão) ou o editado (Customizado). */
+export const benchTeamFor = (state: AppState): TeammateConfig[] => (state.benchMode === 'custom' ? state.benchTeam : DEFAULT_BENCH_TEAM)
+
 /** Colega do cenário: 'benchmark' vira stats fixos da build de benchmark dele; 'manual' fica como o usuário digitou. */
 export function resolveBenchTeammate(state: AppState, t: TeammateConfig): TeammateConfig {
   if (t.source !== 'benchmark' || !t.agentKey) return t
-  const b = benchStatsFor(state, t.agentKey, t.wengineKey)
+  const b = benchStatsFor(state, t.agentKey, t.wengineKey, teammateProgress(t))
   return { ...t, source: 'manual', manual: b.stats, manualFourSet: b.fourSet }
 }
 
@@ -70,6 +77,8 @@ export function resolveBenchTeammate(state: AppState, t: TeammateConfig): Teamma
  * da conta). O agente avaliado sai do time se estiver nele. Buffs extras do otimizador não entram.
  */
 export function benchmarkScenario(state: AppState, agentKey: string): AppState {
-  const teammates = state.benchTeam.filter((t) => t.agentKey && t.agentKey !== agentKey).map((t) => resolveBenchTeammate(state, t))
-  return { ...state, mode: 'team', teammates, manualBuffs: [], enemy: BENCH_ENEMY }
+  const team = benchTeamFor(state).filter((t) => t.agentKey && t.agentKey !== agentKey)
+  const teammates = team.map((t) => resolveBenchTeammate(state, t))
+  const progressByAgent = { ...state.progressByAgent, ...Object.fromEntries(team.map((t) => [t.agentKey!, teammateProgress(t)])) }
+  return { ...state, mode: 'team', teammates, progressByAgent, manualBuffs: [], enemy: BENCH_ENEMY }
 }

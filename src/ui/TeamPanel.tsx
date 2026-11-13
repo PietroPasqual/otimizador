@@ -1,5 +1,5 @@
 import { useMemo } from 'react'
-import { benchStatsFor } from '../app/benchmark'
+import { benchStatsFor, teammateProgress } from '../app/benchmark'
 import { teamContext } from '../app/optimize'
 import { AGENT_BY_KEY } from '../games/zzz/data'
 import { kitFor, type TeammateStats } from '../games/zzz/kits'
@@ -54,6 +54,30 @@ export function Teammate({ index, config, view, bench }: { index: number; config
       </div>
       {agent && (
         <>
+          {bench && (
+            <div className="grid-2" style={{ marginTop: 10 }}>
+              <label className="field">
+                <span>Mindscape</span>
+                <select value={config.mindscape ?? 0} onChange={(e) => update(index, { mindscape: Number(e.target.value) })}>
+                  {[0, 1, 2, 3, 4, 5, 6].map((m) => (
+                    <option key={m} value={m}>
+                      M{m}
+                    </option>
+                  ))}
+                </select>
+              </label>
+              <label className="field">
+                <span>Refino do W-Engine</span>
+                <select value={config.refine ?? 1} onChange={(e) => update(index, { refine: Number(e.target.value) })}>
+                  {[1, 2, 3, 4, 5].map((r) => (
+                    <option key={r} value={r}>
+                      R{r}
+                    </option>
+                  ))}
+                </select>
+              </label>
+            </div>
+          )}
           <div className="row" style={{ marginTop: 10 }}>
             <div className="segmented" role="group" aria-label="Origem da build do teammate">
               {bench ? (
@@ -68,7 +92,7 @@ export function Teammate({ index, config, view, bench }: { index: number; config
               <button
                 aria-pressed={config.source === 'manual'}
                 onClick={() =>
-                  update(index, bench && config.agentKey ? { source: 'manual', manual: benchStatsFor(state, config.agentKey, config.wengineKey).stats } : { source: 'manual' })
+                  update(index, bench && config.agentKey ? { source: 'manual', manual: benchStatsFor(state, config.agentKey, config.wengineKey, teammateProgress(config)).stats } : { source: 'manual' })
                 }
               >
                 Stats digitados
@@ -107,12 +131,12 @@ export function Teammate({ index, config, view, bench }: { index: number; config
             </>
           ) : config.source === 'benchmark' ? (
             (() => {
-              const b = benchStatsFor(state, agent.key, config.wengineKey)
+              const b = benchStatsFor(state, agent.key, config.wengineKey, teammateProgress(config))
               return (
                 <p className="hint">
                   Build de benchmark (100%) de {agent.name}, igual para qualquer conta: ATK inicial {fmtInt(b.stats.atkInitial)}, HP {fmtInt(b.stats.hpInitial)}, Taxa
                   Crít. {fmtPct(b.stats.crit_)}, Dano Crít. {fmtPct(b.stats.crit_dmg_)}, Impacto {fmtInt(b.stats.impact)}.
-                  {b.fourSet && ` Set 4p de time: ${SET_BY_KEY[b.fourSet]?.name ?? b.fourSet}.`} Mindscape e refino vêm da sua conta.
+                  {b.fourSet && ` Set 4p de time: ${SET_BY_KEY[b.fourSet]?.name ?? b.fourSet}.`} 
                 </p>
               )
             })()

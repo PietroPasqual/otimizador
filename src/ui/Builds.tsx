@@ -1,4 +1,4 @@
-import { useMemo } from 'react'
+import { useMemo, useState } from 'react'
 import { equippedAgents, type Evaluation, evaluateAgent } from '../app/evaluate'
 import { agentAccent, agentPortrait } from '../games/zzz/assets'
 import { F } from '../games/zzz/calc'
@@ -12,7 +12,7 @@ import { DISC_SLOTS, DISC_SUB_KEYS, type DiscSubKey } from '../games/zzz/types'
 import { useStore } from '../state/store'
 import { ProgressPicker } from './AgentPanel'
 import { AgentPicker } from './AgentPicker'
-import { ReferenceScenario } from './Scenario'
+import { ReferenceScenario, TeamRow } from './Scenario'
 import { WenginePicker } from './WenginePicker'
 import { AgentIcon, GradeBadge, SetIcon, WengineIcon } from './Art'
 import { fmtInt, fmtOne, fmtPct } from './format'
@@ -115,50 +115,75 @@ function Portrait({ ev }: { ev: Evaluation }) {
 
 function StatsPanel({ ev }: { ev: Evaluation }) {
   const agent = AGENT_BY_KEY[ev.agentKey]
-  if (!ev.detail) return null
+  if (!ev.detail || !ev.initial) return null
   const f = ev.detail.finals
+  const i = ev.initial
   const full = ev.detail.full
   const dmg = full[IDX.dmg_] + full[IDX[attrDmgKey(agent.attribute)]]
   const anomaly = agent.specialty === 'anomaly'
-  const stats: [string, string, boolean][] = [
-    ['ATK', fmtInt(f[F.atk]), true],
-    ['HP', fmtInt(f[F.hp]), agent.specialty === 'rupture' || agent.specialty === 'defense'],
-    ['DEF', fmtInt(f[F.def]), agent.specialty === 'defense'],
-    ['Taxa Crít.', fmtPct(f[F.crit_]), !anomaly],
-    ['Dano Crít.', fmtPct(f[F.crit_dmg_]), !anomaly],
-    [`Dano ${ATTRIBUTE_LABELS[agent.attribute]}`, fmtPct(dmg), true],
-    ['PEN Ratio', fmtPct(f[F.pen_]), agent.specialty !== 'rupture'],
-    ['PEN', fmtInt(f[F.pen]), false],
-    ['Impacto', fmtInt(f[F.impact]), agent.specialty === 'stun'],
-    ['Prof. Anomalia', fmtInt(f[F.anomProf]), anomaly],
-    ['Maestria Anom.', fmtInt(f[F.anomMas]), anomaly],
-    ['Regen. Energia', fmtOne(f[F.enerRegen]), false],
+  // [rótulo, formatação, stat em combate, stat da ficha (sem bônus de combate), importante para o agente]
+  const defs: [string, (x: number) => string, number, number, boolean][] = [
+    ['ATK', fmtInt, f[F.atk], i.atk, true],
+    ['HP', fmtInt, f[F.hp], i.hp, agent.specialty === 'rupture' || agent.specialty === 'defense'],
+    ['DEF', fmtInt, f[F.def], i.def, agent.specialty === 'defense'],
+    ['Taxa Crít.', fmtPct, f[F.crit_], i.crit_, !anomaly],
+    ['Dano Crít.', fmtPct, f[F.crit_dmg_], i.crit_dmg_, !anomaly],
+    [`Dano ${ATTRIBUTE_LABELS[agent.attribute]}`, fmtPct, dmg, dmg, true],
+    ['PEN Ratio', fmtPct, f[F.pen_], i.pen_, agent.specialty !== 'rupture'],
+    ['PEN', fmtInt, f[F.pen], i.pen, false],
+    ['Impacto', fmtInt, f[F.impact], i.impact, agent.specialty === 'stun'],
+    ['Prof. Anomalia', fmtInt, f[F.anomProf], i.anomProf, anomaly],
+    ['Maestria Anom.', fmtInt, f[F.anomMas], i.anomMas, anomaly],
+    ['Regen. Energia', fmtOne, f[F.enerRegen], i.enerRegen, false],
   ]
-  if (agent.specialty === 'rupture') stats.push(['Sheer Force', fmtInt(f[F.sheerForce]), true])
+  const extra: [string, string, boolean][] = []
+  if (agent.specialty === 'rupture') extra.push(['Sheer Force', fmtInt(f[F.sheerForce]), true])
   const anomCrit = full[IDX.anom_crit_] + f[F.anomCrit]
   const anomCritDmg = full[IDX.anom_crit_dmg_] + f[F.anomCritDmg]
-  if (anomCrit > 0) stats.push(['Crít. de Anomalia', `${fmtPct(Math.min(1, anomCrit))} / ${fmtPct(anomCritDmg)}`, true])
-  if (f[F.dmgExtra] > 0) stats.push(['Dano do kit (por stat)', fmtPct(f[F.dmgExtra]), true])
+  if (anomCrit > 0) extra.push(['Crít. de Anomalia', `${fmtPct(Math.min(1, anomCrit))} / ${fmtPct(anomCritDmg)}`, true])
+  if (f[F.dmgExtra] > 0) extra.push(['Dano do kit (por stat)', fmtPct(f[F.dmgExtra]), true])
+  const up = (comb: number, init: number) => comb > init + 1e-6 * Math.max(1, Math.abs(init))
   return (
     <div className="sc-stats">
-      <h3>Stats em combate</h3>
+      <h3>Stats</h3>
       <dl>
-        {stats.map(([k, v, key]) => (
+        {defs.map(([k, fmt, , init, key]) => (
           <div key={k} className={key ? 'key' : undefined}>
             <dt>{k}</dt>
-            <dd>{v}</dd>
+            <dd>{fmt(init)}</dd>
+          </div>
+        ))}
+      </dl>
+      <p className="hint" style={{ marginTop: 6 }}>
+        Da ficha: agente nível 60, núcleo F, discos e W-Engine, sem os bônus de combate.
+      </p>
+      <h3 style={{ marginTop: 14 }}>Atributos de combate</h3>
+      <dl>
+        {defs.map(([k, fmt, comb, init, key]) => (
+          <div key={k} className={key ? 'key' : undefined}>
+            <dt>{k}</dt>
+            <dd className={up(comb, init) ? 'buffed' : undefined} title={up(comb, init) ? `Da ficha: ${fmt(init)}` : undefined}>
+              {up(comb, init) && <span aria-label="aumentado por bônus de combate">↑ </span>}
+              {fmt(comb)}
+            </dd>
+          </div>
+        ))}
+        {extra.map(([k, v, key]) => (
+          <div key={k} className={key ? 'key' : undefined}>
+            <dt>{k}</dt>
+            <dd className="buffed">{v}</dd>
           </div>
         ))}
       </dl>
       <p className="hint">
-        No nível 60 com núcleo F e habilidades no 12, com discos, W-Engine, mindscape, refino e os buffs configurados no otimizador.
-        Passivas do kit e do W-Engine: veja “O que o cálculo sabe” mais abaixo.
+        ↑ marca o que subiu com os bônus de combate: passivas do agente e do W-Engine, mindscape, refino, sets e o time de referência. Veja “O que o
+        cálculo sabe” mais abaixo.
       </p>
     </div>
   )
 }
 
-function ScorePanel({ ev, onEdit }: { ev: Evaluation; onEdit: () => void }) {
+function ScorePanel({ ev, onEdit, teamOpen, onTeam }: { ev: Evaluation; onEdit: () => void; teamOpen: boolean; onTeam: () => void }) {
   const s = ev.score
   if (!s) return null
   return (
@@ -211,6 +236,7 @@ function ScorePanel({ ev, onEdit }: { ev: Evaluation; onEdit: () => void }) {
         <span className="muted">Sets</span>
         <SetsLine sets={{ four: s.sameSets.sets.four, two: s.sameSets.sets.two }} />
       </div>
+      <TeamRow open={teamOpen} onGear={onTeam} />
       {!s.verified && (
         <p className="hint">Discos não verificados (fora do UID): a faixa máxima, PHAETHON, só vale para discos importados do jogo pelo UID.</p>
       )}
@@ -535,6 +561,7 @@ function Explainer() {
 
 export function BuildsPage({ onOptimize }: { onOptimize: () => void }) {
   const state = useStore()
+  const [teamOpen, setTeamOpen] = useState(false)
   const { discs, agentKey, setAgent } = state
   const roster = useMemo(() => equippedAgents(discs), [discs])
   const evals = useMemo(() => roster.map((k) => evaluateAgent(state, k)), [state, roster])
@@ -556,7 +583,7 @@ export function BuildsPage({ onOptimize }: { onOptimize: () => void }) {
           {ev.detail ? (
             <>
               <StatsPanel ev={ev} />
-              <ScorePanel ev={ev} onEdit={onOptimize} />
+              <ScorePanel ev={ev} onEdit={onOptimize} teamOpen={teamOpen} onTeam={() => setTeamOpen((o) => !o)} />
             </>
           ) : (
             <div className="sc-nodiscs">
@@ -571,7 +598,7 @@ export function BuildsPage({ onOptimize }: { onOptimize: () => void }) {
             </div>
           )}
         </div>
-        <ReferenceScenario />
+        {teamOpen && <ReferenceScenario onClose={() => setTeamOpen(false)} />}
         {ev.score && (
           <>
             <div className="sc-discs">
