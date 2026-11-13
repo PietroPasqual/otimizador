@@ -207,9 +207,18 @@ export interface RollRules {
    * upgrades para o melhor stat.
    */
   expected?: boolean
+  /**
+   * Olha vários rolls à frente ao escolher onde pôr o próximo. Efeitos do kit que só começam acima de um valor (ex.:
+   * Dano Crít. do JuFufu acima de 2800 de ATK, Taxa Crít. de anomalia da Jane acima de 120 de Proficiência) não dão
+   * ganho no 1º roll, e a escolha gulosa de 1 em 1 nunca chegaria lá. Usa o melhor ganho médio por roll entre
+   * LOOKAHEAD rolls seguidos.
+   */
+  lookahead?: boolean
 }
 
-export const PERFECT_RULES: RollRules = { rollsPerDisc: ROLLS_PER_DISC, floor: 0, diminishing: false, flatCap: Infinity }
+export const LOOKAHEAD = [1, 2, 3, 4, 6, 9, 12]
+
+export const PERFECT_RULES: RollRules = { rollsPerDisc: ROLLS_PER_DISC, floor: 0, diminishing: false, flatCap: Infinity, lookahead: true }
 export const BENCHMARK_RULES: RollRules = { rollsPerDisc: ROLLS_PER_DISC, floor: 0, diminishing: false, flatCap: Infinity, expected: true }
 
 const FLAT_SUBS = new Set<DiscSubKey>(['hp', 'atk', 'def'])
@@ -221,6 +230,14 @@ const FLAT_SUBS = new Set<DiscSubKey>(['hp', 'atk', 'def'])
  * retorno decrescente.
  */
 export function greedySubs(evaluate: EvalFn, start: Float64Array, mains: DiscMainKey[], rules: RollRules = PERFECT_RULES): { value: number; rolls: number[] } {
+  const plain = greedyPass(evaluate, start, mains, { ...rules, lookahead: false })
+  if (!rules.lookahead) return plain
+  // o olhar à frente nunca pode piorar o resultado: fica com o melhor dos dois
+  const ahead = greedyPass(evaluate, start, mains, rules)
+  return ahead.value > plain.value ? ahead : plain
+}
+
+function greedyPass(evaluate: EvalFn, start: Float64Array, mains: DiscMainKey[], rules: RollRules): { value: number; rolls: number[] } {
   const ROLLS_PER_DISC = rules.rollsPerDisc
   const cur = Float64Array.from(start)
   const nD = mains.length
@@ -289,10 +306,15 @@ export function greedySubs(evaluate: EvalFn, start: Float64Array, mains: DiscMai
         continue
       }
       const i = SUB_IDX[k]
-      const delta = (eff(k, totals[k] + 1) - eff(k, totals[k])) * SUB_STEP[k]
-      cur[i] += delta
-      gains[k] = evaluate(cur) - value
-      cur[i] -= delta
+      let best = -Infinity
+      for (const m of rules.lookahead ? LOOKAHEAD : [1]) {
+        const delta = (eff(k, totals[k] + m) - eff(k, totals[k])) * SUB_STEP[k]
+        cur[i] += delta
+        const g = (evaluate(cur) - value) / m
+        cur[i] -= delta
+        if (g > best) best = g
+      }
+      gains[k] = best
     }
     order.sort((a, b) => gains[b] - gains[a])
     let placed = false

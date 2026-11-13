@@ -23,6 +23,9 @@ Genshin e Star Rail podem entrar como novos pacotes sem mexer no solver.
     os melhores) e 5 upgrades aleatórios entre eles, então cada um recebe em média 5/4 de roll a mais (valor esperado);
     **200%** build perfeita com 54 rolls, todos os upgrades no melhor stat. Abaixo do benchmark, nota = (dano − base)/(benchmark − base);
     acima, 1 + (dano − benchmark)/(perfeita − benchmark).
+    A build perfeita escolhe os rolls olhando até 12 rolls à frente, para achar efeitos do kit que só começam acima de
+    um valor (Dano Crít. do JuFufu acima de 2800 de ATK, Taxa Crít. da Jane acima de 120 de Proficiência) e a combinação
+    Taxa + Dano Crít., que a escolha de 1 em 1 subestima (Koleda e Pulchra ganharam ~9% na perfeita).
   - Faixas do Fribbels: F+ 45%, D 50%, D+ 55%, C 60%, C+ 65%, B 70%, B+ 75%, A 80%, A+ 85%, S 90%, S+ 95%, SS 100%,
     SS+ 106%, SSS 113%, SSS+ 121%, WTF 130%, WTF+ 140% e **PHAETHON** 150% (o AEON do Fribbels, com o nome do Proxy
     lendário de New Eridu), que só vale para discos verificados: importados do jogo pelo UID.
