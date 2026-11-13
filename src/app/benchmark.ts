@@ -74,11 +74,13 @@ export function resolveBenchTeammate(state: AppState, t: TeammateConfig): Teamma
 
 /**
  * O estado visto pela avaliação de builds: inimigo padrão e o time de referência (colegas com stats fixos, não os discos
- * da conta). O agente avaliado sai do time se estiver nele. Buffs extras do otimizador não entram.
+ * da conta). O agente avaliado sai do time se estiver nele. Buffs extras do otimizador não entram; só os do Bangboo.
  */
 export function benchmarkScenario(state: AppState, agentKey: string): AppState {
   const team = benchTeamFor(state).filter((t) => t.agentKey && t.agentKey !== agentKey)
   const teammates = team.map((t) => resolveBenchTeammate(state, t))
   const progressByAgent = { ...state.progressByAgent, ...Object.fromEntries(team.map((t) => [t.agentKey!, teammateProgress(t)])) }
-  return { ...state, mode: 'team', teammates, progressByAgent, manualBuffs: [], enemy: BENCH_ENEMY }
+  const bb = state.benchBangboo
+  const manualBuffs = bb.buffs.filter((b) => b.value).map((b) => ({ ...b, label: `Bangboo${bb.name ? ` ${bb.name}` : ''}: ${b.label || 'bônus'}` }))
+  return { ...state, mode: 'team', teammates, progressByAgent, manualBuffs, enemy: BENCH_ENEMY }
 }

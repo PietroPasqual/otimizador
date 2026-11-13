@@ -44,7 +44,8 @@ Genshin e Star Rail podem entrar como novos pacotes sem mexer no solver.
     time de colegas com **stats fixos**, que não vêm dos discos da conta. No cartão da nota aparecem os colegas com
     mindscape (M) e refino (R); o time é sempre editável (clicar no colega ou em “Editar o time”: trocar o colega, o
     W-Engine, M e R, ou digitar os stats) e fica salvo no navegador. Por padrão cada colega usa a sua própria build de
-    benchmark (100%). O dano do combo aparece no cartão, nos stats e ao lado do benchmark e da perfeita.
+    benchmark (100%). O time tem também um **Bangboo**: como a fonte de dados do projeto não traz Bangboo, o nome e os bônus do efeito dele
+    são digitados e entram como buffs do time. O dano do combo aparece no cartão, nos stats e ao lado do benchmark e da perfeita.
     O combo e o W-Engine do agente avaliado seguem os do otimizador; buffs extras do otimizador não entram na nota.
   - Os stats aparecem em dois blocos: **Stats** (da ficha, sem bônus de combate) e **Atributos de combate** (com passivas,
     W-Engine, mindscape, sets e time), com ↑ no que subiu.

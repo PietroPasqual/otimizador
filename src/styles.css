@@ -2053,3 +2053,21 @@ details.disclosure > summary {
   font-size: 1.15rem;
   font-weight: 800;
 }
+
+.team-members .bangboo .bb-icon {
+  display: grid;
+  place-items: center;
+  width: 46px;
+  height: 46px;
+  border-radius: 50%;
+  font-size: 1.4rem;
+  background: color-mix(in srgb, var(--ink) 12%, transparent);
+  grid-row: span 2;
+}
+
+.team-members .bangboo .tm-tag {
+  max-width: 90px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}

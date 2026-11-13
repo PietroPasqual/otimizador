@@ -57,6 +57,8 @@ export interface AppState {
   teammates: TeammateConfig[]
   /** Time do cenário de referência da avaliação de builds: colegas editáveis com stats fixos, iguais para toda conta. */
   benchTeam: TeammateConfig[]
+  /** Bangboo do time de referência: nome e os bônus que ele dá (digitados, sem dados no Zenless Optimizer). */
+  benchBangboo: { name: string; buffs: ManualBuff[] }
   manualBuffs: ManualBuff[]
   enemy: EnemyConfig
   critMode: CritMode
@@ -76,6 +78,7 @@ export interface AppState {
   updateTeammate: (i: number, patch: Partial<TeammateConfig>) => void
   updateBenchTeammate: (i: number, patch: Partial<TeammateConfig>) => void
   resetBenchTeam: () => void
+  setBenchBangboo: (patch: Partial<AppState['benchBangboo']>) => void
   setManualBuffs: (buffs: ManualBuff[]) => void
   setEnemy: (patch: Partial<EnemyConfig>) => void
   setCritMode: (mode: CritMode) => void
@@ -140,6 +143,7 @@ export const useStore = create<AppState>()(
       mode: 'solo',
       teammates: [emptyTeammate('Lycaon'), emptyTeammate('AstraYao')],
       benchTeam: DEFAULT_BENCH_TEAM.map((t) => ({ ...t })),
+      benchBangboo: { name: '', buffs: [] },
       manualBuffs: [],
       enemy: { def: 953, res: 0, stunned: false, stunMultiplier: 150 },
       critMode: 'avg',
@@ -220,7 +224,8 @@ export const useStore = create<AppState>()(
       setMode: (mode) => set({ mode }),
       updateTeammate: (i, patch) => set((s) => ({ teammates: patchTeammate(s.teammates, i, patch, s.wengineByAgent) })),
       updateBenchTeammate: (i, patch) => set((s) => ({ benchTeam: patchTeammate(s.benchTeam, i, patch, s.wengineByAgent) })),
-      resetBenchTeam: () => set({ benchTeam: DEFAULT_BENCH_TEAM.map((t) => ({ ...t })) }),
+      resetBenchTeam: () => set({ benchTeam: DEFAULT_BENCH_TEAM.map((t) => ({ ...t })), benchBangboo: { name: '', buffs: [] } }),
+      setBenchBangboo: (patch) => set((s) => ({ benchBangboo: { ...s.benchBangboo, ...patch } })),
       setManualBuffs: (manualBuffs) => set({ manualBuffs }),
       setEnemy: (patch) => set((s) => ({ enemy: { ...s.enemy, ...patch } })),
       setCritMode: (critMode) => set({ critMode }),

@@ -49,4 +49,14 @@ describe('cenário de referência da avaliação de builds', () => {
     expect(b.stats.atkInitial).toBeGreaterThan(1500)
     expect(b.stats.crit_).toBeLessThanOrEqual(1.5)
   })
+
+  it('os bônus do Bangboo entram no cenário como buffs e aumentam o dano', () => {
+    const inv = sampleInventory(5)
+    const discs = inv.discs.filter((d) => d.location === 'Ellen')
+    const none = evaluateAgent({ ...base(), discs }, 'Ellen')
+    const withBb = { ...base(), discs, benchBangboo: { name: 'Teste', buffs: [{ id: 'x', label: 'ATK', stat: 'c_atk_' as const, value: 0.3 }] } }
+    const sc = benchmarkScenario(withBb, 'Ellen')
+    expect(sc.manualBuffs.map((b) => b.label)).toEqual(['Bangboo Teste: ATK'])
+    expect(evaluateAgent(withBb, 'Ellen').detail!.total).toBeGreaterThan(none.detail!.total * 1.05)
+  })
 })
