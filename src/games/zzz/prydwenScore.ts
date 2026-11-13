@@ -54,6 +54,8 @@ export interface TargetItem {
   /** 0 a 1: quanto da meta (mínimo) a build alcança. */
   progress: number
   met: boolean
+  /** Meta com teto ("não passe de") que a build passou além da tolerância. */
+  over: boolean
   weight: number
   /** Meta de uma alternativa ("escolha 1"): só a melhor alternativa conta. */
   alt: number | null
@@ -67,9 +69,14 @@ export interface TargetsReport {
 
 const itemWeight = (t: PrydwenTarget) => (t.optional ? 0.5 : t.stat === 'hp' || t.stat === 'def' ? 0.5 : 1)
 
+/** Sobra tolerada acima de um teto (fração da meta): bônus do combate e arredondamento não são erro de build. */
+export const CAP_TOLERANCE = 0.1
+/** Acima da tolerância, cada 1% de sobra (da meta) tira só 0,75% da nota: passar do teto desperdiça roll, mas não zera a meta. */
+const CAP_SLOPE = 0.75
+
 function progressOf(t: PrydwenTarget, v: number): number {
   if (t.min <= 0) return 1
-  if (t.cap && v > t.min) return Math.max(0, 1 - (v - t.min) / t.min)
+  if (t.cap && v > t.min * (1 + CAP_TOLERANCE)) return Math.max(0, 1 - ((v - t.min) / t.min - CAP_TOLERANCE) * CAP_SLOPE)
   return Math.max(0, Math.min(1, v / t.min))
 }
 
@@ -81,7 +88,7 @@ export function scoreTargets(agentKey: string, stats: InitialStats): TargetsRepo
   const items: TargetItem[] = e.targets.map((t) => {
     const current = stats[t.stat]
     const progress = progressOf(t, current)
-    return { target: t, current, progress, met: progress >= 0.999 || (t.max === null && current >= t.min), weight: itemWeight(t), alt: altOf(t.stat) >= 0 ? altOf(t.stat) : null }
+    return { target: t, current, progress, met: progress >= 0.999, over: t.cap && current > t.min * (1 + CAP_TOLERANCE), weight: itemWeight(t), alt: altOf(t.stat) >= 0 ? altOf(t.stat) : null }
   })
   const mean = (xs: TargetItem[]) => {
     const w = xs.reduce((a, x) => a + x.weight, 0)
@@ -234,7 +241,8 @@ export function compositeScore(score: BuildScore | null, targets: TargetsReport 
   }
   if (targets) {
     const met = targets.items.filter((t) => t.met).length
-    add('targets', 'Metas de stat (Prydwen)', targets.value, `${met} de ${targets.items.length} metas atingidas`)
+    const over = targets.items.filter((t) => t.over).length
+    add('targets', 'Metas de stat (Prydwen)', targets.value, `${met} de ${targets.items.length} metas atingidas${over ? `, ${over} acima do teto (desperdício de rolls)` : ''}`)
   }
   if (recommended) add('recommended', 'Build recomendada (Prydwen)', recommended.value, 'sets, mains dos discos 4/5/6 e W-Engine')
   const w = axes.reduce((a, x) => a + x.weight, 0)

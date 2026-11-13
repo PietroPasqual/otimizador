@@ -221,14 +221,14 @@ function AxisRow({ a }: { a: CompositeAxis }) {
 function TargetRow({ t }: { t: TargetItem }) {
   const range = t.target.max !== null ? `${fmtTarget(t.target.stat, t.target.min)} a ${fmtTarget(t.target.stat, t.target.max)}+` : `${fmtTarget(t.target.stat, t.target.min)}+`
   return (
-    <tr className={t.met ? 'ok' : 'miss'}>
+    <tr className={t.met ? 'ok' : 'miss'} title={t.over ? 'Acima do teto da meta: o Prydwen avisa que passar disso desperdiça rolls (ex.: Taxa Crítica com bônus do núcleo).' : undefined}>
       <th scope="row">
         {STAT_LABEL[t.target.stat] ?? t.target.stat}
         {t.target.optional && <small className="muted"> (opcional)</small>}
       </th>
       <td>{fmtTarget(t.target.stat, t.current)}</td>
       <td>{range}</td>
-      <td>{t.met ? 'ok' : fmtPct(t.progress)}</td>
+      <td>{t.over ? `acima do teto (${fmtPct(t.progress)})` : t.met ? 'ok' : fmtPct(t.progress)}</td>
     </tr>
   )
 }
