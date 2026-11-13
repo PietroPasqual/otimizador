@@ -24,6 +24,7 @@ export function defaultRows(agent: AgentData): ComboRow[] {
         scaling: 'atk',
         multiplier: ANOMALY_MULTIPLIER[agent.attribute] ?? 500,
         count: agent.attribute === 'fire' || agent.attribute === 'ether' ? 20 : agent.attribute === 'electric' ? 10 : 1,
+        trigger: true,
       },
     ]
   }

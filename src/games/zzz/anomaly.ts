@@ -1,5 +1,6 @@
 import { GENERATED_AGENTS } from './kit/generated'
 import type { KitLine } from './kit'
+import { DOT_SECONDS, isDotAnomaly, thresholdFor, triggerCount } from './anomalyMath'
 import type { AgentData } from './types'
 
 /**
@@ -14,10 +15,7 @@ import type { AgentData } from './types'
  * 3.000 e 3.600 para Físico. São uma suposição: o painel mostra o limiar usado. O Prydwen (guia Anomalies and Disorders)
  * confirma que repetir a mesma anomalia desacelera o acúmulo; o ZSim modela isso como +2% no limiar do atributo a cada gatilho.
  */
-export const ANOMALY_THRESHOLD = 3000
-export const ANOMALY_THRESHOLD_PHYSICAL = 3600
-/** Aumento do limiar do atributo a cada gatilho (ZSim). */
-export const THRESHOLD_GROWTH = 0.02
+export { ANOMALY_THRESHOLD, ANOMALY_THRESHOLD_PHYSICAL, THRESHOLD_GROWTH } from './anomalyMath'
 
 export interface BuildupRow {
   label: string
@@ -48,8 +46,14 @@ export interface AnomalyInfo {
   /** Acúmulo efetivo da rotação padrão. */
   effective: number
   threshold: number
-  /** Gatilhos de anomalia que o acúmulo efetivo encheria (sem o aumento do limiar por gatilho). */
+  /** Gatilhos que o acúmulo efetivo enche (com o limiar crescendo 2% por gatilho). */
   triggers: number
+  /** Duração da rotação usada no dano (s); 0 = o dano não usa a frequência. */
+  rotation: number
+  /** Anomalia contínua (10 s): disparar de novo só renova. */
+  dot: boolean
+  /** Gatilhos que valem dano: os contínuos ficam limitados a duração da rotação ÷ 10. */
+  triggersUsed: number
   /** Quanto o acúmulo efetivo sobe com +10 de Maestria. */
   perTenMastery: number
   buffs: BuildupBuff[]
@@ -61,7 +65,7 @@ export function comboBuildup(agentKey: string): BuildupRow[] {
 }
 
 /** `lines`: linhas do kit do agente e dos colegas (KitLine.buildup); `disabled`: efeitos desligados pelo usuário. */
-export function anomalyInfo(agent: AgentData, am: number, lines: KitLine[], disabled: Record<string, boolean> = {}): AnomalyInfo | null {
+export function anomalyInfo(agent: AgentData, am: number, lines: KitLine[], disabled: Record<string, boolean> = {}, rotation = 0): AnomalyInfo | null {
   const rows = comboBuildup(agent.key)
   if (!rows.length || !(am > 0)) return null
   const buffs: BuildupBuff[] = lines
@@ -72,6 +76,9 @@ export function anomalyInfo(agent: AgentData, am: number, lines: KitLine[], disa
   const rateMult = 1 + buffs.filter((b) => b.kind === 'rate').reduce((a, b) => a + b.value, 0)
   const resMult = 1 - buffs.filter((b) => b.kind === 'res').reduce((a, b) => a + b.value, 0)
   const effective = base * amMult * rateMult * resMult
-  const threshold = agent.attribute === 'physical' ? ANOMALY_THRESHOLD_PHYSICAL : ANOMALY_THRESHOLD
-  return { rows, base, am, amMult, rateMult, resMult, effective, threshold, triggers: effective / threshold, perTenMastery: 10 / am, buffs }
+  const threshold = thresholdFor(agent.attribute)
+  const triggers = triggerCount(effective, threshold)
+  const dot = isDotAnomaly(agent.attribute)
+  const triggersUsed = rotation > 0 && dot ? Math.min(triggers, rotation / DOT_SECONDS) : triggers
+  return { rows, base, am, amMult, rateMult, resMult, effective, threshold, triggers, rotation, dot, triggersUsed, perTenMastery: 10 / am, buffs }
 }

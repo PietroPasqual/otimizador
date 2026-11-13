@@ -95,7 +95,7 @@ const PRESETS: AgentPreset[] = [
     summary:
       'A maior parte do dano é Assalto, que crita contra inimigos Roídos (40% de base +0,16% por ponto de Proficiência). Em Paixão, cada ponto de Proficiência acima de 120 vira +2 de ATK (até +600).',
     rows: () => [
-      anomaly('Assalto (crítico pela passiva)', ANOMALY_MULTIPLIER.physical ?? 713, 3),
+      { ...anomaly('Assalto (crítico pela passiva)', ANOMALY_MULTIPLIER.physical ?? 713, 1), trigger: true, fixedTriggers: 3 },
       hit('Salchow Jump (Paixão)', 'basic', 1288),
       hit('Ataque básico: Dancing Blades', 'basic', 1472),
       hit('EX: Aerial Sweep - Clearout', 'exSpecial', 1150, 2),
@@ -220,7 +220,7 @@ const PRESETS: AgentPreset[] = [
     summary:
       'Anomalia de Fogo que crita contra inimigos em Sear: 30% de base, +0,7% por ponto de Maestria inicial acima de 155 (100% em 255), Dano Crít. 25% (+15% do adicional). Queimadura e Abloom são o grosso do dano. O Abloom (445% e 597%) ganha +40% de Dano Crít., o M4 acrescenta um Abloom de 600% por golpe final e o M6 faz o Abloom ignorar 40% de DEF (Prydwen e parâmetros do ZO).',
     rows: ({ mindscape }) => [
-      anomaly('Queimadura (por tick)', ANOMALY_MULTIPLIER.fire ?? 50, 20),
+      { ...anomaly('Queimadura (por tick)', ANOMALY_MULTIPLIER.fire ?? 50, 20), trigger: true },
       // Abloom: 225% + 20% por nível (445% no 12) e 300% + 27% por nível (597%); se crita, +40% de Dano Crít.; M6: ignora 40% de DEF.
       { ...abloom('Abloom: Purifying Flame', 445, 2), critDmg: 0.4, ...(mindscape >= 6 ? { defIgn: 0.4 } : {}) },
       { ...abloom('Abloom: Soul-Searching Blaze', 597), critDmg: 0.4, ...(mindscape >= 6 ? { defIgn: 0.4 } : {}) },

@@ -42,12 +42,19 @@ Genshin e Star Rail podem entrar como novos pacotes sem mexer no solver.
     4/5/6 está nas listas recomendadas e rende pelo menos 97% da melhor, ela vira a referência da nota (a escolha válida
     não é punida). Maestria, Regen. de Energia e Impacto, quando o kit não os converte em dano, valem por efeitos que o
     dano por golpe não mede (acúmulo de anomalia, energia, atordoamento): a nota também não pune essas mains.
-  - **Acúmulo de anomalia** (agentes de Anomalia): painel com o acúmulo da rotação padrão, calculado como o Zenless
-    Optimizer faz: base do golpe (`AttributeInfliction` dos dados do jogo, em `kits.json`, gerado por
-    `scripts/add-combo-buildup.py`) × Maestria ÷ 100 × (1 + bônus de acúmulo) × (1 − resistência do inimigo ao acúmulo).
-    Os bônus vêm do kit do agente e dos colegas do time de referência (Miyabi, Yanagi, Yuzuha, Astra Yao, Seth, Grace...).
-    O limiar da barra (3.000; 3.600 no Físico) é suposição do ZSim, não dado do jogo. **Ainda não entra no dano:** o
-    combo não tem duração, então a frequência de gatilhos e o Disorder só aparecem como informação.
+  - **Acúmulo de anomalia e frequência de gatilhos no dano** (agentes de Anomalia): o acúmulo da rotação padrão é
+    calculado como o Zenless Optimizer faz: base do golpe (`AttributeInfliction` dos dados do jogo, em `kits.json`,
+    gerado por `scripts/add-combo-buildup.py`) × Maestria ÷ 100 × (1 + bônus de acúmulo) × (1 − resistência do inimigo ao
+    acúmulo). Os bônus vêm do kit do agente e dos colegas do time de referência (Miyabi, Yanagi, Yuzuha, Astra Yao, Seth,
+    Grace...). Dividido pelo limiar da barra (3.000; 3.600 no Físico; **suposição do ZSim**, não dado do jogo, com +2% no
+    limiar a cada gatilho), dá os gatilhos da rotação. No cenário de referência o dano da anomalia padrão (Alice, Grace,
+    Jane, Phoenix, Piper, Vivian e agentes sem combo próprio) é multiplicado por esses gatilhos, então Maestria, bônus de
+    acúmulo e resistência passam a render dano. As anomalias contínuas (Fogo, Elétrico, Etéreo; 10 s) valem no máximo
+    duração da rotação ÷ 10 gatilhos (disparar de novo só renova); as instantâneas (Físico, Gelo, Vento) não têm teto. A
+    **duração da rotação** é 20 s por padrão e se ajusta no painel (0 desliga e volta à contagem fixa do combo, que o
+    otimizador continua usando). Ficam com a contagem fixa do combo os agentes calibrados à mão (Aria, Burnice, Miyabi,
+    Promeia, Remielle, Velina, Yanagi) e os efeitos especiais (Abloom, Luminize, Frostburn). Disorder e o
+    efeito de repetir a mesma anomalia além do +2% ainda não estão modelados.
   - **Build recomendada:** os sets 4p/2p e as mains de cada slot que definem as builds de referência do dano vêm do
     Prydwen (`data/prydwenBuilds.json`) e da lista antiga curada, juntas (o Prydwen vem primeiro na ordem; 39 agentes não
     têm 4p na página dele). O eixo "Build recomendada" da nota composta usa as mesmas listas, então os dois eixos concordam.

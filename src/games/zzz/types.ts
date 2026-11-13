@@ -101,6 +101,10 @@ export interface ComboRow {
   abloom?: boolean
   /** Multiplicador que cresce com um stat da build (só anomalia/Abloom): multiplicador × scalePer × stat. */
   scaleStat?: 'anomProf' | 'anomMas'
+  /** Anomalia padrão do atributo: `count` é por gatilho e o dano é multiplicado pelos gatilhos da rotação (acúmulo, Maestria, bônus). */
+  trigger?: boolean
+  /** Gatilhos que a linha `trigger` vale quando a frequência não entra no dano (otimizador); padrão 1. */
+  fixedTriggers?: number
   scalePer?: number
   /** Aumento do multiplicador com o alvo atordoado (ex.: +50% = 0,5). */
   stunScale?: number
@@ -113,6 +117,8 @@ export interface EnemyConfig {
   res: number
   stunned: boolean
   stunMultiplier: number
+  /** Duração da rotação (s) para a frequência de gatilhos de anomalia entrar no dano; sem valor, as linhas de anomalia usam a contagem fixa do combo. */
+  anomalyRotation?: number
 }
 
 export const FINAL_STATS = ['atk', 'hp', 'def', 'crit_', 'crit_dmg_', 'pen_', 'pen', 'anomProf', 'anomMas', 'impact', 'enerRegen', 'sheerForce'] as const

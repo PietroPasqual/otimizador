@@ -13,6 +13,7 @@ import { DISC_SLOTS, DISC_SUB_KEYS, type DiscMainKey, type DiscSubKey } from '..
 import { useStore } from '../state/store'
 import { ProgressPicker } from './AgentPanel'
 import { AgentPicker } from './AgentPicker'
+import { NumberField } from './NumberField'
 import { TeamRow } from './Scenario'
 import { WenginePicker } from './WenginePicker'
 import { AgentIcon, GradeBadge, SetIcon, WengineIcon } from './Art'
@@ -683,6 +684,8 @@ function WastePanel({ ev }: { ev: Evaluation }) {
 /** Acúmulo de anomalia da rotação padrão: quantos gatilhos a barra do inimigo encheria e o que o time acrescenta. */
 function AnomalyPanel({ ev }: { ev: Evaluation }) {
   const a = ev.anomaly!
+  const rotation = useStore((s) => s.anomalyRotation)
+  const setRotation = useStore((s) => s.setAnomalyRotation)
   const agent = AGENT_BY_KEY[ev.agentKey]
   const instant = agent.attribute === 'physical' || agent.attribute === 'ice' || agent.attribute === 'wind'
   return (
@@ -690,8 +693,19 @@ function AnomalyPanel({ ev }: { ev: Evaluation }) {
       <h3>Acúmulo de anomalia</h3>
       <p className="hint" style={{ marginTop: 0 }}>
         A anomalia dispara quando a barra do atributo no inimigo enche. Acúmulo de cada golpe = base do golpe × Maestria ÷ 100 × (1 + bônus de acúmulo) × (1 − resistência
-        do inimigo ao acúmulo). O dano de cada anomalia (Proficiência, ATK, PEN) já está na nota; a <b>frequência</b> com que ela dispara ainda não entra no dano por golpe.
+        do inimigo ao acúmulo).{' '}
+        {a.rotation > 0 ? (
+          <>
+            A <b>frequência de gatilhos entra no dano</b> da anomalia padrão do agente (Assalto, Queimadura etc.): o dano de cada anomalia é multiplicado pelos gatilhos abaixo, então
+            Maestria, bônus de acúmulo e resistência do inimigo passam a render dano. Efeitos especiais (Abloom, Luminize, Frostburn) seguem a contagem fixa do combo.
+          </>
+        ) : (
+          <>A frequência de gatilhos está desligada (duração 0): a anomalia usa a contagem fixa do combo.</>
+        )}
       </p>
+      <div style={{ maxWidth: 280, marginBottom: 8 }}>
+        <NumberField label="Duração da rotação (s), 0 desliga" value={rotation} onChange={setRotation} />
+      </div>
       <dl className="sc-facts compact">
         <div>
           <dt>Acúmulo base da rotação padrão</dt>
@@ -718,11 +732,19 @@ function AnomalyPanel({ ev }: { ev: Evaluation }) {
           <dd>{fmtInt(a.threshold)}</dd>
         </div>
         <div>
-          <dt>Gatilhos que a rotação enche</dt>
-          <dd>
-            <b>{a.triggers.toFixed(1)}</b>
-          </dd>
+          <dt>Gatilhos que o acúmulo enche</dt>
+          <dd>{a.triggers.toFixed(1)}</dd>
         </div>
+        {a.rotation > 0 && (
+          <div>
+            <dt>
+              Gatilhos que valem dano{a.dot && a.triggers > a.triggersUsed + 0.05 ? ` (contínua: no máximo ${(a.rotation / 10).toFixed(1)} em ${a.rotation} s)` : ''}
+            </dt>
+            <dd>
+              <b>{a.triggersUsed.toFixed(1)}</b>
+            </dd>
+          </div>
+        )}
         <div>
           <dt>+10 de Maestria</dt>
           <dd>+{fmtPct(a.perTenMastery)} de acúmulo</dd>
@@ -752,7 +774,7 @@ function AnomalyPanel({ ev }: { ev: Evaluation }) {
       <p className="hint">
         {instant
           ? 'Neste atributo a anomalia é instantânea (Assalto, Estilhaço ou vento): cada gatilho a mais soma dano.'
-          : 'Neste atributo a anomalia é contínua (10 s): disparar de novo dentro da janela só renova; mais acúmulo vale pelo Disorder e pelo tempo ativo.'}{' '}
+          : 'Neste atributo a anomalia é contínua (10 s): disparar de novo dentro da janela só renova, então os gatilhos que valem dano ficam limitados pela duração da rotação. O Disorder (outro atributo sobrescrevendo dentro da janela) ainda não está modelado.'}{' '}
         Repetir a mesma anomalia desacelera o acúmulo (o ZSim modela +2% no limiar por gatilho). O limiar de 3.000 (3.600 no Físico) é do ZSim, não do jogo.
       </p>
     </section>

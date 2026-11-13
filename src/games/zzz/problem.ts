@@ -1,5 +1,7 @@
 import type { SolverProblem } from '../../core/types'
 import { type BaseStats, type Conversion, describeFull, type ResolvedRow, type ZzzEvalConfig } from './calc'
+import { comboBuildup } from './anomaly'
+import { isDotAnomaly, thresholdFor } from './anomalyMath'
 import { AGENT_BY_KEY, WENGINE_BY_KEY } from './data'
 import { discStats } from './discs'
 import { type AgentProgress, agentStatsAt, wengineStatsAt } from './level'
@@ -96,10 +98,19 @@ export function agentBase(agent: AgentData, wengine: WengineData | null, progres
   return { base, constants }
 }
 
-export function resolveRows(rows: ComboRow[], agent: AgentData): ResolvedRow[] {
+/**
+ * `anomalyFreq`: a frequência de gatilhos entra no dano (cenário de referência). As linhas marcadas como anomalia padrão
+ * (`trigger`) recebem o acúmulo base da rotação padrão do agente, o limiar da barra e se a anomalia é contínua.
+ */
+export function resolveRows(rows: ComboRow[], agent: AgentData, anomalyFreq = false): ResolvedRow[] {
+  const base = anomalyFreq ? comboBuildup(agent.key).reduce((a, r) => a + r.count * r.each, 0) : 0
   return rows
     .filter((r) => r.count > 0 && r.multiplier > 0)
-    .map((r) => ({ ...r, attribute: r.attribute === 'agent' ? agent.attribute : r.attribute }))
+    .map((r) => ({
+      ...r,
+      attribute: r.attribute === 'agent' ? agent.attribute : r.attribute,
+      ...(anomalyFreq && r.trigger && base > 0 ? { trig: { base, threshold: thresholdFor(agent.attribute), dot: isDotAnomaly(agent.attribute) } } : {}),
+    }))
 }
 
 function relevantKeys(rows: ResolvedRow[], constraints: MinConstraint[], rupture: boolean, conversions: Conversion[] = []): Set<StatKey> {
@@ -138,6 +149,7 @@ function relevantKeys(rows: ResolvedRow[], constraints: MinConstraint[], rupture
       ap()
       pen()
       if (r.scaleStat === 'anomMas') add('anomMas', 'anomMas_', 'c_anomMas', 'c_anomMas_')
+      if (r.trig) add('anomMas', 'anomMas_', 'c_anomMas', 'c_anomMas_', 'anomBuildup_', 'anomBuildupRes_')
       add('anom_base_', 'anom_crit_', 'anom_crit_dmg_', r.kind === 'anomaly' ? 'buff_anomaly_' : 'buff_disorder_')
       add(r.kind === 'anomaly' ? 'dmg_anomaly' : 'dmg_disorder')
     }
@@ -220,7 +232,7 @@ export function prepareZzz(input: ZzzOptimizeInput): ZzzPrepared {
   const { base, constants } = agentBase(agent, wengine, input.progress)
   for (const [k, v] of Object.entries(input.buffs)) if (v) constants[IDX[k as StatKey]] += v
 
-  const rows = resolveRows(input.rows, agent)
+  const rows = resolveRows(input.rows, agent, !!input.enemy.anomalyRotation)
   if (!rows.length) throw new Error('Adicione pelo menos um golpe ao combo.')
   const rupture = agent.specialty === 'rupture'
   const relevant = relevantKeys(rows, input.filters.constraints, rupture, input.conversions)
