@@ -191,7 +191,7 @@ class Parser:
             return {"s": v}
         if k == "id":
             if v in ("true", "false"):
-                return {"b": v == "true"}
+                return {"bool": v == "true"}
             if v in ("undefined", "null"):
                 return {"undef": True}
             return {"id": v}
@@ -377,8 +377,9 @@ def resolve(e, ctx, scope):
         return e["n"]
     if "s" in e:
         return {"str": e["s"]}
-    if "b" in e:
-        return 1.0 if e["b"] else 0.0
+    if "bool" in e:
+        # (não usar a chave "b": todo nó binário tem um "b", o operando direito)
+        return 1.0 if e["bool"] else 0.0
     if "undef" in e:
         return None
     if "neg" in e:
@@ -840,29 +841,6 @@ def combo_of(key, skills):
     return rows
 
 
-def fix_known_errors(out):
-    """Correções de valores que a ficha do Zenless Optimizer traz errados (conferidos com o texto do jogo).
-
-    JuFufu, Rugido do Tigre: +5% de Dano Crít. do time a cada 100 de ATK acima de 2800, até +30% (cheio em 3400).
-    A ficha multiplica por 0,05 a cada 1 de ATK, o que enche o bônus em 6 pontos de ATK e vira um degrau.
-    """
-    def walk(e):
-        if isinstance(e, dict):
-            if e.get("op") == "prod":
-                a = e.get("args", [])
-                if len(a) == 3 and isinstance(a[0], dict) and a[0].get("op") == "max" and a[1] == 0.05 and a[2] == 1.0:
-                    a[2] = 0.01
-            for v in e.values():
-                walk(v)
-        elif isinstance(e, list):
-            for v in e:
-                walk(v)
-
-    for b in out["agents"].get("JuFufu", {}).get("buffs", []):
-        if b.get("name") == "core_crit_dmg_":
-            walk(b["value"])
-
-
 def main():
     if not (ZZZ / "formula").exists():
         print(f"Fichas não encontradas em {ZZZ}. Passe o caminho de um clone de frzyc/genshin-optimizer.")
@@ -891,7 +869,6 @@ def main():
             out[bucket][key] = entry
             total += len(ctx.buffs)
             errors.extend(f"{kind} {key}: {m}" for m in ctx.errors)
-    fix_known_errors(out)
     commit = subprocess.run(["git", "rev-parse", "HEAD"], cwd=ZO, capture_output=True, text=True).stdout.strip()
     out["meta"] = {"source": "https://github.com/frzyc/genshin-optimizer", "commit": commit}
     OUT.write_text(json.dumps(out, separators=(",", ":"), ensure_ascii=False) + "\n")
