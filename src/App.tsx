@@ -94,19 +94,31 @@ export function App() {
         </div>
       </header>
       <Ticker />
-      <p className="lede">Avalie as builds dos seus agentes e encontre a combinação de Drive Discs que dá mais dano, sozinho ou com os buffs do time.</p>
+      {!discCount && <p className="lede">Avalie as builds dos seus agentes e encontre a combinação de Drive Discs que dá mais dano, sozinho ou com os buffs do time.</p>}
 
       {view === 'builds' ? (
         <BuildsPage onOptimize={() => setView('optimizer')} />
       ) : (
         <div className="workspace">
           <div className="config">
-            <Inventory />
-            <AgentPanel />
-            <TeamPanel />
-            <ComboPanel />
-            <EnemyPanel />
-            <FiltersPanel />
+            <Fold id="inventory">
+              <Inventory />
+            </Fold>
+            <Fold id="agent">
+              <AgentPanel />
+            </Fold>
+            <Fold id="team">
+              <TeamPanel />
+            </Fold>
+            <Fold id="combo">
+              <ComboPanel />
+            </Fold>
+            <Fold id="enemy" defaultOpen={false}>
+              <EnemyPanel />
+            </Fold>
+            <Fold id="filters">
+              <FiltersPanel />
+            </Fold>
             <div className="runbar">
               {running ? (
                 <button className="btn primary" onClick={() => abortRef.current?.abort()}>
@@ -230,6 +242,44 @@ function EmptyState({ discCount, running, onRun, pct, progressText }: { discCoun
           Otimizar build
         </button>
       )}
+    </div>
+  )
+}
+
+/** Painel do otimizador que recolhe ao clicar no título; o estado fica salvo no navegador. */
+function Fold({ id, defaultOpen = true, children }: { id: string; defaultOpen?: boolean; children: ReactNode }) {
+  const key = `fold:${id}`
+  const [open, setOpen] = useState(() => {
+    try {
+      const v = localStorage.getItem(key)
+      return v === null ? defaultOpen : v === '1'
+    } catch {
+      return defaultOpen
+    }
+  })
+  const toggle = () => {
+    setOpen((o) => {
+      try {
+        localStorage.setItem(key, o ? '0' : '1')
+      } catch {
+        /* sem armazenamento: só não lembra */
+      }
+      return !o
+    })
+  }
+  return (
+    <div
+      className={`fold${open ? '' : ' closed'}`}
+      onClick={(e) => {
+        const t = e.target as HTMLElement
+        const h = t.closest('h2')
+        if (h && h.parentElement?.parentElement === e.currentTarget && !t.closest('button, a, input, select')) toggle()
+      }}
+    >
+      <button type="button" className="fold-btn" aria-expanded={open} aria-label={open ? 'Recolher painel' : 'Expandir painel'} onClick={toggle}>
+        ▾
+      </button>
+      {children}
     </div>
   )
 }

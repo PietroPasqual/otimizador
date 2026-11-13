@@ -96,7 +96,7 @@ function Roster({ evals, selected, onSelect }: { evals: Evaluation[]; selected: 
   )
 }
 
-function Portrait({ ev }: { ev: Evaluation }) {
+function Portrait({ ev, onPrev, onNext }: { ev: Evaluation; onPrev?: () => void; onNext?: () => void }) {
   const agent = AGENT_BY_KEY[ev.agentKey]
   const setWengine = useStore((s) => s.setWengine)
   const wengine = ev.wengineKey ? WENGINE_BY_KEY[ev.wengineKey] : null
@@ -105,6 +105,16 @@ function Portrait({ ev }: { ev: Evaluation }) {
   return (
     <div className="sc-portrait" style={{ ['--el' as string]: ATTRIBUTE_COLOR[agent.attribute] }}>
       {src && <img src={src} alt="" className="sc-portrait-img" decoding="async" />}
+      {onPrev && onNext && (
+        <div className="sc-nav">
+          <button onClick={onPrev} aria-label="Agente anterior" title="Agente anterior">
+            ❮
+          </button>
+          <button onClick={onNext} aria-label="Próximo agente" title="Próximo agente">
+            ❯
+          </button>
+        </div>
+      )}
       <div className="sc-portrait-info">
         <p className="sc-tags">
           <AgentTags agent={agent} />
@@ -203,6 +213,13 @@ function StatsPanel({ ev }: { ev: Evaluation }) {
         </tbody>
       </table>
       <p className="hint">Ficha: nível 60, núcleo F, discos e W-Engine. Combate (↑): com passivas, mindscape, refino, sets e o time de referência.</p>
+      {ev.score && (
+        <div className="sc-sets">
+          <span className="muted">Sets</span>
+          <SetsLine sets={{ four: ev.score.sameSets.sets.four, two: ev.score.sameSets.sets.two }} />
+        </div>
+      )}
+      <TeamRow />
     </div>
   )
 }
@@ -344,6 +361,11 @@ function ScorePanel({ ev, onEdit }: { ev: Evaluation; onEdit: () => void }) {
           <i key={g} className={t === 1 ? 'ref' : undefined} style={{ left: `${(t / METER_MAX) * 100}%` }} />
         ))}
       </div>
+      <div className="meter-scale" aria-hidden>
+        <span>0%</span>
+        <span>100% · forte</span>
+        <span>200% · perfeita</span>
+      </div>
       {c && <AxesPanel ev={ev} />}
       {ev.teamValue && (
         <p className="hint">
@@ -380,11 +402,6 @@ function ScorePanel({ ev, onEdit }: { ev: Evaluation; onEdit: () => void }) {
           <dd>{fmtOne(s.critValue * 100)}</dd>
         </div>
       </dl>
-      <div className="sc-sets">
-        <span className="muted">Sets</span>
-        <SetsLine sets={{ four: s.sameSets.sets.four, two: s.sameSets.sets.two }} />
-      </div>
-      <TeamRow />
       {!s.verified && (
         <p className="hint">Discos não verificados (fora do UID): a faixa máxima, PHAETHON, só vale para discos importados do jogo pelo UID.</p>
       )}
@@ -413,12 +430,13 @@ function rollPips(n: number) {
 
 const weightClass = (w: number) => (w >= 0.7 ? 'w-hi' : w >= 0.3 ? 'w-mid' : w > 0.02 ? 'w-lo' : 'w-none')
 
-function DiscCard({ ds, weights, capped }: { ds: DiscScore; weights: Record<DiscSubKey, number>; capped: Set<DiscSubKey> }) {
+function DiscCard({ ds, weights, capped, top }: { ds: DiscScore; weights: Record<DiscSubKey, number>; capped: Set<DiscSubKey>; top?: boolean }) {
   const d = ds.disc
   const main = mainStatValue(d.rarity, d.mainStatKey, d.level)
   const weakMain = ds.mainVerdict === 'better' && !ds.mainUnmeasured
   return (
-    <article className="dcard" aria-label={`Disco ${d.slotKey}, ${SET_BY_KEY[d.setKey]?.name ?? d.setKey}, nota ${ds.grade}`}>
+    <article className={`dcard${top ? ' top-gain' : ''}`} aria-label={`Disco ${d.slotKey}, ${SET_BY_KEY[d.setKey]?.name ?? d.setKey}, nota ${ds.grade}`}>
+      {top && <span className="dribbon">Maior ganho</span>}
       <header>
         <span className="dslot" aria-hidden>
           <SetIcon setKey={d.setKey} size={36} decorative />
@@ -485,6 +503,10 @@ function DiscCard({ ds, weights, capped }: { ds: DiscScore; weights: Record<Disc
           </li>
         ))}
       </ul>
+      <div className={`dmeter${ds.normalized >= 1 ? ' over' : ''}`} role="img" aria-label={`${fmtPct(ds.normalized)} da meta`}>
+        <div style={{ width: `${Math.min(100, (ds.normalized / METER_MAX) * 100)}%` }} />
+        <i />
+      </div>
       <footer>
         <span
           title={`Nota da peça: 100% (nota S+) = uma peça de benchmark com a mesma main (4 substats úteis, upgrades em valor esperado, cerca de 60% dos rolls úteis, o que uma boa peça realmente tem). A sua rende ${fmtPct(ds.normalized)} dessa meta e ${fmtPct(ds.ratio)} de uma peça perfeita (9 rolls no melhor lugar). Rolls úteis: inicial ${fmtOne(ds.initialUseful)} + upgrades ${fmtOne(ds.usefulRolls - ds.initialUseful)}.`}
@@ -1043,6 +1065,9 @@ export function BuildsPage({ onOptimize }: { onOptimize: () => void }) {
   const accent = agentAccent(agentKey)
   const [tab, setTab] = useState<TabId>('ganho')
   const capKeys = new Set(ev.score?.waste.filter((w) => w.kind === 'cap').map((w) => w.key) ?? [])
+  const topGain = ev.score ? [...ev.score.discs].filter((d) => d.upsideBench > 0.01).sort((a, b) => b.upsideBench - a.upsideBench)[0] : undefined
+  const idx = roster.indexOf(agentKey)
+  const step = (d: number) => roster.length > 1 && setAgent(roster[(Math.max(0, idx) + d + roster.length) % roster.length])
 
   return (
     <div className={`builds${discs.length ? '' : ' no-discs'}`}>
@@ -1054,19 +1079,59 @@ export function BuildsPage({ onOptimize }: { onOptimize: () => void }) {
       </aside>
       <main className="showcase" style={{ ['--accent' as string]: accent }} aria-live="polite">
         <div className="sc-top">
-          <Portrait ev={ev} />
+          <Portrait ev={ev} onPrev={roster.length > 1 ? () => step(-1) : undefined} onNext={roster.length > 1 ? () => step(1) : undefined} />
           {ev.detail ? (
             <>
               <StatsPanel ev={ev} />
               <ScorePanel ev={ev} onEdit={onOptimize} />
             </>
           ) : (
-            <div className="sc-nodiscs">
-              <h3>{ev.error ? 'Não deu para avaliar' : 'Nenhum disco equipado'}</h3>
-              <p>
-                {ev.error ??
-                  `O inventário não tem discos equipados em ${AGENT_BY_KEY[agentKey]?.name ?? agentKey}. Puxe o seu perfil pelo UID (traz os agentes da vitrine do jogo), importe um export ZOOD ou use o exemplo, que já vem com builds em alguns agentes.`}
-              </p>
+            <div className={`sc-nodiscs${discs.length ? '' : ' welcome'}`}>
+              {discs.length || ev.error ? (
+                <>
+                  <h3>{ev.error ? 'Não deu para avaliar' : 'Nenhum disco equipado'}</h3>
+                  <p>
+                    {ev.error ??
+                      `O inventário não tem discos equipados em ${AGENT_BY_KEY[agentKey]?.name ?? agentKey}. Puxe o seu perfil pelo UID (traz os agentes da vitrine do jogo) ou monte uma build para ele no otimizador.`}
+                  </p>
+                </>
+              ) : (
+                <>
+                  <h3>Bem-vindo, Proxy</h3>
+                  <p>Veja a nota das builds dos seus agentes e descubra quais discos trocar. Comece trazendo os seus discos:</p>
+                  <ol className="es-steps">
+                    <li>
+                      <span className="es-num" aria-hidden>
+                        1
+                      </span>
+                      <span>
+                        <b className="es-title">Traga os seus discos</b>
+                        <span className="es-detail">
+                          No painel Inventário, digite o UID do jogo (traz os agentes da vitrine do perfil), importe um export ZOOD ou clique em “Usar exemplo” para testar.
+                        </span>
+                      </span>
+                    </li>
+                    <li>
+                      <span className="es-num" aria-hidden>
+                        2
+                      </span>
+                      <span>
+                        <b className="es-title">Veja a nota de cada agente</b>
+                        <span className="es-detail">De D a SSS+, com a nota de cada disco, os rolls úteis e onde está o maior ganho.</span>
+                      </span>
+                    </li>
+                    <li>
+                      <span className="es-num" aria-hidden>
+                        3
+                      </span>
+                      <span>
+                        <b className="es-title">Otimize</b>
+                        <span className="es-detail">Na aba Otimizar, a busca testa todas as combinações do inventário e mostra as que dão mais dano.</span>
+                      </span>
+                    </li>
+                  </ol>
+                </>
+              )}
               <button className="btn" onClick={onOptimize}>
                 Otimizar uma build para {AGENT_BY_KEY[agentKey]?.name ?? agentKey}
               </button>
@@ -1075,10 +1140,27 @@ export function BuildsPage({ onOptimize }: { onOptimize: () => void }) {
         </div>
         {ev.score && (
           <>
+            <div className="sc-discs-head">
+              <h3>Drive Discs</h3>
+              <ul className="dlegend" aria-label="Legenda dos substats">
+                <li>
+                  <span className="pips">
+                    <i className="base" />
+                    <i />
+                    <i />
+                  </span>
+                  1 valor inicial + upgrades
+                </li>
+                <li className="lg-hi">stat forte</li>
+                <li className="lg-mid">stat médio</li>
+                <li className="lg-none">sem efeito</li>
+                <li className="lg-over">▲ acima do teto</li>
+              </ul>
+            </div>
             <div className="sc-discs">
               {DISC_SLOTS.map((slot) => {
                 const ds = ev.score!.discs.find((d) => d.disc.slotKey === slot)
-                return ds ? <DiscCard key={slot} ds={ds} weights={ev.score!.weights} capped={capKeys} /> : <EmptySlot key={slot} slot={slot} />
+                return ds ? <DiscCard key={slot} ds={ds} weights={ev.score!.weights} capped={capKeys} top={ds === topGain} /> : <EmptySlot key={slot} slot={slot} />
               })}
             </div>
             <AnalysisTabs ev={ev} tab={tab} onTab={setTab} />
