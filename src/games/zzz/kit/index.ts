@@ -3,7 +3,7 @@ import { AGENT_BY_KEY, ANOMALY_MULTIPLIER, ANOMALY_NAMES, WENGINE_BY_KEY } from 
 import { STAT_LABELS, type StatKey } from '../layout'
 import type { AgentProgress } from '../level'
 import type { AgentData, ComboRow } from '../types'
-import { AGENT_PRESETS } from './agents'
+import { ABLOOM_ROWS, AGENT_PRESETS } from './agents'
 import type { Expr } from './expr'
 import {
   convTargetFor,
@@ -25,7 +25,7 @@ import {
 import recommendedJson from '../data/recommended.json'
 import type { AgentPreset, KitCtx, Recommended } from './types'
 
-export { AGENT_PRESETS } from './agents'
+export { ABLOOM_ROWS, AGENT_PRESETS } from './agents'
 export { GENERATED_AGENTS, GENERATED_WENGINES, hasGeneratedKit, KITS_META } from './generated'
 export type { AgentPreset, Confidence, Recommended } from './types'
 
@@ -430,6 +430,12 @@ export function resolveTeammateKit(
       lines.push({ key, source: 'Kit', label: b.label, stat: b.stat, value: b.value, on: !opts.disabled[key] })
     }
   }
+  if (!generated && preset?.teamRows) {
+    for (const e of preset.teamRows(kitCtx(progress, opts.team))) {
+      const key = `${holder.key}|preset|${e.id}`
+      lines.push({ key, source: 'Kit', label: e.label, row: e.row, on: !opts.disabled[key] })
+    }
+  }
   if (!generated && preset?.extraRows) {
     for (const e of preset.extraRows(kitCtx(progress, opts.team), { specialty: recipient.specialty })) {
       const key = `${holder.key}|preset|${e.id}`
@@ -440,7 +446,7 @@ export function resolveTeammateKit(
   const wsheet = wengineKey ? GENERATED_WENGINES[wengineKey] : undefined
   if (wsheet && wengine && wengine.type === holder.specialty)
     runSheet({ kind: 'wengine', sheetKey: wengineKey!, sheet: wsheet, holder, recipient, role: 'teammate', progress, opts, giverStat }, 'W-Engine', lines, conds)
-  return { lines, conds, generated: generated || !!preset?.team || !!preset?.extraRows }
+  return { lines, conds, generated: generated || !!preset?.team || !!preset?.teamRows }
 }
 
 /** Soma os efeitos por golpe (de kit e de time) nas linhas do combo que combinam com cada um. */
@@ -451,6 +457,7 @@ export function applyRowLines<T extends ComboRow>(rows: T[], lines: { row?: KitL
       if (!l.on || !l.row) continue
       const m = l.row.match
       const hit =
+        (m.abloom && r.abloom) ||
         (m.skill && r.skill === m.skill) ||
         (!m.skill && ((m.damageType && r.kind === 'standard' && r.damageType === m.damageType) || (m.hitKind && r.kind === m.hitKind)))
       if (!hit) continue
@@ -487,6 +494,7 @@ export function presetRows(agentKey: string, progress?: AgentProgress | null): O
     const ticks = agent.attribute === 'fire' || agent.attribute === 'ether' ? 20 : agent.attribute === 'electric' ? 10 : 1
     rows.push({ label: ANOMALY_NAMES[agent.attribute] ?? 'Anomalia', kind: 'anomaly', damageType: 'other', attribute: 'agent', scaling: 'atk', multiplier: anomMult, count: ticks * 2 })
   }
+  rows.push(...(ABLOOM_ROWS[agentKey]?.(kitCtx(progress)) ?? []))
   return rows
 }
 

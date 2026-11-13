@@ -137,6 +137,7 @@ function relevantKeys(rows: ResolvedRow[], constraints: MinConstraint[], rupture
       atk()
       ap()
       pen()
+      if (r.scaleStat === 'anomMas') add('anomMas', 'anomMas_', 'c_anomMas', 'c_anomMas_')
       add('anom_base_', 'anom_crit_', 'anom_crit_dmg_', r.kind === 'anomaly' ? 'buff_anomaly_' : 'buff_disorder_')
       add(r.kind === 'anomaly' ? 'dmg_anomaly' : 'dmg_disorder')
     }

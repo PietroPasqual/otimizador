@@ -1,5 +1,6 @@
 import type { Conversion } from '../calc'
 import type { StatKey } from '../layout'
+import type { RowField, RowMatch } from './generated'
 import type { ComboRow, DiscMainKey, DiscSubKey } from '../types'
 
 /** Estado do agente que muda o kit: núcleo (0 a 6, F = 6), mindscape (0 a 6) e refino do W-Engine (1 a 5). */
@@ -59,6 +60,8 @@ export interface AgentPreset {
   team?: (ctx: KitCtx, stat: (name: string) => number) => KitBuff[]
   /** Golpes extras no combo: do próprio agente ('self') ou de um colega, conforme a especialidade dele. */
   extraRows?: (ctx: KitCtx, who: 'self' | { specialty: string }) => KitExtraRow[]
+  /** Efeitos por golpe que o agente dá aos colegas (ex.: ignorar DEF só nos golpes de Abloom). */
+  teamRows?: (ctx: KitCtx) => { id: string; label: string; row: { field: RowField; match: RowMatch; value: number } }[]
   recommended?: Recommended
   sources: { label: string; url: string }[]
 }
