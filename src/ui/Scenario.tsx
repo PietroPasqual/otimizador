@@ -1,4 +1,4 @@
-import { useMemo } from 'react'
+import { useEffect, useMemo, useRef } from 'react'
 import { BUFFABLE_KEYS, PERCENT_KEYS, STAT_LABELS, type StatKey } from '../games/zzz/layout'
 import type { ManualBuff } from '../state/store'
 import { NumberField } from './NumberField'
@@ -55,7 +55,7 @@ export function ReferenceScenario({ onClose }: { onClose: () => void }) {
   const reset = useStore((s) => s.resetBenchTeam)
   const ctx = useMemo(() => teamContext(benchmarkScenario(state, agentKey)), [state, agentKey])
   return (
-    <section className="section ref-scenario" aria-label="Editar o time de referência">
+    <section className="ref-scenario" aria-label="Editar o time de referência">
       <div className="row" style={{ justifyContent: 'space-between' }}>
         <h3 style={{ margin: 0 }}>Time de referência da nota</h3>
         <span className="row" style={{ gap: 6 }}>
@@ -126,5 +126,25 @@ function BangbooEditor() {
         Adicionar bônus
       </button>
     </div>
+  )
+}
+
+/** Janela do time de referência: abre no centro da tela ao clicar em um boneco ou no Bangboo (como o seletor do Fribbels). */
+export function TeamDialog({ open, onClose }: { open: boolean; onClose: () => void }) {
+  const ref = useRef<HTMLDialogElement>(null)
+  useEffect(() => {
+    const d = ref.current
+    if (!d) return
+    if (open && !d.open) d.showModal()
+    else if (!open && d.open) d.close()
+  }, [open])
+  return (
+    <dialog ref={ref} className="we-dialog" aria-label="Time de referência" onClose={onClose} onClick={(e) => e.target === ref.current && onClose()}>
+      {open && (
+        <div className="we-panel">
+          <ReferenceScenario onClose={onClose} />
+        </div>
+      )}
+    </dialog>
   )
 }
