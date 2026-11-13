@@ -96,7 +96,8 @@ describe('acúmulo de anomalia', () => {
       // em uma rotação mais longa o teto sobe (4 gatilhos em 40 s) e a Maestria rende mais antes de parar
       expect(dmgWith('Phoenix', 40, 100)).toBeGreaterThan(dmgWith('Phoenix', 20, 100))
       expect(dmgWith('Phoenix', 40, 50)).toBeGreaterThan(dmgWith('Phoenix', 40, 0) * 1.05)
-      expect(dmgWith('Phoenix', 40, 200)).toBeCloseTo(dmgWith('Phoenix', 40, 100), 6)
+      // com Velina e Remielle no time (Game8) a Taxa Crít. de anomalia da Phoenix ainda cresce um pouco com a Maestria: sobra < 0,2%, sem o teto de gatilhos
+      expect(Math.abs(dmgWith('Phoenix', 40, 200) / dmgWith('Phoenix', 40, 100) - 1)).toBeLessThan(0.002)
     })
 
     it('com a duração 0 o dano volta à contagem fixa do combo e a Maestria não rende dano direto', () => {
