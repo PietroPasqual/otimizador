@@ -50,18 +50,22 @@ describe('cenário de referência da avaliação de builds', () => {
     }
   })
 
-  it('times do Prydwen: Claret, Severian e Dialyn recebem os colegas recomendados', () => {
-    expect(ruleTeammates('Claret')).toEqual(['Norma', 'Rina'])
-    expect(ruleTeammates('Severian')).toEqual(['Roxy', 'Rina'])
+  it('times recomendados: Claret, Severian (Game8) e Dialyn (Prydwen) recebem os colegas certos', () => {
+    expect(ruleTeammates('Claret')).toEqual(['Roxy', 'Rina'])
+    expect(ruleTeammates('Severian')).toEqual(['Norma', 'AstraYao'])
     expect(ruleTeammates('Dialyn')).toEqual(['YeShunguang', 'Yixuan'])
-    expect(ruleTeammates('Jane')).toEqual(['Remielle', 'Yuzuha'])
+    expect(ruleTeammates('Jane')).toEqual(['Yuzuha', 'Velina'])
+    // times do Game8 (13/11/2026)
+    expect(ruleTeammates('Ellen')).toEqual(['Lighter', 'AstraYao'])
+    expect(ruleTeammates('Velina')).toEqual(['Promeia', 'Yuzuha'])
+    expect(ruleTeammates('Phoenix')).toEqual(['Velina', 'Remielle'])
     // agentes sem condição de composição no kit
     expect(ruleTeammates('AstraYao')).toEqual(['Evelyn', 'Lycaon'])
-    expect(ruleTeammates('Velina')).toEqual(['Phoenix', 'NangongYu'])
+    expect(ruleTeammates('Velina')).toEqual(['Promeia', 'Yuzuha'])
     // Norma (Ataque ou Ruptura, ou mesma facção) e Sunna (Ataque, ou mesma facção)
     expect(ruleTeammates('Norma').some((k) => ['attack', 'rupture'].includes(AGENT_BY_KEY[k].specialty))).toBe(true)
     expect(ruleTeammates('Sunna').some((k) => AGENT_BY_KEY[k].specialty === 'attack')).toBe(true)
-    expect(benchmarkScenario(base(), 'Claret').teammates.map((t) => t.agentKey)).toEqual(['Norma', 'Rina'])
+    expect(benchmarkScenario(base(), 'Claret').teammates.map((t) => t.agentKey)).toEqual(['Roxy', 'Rina'])
   })
 
   it('todo time de ROLE_OVERRIDES existe, tem 2 colegas e cumpre ao menos uma condição de composição do kit', () => {
@@ -92,7 +96,9 @@ describe('cenário de referência da avaliação de builds', () => {
     expect(rem).toHaveLength(2)
     expect(rem).not.toContain('Remielle')
     for (const k of rem) expect(AGENT_BY_KEY[k].specialty).toBe('anomaly')
-    expect(teamRuleText('Remielle')).toBe('3 agentes de Anomalia (o agente + 2)')
+    // time do Game8: Promeia + Velina, também de Anomalia (3 anomalias no time)
+    expect(teamRuleText('Remielle')).toBe('Promeia + Velina')
+    // Ellen (Game8): Lighter (atordoador) e Astra Yao (suporte)
     const ellen = ruleTeammates('Ellen').map((k) => AGENT_BY_KEY[k].specialty)
     expect(ellen).toEqual(['stun', 'support'])
     // o cenário usa a regra do agente, e cada agente tem o seu time
