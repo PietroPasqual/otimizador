@@ -75,7 +75,7 @@ export function WenginePicker({
       </button>
       {offSpec && <small className="we-warn">De outra especialidade: a passiva não ativa.</small>}
 
-      <dialog ref={dialogRef} className="we-dialog" onClose={() => setOpen(false)} onClick={(e) => e.target === dialogRef.current && setOpen(false)}>
+      <dialog ref={dialogRef} className="we-dialog" onClose={(e) => e.target === e.currentTarget && setOpen(false)} onClick={(e) => e.target === dialogRef.current && setOpen(false)}>
         {open && (
           <div className="we-panel">
             <div className="we-head">

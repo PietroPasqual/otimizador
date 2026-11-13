@@ -45,7 +45,10 @@ export function App() {
     <div className="app">
       <header className="masthead">
         <div>
-          <h1>Otimizador ZZZ</h1>
+          <p className="kicker">New Eridu · ferramenta de Proxy</p>
+          <h1>
+            Otimizador <span className="zz">ZZZ</span>
+          </h1>
           <p>Avalie as builds dos seus agentes e encontre a combinação de Drive Discs que dá mais dano, sozinho ou com os buffs do time.</p>
         </div>
         <div className="meta">
