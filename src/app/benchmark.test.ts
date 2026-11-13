@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest'
 import { sampleInventory } from '../games/zzz/sampleBuilds'
 import { AGENT_BY_KEY } from '../games/zzz/data'
+import { DISC_SETS } from '../games/zzz/sets'
 import { benchTeammate, ROLE_OVERRIDES, ruleTeam, ruleTeammates, teamRuleText } from '../games/zzz/teamRules'
 import { useStore } from '../state/store'
 import { BENCH_ENEMY, benchmarkScenario, benchStatsFor } from './benchmark'
@@ -140,5 +141,12 @@ describe('cenário de referência da avaliação de builds', () => {
     expect(rows.some((r) => r.label === 'Cat Gaze (Sunna)')).toBe(true)
     const without = buildInput(benchmarkScenario(base(), 'Ellen'), teamContext(benchmarkScenario(base(), 'Ellen'))).rows
     expect(without.some((r) => r.label === 'Cat Gaze (Sunna)')).toBe(false)
+  })
+
+  it('o set 4p escolhido para o colega vale na build de benchmark dele', () => {
+    const team = DISC_SETS.find((x) => x.four.some((e) => e.scope === 'team'))!
+    const other = DISC_SETS.find((x) => x.key !== team.key && !x.four.some((e) => e.scope === 'team'))!
+    expect(benchStatsFor(base(), 'AstraYao', null, undefined, { four: team.key }).fourSet).toBe(team.key)
+    expect(benchStatsFor(base(), 'AstraYao', null, undefined, { four: other.key }).fourSet).toBeNull()
   })
 })

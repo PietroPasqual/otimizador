@@ -49,8 +49,8 @@ Genshin e Star Rail podem entrar como novos pacotes sem mexer no solver.
     **dois colegas fixos** tirados da aba "Teams & Synergy" do Prydwen (lida em 12/11/2026): entre os parceiros que o
     Prydwen recomenda, ficam os dois que cumprem mais condições do kit (especialidade, atributo ou facção), usando a ordem
     do Prydwen para desempatar. A Jane (Remielle + Yuzuha) foi lida numa segunda tentativa. No cartão da nota aparecem os colegas com mindscape (M) e refino
-    (R); o time é sempre editável (clicar no colega ou no Bangboo: trocar o colega, o W-Engine, M e R, ou digitar os
-    stats) e fica salvo no navegador por agente, com botão para voltar à regra. Por padrão cada colega usa a sua própria
+    (R); o time é sempre editável: clicar no colega abre uma janela como a do Fribbels (agente e mindscape, W-Engine e
+    refino, sets de 4 e 2 peças, ou stats digitados, com Cancelar e Salvar) e clicar no Bangboo abre a dele e fica salvo no navegador por agente, com botão para voltar à regra. Por padrão cada colega usa a sua própria
     build de benchmark (100%). O time tem também um **Bangboo**: como a fonte de dados do projeto não traz Bangboo, o nome
     e os bônus do efeito dele são digitados e entram como buffs do time. O dano do combo aparece no cartão, nos stats e
     ao lado do benchmark e da perfeita. O combo e o W-Engine do agente avaliado seguem os do otimizador; buffs extras do

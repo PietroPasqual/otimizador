@@ -28,15 +28,21 @@ export interface BenchStats {
 const cache = new Map<string, BenchStats>()
 
 /** Stats do agente com a sua build de benchmark (100%): igual para qualquer conta; só mindscape e refino vêm da conta. */
-export function benchStatsFor(state: AppState, agentKey: string, wengineKey: string | null, progress?: AgentProgress): BenchStats {
+export function benchStatsFor(
+  state: AppState,
+  agentKey: string,
+  wengineKey: string | null,
+  progress?: AgentProgress,
+  sets?: { four?: string | null; two?: string | null },
+): BenchStats {
   const prog = progress ?? state.progressByAgent[agentKey]
-  const key = `${agentKey}|${wengineKey}|${prog?.mindscape ?? 0}|${prog?.wenginePhase ?? 1}`
+  const key = `${agentKey}|${wengineKey}|${prog?.mindscape ?? 0}|${prog?.wenginePhase ?? 1}|${sets?.four ?? ''}|${sets?.two ?? ''}`
   const hit = cache.get(key)
   if (hit) return hit
   const solo: AppState = { ...state, mode: 'solo', manualBuffs: [], enemy: BENCH_ENEMY, progressByAgent: prog ? { ...state.progressByAgent, [agentKey]: prog } : state.progressByAgent }
   const s = { ...stateFor(solo, agentKey), wengineKey }
   const prep = prepareZzz({ ...buildInput(s, teamContext(s)), discs: [] })
-  const { ideal, full } = benchmarkReference(prep, recommendedFor(agentKey))
+  const { ideal, full } = benchmarkReference(prep, recommendedFor(agentKey), sets)
   const fin = new Float64Array(FINAL_COUNT)
   computeFinals(full, prep.config.base, prep.config.rupture, fin, compileConversions(prep.config.conversions))
   const out: BenchStats = {
@@ -68,7 +74,7 @@ export const benchSetupFor = (state: AppState, agentKey: string) => benchFor(sta
 /** Colega do cenário: 'benchmark' vira stats fixos da build de benchmark dele; 'manual' fica como o usuário digitou. */
 export function resolveBenchTeammate(state: AppState, t: TeammateConfig): TeammateConfig {
   if (t.source !== 'benchmark' || !t.agentKey) return t
-  const b = benchStatsFor(state, t.agentKey, t.wengineKey, teammateProgress(t))
+  const b = benchStatsFor(state, t.agentKey, t.wengineKey, teammateProgress(t), { four: t.fourSet, two: t.twoSet })
   return { ...t, source: 'manual', manual: b.stats, manualFourSet: b.fourSet }
 }
 

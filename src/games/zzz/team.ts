@@ -19,6 +19,9 @@ export interface TeammateConfig {
   /** Só no time de referência: mindscape e refino do colega (padrão M0 e R1). */
   mindscape?: number
   refine?: number
+  /** Só no time de referência: sets da build de benchmark do colega (sem valor: os melhores do guia). */
+  fourSet?: string | null
+  twoSet?: string | null
 }
 
 export interface BuffLine {
