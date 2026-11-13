@@ -680,6 +680,85 @@ function WastePanel({ ev }: { ev: Evaluation }) {
   )
 }
 
+/** Acúmulo de anomalia da rotação padrão: quantos gatilhos a barra do inimigo encheria e o que o time acrescenta. */
+function AnomalyPanel({ ev }: { ev: Evaluation }) {
+  const a = ev.anomaly!
+  const agent = AGENT_BY_KEY[ev.agentKey]
+  const instant = agent.attribute === 'physical' || agent.attribute === 'ice' || agent.attribute === 'wind'
+  return (
+    <section className="sc-anomaly" aria-label="Acúmulo de anomalia">
+      <h3>Acúmulo de anomalia</h3>
+      <p className="hint" style={{ marginTop: 0 }}>
+        A anomalia dispara quando a barra do atributo no inimigo enche. Acúmulo de cada golpe = base do golpe × Maestria ÷ 100 × (1 + bônus de acúmulo) × (1 − resistência
+        do inimigo ao acúmulo). O dano de cada anomalia (Proficiência, ATK, PEN) já está na nota; a <b>frequência</b> com que ela dispara ainda não entra no dano por golpe.
+      </p>
+      <dl className="sc-facts compact">
+        <div>
+          <dt>Acúmulo base da rotação padrão</dt>
+          <dd>{fmtInt(a.base)}</dd>
+        </div>
+        <div>
+          <dt>Maestria em combate ({fmtInt(a.am)})</dt>
+          <dd>× {a.amMult.toFixed(2)}</dd>
+        </div>
+        <div>
+          <dt>Bônus de acúmulo (kit e time)</dt>
+          <dd>× {a.rateMult.toFixed(2)}</dd>
+        </div>
+        <div>
+          <dt>Resistência do inimigo ao acúmulo</dt>
+          <dd>× {a.resMult.toFixed(2)}</dd>
+        </div>
+        <div>
+          <dt>Acúmulo efetivo</dt>
+          <dd>{fmtInt(a.effective)}</dd>
+        </div>
+        <div>
+          <dt>Limiar da barra (suposição, ZSim)</dt>
+          <dd>{fmtInt(a.threshold)}</dd>
+        </div>
+        <div>
+          <dt>Gatilhos que a rotação enche</dt>
+          <dd>
+            <b>{a.triggers.toFixed(1)}</b>
+          </dd>
+        </div>
+        <div>
+          <dt>+10 de Maestria</dt>
+          <dd>+{fmtPct(a.perTenMastery)} de acúmulo</dd>
+        </div>
+      </dl>
+      {a.buffs.length > 0 ? (
+        <ul className="waste-list" aria-label="Buffs de acúmulo">
+          {a.buffs.map((b, i) => (
+            <li key={i} className="waste-info">
+              <b>{b.kind === 'rate' ? `+${fmtPct(b.value)}` : `${b.value > 0 ? '−' : '+'}${fmtPct(Math.abs(b.value))} de resistência`}</b> de acúmulo: {b.label}
+            </li>
+          ))}
+        </ul>
+      ) : (
+        <p className="hint">Nenhum bônus de acúmulo do kit nem do time de referência.</p>
+      )}
+      <details className="disclosure">
+        <summary>Golpes da rotação padrão ({a.rows.length})</summary>
+        <ul className="waste-list">
+          {a.rows.map((r) => (
+            <li key={r.label} className="waste-info">
+              {r.label}: {fmtOne(r.each)} × {r.count}
+            </li>
+          ))}
+        </ul>
+      </details>
+      <p className="hint">
+        {instant
+          ? 'Neste atributo a anomalia é instantânea (Assalto, Estilhaço ou vento): cada gatilho a mais soma dano.'
+          : 'Neste atributo a anomalia é contínua (10 s): disparar de novo dentro da janela só renova; mais acúmulo vale pelo Disorder e pelo tempo ativo.'}{' '}
+        Repetir a mesma anomalia desacelera o acúmulo (o ZSim modela +2% no limiar por gatilho). O limiar de 3.000 (3.600 no Físico) é do ZSim, não do jogo.
+      </p>
+    </section>
+  )
+}
+
 function Explainer() {
   return (
     <details className="explain">
@@ -772,6 +851,7 @@ export function BuildsPage({ onOptimize }: { onOptimize: () => void }) {
               })}
             </div>
             <WastePanel ev={ev} />
+            {ev.anomaly && <AnomalyPanel ev={ev} />}
             <div className="sc-bottom">
               <RollsCompare ev={ev} />
               <Upgrades ev={ev} />

@@ -826,7 +826,9 @@ def skills_of(key):
             if not dt:
                 continue
             label = (loc.get(group, {}).get(name, {}) or {}).get("name") or re.sub(r"([a-z])([A-Z])", r"\1 \2", name)
-            out.append({"skill": name, "group": group, "zoType": dt, "damageType": OUR_DT[dt], "multiplier": round(total, 2), "label": label})
+            # acúmulo de anomalia do golpe (AttributeInfliction de cada parte); sem crescimento por nível
+            buildup = sum(h.get("AttributeInfliction", 0) for h in hits if isinstance(h, dict))
+            out.append({"skill": name, "group": group, "zoType": dt, "damageType": OUR_DT[dt], "multiplier": round(total, 2), "label": label, "buildup": round(buildup, 2)})
     return out
 
 

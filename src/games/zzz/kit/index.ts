@@ -10,6 +10,7 @@ import {
   evalExpr,
   type ExprEnv,
   ExprUnsupported,
+  ATTRS,
   GENERATED_AGENTS,
   GENERATED_WENGINES,
   isLin,
@@ -40,6 +41,8 @@ export interface KitLine {
   row?: { field: RowField; match: RowMatch & { skill?: string; skillLabel?: string }; value: number }
   /** Buff que não muda o dano por golpe (atordoamento, acúmulo de anomalia, energia...). */
   ignored?: string
+  /** Efeito sobre o acúmulo de anomalia (Taxa de Acúmulo do agente ou Resistência do inimigo ao acúmulo); fora do dano por golpe, usado no painel de anomalia. */
+  buildup?: { kind: 'rate' | 'res'; value: number; attr: string | null }
   /** Golpe extra que entra no combo de quem é avaliado (preset). */
   extraRow?: Omit<ComboRow, 'id'>
   on: boolean
@@ -315,7 +318,15 @@ function runSheet(run: SheetRun, source: KitLine['source'], lines: KitLine[], co
     const on = !run.opts.disabled[key]
     condsIn(b.value, used)
     if (mapped.kind === 'ignore') {
-      lines.push({ key, source, label: buffLabel(b, mapped), ignored: mapped.reason, on: false })
+      const line: KitLine = { key, source, label: buffLabel(b, mapped), ignored: mapped.reason, on: false }
+      const q = b.path[1]
+      if (q === 'anomBuildup_' || q === 'anomBuildupRes_') {
+        const attr = b.path[2] && ATTRS.has(b.path[2]) ? b.path[2] : null
+        const { value } = evalValue(run, b.value, mapped)
+        // efeito de outro atributo não ajuda o acúmulo deste agente
+        if (value && (!attr || attr === run.recipient.attribute)) line.buildup = { kind: q === 'anomBuildup_' ? 'rate' : 'res', value, attr }
+      }
+      lines.push(line)
       continue
     }
     const { value, conversion } = evalValue(run, b.value, mapped)
