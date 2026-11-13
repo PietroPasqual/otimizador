@@ -3640,7 +3640,7 @@ textarea:focus {
   counter-reset: step;
 }
 
-.config > .section > h2::before {
+.config .fold > .section > h2::before {
   counter-increment: step;
   content: counter(step);
   flex: none;
@@ -3658,12 +3658,12 @@ textarea:focus {
   box-shadow: 2px 2px 0 rgb(0 0 0 / 0.6);
 }
 
-.config > .section > h2 {
+.config .fold > .section > h2 {
   justify-content: flex-start;
   align-items: center;
 }
 
-.config > .section > h2 small {
+.config .fold > .section > h2 small {
   margin-left: auto;
   text-align: right;
 }
@@ -4273,7 +4273,7 @@ body::after {
 }
 
 /* Canais numerados no otimizador: CH 01, CH 02... como uma TV */
-.config > .section > h2::before {
+.config .fold > .section > h2::before {
   content: 'CH ' counter(step, decimal-leading-zero);
   width: auto;
   height: 26px;
@@ -4495,5 +4495,134 @@ body::after {
 @media (max-width: 640px) {
   body::after {
     background: repeating-linear-gradient(180deg, rgb(0 0 0 / 0.06) 0 1px, transparent 1px 4px);
+  }
+}
+
+/* ==========================================================================
+   Usabilidade: painéis que recolhem, boas-vindas, inventário e ranking
+   ========================================================================== */
+.fold {
+  position: relative;
+}
+
+.fold-btn {
+  position: absolute;
+  top: 14px;
+  right: 12px;
+  z-index: 1;
+  width: 28px;
+  height: 28px;
+  display: grid;
+  place-items: center;
+  border-radius: 50%;
+  border: 1.5px solid var(--line);
+  background: #0e0e11;
+  color: var(--ink-2);
+  cursor: pointer;
+  font-size: 14px;
+  transition: transform 0.15s;
+}
+
+.fold-btn:hover {
+  border-color: var(--label);
+  color: var(--label);
+}
+
+.fold.closed .fold-btn {
+  transform: rotate(-90deg);
+}
+
+.config .fold > .section > h2 {
+  cursor: pointer;
+  padding-right: 34px;
+  user-select: none;
+}
+
+.fold.closed > .section > *:not(h2) {
+  display: none;
+}
+
+.fold.closed > .section > h2 {
+  margin-bottom: 0;
+}
+
+.fold.closed > .section {
+  background-color: #101014;
+}
+
+/* Boas-vindas na página de builds sem inventário */
+.welcome h3 {
+  font-size: 30px !important;
+}
+
+.welcome .es-steps {
+  max-width: none;
+}
+
+.welcome .es-num {
+  background: #050506;
+  color: var(--label);
+  border: 1.5px solid var(--label);
+}
+
+/* Inventário: botões em grade, sem sobrar um sozinho na linha */
+.inv-actions {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(118px, 1fr));
+  gap: 8px;
+}
+
+.inv-actions .btn {
+  padding-left: 8px;
+  padding-right: 8px;
+  white-space: nowrap;
+}
+
+.btn.confirm {
+  background: var(--danger);
+  border-color: #000;
+  color: #000;
+}
+
+/* Ranking do otimizador: números de placar */
+.track {
+  border-radius: 12px;
+}
+
+.track .rank {
+  font-family: var(--display);
+  font-style: italic;
+  font-stretch: 100%;
+  font-weight: 900;
+}
+
+.track:first-child .rank {
+  text-shadow: 3px 3px 0 #000, 0 0 16px rgb(212 255 42 / 0.4);
+}
+
+.track .dmg {
+  font-family: var(--display);
+  font-style: italic;
+  font-stretch: 100%;
+  font-weight: 900;
+  font-size: 28px;
+  letter-spacing: 0.01em;
+}
+
+.track[aria-selected='true'] {
+  box-shadow: inset 4px 0 0 var(--label), 0 3px 0 #000;
+}
+
+.track:focus-visible {
+  outline-offset: -2px;
+}
+
+@media (max-width: 640px) {
+  .dsubs .ico {
+    display: none;
+  }
+
+  .dsubs b {
+    white-space: nowrap;
   }
 }

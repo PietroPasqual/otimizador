@@ -17,6 +17,7 @@ export function Inventory() {
   const fileRef = useRef<HTMLInputElement>(null)
   const [paste, setPaste] = useState('')
   const [showPaste, setShowPaste] = useState(false)
+  const [confirmClear, setConfirmClear] = useState(false)
   const [message, setMessage] = useState<{ kind: 'ok' | 'error'; text: string } | null>(null)
 
   const load = (text: string) => {
@@ -118,7 +119,7 @@ export function Inventory() {
       <p className="hint" style={{ margin: '12px 0 6px' }}>
         Ou o inventário completo:
       </p>
-      <div className="row">
+      <div className="inv-actions">
         <button className="btn" onClick={() => fileRef.current?.click()}>
           Importar arquivo
         </button>
@@ -144,13 +145,17 @@ export function Inventory() {
               Exportar
             </button>
             <button
-              className="btn ghost danger"
+              className={`btn ghost danger${confirmClear ? ' confirm' : ''}`}
+              onBlur={() => setConfirmClear(false)}
               onClick={() => {
+                if (!confirmClear) return setConfirmClear(true)
+                setConfirmClear(false)
                 setDiscs([], {}, {})
                 setMessage(null)
               }}
+              title="Apaga todos os discos deste navegador"
             >
-              Limpar
+              {confirmClear ? 'Apagar tudo?' : 'Limpar'}
             </button>
           </>
         )}

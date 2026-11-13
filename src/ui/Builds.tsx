@@ -1061,12 +1061,52 @@ export function BuildsPage({ onOptimize }: { onOptimize: () => void }) {
               <ScorePanel ev={ev} onEdit={onOptimize} />
             </>
           ) : (
-            <div className="sc-nodiscs">
-              <h3>{ev.error ? 'Não deu para avaliar' : 'Nenhum disco equipado'}</h3>
-              <p>
-                {ev.error ??
-                  `O inventário não tem discos equipados em ${AGENT_BY_KEY[agentKey]?.name ?? agentKey}. Puxe o seu perfil pelo UID (traz os agentes da vitrine do jogo), importe um export ZOOD ou use o exemplo, que já vem com builds em alguns agentes.`}
-              </p>
+            <div className={`sc-nodiscs${discs.length ? '' : ' welcome'}`}>
+              {discs.length || ev.error ? (
+                <>
+                  <h3>{ev.error ? 'Não deu para avaliar' : 'Nenhum disco equipado'}</h3>
+                  <p>
+                    {ev.error ??
+                      `O inventário não tem discos equipados em ${AGENT_BY_KEY[agentKey]?.name ?? agentKey}. Puxe o seu perfil pelo UID (traz os agentes da vitrine do jogo) ou monte uma build para ele no otimizador.`}
+                  </p>
+                </>
+              ) : (
+                <>
+                  <h3>Bem-vindo, Proxy</h3>
+                  <p>Veja a nota das builds dos seus agentes e descubra quais discos trocar. Comece trazendo os seus discos:</p>
+                  <ol className="es-steps">
+                    <li>
+                      <span className="es-num" aria-hidden>
+                        1
+                      </span>
+                      <span>
+                        <b className="es-title">Traga os seus discos</b>
+                        <span className="es-detail">
+                          No painel Inventário, digite o UID do jogo (traz os agentes da vitrine do perfil), importe um export ZOOD ou clique em “Usar exemplo” para testar.
+                        </span>
+                      </span>
+                    </li>
+                    <li>
+                      <span className="es-num" aria-hidden>
+                        2
+                      </span>
+                      <span>
+                        <b className="es-title">Veja a nota de cada agente</b>
+                        <span className="es-detail">De D a SSS+, com a nota de cada disco, os rolls úteis e onde está o maior ganho.</span>
+                      </span>
+                    </li>
+                    <li>
+                      <span className="es-num" aria-hidden>
+                        3
+                      </span>
+                      <span>
+                        <b className="es-title">Otimize</b>
+                        <span className="es-detail">Na aba Otimizar, a busca testa todas as combinações do inventário e mostra as que dão mais dano.</span>
+                      </span>
+                    </li>
+                  </ol>
+                </>
+              )}
               <button className="btn" onClick={onOptimize}>
                 Otimizar uma build para {AGENT_BY_KEY[agentKey]?.name ?? agentKey}
               </button>

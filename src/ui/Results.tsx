@@ -179,7 +179,16 @@ export function Results({ outcome }: { outcome: OptimizeOutcome }) {
       </div>
       <ol className="tracks" role="listbox" aria-label="Builds encontradas">
         {all.map((r, i) => (
-          <li key={r.label} className="track" role="option" aria-selected={i === selected} tabIndex={0} onClick={() => setSelected(i)} onKeyDown={(e) => (e.key === 'Enter' || e.key === ' ') && setSelected(i)}>
+          <li key={r.label} className="track" role="option" aria-selected={i === selected} tabIndex={0} onClick={() => setSelected(i)} onKeyDown={(e) => {
+              if (e.key === 'Enter' || e.key === ' ') setSelected(i)
+              const step = e.key === 'ArrowDown' ? 1 : e.key === 'ArrowUp' ? -1 : 0
+              const next = i + step
+              if (step && next >= 0 && next < all.length) {
+                e.preventDefault()
+                setSelected(next)
+                ;((step > 0 ? e.currentTarget.nextElementSibling : e.currentTarget.previousElementSibling) as HTMLElement | null)?.focus()
+              }
+            }}>
             <div className={`rank${r.label === 'Atual' ? ' current' : ''}`}>{r.label}</div>
             <div>
               <div className="dmg">
