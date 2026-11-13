@@ -177,9 +177,10 @@ const PRESETS: AgentPreset[] = [
     agentKey: 'Velina',
     confidence: 'média',
     summary:
-      'Anomalia de Vento: o grosso do dano é Windswept e as explosões Abloom dos ciclones e da Ultimate (1,45×, 2,55× e 6,8× uma Windswept). Regen. de Energia inicial acima de 1,2 vira Dano (+0,21% a cada 0,01, até 35%). Mindscapes do Prydwen: M1 o Vortex ignora 20% da RES (aplicado a todo o dano dela), M4 ATK +15%. Fora: o +20% de Daze do Sweeping Cyclone (M1), o ignorar 20% da RES de Vento da Windswept do time (M1), o +15% do adicional (M2) e os efeitos de Windbite e Windswept do M6.',
-    rows: () => [
-      anomaly('Windswept (+10% do adicional)', WIND, 1, 0.1),
+      'Anomalia de Vento: o grosso do dano é Windswept e as explosões Abloom dos ciclones e da Ultimate (1,45×, 2,55× e 6,8× uma Windswept). Regen. de Energia inicial acima de 1,2 vira Dano (+0,21% a cada 0,01, até 35%). Mindscapes do Prydwen: M1 o Vortex ignora 20% da RES (aplicado a todo o dano dela), M4 ATK +15%. No combo dela: a Windswept ganha +15% no M2 (soma ao +10% do adicional) e ~+20% no M6 (2,5% por segundo restante da Windswept anterior, até 40%; usei a metade, é uma estimativa). Fora: o +20% de Daze do Sweeping Cyclone (M1), o ignorar 20% da RES de Vento da Windswept dos colegas (M1), a Windbite e o +20% de acúmulo de Vento (M6), que não mudam o dano por golpe.',
+    rows: ({ mindscape }) => [
+      // Adicional +10%; M2 mais +15%; M6: a nova Windswept ganha 2,5% por segundo restante da anterior, até 40% (usei a metade, 20%).
+      anomaly('Windswept (+10% do adicional' + (mindscape >= 2 ? ', +15% do M2' : '') + (mindscape >= 6 ? ', ~+20% do M6' : '') + ')', WIND, 1, 0.1 + (mindscape >= 2 ? 0.15 : 0) + (mindscape >= 6 ? 0.2 : 0)),
       anomaly('Abloom: Condensed Cyclone (1,45×)', WIND * 1.45),
       anomaly('Abloom: Sweeping Cyclone (2,55×)', WIND * 2.55),
       anomaly('Abloom: Ultimate (6,8×)', WIND * 6.8),
@@ -416,18 +417,34 @@ const PRESETS: AgentPreset[] = [
     agentKey: 'Promeia',
     confidence: 'aproximada',
     summary:
-      'Anomalia de Gelo. Maestria inicial acima de 150 vira Proficiência (+1,5 por ponto). Os Abloom e a redução de DEF deles ficam de fora. Mindscapes do Prydwen: M2 Proficiência +40, M6 Dano de Anomalia e Disorder ignora 15% da RES. Golpe extra no combo dela: o Abloom especial de 200% do M6. Fora: o ignorar 20% de DEF do Abloom (M1) e o +120% do Abloom por Trial by Cold (M2).',
+      'Anomalia de Gelo. Maestria inicial acima de 150 vira Proficiência (+1,5 por ponto). Mindscapes do Prydwen: M2 Proficiência +40, M6 Dano de Anomalia e Disorder ignora 15% da RES. No combo dela: o Abloom por Trial by Cold (330% a 635% conforme o núcleo, +120% no M2, 2 por rotação), que ignora 40% de DEF (+20% no M1), e o Abloom especial de 200% do M6. O núcleo dá Dano de Abloom +0,35% por ponto de Maestria inicial acima de 150, para ela e para o time. Fora: o ignorar DEF do Abloom dos colegas (40% do adicional e +20% do M1), porque o buff de DEF do time vale para todo golpe.',
     effects: ({ mindscape }) => ({
       buffs: [
         ...ifM(mindscape, 2, [buff('k.m2', 'M2: Proficiência de Anomalia +40', 'anomProf', 40)]),
         ...ifM(mindscape, 6, [buff('k.m6', 'M6: Dano de Anomalia e Disorder ignora 15% da RES', 'resIgn_', 0.15)]),
       ],
-      conversions: [conv({ id: 'k.am_ap', label: 'Núcleo: +1,5 de Proficiência por ponto de Maestria inicial acima de 150', ...linearConv('initial.anomMas', 150, 1.5, 1000, 'c_anomProf') })],
+      conversions: [
+        conv({ id: 'k.am_ap', label: 'Núcleo: +1,5 de Proficiência por ponto de Maestria inicial acima de 150', ...linearConv('initial.anomMas', 150, 1.5, 1000, 'c_anomProf') }),
+        conv({ id: 'k.am_abloom', label: 'Núcleo: Dano de Abloom +0,35% por ponto de Maestria inicial acima de 150 (aplicado a todo o dano dela, que é quase só Abloom)', ...linearConv('initial.anomMas', 150, 0.0035, 1e9, 'dmg_') }),
+      ],
     }),
+    team: (_ctx, stat) => [buff('t.abloom', 'Promeia: Dano de Anomalia do time +0,35% por ponto de Maestria inicial dela acima de 150 (Abloom)', 'buff_anomaly_', 0.0035 * Math.max(0, stat('initial.anomMas') - 150))],
     extraRows: (ctx, who) => {
+      if (who !== 'self') return []
+      // Núcleo: o final do EX gasta 1 Trial by Cold (até 2, ela entra com 2) e dá um Abloom de 330% a 635% (core A a F); M2 +120%.
+      // Adicional: Presumption of Guilt faz o Abloom ignorar 40% de DEF; M1 mais 20%.
+      const mult = byCore([3.3, 3.85, 4.35, 4.85, 5.35, 5.85, 6.35], ctx.core) * 100 + (ctx.mindscape >= 2 ? 120 : 0)
+      const defIgn = 0.4 + (ctx.mindscape >= 1 ? 0.2 : 0)
+      const out: { id: string; label: string; row: Omit<ComboRow, 'id'> }[] = [
+        {
+          id: 'k.abloom_trial',
+          label: `Abloom por Trial by Cold: ${Math.round(mult)}% (2 por rotação), ignora ${Math.round(defIgn * 100)}% de DEF`,
+          row: { ...anomaly('Abloom: Trial by Cold', mult, 2), defIgn },
+        },
+      ]
       // M6: Abloom especial de multiplicador fixo de 200% (Gelo), no máximo a cada 15 s.
-      if (who !== 'self' || ctx.mindscape < 6) return []
-      return [{ id: 'k.m6_abloom', label: 'M6: Abloom especial de 200% (Gelo), 1 vez por rotação', row: anomaly('Abloom especial do M6 (200%)', 200, 1) }]
+      if (ctx.mindscape >= 6) out.push({ id: 'k.m6_abloom', label: 'M6: Abloom especial de 200% (Gelo), 1 vez por rotação', row: { ...anomaly('Abloom especial do M6 (200%)', 200, 1), defIgn } })
+      return out
     },
     sources: [
       { label: 'Texto do jogo (Zenless Optimizer, localização)', url: 'https://github.com/frzyc/genshin-optimizer/tree/master/libs/zzz/dm-localization' },

@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest'
 import { compileConversions, computeFinals, F, FINAL_COUNT } from './calc'
 import { AGENT_BY_KEY } from './data'
-import { DEFAULT_KIT_OPTIONS, GENERATED_WENGINES, resolveKit, resolveTeammateKit } from './kit'
+import { DEFAULT_KIT_OPTIONS, GENERATED_WENGINES, presetRows, resolveKit, resolveTeammateKit } from './kit'
 import { IDX } from './layout'
 import { MAX_PROGRESS } from './level'
 import { agentBase } from './problem'
@@ -232,9 +232,16 @@ describe('Golpes extras dos mindscapes das fichas provisórias (Prydwen, 12/11/2
     expect(extra('StarlightBilly', 6)[0]).toMatchObject({ kind: 'sheer', multiplier: 100, count: 4 })
   })
 
-  it('Promeia M6: Abloom especial de 200%', () => {
-    expect(extra('Promeia', 5)).toHaveLength(0)
-    expect(extra('Promeia', 6)[0]).toMatchObject({ kind: 'anomaly', multiplier: 200 })
+  it('Promeia: Abloom por Trial by Cold de 635% (núcleo F), +120% no M2, ignorando 40% de DEF (+20% no M1); M6 acrescenta o Abloom de 200%', () => {
+    const rows = (m: number) => extra('Promeia', m)
+    expect(rows(0)).toHaveLength(1)
+    expect(rows(0)[0]).toMatchObject({ kind: 'anomaly', multiplier: 635, count: 2 })
+    expect(rows(0)[0].defIgn).toBeCloseTo(0.4, 9)
+    expect(rows(1)[0].defIgn).toBeCloseTo(0.6, 9)
+    expect(rows(2)[0].multiplier).toBe(755)
+    expect(rows(5)).toHaveLength(1)
+    expect(rows(6)).toHaveLength(2)
+    expect(rows(6)[1]).toMatchObject({ kind: 'anomaly', multiplier: 200 })
   })
 
   it('Remielle: M4 +12% da soma dos Luminize (6512), M6 Luminize duplo (+1585) e +12% sobre os 8097', () => {
@@ -248,5 +255,28 @@ describe('Golpes extras dos mindscapes das fichas provisórias (Prydwen, 12/11/2
       const kit = resolveTeammateKit(AGENT_BY_KEY[k], null, { ...MAX_PROGRESS, mindscape: 6 }, AGENT_BY_KEY.Ellen, () => 2500, { ...DEFAULT_KIT_OPTIONS, team: null })
       expect(kit.lines.filter((l) => l.extraRow), k).toHaveLength(0)
     }
+  })
+})
+
+describe('Promeia e Velina: o que tinha ficado de fora (Prydwen e parâmetros do ZO, 12/11/2026)', () => {
+  it('Promeia: Dano de Abloom do time +0,35% por ponto de Maestria inicial acima de 150, sem teto', () => {
+    const buff = (am: number) =>
+      resolveTeammateKit(AGENT_BY_KEY.Promeia, null, MAX_PROGRESS, AGENT_BY_KEY.Vivian, (n) => (n === 'initial.anomMas' ? am : 0), { ...DEFAULT_KIT_OPTIONS, team: null }).lines.find((l) => l.stat === 'buff_anomaly_')?.value ?? 0
+    expect(buff(150)).toBe(0)
+    expect(buff(100)).toBe(0)
+    expect(buff(250)).toBeCloseTo(0.35, 9)
+    expect(buff(400)).toBeCloseTo(0.875, 9)
+  })
+
+  it('Velina: a Windswept ganha +15% no M2 (soma ao +10% do adicional) e ~+20% no M6', () => {
+    const windswept = (m: number) => {
+      const rows = presetRows('Velina', { ...MAX_PROGRESS, mindscape: m })!
+      return rows.find((r) => r.label.startsWith('Windswept'))!.bonus
+    }
+    expect(windswept(0)).toBeCloseTo(0.1, 9)
+    expect(windswept(1)).toBeCloseTo(0.1, 9)
+    expect(windswept(2)).toBeCloseTo(0.25, 9)
+    expect(windswept(5)).toBeCloseTo(0.25, 9)
+    expect(windswept(6)).toBeCloseTo(0.45, 9)
   })
 })
