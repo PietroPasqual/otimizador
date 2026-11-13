@@ -19,10 +19,13 @@ Genshin e Star Rail podem entrar como novos pacotes sem mexer no solver.
   - A nota segue o [Benchmark Scoring do Fribbels](https://github.com/fribbels/hsr-optimizer/blob/main/docs/guides/en/benchmarks.md),
     adaptado ao ZZZ. O dano do combo é comparado com três builds geradas na hora, com os sets e mains de referência
     (os do jogador se estiverem entre os recomendados pelos guias; senão, os melhores recomendados):
-    **0%** sem substats; **100% (benchmark)** build forte e realista com 48 rolls (8 por disco), 2 rolls antes em cada
-    tipo de substat, retorno decrescente acima de 12 − 2·(mains iguais) rolls (excesso^0,75) e no máximo 10 rolls em
-    ATK/HP/DEF fixos; **200%** build perfeita com 54 rolls. Abaixo do benchmark, nota = (dano − base)/(benchmark − base);
+    **0%** sem substats; **100% (benchmark)** build forte e realista: cada disco tem 4 substats iniciais fixos (1 roll cada,
+    os melhores) e 5 upgrades aleatórios entre eles, então cada um recebe em média 5/4 de roll a mais (valor esperado);
+    **200%** build perfeita com 54 rolls, todos os upgrades no melhor stat. Abaixo do benchmark, nota = (dano − base)/(benchmark − base);
     acima, 1 + (dano − benchmark)/(perfeita − benchmark).
+    A build perfeita escolhe os rolls olhando até 12 rolls à frente, para achar efeitos do kit que só começam acima de
+    um valor (Dano Crít. do JuFufu acima de 2800 de ATK, Taxa Crít. da Jane acima de 120 de Proficiência) e a combinação
+    Taxa + Dano Crít., que a escolha de 1 em 1 subestima (Koleda e Pulchra ganharam ~9% na perfeita).
   - Faixas do Fribbels: F+ 45%, D 50%, D+ 55%, C 60%, C+ 65%, B 70%, B+ 75%, A 80%, A+ 85%, S 90%, S+ 95%, SS 100%,
     SS+ 106%, SSS 113%, SSS+ 121%, WTF 130%, WTF+ 140% e **PHAETHON** 150% (o AEON do Fribbels, com o nome do Proxy
     lendário de New Eridu), que só vale para discos verificados: importados do jogo pelo UID.
@@ -31,11 +34,29 @@ Genshin e Star Rail podem entrar como novos pacotes sem mexer no solver.
     Fribbels (S 50%, SS 60%, SSS 70%, WTF 80%, PHAETHON 90%).
   - Aponta main stat errada, quanto um disco perfeito do mesmo set renderia em cada slot e compara os seus rolls com os
     da build perfeita.
-  - **Stats sobrando:** rolls que dá para tirar sem perder dano. Acima do teto (Taxa Crít. acima de 100%, por exemplo),
-    com quanto renderia mover esses rolls para o melhor stat; efeitos de kit que já estão no máximo (Paixão da Jane em
-    420 de Proficiência, crítico da Sear da Phoenix em 255 de Maestria, bônus de Regen. da Velina); e rolls em stats
-    sem efeito para o agente (DEF e HP para atacantes, por exemplo). Substats acima do teto ficam marcados nos discos.
-  - Usa o mesmo combo, W-Engine, inimigo e time configurados no otimizador, então a nota muda se o agente estiver em time.
+  - **Stats sobrando:** só a Taxa Crít. tem teto de verdade (o crítico para em 100%): os rolls que passam disso
+    aparecem com quanto renderia movê-los para o melhor stat. Os demais stats essenciais do agente nunca contam como sobra
+    por causa do kit: quando um efeito chega no máximo (Paixão da Jane em 420 de Proficiência, crítico da Sear da Phoenix
+    em 255 de Maestria, bônus de Regen. da Velina), o painel só avisa, e diz se o stat continua aumentando o dano direto.
+    Também aparecem rolls em stats sem efeito algum para o agente (DEF e HP para atacantes, por exemplo).
+  - **Cenário de referência**, igual para qualquer conta (como o time do benchmark do Fribbels): inimigo com vida infinita,
+    DEF 953, sem resistência e sempre atordoado (multiplicador base 150% mais o bônus de atordoamento dos colegas), e um
+    time de colegas com **stats fixos**, que não vêm dos discos da conta. O time segue uma **regra por agente**
+    (`src/games/zzz/teamRules.ts`): por padrão atacante, ruptura e anomalia usam atordoador + suporte, atordoador usa
+    atacante + suporte, e há regras próprias, como a Remielle com **3 agentes de Anomalia** (o adicional dela dá ATK
+    ao time de 6%, 12% ou 40% do ATK inicial com 1, 2 ou 3 anomalias, e a nota já usa a contagem do time). Cada função
+    vira um agente representante da tabela do arquivo. Os agentes cujo kit tem condição de composição de time (45) têm
+    **dois colegas fixos** tirados da aba "Teams & Synergy" do Prydwen (lida em 12/11/2026): entre os parceiros que o
+    Prydwen recomenda, ficam os dois que cumprem mais condições do kit (especialidade, atributo ou facção), usando a ordem
+    do Prydwen para desempatar. A Jane ficou na regra padrão, porque a aba dela não abriu na leitura. No cartão da nota aparecem os colegas com mindscape (M) e refino
+    (R); o time é sempre editável (clicar no colega ou no Bangboo: trocar o colega, o W-Engine, M e R, ou digitar os
+    stats) e fica salvo no navegador por agente, com botão para voltar à regra. Por padrão cada colega usa a sua própria
+    build de benchmark (100%). O time tem também um **Bangboo**: como a fonte de dados do projeto não traz Bangboo, o nome
+    e os bônus do efeito dele são digitados e entram como buffs do time. O dano do combo aparece no cartão, nos stats e
+    ao lado do benchmark e da perfeita. O combo e o W-Engine do agente avaliado seguem os do otimizador; buffs extras do
+    otimizador não entram na nota.
+  - Os stats aparecem em dois blocos: **Stats** (da ficha, sem bônus de combate) e **Atributos de combate** (com passivas,
+    W-Engine, mindscape, sets e time), com ↑ no que subiu.
 - **Kits de todos os 62 agentes e 103 W-Engines**, como no Fribbels: passivas de núcleo, adicional, mindscapes e
   passiva do W-Engine por refino, com as condições de cada um (liga/desliga, stacks, opções). Vêm das fichas do
   Zenless Optimizer, lidas por `scripts/extract-zzz-kits.py` (o script interpreta o texto das fichas, sem executar o
@@ -45,6 +66,11 @@ Genshin e Star Rail podem entrar como novos pacotes sem mexer no solver.
     para certas habilidades entram só nelas (ex.: +60% da Miyabi no Shimotsuki).
   - Combo padrão de todo agente com os multiplicadores reais (nível 12): Ultimate, Cadeia ×2, EX ×2, básico ×2,
     contra-esquiva e assistência, mais a anomalia do atributo para agentes de Anomalia.
+  - **Conferência no Prydwen (12/11/2026):** os valores por refino dos 102 W-Engines que o Prydwen lista e as passivas
+    de núcleo, adicional e mindscapes dos 62 agentes foram comparados com o `kits.json`. As divergências do Zenless
+    Optimizer corrigidas estão em `scripts/apply-kit-fixes.py` (rode depois do extrator): Steel Cushion (Dano Físico
+    20/25/30/35/40%, não 25-50%) e Roaring Fur-nace (+10/11,5/13/14,5/16% de Dano de Fogo ao time por stack, que o
+    extrator deixava como texto sem efeito). O Bangboo não tem dados no projeto (os efeitos continuam digitados).
   - **Times:** qualquer agente pode ser teammate; os buffs de time do kit e do W-Engine dele entram calculados com os
     stats dele (discos equipados ou digitados), com as condições ajustáveis.
   - Efeitos que não mudam o dano por golpe (atordoamento, acúmulo de anomalia, energia, escudos) aparecem listados,

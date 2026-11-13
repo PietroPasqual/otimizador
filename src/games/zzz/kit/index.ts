@@ -92,8 +92,13 @@ export function recommendedFor(agentKey: string): RecommendedBuild | null {
 
 export const DEFAULT_KIT_OPTIONS: KitOptions = { disabled: {}, condValues: {}, enemyStunned: false, team: null }
 
-export function kitCtx(progress?: AgentProgress | null): KitCtx {
-  return { core: progress?.core ?? 6, mindscape: progress?.mindscape ?? 0, phase: progress?.wenginePhase ?? 1 }
+export function kitCtx(progress?: AgentProgress | null, team?: AgentData[] | null): KitCtx {
+  return {
+    core: progress?.core ?? 6,
+    mindscape: progress?.mindscape ?? 0,
+    phase: progress?.wenginePhase ?? 1,
+    ...(team ? { teamCount: (kind, value) => team.filter((a) => a[kind] === value).length } : {}),
+  }
 }
 
 // ------------------------------------------------------------------------------------------------ textos
@@ -372,7 +377,7 @@ export function resolveKit(
   const o: KitOptions = 'disabled' in opts && 'condValues' in opts ? (opts as KitOptions) : { ...DEFAULT_KIT_OPTIONS, disabled: opts as Record<string, boolean> }
   const agent = AGENT_BY_KEY[agentKey]
   const preset = AGENT_PRESETS[agentKey] ?? null
-  const ctx = kitCtx(progress)
+  const ctx = kitCtx(progress, o.team)
   const lines: KitLine[] = []
   const conds: KitCond[] = []
   const gen = GENERATED_AGENTS[agentKey]
@@ -414,7 +419,7 @@ export function resolveTeammateKit(
   if (generated) runSheet({ kind: 'agent', sheetKey: holder.key, sheet: gen, holder, recipient, role: 'teammate', progress, opts, giverStat }, 'Kit', lines, conds)
   const preset = AGENT_PRESETS[holder.key]
   if (!generated && preset?.team) {
-    for (const b of preset.team(kitCtx(progress), giverStat)) {
+    for (const b of preset.team(kitCtx(progress, opts.team), giverStat)) {
       const key = `${holder.key}|preset|${b.id}`
       lines.push({ key, source: 'Kit', label: b.label, stat: b.stat, value: b.value, on: !opts.disabled[key] })
     }

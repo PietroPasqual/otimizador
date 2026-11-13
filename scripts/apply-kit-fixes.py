@@ -1,0 +1,39 @@
+#!/usr/bin/env python3
+"""Correções de kits conferidas no Prydwen (https://www.prydwen.gg/zenless/w-engines, lido em 12/11/2026).
+
+Rode depois de `extract-zzz-kits.py`: o extrator reproduz o texto do Zenless Optimizer (ZO, commit c080b5d) e estes
+ajustes sobrescrevem só o que o Prydwen mostra diferente ou que o extrator não conseguiu converter. É idempotente.
+Uso: python scripts/apply-kit-fixes.py
+"""
+import json
+from pathlib import Path
+
+KITS = Path(__file__).resolve().parent.parent / "src/games/zzz/data/kits.json"
+PHASE = lambda arr: {"sub": {"v": "phase"}, "arr": [-1.0, *arr]}
+
+
+def fix_steel_cushion(w):
+    # Prydwen: "Increases Physical DMG by 20/25/30/35/40%" (o ZO tinha 25-50%); o 25/31.5/38/44/50% é só de ataque por trás.
+    for b in w["SteelCushion"]["buffs"]:
+        if b["name"] == "passive_physical_dmg_":
+            b["value"] = {"specEq": PHASE([0.20, 0.25, 0.30, 0.35, 0.40])}
+
+
+def fix_roaring_furnace(w):
+    # Prydwen: Chain/Ult de dano de Fogo dá +10/11.5/13/14.5/16% de Dano a todo o time, até 2 stacks. O extrator
+    # deixou o valor como texto ("RoaringFurnace"), então o buff nunca entrava na conta.
+    for b in w["RoaringFurnace"]["buffs"]:
+        if b["name"] == "team_chainOrUlt_fire_dmg_":
+            b["value"] = {"specEq": {"op": "prod", "args": [{"condref": "chainOrUlt"}, PHASE([0.10, 0.115, 0.13, 0.145, 0.16])]}}
+
+
+def main():
+    d = json.loads(KITS.read_text(encoding="utf8"))
+    fix_steel_cushion(d["wengines"])
+    fix_roaring_furnace(d["wengines"])
+    KITS.write_text(json.dumps(d, separators=(",", ":"), ensure_ascii=False) + "\n", encoding="utf8")
+    print("ok")
+
+
+if __name__ == "__main__":
+    main()

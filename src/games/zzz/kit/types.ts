@@ -7,6 +7,8 @@ export interface KitCtx {
   core: number
   mindscape: number
   phase: number
+  /** Quantos agentes do time (o próprio incluso) têm a especialidade, facção ou atributo; ausente quando o time não é conhecido. */
+  teamCount?: (kind: 'specialty' | 'faction' | 'attribute', value: string) => number
 }
 
 /** Buff fixo do kit ou do W-Engine (somado ao vetor de stats do agente). */

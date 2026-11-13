@@ -1,4 +1,4 @@
-import { useMemo } from 'react'
+import { useMemo, useState } from 'react'
 import { equippedAgents, type Evaluation, evaluateAgent } from '../app/evaluate'
 import { agentAccent, agentPortrait } from '../games/zzz/assets'
 import { F } from '../games/zzz/calc'
@@ -12,9 +12,10 @@ import { DISC_SLOTS, DISC_SUB_KEYS, type DiscSubKey } from '../games/zzz/types'
 import { useStore } from '../state/store'
 import { ProgressPicker } from './AgentPanel'
 import { AgentPicker } from './AgentPicker'
+import { ReferenceScenario, TeamRow } from './Scenario'
 import { WenginePicker } from './WenginePicker'
 import { AgentIcon, GradeBadge, SetIcon, WengineIcon } from './Art'
-import { fmtInt, fmtOne, fmtPct } from './format'
+import { fmtDmg, fmtInt, fmtOne, fmtPct } from './format'
 import { progressText } from './progress'
 import { Inventory } from './Inventory'
 import { KitPanel } from './KitPanel'
@@ -114,50 +115,76 @@ function Portrait({ ev }: { ev: Evaluation }) {
 
 function StatsPanel({ ev }: { ev: Evaluation }) {
   const agent = AGENT_BY_KEY[ev.agentKey]
-  if (!ev.detail) return null
+  if (!ev.detail || !ev.initial) return null
   const f = ev.detail.finals
+  const i = ev.initial
   const full = ev.detail.full
   const dmg = full[IDX.dmg_] + full[IDX[attrDmgKey(agent.attribute)]]
   const anomaly = agent.specialty === 'anomaly'
-  const stats: [string, string, boolean][] = [
-    ['ATK', fmtInt(f[F.atk]), true],
-    ['HP', fmtInt(f[F.hp]), agent.specialty === 'rupture' || agent.specialty === 'defense'],
-    ['DEF', fmtInt(f[F.def]), agent.specialty === 'defense'],
-    ['Taxa Crít.', fmtPct(f[F.crit_]), !anomaly],
-    ['Dano Crít.', fmtPct(f[F.crit_dmg_]), !anomaly],
-    [`Dano ${ATTRIBUTE_LABELS[agent.attribute]}`, fmtPct(dmg), true],
-    ['PEN Ratio', fmtPct(f[F.pen_]), agent.specialty !== 'rupture'],
-    ['PEN', fmtInt(f[F.pen]), false],
-    ['Impacto', fmtInt(f[F.impact]), agent.specialty === 'stun'],
-    ['Prof. Anomalia', fmtInt(f[F.anomProf]), anomaly],
-    ['Maestria Anom.', fmtInt(f[F.anomMas]), anomaly],
-    ['Regen. Energia', fmtOne(f[F.enerRegen]), false],
+  // [rótulo, formatação, stat em combate, stat da ficha (sem bônus de combate), importante para o agente]
+  const defs: [string, (x: number) => string, number, number, boolean][] = [
+    ['ATK', fmtInt, f[F.atk], i.atk, true],
+    ['HP', fmtInt, f[F.hp], i.hp, agent.specialty === 'rupture' || agent.specialty === 'defense'],
+    ['DEF', fmtInt, f[F.def], i.def, agent.specialty === 'defense'],
+    ['Taxa Crít.', fmtPct, f[F.crit_], i.crit_, !anomaly],
+    ['Dano Crít.', fmtPct, f[F.crit_dmg_], i.crit_dmg_, !anomaly],
+    [`Dano ${ATTRIBUTE_LABELS[agent.attribute]}`, fmtPct, dmg, dmg, true],
+    ['PEN Ratio', fmtPct, f[F.pen_], i.pen_, agent.specialty !== 'rupture'],
+    ['PEN', fmtInt, f[F.pen], i.pen, false],
+    ['Impacto', fmtInt, f[F.impact], i.impact, agent.specialty === 'stun'],
+    ['Prof. Anomalia', fmtInt, f[F.anomProf], i.anomProf, anomaly],
+    ['Maestria Anom.', fmtInt, f[F.anomMas], i.anomMas, anomaly],
+    ['Regen. Energia', fmtOne, f[F.enerRegen], i.enerRegen, false],
   ]
-  if (agent.specialty === 'rupture') stats.push(['Sheer Force', fmtInt(f[F.sheerForce]), true])
+  const extra: [string, string, boolean][] = []
+  if (agent.specialty === 'rupture') extra.push(['Sheer Force', fmtInt(f[F.sheerForce]), true])
   const anomCrit = full[IDX.anom_crit_] + f[F.anomCrit]
   const anomCritDmg = full[IDX.anom_crit_dmg_] + f[F.anomCritDmg]
-  if (anomCrit > 0) stats.push(['Crít. de Anomalia', `${fmtPct(Math.min(1, anomCrit))} / ${fmtPct(anomCritDmg)}`, true])
-  if (f[F.dmgExtra] > 0) stats.push(['Dano do kit (por stat)', fmtPct(f[F.dmgExtra]), true])
+  if (anomCrit > 0) extra.push(['Crít. de Anomalia', `${fmtPct(Math.min(1, anomCrit))} / ${fmtPct(anomCritDmg)}`, true])
+  if (f[F.dmgExtra] > 0) extra.push(['Dano do kit (por stat)', fmtPct(f[F.dmgExtra]), true])
+  extra.push(['Dano do combo', fmtDmg(ev.detail.total), true])
+  const up = (comb: number, init: number) => comb > init + 1e-6 * Math.max(1, Math.abs(init))
   return (
     <div className="sc-stats">
-      <h3>Stats em combate</h3>
+      <h3>Stats</h3>
       <dl>
-        {stats.map(([k, v, key]) => (
+        {defs.map(([k, fmt, , init, key]) => (
           <div key={k} className={key ? 'key' : undefined}>
             <dt>{k}</dt>
-            <dd>{v}</dd>
+            <dd>{fmt(init)}</dd>
+          </div>
+        ))}
+      </dl>
+      <p className="hint" style={{ marginTop: 6 }}>
+        Da ficha: agente nível 60, núcleo F, discos e W-Engine, sem os bônus de combate.
+      </p>
+      <h3 style={{ marginTop: 14 }}>Atributos de combate</h3>
+      <dl>
+        {defs.map(([k, fmt, comb, init, key]) => (
+          <div key={k} className={key ? 'key' : undefined}>
+            <dt>{k}</dt>
+            <dd className={up(comb, init) ? 'buffed' : undefined} title={up(comb, init) ? `Da ficha: ${fmt(init)}` : undefined}>
+              {up(comb, init) && <span aria-label="aumentado por bônus de combate">↑ </span>}
+              {fmt(comb)}
+            </dd>
+          </div>
+        ))}
+        {extra.map(([k, v, key]) => (
+          <div key={k} className={key ? 'key' : undefined}>
+            <dt>{k}</dt>
+            <dd className={k === 'Dano do combo' ? undefined : 'buffed'}>{v}</dd>
           </div>
         ))}
       </dl>
       <p className="hint">
-        No nível 60 com núcleo F e habilidades no 12, com discos, W-Engine, mindscape, refino e os buffs configurados no otimizador.
-        Passivas do kit e do W-Engine: veja “O que o cálculo sabe” mais abaixo.
+        ↑ marca o que subiu com os bônus de combate: passivas do agente e do W-Engine, mindscape, refino, sets e o time de referência. Veja “O que o
+        cálculo sabe” mais abaixo.
       </p>
     </div>
   )
 }
 
-function ScorePanel({ ev, onEdit }: { ev: Evaluation; onEdit: () => void }) {
+function ScorePanel({ ev, onEdit, teamOpen, onTeam }: { ev: Evaluation; onEdit: () => void; teamOpen: boolean; onTeam: () => void }) {
   const s = ev.score
   if (!s) return null
   return (
@@ -183,13 +210,21 @@ function ScorePanel({ ev, onEdit }: { ev: Evaluation; onEdit: () => void }) {
         ))}
       </div>
       <dl className="sc-facts">
+        <div className="sc-dmg">
+          <dt>Dano do combo</dt>
+          <dd>{fmtDmg(s.value)}</dd>
+        </div>
         <div>
           <dt>Dano vs. benchmark (100%)</dt>
-          <dd>{fmtPct(s.ofBenchmark)}</dd>
+          <dd>
+            {fmtPct(s.ofBenchmark)} <span className="muted">· {fmtDmg(s.benchmark.value)}</span>
+          </dd>
         </div>
         <div>
           <dt>Dano vs. perfeita (200%)</dt>
-          <dd>{fmtPct(s.ofPerfect)}</dd>
+          <dd>
+            {fmtPct(s.ofPerfect)} <span className="muted">· {fmtDmg(s.perfect.value)}</span>
+          </dd>
         </div>
         <div>
           <dt>Dano vs. perfeita com os seus sets</dt>
@@ -210,25 +245,27 @@ function ScorePanel({ ev, onEdit }: { ev: Evaluation; onEdit: () => void }) {
         <span className="muted">Sets</span>
         <SetsLine sets={{ four: s.sameSets.sets.four, two: s.sameSets.sets.two }} />
       </div>
+      <TeamRow open={teamOpen} onGear={onTeam} />
       {!s.verified && (
         <p className="hint">Discos não verificados (fora do UID): a faixa máxima, PHAETHON, só vale para discos importados do jogo pelo UID.</p>
       )}
       {s.missingSlots.length > 0 && <p className="warn">Faltam discos nos slots {s.missingSlots.join(', ')}: a nota conta esses slots como vazios.</p>}
       <p className="hint">
-        Avaliado com o combo de {ev.rowCount} {ev.rowCount === 1 ? 'golpe' : 'golpes'} do otimizador{ev.teamMode ? ', com os buffs do time' : ', solo'}.{' '}
+        Avaliado com o combo de {ev.rowCount} {ev.rowCount === 1 ? 'golpe' : 'golpes'} do otimizador{ev.teamMode ? ', no cenário de referência (time e inimigo fixos)' : ', solo'}.{' '}
         <button className="linkish" onClick={onEdit}>
-          Ajustar combo e time
+          Ajustar o combo
         </button>
       </p>
     </div>
   )
 }
 
+/** O primeiro ponto é o valor inicial do substat (fixo, vem com o disco); os demais são upgrades (aleatórios). */
 function rollPips(n: number) {
   return (
-    <span className="pips" aria-hidden>
+    <span className="pips" role="img" aria-label={`1 valor inicial e ${Math.max(0, n - 1)} upgrades`} title={`1 valor inicial + ${Math.max(0, n - 1)} upgrades`}>
       {Array.from({ length: n }, (_, i) => (
-        <i key={i} />
+        <i key={i} className={i === 0 ? 'base' : undefined} />
       ))}
     </span>
   )
@@ -282,7 +319,10 @@ function DiscCard({ ds, weights, capped }: { ds: DiscScore; weights: Record<Disc
       </ul>
       <footer>
         <span>
-          <b>{fmtOne(ds.usefulRolls)}</b> de {fmtOne(ds.maxUsefulRolls)} rolls úteis
+          <b>{fmtOne(ds.usefulRolls)}</b> de {fmtOne(ds.maxUsefulRolls)} rolls úteis{' '}
+          <small className="muted">
+            (inicial {fmtOne(ds.initialUseful)} + upgrades {fmtOne(ds.usefulRolls - ds.initialUseful)})
+          </small>
         </span>
         {ds.upside > 0.005 && <span className="muted">perfeito: +{fmtPct(ds.upside)}</span>}
       </footer>
@@ -309,7 +349,7 @@ function RollsCompare({ ev }: { ev: Evaluation }) {
     <div>
       <h3>Rolls por substat</h3>
       <p className="hint" style={{ marginTop: 0 }}>
-        Barra cheia: os seus. Contorno: a build perfeita. O peso é quanto dano 1 roll daquele stat dá agora, comparado ao melhor.
+        Barra cheia: os seus (valor inicial + upgrades). Contorno: a build perfeita. O peso é quanto dano 1 roll daquele stat dá agora, comparado ao melhor.
       </p>
       <ul className="rolls">
         {keys.map((k) => (
@@ -407,6 +447,22 @@ const SOURCE_LABEL: Record<string, string> = {
   'final.sheerForce': 'Sheer Force',
   'final.pen_': 'PEN Ratio',
 }
+/** Substats que aumentam cada stat de origem das conversões do kit. */
+const SOURCE_SUB: Record<string, DiscSubKey[]> = {
+  'final.atk': ['atk_', 'atk'],
+  'initial.atk': ['atk_', 'atk'],
+  'final.hp': ['hp_', 'hp'],
+  'initial.hp': ['hp_', 'hp'],
+  'final.def': ['def_', 'def'],
+  'initial.def': ['def_', 'def'],
+  'final.anomProf': ['anomProf'],
+  'initial.anomProf': ['anomProf'],
+  'final.crit_dmg_': ['crit_dmg_'],
+  'initial.crit_dmg_': ['crit_dmg_'],
+  'final.crit_': ['crit_'],
+  'initial.crit_': ['crit_'],
+  'final.pen_': ['pen'],
+}
 const fmtSource = (src: string, x: number) => (src.endsWith('crit_') || src.endsWith('crit_dmg_') || src.endsWith('pen_') ? fmtPct(x) : src.endsWith('enerRegen') ? fmtOne(x) : fmtInt(x))
 
 /** Rolls e stats que não aumentam o dano: acima de um teto ou sem efeito para o agente. */
@@ -421,11 +477,14 @@ function WastePanel({ ev }: { ev: Evaluation }) {
   const uselessRolls = useless.reduce((a, w) => a + w.rolls, 0)
   const best = useless.find((w) => w.moveTo)?.moveTo ?? caps.find((w) => w.moveTo)?.moveTo ?? null
   const cr = ev.detail?.finals[F.crit_] ?? 0
-  const nothing = !caps.length && !convCaps.length && !useless.length
+  const nothing = !caps.length && !useless.length
   return (
     <div className="sc-waste">
       <h3>Stats sobrando</h3>
-      {nothing && <p className="hint">Nenhum stat passou do teto e nenhum roll está em stat sem efeito para este agente.</p>}
+      <p className="hint" style={{ marginTop: 0 }}>
+        Só a Taxa Crít. tem teto de verdade (100%). Os outros stats essenciais do agente continuam valendo mesmo depois de o efeito do kit chegar no máximo.
+      </p>
+      {nothing && <p className="hint">Nenhum roll sobrando: a Taxa Crít. não passou de 100% e nenhum roll está em stat sem efeito para este agente.</p>}
       <ul className="waste-list">
         {caps.map((w) => (
           <li key={w.key} className="waste-cap">
@@ -439,13 +498,20 @@ function WastePanel({ ev }: { ev: Evaluation }) {
             )}
           </li>
         ))}
-        {convCaps.map(({ c, line }) => (
-          <li key={line!.key} className="waste-cap">
-            <b>{line!.label}</b>: já está no máximo. {SOURCE_LABEL[line!.conversion!.source] ?? line!.conversion!.source} em{' '}
-            {fmtSource(line!.conversion!.source, c.source)}; o efeito para de crescer em {fmtSource(line!.conversion!.source, c.saturation)}. O que passar
-            disso só conta se o stat servir para outra coisa no kit.
-          </li>
-        ))}
+        {convCaps.map(({ c, line }) => {
+          const src = line!.conversion!.source
+          const sub = SOURCE_SUB[src]
+          const direct = sub ? sub.filter((k) => s.weights[k] > 0.02) : []
+          return (
+            <li key={line!.key} className="waste-info">
+              <b>{line!.label}</b>: efeito do kit no máximo. {SOURCE_LABEL[src] ?? src} em {fmtSource(src, c.source)}; o efeito para de crescer em{' '}
+              {fmtSource(src, c.saturation)}.{' '}
+              {direct.length > 0
+                ? `Não é sobra: ${direct.map((k) => SUB_LABELS[k]).join(' e ')} continua aumentando o dano direto do agente.`
+                : 'O que passar disso só conta se o stat servir para outra coisa no kit.'}
+            </li>
+          )
+        })}
         {useless.length > 0 && (
           <li className="waste-useless">
             <b>{fmtOne(uselessRolls)} rolls</b> em stats sem efeito para {AGENT_BY_KEY[ev.agentKey]?.name}:{' '}
@@ -468,8 +534,7 @@ function Explainer() {
     <details className="explain">
       <summary>Como a nota é calculada</summary>
       <p>
-        A nota segue o Benchmark Scoring do Fribbels (HSR Optimizer), adaptado ao ZZZ. O dano do combo, com o mesmo W-Engine, nível, kit, time e
-        buffs, é comparado com três builds geradas na hora, todas com os sets e as mains de referência (os seus sets, se estiverem entre os recomendados
+        A nota segue o Benchmark Scoring do Fribbels (HSR Optimizer), adaptado ao ZZZ. O dano do combo, no cenário de referência (inimigo e time fixos, veja o painel acima), com o mesmo W-Engine, nível e kit, é comparado com três builds geradas na hora, todas com os sets e as mains de referência (os seus sets, se estiverem entre os recomendados
         pelos guias; senão, os melhores recomendados):
       </p>
       <ul>
@@ -477,12 +542,12 @@ function Explainer() {
           <b>0% (base):</b> nenhum substat.
         </li>
         <li>
-          <b>100% (benchmark):</b> uma build forte mas realista. São 48 rolls (8 por disco); antes, 2 rolls vão para cada tipo de substat; o resto vai
-          para onde dá mais dano, com retorno decrescente acima de 12 rolls num stat (menos 2 por disco com a mesma main) e no máximo 10 rolls em
-          ATK, HP ou DEF fixos.
+          <b>100% (benchmark):</b> uma build forte mas realista. Cada disco começa com 4 substats fixos (1 roll cada, escolhidos os melhores) e ganha 5
+          upgrades aleatórios entre eles; como o sorteio é aleatório, cada um dos 4 recebe em média 5/4 de roll a mais (valor esperado), em vez de
+          todos os upgrades irem para o melhor stat.
         </li>
         <li>
-          <b>200% (perfeita):</b> 54 rolls (9 por disco) distribuídos no melhor lugar, sem penalidade.
+          <b>200% (perfeita):</b> 54 rolls (9 por disco) distribuídos no melhor lugar, com sorte máxima: todos os upgrades no melhor stat do disco.
         </li>
       </ul>
       <p>
@@ -505,6 +570,7 @@ function Explainer() {
 
 export function BuildsPage({ onOptimize }: { onOptimize: () => void }) {
   const state = useStore()
+  const [teamOpen, setTeamOpen] = useState(false)
   const { discs, agentKey, setAgent } = state
   const roster = useMemo(() => equippedAgents(discs), [discs])
   const evals = useMemo(() => roster.map((k) => evaluateAgent(state, k)), [state, roster])
@@ -526,7 +592,7 @@ export function BuildsPage({ onOptimize }: { onOptimize: () => void }) {
           {ev.detail ? (
             <>
               <StatsPanel ev={ev} />
-              <ScorePanel ev={ev} onEdit={onOptimize} />
+              <ScorePanel ev={ev} onEdit={onOptimize} teamOpen={teamOpen} onTeam={() => setTeamOpen((o) => !o)} />
             </>
           ) : (
             <div className="sc-nodiscs">
@@ -541,6 +607,7 @@ export function BuildsPage({ onOptimize }: { onOptimize: () => void }) {
             </div>
           )}
         </div>
+        {teamOpen && <ReferenceScenario onClose={() => setTeamOpen(false)} />}
         {ev.score && (
           <>
             <div className="sc-discs">

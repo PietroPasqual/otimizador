@@ -8,6 +8,7 @@ import { type AgentProgress, accountProgress } from '../games/zzz/level'
 import { AGENT_PRESETS } from '../games/zzz/kit'
 import { defaultSetControls } from '../games/zzz/sets'
 import { emptyManualStats, type TeammateConfig } from '../games/zzz/team'
+import { ruleTeam } from '../games/zzz/teamRules'
 import type { ComboRow, CritMode, Disc, DiscMainKey, EnemyConfig, MinConstraint } from '../games/zzz/types'
 
 export interface ManualBuff {
@@ -39,6 +40,12 @@ export interface ImportedProfile {
   agents: string[]
 }
 
+/** Time do cenário de referência de um agente: colegas com stats fixos e o Bangboo (bônus digitados, sem dados no Zenless Optimizer). */
+export interface BenchSetup {
+  team: TeammateConfig[]
+  bangboo: { name: string; buffs: ManualBuff[] }
+}
+
 export interface AppState {
   view: View
   discs: Disc[]
@@ -55,6 +62,8 @@ export interface AppState {
   rowsByAgent: Record<string, ComboRow[]>
   mode: 'solo' | 'team'
   teammates: TeammateConfig[]
+  /** Time de referência editado, por agente avaliado. Sem entrada: vale a regra do agente (teamRules.ts). */
+  benchByAgent: Record<string, BenchSetup>
   manualBuffs: ManualBuff[]
   enemy: EnemyConfig
   critMode: CritMode
@@ -72,6 +81,9 @@ export interface AppState {
   setRows: (rows: ComboRow[]) => void
   setMode: (mode: 'solo' | 'team') => void
   updateTeammate: (i: number, patch: Partial<TeammateConfig>) => void
+  updateBenchTeammate: (agentKey: string, i: number, patch: Partial<TeammateConfig>) => void
+  resetBenchTeam: (agentKey: string) => void
+  setBenchBangboo: (agentKey: string, patch: Partial<BenchSetup['bangboo']>) => void
   setManualBuffs: (buffs: ManualBuff[]) => void
   setEnemy: (patch: Partial<EnemyConfig>) => void
   setCritMode: (mode: CritMode) => void
@@ -89,6 +101,32 @@ const emptyTeammate = (agentKey: string | null): TeammateConfig => ({
   manual: emptyManualStats(),
   manualFourSet: null,
 })
+
+/** Time de referência de um agente: o editado ou, sem edição, o da regra dele. */
+const ruleSetups = new Map<string, BenchSetup>()
+export const benchFor = (benchByAgent: Record<string, BenchSetup>, agentKey: string): BenchSetup => {
+  const own = benchByAgent[agentKey]
+  if (own) return own
+  // em cache: o seletor do estado precisa devolver sempre o mesmo objeto enquanto nada muda
+  let rule = ruleSetups.get(agentKey)
+  if (!rule) {
+    rule = { team: ruleTeam(agentKey), bangboo: { name: '', buffs: [] } }
+    ruleSetups.set(agentKey, rule)
+  }
+  return rule
+}
+
+function patchTeammate(list: TeammateConfig[], i: number, patch: Partial<TeammateConfig>, wengineByAgent: Record<string, string>): TeammateConfig[] {
+  return list.map((t, j) => {
+    if (j !== i) return t
+    const next = { ...t, ...patch }
+    if (patch.agentKey !== undefined && patch.agentKey !== t.agentKey && patch.wengineKey === undefined) {
+      const agent = patch.agentKey ? AGENT_BY_KEY[patch.agentKey] : null
+      next.wengineKey = agent ? (wengineByAgent[agent.key] ?? defaultWengineFor(agent)) : null
+    }
+    return next
+  })
+}
 
 export const defaultFilters = (): FilterState => ({
   setFour: null,
@@ -118,6 +156,7 @@ export const useStore = create<AppState>()(
       rowsByAgent: { [initialAgent.key]: defaultRows(initialAgent) },
       mode: 'solo',
       teammates: [emptyTeammate('Lycaon'), emptyTeammate('AstraYao')],
+      benchByAgent: {},
       manualBuffs: [],
       enemy: { def: 953, res: 0, stunned: false, stunMultiplier: 150 },
       critMode: 'avg',
@@ -196,18 +235,22 @@ export const useStore = create<AppState>()(
         }),
       setRows: (rows) => set((s) => ({ rowsByAgent: { ...s.rowsByAgent, [s.agentKey]: rows } })),
       setMode: (mode) => set({ mode }),
-      updateTeammate: (i, patch) =>
+      updateTeammate: (i, patch) => set((s) => ({ teammates: patchTeammate(s.teammates, i, patch, s.wengineByAgent) })),
+      updateBenchTeammate: (agentKey, i, patch) =>
         set((s) => {
-          const teammates = s.teammates.map((t, j) => {
-            if (j !== i) return t
-            const next = { ...t, ...patch }
-            if (patch.agentKey !== undefined && patch.agentKey !== t.agentKey && patch.wengineKey === undefined) {
-              const agent = patch.agentKey ? AGENT_BY_KEY[patch.agentKey] : null
-              next.wengineKey = agent ? (s.wengineByAgent[agent.key] ?? defaultWengineFor(agent)) : null
-            }
-            return next
-          })
-          return { teammates }
+          const cur = benchFor(s.benchByAgent, agentKey)
+          return { benchByAgent: { ...s.benchByAgent, [agentKey]: { ...cur, team: patchTeammate(cur.team, i, patch, s.wengineByAgent) } } }
+        }),
+      resetBenchTeam: (agentKey) =>
+        set((s) => {
+          const { [agentKey]: _drop, ...rest } = s.benchByAgent
+          void _drop
+          return { benchByAgent: rest }
+        }),
+      setBenchBangboo: (agentKey, patch) =>
+        set((s) => {
+          const cur = benchFor(s.benchByAgent, agentKey)
+          return { benchByAgent: { ...s.benchByAgent, [agentKey]: { ...cur, bangboo: { ...cur.bangboo, ...patch } } } }
         }),
       setManualBuffs: (manualBuffs) => set({ manualBuffs }),
       setEnemy: (patch) => set((s) => ({ enemy: { ...s.enemy, ...patch } })),

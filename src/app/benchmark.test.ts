@@ -1,0 +1,133 @@
+import { describe, expect, it } from 'vitest'
+import { sampleInventory } from '../games/zzz/sampleBuilds'
+import { AGENT_BY_KEY } from '../games/zzz/data'
+import { ROLE_OVERRIDES, ruleTeam, ruleTeammates, teamRuleText } from '../games/zzz/teamRules'
+import { useStore } from '../state/store'
+import { BENCH_ENEMY, benchmarkScenario, benchStatsFor } from './benchmark'
+import { DEFAULT_KIT_OPTIONS, GENERATED_AGENTS, resolveKit } from '../games/zzz/kit'
+import { evaluateAgent, stateFor } from './evaluate'
+import { kitFor } from './optimize'
+
+const base = () => useStore.getState()
+
+describe('cenário de referência da avaliação de builds', () => {
+  it('o inimigo é fixo (DEF 953, sem resistência, atordoado), não o do otimizador', () => {
+    const s = { ...base(), enemy: { def: 0, res: 0.5, stunned: false, stunMultiplier: 100 } }
+    const sc = benchmarkScenario(s, 'Ellen')
+    expect(sc.enemy).toEqual(BENCH_ENEMY)
+    expect(sc.enemy).toMatchObject({ def: 953, res: 0, stunned: true, stunMultiplier: 150 })
+    expect(sc.mode).toBe('team')
+  })
+
+  it('os colegas têm stats fixos da build de benchmark, que não dependem dos discos da conta', () => {
+    const inv = sampleInventory(3)
+    const a = { ...base(), discs: [] as typeof inv.discs }
+    const b = { ...base(), discs: inv.discs }
+    const ta = benchmarkScenario(a, 'Ellen').teammates
+    const tb = benchmarkScenario(b, 'Ellen').teammates
+    expect(ta.length).toBe(2)
+    expect(tb.map((t) => t.manual)).toEqual(ta.map((t) => t.manual))
+    for (const t of ta) {
+      expect(t.source).toBe('manual')
+      expect(t.manual.atk).toBeGreaterThan(1000)
+      expect(t.manual.crit_).toBeGreaterThan(0.2)
+    }
+  })
+
+  it('o agente avaliado nunca é colega de si mesmo, e sem regra própria vale a padrão (Jane, de Anomalia: atordoador e suporte)', () => {
+    expect(ROLE_OVERRIDES.Jane).toBeUndefined()
+    expect(benchmarkScenario(base(), 'Jane').teammates.map((t) => t.agentKey)).toEqual(['Lycaon', 'AstraYao'])
+    for (const k of Object.keys(AGENT_BY_KEY)) {
+      const mates = ruleTeammates(k)
+      expect(mates, k).not.toContain(k)
+      expect(new Set(mates).size, k).toBe(mates.length)
+    }
+  })
+
+  it('times do Prydwen: Claret, Severian e Dialyn recebem os colegas recomendados', () => {
+    expect(ruleTeammates('Claret')).toEqual(['Norma', 'Rina'])
+    expect(ruleTeammates('Severian')).toEqual(['Roxy', 'Rina'])
+    expect(ruleTeammates('Dialyn')).toEqual(['YeShunguang', 'Yixuan'])
+    expect(benchmarkScenario(base(), 'Claret').teammates.map((t) => t.agentKey)).toEqual(['Norma', 'Rina'])
+  })
+
+  it('todo time de ROLE_OVERRIDES existe, tem 2 colegas e cumpre ao menos uma condição de composição do kit', () => {
+    const conds = (o: unknown, acc: [string, string][] = []): [string, string][] => {
+      if (Array.isArray(o)) o.forEach((v) => conds(v, acc))
+      else if (o && typeof o === 'object') {
+        const tc = (o as { teamCount?: Record<string, string> }).teamCount
+        if (tc) acc.push(...(Object.entries(tc) as [string, string][]))
+        Object.values(o).forEach((v) => conds(v, acc))
+      }
+      return acc
+    }
+    for (const [k, roles] of Object.entries(ROLE_OVERRIDES)) {
+      expect(AGENT_BY_KEY[k], k).toBeTruthy()
+      expect(roles, k).toHaveLength(2)
+      if (k === 'Remielle') continue
+      const mates = ruleTeammates(k)
+      expect(mates, k).toHaveLength(2)
+      const need = conds(GENERATED_AGENTS[k]?.buffs)
+      if (need.length === 0) continue
+      const met = need.filter(([t, v]) => mates.some((m) => (AGENT_BY_KEY[m] as unknown as Record<string, string>)[t] === v))
+      expect(met.length, `${k}: ${mates.join(' + ')}`).toBeGreaterThan(0)
+    }
+  })
+
+  it('regras por agente: Remielle usa 3 agentes de Anomalia; atacante usa atordoador e suporte', () => {
+    const rem = ruleTeammates('Remielle')
+    expect(rem).toHaveLength(2)
+    expect(rem).not.toContain('Remielle')
+    for (const k of rem) expect(AGENT_BY_KEY[k].specialty).toBe('anomaly')
+    expect(teamRuleText('Remielle')).toBe('3 agentes de Anomalia (o agente + 2)')
+    const ellen = ruleTeammates('Ellen').map((k) => AGENT_BY_KEY[k].specialty)
+    expect(ellen).toEqual(['stun', 'support'])
+    // o cenário usa a regra do agente, e cada agente tem o seu time
+    expect(benchmarkScenario(base(), 'Remielle').teammates.map((t) => t.agentKey)).toEqual(rem)
+    expect(benchmarkScenario(base(), 'Ellen').teammates.map((t) => t.agentKey)).not.toEqual(rem)
+  })
+
+  it('o time editado de um agente não muda o de outro', () => {
+    const edited = { ...base(), benchByAgent: { Ellen: { team: [], bangboo: { name: '', buffs: [] } } } }
+    expect(benchmarkScenario(edited, 'Ellen').teammates).toHaveLength(0)
+    expect(benchmarkScenario(edited, 'Jane').teammates.length).toBeGreaterThan(0)
+  })
+
+  it('a nota de um agente não muda com os discos que os colegas têm na conta', () => {
+    const inv = sampleInventory(5)
+    const ellen = inv.discs.filter((d) => d.location === 'Ellen')
+    expect(ellen.length).toBeGreaterThan(0)
+    const withOthers = evaluateAgent({ ...base(), discs: inv.discs }, 'Ellen')
+    const onlyEllen = evaluateAgent({ ...base(), discs: ellen }, 'Ellen')
+    expect(withOthers.score!.normalized).toBeCloseTo(onlyEllen.score!.normalized, 9)
+  })
+
+  it('stats de benchmark de um agente de suporte: ATK e Taxa Crít. razoáveis e set de time só se tiver', () => {
+    const b = benchStatsFor(base(), 'AstraYao', null)
+    expect(b.stats.atkInitial).toBeGreaterThan(1500)
+    expect(b.stats.crit_).toBeLessThanOrEqual(1.5)
+  })
+
+  it('os bônus do Bangboo entram no cenário como buffs e aumentam o dano', () => {
+    const inv = sampleInventory(5)
+    const discs = inv.discs.filter((d) => d.location === 'Ellen')
+    const none = evaluateAgent({ ...base(), discs }, 'Ellen')
+    const withBb = { ...base(), discs, benchByAgent: { Ellen: { team: ruleTeam('Ellen'), bangboo: { name: 'Teste', buffs: [{ id: 'x', label: 'ATK', stat: 'c_atk_' as const, value: 0.3 }] } } } }
+    const sc = benchmarkScenario(withBb, 'Ellen')
+    expect(sc.manualBuffs.map((b) => b.label)).toEqual(['Bangboo Teste: ATK'])
+    expect(evaluateAgent(withBb, 'Ellen').detail!.total).toBeGreaterThan(none.detail!.total * 1.05)
+  })
+
+  it('Remielle: o ATK do time é 6% / 12% / 40% do ATK inicial com 1 / 2 / 3 agentes de Anomalia (regra de 3 anomalias = 40%)', () => {
+    const pct = (team: string[]) => {
+      const kit = resolveKit('Remielle', null, undefined, { ...DEFAULT_KIT_OPTIONS, team: team.map((k) => AGENT_BY_KEY[k]) })
+      return kit.lines.find((l) => l.conversion)?.conversion?.b
+    }
+    expect(pct(['Remielle', 'Lycaon', 'AstraYao'])).toBeCloseTo(0.06, 9)
+    expect(pct(['Remielle', 'Vivian', 'AstraYao'])).toBeCloseTo(0.12, 9)
+    expect(pct(['Remielle', 'Vivian', 'Burnice'])).toBeCloseTo(0.4, 9)
+    // no cenário de referência a regra monta o time de 3 anomalias
+    const sc = benchmarkScenario(stateFor(base(), 'Remielle'), 'Remielle')
+    expect(kitFor(sc).lines.find((l) => l.conversion)?.conversion?.b).toBeCloseTo(0.4, 9)
+  })
+})

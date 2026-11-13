@@ -12,9 +12,13 @@ import type { AgentData, Disc } from './types'
 export interface TeammateConfig {
   agentKey: string | null
   wengineKey: string | null
-  source: 'equipped' | 'manual'
+  /** equipped: discos do inventário; manual: stats digitados; benchmark: build de benchmark (100%) do próprio agente, igual para toda conta. */
+  source: 'equipped' | 'manual' | 'benchmark'
   manual: TeammateStats
   manualFourSet: string | null
+  /** Só no time de referência: mindscape e refino do colega (padrão M0 e R1). */
+  mindscape?: number
+  refine?: number
 }
 
 export interface BuffLine {
@@ -59,7 +63,8 @@ export function equippedDiscs(agentKey: string, discs: Disc[]): Disc[] {
 export function computeTeammate(tm: TeammateConfig, discs: Disc[], progress?: AgentProgress): TeammateInfo | null {
   const agent = tm.agentKey ? AGENT_BY_KEY[tm.agentKey] : undefined
   if (!agent) return null
-  if (tm.source === 'manual') {
+  // 'benchmark' chega aqui já resolvido em stats manuais (app/benchmark.ts)
+  if (tm.source === 'manual' || tm.source === 'benchmark') {
     return { agent, stats: tm.manual, fourSets: tm.manualFourSet ? [tm.manualFourSet] : [], discs: [], missingSlots: [] }
   }
   const wengine = tm.wengineKey ? WENGINE_BY_KEY[tm.wengineKey] ?? null : null

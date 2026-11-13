@@ -1,4 +1,4 @@
-import { type BuildDetail } from '../games/zzz/calc'
+import { type BuildDetail, type InitialStats, initialStats } from '../games/zzz/calc'
 import { AGENT_BY_KEY, defaultWengineFor } from '../games/zzz/data'
 import { defaultRows } from '../games/zzz/defaults'
 import type { AgentProgress } from '../games/zzz/level'
@@ -9,12 +9,15 @@ import { equippedDiscs } from '../games/zzz/team'
 import type { Disc } from '../games/zzz/types'
 import type { AppState } from '../state/store'
 import { buildInput, kitFor, teamContext } from './optimize'
+import { benchmarkScenario } from './benchmark'
 
 export interface Evaluation {
   agentKey: string
   wengineKey: string | null
   discs: Disc[]
   detail: BuildDetail | null
+  /** Stats da ficha, sem os bônus de combate. */
+  initial: InitialStats | null
   score: BuildScore | null
   error: string | null
   teamMode: boolean
@@ -36,7 +39,7 @@ export function stateFor(state: AppState, agentKey: string): AppState {
 }
 
 export function evaluateAgent(state: AppState, agentKey: string): Evaluation {
-  const s = stateFor(state, agentKey)
+  const s = benchmarkScenario(stateFor(state, agentKey), agentKey)
   const discs = equippedDiscs(agentKey, state.discs)
   const base = {
     agentKey,
@@ -47,14 +50,15 @@ export function evaluateAgent(state: AppState, agentKey: string): Evaluation {
     progress: state.progressByAgent[agentKey] ?? null,
     kit: kitFor(s),
   }
-  if (!discs.length) return { ...base, detail: null, score: null, error: null }
+  if (!discs.length) return { ...base, detail: null, initial: null, score: null, error: null }
   try {
     const input = buildInput(s, teamContext(s))
     const prep = prepareZzz({ ...input, discs: [] })
     const rec = recommendedFor(agentKey)
-    return { ...base, detail: describeDiscs(prep, discs), score: scoreBuild(prep, discs, undefined, rec, { verified: isVerified(discs) }), error: null }
+    const detail = describeDiscs(prep, discs)
+    return { ...base, detail, initial: initialStats(detail.full, prep.config.base), score: scoreBuild(prep, discs, undefined, rec, { verified: isVerified(discs) }), error: null }
   } catch (e) {
-    return { ...base, detail: null, score: null, error: e instanceof Error ? e.message : String(e) }
+    return { ...base, detail: null, initial: null, score: null, error: e instanceof Error ? e.message : String(e) }
   }
 }
 

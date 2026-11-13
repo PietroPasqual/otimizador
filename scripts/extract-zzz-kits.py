@@ -191,7 +191,7 @@ class Parser:
             return {"s": v}
         if k == "id":
             if v in ("true", "false"):
-                return {"b": v == "true"}
+                return {"bool": v == "true"}
             if v in ("undefined", "null"):
                 return {"undef": True}
             return {"id": v}
@@ -377,8 +377,9 @@ def resolve(e, ctx, scope):
         return e["n"]
     if "s" in e:
         return {"str": e["s"]}
-    if "b" in e:
-        return 1.0 if e["b"] else 0.0
+    if "bool" in e:
+        # (não usar a chave "b": todo nó binário tem um "b", o operando direito)
+        return 1.0 if e["bool"] else 0.0
     if "undef" in e:
         return None
     if "neg" in e:

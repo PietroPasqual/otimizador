@@ -3,13 +3,14 @@ import { join } from 'node:path'
 import { describe, expect, it } from 'vitest'
 import { searchAll } from '../../core/solver/bnb'
 import { pruneDominated, sortCandidates } from '../../core/solver/reduce'
-import { compileZzz } from './calc'
+import { compileZzz, withFrozenSteps } from './calc'
 import { AGENTS, AGENT_BY_KEY, defaultWengineFor, WENGINES } from './data'
 import { defaultRows } from './defaults'
-import { prepareZzz, type ZzzOptimizeInput } from './problem'
+import { fullVector, prepareZzz, type ZzzOptimizeInput } from './problem'
 import { sampleDiscs } from './sample'
 import { sampleInventory } from './sampleBuilds'
-import { BUILD_GRADES, discGradeOf, gradeOf, greedySubs, makeFullEvaluator, newScoreCache, perfectBuild, scoreBuild } from './score'
+import { BUILD_GRADES, discGradeOf, gradeOf, greedySubs, makeFullEvaluator, newScoreCache, perfectBuild, scoreBuild, subWeights, expectedSubs } from './score'
+import { IDX } from './layout'
 import { DISC_SETS, defaultSetControls } from './sets'
 import type { Disc, DiscMainKey } from './types'
 
@@ -41,6 +42,49 @@ const input = (agentKey: string, discs: Disc[]): ZzzOptimizeInput => {
 }
 
 describe('nota da build', () => {
+  it('benchmark: 4 substats iniciais por disco com os 5 upgrades em valor esperado (54 rolls no total)', () => {
+    const prep = prepareZzz(input('Claret', []))
+    const ev = makeFullEvaluator(prep.config)
+    const mains: DiscMainKey[] = ['hp', 'atk', 'def', 'def_', 'electric_dmg_', 'def_']
+    const r = expectedSubs(ev, Float64Array.from(prep.config.constants), mains)
+    expect(r.rolls.reduce((a, b) => a + b, 0)).toBeCloseTo(54, 6)
+    // cada stat aparece em no máximo 6 discos, 2,25 rolls em cada
+    for (const n of r.rolls) expect(n / 2.25).toBeLessThanOrEqual(6 + 1e-9)
+    const perfect = greedySubs(ev, Float64Array.from(prep.config.constants), mains)
+    expect(r.value).toBeLessThanOrEqual(perfect.value)
+  })
+
+  it('Claret: o peso dos substats não dá salto ao cruzar o degrau de 1800 DEF da Thorned Rose', () => {
+    const discs = sampleDiscs(60, 3).slice(0, 6)
+    const prep = prepareZzz(input('Claret', discs))
+    const ev = makeFullEvaluator(prep.config)
+    const base = fullVector(prep, discs)
+    const weightsAt = (extraDef: number) => {
+      const v = Float64Array.from(base)
+      v[IDX.ind_thorned] = 1
+      v[IDX.def] += extraDef
+      return withFrozenSteps(v, prep.config, () => subWeights(ev, Float64Array.from(v)))
+    }
+    // acha o ajuste de DEF que deixa a build logo abaixo de 1800 e logo acima
+    let lo = -2000
+    let hi = 0
+    const dmgAt = (x: number) => {
+      const v = Float64Array.from(base)
+      v[IDX.ind_thorned] = 1
+      v[IDX.def] += x
+      return ev(v)
+    }
+    for (let i = 0; i < 60; i++) {
+      const mid = (lo + hi) / 2
+      const step = dmgAt(mid + 1) / dmgAt(mid)
+      if (step > 1.02) hi = mid
+      else lo = mid
+    }
+    const below = weightsAt(lo - 1)
+    const above = weightsAt(hi + 1)
+    for (const k of ['crit_', 'crit_dmg_', 'def', 'pen'] as const) expect(Math.abs(below[k] - above[k])).toBeLessThan(0.2)
+  })
+
   it('a distribuição gulosa usa no máximo 54 rolls e 6 por disco em cada stat', () => {
     const prep = prepareZzz(input('Ellen', []))
     const ev = makeFullEvaluator(prep.config)

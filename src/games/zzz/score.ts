@@ -1,4 +1,4 @@
-import { compileConversions, compileRow, computeFinals, conversionStates, type ConversionState, F, FINAL_COUNT, rowDamage, type ZzzEvalConfig } from './calc'
+import { withFrozenSteps, compileConversions, compileRow, computeFinals, conversionStates, type ConversionState, F, FINAL_COUNT, rowDamage, type ZzzEvalConfig } from './calc'
 import { mainStatValue, SLOT_MAIN_KEYS, SUB_ROLL } from './discs'
 import { DISC_STAT_TO_KEY, FULL_DIMS, IDX } from './layout'
 import { fullVector, type ZzzPrepared } from './problem'
@@ -106,6 +106,8 @@ export interface IdealBuild {
 export interface DiscScore {
   disc: Disc
   usefulRolls: number
+  /** Parte de usefulRolls que vem do valor inicial dos substats (fixo); o resto são upgrades (aleatórios). */
+  initialUseful: number
   maxUsefulRolls: number
   ratio: number
   grade: Grade
@@ -119,7 +121,7 @@ export interface DiscScore {
 }
 
 export interface WasteItem {
-  /** cap: stat útil que passou do teto (ex.: Taxa Crít. acima de 100%); useless: stat que não faz nada para o agente. */
+  /** cap: Taxa Crít. acima de 100% (o único stat com teto de verdade); useless: stat que não faz nada para o agente. */
   kind: 'cap' | 'useless'
   key: DiscSubKey
   /** Rolls (em rolls de disco S) que podem sair sem perder dano. */
@@ -197,12 +199,27 @@ export interface RollRules {
   floor: number
   /** Retorno decrescente do Fribbels: acima de 12 - 2·(mains iguais) rolls, os excedentes valem excesso^0,75. */
   diminishing: boolean
-  /** Teto de rolls em ATK/HP/DEF fixos (10 no benchmark). */
+  /** Teto de rolls em ATK/HP/DEF fixos. */
   flatCap: number
+  /**
+   * Os 4 substats iniciais de cada disco são escolhidos (valem 1 roll cada), mas os 5 upgrades são aleatórios entre
+   * esses 4: cada substat recebe, em média, 5/4 de roll a mais. Usa o valor esperado em vez de mandar todos os
+   * upgrades para o melhor stat.
+   */
+  expected?: boolean
+  /**
+   * Olha vários rolls à frente ao escolher onde pôr o próximo. Efeitos do kit que só começam acima de um valor (ex.:
+   * Dano Crít. do JuFufu acima de 2800 de ATK, Taxa Crít. de anomalia da Jane acima de 120 de Proficiência) não dão
+   * ganho no 1º roll, e a escolha gulosa de 1 em 1 nunca chegaria lá. Usa o melhor ganho médio por roll entre
+   * LOOKAHEAD rolls seguidos.
+   */
+  lookahead?: boolean
 }
 
-export const PERFECT_RULES: RollRules = { rollsPerDisc: ROLLS_PER_DISC, floor: 0, diminishing: false, flatCap: Infinity }
-export const BENCHMARK_RULES: RollRules = { rollsPerDisc: 8, floor: 2, diminishing: true, flatCap: 10 }
+export const LOOKAHEAD = [1, 2, 3, 4, 6, 9, 12]
+
+export const PERFECT_RULES: RollRules = { rollsPerDisc: ROLLS_PER_DISC, floor: 0, diminishing: false, flatCap: Infinity, lookahead: true }
+export const BENCHMARK_RULES: RollRules = { rollsPerDisc: ROLLS_PER_DISC, floor: 0, diminishing: false, flatCap: Infinity, expected: true }
 
 const FLAT_SUBS = new Set<DiscSubKey>(['hp', 'atk', 'def'])
 
@@ -213,6 +230,14 @@ const FLAT_SUBS = new Set<DiscSubKey>(['hp', 'atk', 'def'])
  * retorno decrescente.
  */
 export function greedySubs(evaluate: EvalFn, start: Float64Array, mains: DiscMainKey[], rules: RollRules = PERFECT_RULES): { value: number; rolls: number[] } {
+  const plain = greedyPass(evaluate, start, mains, { ...rules, lookahead: false })
+  if (!rules.lookahead) return plain
+  // o olhar à frente nunca pode piorar o resultado: fica com o melhor dos dois
+  const ahead = greedyPass(evaluate, start, mains, rules)
+  return ahead.value > plain.value ? ahead : plain
+}
+
+function greedyPass(evaluate: EvalFn, start: Float64Array, mains: DiscMainKey[], rules: RollRules): { value: number; rolls: number[] } {
   const ROLLS_PER_DISC = rules.rollsPerDisc
   const cur = Float64Array.from(start)
   const nD = mains.length
@@ -281,10 +306,15 @@ export function greedySubs(evaluate: EvalFn, start: Float64Array, mains: DiscMai
         continue
       }
       const i = SUB_IDX[k]
-      const delta = (eff(k, totals[k] + 1) - eff(k, totals[k])) * SUB_STEP[k]
-      cur[i] += delta
-      gains[k] = evaluate(cur) - value
-      cur[i] -= delta
+      let best = -Infinity
+      for (const m of rules.lookahead ? LOOKAHEAD : [1]) {
+        const delta = (eff(k, totals[k] + m) - eff(k, totals[k])) * SUB_STEP[k]
+        cur[i] += delta
+        const g = (evaluate(cur) - value) / m
+        cur[i] -= delta
+        if (g > best) best = g
+      }
+      gains[k] = best
     }
     order.sort((a, b) => gains[b] - gains[a])
     let placed = false
@@ -298,6 +328,67 @@ export function greedySubs(evaluate: EvalFn, start: Float64Array, mains: DiscMai
       break
     }
     if (!placed) break
+  }
+  return { value: evaluate(cur), rolls: totals }
+}
+
+/**
+ * Build de benchmark: cada disco tem 4 substats iniciais (1 roll cada, escolhidos aqui) e 5 upgrades aleatórios entre
+ * eles, então cada substat do disco vale 1 + 5/4 rolls em média. Escolhe os 4 substats de cada disco (nenhum igual à
+ * main) pelo maior dano com esse valor esperado: começa gulosamente e refina trocando um substat por vez.
+ */
+export function expectedSubs(evaluate: EvalFn, start: Float64Array, mains: DiscMainKey[], rules: RollRules = BENCHMARK_RULES): { value: number; rolls: number[] } {
+  const per = 1 + (rules.rollsPerDisc - 4) / 4
+  const cur = Float64Array.from(start)
+  const chosen: number[][] = mains.map(() => [])
+  const totals = new Array<number>(SUBS.length).fill(0)
+  const toggle = (k: number, sign: 1 | -1) => {
+    cur[SUB_IDX[k]] += sign * per * SUB_STEP[k]
+    totals[k] += sign * per
+  }
+  const allowed = (d: number) => SUBS.map((_, k) => k).filter((k) => SUBS[k] !== (mains[d] as string))
+  for (let d = 0; d < mains.length; d++) {
+    for (let n = 0; n < 4; n++) {
+      let bestK = -1
+      let bestV = -Infinity
+      for (const k of allowed(d)) {
+        if (chosen[d].includes(k)) continue
+        toggle(k, 1)
+        const v = evaluate(cur)
+        toggle(k, -1)
+        if (v > bestV) {
+          bestV = v
+          bestK = k
+        }
+      }
+      chosen[d].push(bestK)
+      toggle(bestK, 1)
+    }
+  }
+  let value = evaluate(cur)
+  for (let sweep = 0; sweep < 5; sweep++) {
+    let changed = false
+    for (let d = 0; d < mains.length; d++) {
+      for (let i = 0; i < 4; i++) {
+        const old = chosen[d][i]
+        let bestK = old
+        toggle(old, -1)
+        for (const k of allowed(d)) {
+          if (k === old || chosen[d].includes(k)) continue
+          toggle(k, 1)
+          const v = evaluate(cur)
+          toggle(k, -1)
+          if (v > value * (1 + 1e-12)) {
+            value = v
+            bestK = k
+          }
+        }
+        toggle(bestK, 1)
+        chosen[d][i] = bestK
+        if (bestK !== old) changed = true
+      }
+    }
+    if (!changed) break
   }
   return { value: evaluate(cur), rolls: totals }
 }
@@ -346,7 +437,7 @@ function idealFor(
   let best: IdealBuild | null = null
   for (const m of combos) {
     const mains = [...fixed, ...m]
-    const r = greedySubs(evaluate, withMains(base, m), mains, rules)
+    const r = rules.expected ? expectedSubs(evaluate, withMains(base, m), mains, rules) : greedySubs(evaluate, withMains(base, m), mains, rules)
     if (!best || r.value > best.value) {
       const rolls: Partial<Record<DiscSubKey, number>> = {}
       r.rolls.forEach((n, k) => n && (rolls[SUBS[k]] = n))
@@ -354,6 +445,23 @@ function idealFor(
     }
   }
   return best!
+}
+
+/** Vetor de stats de uma build ideal: base do agente + sets + mains + rolls de substat. */
+export function idealVector(prep: ZzzPrepared, ideal: IdealBuild): Float64Array {
+  const full = Float64Array.from(prep.config.constants)
+  addSets(full, prep, ideal.sets)
+  for (const m of [...Object.values(FIXED_MAINS), ...Object.values(ideal.mains)]) full[mainIdx(m)] += mainS15(m)
+  for (const [k, n] of Object.entries(ideal.rolls)) full[IDX[DISC_STAT_TO_KEY[k]]] += n! * SUB_ROLL[k as DiscSubKey].S
+  return full
+}
+
+/** Build de benchmark (100%) de um agente sem discos: melhores sets e mains recomendados, 4 substats + upgrades esperados. */
+export function benchmarkReference(prep: ZzzPrepared, allowed?: AllowedSets | null): { ideal: IdealBuild; full: Float64Array } {
+  const evaluate = makeFullEvaluator(prep.config)
+  const best = perfectBuild(prep, evaluate, allowed)
+  const ideal = idealFor(prep, evaluate, best.sets, true, undefined, allowed?.mains, BENCHMARK_RULES)
+  return { ideal, full: idealVector(prep, ideal) }
 }
 
 export function setsOf(discs: Disc[]): SetCombo {
@@ -483,8 +591,10 @@ function findWaste(
     const nextGain = a - evaluate(work)
     work[i] = cur[i]
     if (rolls < 1) continue
-    // Taxa Crít. acima de 100% é sempre "acima do teto", mesmo quando o excesso vem de buffs e cobre todos os rolls.
-    const overCap = (key === 'crit_' && critOver) || (bestGain > 0 && nextGain >= 0.3 * bestGain)
+    // Só a Taxa Crít. tem teto de verdade (o crítico para em 100%, mesmo quando o excesso vem de buffs e cobre todos os
+    // rolls). Os outros stats essenciais do agente nunca "passam do teto": mesmo com o efeito de kit no máximo, mais
+    // ATK, DEF, HP ou Proficiência continuam aumentando o dano direto.
+    const overCap = key === 'crit_' && (critOver || (bestGain > 0 && nextGain >= 0.3 * bestGain))
     const useless = !overCap && rolls >= Math.floor(total + 1e-9) && weights[key] <= 0.02
     if (!useless && !overCap) continue
     const moveTo = ranked.find((x) => x !== key && weights[x] > 0.02) ?? null
@@ -535,8 +645,8 @@ function setsAreRecommended(sets: SetCombo, allowed?: AllowedSets | null): boole
 /**
  * Nota da build pelo método do Benchmark Scoring do Fribbels, adaptado ao ZZZ:
  * - 0% (base): sets e mains de referência, nenhum substat;
- * - 100% (benchmark): build forte e realista, 48 rolls (8 por disco), 2 rolls antes em cada tipo de substat, retorno
- *   decrescente acima de 12 - 2·(mains iguais) rolls num stat e no máximo 10 rolls em ATK/HP/DEF fixos;
+ * - 100% (benchmark): build forte e realista: os 4 substats iniciais de cada disco são os melhores e os 5 upgrades,
+ *   aleatórios, caem em média igual nos 4 (valor esperado: 1 + 5/4 rolls em cada);
  * - 200% (perfeição): 54 rolls distribuídos no melhor lugar.
  * Sets de referência: os do jogador se estiverem entre os recomendados; senão, os melhores recomendados.
  */
@@ -571,9 +681,11 @@ export function scoreBuild(
   for (const m of [...Object.values(FIXED_MAINS), ...Object.values(perf.mains)]) baseFull[mainIdx(m)] += mainS15(m)
   const baseline = evaluate(baseFull)
 
-  const weights = subWeights(evaluate, Float64Array.from(cur))
+  // degraus dos sets travados na build atual: o peso é o ganho contínuo de 1 roll, sem o salto de cruzar o degrau
+  const weights = withFrozenSteps(cur, prep.config, () => subWeights(evaluate, Float64Array.from(cur)))
   const discScores = discs.map((d): DiscScore => {
     const usefulRolls = d.substats.reduce((a, s) => a + weights[s.key] * s.upgrades * (SUB_ROLL[s.key][d.rarity] / SUB_ROLL[s.key].S), 0)
+    const initialUseful = d.substats.reduce((a, s) => a + weights[s.key] * (SUB_ROLL[s.key][d.rarity] / SUB_ROLL[s.key].S), 0)
     const maxUsefulRolls = maxUseful(weights, d.mainStatKey)
     const ratio = maxUsefulRolls > 0 ? usefulRolls / maxUsefulRolls : 0
     const without = Float64Array.from(cur)
@@ -605,6 +717,7 @@ export function scoreBuild(
     return {
       disc: d,
       usefulRolls,
+      initialUseful,
       maxUsefulRolls,
       ratio,
       grade: discGradeOf(ratio),
