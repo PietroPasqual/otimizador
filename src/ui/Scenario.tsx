@@ -9,10 +9,9 @@ import { Teammate } from './TeamPanel'
 
 const ENEMY_TEXT = `inimigo com vida infinita, DEF ${fmtInt(BENCH_ENEMY.def)}, sem resistência, atordoado (base ${BENCH_ENEMY.stunMultiplier}% mais o bônus do time)`
 
-/** Linha do time de referência no cartão da nota, como no benchmark do Fribbels: colegas com M/R, Padrão ou Customizado. */
+/** Linha do time de referência no cartão da nota, como no benchmark do Fribbels: colegas com M/R, sempre editáveis. */
 export function TeamRow({ open, onGear }: { open: boolean; onGear: () => void }) {
   const state = useStore()
-  const setBenchMode = useStore((s) => s.setBenchMode)
   const members = benchTeamFor(state).filter((t) => t.agentKey && t.agentKey !== state.agentKey)
   return (
     <div className="team-row">
@@ -21,27 +20,21 @@ export function TeamRow({ open, onGear }: { open: boolean; onGear: () => void })
         {members.map((t) => {
           const we = t.wengineKey ? WENGINE_BY_KEY[t.wengineKey] : null
           return (
-            <div className="tm" key={t.agentKey}>
+            <button className="tm" key={t.agentKey} onClick={onGear} aria-label={`Editar ${t.agentKey}`} title="Editar o time">
               <AgentIcon agentKey={t.agentKey!} size={46} />
               <span className="tm-tag">M{t.mindscape ?? 0}</span>
               {we ? <WengineIcon wengineKey={we.key} size={34} /> : <span className="art art-wengine art-fallback" style={{ width: 34, height: 34 }} aria-hidden />}
               <span className="tm-tag">R{t.refine ?? 1}</span>
-            </div>
+            </button>
           )
         })}
       </div>
-      <div className="team-mode" role="group" aria-label="Time de referência">
-        <button aria-pressed={state.benchMode === 'default'} onClick={() => setBenchMode('default')}>
-          Padrão
-        </button>
-        <button className="gear" aria-label="Editar o time de referência" aria-pressed={open} onClick={onGear} title="Editar o time">
-          ⚙
-        </button>
-        <button aria-pressed={state.benchMode === 'custom'} onClick={() => setBenchMode('custom')}>
-          Customizado
+      <div className="team-mode">
+        <button className="gear" aria-pressed={open} onClick={onGear}>
+          ⚙ {open ? 'Fechar o time' : 'Editar o time'}
         </button>
       </div>
-      <p className="hint">Stats fixos dos colegas (não vêm da sua conta) e {ENEMY_TEXT}.</p>
+      <p className="hint">Colegas com stats fixos (não vêm da sua conta) e {ENEMY_TEXT}.</p>
     </div>
   )
 }
@@ -51,18 +44,24 @@ export function ReferenceScenario({ onClose }: { onClose: () => void }) {
   const state = useStore()
   const { agentKey } = state
   const team = benchTeamFor(state)
+  const reset = useStore((s) => s.resetBenchTeam)
   const ctx = useMemo(() => teamContext(benchmarkScenario(state, agentKey)), [state, agentKey])
   return (
     <section className="section ref-scenario" aria-label="Editar o time de referência">
       <div className="row" style={{ justifyContent: 'space-between' }}>
         <h3 style={{ margin: 0 }}>Time de referência da nota</h3>
-        <button className="btn small ghost" onClick={onClose}>
-          Fechar
-        </button>
+        <span className="row" style={{ gap: 6 }}>
+          <button className="btn small ghost" onClick={reset}>
+            Restaurar time inicial
+          </button>
+          <button className="btn small ghost" onClick={onClose}>
+            Fechar
+          </button>
+        </span>
       </div>
       <p className="hint">
         A nota é medida contra o {ENEMY_TEXT}. Os colegas têm stats fixos, iguais para qualquer conta: por padrão a build de benchmark (100%) de cada um, ou
-        stats digitados. Editar qualquer colega passa o time para Customizado; “Padrão” volta ao time pronto.
+        stats digitados. O time é sempre editável e fica salvo no navegador.
       </p>
       {team.map((t, i) => (
         <Teammate key={i} index={i} config={t} bench view={ctx.views.find((v) => v.agentKey === t.agentKey)} />

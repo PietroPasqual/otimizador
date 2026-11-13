@@ -42,8 +42,9 @@ Genshin e Star Rail podem entrar como novos pacotes sem mexer no solver.
   - **Cenário de referência**, igual para qualquer conta (como o time do benchmark do Fribbels): inimigo com vida infinita,
     DEF 953, sem resistência e sempre atordoado (multiplicador base 150% mais o bônus de atordoamento dos colegas), e um
     time de colegas com **stats fixos**, que não vêm dos discos da conta. No cartão da nota aparecem os colegas com
-    mindscape (M) e refino (R) e o seletor **Padrão / Customizado**; a engrenagem abre o editor (trocar o colega, o
-    W-Engine, M e R, ou digitar os stats). Por padrão cada colega usa a sua própria build de benchmark (100%).
+    mindscape (M) e refino (R); o time é sempre editável (clicar no colega ou em “Editar o time”: trocar o colega, o
+    W-Engine, M e R, ou digitar os stats) e fica salvo no navegador. Por padrão cada colega usa a sua própria build de
+    benchmark (100%). O dano do combo aparece no cartão, nos stats e ao lado do benchmark e da perfeita.
     O combo e o W-Engine do agente avaliado seguem os do otimizador; buffs extras do otimizador não entram na nota.
   - Os stats aparecem em dois blocos: **Stats** (da ficha, sem bônus de combate) e **Atributos de combate** (com passivas,
     W-Engine, mindscape, sets e time), com ↑ no que subiu.

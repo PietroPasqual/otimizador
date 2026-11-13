@@ -2034,3 +2034,22 @@ details.disclosure > summary {
 .ref-scenario {
   margin: 12px 0;
 }
+
+.team-members button.tm {
+  border: 0;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  padding: 4px;
+  border-radius: 10px;
+  cursor: pointer;
+}
+
+.team-members button.tm:hover {
+  background: color-mix(in srgb, var(--ink) 8%, transparent);
+}
+
+.sc-facts .sc-dmg dd {
+  font-size: 1.15rem;
+  font-weight: 800;
+}

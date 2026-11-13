@@ -15,7 +15,7 @@ import { AgentPicker } from './AgentPicker'
 import { ReferenceScenario, TeamRow } from './Scenario'
 import { WenginePicker } from './WenginePicker'
 import { AgentIcon, GradeBadge, SetIcon, WengineIcon } from './Art'
-import { fmtInt, fmtOne, fmtPct } from './format'
+import { fmtDmg, fmtInt, fmtOne, fmtPct } from './format'
 import { progressText } from './progress'
 import { Inventory } from './Inventory'
 import { KitPanel } from './KitPanel'
@@ -142,6 +142,7 @@ function StatsPanel({ ev }: { ev: Evaluation }) {
   const anomCritDmg = full[IDX.anom_crit_dmg_] + f[F.anomCritDmg]
   if (anomCrit > 0) extra.push(['Crít. de Anomalia', `${fmtPct(Math.min(1, anomCrit))} / ${fmtPct(anomCritDmg)}`, true])
   if (f[F.dmgExtra] > 0) extra.push(['Dano do kit (por stat)', fmtPct(f[F.dmgExtra]), true])
+  extra.push(['Dano do combo', fmtDmg(ev.detail.total), true])
   const up = (comb: number, init: number) => comb > init + 1e-6 * Math.max(1, Math.abs(init))
   return (
     <div className="sc-stats">
@@ -171,7 +172,7 @@ function StatsPanel({ ev }: { ev: Evaluation }) {
         {extra.map(([k, v, key]) => (
           <div key={k} className={key ? 'key' : undefined}>
             <dt>{k}</dt>
-            <dd className="buffed">{v}</dd>
+            <dd className={k === 'Dano do combo' ? undefined : 'buffed'}>{v}</dd>
           </div>
         ))}
       </dl>
@@ -209,13 +210,21 @@ function ScorePanel({ ev, onEdit, teamOpen, onTeam }: { ev: Evaluation; onEdit: 
         ))}
       </div>
       <dl className="sc-facts">
+        <div className="sc-dmg">
+          <dt>Dano do combo</dt>
+          <dd>{fmtDmg(s.value)}</dd>
+        </div>
         <div>
           <dt>Dano vs. benchmark (100%)</dt>
-          <dd>{fmtPct(s.ofBenchmark)}</dd>
+          <dd>
+            {fmtPct(s.ofBenchmark)} <span className="muted">· {fmtDmg(s.benchmark.value)}</span>
+          </dd>
         </div>
         <div>
           <dt>Dano vs. perfeita (200%)</dt>
-          <dd>{fmtPct(s.ofPerfect)}</dd>
+          <dd>
+            {fmtPct(s.ofPerfect)} <span className="muted">· {fmtDmg(s.perfect.value)}</span>
+          </dd>
         </div>
         <div>
           <dt>Dano vs. perfeita com os seus sets</dt>

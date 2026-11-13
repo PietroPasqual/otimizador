@@ -8,6 +8,9 @@ export const fmtInt = (x: number) => (Number.isFinite(x) ? int.format(x) : '—'
 export const fmtPct = (x: number) => (Number.isFinite(x) ? `${one.format(x * 100)}%` : '—')
 export const fmtOne = (x: number) => (Number.isFinite(x) ? one.format(x) : '—')
 
+/** Dano em milhares, como no benchmark do Fribbels (ex.: 6.592,3K). */
+export const fmtDmg = (x: number) => (Number.isFinite(x) ? (x >= 1000 ? `${one.format(x / 1000)}K` : fmtInt(x)) : '—')
+
 export function fmtStat(key: StatKey, value: number): string {
   return PERCENT_KEYS.has(key) ? fmtPct(value) : fmtOne(value)
 }

@@ -7,7 +7,7 @@ import { benchmarkReference } from '../games/zzz/score'
 import type { TeammateConfig } from '../games/zzz/team'
 import type { EnemyConfig } from '../games/zzz/types'
 import { accountProgress, type AgentProgress } from '../games/zzz/level'
-import { DEFAULT_BENCH_TEAM, type AppState } from '../state/store'
+import type { AppState } from '../state/store'
 import { stateFor } from './evaluate'
 import { buildInput, teamContext } from './optimize'
 
@@ -62,8 +62,8 @@ export function benchStatsFor(state: AppState, agentKey: string, wengineKey: str
 /** Mindscape e refino do colega no cenário (padrão M0 e R1): vêm da configuração do time, não da conta. */
 export const teammateProgress = (t: TeammateConfig): AgentProgress => accountProgress(t.mindscape ?? 0, t.refine ?? 1)
 
-/** Time do cenário em uso: o pronto (Padrão) ou o editado (Customizado). */
-export const benchTeamFor = (state: AppState): TeammateConfig[] => (state.benchMode === 'custom' ? state.benchTeam : DEFAULT_BENCH_TEAM)
+/** Time do cenário: sempre o que o usuário configurou (começa com o time inicial). */
+export const benchTeamFor = (state: AppState): TeammateConfig[] => state.benchTeam
 
 /** Colega do cenário: 'benchmark' vira stats fixos da build de benchmark dele; 'manual' fica como o usuário digitou. */
 export function resolveBenchTeammate(state: AppState, t: TeammateConfig): TeammateConfig {

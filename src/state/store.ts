@@ -57,8 +57,6 @@ export interface AppState {
   teammates: TeammateConfig[]
   /** Time do cenário de referência da avaliação de builds: colegas editáveis com stats fixos, iguais para toda conta. */
   benchTeam: TeammateConfig[]
-  /** Padrão: time pronto de referência. Customizado: o time editado (benchTeam). */
-  benchMode: 'default' | 'custom'
   manualBuffs: ManualBuff[]
   enemy: EnemyConfig
   critMode: CritMode
@@ -77,7 +75,7 @@ export interface AppState {
   setMode: (mode: 'solo' | 'team') => void
   updateTeammate: (i: number, patch: Partial<TeammateConfig>) => void
   updateBenchTeammate: (i: number, patch: Partial<TeammateConfig>) => void
-  setBenchMode: (mode: 'default' | 'custom') => void
+  resetBenchTeam: () => void
   setManualBuffs: (buffs: ManualBuff[]) => void
   setEnemy: (patch: Partial<EnemyConfig>) => void
   setCritMode: (mode: CritMode) => void
@@ -98,7 +96,7 @@ const emptyTeammate = (agentKey: string | null): TeammateConfig => ({
 
 const benchTeammate = (agentKey: string | null): TeammateConfig => ({ ...emptyTeammate(agentKey), source: 'benchmark', mindscape: 0, refine: 1 })
 
-/** Time pronto do cenário de referência (modo Padrão). */
+/** Time inicial do cenário de referência (o botão de restaurar volta a ele). */
 export const DEFAULT_BENCH_TEAM: TeammateConfig[] = [benchTeammate('Lycaon'), benchTeammate('AstraYao')]
 
 function patchTeammate(list: TeammateConfig[], i: number, patch: Partial<TeammateConfig>, wengineByAgent: Record<string, string>): TeammateConfig[] {
@@ -142,7 +140,6 @@ export const useStore = create<AppState>()(
       mode: 'solo',
       teammates: [emptyTeammate('Lycaon'), emptyTeammate('AstraYao')],
       benchTeam: DEFAULT_BENCH_TEAM.map((t) => ({ ...t })),
-      benchMode: 'default',
       manualBuffs: [],
       enemy: { def: 953, res: 0, stunned: false, stunMultiplier: 150 },
       critMode: 'avg',
@@ -222,12 +219,8 @@ export const useStore = create<AppState>()(
       setRows: (rows) => set((s) => ({ rowsByAgent: { ...s.rowsByAgent, [s.agentKey]: rows } })),
       setMode: (mode) => set({ mode }),
       updateTeammate: (i, patch) => set((s) => ({ teammates: patchTeammate(s.teammates, i, patch, s.wengineByAgent) })),
-      updateBenchTeammate: (i, patch) =>
-        set((s) => {
-          const from = s.benchMode === 'custom' ? s.benchTeam : DEFAULT_BENCH_TEAM
-          return { benchTeam: patchTeammate(from, i, patch, s.wengineByAgent), benchMode: 'custom' }
-        }),
-      setBenchMode: (benchMode) => set({ benchMode }),
+      updateBenchTeammate: (i, patch) => set((s) => ({ benchTeam: patchTeammate(s.benchTeam, i, patch, s.wengineByAgent) })),
+      resetBenchTeam: () => set({ benchTeam: DEFAULT_BENCH_TEAM.map((t) => ({ ...t })) }),
       setManualBuffs: (manualBuffs) => set({ manualBuffs }),
       setEnemy: (patch) => set((s) => ({ enemy: { ...s.enemy, ...patch } })),
       setCritMode: (critMode) => set({ critMode }),
