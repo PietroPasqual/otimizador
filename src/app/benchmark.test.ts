@@ -55,6 +55,8 @@ describe('cenário de referência da avaliação de builds', () => {
     expect(ruleTeammates('Severian')).toEqual(['Roxy', 'Rina'])
     expect(ruleTeammates('Dialyn')).toEqual(['YeShunguang', 'Yixuan'])
     expect(ruleTeammates('Jane')).toEqual(['Remielle', 'Yuzuha'])
+    // Ellen: o time mais usado no Shiyu Defense (Prydwen), não o da aba Teams & Synergy
+    expect(ruleTeammates('Ellen')).toEqual(['Dialyn', 'Qingyi'])
     // agentes sem condição de composição no kit
     expect(ruleTeammates('AstraYao')).toEqual(['Evelyn', 'Lycaon'])
     expect(ruleTeammates('Velina')).toEqual(['Phoenix', 'NangongYu'])
@@ -93,8 +95,9 @@ describe('cenário de referência da avaliação de builds', () => {
     expect(rem).not.toContain('Remielle')
     for (const k of rem) expect(AGENT_BY_KEY[k].specialty).toBe('anomaly')
     expect(teamRuleText('Remielle')).toBe('3 agentes de Anomalia (o agente + 2)')
+    // Ellen: os dois colegas mais usados no Shiyu Defense são atordoadores (Dialyn e Qingyi)
     const ellen = ruleTeammates('Ellen').map((k) => AGENT_BY_KEY[k].specialty)
-    expect(ellen).toEqual(['stun', 'support'])
+    expect(ellen).toEqual(['stun', 'stun'])
     // o cenário usa a regra do agente, e cada agente tem o seu time
     expect(benchmarkScenario(base(), 'Remielle').teammates.map((t) => t.agentKey)).toEqual(rem)
     expect(benchmarkScenario(base(), 'Ellen').teammates.map((t) => t.agentKey)).not.toEqual(rem)

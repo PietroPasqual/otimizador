@@ -34,7 +34,8 @@ export const DEFAULT_ROLES: Record<Specialty, TeamRole[]> = {
 /**
  * Regras próprias de um agente: funções (TeamRole) ou agentes específicos.
  *
- * Os times vêm da aba "Teams & Synergy" de cada agente no Prydwen (https://www.prydwen.gg/zenless/characters/<agente>,
+ * Exceção: Ellen usa os times mais usados no Shiyu Defense (página dela no Prydwen, 13/11/2026: Dialyn + Qingyi em 1º).
+ * Os demais times vêm da aba "Teams & Synergy" de cada agente no Prydwen (https://www.prydwen.gg/zenless/characters/<agente>,
  * lida em 12/11/2026): entre os parceiros recomendados, os dois que cumprem mais condições de composição do kit
  * (especialidade, atributo ou facção, as de `teamCount` em kits.json), usando a ordem do Prydwen para desempatar e
  * preferindo especialidades diferentes. A aba da Jane abriu numa segunda leitura (Remielle, Velina, Alice, Burnice, Vivian, Yuzuha, Nangong Yu).
@@ -57,7 +58,7 @@ export const ROLE_OVERRIDES: Record<string, (TeamRole | string)[]> = {
   Claret: ['Norma', 'Rina'],
   Corin: ['Dialyn', 'Seed'],
   Dialyn: ['YeShunguang', 'Yixuan'],
-  Ellen: ['Lycaon', 'Yuzuha'],
+  Ellen: ['Dialyn', 'Qingyi'],
   Evelyn: ['Dialyn', 'Yuzuha'],
   Grace: ['Remielle', 'NangongYu'],
   Harumasa: ['Dialyn', 'Nicole'],
