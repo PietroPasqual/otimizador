@@ -1,5 +1,4 @@
 import { AGENT_BY_KEY, defaultWengineFor } from './data'
-import { hasGeneratedKit } from './kit/generated'
 import type { TeammateConfig } from './team'
 import { emptyManualStats } from './team'
 import type { Specialty } from './types'
@@ -123,26 +122,13 @@ export function teamRolesFor(agentKey: string): (TeamRole | string)[] {
   return ROLE_OVERRIDES[agentKey] ?? DEFAULT_ROLES[agent?.specialty ?? 'attack']
 }
 
-/** Função de time de um agente pela especialidade (para trocar um colega sem kit por outro da mesma função). */
-const ROLE_OF_SPEC: Record<Specialty, TeamRole> = { attack: 'attack', anomaly: 'anomaly', stun: 'stun', support: 'support', defense: 'defense', rupture: 'rupture', armorer: 'attack' }
-
-/**
- * Colegas do time de referência pela regra do agente. Agente com ficha provisória (sem buffs no kit, como Velina e
- * Nangong Yu) não ajuda o dono do time: a regra o troca pelo primeiro agente com kit completo da mesma função, e ele só
- * fica se não houver substituto.
- */
+/** Colegas do time de referência pela regra do agente. */
 export function ruleTeammates(agentKey: string): string[] {
   const used = new Set([agentKey])
   const out: string[] = []
   for (const r of teamRolesFor(agentKey)) {
     const pool = isRole(r) ? ROLE_POOL[r] : [r]
-    let pick = pool.find((k) => AGENT_BY_KEY[k] && !used.has(k) && hasGeneratedKit(k))
-    if (!pick && !isRole(r) && AGENT_BY_KEY[r] && !used.has(r)) {
-      const spec = AGENT_BY_KEY[r].specialty
-      const sub = ROLE_POOL[ROLE_OF_SPEC[spec]].find((k) => AGENT_BY_KEY[k] && !used.has(k) && hasGeneratedKit(k))
-      pick = sub ?? r
-    }
-    if (!pick) pick = pool.find((k) => AGENT_BY_KEY[k] && !used.has(k))
+    const pick = pool.find((k) => AGENT_BY_KEY[k] && !used.has(k))
     if (pick) {
       used.add(pick)
       out.push(pick)

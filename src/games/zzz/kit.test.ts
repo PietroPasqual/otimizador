@@ -147,4 +147,12 @@ describe('kits extraídos de todas as fichas', () => {
     const ph = resolveKit('Phoenix', null, MAX_PROGRESS, DEFAULT_KIT_OPTIONS)
     expect(ph.buffs.anom_base_ ?? 0).toBe(0)
   })
+
+  it('Roxy: o Núcleo dá +5 de ATK a cada 0,01 de Regen acima de 1,2 (até o teto), e não 10 mil vezes menos', () => {
+    const kit = resolveKit('Roxy', null, MAX_PROGRESS, DEFAULT_KIT_OPTIONS)
+    const conv = kit.conversions.find((c) => c.source === 'initial.enerRegen' && c.target === 'c_atk')
+    expect(conv).toBeDefined()
+    expect(conv!.b).toBeCloseTo(500, 6) // 5 ATK por 0,01 = 500 por 1 de Regen
+    expect(conv!.hi).toBe(960)
+  })
 })

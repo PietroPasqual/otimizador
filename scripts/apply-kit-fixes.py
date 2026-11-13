@@ -52,11 +52,30 @@ def fix_faction_clause(agents):
             walk(b["value"])
 
 
+def fix_roxy_core(agents):
+    # Núcleo da Roxy (nanoka 3.3): "a cada 0,01 de Regen acima de 1,2: +5 de ATK e +0,4 de Impacto". O extrator pôs o passo (0,01)
+    # como multiplicador em vez de dividir por ele (como nas outras fichas, ex. Orphie "a cada 0,1" = 10), e o bônus saía 10 mil vezes menor.
+    def walk(o):
+        if isinstance(o, dict):
+            args = o.get("args")
+            if o.get("op") == "prod" and isinstance(args, list) and 0.01 in args:
+                args[args.index(0.01)] = 100.0
+            for v in o.values():
+                walk(v)
+        elif isinstance(o, list):
+            for v in o:
+                walk(v)
+    for b in agents["Roxy"]["buffs"]:
+        if b["name"] in ("core_atk", "core_impact"):
+            walk(b["value"])
+
+
 def main():
     d = json.loads(KITS.read_text(encoding="utf8"))
     fix_steel_cushion(d["wengines"])
     fix_roaring_furnace(d["wengines"])
     fix_faction_clause(d["agents"])
+    fix_roxy_core(d["agents"])
     KITS.write_text(json.dumps(d, separators=(",", ":"), ensure_ascii=False) + "\n", encoding="utf8")
     print("ok")
 

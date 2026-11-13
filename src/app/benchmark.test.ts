@@ -51,17 +51,17 @@ describe('cenário de referência da avaliação de builds', () => {
   })
 
   it('times do Prydwen: Claret, Severian e Dialyn recebem os colegas recomendados', () => {
-    expect(ruleTeammates('Claret')).toEqual(['Lycaon', 'Rina'])
+    expect(ruleTeammates('Claret')).toEqual(['Norma', 'Rina'])
     expect(ruleTeammates('Severian')).toEqual(['Roxy', 'Rina'])
     expect(ruleTeammates('Dialyn')).toEqual(['YeShunguang', 'Yixuan'])
-    expect(ruleTeammates('Jane')).toEqual(['Vivian', 'Yuzuha'])
+    expect(ruleTeammates('Jane')).toEqual(['Remielle', 'Yuzuha'])
     // agentes sem condição de composição no kit
     expect(ruleTeammates('AstraYao')).toEqual(['Evelyn', 'Lycaon'])
-    expect(ruleTeammates('Velina')).toEqual(['Phoenix', 'Lycaon'])
+    expect(ruleTeammates('Velina')).toEqual(['Phoenix', 'NangongYu'])
     // Norma (Ataque ou Ruptura, ou mesma facção) e Sunna (Ataque, ou mesma facção)
     expect(ruleTeammates('Norma').some((k) => ['attack', 'rupture'].includes(AGENT_BY_KEY[k].specialty))).toBe(true)
     expect(ruleTeammates('Sunna').some((k) => AGENT_BY_KEY[k].specialty === 'attack')).toBe(true)
-    expect(benchmarkScenario(base(), 'Claret').teammates.map((t) => t.agentKey)).toEqual(['Lycaon', 'Rina'])
+    expect(benchmarkScenario(base(), 'Claret').teammates.map((t) => t.agentKey)).toEqual(['Norma', 'Rina'])
   })
 
   it('todo time de ROLE_OVERRIDES existe, tem 2 colegas e cumpre ao menos uma condição de composição do kit', () => {
