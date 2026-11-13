@@ -91,3 +91,69 @@ export function equippedAgents(discs: Disc[]): string[] {
   for (const d of discs) if (d.location && AGENT_BY_KEY[d.location]) seen.set(d.location, (seen.get(d.location) ?? 0) + 1)
   return [...seen.keys()]
 }
+
+/** Identidade de um objeto do estado como número (o Zustand troca a referência só quando o conteúdo muda). */
+const refIds = new WeakMap<object, number>()
+let refCounter = 0
+const refId = (o: object | null | undefined) => {
+  if (!o) return 0
+  let id = refIds.get(o)
+  if (!id) refIds.set(o, (id = ++refCounter))
+  return id
+}
+
+/** Combo sem os ids das linhas (que mudam a cada combo padrão gerado, sem mudar o dano). */
+const rowsSignature = (state: AppState, agentKey: string) => {
+  // como em stateFor: o agente selecionado usa as linhas como estão; os outros, o combo padrão quando não têm linhas
+  const rows = state.rowsByAgent[agentKey] ?? (agentKey === state.agentKey ? [] : defaultRows(AGENT_BY_KEY[agentKey]))
+  return JSON.stringify(rows.map(({ id: _id, ...r }) => r))
+}
+
+/**
+ * Chave do que muda a avaliação de um agente. A avaliação usa o cenário de referência (inimigo e time fixos), então o
+ * time, os buffs extras e o inimigo do otimizador não entram; dos dados por agente, só os do próprio agente entram
+ * (os colegas do time de referência têm stats fixos, sem os discos da conta). O que é global e muda pouco (kit
+ * desligado, condicionais, presets dos colegas, filtros) entra pela identidade do objeto.
+ */
+export function evaluationKey(state: AppState, agentKey: string): string {
+  const agent = AGENT_BY_KEY[agentKey]
+  const wengine = agentKey === state.agentKey ? state.wengineKey : (state.wengineByAgent[agentKey] ?? (agent ? defaultWengineFor(agent) : null))
+  return JSON.stringify([
+    agentKey,
+    wengine,
+    agent ? rowsSignature(state, agentKey) : '',
+    state.progressByAgent[agentKey] ?? null,
+    equippedDiscs(agentKey, state.discs),
+    state.benchByAgent[agentKey] ?? null,
+    state.anomalyRotation,
+    state.critMode,
+    refId(state.kitDisabled),
+    refId(state.condValues),
+    refId(state.setControls),
+    refId(state.kitControls),
+    refId(state.teammatePresets),
+    refId(state.filters),
+  ])
+}
+
+const evalCache = new Map<string, Evaluation>()
+const EVAL_CACHE_MAX = 80
+
+/** `evaluateAgent` com cache: trocar de agente, de aba ou mexer em outro agente não refaz as contas de quem não mudou. */
+export function evaluateAgentCached(state: AppState, agentKey: string): Evaluation {
+  const key = evaluationKey(state, agentKey)
+  const hit = evalCache.get(key)
+  if (hit) {
+    // mais recente vai para o fim (o mais antigo sai primeiro quando enche)
+    evalCache.delete(key)
+    evalCache.set(key, hit)
+    return hit
+  }
+  const ev = evaluateAgent(state, agentKey)
+  evalCache.set(key, ev)
+  if (evalCache.size > EVAL_CACHE_MAX) evalCache.delete(evalCache.keys().next().value!)
+  return ev
+}
+
+/** A avaliação pronta no cache, sem calcular (undefined se ainda não foi feita). */
+export const peekEvaluation = (state: AppState, agentKey: string): Evaluation | undefined => evalCache.get(evaluationKey(state, agentKey))

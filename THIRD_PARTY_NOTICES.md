@@ -48,3 +48,10 @@ para ler perfis também vêm desses dados. A busca por UID usa a API pública do
 ## Zenless Zone Zero
 
 Zenless Zone Zero, seus nomes e sua arte são da HoYoverse. Este é um projeto de fã, sem afiliação.
+
+## Fontes (Archivo e Barlow Condensed)
+
+As fontes em `src/fonts/` são a Archivo (Omnibus-Type) e a Barlow Condensed (Jeremy Tribby), nos recortes servidos pelo
+Google Fonts (https://fonts.google.com/specimen/Archivo e https://fonts.google.com/specimen/Barlow+Condensed), sob a
+SIL Open Font License 1.1 (https://openfontlicense.org). Ficam no próprio site para a primeira tela não depender de
+servidores externos.

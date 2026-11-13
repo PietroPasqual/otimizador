@@ -1,5 +1,6 @@
-import { type KeyboardEvent, useMemo, useState } from 'react'
-import { equippedAgents, type Evaluation, evaluateAgent } from '../app/evaluate'
+import { type KeyboardEvent, useEffect, useMemo, useReducer, useRef, useState } from 'react'
+import { equippedAgents, type Evaluation, evaluateAgentCached, peekEvaluation, stateFor } from '../app/evaluate'
+import { kitFor } from '../app/optimize'
 import { agentAccent, agentPortrait } from '../games/zzz/assets'
 import { F } from '../games/zzz/calc'
 import { AGENT_BY_KEY, ATTRIBUTE_LABELS, WENGINE_BY_KEY } from '../games/zzz/data'
@@ -8,9 +9,10 @@ import { attrDmgKey, IDX } from '../games/zzz/layout'
 import { type CompositeAxis, prydwenEntry, type TargetItem } from '../games/zzz/prydwenScore'
 import { BUILD_GRADES, type DiscScore, gradeOf, MAIN_EQUIVALENT, BENCH_EFFICIENCY, BENCH_USEFUL_ROLLS, ROLLS_PER_DISC, type SetCombo } from '../games/zzz/score'
 
+import { sampleInventory } from '../games/zzz/sampleBuilds'
 import { SET_BY_KEY } from '../games/zzz/sets'
 import { DISC_SLOTS, DISC_SUB_KEYS, type DiscMainKey, type DiscSubKey } from '../games/zzz/types'
-import { useStore } from '../state/store'
+import { type AppState, useStore } from '../state/store'
 import { ProgressPicker } from './AgentPanel'
 import { AgentPicker } from './AgentPicker'
 import { NumberField } from './NumberField'
@@ -20,6 +22,7 @@ import { AgentIcon, AgentTags, ElementIcon, GradeBadge, SetIcon, SpecialtyIcon, 
 import { ATTRIBUTE_COLOR, fmtDmg, fmtInt, fmtOne, fmtPct, fmtStat } from './format'
 import { progressText } from './progress'
 import { Inventory } from './Inventory'
+import { toast } from './Toaster'
 import { KitPanel } from './KitPanel'
 
 /** A barra vai até 200% (perfeição), com marca no benchmark (100%). */
@@ -47,7 +50,52 @@ function SetsLine({ sets }: { sets: SetCombo }) {
   )
 }
 
-function Roster({ evals, selected, onSelect }: { evals: Evaluation[]; selected: string; onSelect: (k: string) => void }) {
+/** Agente ainda sem nota calculada: o retrato e o W-Engine já aparecem; o resto espera a conta. */
+function pendingEvaluation(state: AppState, agentKey: string): Evaluation {
+  const s = stateFor(state, agentKey)
+  return {
+    agentKey,
+    wengineKey: s.wengineKey,
+    discs: [],
+    detail: null,
+    initial: null,
+    anomaly: null,
+    teamValue: null,
+    score: null,
+    composite: null,
+    error: null,
+    teamMode: true,
+    rowCount: (s.rowsByAgent[agentKey] ?? []).length,
+    progress: state.progressByAgent[agentKey] ?? null,
+    kit: kitFor(s),
+  }
+}
+
+/**
+ * Avaliações da lista de agentes: as que já estão no cache aparecem na hora; as que faltam são calculadas uma por vez,
+ * cada uma numa tarefa separada, para a página continuar respondendo (na primeira carga são vários agentes).
+ */
+function useRosterEvals(state: AppState, roster: string[]): RosterEntry[] {
+  const [, bump] = useReducer((x: number) => x + 1, 0)
+  const entries = roster.map((k) => ({ agentKey: k, ev: peekEvaluation(state, k) ?? null }))
+  const missing = entries.find((e) => !e.ev)?.agentKey
+  useEffect(() => {
+    if (!missing) return
+    const id = setTimeout(() => {
+      evaluateAgentCached(useStore.getState(), missing)
+      bump()
+    }, 0)
+    return () => clearTimeout(id)
+  })
+  return entries
+}
+
+interface RosterEntry {
+  agentKey: string
+  ev: Evaluation | null
+}
+
+function Roster({ evals, selected, onSelect }: { evals: RosterEntry[]; selected: string; onSelect: (k: string) => void }) {
   return (
     <section className="section roster-section" aria-labelledby="roster-title">
       <h2 id="roster-title">
@@ -55,18 +103,18 @@ function Roster({ evals, selected, onSelect }: { evals: Evaluation[]; selected: 
       </h2>
       {evals.length > 0 && (
         <ul className="roster">
-          {evals.map((e) => {
-            const agent = AGENT_BY_KEY[e.agentKey]
+          {evals.map(({ agentKey: key, ev: e }) => {
+            const agent = AGENT_BY_KEY[key]
             return (
-              <li key={e.agentKey}>
+              <li key={key}>
                 <button
                   className="roster-item"
-                  aria-pressed={e.agentKey === selected}
-                  onClick={() => onSelect(e.agentKey)}
-                  style={{ ['--accent' as string]: agentAccent(e.agentKey) }}
+                  aria-pressed={key === selected}
+                  onClick={() => onSelect(key)}
+                  style={{ ['--accent' as string]: agentAccent(key) }}
                 >
                   <span className="roster-avatar" style={{ ['--el' as string]: ATTRIBUTE_COLOR[agent?.attribute ?? ''] }}>
-                    <AgentIcon agentKey={e.agentKey} size={44} decorative />
+                    <AgentIcon agentKey={key} size={44} decorative />
                     {agent && (
                       <span className="roster-el">
                         <ElementIcon attr={agent.attribute} size={16} />
@@ -75,14 +123,14 @@ function Roster({ evals, selected, onSelect }: { evals: Evaluation[]; selected: 
                   </span>
                   <span className="roster-name">
                     <span className="roster-title">
-                      {agent?.name ?? e.agentKey}
+                      {agent?.name ?? key}
                       {agent && <SpecialtyIcon spec={agent.specialty} size={14} title />}
                     </span>
-                    <small title={e.score && !e.score.verified ? 'Discos não verificados (fora do UID)' : undefined}>
-                      {e.score ? `${fmtPct(e.composite?.overall ?? e.score.normalized)}${e.score.verified ? '' : ' · não verificado'}` : '—'}
+                    <small title={e?.score && !e.score.verified ? 'Discos não verificados (fora do UID)' : undefined}>
+                      {!e ? 'calculando…' : e.score ? `${fmtPct(e.composite?.overall ?? e.score.normalized)}${e.score.verified ? '' : ' · não verificado'}` : '—'}
                     </small>
                   </span>
-                  {e.score && <GradeBadge grade={e.composite?.grade ?? e.score.grade} size="s" />}
+                  {!e ? <span className="grade grade-s grade-pending" aria-hidden /> : e.score && <GradeBadge grade={e.composite?.grade ?? e.score.grade} size="s" />}
                 </button>
               </li>
             )
@@ -102,15 +150,33 @@ function Portrait({ ev, onPrev, onNext }: { ev: Evaluation; onPrev?: () => void;
   const wengine = ev.wengineKey ? WENGINE_BY_KEY[ev.wengineKey] : null
   const src = agentPortrait(ev.agentKey)
   const prog = progressText(ev.progress)
+  const swipe = useRef<{ x: number; y: number } | null>(null)
   return (
-    <div className="sc-portrait" style={{ ['--el' as string]: ATTRIBUTE_COLOR[agent.attribute] }}>
+    <div
+      className="sc-portrait"
+      style={{ ['--el' as string]: ATTRIBUTE_COLOR[agent.attribute] }}
+      onTouchStart={(e) => {
+        const t = e.touches[0]
+        swipe.current = (e.target as HTMLElement).closest('button, select, input, .sc-wengine') ? null : { x: t.clientX, y: t.clientY }
+      }}
+      onTouchEnd={(e) => {
+        const from = swipe.current
+        swipe.current = null
+        if (!from || !onPrev || !onNext) return
+        const t = e.changedTouches[0]
+        const dx = t.clientX - from.x
+        const dy = t.clientY - from.y
+        // arrastar o retrato de lado troca de agente; arrasto mais vertical é rolagem da página
+        if (Math.abs(dx) > 56 && Math.abs(dx) > Math.abs(dy) * 1.8) (dx < 0 ? onNext : onPrev)()
+      }}
+    >
       {src && <img src={src} alt="" className="sc-portrait-img" decoding="async" />}
       {onPrev && onNext && (
         <div className="sc-nav">
-          <button onClick={onPrev} aria-label="Agente anterior" title="Agente anterior">
+          <button onClick={onPrev} aria-label="Agente anterior" title="Agente anterior (←)">
             ❮
           </button>
-          <button onClick={onNext} aria-label="Próximo agente" title="Próximo agente">
+          <button onClick={onNext} aria-label="Próximo agente" title="Próximo agente (→)">
             ❯
           </button>
         </div>
@@ -418,7 +484,7 @@ function ScorePanel({ ev, onEdit }: { ev: Evaluation; onEdit: () => void }) {
 }
 
 /** O primeiro ponto é o valor inicial do substat (fixo, vem com o disco); os demais são upgrades (aleatórios). */
-function rollPips(n: number) {
+export function rollPips(n: number) {
   return (
     <span className="pips" role="img" aria-label={`1 valor inicial e ${Math.max(0, n - 1)} upgrades`} title={`1 valor inicial + ${Math.max(0, n - 1)} upgrades`}>
       {Array.from({ length: n }, (_, i) => (
@@ -428,7 +494,7 @@ function rollPips(n: number) {
   )
 }
 
-const weightClass = (w: number) => (w >= 0.7 ? 'w-hi' : w >= 0.3 ? 'w-mid' : w > 0.02 ? 'w-lo' : 'w-none')
+export const weightClass = (w: number) => (w >= 0.7 ? 'w-hi' : w >= 0.3 ? 'w-mid' : w > 0.02 ? 'w-lo' : 'w-none')
 
 function DiscCard({ ds, weights, capped, top }: { ds: DiscScore; weights: Record<DiscSubKey, number>; capped: Set<DiscSubKey>; top?: boolean }) {
   const d = ds.disc
@@ -1060,14 +1126,60 @@ export function BuildsPage({ onOptimize }: { onOptimize: () => void }) {
   const state = useStore()
   const { discs, agentKey, setAgent } = state
   const roster = useMemo(() => equippedAgents(discs), [discs])
-  const evals = useMemo(() => roster.map((k) => evaluateAgent(state, k)), [state, roster])
-  const ev = evals.find((e) => e.agentKey === agentKey) ?? evaluateAgent(state, agentKey)
+  // A nota do agente na tela sai do cache. Quando ainda não existe (discos novos, mindscape ou combo mudados), a página
+  // pinta primeiro e calcula logo depois: enquanto isso fica a nota anterior do mesmo agente, esmaecida, ou um aviso
+  // de "calculando" na primeira vez. Sem discos não há conta pesada, então sai na hora.
+  const [, recalc] = useReducer((x: number) => x + 1, 0)
+  const lastShown = useRef(new Map<string, Evaluation>())
+  const fresh = peekEvaluation(state, agentKey) ?? (roster.includes(agentKey) ? undefined : evaluateAgentCached(state, agentKey))
+  if (fresh) lastShown.current.set(agentKey, fresh)
+  const ev = fresh ?? lastShown.current.get(agentKey) ?? pendingEvaluation(state, agentKey)
+  const pending = !fresh
+  useEffect(() => {
+    if (fresh) return
+    const id = setTimeout(() => {
+      evaluateAgentCached(useStore.getState(), agentKey)
+      recalc()
+    }, 0)
+    return () => clearTimeout(id)
+  })
+  const evals = useRosterEvals(state, roster)
   const accent = agentAccent(agentKey)
   const [tab, setTab] = useState<TabId>('ganho')
   const capKeys = new Set(ev.score?.waste.filter((w) => w.kind === 'cap').map((w) => w.key) ?? [])
   const topGain = ev.score ? [...ev.score.discs].filter((d) => d.upsideBench > 0.01).sort((a, b) => b.upsideBench - a.upsideBench)[0] : undefined
   const idx = roster.indexOf(agentKey)
   const step = (d: number) => roster.length > 1 && setAgent(roster[(Math.max(0, idx) + d + roster.length) % roster.length])
+
+  // setas do teclado trocam de agente, como na tela de agentes do jogo (fora de campos, abas e janelas)
+  useEffect(() => {
+    if (roster.length < 2) return
+    const onKey = (e: globalThis.KeyboardEvent) => {
+      if (e.altKey || e.ctrlKey || e.metaKey || e.shiftKey) return
+      const d = e.key === 'ArrowRight' ? 1 : e.key === 'ArrowLeft' ? -1 : 0
+      if (!d) return
+      const t = e.target as HTMLElement | null
+      if (t?.closest('input, select, textarea, [contenteditable], [role="tablist"], [role="listbox"], [role="dialog"], dialog')) return
+      if (document.querySelector('dialog[open], [role="dialog"]')) return
+      e.preventDefault()
+      setAgent(roster[(Math.max(0, roster.indexOf(agentKey)) + d + roster.length) % roster.length])
+    }
+    window.addEventListener('keydown', onKey)
+    return () => window.removeEventListener('keydown', onKey)
+  }, [roster, agentKey, setAgent])
+
+  const loadSample = () => {
+    const sample = sampleInventory(Date.now() % 100000)
+    state.setDiscs(sample.discs, sample.wengineByAgent, {})
+    toast('ok', `${fmtInt(sample.discs.length)} discos de exemplo, com builds equipadas em ${Object.keys(sample.wengineByAgent).length} agentes.`)
+    // o botão fica no fim da página no celular: volta ao topo para mostrar a build carregada
+    window.scrollTo(0, 0)
+  }
+  const focusUid = () => {
+    const input = document.querySelector<HTMLInputElement>('.uid-form input')
+    input?.scrollIntoView({ block: 'center' })
+    input?.focus({ preventScroll: true })
+  }
 
   return (
     <div className={`builds${discs.length ? '' : ' no-discs'}`}>
@@ -1077,7 +1189,7 @@ export function BuildsPage({ onOptimize }: { onOptimize: () => void }) {
           <Inventory />
         </div>
       </aside>
-      <main className="showcase" style={{ ['--accent' as string]: accent }} aria-live="polite">
+      <main className={`showcase${pending ? ' stale' : ''}`} style={{ ['--accent' as string]: accent }} aria-live="polite" aria-busy={pending}>
         <div className="sc-top">
           <Portrait ev={ev} onPrev={roster.length > 1 ? () => step(-1) : undefined} onNext={roster.length > 1 ? () => step(1) : undefined} />
           {ev.detail ? (
@@ -1085,6 +1197,14 @@ export function BuildsPage({ onOptimize }: { onOptimize: () => void }) {
               <StatsPanel ev={ev} />
               <ScorePanel ev={ev} onEdit={onOptimize} />
             </>
+          ) : pending ? (
+            <div className="sc-nodiscs sc-pending">
+              <h3>Calculando a nota…</h3>
+              <p>Comparando a build de {AGENT_BY_KEY[agentKey]?.name ?? agentKey} com a de benchmark e a perfeita.</p>
+              <span className="progress" aria-hidden>
+                <span />
+              </span>
+            </div>
           ) : (
             <div className={`sc-nodiscs${discs.length ? '' : ' welcome'}`}>
               {discs.length || ev.error ? (
@@ -1107,7 +1227,15 @@ export function BuildsPage({ onOptimize }: { onOptimize: () => void }) {
                       <span>
                         <b className="es-title">Traga os seus discos</b>
                         <span className="es-detail">
-                          No painel Inventário, digite o UID do jogo (traz os agentes da vitrine do perfil), importe um export ZOOD ou clique em “Usar exemplo” para testar.
+                          Digite o UID do jogo no painel Inventário (traz os agentes da vitrine do perfil), importe um export ZOOD ou carregue o exemplo para testar.
+                        </span>
+                        <span className="es-actions">
+                          <button className="btn primary small" onClick={focusUid}>
+                            Digitar meu UID
+                          </button>
+                          <button className="btn small" onClick={loadSample}>
+                            Carregar o exemplo
+                          </button>
                         </span>
                       </span>
                     </li>
