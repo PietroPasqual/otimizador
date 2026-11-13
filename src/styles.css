@@ -2100,3 +2100,87 @@ details.disclosure > summary {
   gap: 10px;
   margin-top: 4px;
 }
+
+/* Nota composta: eixos, metas e build recomendada */
+.sc-axes {
+  display: grid;
+  gap: 8px;
+  margin: 12px 0;
+}
+
+.axis-list {
+  display: grid;
+  gap: 8px;
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+.axis-row {
+  display: grid;
+  grid-template-columns: minmax(120px, 1fr) minmax(80px, 2fr) 52px auto;
+  align-items: center;
+  gap: 4px 10px;
+}
+
+.axis-name small {
+  margin-left: 4px;
+}
+
+.axis-bar {
+  height: 6px;
+  border-radius: 3px;
+  background: var(--line, rgba(127, 127, 127, 0.25));
+  overflow: hidden;
+}
+
+.axis-bar i {
+  display: block;
+  height: 100%;
+  background: var(--accent, currentColor);
+}
+
+.axis-val {
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+}
+
+.axis-detail {
+  grid-column: 1 / -1;
+}
+
+.targets {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 13px;
+}
+
+.targets th,
+.targets td {
+  padding: 3px 6px;
+  text-align: left;
+  font-weight: 400;
+}
+
+.targets thead th {
+  color: var(--ink-2);
+}
+
+.targets tr.miss td:last-child {
+  color: var(--warn, #c0392b);
+}
+
+.rec-list {
+  margin: 6px 0;
+  padding-left: 18px;
+}
+
+@media (max-width: 600px) {
+  .axis-row {
+    grid-template-columns: 1fr auto auto;
+  }
+  .axis-bar {
+    grid-column: 1 / -1;
+    order: 3;
+  }
+}

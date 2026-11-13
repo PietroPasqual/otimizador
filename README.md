@@ -16,7 +16,16 @@ Genshin e Star Rail podem entrar como novos pacotes sem mexer no solver.
   vitrine do perfil, com os detalhes visíveis.
 - **Avaliar builds** (aba inicial): para cada agente com discos equipados no inventário, mostra retrato, W-Engine, stats
   em combate, os 6 discos com os rolls de cada substat e uma **nota de SSS a D**, sem precisar rodar a busca.
-  - A nota segue o [Benchmark Scoring do Fribbels](https://github.com/fribbels/hsr-optimizer/blob/main/docs/guides/en/benchmarks.md),
+  - **Nota composta.** A HoYoverse não tem nota oficial; os sites usam Crit Value, rolls úteis e, só o Fribbels (HSR), o
+    dano contra um benchmark. A nota final é a média ponderada de quatro eixos, cada um com a sua nota na tela:
+    **Dano** (45%, o benchmark abaixo), **Discos** (10%, rolls úteis contra o máximo; 60% vale 100%), **Metas de stat**
+    (25%, o "Best Endgame Stats (Level 60)" do Prydwen, com as alternativas "escolha 1" e os tetos) e **Build
+    recomendada** (20%: sets pela performance relativa do Prydwen, mains dos discos 4/5/6 pela ordem dele e W-Engine
+    pela performance na lista). Os dados vêm da aba Build dos 62 agentes (12/11/2026), extraídos por
+    `scripts/extract-prydwen-builds.py` para `src/games/zzz/data/prydwenBuilds.json`; a lógica está em
+    `src/games/zzz/prydwenScore.ts`. Sem dados de um eixo, os outros se renormalizam. Ainda fora da nota: a prioridade de
+    substats do Prydwen e as metas de Regen. de Energia e Sheer Force.
+  - O eixo de Dano segue o [Benchmark Scoring do Fribbels](https://github.com/fribbels/hsr-optimizer/blob/main/docs/guides/en/benchmarks.md),
     adaptado ao ZZZ. O dano do combo é comparado com três builds geradas na hora, com os sets e mains de referência
     (os do jogador se estiverem entre os recomendados pelos guias; senão, os melhores recomendados):
     **0%** sem substats; **100% (benchmark)** build forte e realista: cada disco tem 4 substats iniciais fixos (1 roll cada,

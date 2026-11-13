@@ -5,6 +5,7 @@ import { F } from '../games/zzz/calc'
 import { AGENT_BY_KEY, ATTRIBUTE_LABELS, SPECIALTY_LABELS, WENGINE_BY_KEY } from '../games/zzz/data'
 import { DISC_MAX_LEVEL, MAIN_LABELS, mainStatValue, SUB_LABELS, subStatValue, SUB_ROLL } from '../games/zzz/discs'
 import { attrDmgKey, IDX } from '../games/zzz/layout'
+import { type CompositeAxis, prydwenEntry, type TargetItem } from '../games/zzz/prydwenScore'
 import { BUILD_GRADES, type DiscScore, ROLLS_PER_DISC, type SetCombo } from '../games/zzz/score'
 
 import { SET_BY_KEY } from '../games/zzz/sets'
@@ -66,9 +67,9 @@ function Roster({ evals, selected, onSelect }: { evals: Evaluation[]; selected: 
                   <AgentIcon agentKey={e.agentKey} size={44} decorative />
                   <span className="roster-name">
                     {agent?.name ?? e.agentKey}
-                    <small>{e.score ? `${fmtPct(e.score.normalized)}${e.score.verified ? '' : ' (não verificado)'}` : '—'}</small>
+                    <small>{e.score ? `${fmtPct(e.composite?.overall ?? e.score.normalized)}${e.score.verified ? '' : ' (não verificado)'}` : '—'}</small>
                   </span>
-                  {e.score && <GradeBadge grade={e.score.grade} size="s" />}
+                  {e.score && <GradeBadge grade={e.composite?.grade ?? e.score.grade} size="s" />}
                 </button>
               </li>
             )
@@ -184,31 +185,144 @@ function StatsPanel({ ev }: { ev: Evaluation }) {
   )
 }
 
+const STAT_LABEL: Record<string, string> = {
+  atk: 'ATK',
+  hp: 'HP',
+  def: 'DEF',
+  impact: 'Impacto',
+  anomProf: 'Proficiência',
+  anomMas: 'Maestria',
+  crit_: 'Taxa Crít.',
+  crit_dmg_: 'Dano Crít.',
+  pen_: 'PEN',
+}
+const isPctStat = (k: string) => k === 'crit_' || k === 'crit_dmg_' || k === 'pen_'
+const fmtTarget = (k: string, v: number) => (isPctStat(k) ? fmtPct(v) : fmtInt(v))
+
+function AxisRow({ a }: { a: CompositeAxis }) {
+  return (
+    <li className="axis-row">
+      <span className="axis-name">
+        {a.label} <small className="muted">peso {Math.round(a.weight * 100)}%</small>
+      </span>
+      <span className="axis-bar" role="img" aria-label={`${a.label}: ${fmtPct(a.value)}`}>
+        <i style={{ width: `${Math.min(100, (a.value / METER_MAX) * 100)}%` }} />
+      </span>
+      <span className="axis-val">{fmtPct(a.value)}</span>
+      <GradeBadge grade={a.grade} size="s" />
+      <small className="muted axis-detail">{a.detail}</small>
+    </li>
+  )
+}
+
+function TargetRow({ t }: { t: TargetItem }) {
+  const range = t.target.max !== null ? `${fmtTarget(t.target.stat, t.target.min)} a ${fmtTarget(t.target.stat, t.target.max)}+` : `${fmtTarget(t.target.stat, t.target.min)}+`
+  return (
+    <tr className={t.met ? 'ok' : 'miss'}>
+      <th scope="row">
+        {STAT_LABEL[t.target.stat] ?? t.target.stat}
+        {t.target.optional && <small className="muted"> (opcional)</small>}
+      </th>
+      <td>{fmtTarget(t.target.stat, t.current)}</td>
+      <td>{range}</td>
+      <td>{t.met ? 'ok' : fmtPct(t.progress)}</td>
+    </tr>
+  )
+}
+
+/** Eixos da nota composta: dano, discos, metas de stat e build recomendada (Prydwen). */
+function AxesPanel({ ev }: { ev: Evaluation }) {
+  const c = ev.composite
+  if (!c) return null
+  const entry = prydwenEntry(ev.agentKey)
+  const r = c.recommended
+  return (
+    <div className="sc-axes">
+      <ul className="axis-list" aria-label="Eixos da nota">
+        {c.axes.map((a) => (
+          <AxisRow key={a.key} a={a} />
+        ))}
+      </ul>
+      {c.targets && (
+        <details>
+          <summary>Metas de stat do Prydwen (nível 60, sem bônus de combate)</summary>
+          <table className="targets">
+            <thead>
+              <tr>
+                <th scope="col">Stat</th>
+                <th scope="col">Atual</th>
+                <th scope="col">Meta</th>
+                <th scope="col">Cumprida</th>
+              </tr>
+            </thead>
+            <tbody>
+              {c.targets.items.map((t) => (
+                <TargetRow key={t.target.stat} t={t} />
+              ))}
+            </tbody>
+          </table>
+          <p className="hint">Metas de Regen. de Energia e Sheer Force ainda não entram. Em &quot;escolha 1&quot; (Caesar, Pulchra, Astra Yao) vale a melhor alternativa.</p>
+        </details>
+      )}
+      {r && (
+        <details>
+          <summary>Build recomendada pelo Prydwen</summary>
+          <ul className="rec-list">
+            <li>
+              Sets: {r.sets.listed ? 'recomendados' : 'fora da lista do Prydwen'} · {fmtPct(r.sets.score)}
+            </li>
+            {r.mains.map((m) => (
+              <li key={m.slot}>
+                Disco {m.slot}: {m.main ? MAIN_LABELS[m.main] : 'vazio'} ·{' '}
+                {m.tier === null ? 'fora da lista' : m.tier === 0 ? 'a melhor main' : `${m.tier + 1}ª opção`} · {fmtPct(m.score)}
+              </li>
+            ))}
+            {r.engine && (
+              <li>
+                W-Engine: {r.engine.listed ? `${fmtPct(r.engine.score)} do melhor da lista` : 'fora da lista do Prydwen'} · o melhor listado é {r.engine.best}
+              </li>
+            )}
+          </ul>
+          {entry && entry.sets.length > 0 && (
+            <p className="hint">
+              Sets 4p do Prydwen: {entry.sets.map((s) => `${s.name} (${s.perf.toFixed(0)}%)`).join(', ')}.
+            </p>
+          )}
+        </details>
+      )}
+    </div>
+  )
+}
+
 function ScorePanel({ ev, onEdit }: { ev: Evaluation; onEdit: () => void }) {
   const s = ev.score
   if (!s) return null
+  const c = ev.composite
+  const overall = c?.overall ?? s.normalized
+  const grade = c?.grade ?? s.grade
   return (
     <div className="sc-score">
       <div className="sc-grade">
-        <GradeBadge grade={s.grade} size="l" />
+        <GradeBadge grade={grade} size="l" />
         <div>
           <p className="sc-grade-title">Nota da build</p>
-          <p className="sc-grade-pct">{fmtPct(s.normalized)}</p>
+          <p className="sc-grade-pct">{fmtPct(overall)}</p>
           <p className="hint" style={{ margin: 0 }}>
             100% = build forte e realista · 200% = perfeita
           </p>
         </div>
       </div>
       <div
-        className={`meter${s.normalized >= 1 ? ' over' : ''}`}
+        className={`meter${overall >= 1 ? ' over' : ''}`}
         role="img"
-        aria-label={`Nota ${s.grade}: ${fmtPct(s.normalized)}, onde 100% é a build forte de referência e 200% a perfeita`}
+        aria-label={`Nota ${grade}: ${fmtPct(overall)}, onde 100% é a build forte de referência e 200% a perfeita`}
       >
-        <div style={{ width: `${Math.min(100, (s.normalized / METER_MAX) * 100)}%` }} />
+        <div style={{ width: `${Math.min(100, (overall / METER_MAX) * 100)}%` }} />
         {BUILD_GRADES.filter(([t]) => t <= METER_MAX).map(([t, g]) => (
           <i key={g} className={t === 1 ? 'ref' : undefined} style={{ left: `${(t / METER_MAX) * 100}%` }} />
         ))}
       </div>
+      {c && <AxesPanel ev={ev} />}
       <dl className="sc-facts">
         <div className="sc-dmg">
           <dt>Dano do combo</dt>
@@ -534,7 +648,13 @@ function Explainer() {
     <details className="explain">
       <summary>Como a nota é calculada</summary>
       <p>
-        A nota segue o Benchmark Scoring do Fribbels (HSR Optimizer), adaptado ao ZZZ. O dano do combo, no cenário de referência (inimigo e time fixos, veja o painel acima), com o mesmo W-Engine, nível e kit, é comparado com três builds geradas na hora, todas com os sets e as mains de referência (os seus sets, se estiverem entre os recomendados
+        A <b>nota da build é composta</b> (a HoYoverse não tem nota oficial; os sites usam Crit Value, rolls úteis e, só o Fribbels, o dano contra um
+        benchmark). Média ponderada de quatro eixos: <b>Dano</b> (45%, descrito abaixo), <b>Discos</b> (10%, rolls úteis dos discos contra o máximo, com 60% valendo 100%),{' '}
+        <b>Metas de stat</b> (25%, o &quot;Best Endgame Stats&quot; do Prydwen) e <b>Build recomendada</b> (20%: sets pela performance relativa do Prydwen, mains dos discos 4/5/6 pela
+        ordem dele e W-Engine pela performance na lista). Dados da aba Build de cada agente no Prydwen, lidos em 12/11/2026. Se um eixo não tem dados, os outros se renormalizam.
+      </p>
+      <p>
+        O eixo de Dano segue o Benchmark Scoring do Fribbels (HSR Optimizer), adaptado ao ZZZ. O dano do combo, no cenário de referência (inimigo e time fixos, veja o painel acima), com o mesmo W-Engine, nível e kit, é comparado com três builds geradas na hora, todas com os sets e as mains de referência (os seus sets, se estiverem entre os recomendados
         pelos guias; senão, os melhores recomendados):
       </p>
       <ul>
