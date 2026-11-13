@@ -2118,13 +2118,23 @@ details.disclosure > summary {
 
 .axis-row {
   display: grid;
-  grid-template-columns: minmax(120px, 1fr) minmax(80px, 2fr) 52px auto;
+  grid-template-columns: 1fr 56px auto;
   align-items: center;
   gap: 4px 10px;
 }
 
+/* nome e peso na primeira linha, barra, valor e nota na segunda, detalhe na terceira (o nome não quebra mais em várias linhas) */
+.axis-name {
+  grid-column: 1 / -1;
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 8px;
+}
+
 .axis-name small {
   margin-left: 4px;
+  white-space: nowrap;
 }
 
 .axis-bar {
@@ -2177,10 +2187,10 @@ details.disclosure > summary {
 
 @media (max-width: 600px) {
   .axis-row {
-    grid-template-columns: 1fr auto auto;
+    grid-template-columns: 1fr 56px auto;
   }
-  .axis-bar {
-    grid-column: 1 / -1;
-    order: 3;
-  }
+}
+
+.dnote.soft {
+  color: var(--ink-2);
 }

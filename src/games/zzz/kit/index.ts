@@ -83,13 +83,45 @@ export interface RecommendedBuild extends Recommended {
   sources: { label: string; url: string }[]
 }
 
+import prydwenJson from '../data/prydwenBuilds.json'
+
 const RECOMMENDED = recommendedJson as unknown as Record<string, RecommendedBuild>
 
-/** Build recomendada pelos guias: a do preset (curada) ou a da tabela de todos os agentes (data/recommended.json). */
+interface PrydwenRecEntry {
+  sets: { key: string | null; pcs: number }[]
+  twoPc: { key: string }[]
+  builds: { mains: Partial<Record<'4' | '5' | '6', string[][]>>; subs: string[][] }[]
+}
+const PRYDWEN = (prydwenJson as unknown as { agents: Record<string, PrydwenRecEntry> }).agents
+
+const uniq = <T,>(xs: T[]) => [...new Set(xs)]
+
+/**
+ * Build recomendada: a união das listas do Prydwen (aba Build, data/prydwenBuilds.json; todas as posições da lista) e da
+ * lista antiga, curada à mão no preset ou em data/recommended.json. Vários agentes têm mais de uma main válida no mesmo
+ * slot conforme a build (Jane: ATK% ou Maestria no disco 6), então nenhuma das fontes sozinha é "a" resposta: a nota
+ * mede cada alternativa pela build inteira (score.ts) e o Prydwen vem primeiro na ordem.
+ */
 export function recommendedFor(agentKey: string): RecommendedBuild | null {
   const preset = AGENT_PRESETS[agentKey]
-  if (preset?.recommended) return { ...preset.recommended, sources: preset.sources }
-  return RECOMMENDED[agentKey] ?? null
+  const old: RecommendedBuild | null = preset?.recommended ? { ...preset.recommended, sources: preset.sources } : (RECOMMENDED[agentKey] ?? null)
+  const p = PRYDWEN[agentKey]
+  if (!p) return old
+  const four = uniq([...p.sets.filter((x) => x.key && x.pcs === 4).map((x) => x.key!), ...(old?.four ?? [])])
+  const two = uniq([...p.twoPc.map((x) => x.key), ...(old?.two ?? [])])
+  const mains = { '4': [], '5': [], '6': [] } as unknown as RecommendedBuild['mains']
+  for (const slot of ['4', '5', '6'] as const) {
+    const fromP = p.builds.flatMap((b) => (b.mains[slot] ?? []).flat()) as RecommendedBuild['mains']['4']
+    mains[slot] = uniq([...fromP, ...(old?.mains[slot] ?? [])]) as RecommendedBuild['mains']['4']
+  }
+  return {
+    four,
+    two,
+    mains,
+    subs: old?.subs ?? [],
+    note: old?.note,
+    sources: [{ label: `Prydwen: ${agentKey}`, url: 'https://www.prydwen.gg/zenless/characters' }, ...(old?.sources ?? [])],
+  }
 }
 
 export const DEFAULT_KIT_OPTIONS: KitOptions = { disabled: {}, condValues: {}, enemyStunned: false, team: null }

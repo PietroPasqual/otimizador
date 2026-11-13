@@ -1,5 +1,6 @@
 import type { InitialStats } from './calc'
 import { WENGINE_BY_KEY } from './data'
+import { recommendedFor } from './kit'
 import raw from './data/prydwenBuilds.json'
 import { BUILD_GRADES, type BuildScore, type Grade, gradeOf, setsOf } from './score'
 import type { Disc, DiscMainKey } from './types'
@@ -127,8 +128,11 @@ export function scoreRecommended(agentKey: string, discs: Disc[], wengineKey: st
   if (!e) return null
   // sets: o 4p listado vale a performance relativa dele; 4p só na lista de 2p vale 0,9; fora da lista, 0,4
   const own = setsOf(discs)
+  // páginas do Prydwen sem lista de 4p (39 agentes) ou de 2p usam a lista curada antiga como "listada", sem nota de performance
+  const old = recommendedFor(agentKey)
   const listedFour = new Map(e.sets.filter((s) => s.key).map((s) => [s.key!, s.perf]))
-  const twoKeys = new Set(e.twoPc.map((t) => t.key))
+  if (listedFour.size === 0) for (const k of old?.four ?? []) listedFour.set(k, 100)
+  const twoKeys = new Set(e.twoPc.length ? e.twoPc.map((t) => t.key) : (old?.two ?? []))
   const inAny = (k: string) => listedFour.has(k) || twoKeys.has(k)
   let setScore: number
   let listed: boolean
@@ -150,7 +154,9 @@ export function scoreRecommended(agentKey: string, discs: Disc[], wengineKey: st
   const evalBuild = (b: PrydwenBuild): MainCheck[] =>
     (['4', '5', '6'] as const).map((slot) => {
       const main = slotMain(slot)
-      const tier = mainTier(b, slot, main)
+      let tier = mainTier(b, slot, main)
+      // fora da lista do Prydwen mas na lista antiga curada (ex.: ATK% no disco 6 da Jane): vale como 2ª posição
+      if (tier === null && main && (old?.mains[slot] ?? []).includes(main)) tier = 1
       return { slot, main, tier, score: main ? mainScore(tier, (b.mains[slot] ?? []).length > 0) : 0 }
     })
   const options = e.builds.length ? e.builds.map(evalBuild) : [evalBuild({ label: null, mains: {}, subs: [] })]
