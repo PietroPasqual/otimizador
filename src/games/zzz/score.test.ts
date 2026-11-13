@@ -118,7 +118,7 @@ describe('nota da build', () => {
       expect(score.ofPerfect).toBeLessThanOrEqual(1)
       for (const d of score.discs) {
         expect(d.ratio).toBeGreaterThanOrEqual(0)
-        expect(d.ratio).toBeLessThanOrEqual(1 / 0.7 + 1e-9)
+        expect(d.ratio).toBeLessThanOrEqual(1 + 1e-6)
         expect(d.mainRatio).toBeLessThanOrEqual(1)
       }
     })

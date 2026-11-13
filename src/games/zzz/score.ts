@@ -14,8 +14,6 @@ export const ROLLS_PER_DISC = 9
 export const BENCH_EFFICIENCY = 0.6
 /** Meta de rolls úteis por build (o que vale 100% da nota de benchmark). */
 export const BENCH_USEFUL_ROLLS = Math.round(6 * ROLLS_PER_DISC * BENCH_EFFICIENCY)
-/** Um disco individual varia mais que a build: a meta dele é esta fração do melhor caso (6 rolls num stat + 1 em cada outro útil). */
-export const DISC_EFFICIENCY = 0.7
 export const MAX_SUB_ROLLS = 6
 const SUBS = DISC_SUB_KEYS
 const SUB_IDX = SUBS.map((k) => IDX[DISC_STAT_TO_KEY[k]])
@@ -577,7 +575,7 @@ function maxUseful(weights: Record<DiscSubKey, number>, main: DiscMainKey): numb
   const w = SUBS.filter((k) => k !== (main as string))
     .map((k) => weights[k])
     .sort((a, b) => b - a)
-  return (w[0] * MAX_SUB_ROLLS + w[1] + w[2] + w[3]) * DISC_EFFICIENCY
+  return w[0] * MAX_SUB_ROLLS + w[1] + w[2] + w[3]
 }
 
 function discVector(d: Disc): [number, number][] {
@@ -829,9 +827,15 @@ export function scoreBuild(
     const usefulRolls = d.substats.reduce((a, s) => a + weights[s.key] * s.upgrades * (SUB_ROLL[s.key][d.rarity] / SUB_ROLL[s.key].S), 0)
     const initialUseful = d.substats.reduce((a, s) => a + weights[s.key] * (SUB_ROLL[s.key][d.rarity] / SUB_ROLL[s.key].S), 0)
     const maxUsefulRolls = maxUseful(weights, d.mainStatKey)
-    const ratio = maxUsefulRolls > 0 ? usefulRolls / maxUsefulRolls : 0
     const without = Float64Array.from(cur)
     for (const [i, v] of discVector(d)) without[i] -= v
+    // nota da peça pelo dano que os substats dela dão na build: 0% = a mesma peça sem substats, 100% = peça perfeita com a mesma
+    // main (9 rolls no melhor lugar). Mede o que a peça rende de verdade (pesos, teto de Taxa Crít., degraus), não só quantos rolls "úteis" tem.
+    const withMain = Float64Array.from(without)
+    withMain[mainIdx(d.mainStatKey)] += mainStatValue(d.rarity, d.mainStatKey, d.level)
+    const noSubs = evaluate(withMain)
+    const perfectSame = greedySubs(evaluate, withMain, [d.mainStatKey]).value
+    const ratio = perfectSame > noSubs ? Math.max(0, (value - noSubs) / (perfectSame - noSubs)) : 0
     let mainRatio = 1
     let bestMain = d.mainStatKey
     let mainAltGain = 0
