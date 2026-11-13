@@ -1,8 +1,9 @@
-import { useRef, useState } from 'react'
+import { type ReactNode, useRef, useState } from 'react'
 import { optimize, type OptimizeOutcome } from './app/optimize'
 import type { SearchProgress } from './core/types'
-import { DATA_META } from './games/zzz/data'
-import { useStore } from './state/store'
+import { AGENT_BY_KEY, DATA_META } from './games/zzz/data'
+import { useRows, useStore } from './state/store'
+import { AgentIcon, AgentTags } from './ui/Art'
 import { AgentPanel } from './ui/AgentPanel'
 import { BuildsPage } from './ui/Builds'
 import { ComboPanel, EnemyPanel } from './ui/ComboPanel'
@@ -43,28 +44,42 @@ export function App() {
 
   return (
     <div className="app">
-      <header className="masthead">
-        <div>
-          <p className="kicker">New Eridu · ferramenta de Proxy</p>
-          <h1>
-            Otimizador <span className="zz">ZZZ</span>
-          </h1>
-          <p>Avalie as builds dos seus agentes e encontre a combinação de Drive Discs que dá mais dano, sozinho ou com os buffs do time.</p>
-        </div>
-        <div className="meta">
-          Dados do jogo via Zenless Optimizer
-          <br />
-          commit {DATA_META.commit.slice(0, 7)}
+      <header className="topbar">
+        <div className="brand">
+          <svg className="brand-mark" viewBox="0 0 32 32" aria-hidden>
+            <circle cx="16" cy="16" r="15" fill="#0b0b0d" stroke="currentColor" strokeWidth="2" />
+            <circle cx="16" cy="16" r="9" fill="currentColor" />
+            <circle cx="16" cy="16" r="3" fill="#0b0b0d" />
+          </svg>
+          <div>
+            <p className="kicker">New Eridu · ferramenta de Proxy</p>
+            <h1>
+              Otimizador <span className="zz">ZZZ</span>
+            </h1>
+          </div>
         </div>
         <nav className="tabs" aria-label="Seções">
           <button aria-pressed={view === 'builds'} onClick={() => setView('builds')}>
+            <svg viewBox="0 0 24 24" aria-hidden>
+              <path d="M12 2l2.9 6.2 6.8.8-5 4.7 1.3 6.7L12 17.1 6 20.4l1.3-6.7-5-4.7 6.8-.8z" fill="currentColor" />
+            </svg>
             Avaliar builds
           </button>
           <button aria-pressed={view === 'optimizer'} onClick={() => setView('optimizer')}>
+            <svg viewBox="0 0 24 24" aria-hidden>
+              <circle cx="12" cy="12" r="9.5" fill="none" stroke="currentColor" strokeWidth="2.5" />
+              <circle cx="12" cy="12" r="4.5" fill="currentColor" />
+            </svg>
             Otimizar
           </button>
         </nav>
+        <div className="meta">
+          Dados via Zenless Optimizer
+          <br />
+          commit {DATA_META.commit.slice(0, 7)}
+        </div>
       </header>
+      <p className="lede">Avalie as builds dos seus agentes e encontre a combinação de Drive Discs que dá mais dano, sozinho ou com os buffs do time.</p>
 
       {view === 'builds' ? (
         <BuildsPage onOptimize={() => setView('optimizer')} />
@@ -111,21 +126,20 @@ export function App() {
             {outcome ? (
               <Results key={outcome.elapsedMs} outcome={outcome} />
             ) : (
-              <div className="empty">
-                <h2>{discCount ? 'Pronto para otimizar' : 'Comece pelo inventário'}</h2>
-                <p>
-                  {discCount
-                    ? 'Escolha o agente, monte o combo que ele usa e clique em Otimizar build. A busca é exata: testa todas as combinações que passam nos filtros, descartando por limite superior as que não podem entrar no ranking.'
-                    : 'Importe o export ZOOD do Zenless Optimizer ou gere um inventário de exemplo. Os discos ficam salvos só neste navegador.'}
-                </p>
-              </div>
+              <EmptyState
+                discCount={discCount}
+                running={running}
+                onRun={run}
+                pct={pct}
+                progressText={progress ? `${fmtCompact(progress.leaves)} builds avaliadas em ${fmtDuration(progress.elapsedMs)}` : 'Preparando a busca…'}
+              />
             )}
           </main>
         </div>
       )}
 
       <footer className="footnote">
-        Projeto de fã, sem relação com a HoYoverse. Imagens via Enka.Network. Números de agentes, W-Engines e discos extraídos do{' '}
+        Projeto de fã, sem relação com a HoYoverse. Imagens via Enka.Network; ícones de atributo, especialidade e stat via Zenless Optimizer. Números de agentes, W-Engines e discos extraídos do{' '}
         <a href="https://github.com/frzyc/genshin-optimizer" target="_blank" rel="noreferrer">
           Zenless Optimizer
         </a>{' '}
@@ -135,6 +149,72 @@ export function App() {
         </a>
         .
       </footer>
+    </div>
+  )
+}
+
+/** Antes da primeira busca: o que já está pronto (inventário, agente, combo) e o botão de otimizar. */
+function EmptyState({ discCount, running, onRun, pct, progressText }: { discCount: number; running: boolean; onRun: () => void; pct: number; progressText: string }) {
+  const agentKey = useStore((s) => s.agentKey)
+  const teamMode = useStore((s) => s.mode)
+  const rows = useRows()
+  const agent = AGENT_BY_KEY[agentKey]
+  const steps: { done: boolean; title: string; detail: ReactNode }[] = [
+    {
+      done: discCount > 0,
+      title: 'Inventário',
+      detail: discCount ? `${fmtInt(discCount)} discos` : 'Puxe pelo UID, importe o export ZOOD do Zenless Optimizer ou use o exemplo. Os discos ficam salvos só neste navegador.',
+    },
+    {
+      done: !!agent,
+      title: 'Agente',
+      detail: agent ? (
+        <span className="es-agent">
+          <AgentIcon agentKey={agent.key} size={28} decorative />
+          <b>{agent.name}</b>
+          <AgentTags agent={agent} size={16} />
+        </span>
+      ) : (
+        'Escolha quem otimizar'
+      ),
+    },
+    { done: true, title: 'Time', detail: teamMode === 'team' ? 'Com os buffs do time' : 'Solo (só o agente e os buffs extras)' },
+    { done: rows.length > 0, title: 'Combo', detail: `${rows.length} ${rows.length === 1 ? 'golpe' : 'golpes'} na soma do dano` },
+  ]
+  return (
+    <div className="empty">
+      <h2>{running ? 'Buscando a melhor build…' : discCount ? 'Pronto para otimizar' : 'Comece pelo inventário'}</h2>
+      {running && (
+        <div className="es-running">
+          <span className="es-pct">{pct}%</span>
+          <div className="progress" aria-hidden>
+            <div style={{ width: `${pct}%` }} />
+          </div>
+          <span className="muted">{progressText}</span>
+        </div>
+      )}
+      <ol className="es-steps">
+        {steps.map((st, i) => (
+          <li key={st.title} className={st.done ? 'done' : undefined}>
+            <span className="es-num" aria-hidden>
+              {st.done ? '✓' : i + 1}
+            </span>
+            <span>
+              <b className="es-title">{st.title}</b>
+              <span className="es-detail">{st.detail}</span>
+            </span>
+          </li>
+        ))}
+      </ol>
+      <p>
+        A busca é exata: testa todas as combinações que passam nos filtros, descartando por limite superior as que não podem entrar no ranking. Ajuste o combo e os
+        filtros à esquerda e clique em Otimizar build.
+      </p>
+      {discCount > 0 && !running && (
+        <button className="btn primary" onClick={onRun}>
+          Otimizar build
+        </button>
+      )}
     </div>
   )
 }

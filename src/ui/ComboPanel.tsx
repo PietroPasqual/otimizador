@@ -2,6 +2,8 @@ import { AGENT_BY_KEY, ANOMALY_MULTIPLIER, ANOMALY_NAMES, ATTRIBUTE_LABELS } fro
 import { defaultRows, rowId } from '../games/zzz/defaults'
 import { ATTRIBUTES, type ComboRow, DAMAGE_TYPES, type DamageType, type HitKind } from '../games/zzz/types'
 import { useRows, useStore } from '../state/store'
+import { skillIcon } from '../games/zzz/assets'
+import { ElementIcon } from './Art'
 import { NumberField } from './NumberField'
 
 const KIND_LABELS: Record<HitKind, string> = {
@@ -55,77 +57,90 @@ export function ComboPanel() {
       <p className="hint" style={{ marginTop: 0 }}>
         Cada linha é um golpe: multiplicador da habilidade × quantas vezes acontece. O ranking só muda com a proporção entre os golpes e com o tipo de cada um.
       </p>
-      {rows.map((r) => (
-        <div className="combo-row" key={r.id}>
-          <label className="field wide">
-            <span>Golpe</span>
-            <input type="text" value={r.label} onChange={(e) => update(r.id, { label: e.target.value })} />
-          </label>
-          <label className="field">
-            <span>Tipo</span>
-            <select value={r.kind} onChange={(e) => update(r.id, { kind: e.target.value as HitKind })}>
-              {Object.entries(KIND_LABELS).map(([k, v]) => (
-                <option key={k} value={k}>
-                  {v}
-                </option>
-              ))}
-            </select>
-          </label>
-          <NumberField label="Multiplicador" value={r.multiplier} onChange={(v) => update(r.id, { multiplier: v })} />
-          <NumberField label="Vezes" value={r.count} onChange={(v) => update(r.id, { count: v })} />
-          <label className="field">
-            <span>Atributo</span>
-            <select value={r.attribute} onChange={(e) => update(r.id, { attribute: e.target.value as ComboRow['attribute'] })}>
-              <option value="agent">Do agente</option>
-              {ATTRIBUTES.map((a) => (
-                <option key={a} value={a}>
-                  {ATTRIBUTE_LABELS[a]}
-                </option>
-              ))}
-            </select>
-          </label>
-          {(r.kind === 'standard' || r.kind === 'sheer') && (
-            <label className="field">
-              <span>Categoria</span>
-              <select value={r.damageType} onChange={(e) => update(r.id, { damageType: e.target.value as DamageType })}>
-                {DAMAGE_TYPES.map((t) => (
-                  <option key={t} value={t}>
-                    {DAMAGE_TYPE_LABELS[t]}
-                  </option>
-                ))}
-              </select>
-            </label>
-          )}
-          {r.kind === 'standard' && (
-            <label className="field">
-              <span>Escala com</span>
-              <select value={r.scaling} onChange={(e) => update(r.id, { scaling: e.target.value as ComboRow['scaling'] })}>
-                <option value="atk">ATK</option>
-                <option value="hp">HP</option>
-                <option value="def">DEF</option>
-              </select>
-            </label>
-          )}
-          <div className="field" style={{ justifyContent: 'flex-end' }}>
-            <button className="btn ghost danger" onClick={() => setRows(rows.filter((x) => x.id !== r.id))} disabled={rows.length === 1}>
-              Remover
-            </button>
+      {rows.map((r, i) => {
+        const attr = r.attribute === 'agent' ? agent?.attribute : r.attribute
+        const elemental = r.kind === 'anomaly' || r.kind === 'disorder'
+        return (
+          <div className="combo-row" key={r.id}>
+            <div className="combo-head">
+              <span className="combo-ico" title={elemental ? KIND_LABELS[r.kind] : DAMAGE_TYPE_LABELS[r.damageType]}>
+                {elemental && attr ? <ElementIcon attr={attr} size={26} /> : <img src={skillIcon(r.damageType)} alt="" width={30} height={30} />}
+              </span>
+              <input type="text" className="combo-name" value={r.label} onChange={(e) => update(r.id, { label: e.target.value })} aria-label={`Nome do golpe ${i + 1}`} />
+              <button
+                className="icon-btn danger"
+                onClick={() => setRows(rows.filter((x) => x.id !== r.id))}
+                disabled={rows.length === 1}
+                aria-label={`Remover ${r.label || `golpe ${i + 1}`}`}
+                title="Remover golpe"
+              >
+                ✕
+              </button>
+            </div>
+            <div className="combo-fields">
+              <NumberField label="Multiplicador" value={r.multiplier} onChange={(v) => update(r.id, { multiplier: v })} />
+              <NumberField label="Vezes" value={r.count} onChange={(v) => update(r.id, { count: v })} />
+              <label className="field">
+                <span>Tipo</span>
+                <select value={r.kind} onChange={(e) => update(r.id, { kind: e.target.value as HitKind })}>
+                  {Object.entries(KIND_LABELS).map(([k, v]) => (
+                    <option key={k} value={k}>
+                      {v}
+                    </option>
+                  ))}
+                </select>
+              </label>
+              <label className="field">
+                <span>Atributo</span>
+                <select value={r.attribute} onChange={(e) => update(r.id, { attribute: e.target.value as ComboRow['attribute'] })}>
+                  <option value="agent">Do agente</option>
+                  {ATTRIBUTES.map((a) => (
+                    <option key={a} value={a}>
+                      {ATTRIBUTE_LABELS[a]}
+                    </option>
+                  ))}
+                </select>
+              </label>
+              {(r.kind === 'standard' || r.kind === 'sheer') && (
+                <label className="field">
+                  <span>Categoria</span>
+                  <select value={r.damageType} onChange={(e) => update(r.id, { damageType: e.target.value as DamageType })}>
+                    {DAMAGE_TYPES.map((t) => (
+                      <option key={t} value={t}>
+                        {DAMAGE_TYPE_LABELS[t]}
+                      </option>
+                    ))}
+                  </select>
+                </label>
+              )}
+              {r.kind === 'standard' && (
+                <label className="field">
+                  <span>Escala com</span>
+                  <select value={r.scaling} onChange={(e) => update(r.id, { scaling: e.target.value as ComboRow['scaling'] })}>
+                    <option value="atk">ATK</option>
+                    <option value="hp">HP</option>
+                    <option value="def">DEF</option>
+                  </select>
+                </label>
+              )}
+            </div>
           </div>
-        </div>
-      ))}
+        )
+      })}
       <div className="row" style={{ marginTop: 10 }}>
+        <span className="muted add-label">Adicionar:</span>
         <button className="btn small" onClick={() => addRow('standard')}>
-          Dano direto
+          + Dano direto
         </button>
         <button className="btn small" onClick={() => addRow('anomaly')}>
-          Anomalia
+          + Anomalia
         </button>
         <button className="btn small" onClick={() => addRow('disorder')}>
-          Desordem
+          + Desordem
         </button>
         {agent?.specialty === 'rupture' && (
           <button className="btn small" onClick={() => addRow('sheer')}>
-            Sheer
+            + Sheer
           </button>
         )}
         {agent && (

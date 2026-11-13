@@ -7,12 +7,12 @@ import { agentBase } from '../games/zzz/problem'
 import { IDX } from '../games/zzz/layout'
 import { SPECIALTIES, type AgentData } from '../games/zzz/types'
 import { useStore } from '../state/store'
-import { AgentIcon, WengineIcon } from './Art'
+import { AgentIcon, AgentTags, WengineIcon } from './Art'
 import { KitPanel } from './KitPanel'
 import { WenginePicker } from './WenginePicker'
 import { AgentPicker } from './AgentPicker'
 import { equippedAgents } from '../app/evaluate'
-import { ATTRIBUTE_COLOR, fmtInt, fmtPct } from './format'
+import { fmtInt, fmtPct } from './format'
 
 export function AgentSelect({
   value,
@@ -174,8 +174,7 @@ export function AgentPanel() {
         Agente
         {agent && (
           <small>
-            <span className="attr-dot" style={{ background: ATTRIBUTE_COLOR[agent.attribute] }} />
-            {ATTRIBUTE_LABELS[agent.attribute]}, {SPECIALTY_LABELS[agent.specialty]}
+            <AgentTags agent={agent} size={16} />
           </small>
         )}
       </h2>

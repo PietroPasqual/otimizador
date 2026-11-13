@@ -1,8 +1,8 @@
 import { type KeyboardEvent, useMemo, useState } from 'react'
 import { equippedAgents, type Evaluation, evaluateAgent } from '../app/evaluate'
-import { agentAccent, agentPortrait } from '../games/zzz/assets'
+import { agentAccent, agentPortrait, factionIcon } from '../games/zzz/assets'
 import { F } from '../games/zzz/calc'
-import { AGENT_BY_KEY, ATTRIBUTE_LABELS, SPECIALTY_LABELS, WENGINE_BY_KEY } from '../games/zzz/data'
+import { AGENT_BY_KEY, ATTRIBUTE_LABELS, WENGINE_BY_KEY } from '../games/zzz/data'
 import { DISC_MAX_LEVEL, MAIN_LABELS, mainStatValue, SUB_LABELS, subStatValue, SUB_ROLL } from '../games/zzz/discs'
 import { attrDmgKey, IDX } from '../games/zzz/layout'
 import { type CompositeAxis, prydwenEntry, type TargetItem } from '../games/zzz/prydwenScore'
@@ -16,8 +16,8 @@ import { AgentPicker } from './AgentPicker'
 import { NumberField } from './NumberField'
 import { TeamRow } from './Scenario'
 import { WenginePicker } from './WenginePicker'
-import { AgentIcon, GradeBadge, SetIcon, WengineIcon } from './Art'
-import { fmtDmg, fmtInt, fmtOne, fmtPct, fmtStat } from './format'
+import { AgentIcon, AgentTags, ElementIcon, GradeBadge, SetIcon, SpecialtyIcon, StatIcon, WengineIcon } from './Art'
+import { ATTRIBUTE_COLOR, fmtDmg, fmtInt, fmtOne, fmtPct, fmtStat } from './format'
 import { progressText } from './progress'
 import { Inventory } from './Inventory'
 import { KitPanel } from './KitPanel'
@@ -65,10 +65,22 @@ function Roster({ evals, selected, onSelect }: { evals: Evaluation[]; selected: 
                   onClick={() => onSelect(e.agentKey)}
                   style={{ ['--accent' as string]: agentAccent(e.agentKey) }}
                 >
-                  <AgentIcon agentKey={e.agentKey} size={44} decorative />
+                  <span className="roster-avatar" style={{ ['--el' as string]: ATTRIBUTE_COLOR[agent?.attribute ?? ''] }}>
+                    <AgentIcon agentKey={e.agentKey} size={44} decorative />
+                    {agent && (
+                      <span className="roster-el">
+                        <ElementIcon attr={agent.attribute} size={16} />
+                      </span>
+                    )}
+                  </span>
                   <span className="roster-name">
-                    {agent?.name ?? e.agentKey}
-                    <small>{e.score ? `${fmtPct(e.composite?.overall ?? e.score.normalized)}${e.score.verified ? '' : ' (não verificado)'}` : '—'}</small>
+                    <span className="roster-title">
+                      {agent?.name ?? e.agentKey}
+                      {agent && <SpecialtyIcon spec={agent.specialty} size={14} title />}
+                    </span>
+                    <small title={e.score && !e.score.verified ? 'Discos não verificados (fora do UID)' : undefined}>
+                      {e.score ? `${fmtPct(e.composite?.overall ?? e.score.normalized)}${e.score.verified ? '' : ' · não verificado'}` : '—'}
+                    </small>
                   </span>
                   {e.score && <GradeBadge grade={e.composite?.grade ?? e.score.grade} size="s" />}
                 </button>
@@ -90,12 +102,14 @@ function Portrait({ ev }: { ev: Evaluation }) {
   const wengine = ev.wengineKey ? WENGINE_BY_KEY[ev.wengineKey] : null
   const src = agentPortrait(ev.agentKey)
   const prog = progressText(ev.progress)
+  const faction = factionIcon(agent.faction)
   return (
-    <div className="sc-portrait">
+    <div className="sc-portrait" style={{ ['--el' as string]: ATTRIBUTE_COLOR[agent.attribute] }}>
+      {faction && <img src={faction} alt="" className="sc-faction" decoding="async" />}
       {src && <img src={src} alt="" className="sc-portrait-img" decoding="async" />}
       <div className="sc-portrait-info">
         <p className="sc-tags">
-          {agent.rarity}-rank · {ATTRIBUTE_LABELS[agent.attribute]} · {SPECIALTY_LABELS[agent.specialty]}
+          <AgentTags agent={agent} />
         </p>
         <h2 className="sc-name">{agent.name}</h2>
         <p className="sc-level">{prog.agent}</p>
@@ -124,22 +138,23 @@ function StatsPanel({ ev }: { ev: Evaluation }) {
   const dmg = full[IDX.dmg_] + full[IDX[attrDmgKey(agent.attribute)]]
   const anomaly = agent.specialty === 'anomaly'
   // [rótulo, formatação, stat em combate, stat da ficha (sem bônus de combate), importante para o agente]
-  const defs: [string, (x: number) => string, number, number, boolean][] = [
-    ['ATK', fmtInt, f[F.atk], i.atk, true],
-    ['HP', fmtInt, f[F.hp], i.hp, agent.specialty === 'rupture' || agent.specialty === 'defense'],
-    ['DEF', fmtInt, f[F.def], i.def, agent.specialty === 'defense'],
-    ['Taxa Crít.', fmtPct, f[F.crit_], i.crit_, !anomaly],
-    ['Dano Crít.', fmtPct, f[F.crit_dmg_], i.crit_dmg_, !anomaly],
-    [`Dano ${ATTRIBUTE_LABELS[agent.attribute]}`, fmtPct, dmg, dmg, true],
-    ['PEN Ratio', fmtPct, f[F.pen_], i.pen_, agent.specialty !== 'rupture'],
-    ['PEN', fmtInt, f[F.pen], i.pen, false],
-    ['Impacto', fmtInt, f[F.impact], i.impact, agent.specialty === 'stun'],
-    ['Prof. Anomalia', fmtInt, f[F.anomProf], i.anomProf, anomaly],
-    ['Maestria Anom.', fmtInt, f[F.anomMas], i.anomMas, anomaly],
-    ['Regen. Energia', fmtOne, f[F.enerRegen], i.enerRegen, false],
+  const defs: [string, (x: number) => string, number, number, boolean, string][] = [
+    ['ATK', fmtInt, f[F.atk], i.atk, true, 'atk'],
+    ['HP', fmtInt, f[F.hp], i.hp, agent.specialty === 'rupture' || agent.specialty === 'defense', 'hp'],
+    ['DEF', fmtInt, f[F.def], i.def, agent.specialty === 'defense', 'def'],
+    ['Taxa Crít.', fmtPct, f[F.crit_], i.crit_, !anomaly, 'crit_'],
+    ['Dano Crít.', fmtPct, f[F.crit_dmg_], i.crit_dmg_, !anomaly, 'crit_dmg_'],
+    [`Dano ${ATTRIBUTE_LABELS[agent.attribute]}`, fmtPct, dmg, dmg, true, `${agent.attribute}_dmg_`],
+    ['PEN Ratio', fmtPct, f[F.pen_], i.pen_, agent.specialty !== 'rupture', 'pen_'],
+    ['PEN', fmtInt, f[F.pen], i.pen, false, 'pen'],
+    ['Impacto', fmtInt, f[F.impact], i.impact, agent.specialty === 'stun', 'impact'],
+    ['Prof. Anomalia', fmtInt, f[F.anomProf], i.anomProf, anomaly, 'anomProf'],
+    ['Maestria Anom.', fmtInt, f[F.anomMas], i.anomMas, anomaly, 'anomMas'],
+    ['Regen. Energia', fmtOne, f[F.enerRegen], i.enerRegen, false, 'enerRegen'],
   ]
   const extra: [string, string, boolean][] = []
   if (agent.specialty === 'rupture') extra.push(['Sheer Force', fmtInt(f[F.sheerForce]), true])
+  const extraIcon: Record<string, string> = { 'Sheer Force': 'sheerForce', 'Crít. de Anomalia': 'crit_' }
   const anomCrit = full[IDX.anom_crit_] + f[F.anomCrit]
   const anomCritDmg = full[IDX.anom_crit_dmg_] + f[F.anomCritDmg]
   if (anomCrit > 0) extra.push(['Crít. de Anomalia', `${fmtPct(Math.min(1, anomCrit))} / ${fmtPct(anomCritDmg)}`, true])
@@ -163,9 +178,12 @@ function StatsPanel({ ev }: { ev: Evaluation }) {
           </tr>
         </thead>
         <tbody>
-          {defs.map(([k, fmt, comb, init, key]) => (
+          {defs.map(([k, fmt, comb, init, key, icon]) => (
             <tr key={k} className={key ? 'key' : undefined}>
-              <th scope="row">{k}</th>
+              <th scope="row">
+                <StatIcon stat={icon} />
+                {k}
+              </th>
               <td>{fmt(init)}</td>
               <td className={up(comb, init) ? 'buffed' : undefined}>
                 {up(comb, init) && <span aria-label="aumentado por bônus de combate">↑ </span>}
@@ -175,7 +193,10 @@ function StatsPanel({ ev }: { ev: Evaluation }) {
           ))}
           {extra.map(([k, v]) => (
             <tr key={k} className={`key${k === 'Dano do combo' ? ' total' : ''}`}>
-              <th scope="row">{k}</th>
+              <th scope="row">
+                <StatIcon stat={extraIcon[k] ?? ''} />
+                {k}
+              </th>
               <td colSpan={2} className={k === 'Dano do combo' ? undefined : 'buffed'}>
                 {v}
               </td>
@@ -401,7 +422,10 @@ function DiscCard({ ds, weights, capped }: { ds: DiscScore; weights: Record<Disc
   return (
     <article className="dcard" aria-label={`Disco ${d.slotKey}, ${SET_BY_KEY[d.setKey]?.name ?? d.setKey}, nota ${ds.grade}`}>
       <header>
-        <SetIcon setKey={d.setKey} size={36} decorative />
+        <span className="dslot" aria-hidden>
+          <SetIcon setKey={d.setKey} size={36} decorative />
+          <i>{d.slotKey}</i>
+        </span>
         <div className="dcard-title">
           <b title={SET_BY_KEY[d.setKey]?.name ?? d.setKey}>{SET_BY_KEY[d.setKey]?.name ?? d.setKey}</b>
           <small>
@@ -412,7 +436,10 @@ function DiscCard({ ds, weights, capped }: { ds: DiscScore; weights: Record<Disc
         <GradeBadge grade={ds.grade} size="s" />
       </header>
       <div className={`dmain${weakMain ? ' weak' : ''}`}>
-        <span>{MAIN_LABELS[d.mainStatKey]}</span>
+        <span>
+          <StatIcon stat={d.mainStatKey} size={16} />
+          {MAIN_LABELS[d.mainStatKey]}
+        </span>
         <b>{fmtVal(d.mainStatKey, main)}</b>
       </div>
       {weakMain && (
@@ -446,7 +473,10 @@ function DiscCard({ ds, weights, capped }: { ds: DiscScore; weights: Record<Disc
             className={capped.has(s.key) ? 'w-over' : weightClass(weights[s.key])}
             title={capped.has(s.key) ? 'Acima do teto: parte desses rolls não aumenta o dano' : undefined}
           >
-            <span className="dsub-name">{SUB_LABELS[s.key]}</span>
+            <span className="dsub-name">
+              <StatIcon stat={s.key} size={13} />
+              {SUB_LABELS[s.key]}
+            </span>
             {rollPips(s.upgrades)}
             <b>{fmtVal(s.key, subStatValue(d.rarity, s.key, s.upgrades))}</b>
           </li>
