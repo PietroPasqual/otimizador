@@ -9,7 +9,7 @@ import { defaultRows } from './defaults'
 import { fullVector, prepareZzz, type ZzzOptimizeInput } from './problem'
 import { sampleDiscs } from './sample'
 import { sampleInventory } from './sampleBuilds'
-import { BUILD_GRADES, discGradeOf, gradeOf, greedySubs, makeFullEvaluator, newScoreCache, perfectBuild, scoreBuild, subWeights, expectedSubs } from './score'
+import { BUILD_GRADES, discGradeOf, gradeOf, greedySubs, makeFullEvaluator, newScoreCache, perfectBuild, scoreBuild, subWeights, expectedSubs, BENCH_EFFICIENCY } from './score'
 import { IDX } from './layout'
 import { DISC_SETS, defaultSetControls } from './sets'
 import type { Disc, DiscMainKey } from './types'
@@ -42,14 +42,14 @@ const input = (agentKey: string, discs: Disc[]): ZzzOptimizeInput => {
 }
 
 describe('nota da build', () => {
-  it('benchmark: 4 substats iniciais por disco com os 5 upgrades em valor esperado (54 rolls no total)', () => {
+  it('benchmark: 4 substats iniciais por disco com os 5 upgrades em valor esperado (meta de ~32 de 54 rolls úteis)', () => {
     const prep = prepareZzz(input('Claret', []))
     const ev = makeFullEvaluator(prep.config)
     const mains: DiscMainKey[] = ['hp', 'atk', 'def', 'def_', 'electric_dmg_', 'def_']
     const r = expectedSubs(ev, Float64Array.from(prep.config.constants), mains)
-    expect(r.rolls.reduce((a, b) => a + b, 0)).toBeCloseTo(54, 6)
+    expect(r.rolls.reduce((a, b) => a + b, 0)).toBeCloseTo(54 * BENCH_EFFICIENCY, 6)
     // cada stat aparece em no máximo 6 discos, 2,25 rolls em cada
-    for (const n of r.rolls) expect(n / 2.25).toBeLessThanOrEqual(6 + 1e-9)
+    for (const n of r.rolls) expect(n / (2.25 * BENCH_EFFICIENCY)).toBeLessThanOrEqual(6 + 1e-9)
     const perfect = greedySubs(ev, Float64Array.from(prep.config.constants), mains)
     expect(r.value).toBeLessThanOrEqual(perfect.value)
   })
@@ -118,7 +118,7 @@ describe('nota da build', () => {
       expect(score.ofPerfect).toBeLessThanOrEqual(1)
       for (const d of score.discs) {
         expect(d.ratio).toBeGreaterThanOrEqual(0)
-        expect(d.ratio).toBeLessThanOrEqual(1)
+        expect(d.ratio).toBeLessThanOrEqual(1 / 0.7 + 1e-9)
         expect(d.mainRatio).toBeLessThanOrEqual(1)
       }
     })

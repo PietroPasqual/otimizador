@@ -29,7 +29,7 @@ Genshin e Star Rail podem entrar como novos pacotes sem mexer no solver.
     adaptado ao ZZZ. O dano do combo é comparado com três builds geradas na hora, com os sets e mains de referência
     (os do jogador se estiverem entre os recomendados pelos guias; senão, os melhores recomendados):
     **0%** sem substats; **100% (benchmark)** build forte e realista: cada disco tem 4 substats iniciais fixos (1 roll cada,
-    os melhores) e 5 upgrades aleatórios entre eles, então cada um recebe em média 5/4 de roll a mais (valor esperado);
+    os melhores) e 5 upgrades aleatórios entre eles, então cada um recebe em média 5/4 de roll a mais (valor esperado). Só 60% desses rolls caem em stats úteis (≈32 de 54), porque no ZZZ ninguém fecha 54/54 úteis e 30+ já é uma build forte;
     **200%** build perfeita com 54 rolls, todos os upgrades no melhor stat. Abaixo do benchmark, nota = (dano − base)/(benchmark − base);
     acima, 1 + (dano − benchmark)/(perfeita − benchmark).
     A build perfeita escolhe os rolls olhando até 12 rolls à frente, para achar efeitos do kit que só começam acima de
