@@ -45,7 +45,10 @@ Genshin e Star Rail podem entrar como novos pacotes sem mexer no solver.
     (`src/games/zzz/teamRules.ts`): por padrão atacante, ruptura e anomalia usam atordoador + suporte, atordoador usa
     atacante + suporte, e há regras próprias, como a Remielle com **3 agentes de Anomalia** (o adicional dela dá ATK
     ao time de 6%, 12% ou 40% do ATK inicial com 1, 2 ou 3 anomalias, e a nota já usa a contagem do time). Cada função
-    vira um agente representante da tabela do arquivo. No cartão da nota aparecem os colegas com mindscape (M) e refino
+    vira um agente representante da tabela do arquivo. Os agentes cujo kit tem condição de composição de time (45) têm
+    **dois colegas fixos** tirados da aba "Teams & Synergy" do Prydwen (lida em 12/11/2026): entre os parceiros que o
+    Prydwen recomenda, ficam os dois que cumprem mais condições do kit (especialidade, atributo ou facção), usando a ordem
+    do Prydwen para desempatar. A Jane ficou na regra padrão, porque a aba dela não abriu na leitura. No cartão da nota aparecem os colegas com mindscape (M) e refino
     (R); o time é sempre editável (clicar no colega ou no Bangboo: trocar o colega, o W-Engine, M e R, ou digitar os
     stats) e fica salvo no navegador por agente, com botão para voltar à regra. Por padrão cada colega usa a sua própria
     build de benchmark (100%). O time tem também um **Bangboo**: como a fonte de dados do projeto não traz Bangboo, o nome
@@ -63,6 +66,11 @@ Genshin e Star Rail podem entrar como novos pacotes sem mexer no solver.
     para certas habilidades entram só nelas (ex.: +60% da Miyabi no Shimotsuki).
   - Combo padrão de todo agente com os multiplicadores reais (nível 12): Ultimate, Cadeia ×2, EX ×2, básico ×2,
     contra-esquiva e assistência, mais a anomalia do atributo para agentes de Anomalia.
+  - **Conferência no Prydwen (12/11/2026):** os valores por refino dos 102 W-Engines que o Prydwen lista e as passivas
+    de núcleo, adicional e mindscapes dos 62 agentes foram comparados com o `kits.json`. As divergências do Zenless
+    Optimizer corrigidas estão em `scripts/apply-kit-fixes.py` (rode depois do extrator): Steel Cushion (Dano Físico
+    20/25/30/35/40%, não 25-50%) e Roaring Fur-nace (+10/11,5/13/14,5/16% de Dano de Fogo ao time por stack, que o
+    extrator deixava como texto sem efeito). O Bangboo não tem dados no projeto (os efeitos continuam digitados).
   - **Times:** qualquer agente pode ser teammate; os buffs de time do kit e do W-Engine dele entram calculados com os
     stats dele (discos equipados ou digitados), com as condições ajustáveis.
   - Efeitos que não mudam o dano por golpe (atordoamento, acúmulo de anomalia, energia, escudos) aparecem listados,

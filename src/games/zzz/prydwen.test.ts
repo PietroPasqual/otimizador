@@ -1,0 +1,44 @@
+import { describe, expect, it } from 'vitest'
+import { AGENT_BY_KEY } from './data'
+import { DEFAULT_KIT_OPTIONS, GENERATED_WENGINES, resolveKit } from './kit'
+import { MAX_PROGRESS } from './level'
+
+/**
+ * Valores de W-Engine conferidos no Prydwen (https://www.prydwen.gg/zenless/w-engines, 12/11/2026) e corrigidos
+ * em scripts/apply-kit-fixes.py: o Zenless Optimizer / extrator divergia deles.
+ */
+const refine = (phase: number) => ({ ...MAX_PROGRESS, wenginePhase: phase })
+/** Linhas do W-Engine; as condições se chamam `${agente}|${engine}|${nome}`. */
+const lines = (agent: string, engine: string, phase: number, conds: Record<string, number> = {}) =>
+  resolveKit(agent, engine, refine(phase), {
+    ...DEFAULT_KIT_OPTIONS,
+    condValues: Object.fromEntries(Object.entries(conds).map(([k, v]) => [`${agent}|${engine}|${k}`, v])),
+  }).lines.filter((l) => l.source === 'W-Engine')
+const sum = (ls: { value?: number }[]) => ls.reduce((s, x) => s + (x.value ?? 0), 0)
+
+describe('W-Engines conferidos no Prydwen', () => {
+  it('as duas fichas existem e o agente de teste tem a mesma especialidade do W-Engine', () => {
+    expect(GENERATED_WENGINES.SteelCushion).toBeTruthy()
+    expect(GENERATED_WENGINES.RoaringFurnace).toBeTruthy()
+    expect(AGENT_BY_KEY.Ellen.specialty).toBe('attack')
+    expect(AGENT_BY_KEY.Lycaon.specialty).toBe('stun')
+  })
+
+  it('Steel Cushion: Dano Físico +20/25/30/35/40% por refino (o de costas segue 25/31,5/38/44/50%)', () => {
+    const phys = [20, 25, 30, 35, 40]
+    phys.forEach((v, i) => {
+      const back = [25, 31.5, 38, 44, 50][i]
+      expect(sum(lines('Ellen', 'SteelCushion', i + 1, { hit_behind: 0 })), `R${i + 1} sem atacar por trás`).toBeCloseTo(v / 100, 3)
+      expect(sum(lines('Ellen', 'SteelCushion', i + 1, { hit_behind: 1 })), `R${i + 1} atacando por trás`).toBeCloseTo((v + back) / 100, 3)
+    })
+  })
+
+  it('Roaring Fur-nace: +10/11,5/13/14,5/16% de Dano de Fogo ao time por stack (até 2), em vez de texto sem efeito', () => {
+    for (const [i, v] of [10, 11.5, 13, 14.5, 16].entries()) {
+      const fire = (stacks: number) => lines('Lycaon', 'RoaringFurnace', i + 1, { chainOrUlt: stacks }).filter((l) => l.stat === 'dmg_fire')
+      expect(sum(fire(0)), `R${i + 1} sem stack`).toBe(0)
+      expect(sum(fire(1)), `R${i + 1} 1 stack`).toBeCloseTo(v / 100, 3)
+      expect(sum(fire(2)), `R${i + 1} 2 stacks`).toBeCloseTo((2 * v) / 100, 3)
+    }
+  })
+})

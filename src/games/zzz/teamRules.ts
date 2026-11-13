@@ -31,10 +31,62 @@ export const DEFAULT_ROLES: Record<Specialty, TeamRole[]> = {
   armorer: ['stun', 'support'],
 }
 
-/** Regras próprias de um agente: funções (TeamRole) ou agentes específicos. */
+/**
+ * Regras próprias de um agente: funções (TeamRole) ou agentes específicos.
+ *
+ * Os times vêm da aba "Teams & Synergy" de cada agente no Prydwen (https://www.prydwen.gg/zenless/characters/<agente>,
+ * lida em 12/11/2026): entre os parceiros recomendados, os dois que cumprem mais condições de composição do kit
+ * (especialidade, atributo ou facção, as de `teamCount` em kits.json), usando a ordem do Prydwen para desempatar e
+ * preferindo especialidades diferentes. Jane não tem regra própria: a aba dela não abriu na leitura, então usa a padrão.
+ */
 export const ROLE_OVERRIDES: Record<string, (TeamRole | string)[]> = {
   // Adicional dela: ATK do time cresce com agentes de Anomalia (12% com 2, 40% com 3).
   Remielle: ['anomaly', 'anomaly'],
+  Alice: ['Burnice', 'Yuzuha'],
+  Anton: ['Trigger', 'Grace'],
+  Banyue: ['Dialyn', 'Lucia'],
+  Ben: ['OrphieMagus', 'Trigger'],
+  Billy: ['Dialyn', 'Nicole'],
+  Burnice: ['Velina', 'Yuzuha'],
+  Caesar: ['Soldier0Anby', 'Lucy'],
+  Claret: ['Norma', 'Rina'],
+  Corin: ['Dialyn', 'Seed'],
+  Dialyn: ['YeShunguang', 'Yixuan'],
+  Ellen: ['Lycaon', 'Yuzuha'],
+  Evelyn: ['Dialyn', 'Yuzuha'],
+  Grace: ['Remielle', 'NangongYu'],
+  Harumasa: ['Dialyn', 'Nicole'],
+  Hugo: ['Qingyi', 'Soukaku'],
+  Koleda: ['Evelyn', 'Yixuan'],
+  Lighter: ['Ellen', 'Lucy'],
+  Lucia: ['Manato', 'Banyue'],
+  Lucy: ['Evelyn', 'Lighter'],
+  Lycaon: ['Rina', 'Miyabi'],
+  Miyabi: ['Burnice', 'Soukaku'],
+  Nekomata: ['Dialyn', 'Nicole'],
+  Nicole: ['ZhuYuan', 'Harumasa'],
+  OrphieMagus: ['Trigger', 'Yuzuha'],
+  PanYinhu: ['Yidhari', 'Lucia'],
+  Phoenix: ['Velina', 'Yuzuha'],
+  Piper: ['Yuzuha', 'Burnice'],
+  Pulchra: ['Manato', 'Soldier0Anby'],
+  Qingyi: ['Harumasa', 'Yuzuha'],
+  Rina: ['Yanagi', 'Harumasa'],
+  Roxy: ['Sigrid', 'Claret'],
+  Seed: ['OrphieMagus', 'Trigger'],
+  Seth: ['Jane', 'Yanagi'],
+  Severian: ['Roxy', 'Rina'],
+  Soldier0Anby: ['JuFufu', 'Nicole'],
+  Soldier11: ['Lighter', 'OrphieMagus'],
+  Soukaku: ['Miyabi', 'Ellen'],
+  Trigger: ['Soldier0Anby', 'Lucy'],
+  Vivian: ['Piper', 'Nicole'],
+  Yanagi: ['Rina', 'Remielle'],
+  Yidhari: ['Lucia', 'Dialyn'],
+  Yixuan: ['Lucia', 'PanYinhu'],
+  Yuzuha: ['Velina', 'NangongYu'],
+  Zhao: ['YeShunguang', 'Yanagi'],
+  ZhuYuan: ['Qingyi', 'Yuzuha'],
 }
 
 const ROLE_LABEL: Record<TeamRole, string> = {

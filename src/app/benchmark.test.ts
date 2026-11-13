@@ -1,10 +1,10 @@
 import { describe, expect, it } from 'vitest'
 import { sampleInventory } from '../games/zzz/sampleBuilds'
 import { AGENT_BY_KEY } from '../games/zzz/data'
-import { ruleTeam, ruleTeammates, teamRuleText } from '../games/zzz/teamRules'
+import { ROLE_OVERRIDES, ruleTeam, ruleTeammates, teamRuleText } from '../games/zzz/teamRules'
 import { useStore } from '../state/store'
 import { BENCH_ENEMY, benchmarkScenario, benchStatsFor } from './benchmark'
-import { DEFAULT_KIT_OPTIONS, resolveKit } from '../games/zzz/kit'
+import { DEFAULT_KIT_OPTIONS, GENERATED_AGENTS, resolveKit } from '../games/zzz/kit'
 import { evaluateAgent, stateFor } from './evaluate'
 import { kitFor } from './optimize'
 
@@ -34,9 +34,44 @@ describe('cenário de referência da avaliação de builds', () => {
     }
   })
 
-  it('o agente avaliado nunca é colega de si mesmo: Lycaon (atordoador) recebe atacante e suporte', () => {
-    const sc = benchmarkScenario(base(), 'Lycaon')
-    expect(sc.teammates.map((t) => t.agentKey)).toEqual(['Ellen', 'AstraYao'])
+  it('o agente avaliado nunca é colega de si mesmo, e sem regra própria vale a padrão (Jane, de Anomalia: atordoador e suporte)', () => {
+    expect(ROLE_OVERRIDES.Jane).toBeUndefined()
+    expect(benchmarkScenario(base(), 'Jane').teammates.map((t) => t.agentKey)).toEqual(['Lycaon', 'AstraYao'])
+    for (const k of Object.keys(AGENT_BY_KEY)) {
+      const mates = ruleTeammates(k)
+      expect(mates, k).not.toContain(k)
+      expect(new Set(mates).size, k).toBe(mates.length)
+    }
+  })
+
+  it('times do Prydwen: Claret, Severian e Dialyn recebem os colegas recomendados', () => {
+    expect(ruleTeammates('Claret')).toEqual(['Norma', 'Rina'])
+    expect(ruleTeammates('Severian')).toEqual(['Roxy', 'Rina'])
+    expect(ruleTeammates('Dialyn')).toEqual(['YeShunguang', 'Yixuan'])
+    expect(benchmarkScenario(base(), 'Claret').teammates.map((t) => t.agentKey)).toEqual(['Norma', 'Rina'])
+  })
+
+  it('todo time de ROLE_OVERRIDES existe, tem 2 colegas e cumpre ao menos uma condição de composição do kit', () => {
+    const conds = (o: unknown, acc: [string, string][] = []): [string, string][] => {
+      if (Array.isArray(o)) o.forEach((v) => conds(v, acc))
+      else if (o && typeof o === 'object') {
+        const tc = (o as { teamCount?: Record<string, string> }).teamCount
+        if (tc) acc.push(...(Object.entries(tc) as [string, string][]))
+        Object.values(o).forEach((v) => conds(v, acc))
+      }
+      return acc
+    }
+    for (const [k, roles] of Object.entries(ROLE_OVERRIDES)) {
+      expect(AGENT_BY_KEY[k], k).toBeTruthy()
+      expect(roles, k).toHaveLength(2)
+      if (k === 'Remielle') continue
+      const mates = ruleTeammates(k)
+      expect(mates, k).toHaveLength(2)
+      const need = conds(GENERATED_AGENTS[k]?.buffs)
+      if (need.length === 0) continue
+      const met = need.filter(([t, v]) => mates.some((m) => (AGENT_BY_KEY[m] as unknown as Record<string, string>)[t] === v))
+      expect(met.length, `${k}: ${mates.join(' + ')}`).toBeGreaterThan(0)
+    }
   })
 
   it('regras por agente: Remielle usa 3 agentes de Anomalia; atacante usa atordoador e suporte', () => {
