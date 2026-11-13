@@ -154,7 +154,7 @@ const PRESETS: AgentPreset[] = [
     ],
     effects: ({ core, mindscape }) => ({
       buffs: [
-        buff('k.unity_cr', 'Unity: Taxa Crít. (núcleo)', 'crit_', byCore([0.15, 0.175, 0.2, 0.225, 0.25, 0.275, 0.3], core)),
+        buff('k.unity_cr', 'Unity: Taxa Crít. (núcleo)', 'c_crit_', byCore([0.15, 0.175, 0.2, 0.225, 0.25, 0.275, 0.3], core)),
         buff('k.unity_dmg', 'Unity: Dano (núcleo)', 'dmg_', byCore([0.1, 0.125, 0.15, 0.175, 0.2, 0.225, 0.25], core)),
         ...ifM(mindscape, 1, [buff('k.m1_dmg', 'M1: Dano +10%', 'dmg_', 0.1), buff('k.m1_def', 'M1: ignora 20% de DEF', 'defIgn_', 0.2)]),
       ],
@@ -339,7 +339,7 @@ const PRESETS: AgentPreset[] = [
       'Atacante Elétrica. Com Venom: o time ignora 6% de DEF (mais com Regen. de Energia) e ganha Dano Crít. +40% (+10% para ela). Mindscapes do Prydwen: M1 o ignorar DEF sobe a 140% (8,4%) e o time ignora 5% da RES Elétrica, M2 o básico Serpent Kiss causa +35%. Golpes extras como linhas do combo dela: M4 (3 Corrode Bone especiais) e M6 (~3 por rotação), 254,4% do ATK cada (a quantidade por rotação é uma estimativa). Fora: o ignorar 10% da RES do Corrode Bone.',
     effects: ({ mindscape }) => ({
       buffs: [
-        buff('k.cd', 'Adicional: Dano Crít. +50% com Venom', 'crit_dmg_', 0.5),
+        buff('k.cd', 'Adicional: Dano Crít. +50% com Venom', 'c_crit_dmg_', 0.5),
         buff('k.def', 'Núcleo: ignora 6% de DEF com Venom', 'defIgn_', 0.06),
         ...ifM(mindscape, 1, [buff('k.m1_def', 'M1: ignora mais 2,4% de DEF (140% do núcleo)', 'defIgn_', 0.024), buff('k.m1_res', 'M1: ignora 5% da RES Elétrica', 'resIgn_', 0.05)]),
         ...ifM(mindscape, 2, [buff('k.m2', 'M2: básico Serpent Kiss +35%', 'dmg_basic', 0.35)]),
@@ -347,7 +347,7 @@ const PRESETS: AgentPreset[] = [
       conversions: [],
     }),
     team: (ctx) => [
-      buff('t.cd', 'Cissia: Dano Crít. +40% com Venom', 'crit_dmg_', 0.4),
+      buff('t.cd', 'Cissia: Dano Crít. +40% com Venom', 'c_crit_dmg_', 0.4),
       buff('t.def', 'Cissia: Dano Elétrico ignora 6% de DEF', 'defIgn_', 0.06),
       ...ifM(ctx.mindscape, 1, [buff('t.m1_def', 'Cissia M1: ignora mais 2,4% de DEF', 'defIgn_', 0.024), buff('t.m1_res', 'Cissia M1: ignora 5% da RES Elétrica', 'resIgn_', 0.05)]),
     ],
@@ -479,7 +479,7 @@ const PRESETS: AgentPreset[] = [
     summary: 'Atacante de Gelo. Aerial Patrol Spear dá Taxa Crít. +66%; com suporte ou atordoador no time, ATK +840 (nível 60) e Dano +15% contra Contaminação. Mindscapes do Prydwen: M1 ATK +25%, M2 PEN +24% (aplicado a todos os golpes), M4 Dano +18%. Golpes extras no combo dela: 100% do ATK (M1, 1 vez por rotação) e 80%/90%/100% do ATK por estágio (M6, 2 sequências por rotação).',
     effects: ({ mindscape }) => ({
       buffs: [
-        buff('k.cr', 'Núcleo: Taxa Crít. +66% (Aerial Patrol Spear)', 'crit_', 0.66),
+        buff('k.cr', 'Núcleo: Taxa Crít. +66% (Aerial Patrol Spear)', 'c_crit_', 0.66),
         buff('k.atk', 'Adicional: ATK +840', 'c_atk', 840),
         buff('k.dmg', 'Adicional: Dano +15% contra Contaminação', 'dmg_', 0.15),
         ...ifM(mindscape, 1, [buff('k.m1', 'M1: ATK +25%', 'c_atk_', 0.25)]),
@@ -507,13 +507,13 @@ const PRESETS: AgentPreset[] = [
     summary: 'Ruptura Física: +0,1 de Sheer Force por ponto de HP, Dano Crít. +90% depois do Drive Suppression e +40% de dano em Cadeia, Ultimate e EX com 2 stacks de Starlight. Mindscapes do Prydwen: M1 ignora 18% da RES Física, M2 Ultimate e EX +50%, M4 Dano Crít. +16%, M6 Dano de Sheer +18%. Golpe extra no combo dele: 100% de Sheer Force por stack de Brilliant Starlight (M6, 4 stacks por rotação, estimativa). Fora: o Basic Full-Throttle do M2 e o +50% de Dano Crít. do follow-up do M2.',
     effects: ({ mindscape }) => ({
       buffs: [
-        buff('k.cd', 'Núcleo: Dano Crít. +90% (Drive Suppression)', 'crit_dmg_', 0.9),
+        buff('k.cd', 'Núcleo: Dano Crít. +90% (Drive Suppression)', 'c_crit_dmg_', 0.9),
         buff('k.chain', 'Adicional: Cadeia +40% (2 stacks)', 'dmg_chain', 0.4),
         buff('k.ult', 'Adicional: Ultimate +40% (2 stacks)', 'dmg_ult', 0.4),
         buff('k.ex', 'Adicional: EX +40% (2 stacks)', 'dmg_exSpecial', 0.4),
         ...ifM(mindscape, 1, [buff('k.m1', 'M1: ignora 18% da RES Física', 'resIgn_', 0.18)]),
         ...ifM(mindscape, 2, [buff('k.m2_ult', 'M2: Ultimate +50%', 'dmg_ult', 0.5), buff('k.m2_ex', 'M2: EX Cool Wheelie +50%', 'dmg_exSpecial', 0.5)]),
-        ...ifM(mindscape, 4, [buff('k.m4', 'M4: Dano Crít. +16% (2 stacks de 8%)', 'crit_dmg_', 0.16)]),
+        ...ifM(mindscape, 4, [buff('k.m4', 'M4: Dano Crít. +16% (2 stacks de 8%)', 'c_crit_dmg_', 0.16)]),
         ...ifM(mindscape, 6, [buff('k.m6', 'M6: Dano de Sheer +18% (Ultimate e Full-Throttle)', 'sheer_dmg_', 0.18)]),
       ],
       conversions: [conv({ id: 'k.hp_sf', label: 'Núcleo: +0,1 de Sheer Force por ponto de HP', ...linearConv('final.hp', 0, 0.1, 1e9, 'c_sheerForce') })],
