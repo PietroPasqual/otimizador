@@ -13,7 +13,7 @@ import { TeammateKit } from './KitPanel'
 import { NumberField } from './NumberField'
 import { WenginePicker } from './WenginePicker'
 
-const ENEMY_TEXT = `inimigo com vida infinita, DEF ${fmtInt(BENCH_ENEMY.def)}, sem resistência, atordoado (base ${BENCH_ENEMY.stunMultiplier}% mais o bônus do time)`
+const ENEMY_TEXT = `Inimigo com vida infinita, DEF ${fmtInt(BENCH_ENEMY.def)}, sem resistência, atordoado (base ${BENCH_ENEMY.stunMultiplier}% mais o bônus do time)`
 
 /** Janela modal no centro da tela (como a de edição de colega do Fribbels). */
 function Modal({ title, onClose, children }: { title: string; onClose: () => void; children: ReactNode }) {
@@ -259,7 +259,8 @@ export function TeamRow() {
         </button>
       </div>
       <p className="hint">
-        Regra do time: {teamRuleText(state.agentKey)}. Clique em um boneco para trocar o agente, o mindscape, o W-Engine e o refino dele (a build do colega é sempre a de benchmark, 100%), ou no Bangboo. Inimigo: {ENEMY_TEXT}.{' '}
+        Regra: {teamRuleText(state.agentKey)}. Clique num colega para trocar agente, M, W-Engine e R (build sempre 100%).{' '}
+        <span title={ENEMY_TEXT}>Inimigo: DEF {fmtInt(BENCH_ENEMY.def)}, atordoado.</span>{' '}
         <button className="linkish" onClick={() => reset(state.agentKey)}>
           Restaurar a regra
         </button>

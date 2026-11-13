@@ -2839,3 +2839,526 @@ textarea:focus {
     transition: none;
   }
 }
+
+/* ==========================================================================
+   Layout compacto: ver o todo sem rolar tanto (PC e celular)
+   ========================================================================== */
+.showcase {
+  gap: 12px;
+}
+
+.sc-top {
+  gap: 12px;
+}
+
+.sc-stats,
+.sc-score,
+.sc-nodiscs {
+  padding: 14px;
+}
+
+.sc-portrait {
+  min-height: 420px;
+}
+
+/* Tabela única de stats: ficha e combate lado a lado */
+.stat-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 13.5px;
+}
+
+.stat-table thead th {
+  font-family: var(--display);
+  font-weight: 700;
+  font-size: 12px;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--ink-3);
+  text-align: right;
+  padding: 0 0 4px;
+  cursor: help;
+}
+
+.stat-table tbody th {
+  text-align: left;
+  font-weight: 400;
+  color: var(--ink-3);
+  padding: 4px 0;
+}
+
+.stat-table td {
+  text-align: right;
+  color: var(--ink-3);
+  padding: 4px 0 4px 10px;
+  white-space: nowrap;
+}
+
+.stat-table tbody tr {
+  border-bottom: 1px solid var(--line);
+}
+
+.stat-table tr.key th,
+.stat-table tr.key td {
+  color: var(--ink);
+}
+
+.stat-table tr.key td:last-child {
+  font-weight: 700;
+}
+
+.stat-table td.buffed {
+  color: var(--ok);
+}
+
+.stat-table tr.total {
+  border-bottom: 0;
+}
+
+.stat-table tr.total th,
+.stat-table tr.total td {
+  padding-top: 8px;
+  font-weight: 700;
+}
+
+.stat-table tr.total td {
+  font-family: var(--display);
+  font-style: italic;
+  font-size: 20px;
+  color: var(--label);
+}
+
+/* Nota: números em blocos */
+.sc-score {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.sc-score > .hint,
+.sc-score > .warn {
+  margin: 0;
+}
+
+.sc-grade-pct {
+  font-size: 40px;
+}
+
+.sc-kpis {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 6px;
+  margin: 0;
+}
+
+.sc-kpis div {
+  background: var(--panel-2);
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  padding: 6px 9px;
+  min-width: 0;
+}
+
+.sc-kpis dt {
+  font-size: 11.5px;
+  color: var(--ink-3);
+  line-height: 1.2;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.sc-kpis dd {
+  margin: 0;
+  font-family: var(--display);
+  font-weight: 800;
+  font-size: 19px;
+  line-height: 1.15;
+}
+
+.sc-kpis dd small {
+  font-size: 13px;
+  color: var(--ink-3);
+  font-weight: 600;
+}
+
+.sc-kpis .kpi-main {
+  border-color: color-mix(in srgb, var(--label) 45%, var(--line));
+  background: linear-gradient(90deg, rgb(212 255 42 / 0.1), transparent), var(--panel-2);
+}
+
+.sc-kpis .kpi-main dd {
+  font-size: 20px;
+  font-style: italic;
+  color: var(--label);
+}
+
+.sc-sets {
+  margin-top: 0;
+  flex-direction: row;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px 10px;
+}
+
+.team-row {
+  margin-top: 0;
+  padding-top: 10px;
+}
+
+.sc-axes details summary {
+  font-size: 13px;
+}
+
+/* Discos */
+.sc-discs {
+  gap: 10px;
+}
+
+.dcard {
+  padding: 10px 12px;
+  gap: 6px;
+}
+
+.dcard header {
+  gap: 8px;
+}
+
+.dcard header .art-set {
+  width: 36px !important;
+  height: 36px !important;
+}
+
+.dcard-title {
+  font-size: 13.5px;
+}
+
+.dmain {
+  padding: 5px 8px;
+  font-size: 13.5px;
+}
+
+.dnote {
+  margin: 0;
+  font-size: 12px;
+  line-height: 1.3;
+  cursor: help;
+}
+
+.dsubs {
+  font-size: 13px;
+}
+
+.dsubs li {
+  padding: 2px 0;
+  grid-template-columns: minmax(0, 1fr) auto 52px;
+}
+
+.dcard footer {
+  padding-top: 6px;
+  font-size: 12px;
+}
+
+.dgain {
+  color: var(--label);
+  font-weight: 700;
+  cursor: help;
+}
+
+/* Análises em abas */
+.sc-analysis {
+  border: 1.5px solid var(--line);
+  border-radius: var(--radius-m);
+  background: var(--panel);
+  overflow: hidden;
+}
+
+.sc-tabs {
+  display: flex;
+  gap: 6px;
+  padding: 10px 10px 0;
+  overflow-x: auto;
+  scrollbar-width: none;
+  border-bottom: 1.5px solid var(--line);
+  background: #101013;
+}
+
+.sc-tabs::-webkit-scrollbar {
+  display: none;
+}
+
+.sc-tabs button {
+  flex: none;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  border: 0;
+  border-radius: 12px 12px 0 0;
+  background: transparent;
+  color: var(--ink-3);
+  padding: 8px 14px 9px;
+  cursor: pointer;
+  font-family: var(--display);
+  font-style: italic;
+  font-weight: 800;
+  font-size: 16px;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  position: relative;
+}
+
+.sc-tabs button:hover {
+  color: var(--ink);
+}
+
+.sc-tabs button[aria-selected='true'] {
+  color: var(--label-ink);
+  background: var(--label);
+}
+
+.tab-badge {
+  font-style: normal;
+  font-size: 12px;
+  padding: 0 6px;
+  border-radius: 999px;
+  background: var(--danger);
+  color: #160606;
+}
+
+.sc-tabpanel {
+  padding: 14px 16px 16px;
+}
+
+.sc-tabpanel > * {
+  background: none !important;
+  border: 0 !important;
+  border-radius: 0;
+  padding: 0 !important;
+  margin: 0;
+}
+
+.sc-tabpanel > *::before {
+  display: none !important;
+}
+
+/* o nome da aba já diz o título */
+.tp-rolls > div > h3:first-child,
+.tp-sobra > div > h3:first-child,
+.tp-anomalia > section > h3:first-child,
+.tp-time > section > h3:first-child {
+  display: none;
+}
+
+.upgrades {
+  display: grid;
+  grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr);
+  gap: 16px 28px;
+  align-items: start;
+}
+
+.upgrades h3 {
+  margin-top: 0;
+}
+
+.explain-body p,
+.explain-body ul {
+  color: var(--ink-2);
+  font-size: 13.5px;
+  max-width: 95ch;
+}
+
+.explain-body p:first-child {
+  margin-top: 0;
+}
+
+/* Barra lateral mais curta */
+.builds {
+  gap: 16px;
+}
+
+@media (min-width: 981px) {
+  .builds {
+    grid-template-columns: minmax(0, 290px) minmax(0, 1fr);
+  }
+}
+
+.roster-item {
+  padding: 4px 8px 4px 4px;
+}
+
+@media (max-width: 1240px) {
+  .sc-kpis {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 980px) {
+  .upgrades {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+/* Celular: nota logo depois do retrato, discos em 2 colunas */
+@media (max-width: 640px) {
+  .app {
+    padding: 14px 12px 80px;
+  }
+
+  .masthead {
+    padding: 10px 0 14px;
+    margin-bottom: 14px;
+  }
+
+  .masthead p:not(.kicker) {
+    font-size: 13.5px;
+  }
+
+  .masthead .meta {
+    display: none;
+  }
+
+  .sc-portrait {
+    min-height: 300px;
+    order: 0;
+  }
+
+  .sc-portrait-info {
+    padding-top: 60px;
+  }
+
+  .sc-score {
+    order: 1;
+  }
+
+  .sc-stats {
+    order: 2;
+  }
+
+  .sc-grade-pct {
+    font-size: 34px;
+  }
+
+  .sc-kpis {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+
+  .sc-kpis dd {
+    font-size: 17px;
+  }
+
+  .sc-discs {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 8px;
+  }
+
+  .dcard {
+    padding: 8px 9px;
+    gap: 5px;
+  }
+
+  .dcard header .art-set {
+    width: 28px !important;
+    height: 28px !important;
+  }
+
+  .dcard-title {
+    font-size: 12.5px;
+  }
+
+  .dcard-title b {
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  .dmain,
+  .dsubs {
+    font-size: 12px;
+  }
+
+  .dmain {
+    padding: 4px 6px;
+  }
+
+  .dsubs li {
+    grid-template-columns: minmax(0, 1fr) auto 40px;
+    gap: 4px;
+  }
+
+  .dsub-name {
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  .pips {
+    gap: 2px;
+  }
+
+  .pips i {
+    width: 4px;
+    height: 4px;
+  }
+
+  .dcard footer {
+    font-size: 11px;
+    flex-direction: column;
+    gap: 0;
+  }
+
+  .dnote {
+    font-size: 11px;
+  }
+
+  .sc-tabs button {
+    font-size: 15px;
+    padding: 7px 11px 8px;
+  }
+
+  .sc-tabpanel {
+    padding: 12px;
+  }
+
+  .stat-table {
+    font-size: 13px;
+  }
+}
+
+@media (max-width: 340px) {
+  .sc-discs {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+.sc-tabpanel h3 {
+  font-family: var(--display);
+  font-style: italic;
+  font-weight: 800;
+  font-size: 19px;
+  text-transform: uppercase;
+  letter-spacing: 0.03em;
+  margin: 0 0 8px;
+}
+
+@media (min-width: 981px) {
+  .tp-anomalia .sc-facts,
+  .tp-kit .kit-rec .sc-facts {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    column-gap: 28px;
+  }
+}
+
+/* o item ativo mantém as cores com o mouse em cima */
+.tabs button[aria-pressed='true'],
+.tabs button[aria-pressed='true']:hover,
+.segmented button[aria-pressed='true'],
+.segmented button[aria-pressed='true']:hover {
+  background: var(--label);
+  color: var(--label-ink);
+}
+
+.tabs button[aria-pressed='true'],
+.tabs button[aria-pressed='true']:hover {
+  border-color: var(--label);
+}

@@ -1,4 +1,4 @@
-import { useMemo } from 'react'
+import { type KeyboardEvent, useMemo, useState } from 'react'
 import { equippedAgents, type Evaluation, evaluateAgent } from '../app/evaluate'
 import { agentAccent, agentPortrait } from '../games/zzz/assets'
 import { F } from '../games/zzz/calc'
@@ -144,44 +144,46 @@ function StatsPanel({ ev }: { ev: Evaluation }) {
   const anomCritDmg = full[IDX.anom_crit_dmg_] + f[F.anomCritDmg]
   if (anomCrit > 0) extra.push(['Crít. de Anomalia', `${fmtPct(Math.min(1, anomCrit))} / ${fmtPct(anomCritDmg)}`, true])
   if (f[F.dmgExtra] > 0) extra.push(['Dano do kit (por stat)', fmtPct(f[F.dmgExtra]), true])
-  extra.push(['Dano do combo', fmtDmg(ev.detail.total), true])
   const up = (comb: number, init: number) => comb > init + 1e-6 * Math.max(1, Math.abs(init))
   return (
     <div className="sc-stats">
       <h3>Stats</h3>
-      <dl>
-        {defs.map(([k, fmt, , init, key]) => (
-          <div key={k} className={key ? 'key' : undefined}>
-            <dt>{k}</dt>
-            <dd>{fmt(init)}</dd>
-          </div>
-        ))}
-      </dl>
-      <p className="hint" style={{ marginTop: 6 }}>
-        Da ficha: agente nível 60, núcleo F, discos e W-Engine, sem os bônus de combate.
-      </p>
-      <h3 style={{ marginTop: 14 }}>Atributos de combate</h3>
-      <dl>
-        {defs.map(([k, fmt, comb, init, key]) => (
-          <div key={k} className={key ? 'key' : undefined}>
-            <dt>{k}</dt>
-            <dd className={up(comb, init) ? 'buffed' : undefined} title={up(comb, init) ? `Da ficha: ${fmt(init)}` : undefined}>
-              {up(comb, init) && <span aria-label="aumentado por bônus de combate">↑ </span>}
-              {fmt(comb)}
-            </dd>
-          </div>
-        ))}
-        {extra.map(([k, v, key]) => (
-          <div key={k} className={key ? 'key' : undefined}>
-            <dt>{k}</dt>
-            <dd className={k === 'Dano do combo' ? undefined : 'buffed'}>{v}</dd>
-          </div>
-        ))}
-      </dl>
-      <p className="hint">
-        ↑ marca o que subiu com os bônus de combate: passivas do agente e do W-Engine, mindscape, refino, sets e o time de referência. Veja “O que o
-        cálculo sabe” mais abaixo.
-      </p>
+      <table className="stat-table">
+        <thead>
+          <tr>
+            <th scope="col">
+              <span className="sr-only">Stat</span>
+            </th>
+            <th scope="col" title="Agente nível 60, núcleo F, discos e W-Engine, sem os bônus de combate">
+              Ficha
+            </th>
+            <th scope="col" title="Com passivas do agente e do W-Engine, mindscape, refino, sets e o time de referência">
+              Combate
+            </th>
+          </tr>
+        </thead>
+        <tbody>
+          {defs.map(([k, fmt, comb, init, key]) => (
+            <tr key={k} className={key ? 'key' : undefined}>
+              <th scope="row">{k}</th>
+              <td>{fmt(init)}</td>
+              <td className={up(comb, init) ? 'buffed' : undefined}>
+                {up(comb, init) && <span aria-label="aumentado por bônus de combate">↑ </span>}
+                {fmt(comb)}
+              </td>
+            </tr>
+          ))}
+          {extra.map(([k, v]) => (
+            <tr key={k} className={`key${k === 'Dano do combo' ? ' total' : ''}`}>
+              <th scope="row">{k}</th>
+              <td colSpan={2} className={k === 'Dano do combo' ? undefined : 'buffed'}>
+                {v}
+              </td>
+            </tr>
+          ))}
+        </tbody>
+      </table>
+      <p className="hint">Ficha: nível 60, núcleo F, discos e W-Engine. Combate (↑): com passivas, mindscape, refino, sets e o time de referência.</p>
     </div>
   )
 }
@@ -309,7 +311,7 @@ function ScorePanel({ ev, onEdit }: { ev: Evaluation; onEdit: () => void }) {
           <p className="sc-grade-title">Nota da build</p>
           <p className="sc-grade-pct">{fmtPct(overall)}</p>
           <p className="hint" style={{ margin: 0 }}>
-            100% = build forte e realista · 200% = perfeita
+            100% = forte e realista · 200% = perfeita
           </p>
         </div>
       </div>
@@ -330,35 +332,32 @@ function ScorePanel({ ev, onEdit }: { ev: Evaluation; onEdit: () => void }) {
           <b>+{fmtPct(ev.teamValue.gainPlayer)}</b> ({fmtPct(ev.teamValue.ofBench)} da contribuição do benchmark).
         </p>
       )}
-      <dl className="sc-facts">
-        <div className="sc-dmg">
+      <dl className="sc-kpis">
+        <div className="kpi-main">
           <dt>Dano do combo</dt>
           <dd>{fmtDmg(s.value)}</dd>
         </div>
-        <div>
-          <dt>Dano vs. benchmark (100%)</dt>
-          <dd>
-            {fmtPct(s.ofBenchmark)} <span className="muted">· {fmtDmg(s.benchmark.value)}</span>
-          </dd>
+        <div title={`Benchmark (100%): ${fmtDmg(s.benchmark.value)}`}>
+          <dt>vs. benchmark</dt>
+          <dd>{fmtPct(s.ofBenchmark)}</dd>
         </div>
-        <div>
-          <dt>Dano vs. perfeita (200%)</dt>
-          <dd>
-            {fmtPct(s.ofPerfect)} <span className="muted">· {fmtDmg(s.perfect.value)}</span>
-          </dd>
+        <div title={`Perfeita (200%): ${fmtDmg(s.perfect.value)}`}>
+          <dt>vs. perfeita</dt>
+          <dd>{fmtPct(s.ofPerfect)}</dd>
         </div>
-        <div>
-          <dt>Dano vs. perfeita com os seus sets</dt>
+        <div title="Dano contra a build perfeita com os mesmos sets que você usa">
+          <dt>perfeita c/ seus sets</dt>
           <dd>{fmtPct(s.ofSameSets)}</dd>
         </div>
         <div>
           <dt>Rolls úteis</dt>
           <dd>
-            {fmtOne(s.usefulRolls)} <span className="muted">de {6 * ROLLS_PER_DISC}</span>
+            {fmtOne(s.usefulRolls)}
+            <small>/{6 * ROLLS_PER_DISC}</small>
           </dd>
         </div>
-        <div>
-          <dt>Valor crítico (2×TC + DC dos substats)</dt>
+        <div title="2 × Taxa Crít. + Dano Crít. dos substats">
+          <dt>Valor crítico</dt>
           <dd>{fmtOne(s.critValue * 100)}</dd>
         </div>
       </dl>
@@ -372,7 +371,8 @@ function ScorePanel({ ev, onEdit }: { ev: Evaluation; onEdit: () => void }) {
       )}
       {s.missingSlots.length > 0 && <p className="warn">Faltam discos nos slots {s.missingSlots.join(', ')}: a nota conta esses slots como vazios.</p>}
       <p className="hint">
-        Avaliado com o combo de {ev.rowCount} {ev.rowCount === 1 ? 'golpe' : 'golpes'} do otimizador{ev.teamMode ? ', no cenário de referência (time e inimigo fixos)' : ', solo'}.{' '}
+        Combo de {ev.rowCount} {ev.rowCount === 1 ? 'golpe' : 'golpes'}
+        {ev.teamMode ? ' no cenário de referência' : ', solo'}.{' '}
         <button className="linkish" onClick={onEdit}>
           Ajustar o combo
         </button>
@@ -401,9 +401,9 @@ function DiscCard({ ds, weights, capped }: { ds: DiscScore; weights: Record<Disc
   return (
     <article className="dcard" aria-label={`Disco ${d.slotKey}, ${SET_BY_KEY[d.setKey]?.name ?? d.setKey}, nota ${ds.grade}`}>
       <header>
-        <SetIcon setKey={d.setKey} size={44} decorative />
+        <SetIcon setKey={d.setKey} size={36} decorative />
         <div className="dcard-title">
-          <b>{SET_BY_KEY[d.setKey]?.name ?? d.setKey}</b>
+          <b title={SET_BY_KEY[d.setKey]?.name ?? d.setKey}>{SET_BY_KEY[d.setKey]?.name ?? d.setKey}</b>
           <small>
             Slot {d.slotKey} · {d.rarity}{' '}
             <span className={d.level < DISC_MAX_LEVEL[d.rarity] ? 'underlevel' : undefined}>+{d.level}</span>
@@ -416,20 +416,27 @@ function DiscCard({ ds, weights, capped }: { ds: DiscScore; weights: Record<Disc
         <b>{fmtVal(d.mainStatKey, main)}</b>
       </div>
       {weakMain && (
-        <p className="dnote">
-          Na build inteira, {MAIN_LABELS[ds.bestMain]} rende +{fmtPct(ds.mainAltGain)} de dano de referência
-          {ds.mainRecommended ? ' (a sua também é recomendada)' : ''}.
+        <p
+          className="dnote"
+          title={`Na build inteira, ${MAIN_LABELS[ds.bestMain]} rende +${fmtPct(ds.mainAltGain)} de dano de referência${ds.mainRecommended ? ' (a sua também é recomendada)' : ''}.`}
+        >
+          Melhor main: {MAIN_LABELS[ds.bestMain]} (+{fmtPct(ds.mainAltGain)}){ds.mainRecommended ? ' · a sua também é do guia' : ''}
         </p>
       )}
       {ds.mainUnmeasured && ds.mainVerdict !== 'best' && (
-        <p className="dnote soft">
-          {MAIN_LABELS[d.mainStatKey]} vale por efeitos que o dano por golpe não mede (acúmulo de anomalia, energia, atordoamento). Só pelo dano, {MAIN_LABELS[ds.bestMain]} rende{' '}
-          +{fmtPct(ds.mainAltGain)} na build inteira; a nota não pune essa escolha.
+        <p
+          className="dnote soft"
+          title={`${MAIN_LABELS[d.mainStatKey]} vale por efeitos que o dano por golpe não mede (acúmulo de anomalia, energia, atordoamento). Só pelo dano, ${MAIN_LABELS[ds.bestMain]} rende +${fmtPct(ds.mainAltGain)} na build inteira; a nota não pune essa escolha.`}
+        >
+          Main útil fora do dano por golpe; não perde nota
         </p>
       )}
       {!ds.mainUnmeasured && ds.mainVerdict === 'equivalent' && (
-        <p className="dnote soft">
-          {MAIN_LABELS[ds.bestMain]} também serve aqui: só +{fmtPct(ds.mainAltGain)} na build inteira, dentro da margem de {fmtPct(MAIN_EQUIVALENT)}. As duas mains são válidas.
+        <p
+          className="dnote soft"
+          title={`${MAIN_LABELS[ds.bestMain]} também serve aqui: só +${fmtPct(ds.mainAltGain)} na build inteira, dentro da margem de ${fmtPct(MAIN_EQUIVALENT)}. As duas mains são válidas.`}
+        >
+          {MAIN_LABELS[ds.bestMain]} também serve (+{fmtPct(ds.mainAltGain)})
         </p>
       )}
       <ul className="dsubs">
@@ -451,15 +458,15 @@ function DiscCard({ ds, weights, capped }: { ds: DiscScore; weights: Record<Disc
         ))}
       </ul>
       <footer>
-        <span>
-          <b>{fmtOne(ds.usefulRolls)}</b> de {fmtOne(ds.maxUsefulRolls)} rolls úteis{' '}
-          <small className="muted">
-            (inicial {fmtOne(ds.initialUseful)} + upgrades {fmtOne(ds.usefulRolls - ds.initialUseful)})
-          </small>
+        <span title={`Inicial ${fmtOne(ds.initialUseful)} + upgrades ${fmtOne(ds.usefulRolls - ds.initialUseful)}`}>
+          <b>{fmtOne(ds.usefulRolls)}</b>/{fmtOne(ds.maxUsefulRolls)} rolls úteis
         </span>
         {ds.upsideBench > 0.005 ? (
-          <span className="muted" title={`Disco de benchmark do mesmo set: main ${MAIN_LABELS[ds.benchMain]}, 4 melhores substats e upgrades em valor esperado. Perfeito (sorte máxima): +${fmtPct(ds.upside)}`}>
-            troca realista: +{fmtPct(ds.upsideBench)} → {fmtPct(ds.normalizedAfter)}
+          <span
+            className="dgain"
+            title={`Trocar por um disco de benchmark do mesmo set (main ${MAIN_LABELS[ds.benchMain]}, 4 melhores substats, upgrades em valor esperado) daria +${fmtPct(ds.upsideBench)} de dano e levaria a nota para ${fmtPct(ds.normalizedAfter)}. Perfeito (sorte máxima): +${fmtPct(ds.upside)}`}
+          >
+            troca: +{fmtPct(ds.upsideBench)}
           </span>
         ) : (
           ds.upside > 0.005 && <span className="muted">perfeito: +{fmtPct(ds.upside)}</span>
@@ -535,50 +542,59 @@ function Upgrades({ ev }: { ev: Evaluation }) {
     .sort((a, b) => b.upsideBench - a.upsideBench)
     .slice(0, 3)
   return (
-    <div>
-      <h3>Build perfeita (200%)</h3>
-      <dl className="sc-facts compact">
-        <div>
-          <dt>Sets</dt>
-          <dd>
-            <SetsLine sets={s.perfect.sets} />
-          </dd>
-        </div>
-        <div>
-          <dt>Mains 4 / 5 / 6</dt>
-          <dd>
-            {MAIN_LABELS[s.perfect.mains['4']]} / {MAIN_LABELS[s.perfect.mains['5']]} / {MAIN_LABELS[s.perfect.mains['6']]}
-          </dd>
-        </div>
-      </dl>
-      {!sameSets && s.sameSets.value < s.perfect.value && (
-        <p className="hint">Mesmo com discos perfeitos, os seus sets rendem {fmtPct(1 - s.sameSets.value / s.perfect.value)} menos dano que os de cima.</p>
-      )}
-      {!sameSets && s.sameSets.value > s.perfect.value && (
-        <p className="hint">
-          Neste cálculo, os seus sets rendem {fmtPct(s.sameSets.value / s.perfect.value - 1)} mais que os dos guias, o que puxa a nota para cima. Os guias
-          também pesam coisas que o cálculo por golpe não mede (acúmulo de anomalia, energia, rotação).
-        </p>
-      )}
-      <MainsLine ev={ev} />
-      <h3 style={{ marginTop: 18 }}>Onde está o maior ganho</h3>
-      {tips.length ? (
-        <ol className="tips">
-          {tips.map((d) => (
-            <li key={d.disc.id}>
-              <SetIcon setKey={d.disc.setKey} size={28} decorative />
-              <span>
-                <b>Disco {d.disc.slotKey}</b>
-                {d.benchMain !== d.disc.mainStatKey ? `: trocar a main para ${MAIN_LABELS[d.benchMain]}` : `: ${fmtOne(d.usefulRolls)} rolls úteis`}. Um disco de benchmark do mesmo set
-                aqui (main {MAIN_LABELS[d.benchMain]}, 4 melhores substats) daria <b>+{fmtPct(d.upsideBench)}</b> de dano e levaria a nota de {fmtPct(s.normalized)} para{' '}
-                <b>{fmtPct(d.normalizedAfter)}</b> ({gradeOf(d.normalizedAfter, BUILD_GRADES, s.verified)}). Perfeito, com sorte máxima: +{fmtPct(d.upside)}.
-              </span>
-            </li>
-          ))}
-        </ol>
-      ) : (
-        <p className="hint">Nenhum disco de benchmark rende mais que os seus.</p>
-      )}
+    <div className="upgrades">
+      <div>
+        <h3>Onde está o maior ganho</h3>
+        {tips.length ? (
+          <>
+            <p className="hint" style={{ marginTop: 0 }}>
+              Trocando por um disco de benchmark do mesmo set (main de referência, 4 melhores substats, upgrades na média):
+            </p>
+            <ol className="tips">
+              {tips.map((d) => (
+                <li key={d.disc.id}>
+                  <SetIcon setKey={d.disc.setKey} size={28} decorative />
+                  <span>
+                    <b>Disco {d.disc.slotKey}</b>
+                    {d.benchMain !== d.disc.mainStatKey ? ` (main → ${MAIN_LABELS[d.benchMain]})` : ` (${fmtOne(d.usefulRolls)} rolls úteis)`}: <b>+{fmtPct(d.upsideBench)}</b> de dano, nota{' '}
+                    {fmtPct(s.normalized)} → <b>{fmtPct(d.normalizedAfter)}</b> ({gradeOf(d.normalizedAfter, BUILD_GRADES, s.verified)}).{' '}
+                    <span className="muted">Perfeito: +{fmtPct(d.upside)}.</span>
+                  </span>
+                </li>
+              ))}
+            </ol>
+          </>
+        ) : (
+          <p className="hint">Nenhum disco de benchmark rende mais que os seus.</p>
+        )}
+      </div>
+      <div>
+        <h3>Build perfeita (200%)</h3>
+        <dl className="sc-facts compact">
+          <div>
+            <dt>Sets</dt>
+            <dd>
+              <SetsLine sets={s.perfect.sets} />
+            </dd>
+          </div>
+          <div>
+            <dt>Mains 4 / 5 / 6</dt>
+            <dd>
+              {MAIN_LABELS[s.perfect.mains['4']]} / {MAIN_LABELS[s.perfect.mains['5']]} / {MAIN_LABELS[s.perfect.mains['6']]}
+            </dd>
+          </div>
+        </dl>
+        {!sameSets && s.sameSets.value < s.perfect.value && (
+          <p className="hint">Mesmo com discos perfeitos, os seus sets rendem {fmtPct(1 - s.sameSets.value / s.perfect.value)} menos dano que os de cima.</p>
+        )}
+        {!sameSets && s.sameSets.value > s.perfect.value && (
+          <p className="hint">
+            Neste cálculo, os seus sets rendem {fmtPct(s.sameSets.value / s.perfect.value - 1)} mais que os dos guias, o que puxa a nota para cima. Os guias
+            também pesam coisas que o cálculo por golpe não mede (acúmulo de anomalia, energia, rotação).
+          </p>
+        )}
+        <MainsLine ev={ev} />
+      </div>
     </div>
   )
 }
@@ -889,8 +905,7 @@ function AnomalyPanel({ ev }: { ev: Evaluation }) {
 
 function Explainer() {
   return (
-    <details className="explain">
-      <summary>Como a nota é calculada</summary>
+    <div className="explain-body">
       <p>
         A <b>nota da build é composta</b> (a HoYoverse não tem nota oficial; os sites usam Crit Value, rolls úteis e, só o Fribbels, o dano contra um
         benchmark). Média ponderada de quatro eixos: <b>Dano</b> (45%, descrito abaixo), <b>Discos</b> (10%, rolls úteis dos discos contra o máximo, com 60% valendo 100%),{' '}
@@ -928,7 +943,64 @@ function Explainer() {
         os outros 3 substats nos seguintes), em passos de 5% como o Stat Score do Fribbels: F+ 5%, D 10%, C 20%, B 30%, A 40%, S 50%, SS 60%, SSS 70%, WTF
         80%, WTF+ 85% e PHAETHON 90%.
       </p>
-    </details>
+    </div>
+  )
+}
+
+type TabId = 'ganho' | 'rolls' | 'sobra' | 'anomalia' | 'time' | 'kit' | 'nota'
+
+/** Análises abaixo dos discos, em abas, para a página não virar um rolo comprido. */
+function AnalysisTabs({ ev, tab, onTab }: { ev: Evaluation; tab: TabId; onTab: (t: TabId) => void }) {
+  const s = ev.score!
+  const wasted = s.waste.reduce((a, w) => a + w.rolls, 0)
+  const tabs: { id: TabId; label: string; badge?: string }[] = [
+    { id: 'ganho', label: 'Onde melhorar' },
+    { id: 'rolls', label: 'Rolls' },
+    { id: 'sobra', label: 'Sobras', badge: wasted >= 0.05 ? fmtOne(wasted) : undefined },
+    ...(ev.anomaly ? [{ id: 'anomalia' as const, label: 'Anomalia' }] : []),
+    ...(ev.teamValue ? [{ id: 'time' as const, label: 'Valor no time' }] : []),
+    { id: 'kit', label: 'Kit' },
+    { id: 'nota', label: 'Como funciona' },
+  ]
+  const current = tabs.some((t) => t.id === tab) ? tab : 'ganho'
+  const move = (e: KeyboardEvent, i: number) => {
+    const d = e.key === 'ArrowRight' ? 1 : e.key === 'ArrowLeft' ? -1 : 0
+    if (!d) return
+    e.preventDefault()
+    const next = tabs[(i + d + tabs.length) % tabs.length]
+    onTab(next.id)
+    document.getElementById(`tab-${next.id}`)?.focus()
+  }
+  return (
+    <section className="sc-analysis">
+      <div className="sc-tabs" role="tablist" aria-label="Análise da build">
+        {tabs.map((t, i) => (
+          <button
+            key={t.id}
+            id={`tab-${t.id}`}
+            type="button"
+            role="tab"
+            aria-selected={current === t.id}
+            aria-controls="sc-tabpanel"
+            tabIndex={current === t.id ? 0 : -1}
+            onClick={() => onTab(t.id)}
+            onKeyDown={(e) => move(e, i)}
+          >
+            {t.label}
+            {t.badge && <span className="tab-badge">{t.badge}</span>}
+          </button>
+        ))}
+      </div>
+      <div className={`sc-tabpanel tp-${current}`} id="sc-tabpanel" role="tabpanel" aria-labelledby={`tab-${current}`}>
+        {current === 'ganho' && <Upgrades ev={ev} />}
+        {current === 'rolls' && <RollsCompare ev={ev} />}
+        {current === 'sobra' && <WastePanel ev={ev} />}
+        {current === 'anomalia' && ev.anomaly && <AnomalyPanel ev={ev} />}
+        {current === 'time' && ev.teamValue && <TeamValuePanel ev={ev} />}
+        {current === 'kit' && <KitPanel agentKey={ev.agentKey} wengineKey={ev.wengineKey} kit={ev.kit} />}
+        {current === 'nota' && <Explainer />}
+      </div>
+    </section>
   )
 }
 
@@ -939,6 +1011,7 @@ export function BuildsPage({ onOptimize }: { onOptimize: () => void }) {
   const evals = useMemo(() => roster.map((k) => evaluateAgent(state, k)), [state, roster])
   const ev = evals.find((e) => e.agentKey === agentKey) ?? evaluateAgent(state, agentKey)
   const accent = agentAccent(agentKey)
+  const [tab, setTab] = useState<TabId>('ganho')
   const capKeys = new Set(ev.score?.waste.filter((w) => w.kind === 'cap').map((w) => w.key) ?? [])
 
   return (
@@ -978,15 +1051,7 @@ export function BuildsPage({ onOptimize }: { onOptimize: () => void }) {
                 return ds ? <DiscCard key={slot} ds={ds} weights={ev.score!.weights} capped={capKeys} /> : <EmptySlot key={slot} slot={slot} />
               })}
             </div>
-            <WastePanel ev={ev} />
-            {ev.anomaly && <AnomalyPanel ev={ev} />}
-            {ev.teamValue && <TeamValuePanel ev={ev} />}
-            <div className="sc-bottom">
-              <RollsCompare ev={ev} />
-              <Upgrades ev={ev} />
-            </div>
-            <KitPanel agentKey={ev.agentKey} wengineKey={ev.wengineKey} kit={ev.kit} />
-            <Explainer />
+            <AnalysisTabs ev={ev} tab={tab} onTab={setTab} />
           </>
         )}
       </main>
