@@ -3,8 +3,8 @@ import { benchmarkScenario } from '../../app/benchmark'
 import { evaluateAgent, stateFor } from '../../app/evaluate'
 import { buildInput, teamContext } from '../../app/optimize'
 import { useStore } from '../../state/store'
-import { anomalyInfo, comboBuildup } from './anomaly'
-import { ANOMALY_THRESHOLD_PHYSICAL } from './anomalyMath'
+import { anomalyInfo, comboBuildup, disorderMates, disorderRow } from './anomaly'
+import { ANOMALY_THRESHOLD_PHYSICAL, disorderEvents, disorderMv } from './anomalyMath'
 import { AGENT_BY_KEY } from './data'
 import { compileZzz, describeFull } from './calc'
 import { DEFAULT_KIT_OPTIONS, resolveKit } from './kit'
@@ -142,6 +142,107 @@ describe('acúmulo de anomalia', () => {
         }
         expect(ev.evaluate(s)).toBeLessThanOrEqual(bound * (1 + 1e-9))
       }
+    })
+  })
+
+  describe('Disorder', () => {
+    const matesOf = (keys: string[]) => keys.map((k) => ({ agent: AGENT_BY_KEY[k], anomMas: 100 }))
+
+    it('multiplicador da explosão: 450% + ticks restantes × MV do tick (guia de terceiros)', () => {
+      expect(disorderMv('fire')).toBe(450 + 10 * 50) // 5 s restantes, tick de 0,5 s
+      expect(disorderMv('ether')).toBe(450 + 10 * 62.5)
+      expect(disorderMv('electric')).toBe(450 + 5 * 125)
+      expect(disorderMv('physical')).toBe(450 + 5 * 7.5)
+      expect(disorderMv('ice', 10)).toBe(450 + 10 * 7.5)
+      expect(disorderMv('fire', 10)).toBe(450 + 20 * 50)
+      expect(disorderMv('wind')).toBeNull()
+      expect(disorderMv('lumiflux')).toBeNull()
+    })
+
+    it('explosões = o menor entre gatilhos de outro atributo do time, gatilhos do agente e janelas de 10 s da rotação', () => {
+      expect(disorderEvents(3.9, 2.6, 20)).toBeCloseTo(2, 9) // janelas: 20 / 10 = 2
+      expect(disorderEvents(3.9, 1.2, 20)).toBeCloseTo(1.2, 9)
+      expect(disorderEvents(0.7, 3, 20)).toBeCloseTo(0.7, 9)
+      expect(disorderEvents(3.9, 5, 40)).toBeCloseTo(3.9, 9)
+      expect(disorderEvents(3, 3, 20) >= 0).toBe(true)
+    })
+
+    it('só colegas de outro atributo contam (e nunca o próprio agente)', () => {
+      const jane = AGENT_BY_KEY.Jane // Físico
+      expect(disorderMates(jane, matesOf(['Piper', 'Alice', 'Jane']))).toHaveLength(0)
+      const m = disorderMates(jane, matesOf(['Piper', 'Lycaon', 'Burnice']))
+      expect(m.map((x) => x.name).sort()).toEqual(['Burnice', 'Lycaon'])
+      for (const x of m) expect(x.triggers).toBeGreaterThan(0)
+      expect(disorderRow(jane, matesOf(['Piper', 'Alice']))).toBeNull()
+      const row = disorderRow(jane, matesOf(['Lycaon']))!
+      expect(row.kind).toBe('disorder')
+      expect(row.multiplier).toBe(disorderMv('physical'))
+      expect(row.disorderTeam).toBeGreaterThan(0)
+      expect(disorderRow(AGENT_BY_KEY.Velina, matesOf(['Lycaon']))).toBeNull() // Vento: sem fórmula
+    })
+
+    const prepWithTeam = (agent: string, team: string[], rotation = 20) => {
+      const st = { ...useStore.getState(), anomalyRotation: rotation, benchByAgent: { [agent]: { team: team.map((k) => benchTeammate(k)), bangboo: { name: '', buffs: [] } } } }
+      const sc = benchmarkScenario(stateFor(st, agent), agent)
+      return prepareZzz({ ...buildInput(sc, teamContext(sc)), discs: [] })
+    }
+
+    it('a linha de Disorder entra no cenário só com colega de outro atributo e com a frequência ligada', () => {
+      const withIce = prepWithTeam('Jane', ['Lycaon', 'AstraYao'])
+      expect(withIce.config.rows.some((r) => r.disorderTeam !== undefined)).toBe(true)
+      const samePhysical = prepWithTeam('Jane', ['Piper', 'Alice'])
+      expect(samePhysical.config.rows.some((r) => r.disorderTeam !== undefined)).toBe(false)
+      expect(prepWithTeam('Jane', ['Lycaon', 'AstraYao'], 0).config.rows.some((r) => r.disorderTeam !== undefined)).toBe(false)
+    })
+
+    it('o Disorder soma dano e cresce com a Maestria do agente até o teto de explosões', () => {
+      const withDis = prepWithTeam('Aria', ['Yuzuha', 'Lycaon'])
+      const without = prepWithTeam('Aria', ['Aria'])
+      const dmg = (prep: ReturnType<typeof prepWithTeam>, extraAm: number) => {
+        const v = Float64Array.from(prep.config.constants)
+        v[IDX.anomMas] += extraAm
+        return makeFullEvaluator(prep.config)(v)
+      }
+      expect(dmg(withDis, 0)).toBeGreaterThan(dmg(without, 0))
+      const rows = describeFull(withDis.config, Float64Array.from(withDis.config.constants)).rows
+      const dis = rows.find((r) => r.id === 'disorder')!
+      expect(dis.total).toBeGreaterThan(0)
+      // só a linha de Disorder: com pouca Maestria os gatilhos do próprio agente limitam as explosões; com bastante, o teto é o das janelas de 10 s
+      const disAt = (extraAm: number) => {
+        const v = Float64Array.from(withDis.config.constants)
+        v[IDX.anomMas] += extraAm
+        return describeFull(withDis.config, v).rows.find((r) => r.id === 'disorder')!.total
+      }
+      expect(disAt(0)).toBeGreaterThan(disAt(-250))
+      expect(disAt(600)).toBeCloseTo(disAt(400), 6)
+    })
+
+    it('limite superior da busca continua válido com a linha de Disorder', () => {
+      const prep = prepWithTeam('Aria', ['Yuzuha', 'Lycaon'])
+      const ev = compileZzz(prep.config)
+      const dims = prep.config.active.length
+      const lo = new Float64Array(dims)
+      const hi = new Float64Array(dims).map((_, i) => 4 * (i % 3 === 0 ? 0.3 : 20))
+      const A = new Float64Array(prep.config.rows.length * dims)
+      const B = new Float64Array(prep.config.rows.length)
+      const n = ev.linearBound!(lo, hi, A, B)
+      for (let trial = 0; trial < 20; trial++) {
+        const s = Float64Array.from(hi, (h, i) => lo[i] + ((trial * 37 + i * 11) % 17) / 17 * (h - lo[i]))
+        let bound = 0
+        for (let t = 0; t < n; t++) {
+          let acc = B[t]
+          for (let k = 0; k < dims; k++) acc += A[t * dims + k] * s[k]
+          bound += Math.exp(acc)
+        }
+        expect(ev.evaluate(s)).toBeLessThanOrEqual(bound * (1 + 1e-9))
+      }
+    })
+
+    it('agente com combo calibrado à mão (Miyabi) não usa frequência nem Disorder', () => {
+      const miyabi = sampleInventory(5).discs.filter((d) => d.location === 'Miyabi')
+      const a = evaluateAgent({ ...useStore.getState(), discs: miyabi }, 'Miyabi').anomaly!
+      expect(a.modeled).toBe(false)
+      expect(a.disorder).toBeNull()
     })
   })
 })

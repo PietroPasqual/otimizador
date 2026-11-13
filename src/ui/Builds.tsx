@@ -681,6 +681,49 @@ function WastePanel({ ev }: { ev: Evaluation }) {
   )
 }
 
+/** Disorder: explosão da anomalia do agente quando um colega de outro atributo dispara a dele dentro da janela de 10 s. */
+function DisorderBlock({ ev }: { ev: Evaluation }) {
+  const d = ev.anomaly!.disorder!
+  const row = ev.detail?.rows.find((r) => r.id === 'disorder')
+  const share = row && ev.detail && ev.detail.total > 0 ? row.total / ev.detail.total : null
+  return (
+    <div className="sc-disorder">
+      <h4 style={{ margin: '10px 0 4px' }}>Disorder</h4>
+      <p className="hint" style={{ marginTop: 0 }}>
+        Quando um colega de <b>outro atributo</b> dispara a anomalia dele enquanto a do agente está ativa (janela de 10 s), a do agente explode e é substituída. Cada explosão vale
+        450% do ATK mais um termo por tick restante (média de {d.remaining} s restantes: {fmtOne(d.mv)}% do ATK), com Proficiência, bônus de Disorder, DEF e RES; não crita.
+        As fórmulas são de um guia de terceiros, conferido com o ZSim: não são dado do jogo.
+      </p>
+      <dl className="sc-facts compact">
+        {d.mates.map((m) => (
+          <div key={m.name}>
+            <dt>
+              {m.name} ({ATTRIBUTE_LABELS[m.attribute as keyof typeof ATTRIBUTE_LABELS] ?? m.attribute})
+            </dt>
+            <dd>{m.triggers.toFixed(1)} gatilhos</dd>
+          </div>
+        ))}
+        <div>
+          <dt>Gatilhos de outro atributo do time</dt>
+          <dd>{d.teamTriggers.toFixed(1)}</dd>
+        </div>
+        <div>
+          <dt>Explosões das anomalias do agente</dt>
+          <dd>
+            <b>{d.events.toFixed(1)}</b>
+          </dd>
+        </div>
+        {share !== null && (
+          <div>
+            <dt>Parte do dano do combo</dt>
+            <dd>{fmtPct(share)}</dd>
+          </div>
+        )}
+      </dl>
+    </div>
+  )
+}
+
 /** Acúmulo de anomalia da rotação padrão: quantos gatilhos a barra do inimigo encheria e o que o time acrescenta. */
 function AnomalyPanel({ ev }: { ev: Evaluation }) {
   const a = ev.anomaly!
@@ -694,7 +737,9 @@ function AnomalyPanel({ ev }: { ev: Evaluation }) {
       <p className="hint" style={{ marginTop: 0 }}>
         A anomalia dispara quando a barra do atributo no inimigo enche. Acúmulo de cada golpe = base do golpe × Maestria ÷ 100 × (1 + bônus de acúmulo) × (1 − resistência
         do inimigo ao acúmulo).{' '}
-        {a.rotation > 0 ? (
+        {a.rotation > 0 && !a.modeled ? (
+          <>O combo deste agente foi calibrado à mão (efeitos próprios como Abloom, Frostburn ou Luminize): a anomalia usa a contagem fixa do combo e a frequência de gatilhos e o Disorder não entram no dano dele.</>
+        ) : a.rotation > 0 ? (
           <>
             A <b>frequência de gatilhos entra no dano</b> da anomalia padrão do agente (Assalto, Queimadura etc.): o dano de cada anomalia é multiplicado pelos gatilhos abaixo, então
             Maestria, bônus de acúmulo e resistência do inimigo passam a render dano. Efeitos especiais (Abloom, Luminize, Frostburn) seguem a contagem fixa do combo.
@@ -761,6 +806,7 @@ function AnomalyPanel({ ev }: { ev: Evaluation }) {
       ) : (
         <p className="hint">Nenhum bônus de acúmulo do kit nem do time de referência.</p>
       )}
+      {a.disorder && <DisorderBlock ev={ev} />}
       <details className="disclosure">
         <summary>Golpes da rotação padrão ({a.rows.length})</summary>
         <ul className="waste-list">
@@ -774,8 +820,8 @@ function AnomalyPanel({ ev }: { ev: Evaluation }) {
       <p className="hint">
         {instant
           ? 'Neste atributo a anomalia é instantânea (Assalto, Estilhaço ou vento): cada gatilho a mais soma dano.'
-          : 'Neste atributo a anomalia é contínua (10 s): disparar de novo dentro da janela só renova, então os gatilhos que valem dano ficam limitados pela duração da rotação. O Disorder (outro atributo sobrescrevendo dentro da janela) ainda não está modelado.'}{' '}
-        Repetir a mesma anomalia desacelera o acúmulo (o ZSim modela +2% no limiar por gatilho). O limiar de 3.000 (3.600 no Físico) é do ZSim, não do jogo.
+          : 'Neste atributo a anomalia é contínua (10 s): disparar de novo dentro da janela só renova, então os gatilhos que valem dano ficam limitados pela duração da rotação.'}{' '}
+        O Disorder conta só as explosões das anomalias do próprio agente (a de um colega que o agente sobrescreve não entra aqui). Repetir a mesma anomalia desacelera o acúmulo (o ZSim modela +2% no limiar por gatilho). O limiar de 3.000 (3.600 no Físico) é do ZSim, não do jogo.
       </p>
     </section>
   )

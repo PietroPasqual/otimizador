@@ -2,6 +2,7 @@ import { runSolver } from '../core/solver/pool'
 import { countBuilds, pruneDominated, sortCandidates, topPerSlot } from '../core/solver/reduce'
 import type { SearchProgress, SearchStats } from '../core/types'
 import { type BuildDetail, compileZzz } from '../games/zzz/calc'
+import { disorderRow } from '../games/zzz/anomaly'
 import { AGENT_BY_KEY } from '../games/zzz/data'
 import type { StatKey } from '../games/zzz/layout'
 import { describeDiscs, prepareZzz, type ZzzOptimizeInput, type ZzzPrepared } from '../games/zzz/problem'
@@ -58,6 +59,13 @@ export function kitFor(state: AppState) {
 
 export function buildInput(state: AppState, team: TeamContext): ZzzOptimizeInput {
   const kit = kitFor(state)
+  const comboRows = applyRowLines(state.rowsByAgent[state.agentKey] ?? [], [...kit.rowLines, ...team.lines.filter((l) => l.row).map((l) => ({ row: l.row, on: true }))])
+  // Disorder das anomalias do agente (só com a frequência de gatilhos no dano e anomalia padrão no combo)
+  const agent = AGENT_BY_KEY[state.agentKey]
+  const dis =
+    state.enemy.anomalyRotation && agent && comboRows.some((r) => r.trigger)
+      ? disorderRow(agent, team.infos.map((i) => ({ agent: i.agent, anomMas: i.stats.anomMas })))
+      : null
   const buffs = sumBuffs(team.lines) as Partial<Record<StatKey, number>>
   for (const [k, v] of Object.entries(kit.buffs)) buffs[k as StatKey] = (buffs[k as StatKey] ?? 0) + (v ?? 0)
   const reserved = state.mode === 'team' ? state.teammates.filter((t) => t.agentKey && t.source === 'equipped').map((t) => t.agentKey!) : []
@@ -67,7 +75,8 @@ export function buildInput(state: AppState, team: TeamContext): ZzzOptimizeInput
     wengineKey: state.wengineKey,
     discs: state.discs,
     rows: [
-      ...applyRowLines(state.rowsByAgent[state.agentKey] ?? [], [...kit.rowLines, ...team.lines.filter((l) => l.row).map((l) => ({ row: l.row, on: true }))]),
+      ...comboRows,
+      ...(dis ? [{ ...dis, id: 'disorder' }] : []),
       ...[...kit.lines.filter((l) => l.on && l.extraRow), ...team.lines.filter((l) => l.extraRow)].map((l, i) => ({ ...l.extraRow!, id: `extra-${i}` })),
     ],
     critMode: state.critMode,

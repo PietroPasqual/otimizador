@@ -52,9 +52,17 @@ Genshin e Star Rail podem entrar como novos pacotes sem mexer no solver.
     acúmulo e resistência passam a render dano. As anomalias contínuas (Fogo, Elétrico, Etéreo; 10 s) valem no máximo
     duração da rotação ÷ 10 gatilhos (disparar de novo só renova); as instantâneas (Físico, Gelo, Vento) não têm teto. A
     **duração da rotação** é 20 s por padrão e se ajusta no painel (0 desliga e volta à contagem fixa do combo, que o
-    otimizador continua usando). Ficam com a contagem fixa do combo os agentes calibrados à mão (Aria, Burnice, Miyabi,
-    Promeia, Remielle, Velina, Yanagi) e os efeitos especiais (Abloom, Luminize, Frostburn). Disorder e o
-    efeito de repetir a mesma anomalia além do +2% ainda não estão modelados.
+    otimizador continua usando). Entram no modelo Alice, Aria, Burnice, Grace, Jane, Phoenix, Piper, Promeia, Vivian e
+    Yanagi; Miyabi, Remielle e Velina têm o combo calibrado à mão (Frostburn, Luminize, Abloom) e ficam com a contagem
+    fixa.
+  - **Disorder:** quando um colega do time de referência de **outro atributo** dispara a anomalia dele enquanto a do
+    agente está ativa (janela de 10 s), a anomalia do agente explode. Cada explosão vale 450% do ATK mais um termo por
+    tick restante (Fogo 50% a cada 0,5 s, Etéreo 62,5% a cada 0,5 s, Elétrico 125% a cada 1 s, Gelo e Físico 7,5% a cada
+    1 s), com 5 s restantes em média, e usa Proficiência, bônus de Disorder, DEF e RES; não crita. Explosões por
+    rotação = o menor entre os gatilhos de outro atributo dos colegas (calculados com o acúmulo da rotação padrão e a
+    Maestria da build de benchmark deles), os gatilhos do agente e rotação ÷ 10. As fórmulas vêm de um guia de terceiros,
+    conferido com o ZSim (que usa o tempo restante): **não são dado do jogo**. Vento e Lumiflux não têm fórmula e ficam
+    sem Disorder; o Disorder das anomalias dos colegas que o agente sobrescreve não conta na nota dele.
   - **Build recomendada:** os sets 4p/2p e as mains de cada slot que definem as builds de referência do dano vêm do
     Prydwen (`data/prydwenBuilds.json`) e da lista antiga curada, juntas (o Prydwen vem primeiro na ordem; 39 agentes não
     têm 4p na página dele). O eixo "Build recomendada" da nota composta usa as mesmas listas, então os dois eixos concordam.

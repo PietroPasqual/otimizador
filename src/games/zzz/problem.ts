@@ -109,7 +109,7 @@ export function resolveRows(rows: ComboRow[], agent: AgentData, anomalyFreq = fa
     .map((r) => ({
       ...r,
       attribute: r.attribute === 'agent' ? agent.attribute : r.attribute,
-      ...(anomalyFreq && r.trigger && base > 0 ? { trig: { base, threshold: thresholdFor(agent.attribute), dot: isDotAnomaly(agent.attribute) } } : {}),
+      ...(anomalyFreq && (r.trigger || r.disorderTeam !== undefined) && base > 0 ? { trig: { base, threshold: thresholdFor(agent.attribute), dot: isDotAnomaly(agent.attribute) } } : {}),
     }))
 }
 
