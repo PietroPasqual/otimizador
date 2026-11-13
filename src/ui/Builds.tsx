@@ -108,10 +108,10 @@ function Portrait({ ev, onPrev, onNext }: { ev: Evaluation; onPrev?: () => void;
       {onPrev && onNext && (
         <div className="sc-nav">
           <button onClick={onPrev} aria-label="Agente anterior" title="Agente anterior">
-            ‹
+            ❮
           </button>
           <button onClick={onNext} aria-label="Próximo agente" title="Próximo agente">
-            ›
+            ❯
           </button>
         </div>
       )}
