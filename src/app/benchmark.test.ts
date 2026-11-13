@@ -34,9 +34,10 @@ describe('cenário de referência da avaliação de builds', () => {
     }
   })
 
-  it('o agente avaliado nunca é colega de si mesmo, e sem regra própria vale a padrão (Jane, de Anomalia: atordoador e suporte)', () => {
-    expect(ROLE_OVERRIDES.Jane).toBeUndefined()
-    expect(benchmarkScenario(base(), 'Jane').teammates.map((t) => t.agentKey)).toEqual(['Lycaon', 'AstraYao'])
+  it('o agente avaliado nunca é colega de si mesmo, e sem regra própria vale a padrão (atacante: atordoador e suporte)', () => {
+    const plain = Object.values(AGENT_BY_KEY).find((a) => a.specialty === 'attack' && !ROLE_OVERRIDES[a.key])!
+    expect(ruleTeammates(plain.key).map((k) => AGENT_BY_KEY[k].specialty), plain.key).toEqual(['stun', 'support'])
+    expect(benchmarkScenario(base(), plain.key).teammates).toHaveLength(2)
     for (const k of Object.keys(AGENT_BY_KEY)) {
       const mates = ruleTeammates(k)
       expect(mates, k).not.toContain(k)
@@ -48,6 +49,7 @@ describe('cenário de referência da avaliação de builds', () => {
     expect(ruleTeammates('Claret')).toEqual(['Norma', 'Rina'])
     expect(ruleTeammates('Severian')).toEqual(['Roxy', 'Rina'])
     expect(ruleTeammates('Dialyn')).toEqual(['YeShunguang', 'Yixuan'])
+    expect(ruleTeammates('Jane')).toEqual(['Remielle', 'Yuzuha'])
     expect(benchmarkScenario(base(), 'Claret').teammates.map((t) => t.agentKey)).toEqual(['Norma', 'Rina'])
   })
 

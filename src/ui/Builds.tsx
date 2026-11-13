@@ -12,7 +12,7 @@ import { DISC_SLOTS, DISC_SUB_KEYS, type DiscSubKey } from '../games/zzz/types'
 import { useStore } from '../state/store'
 import { ProgressPicker } from './AgentPanel'
 import { AgentPicker } from './AgentPicker'
-import { ReferenceScenario, TeamRow } from './Scenario'
+import { TeamDialog, TeamRow } from './Scenario'
 import { WenginePicker } from './WenginePicker'
 import { AgentIcon, GradeBadge, SetIcon, WengineIcon } from './Art'
 import { fmtDmg, fmtInt, fmtOne, fmtPct } from './format'
@@ -592,7 +592,7 @@ export function BuildsPage({ onOptimize }: { onOptimize: () => void }) {
           {ev.detail ? (
             <>
               <StatsPanel ev={ev} />
-              <ScorePanel ev={ev} onEdit={onOptimize} teamOpen={teamOpen} onTeam={() => setTeamOpen((o) => !o)} />
+              <ScorePanel ev={ev} onEdit={onOptimize} teamOpen={teamOpen} onTeam={() => setTeamOpen(true)} />
             </>
           ) : (
             <div className="sc-nodiscs">
@@ -607,7 +607,7 @@ export function BuildsPage({ onOptimize }: { onOptimize: () => void }) {
             </div>
           )}
         </div>
-        {teamOpen && <ReferenceScenario onClose={() => setTeamOpen(false)} />}
+        <TeamDialog open={teamOpen} onClose={() => setTeamOpen(false)} />
         {ev.score && (
           <>
             <div className="sc-discs">
