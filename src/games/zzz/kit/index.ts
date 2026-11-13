@@ -97,26 +97,26 @@ const PRYDWEN = (prydwenJson as unknown as { agents: Record<string, PrydwenRecEn
 const uniq = <T,>(xs: T[]) => [...new Set(xs)]
 
 /**
- * Build recomendada. O Prydwen (aba Build, data/prydwenBuilds.json) é a fonte principal: sets 4p, sets 2p e as mains de
- * cada slot (todas as posições da lista). Onde a página dele não traz uma dessas listas (39 agentes não têm 4p, por
- * exemplo), vale a lista antiga, curada à mão no preset ou em data/recommended.json. Assim a build de referência do
- * dano e o eixo "Build recomendada" da nota concordam.
+ * Build recomendada: a união das listas do Prydwen (aba Build, data/prydwenBuilds.json; todas as posições da lista) e da
+ * lista antiga, curada à mão no preset ou em data/recommended.json. Vários agentes têm mais de uma main válida no mesmo
+ * slot conforme a build (Jane: ATK% ou Maestria no disco 6), então nenhuma das fontes sozinha é "a" resposta: a nota
+ * mede cada alternativa pela build inteira (score.ts) e o Prydwen vem primeiro na ordem.
  */
 export function recommendedFor(agentKey: string): RecommendedBuild | null {
   const preset = AGENT_PRESETS[agentKey]
   const old: RecommendedBuild | null = preset?.recommended ? { ...preset.recommended, sources: preset.sources } : (RECOMMENDED[agentKey] ?? null)
   const p = PRYDWEN[agentKey]
   if (!p) return old
-  const four = uniq(p.sets.filter((x) => x.key && x.pcs === 4).map((x) => x.key!))
-  const two = uniq(p.twoPc.map((x) => x.key))
+  const four = uniq([...p.sets.filter((x) => x.key && x.pcs === 4).map((x) => x.key!), ...(old?.four ?? [])])
+  const two = uniq([...p.twoPc.map((x) => x.key), ...(old?.two ?? [])])
   const mains = { '4': [], '5': [], '6': [] } as unknown as RecommendedBuild['mains']
   for (const slot of ['4', '5', '6'] as const) {
-    const fromP = uniq(p.builds.flatMap((b) => (b.mains[slot] ?? []).flat())) as RecommendedBuild['mains']['4']
-    mains[slot] = fromP.length ? fromP : (old?.mains[slot] ?? [])
+    const fromP = p.builds.flatMap((b) => (b.mains[slot] ?? []).flat()) as RecommendedBuild['mains']['4']
+    mains[slot] = uniq([...fromP, ...(old?.mains[slot] ?? [])]) as RecommendedBuild['mains']['4']
   }
   return {
-    four: four.length ? four : (old?.four ?? []),
-    two: two.length ? two : (old?.two ?? []),
+    four,
+    two,
     mains,
     subs: old?.subs ?? [],
     note: old?.note,

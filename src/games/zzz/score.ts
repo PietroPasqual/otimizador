@@ -113,7 +113,14 @@ export interface DiscScore {
   grade: Grade
   /** Main stat do slot 4/5/6: dano com ela dividido pelo dano com a melhor main possível. */
   mainRatio: number
+  /** Melhor main para este slot medida pela build inteira (a sua, se nenhuma alternativa rende mais). */
   bestMain: DiscMainKey
+  /** Ganho da melhor alternativa de main na build inteira de referência (<= 0: a sua já é a melhor). */
+  mainAltGain: number
+  /** A sua main vale por efeitos que o dano por golpe não mede (Maestria: acúmulo de anomalia; Regen.: energia; Impacto: atordoamento). */
+  mainUnmeasured: boolean
+  /** best: a sua main é a melhor; equivalent: há alternativa até 3% melhor (as duas servem); better: alternativa >3% melhor. */
+  mainVerdict: 'best' | 'equivalent' | 'better'
   /** A main está entre as recomendadas pelos guias (quando o agente tem preset). */
   mainRecommended: boolean
   /** Ganho de dano se este disco fosse trocado por um perfeito do mesmo set (sorte máxima nos 9 rolls). */
@@ -139,7 +146,22 @@ export interface WasteItem {
   gain: number
 }
 
+/** Combinação de mains dos discos 4/5/6 medida pela build inteira de referência (substats reotimizados para cada combinação). */
+export interface ArchetypeInfo {
+  playerMains: Record<'4' | '5' | '6', DiscMainKey>
+  bestMains: Record<'4' | '5' | '6', DiscMainKey>
+  /** Dano de referência da sua combinação / o da melhor combinação. */
+  ratio: number
+  /** Ganho da melhor combinação sobre a sua. */
+  bestGain: number
+  /** A sua combinação é válida (nas listas recomendadas e com pelo menos 97% da melhor, ou com uma main que o dano não mede): vira a referência da nota. */
+  viable: boolean
+  /** Alguma main sua (recomendada) vale por efeitos que o dano por golpe não mede. */
+  unmeasured: boolean
+}
+
 export interface BuildScore {
+  archetype: ArchetypeInfo
   value: number
   /** Rolls sobrando (acima do teto) ou em stats sem efeito. */
   waste: WasteItem[]
@@ -663,8 +685,20 @@ export const isVerified = (discs: Disc[]) => discs.length === 6 && discs.every((
 export interface ScoreCache {
   best?: IdealBuild
   bySets: Map<string, { perfect: IdealBuild; benchmark: IdealBuild }>
+  /** Dano de benchmark de cada combinação de mains (por sets de referência). */
+  arch: Map<string, Map<string, number>>
+  /** Referências com as mains de uma combinação fixa (a do jogador). */
+  forced: Map<string, { perfect: IdealBuild; benchmark: IdealBuild }>
 }
-export const newScoreCache = (): ScoreCache => ({ bySets: new Map() })
+export const newScoreCache = (): ScoreCache => ({ bySets: new Map(), arch: new Map(), forced: new Map() })
+
+/** A combinação do jogador vira a referência da nota quando rende pelo menos isso da melhor. */
+export const ARCHETYPE_VIABLE = 0.97
+/** Diferença (na build inteira) abaixo da qual duas mains do mesmo slot contam como equivalentes. */
+export const MAIN_EQUIVALENT = 0.03
+
+/** Mains cujo valor principal não entra no dano por golpe: stat do kit que as converte em dano é a exceção (ver unmeasuredMain). */
+const NON_DAMAGE_MAIN: Partial<Record<DiscMainKey, string>> = { anomMas_: 'anomMas', enerRegen_: 'enerRegen', impact_: 'impact' }
 
 /** Os sets do jogador estão entre os recomendados (equivalentes ao melhor, como no Fribbels)? */
 function setsAreRecommended(sets: SetCombo, allowed?: AllowedSets | null): boolean {
@@ -702,9 +736,70 @@ export function scoreBuild(
     refs = { perfect, benchmark }
     cache.bySets.set(refKey, refs)
   }
-  const perf = refs.perfect
-  const bench = refs.benchmark
-  const sameSets = sets.four || sets.two.length ? idealFor(prep, evaluate, sets, true, undefined, allowed?.mains) : perf
+  // --- mains pela build inteira: cada combinação de mains 4/5/6 tem a sua build de benchmark (substats reotimizados)
+  const SLOTS3 = ['4', '5', '6'] as const
+  type Mains3 = Record<'4' | '5' | '6', DiscMainKey>
+  const playerMains = Object.fromEntries(SLOTS3.map((sl) => [sl, discs.find((d) => d.slotKey === sl)?.mainStatKey ?? refs!.perfect.mains[sl]])) as Mains3
+  const slotCands = SLOTS3.map((sl) => {
+    const list = allowed?.mains?.[sl]?.length ? allowed.mains[sl]! : [refs!.perfect.mains[sl]]
+    // as mains do jogador entram nas comparações (a melhor combinação nunca rende menos que a dele)
+    return [...new Set<DiscMainKey>([...list, playerMains[sl]])]
+  })
+  let memo = cache.arch.get(refKey)
+  if (!memo) cache.arch.set(refKey, (memo = new Map()))
+  const refValue = (m: Mains3): number => {
+    const k = `${m['4']}|${m['5']}|${m['6']}`
+    let v = memo!.get(k)
+    if (v === undefined) {
+      const full = Float64Array.from(prep.config.constants)
+      addSets(full, prep, refSets)
+      const mains6 = [FIXED_MAINS['1'], FIXED_MAINS['2'], FIXED_MAINS['3'], m['4'], m['5'], m['6']]
+      for (const x of mains6) full[mainIdx(x)] += mainS15(x)
+      v = expectedSubs(evaluate, full, mains6, BENCHMARK_RULES).value
+      memo!.set(k, v)
+    }
+    return v
+  }
+  const vPlayer = refValue(playerMains)
+  let bestMains = playerMains
+  let vBest = vPlayer
+  for (const a of slotCands[0])
+    for (const b of slotCands[1])
+      for (const c of slotCands[2]) {
+        const m = { '4': a, '5': b, '6': c } as Mains3
+        const v = refValue(m)
+        if (v > vBest * (1 + 1e-12)) {
+          vBest = v
+          bestMains = m
+        }
+      }
+  const archRatio = vBest > 0 ? vPlayer / vBest : 1
+  // só vira referência uma combinação de mains que está nas listas recomendadas (uma main fora delas não vira o padrão)
+  const unmeasuredMain = (m: DiscMainKey) => {
+    const stat = NON_DAMAGE_MAIN[m]
+    return !!stat && !(prep.config.conversions ?? []).some((c) => c.source.endsWith(stat))
+  }
+  const unmeasured = SLOTS3.some((sl) => unmeasuredMain(playerMains[sl]) && !!allowed?.mains?.[sl]?.includes(playerMains[sl]))
+  const inLists = SLOTS3.every((sl) => !allowed?.mains?.[sl]?.length || allowed.mains[sl]!.includes(playerMains[sl]))
+  const viable = inLists && (archRatio >= ARCHETYPE_VIABLE || unmeasured)
+  const ownMains = SLOTS3.every((sl) => playerMains[sl] === refs!.perfect.mains[sl])
+  // Se a sua combinação de mains é uma alternativa viável (ex.: ATK% ou Maestria no disco 6 da Jane), ela vira a referência
+  // da nota: a build de benchmark e a perfeita usam as suas mains, em vez de comparar com a melhor combinação.
+  let perf = refs.perfect
+  let bench = refs.benchmark
+  let refMains: AllowedSets['mains'] = allowed?.mains
+  if (viable && !ownMains) {
+    const fk = `${refKey}|${playerMains['4']}|${playerMains['5']}|${playerMains['6']}`
+    let f = cache.forced.get(fk)
+    refMains = { '4': [playerMains['4']], '5': [playerMains['5']], '6': [playerMains['6']] }
+    if (!f) {
+      f = { perfect: idealFor(prep, evaluate, refSets, true, undefined, refMains), benchmark: idealFor(prep, evaluate, refSets, true, undefined, refMains, BENCHMARK_RULES) }
+      cache.forced.set(fk, f)
+    }
+    perf = f.perfect
+    bench = f.benchmark
+  }
+  const sameSets = sets.four || sets.two.length ? idealFor(prep, evaluate, sets, true, undefined, refMains) : perf
 
   const baseFull = Float64Array.from(prep.config.constants)
   addSets(baseFull, prep, perf.sets)
@@ -725,29 +820,28 @@ export function scoreBuild(
     for (const [i, v] of discVector(d)) without[i] -= v
     let mainRatio = 1
     let bestMain = d.mainStatKey
+    let mainAltGain = 0
+    let mainVerdict: DiscScore['mainVerdict'] = 'best'
     let mainRecommended = false
     if (d.slotKey === '4' || d.slotKey === '5' || d.slotKey === '6') {
-      const recMains = allowed?.mains?.[d.slotKey]
-      mainRecommended = !!recMains?.includes(d.mainStatKey)
-      const subsOnly = Float64Array.from(cur)
-      subsOnly[mainIdx(d.mainStatKey)] -= mainStatValue(d.rarity, d.mainStatKey, d.level)
-      let bestV = -Infinity
-      const pool = recMains?.length ? SLOT_MAIN_KEYS[d.slotKey].filter((m) => recMains.includes(m) || m === d.mainStatKey) : SLOT_MAIN_KEYS[d.slotKey]
-      for (const m of pool) {
-        if (d.substats.some((s) => s.key === (m as string))) continue
-        subsOnly[mainIdx(m)] += mainS15(m)
-        const v = evaluate(subsOnly)
-        subsOnly[mainIdx(m)] -= mainS15(m)
-        if (v > bestV) {
-          bestV = v
-          bestMain = m
+      const sl = d.slotKey
+      mainRecommended = !!allowed?.mains?.[sl]?.includes(d.mainStatKey)
+      // a main é medida pela build inteira: cada alternativa troca só este slot e a build de benchmark inteira é reotimizada
+      // (substats de todos os discos), em vez de trocar a main com os rolls atuais fixos
+      for (const alt of slotCands[SLOTS3.indexOf(sl)]) {
+        if (alt === playerMains[sl]) continue
+        const g = refValue({ ...playerMains, [sl]: alt }) / vPlayer - 1
+        if (g > mainAltGain) {
+          mainAltGain = g
+          bestMain = alt
         }
       }
-      subsOnly[mainIdx(d.mainStatKey)] += mainS15(d.mainStatKey)
-      mainRatio = bestV > 0 ? Math.min(1, evaluate(subsOnly) / bestV) : 1
+      mainRatio = 1 / (1 + mainAltGain)
+      mainVerdict = mainAltGain <= 0.005 ? 'best' : mainAltGain <= MAIN_EQUIVALENT ? 'equivalent' : 'better'
     }
     const ideal = bestDiscValue(evaluate, without, d.slotKey)
-    const slotAllowed = d.slotKey === '4' || d.slotKey === '5' || d.slotKey === '6' ? allowed?.mains?.[d.slotKey] : undefined
+    // a troca realista mantém a sua main, a menos que outra main seja claramente melhor na build inteira
+    const slotAllowed = d.slotKey === '4' || d.slotKey === '5' || d.slotKey === '6' ? [mainVerdict === 'better' ? bestMain : d.mainStatKey] : undefined
     const benchDisc = bestBenchDisc(evaluate, without, d.slotKey, slotAllowed)
     const gainBench = value > 0 ? Math.max(0, benchDisc.value / value - 1) : 0
     return {
@@ -759,6 +853,9 @@ export function scoreBuild(
       grade: discGradeOf(ratio),
       mainRatio,
       bestMain,
+      mainAltGain,
+      mainVerdict,
+      mainUnmeasured: unmeasuredMain(d.mainStatKey),
       mainRecommended,
       upside: value > 0 ? Math.max(0, ideal.value / value - 1) : 0,
       upsideBench: gainBench,
@@ -788,6 +885,7 @@ export function scoreBuild(
   else normalized = 1 + (perf.value > bench.value ? (value - bench.value) / (perf.value - bench.value) : 0)
   const present = new Set(discs.map((d) => d.slotKey))
   return {
+    archetype: { playerMains, bestMains, ratio: archRatio, bestGain: vPlayer > 0 ? Math.max(0, vBest / vPlayer - 1) : 0, viable, unmeasured },
     value,
     normalized,
     grade: gradeOf(normalized, BUILD_GRADES, opts.verified ?? false),

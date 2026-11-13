@@ -154,7 +154,9 @@ export function scoreRecommended(agentKey: string, discs: Disc[], wengineKey: st
   const evalBuild = (b: PrydwenBuild): MainCheck[] =>
     (['4', '5', '6'] as const).map((slot) => {
       const main = slotMain(slot)
-      const tier = mainTier(b, slot, main)
+      let tier = mainTier(b, slot, main)
+      // fora da lista do Prydwen mas na lista antiga curada (ex.: ATK% no disco 6 da Jane): vale como 2ª posição
+      if (tier === null && main && (old?.mains[slot] ?? []).includes(main)) tier = 1
       return { slot, main, tier, score: main ? mainScore(tier, (b.mains[slot] ?? []).length > 0) : 0 }
     })
   const options = e.builds.length ? e.builds.map(evalBuild) : [evalBuild({ label: null, mains: {}, subs: [] })]

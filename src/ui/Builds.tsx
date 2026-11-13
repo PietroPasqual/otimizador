@@ -6,10 +6,10 @@ import { AGENT_BY_KEY, ATTRIBUTE_LABELS, SPECIALTY_LABELS, WENGINE_BY_KEY } from
 import { DISC_MAX_LEVEL, MAIN_LABELS, mainStatValue, SUB_LABELS, subStatValue, SUB_ROLL } from '../games/zzz/discs'
 import { attrDmgKey, IDX } from '../games/zzz/layout'
 import { type CompositeAxis, prydwenEntry, type TargetItem } from '../games/zzz/prydwenScore'
-import { BUILD_GRADES, type DiscScore, gradeOf, ROLLS_PER_DISC, type SetCombo } from '../games/zzz/score'
+import { BUILD_GRADES, type DiscScore, gradeOf, MAIN_EQUIVALENT, ROLLS_PER_DISC, type SetCombo } from '../games/zzz/score'
 
 import { SET_BY_KEY } from '../games/zzz/sets'
-import { DISC_SLOTS, DISC_SUB_KEYS, type DiscSubKey } from '../games/zzz/types'
+import { DISC_SLOTS, DISC_SUB_KEYS, type DiscMainKey, type DiscSubKey } from '../games/zzz/types'
 import { useStore } from '../state/store'
 import { ProgressPicker } from './AgentPanel'
 import { AgentPicker } from './AgentPicker'
@@ -390,7 +390,7 @@ const weightClass = (w: number) => (w >= 0.7 ? 'w-hi' : w >= 0.3 ? 'w-mid' : w >
 function DiscCard({ ds, weights, capped }: { ds: DiscScore; weights: Record<DiscSubKey, number>; capped: Set<DiscSubKey> }) {
   const d = ds.disc
   const main = mainStatValue(d.rarity, d.mainStatKey, d.level)
-  const weakMain = ds.mainRatio < 0.97 && !ds.mainRecommended
+  const weakMain = ds.mainVerdict === 'better' && !ds.mainUnmeasured
   return (
     <article className="dcard" aria-label={`Disco ${d.slotKey}, ${SET_BY_KEY[d.setKey]?.name ?? d.setKey}, nota ${ds.grade}`}>
       <header>
@@ -410,7 +410,19 @@ function DiscCard({ ds, weights, capped }: { ds: DiscScore; weights: Record<Disc
       </div>
       {weakMain && (
         <p className="dnote">
-          Main melhor aqui: {MAIN_LABELS[ds.bestMain]} (+{fmtPct(1 / ds.mainRatio - 1)} de dano)
+          Na build inteira, {MAIN_LABELS[ds.bestMain]} rende +{fmtPct(ds.mainAltGain)} de dano de referência
+          {ds.mainRecommended ? ' (a sua também é recomendada)' : ''}.
+        </p>
+      )}
+      {ds.mainUnmeasured && ds.mainVerdict !== 'best' && (
+        <p className="dnote soft">
+          {MAIN_LABELS[d.mainStatKey]} vale por efeitos que o dano por golpe não mede (acúmulo de anomalia, energia, atordoamento). Só pelo dano, {MAIN_LABELS[ds.bestMain]} rende{' '}
+          +{fmtPct(ds.mainAltGain)} na build inteira; a nota não pune essa escolha.
+        </p>
+      )}
+      {!ds.mainUnmeasured && ds.mainVerdict === 'equivalent' && (
+        <p className="dnote soft">
+          {MAIN_LABELS[ds.bestMain]} também serve aqui: só +{fmtPct(ds.mainAltGain)} na build inteira, dentro da margem de {fmtPct(MAIN_EQUIVALENT)}. As duas mains são válidas.
         </p>
       )}
       <ul className="dsubs">
@@ -491,6 +503,23 @@ function RollsCompare({ ev }: { ev: Evaluation }) {
   )
 }
 
+/** Combinação de mains 4/5/6 do jogador medida pela build inteira de referência. */
+function MainsLine({ ev }: { ev: Evaluation }) {
+  const a = ev.score!.archetype
+  const label = (m: Record<'4' | '5' | '6', DiscMainKey>) => `${MAIN_LABELS[m['4']]} / ${MAIN_LABELS[m['5']]} / ${MAIN_LABELS[m['6']]}`
+  if (a.bestGain < 0.005) return null
+  return (
+    <p className="hint">
+      Mains 4 / 5 / 6 na build inteira: a sua combinação ({label(a.playerMains)}) rende {fmtPct(a.ratio)} da melhor ({label(a.bestMains)}).{' '}
+      {a.viable
+        ? a.unmeasured && a.ratio < 0.97
+          ? 'Uma das suas mains vale por efeitos que o dano por golpe não mede, então a nota usa as suas mains como referência e não pune a escolha.'
+          : 'É uma alternativa válida, então a nota usa as suas mains como referência e não pune a escolha.'
+        : 'A diferença é grande, então a nota compara com a melhor combinação.'}
+    </p>
+  )
+}
+
 function Upgrades({ ev }: { ev: Evaluation }) {
   const s = ev.score!
   const sameSets = s.perfect.sets.four === s.sameSets.sets.four && s.perfect.sets.two.join() === s.sameSets.sets.two.join()
@@ -524,6 +553,7 @@ function Upgrades({ ev }: { ev: Evaluation }) {
           também pesam coisas que o cálculo por golpe não mede (acúmulo de anomalia, energia, rotação).
         </p>
       )}
+      <MainsLine ev={ev} />
       <h3 style={{ marginTop: 18 }}>Onde está o maior ganho</h3>
       {tips.length ? (
         <ol className="tips">

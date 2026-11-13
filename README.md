@@ -36,9 +36,15 @@ Genshin e Star Rail podem entrar como novos pacotes sem mexer no solver.
     um valor (Dano Crít. do JuFufu acima de 2800 de ATK, Taxa Crít. da Jane acima de 120 de Proficiência) e a combinação
     Taxa + Dano Crít., que a escolha de 1 em 1 subestima (com a lista antiga de mains, Koleda e Pulchra ganhavam ~9% na perfeita; com as
     listas do Prydwen a diferença sumiu, e o olhar à frente fica como garantia, nunca pior que a escolha 1 a 1).
-  - **Build recomendada única:** os sets 4p/2p e as mains de cada slot que definem as builds de referência do dano vêm do
-    Prydwen (`data/prydwenBuilds.json`); onde a página dele não traz uma lista (39 agentes não têm 4p, por exemplo) vale a
-    lista antiga curada. O eixo "Build recomendada" da nota composta usa as mesmas listas, então os dois eixos concordam.
+  - **Mains pela build inteira:** quando um slot tem mais de uma main válida (Jane: ATK% ou Maestria no disco 6), cada
+    alternativa é medida na build de benchmark inteira, com os substats de todos os discos reotimizados, e não trocando só
+    a main com os seus rolls fixos. Diferença de até 3% é "equivalente" (as duas servem). Se a sua combinação de mains
+    4/5/6 está nas listas recomendadas e rende pelo menos 97% da melhor, ela vira a referência da nota (a escolha válida
+    não é punida). Maestria, Regen. de Energia e Impacto, quando o kit não os converte em dano, valem por efeitos que o
+    dano por golpe não mede (acúmulo de anomalia, energia, atordoamento): a nota também não pune essas mains.
+  - **Build recomendada:** os sets 4p/2p e as mains de cada slot que definem as builds de referência do dano vêm do
+    Prydwen (`data/prydwenBuilds.json`) e da lista antiga curada, juntas (o Prydwen vem primeiro na ordem; 39 agentes não
+    têm 4p na página dele). O eixo "Build recomendada" da nota composta usa as mesmas listas, então os dois eixos concordam.
   - Faixas do Fribbels: F+ 45%, D 50%, D+ 55%, C 60%, C+ 65%, B 70%, B+ 75%, A 80%, A+ 85%, S 90%, S+ 95%, SS 100%,
     SS+ 106%, SSS 113%, SSS+ 121%, WTF 130%, WTF+ 140% e **PHAETHON** 150% (o AEON do Fribbels, com o nome do Proxy
     lendário de New Eridu), que só vale para discos verificados: importados do jogo pelo UID.

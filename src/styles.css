@@ -2190,3 +2190,7 @@ details.disclosure > summary {
     grid-template-columns: 1fr 56px auto;
   }
 }
+
+.dnote.soft {
+  color: var(--ink-2);
+}

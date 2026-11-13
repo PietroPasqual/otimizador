@@ -159,11 +159,24 @@ describe('nota composta', () => {
 })
 
 describe('build recomendada única: Prydwen primeiro, lista antiga só para lacunas', () => {
-  it('Ye Shunguang: slot 5 é PEN Ratio ou ATK% (o Prydwen não lista Dano Físico); o 4p vem da lista antiga porque o Prydwen não traz 4p', () => {
+  it('Ye Shunguang: slot 5 tem PEN Ratio e ATK% do Prydwen na frente e o Dano Físico da lista antiga depois; o 4p vem da lista antiga porque o Prydwen não traz 4p', () => {
     const r = recommendedFor('YeShunguang')!
-    expect([...r.mains['5']].sort()).toEqual(['atk_', 'pen_'])
+    expect(r.mains['5'].slice(0, 2).sort()).toEqual(['atk_', 'pen_'])
+    expect(r.mains['5']).toContain('physical_dmg_')
     expect(r.four).toContain('WhiteWaterBallad')
     expect(r.two).toContain('BranchBladeSong')
+  })
+
+  it('Jane: disco 6 aceita Maestria (Prydwen) e ATK% (lista antiga), e as duas contam como recomendadas na nota', () => {
+    const r = recommendedFor('Jane')!
+    expect(r.mains['6']).toEqual(expect.arrayContaining(['anomMas_', 'atk_']))
+    expect(r.mains['6'][0]).toBe('anomMas_')
+    const base = (['1', '2', '3', '4', '5', '6'] as const).map((slot, i) => disc(slot, 'PufferElectro', (['hp', 'atk', 'def', 'anomProf', 'pen_', 'anomMas_'] as const)[i]))
+    const withAtk = base.map((d) => (d.slotKey === '6' ? { ...d, mainStatKey: 'atk_' as const } : d))
+    const a = scoreRecommended('Jane', base, null)!.mains.find((m) => m.slot === '6')!
+    const b = scoreRecommended('Jane', withAtk, null)!.mains.find((m) => m.slot === '6')!
+    expect(a.score).toBe(1)
+    expect(b.score).toBeGreaterThan(0.8)
   })
 
   it('Ellen: o Prydwen aceita PEN Ratio e Dano de Gelo no slot 5', () => {

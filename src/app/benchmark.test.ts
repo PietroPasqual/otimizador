@@ -193,4 +193,42 @@ describe('cenário de referência da avaliação de builds', () => {
     for (const r of withP) expect(r.defIgn).toBeCloseTo(0.4, 9)
     expect(rowsFor([]).filter((r) => r.abloom).every((r) => !r.defIgn)).toBe(true)
   })
+
+  it('Jane: o disco 6 é medido pela build inteira (ATK% ou Maestria) e a combinação viável do jogador vira a referência', () => {
+    const jane = sampleInventory(5).discs.filter((d) => d.location === 'Jane')
+    expect(jane.length).toBe(6)
+    // mains do disco 4 e 5 dentro das listas recomendadas; só o 6 muda
+    const mains = { '4': 'anomProf', '5': 'pen_', '6': '' } as const
+    const withMain = (m: 'atk_' | 'anomMas_') =>
+      jane.map((d) => {
+        const main = d.slotKey === '6' ? m : d.slotKey === '4' || d.slotKey === '5' ? mains[d.slotKey] : null
+        return main ? { ...d, mainStatKey: main, substats: d.substats.filter((x) => x.key !== (main as string)) } : d
+      })
+    const res = (m: 'atk_' | 'anomMas_') => evaluateAgent({ ...base(), discs: withMain(m) }, 'Jane').score!
+    const a = res('atk_')
+    const b = res('anomMas_')
+    for (const [name, sc] of [['atk_', a], ['anomMas_', b]] as const) {
+      const d6 = sc.discs.find((d) => d.disc.slotKey === '6')!
+      expect(sc.archetype.playerMains['6'], name).toBe(name)
+      // mainRatio e o ganho da melhor alternativa são a mesma medida
+      expect(d6.mainRatio, name).toBeCloseTo(1 / (1 + d6.mainAltGain), 9)
+      expect(['best', 'equivalent', 'better']).toContain(d6.mainVerdict)
+      // combinação viável e diferente da melhor: a referência usa as mains do jogador
+      if (sc.archetype.viable) expect(sc.benchmark.mains['6'], name).toBe(name)
+      expect(sc.archetype.ratio, name).toBeLessThanOrEqual(1 + 1e-9)
+    }
+    // Maestria vale por acúmulo de anomalia, que o dano por golpe não mede: a nota não pune a escolha e usa as suas mains como referência
+    const d6b = b.discs.find((d) => d.disc.slotKey === '6')!
+    expect(d6b.mainUnmeasured).toBe(true)
+    expect(b.archetype.viable).toBe(true)
+    expect(b.benchmark.mains['6']).toBe('anomMas_')
+    expect(a.discs.find((d) => d.disc.slotKey === '6')!.mainUnmeasured).toBe(false)
+    // as duas mains do disco 6 estão entre as recomendadas (Prydwen: Maestria; lista antiga: ATK%)
+    expect(a.discs.find((d) => d.disc.slotKey === '6')!.mainRecommended).toBe(true)
+    expect(b.discs.find((d) => d.disc.slotKey === '6')!.mainRecommended).toBe(true)
+    // quando uma delas é pior na build inteira, a outra aparece como a melhor alternativa dela
+    const worse = a.archetype.ratio < b.archetype.ratio ? a : b
+    const d6 = worse.discs.find((d) => d.disc.slotKey === '6')!
+    if (worse.archetype.ratio < 0.999) expect(d6.mainAltGain).toBeGreaterThan(0)
+  })
 })
