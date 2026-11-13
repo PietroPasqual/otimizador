@@ -42,3 +42,17 @@ describe('W-Engines conferidos no Prydwen', () => {
     }
   })
 })
+
+describe('Sunna (ficha provisória) conferida no Prydwen', () => {
+  const kitLines = (mindscape: number) => resolveKit('Sunna', null, { ...MAX_PROGRESS, mindscape }, DEFAULT_KIT_OPTIONS).lines
+  const stat = (mindscape: number, key: string) => kitLines(mindscape).filter((l) => l.stat === key).reduce((s, l) => s + (l.value ?? 0), 0)
+
+  it('M1 tira 21% de DEF (3 stacks de 7%), M2 dá ATK +10% e M4 Dano +18%, só a partir do mindscape certo', () => {
+    expect(stat(0, 'defRed_') + stat(0, 'c_atk_') + stat(0, 'dmg_')).toBe(0)
+    expect(stat(1, 'defRed_')).toBeCloseTo(0.21, 9)
+    expect(stat(1, 'c_atk_')).toBe(0)
+    expect(stat(2, 'c_atk_')).toBeCloseTo(0.1, 9)
+    expect(stat(3, 'dmg_')).toBe(0)
+    expect(stat(4, 'dmg_')).toBeCloseTo(0.18, 9)
+  })
+})

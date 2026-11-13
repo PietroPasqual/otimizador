@@ -382,13 +382,23 @@ const PRESETS: AgentPreset[] = [
   {
     agentKey: 'Sunna',
     confidence: 'aproximada',
-    summary: 'Suporte Física: o time ganha ATK igual a 30% do ATK inicial dela (até 1.050) e o multiplicador de atordoamento do inimigo sobe 30%.',
-    effects: () => ({ buffs: [], conversions: [conv({ id: 'k.atk', label: 'Núcleo: ATK +30% do ATK inicial (até 1.050)', ...linearConv('initial.atk', 0, 0.3, 1050, 'c_atk') })] }),
-    team: (_ctx, stat) => [
+    summary:
+      'Suporte Física: o time ganha ATK igual a 30% do ATK inicial dela (até 1.050) e o multiplicador de atordoamento do inimigo sobe 30% (adicional, com Atacante ou mesma facção no time). Mindscapes do Prydwen: M1 DEF do inimigo -7% por stack (até 3), M2 ATK +10% do time, M4 Dano +18% do time. O dano do Cat Gaze (150% / 240% do ATK de quem dispara) e o M6 ficam de fora.',
+    effects: ({ mindscape }) => ({
+      buffs: [...ifM(mindscape, 1, [buff('k.m1', 'M1: DEF do inimigo -21% (3 stacks de Cat Gaze)', 'defRed_', 0.21)]), ...ifM(mindscape, 2, [buff('k.m2', 'M2: ATK +10% (no Ether Veil)', 'c_atk_', 0.1)]), ...ifM(mindscape, 4, [buff('k.m4', 'M4: Dano +18% (Ultimate)', 'dmg_', 0.18)])],
+      conversions: [conv({ id: 'k.atk', label: 'Núcleo: ATK +30% do ATK inicial (até 1.050)', ...linearConv('initial.atk', 0, 0.3, 1050, 'c_atk') })],
+    }),
+    team: (ctx, stat) => [
       buff('t.atk', 'Sunna: ATK +30% do ATK inicial dela (até 1.050)', 'c_atk', Math.min(1050, 0.3 * stat('initial.atk'))),
       buff('t.stun', 'Sunna: +30% de multiplicador de atordoamento', 'stunBonus_', 0.3),
+      ...ifM(ctx.mindscape, 1, [buff('t.m1', 'Sunna M1: DEF do inimigo -21% (3 stacks de Cat Gaze)', 'defRed_', 0.21)]),
+      ...ifM(ctx.mindscape, 2, [buff('t.m2', 'Sunna M2: ATK +10% (no Ether Veil)', 'c_atk_', 0.1)]),
+      ...ifM(ctx.mindscape, 4, [buff('t.m4', 'Sunna M4: Dano +18% (Ultimate)', 'dmg_', 0.18)]),
     ],
-    sources: [{ label: 'Texto do jogo (Zenless Optimizer, localização)', url: 'https://github.com/frzyc/genshin-optimizer/tree/master/libs/zzz/dm-localization' }],
+    sources: [
+      { label: 'Texto do jogo (Zenless Optimizer, localização)', url: 'https://github.com/frzyc/genshin-optimizer/tree/master/libs/zzz/dm-localization' },
+      { label: 'Prydwen (núcleo, adicional e mindscapes, 12/11/2026)', url: 'https://www.prydwen.gg/zenless/characters/sunna' },
+    ],
   }
 ]
 

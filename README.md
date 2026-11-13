@@ -70,7 +70,7 @@ Genshin e Star Rail podem entrar como novos pacotes sem mexer no solver.
     de núcleo, adicional e mindscapes dos 62 agentes foram comparados com o `kits.json`. As divergências do Zenless
     Optimizer corrigidas estão em `scripts/apply-kit-fixes.py` (rode depois do extrator): Steel Cushion (Dano Físico
     20/25/30/35/40%, não 25-50%) e Roaring Fur-nace (+10/11,5/13/14,5/16% de Dano de Fogo ao time por stack, que o
-    extrator deixava como texto sem efeito). O Bangboo não tem dados no projeto (os efeitos continuam digitados).
+    extrator deixava como texto sem efeito). Lucy, Astra Yao, Soukaku, Yuzuha e Roxy conferem em todos os números de dano; a Sunna (ficha provisória) ganhou M1, M2 e M4. O Bangboo não tem dados no projeto (os efeitos continuam digitados).
   - **Times:** qualquer agente pode ser teammate; os buffs de time do kit e do W-Engine dele entram calculados com os
     stats dele (discos equipados ou digitados), com as condições ajustáveis.
   - Efeitos que não mudam o dano por golpe (atordoamento, acúmulo de anomalia, energia, escudos) aparecem listados,
