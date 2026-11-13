@@ -384,10 +384,14 @@ const PRESETS: AgentPreset[] = [
     agentKey: 'Sunna',
     confidence: 'aproximada',
     summary:
-      'Suporte Física: o time ganha ATK igual a 30% do ATK inicial dela (até 1.050) e o multiplicador de atordoamento do inimigo sobe 30% (adicional, com Atacante ou mesma facção no time). Mindscapes do Prydwen: M1 DEF do inimigo -7% por stack (até 3), M2 ATK +10% do time, M4 Dano +18% do time. O Cat Gaze entra no combo como um golpe extra por rotação (150% do ATK se quem dispara é Ataque, 240% se é Anomalia; +200% / +300% no M2; sempre crítico com +80% de Dano Crít.; +50% de Dano no M6). No M6 a própria Sunna também dispara o Cat Gaze (regras de Ataque). Fica de fora o Dano Crít. extra do M6 nos golpes dela.',
+      'Suporte Física: o time ganha ATK igual a 30% do ATK inicial dela (até 1.050) e o multiplicador de atordoamento do inimigo sobe 30% (adicional, com Atacante ou mesma facção no time). Mindscapes do Prydwen: M1 DEF do inimigo -7% por stack (até 3), M2 ATK +10% do time, M4 Dano +18% do time. O Cat Gaze entra no combo como um golpe extra por rotação (150% do ATK se quem dispara é Ataque, 240% se é Anomalia; +200% / +300% no M2; sempre crítico com +80% de Dano Crít.; +50% de Dano no M6). No M6 a própria Sunna também dispara o Cat Gaze (regras de Ataque). No M6 ela também ganha crítico garantido e Dano Crít. +0,03% por ponto de ATK inicial (até 105%), como no estado Focused Creation (8 s após o EX, tratado como ativo).',
     effects: ({ mindscape }) => ({
-      buffs: [...ifM(mindscape, 1, [buff('k.m1', 'M1: DEF do inimigo -21% (3 stacks de Cat Gaze)', 'defRed_', 0.21)]), ...ifM(mindscape, 2, [buff('k.m2', 'M2: ATK +10% (no Ether Veil)', 'c_atk_', 0.1)]), ...ifM(mindscape, 4, [buff('k.m4', 'M4: Dano +18% (Ultimate)', 'dmg_', 0.18)])],
-      conversions: [conv({ id: 'k.atk', label: 'Núcleo: ATK +30% do ATK inicial (até 1.050)', ...linearConv('initial.atk', 0, 0.3, 1050, 'c_atk') })],
+      buffs: [...ifM(mindscape, 1, [buff('k.m1', 'M1: DEF do inimigo -21% (3 stacks de Cat Gaze)', 'defRed_', 0.21)]), ...ifM(mindscape, 2, [buff('k.m2', 'M2: ATK +10% (no Ether Veil)', 'c_atk_', 0.1)]), ...ifM(mindscape, 4, [buff('k.m4', 'M4: Dano +18% (Ultimate)', 'dmg_', 0.18)]), ...ifM(mindscape, 6, [buff('k.m6_cr', 'M6: Taxa Crít. garantida (Focused Creation)', 'crit_', 1)])],
+      conversions: [
+        conv({ id: 'k.atk', label: 'Núcleo: ATK +30% do ATK inicial (até 1.050)', ...linearConv('initial.atk', 0, 0.3, 1050, 'c_atk') }),
+        // M6, Focused Creation (8s após o EX): crítico garantido e +0,03% de Dano Crít. por ponto de ATK inicial, até 105% (ZO: 0,0003 e 1,05).
+        ...(mindscape >= 6 ? [conv({ id: 'k.m6_cd', label: 'M6: Dano Crít. +0,03% por ponto de ATK inicial (até 105%)', ...linearConv('initial.atk', 0, 0.0003, 1.05, 'crit_dmg_') })] : []),
+      ],
     }),
     team: (ctx, stat) => [
       buff('t.atk', 'Sunna: ATK +30% do ATK inicial dela (até 1.050)', 'c_atk', Math.min(1050, 0.3 * stat('initial.atk'))),
