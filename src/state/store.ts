@@ -49,6 +49,10 @@ export interface BenchSetup {
   bangboo: { name: string; buffs: ManualBuff[] }
 }
 
+/** O que o usuário ajustou num colega do time de referência (vale em todos os times em que ele aparece, salvo edição própria do time). */
+export type TeammatePreset = Partial<Pick<TeammateConfig, 'wengineKey' | 'mindscape' | 'refine' | 'fourSet' | 'twoSet'>>
+const PRESET_KEYS = ['wengineKey', 'mindscape', 'refine', 'fourSet', 'twoSet'] as const
+
 export interface AppState {
   view: View
   discs: Disc[]
@@ -71,6 +75,8 @@ export interface AppState {
   teammates: TeammateConfig[]
   /** Time de referência editado, por agente avaliado. Sem entrada: vale a regra do agente (teamRules.ts). */
   benchByAgent: Record<string, BenchSetup>
+  /** Ajustes salvos por colega (W-Engine, mindscape, refino e sets), aplicados nos times de referência que não foram editados. */
+  teammatePresets: Record<string, TeammatePreset>
   /** Duração da rotação (s) do cenário de referência para a frequência de gatilhos de anomalia entrar no dano; 0 desliga. */
   anomalyRotation: number
   manualBuffs: ManualBuff[]
@@ -92,6 +98,8 @@ export interface AppState {
   updateTeammate: (i: number, patch: Partial<TeammateConfig>) => void
   updateBenchTeammate: (agentKey: string, i: number, patch: Partial<TeammateConfig>) => void
   resetBenchTeam: (agentKey: string) => void
+  /** Esquece os ajustes salvos dos colegas (W-Engine, M, R e sets); os times voltam ao padrão da regra. */
+  clearTeammatePresets: () => void
   setAnomalyRotation: (seconds: number) => void
   setBenchBangboo: (agentKey: string, patch: Partial<BenchSetup['bangboo']>) => void
   setManualBuffs: (buffs: ManualBuff[]) => void
@@ -112,18 +120,23 @@ const emptyTeammate = (agentKey: string | null): TeammateConfig => ({
   manualFourSet: null,
 })
 
-/** Time de referência de um agente: o editado ou, sem edição, o da regra dele. */
-const ruleSetups = new Map<string, BenchSetup>()
-export const benchFor = (benchByAgent: Record<string, BenchSetup>, agentKey: string): BenchSetup => {
+export const applyPresets = (team: TeammateConfig[], presets: Record<string, TeammatePreset>): TeammateConfig[] =>
+  team.map((t) => (t.agentKey && presets[t.agentKey] ? { ...t, ...presets[t.agentKey] } : t))
+
+/**
+ * Time de referência de um agente: o editado ou, sem edição, o da regra dele com os ajustes salvos de cada colega.
+ * Em cache enquanto os ajustes não mudam: o seletor do estado precisa devolver sempre o mesmo objeto.
+ */
+const ruleSetups = new Map<string, { presets: Record<string, TeammatePreset>; setup: BenchSetup }>()
+const NO_PRESETS: Record<string, TeammatePreset> = {}
+export const benchFor = (benchByAgent: Record<string, BenchSetup>, agentKey: string, presets: Record<string, TeammatePreset> = NO_PRESETS): BenchSetup => {
   const own = benchByAgent[agentKey]
   if (own) return own
-  // em cache: o seletor do estado precisa devolver sempre o mesmo objeto enquanto nada muda
-  let rule = ruleSetups.get(agentKey)
-  if (!rule) {
-    rule = { team: ruleTeam(agentKey), bangboo: { name: '', buffs: [] } }
-    ruleSetups.set(agentKey, rule)
-  }
-  return rule
+  const hit = ruleSetups.get(agentKey)
+  if (hit && hit.presets === presets) return hit.setup
+  const setup = { team: applyPresets(ruleTeam(agentKey), presets), bangboo: { name: '', buffs: [] } }
+  ruleSetups.set(agentKey, { presets, setup })
+  return setup
 }
 
 function patchTeammate(list: TeammateConfig[], i: number, patch: Partial<TeammateConfig>, wengineByAgent: Record<string, string>): TeammateConfig[] {
@@ -168,6 +181,7 @@ export const useStore = create<AppState>()(
       mode: 'solo',
       teammates: [emptyTeammate('Lycaon'), emptyTeammate('AstraYao')],
       benchByAgent: {},
+      teammatePresets: {},
       anomalyRotation: DEFAULT_ANOMALY_ROTATION,
       manualBuffs: [],
       enemy: { def: 953, res: 0, stunned: false, stunMultiplier: 150 },
@@ -254,9 +268,30 @@ export const useStore = create<AppState>()(
       updateTeammate: (i, patch) => set((s) => ({ teammates: patchTeammate(s.teammates, i, patch, s.wengineByAgent) })),
       updateBenchTeammate: (agentKey, i, patch) =>
         set((s) => {
-          const cur = benchFor(s.benchByAgent, agentKey)
-          return { benchByAgent: { ...s.benchByAgent, [agentKey]: { ...cur, team: patchTeammate(cur.team, i, patch, s.wengineByAgent) } } }
+          const cur = benchFor(s.benchByAgent, agentKey, s.teammatePresets)
+          let team = patchTeammate(cur.team, i, patch, s.wengineByAgent)
+          const before = cur.team[i]
+          const after = team[i]
+          let teammatePresets = s.teammatePresets
+          if (after?.agentKey) {
+            if (before?.agentKey !== after.agentKey) {
+              // colega trocado: já entra com o que foi salvo dele
+              const saved = s.teammatePresets[after.agentKey]
+              if (saved) team = team.map((t, j) => (j === i ? { ...t, ...saved, ...Object.fromEntries(Object.entries(patch).filter(([k]) => k !== 'agentKey')) } : t))
+            }
+            // o que o usuário mexeu neste colega vira o padrão dele nos outros times
+            const edited = PRESET_KEYS.filter((k) => k in patch && !(k === 'wengineKey' && patch.agentKey !== undefined && patch.agentKey !== before?.agentKey && patch.wengineKey === undefined))
+            if (edited.length) {
+              const add = Object.fromEntries(edited.map((k) => [k, patch[k]]))
+              teammatePresets = { ...s.teammatePresets, [after.agentKey]: { ...(s.teammatePresets[after.agentKey] ?? {}), ...add } }
+            }
+          }
+          // ajuste só de W-Engine, M, R ou sets de um colega que já está no time: basta o padrão dele; o time continua seguindo a regra
+          const onlyPreset = Object.keys(patch).every((k) => (PRESET_KEYS as readonly string[]).includes(k))
+          if (onlyPreset && !s.benchByAgent[agentKey] && after?.agentKey) return { teammatePresets }
+          return { teammatePresets, benchByAgent: { ...s.benchByAgent, [agentKey]: { ...cur, team } } }
         }),
+      clearTeammatePresets: () => set({ teammatePresets: {} }),
       resetBenchTeam: (agentKey) =>
         set((s) => {
           const { [agentKey]: _drop, ...rest } = s.benchByAgent
@@ -266,7 +301,7 @@ export const useStore = create<AppState>()(
       setAnomalyRotation: (anomalyRotation) => set({ anomalyRotation: Math.max(0, Math.min(60, anomalyRotation || 0)) }),
       setBenchBangboo: (agentKey, patch) =>
         set((s) => {
-          const cur = benchFor(s.benchByAgent, agentKey)
+          const cur = benchFor(s.benchByAgent, agentKey, s.teammatePresets)
           return { benchByAgent: { ...s.benchByAgent, [agentKey]: { ...cur, bangboo: { ...cur.bangboo, ...patch } } } }
         }),
       setManualBuffs: (manualBuffs) => set({ manualBuffs }),
@@ -305,6 +340,7 @@ export const useStore = create<AppState>()(
           ...current,
           ...p,
           userEdits: { progress: {}, wengine: {}, ...(p.userEdits ?? {}) },
+          teammatePresets: p.teammatePresets ?? {},
           filters: { ...defaultFilters(), ...(p.filters ?? {}) },
           setControls: { ...defaultSetControls(), ...(p.setControls ?? {}) },
         }
