@@ -35,6 +35,8 @@ export interface RawComboRow {
   multiplier: number
   label: string
   count: number
+  /** Acúmulo de anomalia do golpe (AttributeInfliction, soma das partes). */
+  buildup?: number
 }
 
 export interface RawSheet {
@@ -68,7 +70,7 @@ export type Mapped =
   | { kind: 'row'; field: RowField; match: RowMatch }
   | { kind: 'ignore'; reason: string }
 
-const ATTRS = new Set(['physical', 'fire', 'ice', 'electric', 'ether', 'wind', 'lumiflux'])
+export const ATTRS = new Set(['physical', 'fire', 'ice', 'electric', 'ether', 'wind', 'lumiflux'])
 
 /** Tipo de dano do ZO -> chave de bônus de dano por tipo do otimizador. */
 const TYPE_DMG_KEY: Record<string, StatKey> = {

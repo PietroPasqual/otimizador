@@ -11,6 +11,8 @@ import type { Disc } from '../games/zzz/types'
 import type { AppState } from '../state/store'
 import { buildInput, kitFor, teamContext } from './optimize'
 import { benchmarkScenario } from './benchmark'
+import { type AnomalyInfo, anomalyInfo } from '../games/zzz/anomaly'
+import { F } from '../games/zzz/calc'
 
 export interface Evaluation {
   agentKey: string
@@ -19,6 +21,8 @@ export interface Evaluation {
   detail: BuildDetail | null
   /** Stats da ficha, sem os bônus de combate. */
   initial: InitialStats | null
+  /** Acúmulo de anomalia da rotação padrão (agentes de Anomalia). */
+  anomaly: AnomalyInfo | null
   score: BuildScore | null
   /** Nota composta: dano, discos, metas de stat e build recomendada do Prydwen. */
   composite: Composite | null
@@ -53,18 +57,21 @@ export function evaluateAgent(state: AppState, agentKey: string): Evaluation {
     progress: state.progressByAgent[agentKey] ?? null,
     kit: kitFor(s),
   }
-  if (!discs.length) return { ...base, detail: null, initial: null, score: null, composite: null, error: null }
+  if (!discs.length) return { ...base, detail: null, initial: null, anomaly: null, score: null, composite: null, error: null }
   try {
     const input = buildInput(s, teamContext(s))
     const prep = prepareZzz({ ...input, discs: [] })
     const rec = recommendedFor(agentKey)
     const detail = describeDiscs(prep, discs)
+    const agent = AGENT_BY_KEY[agentKey]
+    const team = teamContext(s)
+    const anomaly = agent?.specialty === 'anomaly' ? anomalyInfo(agent, detail.finals[F.anomMas], [...base.kit.lines, ...team.views.flatMap((v) => v.lines)], state.kitDisabled) : null
     const initial = initialStats(detail.full, prep.config.base)
     const score = scoreBuild(prep, discs, undefined, rec, { verified: isVerified(discs) })
     const composite = compositeScore(score, scoreTargets(agentKey, initial), scoreRecommended(agentKey, discs, s.wengineKey))
-    return { ...base, detail, initial, score, composite, error: null }
+    return { ...base, detail, initial, anomaly, score, composite, error: null }
   } catch (e) {
-    return { ...base, detail: null, initial: null, score: null, composite: null, error: e instanceof Error ? e.message : String(e) }
+    return { ...base, detail: null, initial: null, anomaly: null, score: null, composite: null, error: e instanceof Error ? e.message : String(e) }
   }
 }
 
