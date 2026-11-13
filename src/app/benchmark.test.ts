@@ -7,6 +7,7 @@ import { useStore } from '../state/store'
 import { BENCH_ENEMY, benchmarkScenario, benchStatsFor } from './benchmark'
 import { DEFAULT_KIT_OPTIONS, GENERATED_AGENTS, resolveKit } from '../games/zzz/kit'
 import { evaluateAgent, stateFor } from './evaluate'
+import { MAX_PROGRESS } from '../games/zzz/level'
 import { buildInput, kitFor, teamContext } from './optimize'
 
 const base = () => useStore.getState()
@@ -155,5 +156,15 @@ describe('cenário de referência da avaliação de builds', () => {
     const other = DISC_SETS.find((x) => x.key !== team.key && !x.four.some((e) => e.scope === 'team'))!
     expect(benchStatsFor(base(), 'AstraYao', null, undefined, { four: team.key }).fourSet).toBe(team.key)
     expect(benchStatsFor(base(), 'AstraYao', null, undefined, { four: other.key }).fourSet).toBeNull()
+  })
+
+  it('Norma no M6: os mísseis entram no combo da nota; sem o M6, não', () => {
+    const rowsAt = (m: number) => {
+      const st = { ...base(), progressByAgent: { ...base().progressByAgent, Norma: { ...MAX_PROGRESS, mindscape: m } } }
+      const sc = benchmarkScenario(stateFor(st, 'Norma'), 'Norma')
+      return buildInput(sc, teamContext(sc)).rows.map((r) => r.label)
+    }
+    expect(rowsAt(6)).toContain('Mísseis do M6 (8 × 200%)')
+    expect(rowsAt(5)).not.toContain('Mísseis do M6 (8 × 200%)')
   })
 })

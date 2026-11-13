@@ -440,7 +440,7 @@ export function resolveTeammateKit(
   const wsheet = wengineKey ? GENERATED_WENGINES[wengineKey] : undefined
   if (wsheet && wengine && wengine.type === holder.specialty)
     runSheet({ kind: 'wengine', sheetKey: wengineKey!, sheet: wsheet, holder, recipient, role: 'teammate', progress, opts, giverStat }, 'W-Engine', lines, conds)
-  return { lines, conds, generated: generated || !!preset?.team || !!preset?.extraRows }
+  return { lines, conds, generated: generated || !!preset?.team }
 }
 
 /** Soma os efeitos por golpe (de kit e de time) nas linhas do combo que combinam com cada um. */

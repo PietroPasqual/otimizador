@@ -257,7 +257,7 @@ const PRESETS: AgentPreset[] = [
     agentKey: 'Remielle',
     confidence: 'aproximada',
     summary:
-      'Anomalia Lumiflux: o Luminize causa dano de anomalia com o multiplicador das habilidades e escala com Proficiência. O adicional dá ao time ATK igual a 12% do ATK inicial dela (com 2 agentes de Anomalia; 40% com 3). O Refringe sobre anomalias de teammates fica de fora. Mindscape do Prydwen: M1 Luminize ignora 50% da RES e o time ganha Dano de Anomalia +10%. Fora: o Refringe +20% e o ignorar 15% de DEF do M2, o +12% de multiplicador do Luminize (M4) e o Luminize duplo do M6.',
+      'Anomalia Lumiflux: o Luminize causa dano de anomalia com o multiplicador das habilidades e escala com Proficiência. O adicional dá ao time ATK igual a 12% do ATK inicial dela (com 2 agentes de Anomalia; 40% com 3). O Refringe sobre anomalias de teammates fica de fora. Mindscape do Prydwen: M1 Luminize ignora 50% da RES e o time ganha Dano de Anomalia +10%. Golpes extras no combo dela: o Luminize duplo do M6 (Fleeting Grace e Rainbow\'s End) e o +12% de multiplicador dos Luminize do M4 (como linha de anomalia com 12% da soma deles). Fora: o Refringe +20% e o ignorar 15% de DEF do M2.',
     rows: () => [
       anomaly('Luminize: Fleeting Grace', 1194),
       anomaly('Luminize: Ultimate', 4019),
@@ -285,6 +285,17 @@ const PRESETS: AgentPreset[] = [
       mains: { '4': ['anomProf'], '5': ['atk_'], '6': ['atk_'] },
       subs: ['anomProf', 'atk_', 'pen', 'atk'],
       note: 'Kit novo e pouco documentado: os números de dano da Remielle são aproximados.',
+    },
+    extraRows: (ctx, who) => {
+      // Soma dos Luminize do combo: 1194 + 4019 + 908 + 391 = 6512. M6: Fleeting Grace e Rainbow's End disparam o Luminize duas vezes (+1194 e +391). M4: +12% no multiplicador de todos os Luminize.
+      if (who !== 'self') return []
+      const out: { id: string; label: string; row: Omit<ComboRow, 'id'> }[] = []
+      if (ctx.mindscape >= 6) out.push({ id: 'k.m6_lumi', label: 'M6: Luminize duplo em Fleeting Grace e Rainbow\'s End (+1194% e +391%)', row: anomaly('Luminize extra do M6 (Fleeting Grace + Rainbow\'s End)', 1194 + 391, 1) })
+      if (ctx.mindscape >= 4) {
+        const total = 1194 + 4019 + 908 + 391 + (ctx.mindscape >= 6 ? 1194 + 391 : 0)
+        out.push({ id: 'k.m4_lumi', label: 'M4: +12% no multiplicador de todos os Luminize', row: anomaly('Luminize: +12% do M4', Math.round(total * 0.12 * 10) / 10, 1) })
+      }
+      return out
     },
     sources: [
       { label: 'Texto do jogo (Zenless Optimizer, localização)', url: 'https://github.com/frzyc/genshin-optimizer/tree/master/libs/zzz/dm-localization' },
@@ -319,7 +330,7 @@ const PRESETS: AgentPreset[] = [
     agentKey: 'Cissia',
     confidence: 'aproximada',
     summary:
-      'Atacante Elétrica. Com Venom: o time ignora 6% de DEF (mais com Regen. de Energia) e ganha Dano Crít. +40% (+10% para ela). Mindscapes do Prydwen: M1 o ignorar DEF sobe a 140% (8,4%) e o time ignora 5% da RES Elétrica, M2 o básico Serpent Kiss causa +35%. Fora: os Corrode Bone extras do M4 e do M6 e o ignorar 10% da RES do Corrode Bone.',
+      'Atacante Elétrica. Com Venom: o time ignora 6% de DEF (mais com Regen. de Energia) e ganha Dano Crít. +40% (+10% para ela). Mindscapes do Prydwen: M1 o ignorar DEF sobe a 140% (8,4%) e o time ignora 5% da RES Elétrica, M2 o básico Serpent Kiss causa +35%. Golpes extras como linhas do combo dela: M4 (3 Corrode Bone especiais) e M6 (~3 por rotação), 254,4% do ATK cada (a quantidade por rotação é uma estimativa). Fora: o ignorar 10% da RES do Corrode Bone.',
     effects: ({ mindscape }) => ({
       buffs: [
         buff('k.cd', 'Adicional: Dano Crít. +50% com Venom', 'crit_dmg_', 0.5),
@@ -334,6 +345,14 @@ const PRESETS: AgentPreset[] = [
       buff('t.def', 'Cissia: Dano Elétrico ignora 6% de DEF', 'defIgn_', 0.06),
       ...ifM(ctx.mindscape, 1, [buff('t.m1_def', 'Cissia M1: ignora mais 2,4% de DEF', 'defIgn_', 0.024), buff('t.m1_res', 'Cissia M1: ignora 5% da RES Elétrica', 'resIgn_', 0.05)]),
     ],
+    extraRows: (ctx, who) => {
+      // M4 (Decidedness) e M6 (Bone-Deep Corrosion): Corrode Bone especial, sem consumir Venom. Corrode Bone: 126,8% + 11,6% por nível (nível 12 = 254,4%).
+      if (who !== 'self') return []
+      const out: { id: string; label: string; row: Omit<ComboRow, 'id'> }[] = []
+      if (ctx.mindscape >= 4) out.push({ id: 'k.m4_cb', label: 'M4: 3 Corrode Bone especiais por rotação (254,4% do ATK cada)', row: hit('Corrode Bone especial (M4)', 'basic', 254.4, 3) })
+      if (ctx.mindscape >= 6) out.push({ id: 'k.m6_cb', label: 'M6: ~3 Corrode Bone especiais por rotação (1 a cada 3 s, 254,4% do ATK)', row: hit('Corrode Bone especial (M6)', 'basic', 254.4, 3) })
+      return out
+    },
     sources: [
       { label: 'Texto do jogo (Zenless Optimizer, localização)', url: 'https://github.com/frzyc/genshin-optimizer/tree/master/libs/zzz/dm-localization' },
       { label: 'Prydwen (mindscapes, 12/11/2026)', url: 'https://www.prydwen.gg/zenless/characters/cissia' },
@@ -343,7 +362,7 @@ const PRESETS: AgentPreset[] = [
     agentKey: 'NangongYu',
     confidence: 'aproximada',
     summary:
-      'Atordoadora Etérea de time de Anomalia. A passiva central dá Proficiência; os Abloom do Vibrato dependem do time e ficam de fora. Mindscapes do Prydwen: M1 RES de todos os atributos do inimigo -18%, M4 Proficiência +40. Fora: o +30% de atordoamento do M2 (o valor base do adicional não está no preset), o Disorder Polarity do M2 e os Abloom do M6.',
+      'Atordoadora Etérea de time de Anomalia. A passiva central dá Proficiência; os Abloom do Vibrato dependem do time e ficam de fora. Mindscapes do Prydwen: M1 RES de todos os atributos do inimigo -18%, M4 Proficiência +40. Golpe extra no combo dela: o Abloom do M6 (800% da Corrupção + 25% por stack de Vibrato: Modified, com 4 stacks). Fora: o +30% de atordoamento do M2 (o valor base do adicional não está no preset), o Disorder Polarity do M2 e o Abloom do M6 quando é uma anomalia de outro atributo ou de um colega.',
     effects: ({ core, mindscape }) => ({
       buffs: [
         buff('k.ap', 'Núcleo: Proficiência de Anomalia', 'anomProf', byCore([60, 70, 80, 90, 100, 110, 120], core)),
@@ -353,6 +372,11 @@ const PRESETS: AgentPreset[] = [
       conversions: [],
     }),
     team: (ctx) => [...ifM(ctx.mindscape, 1, [buff('t.m1', 'Nangong Yu M1: RES de todos os atributos do inimigo -18%', 'resRed_', 0.18)])],
+    extraRows: (ctx, who) => {
+      // M6: Abloom extra quando os stacks de Vibrato: Modified são limpos. Ether: 800% da anomalia original (62,5) + 25% por stack (4): 562,5.
+      if (who !== 'self' || ctx.mindscape < 6) return []
+      return [{ id: 'k.m6_abloom', label: 'M6: Abloom extra (800% + 25% por stack, 4 stacks) da Corrupção', row: anomaly('Abloom extra do M6 (Vibrato: Modified)', (ANOMALY_MULTIPLIER.ether ?? 62.5) * (8 + 0.25 * 4), 1) }]
+    },
     sources: [
       { label: 'Texto do jogo (Zenless Optimizer, localização)', url: 'https://github.com/frzyc/genshin-optimizer/tree/master/libs/zzz/dm-localization' },
       { label: 'Prydwen (mindscapes, 12/11/2026)', url: 'https://www.prydwen.gg/zenless/characters/nangong-yu' },
@@ -362,7 +386,7 @@ const PRESETS: AgentPreset[] = [
     agentKey: 'Norma',
     confidence: 'aproximada',
     summary:
-      'Atordoadora de Fogo. Taxa Crít. inicial acima de 50% vira Dano Crít. (+1,7% por ponto, até 85%). Tech Divide aumenta o multiplicador de atordoamento do inimigo em até 30% (60% no M2, com 6% por stack). O núcleo também converte Sheer Force em ATK (1,25 por ponto, até 1.200). Mindscapes do Prydwen: M1 RES de todos os atributos do inimigo -15%, M2 Tech Divide 6% por stack. Fora: os mísseis do M6 (200% do ATK por 6 s) e o +30% de Dano/Daze das ogivas.',
+      'Atordoadora de Fogo. Taxa Crít. inicial acima de 50% vira Dano Crít. (+1,7% por ponto, até 85%). Tech Divide aumenta o multiplicador de atordoamento do inimigo em até 30% (60% no M2, com 6% por stack). O núcleo também converte Sheer Force em ATK (1,25 por ponto, até 1.200). Mindscapes do Prydwen: M1 RES de todos os atributos do inimigo -15%, M2 Tech Divide 6% por stack. Golpe extra no combo dela: os mísseis do M6 (8 × 200% do ATK, 1 vez por rotação). Fora: o +30% de Dano/Daze das ogivas.',
     effects: ({ core, mindscape }) => ({
       buffs: [...ifM(mindscape, 1, [buff('k.m1', 'M1: RES de todos os atributos do inimigo -15%', 'resRed_', 0.15)])],
       conversions: [
@@ -378,6 +402,11 @@ const PRESETS: AgentPreset[] = [
       buff('t.stun', `Norma: Tech Divide (+${ctx.mindscape >= 2 ? 60 : 30}% de multiplicador de atordoamento)`, 'stunBonus_', ctx.mindscape >= 2 ? 0.6 : 0.3),
       ...ifM(ctx.mindscape, 1, [buff('t.m1', 'Norma M1: RES de todos os atributos do inimigo -15%', 'resRed_', 0.15)]),
     ],
+    extraRows: (ctx, who) => {
+      // M6: depois que um colega atordoa, mísseis de 200% do ATK a cada 0,75 s por 6 s (8 mísseis), no máximo a cada 30 s; contam como Ultimate.
+      if (who !== 'self' || ctx.mindscape < 6) return []
+      return [{ id: 'k.m6_missiles', label: 'M6: 8 mísseis de 200% do ATK (Dano de Ultimate), 1 vez por rotação', row: hit('Mísseis do M6 (8 × 200%)', 'ult', 1600, 1) }]
+    },
     sources: [
       { label: 'Texto do jogo (Zenless Optimizer, localização)', url: 'https://github.com/frzyc/genshin-optimizer/tree/master/libs/zzz/dm-localization' },
       { label: 'Prydwen (mindscapes, 12/11/2026)', url: 'https://www.prydwen.gg/zenless/characters/norma' },
@@ -387,7 +416,7 @@ const PRESETS: AgentPreset[] = [
     agentKey: 'Promeia',
     confidence: 'aproximada',
     summary:
-      'Anomalia de Gelo. Maestria inicial acima de 150 vira Proficiência (+1,5 por ponto). Os Abloom e a redução de DEF deles ficam de fora. Mindscapes do Prydwen: M2 Proficiência +40, M6 Dano de Anomalia e Disorder ignora 15% da RES. Fora: o ignorar 20% de DEF do Abloom (M1), o +120% do Abloom por Trial by Cold (M2) e o Abloom extra de 200% (M6).',
+      'Anomalia de Gelo. Maestria inicial acima de 150 vira Proficiência (+1,5 por ponto). Os Abloom e a redução de DEF deles ficam de fora. Mindscapes do Prydwen: M2 Proficiência +40, M6 Dano de Anomalia e Disorder ignora 15% da RES. Golpe extra no combo dela: o Abloom especial de 200% do M6. Fora: o ignorar 20% de DEF do Abloom (M1) e o +120% do Abloom por Trial by Cold (M2).',
     effects: ({ mindscape }) => ({
       buffs: [
         ...ifM(mindscape, 2, [buff('k.m2', 'M2: Proficiência de Anomalia +40', 'anomProf', 40)]),
@@ -395,6 +424,11 @@ const PRESETS: AgentPreset[] = [
       ],
       conversions: [conv({ id: 'k.am_ap', label: 'Núcleo: +1,5 de Proficiência por ponto de Maestria inicial acima de 150', ...linearConv('initial.anomMas', 150, 1.5, 1000, 'c_anomProf') })],
     }),
+    extraRows: (ctx, who) => {
+      // M6: Abloom especial de multiplicador fixo de 200% (Gelo), no máximo a cada 15 s.
+      if (who !== 'self' || ctx.mindscape < 6) return []
+      return [{ id: 'k.m6_abloom', label: 'M6: Abloom especial de 200% (Gelo), 1 vez por rotação', row: anomaly('Abloom especial do M6 (200%)', 200, 1) }]
+    },
     sources: [
       { label: 'Texto do jogo (Zenless Optimizer, localização)', url: 'https://github.com/frzyc/genshin-optimizer/tree/master/libs/zzz/dm-localization' },
       { label: 'Prydwen (mindscapes, 12/11/2026)', url: 'https://www.prydwen.gg/zenless/characters/promeia' },
@@ -416,7 +450,7 @@ const PRESETS: AgentPreset[] = [
   {
     agentKey: 'Sigrid',
     confidence: 'aproximada',
-    summary: 'Atacante de Gelo. Aerial Patrol Spear dá Taxa Crít. +66%; com suporte ou atordoador no time, ATK +840 (nível 60) e Dano +15% contra Contaminação. Mindscapes do Prydwen: M1 ATK +25%, M2 PEN +24% (aplicado a todos os golpes), M4 Dano +18%. Fora: os golpes de Gelo extras de 100% (M1) e de 80%/90%/100% do ATK (M6).',
+    summary: 'Atacante de Gelo. Aerial Patrol Spear dá Taxa Crít. +66%; com suporte ou atordoador no time, ATK +840 (nível 60) e Dano +15% contra Contaminação. Mindscapes do Prydwen: M1 ATK +25%, M2 PEN +24% (aplicado a todos os golpes), M4 Dano +18%. Golpes extras no combo dela: 100% do ATK (M1, 1 vez por rotação) e 80%/90%/100% do ATK por estágio (M6, 2 sequências por rotação).',
     effects: ({ mindscape }) => ({
       buffs: [
         buff('k.cr', 'Núcleo: Taxa Crít. +66% (Aerial Patrol Spear)', 'crit_', 0.66),
@@ -428,6 +462,14 @@ const PRESETS: AgentPreset[] = [
       ],
       conversions: [],
     }),
+    extraRows: (ctx, who) => {
+      // M1: um golpe final extra de 100% do ATK (Gelo) por sequência; M6: 80% / 90% / 100% do ATK nos golpes finais dos 3 estágios (270% por sequência completa, 2 por rotação).
+      if (who !== 'self') return []
+      const out: { id: string; label: string; row: Omit<ComboRow, 'id'> }[] = []
+      if (ctx.mindscape >= 1) out.push({ id: 'k.m1_ice', label: 'M1: golpe final extra de 100% do ATK (Gelo), 1 vez por rotação', row: hit('Converging Spear: golpe extra do M1', 'basic', 100, 1) })
+      if (ctx.mindscape >= 6) out.push({ id: 'k.m6_ice', label: 'M6: 80% + 90% + 100% do ATK (Gelo) por sequência de Converging Spear', row: hit('Converging Spear: golpes extras do M6', 'basic', 270, 2) })
+      return out
+    },
     sources: [
       { label: 'Texto do jogo (Zenless Optimizer, localização)', url: 'https://github.com/frzyc/genshin-optimizer/tree/master/libs/zzz/dm-localization' },
       { label: 'Prydwen (mindscapes, 12/11/2026)', url: 'https://www.prydwen.gg/zenless/characters/sigrid' },
@@ -436,7 +478,7 @@ const PRESETS: AgentPreset[] = [
   {
     agentKey: 'StarlightBilly',
     confidence: 'aproximada',
-    summary: 'Ruptura Física: +0,1 de Sheer Force por ponto de HP, Dano Crít. +90% depois do Drive Suppression e +40% de dano em Cadeia, Ultimate e EX com 2 stacks de Starlight. Mindscapes do Prydwen: M1 ignora 18% da RES Física, M2 Ultimate e EX +50%, M4 Dano Crít. +16%, M6 Dano de Sheer +18%. Fora: o Basic Full-Throttle do M2, o +50% de Dano Crít. do follow-up do M2 e os 100% de Sheer Force por stack de Brilliant Starlight (M6).',
+    summary: 'Ruptura Física: +0,1 de Sheer Force por ponto de HP, Dano Crít. +90% depois do Drive Suppression e +40% de dano em Cadeia, Ultimate e EX com 2 stacks de Starlight. Mindscapes do Prydwen: M1 ignora 18% da RES Física, M2 Ultimate e EX +50%, M4 Dano Crít. +16%, M6 Dano de Sheer +18%. Golpe extra no combo dele: 100% de Sheer Force por stack de Brilliant Starlight (M6, 4 stacks por rotação, estimativa). Fora: o Basic Full-Throttle do M2 e o +50% de Dano Crít. do follow-up do M2.',
     effects: ({ mindscape }) => ({
       buffs: [
         buff('k.cd', 'Núcleo: Dano Crít. +90% (Drive Suppression)', 'crit_dmg_', 0.9),
@@ -450,6 +492,17 @@ const PRESETS: AgentPreset[] = [
       ],
       conversions: [conv({ id: 'k.hp_sf', label: 'Núcleo: +0,1 de Sheer Force por ponto de HP', ...linearConv('final.hp', 0, 0.1, 1e9, 'c_sheerForce') })],
     }),
+    extraRows: (ctx, who) => {
+      // M6: cada stack de Brilliant Starlight consumido (até 2 por Ultimate ou Full-Throttle) dá 100% de Sheer Force como dano Físico extra. Estimativa: 4 stacks por rotação (EX e Cadeia ×2 geram 1 cada).
+      if (who !== 'self' || ctx.mindscape < 6) return []
+      return [
+        {
+          id: 'k.m6_brilliant',
+          label: 'M6: Brilliant Starlight, 100% de Sheer Force por stack (4 por rotação)',
+          row: { label: 'Brilliant Starlight (M6)', kind: 'sheer', damageType: 'ult', attribute: 'agent', scaling: 'atk', multiplier: 100, count: 4 },
+        },
+      ]
+    },
     sources: [
       { label: 'Texto do jogo (Zenless Optimizer, localização)', url: 'https://github.com/frzyc/genshin-optimizer/tree/master/libs/zzz/dm-localization' },
       { label: 'Prydwen (mindscapes, 12/11/2026)', url: 'https://www.prydwen.gg/zenless/characters/billy-starlight' },

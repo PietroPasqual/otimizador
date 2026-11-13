@@ -198,3 +198,55 @@ describe('Mindscapes das fichas provisórias (Prydwen, 12/11/2026)', () => {
     expect(stun(2)).toBeCloseTo(0.6, 9)
   })
 })
+
+describe('Golpes extras dos mindscapes das fichas provisórias (Prydwen, 12/11/2026)', () => {
+  const extra = (agent: string, mindscape: number) =>
+    resolveKit(agent, null, { ...MAX_PROGRESS, mindscape }, DEFAULT_KIT_OPTIONS).lines.filter((l) => l.on && l.extraRow).map((l) => l.extraRow!)
+
+  it('Cissia: Corrode Bone especial (254,4% = 126,8% + 11,6% × 11) a partir do M4 e de novo no M6', () => {
+    expect(extra('Cissia', 3)).toHaveLength(0)
+    const m4 = extra('Cissia', 4)
+    expect(m4).toHaveLength(1)
+    expect(m4[0]).toMatchObject({ multiplier: 254.4, count: 3, damageType: 'basic' })
+    expect(extra('Cissia', 6)).toHaveLength(2)
+  })
+
+  it('Norma M6: 8 mísseis de 200% do ATK como Ultimate', () => {
+    expect(extra('Norma', 5)).toHaveLength(0)
+    expect(extra('Norma', 6)[0]).toMatchObject({ multiplier: 1600, damageType: 'ult', count: 1 })
+  })
+
+  it('Nangong Yu M6: Abloom extra de Corrupção = 62,5 × (800% + 4 × 25%)', () => {
+    expect(extra('NangongYu', 5)).toHaveLength(0)
+    expect(extra('NangongYu', 6)[0]).toMatchObject({ kind: 'anomaly', multiplier: 562.5 })
+  })
+
+  it('Sigrid: 100% do ATK no M1; 80% + 90% + 100% por sequência no M6', () => {
+    expect(extra('Sigrid', 0)).toHaveLength(0)
+    expect(extra('Sigrid', 1).map((r) => r.multiplier)).toEqual([100])
+    expect(extra('Sigrid', 6).map((r) => r.multiplier)).toEqual([100, 270])
+  })
+
+  it('Starlight Billy M6: 100% de Sheer Force por stack de Brilliant Starlight', () => {
+    expect(extra('StarlightBilly', 5)).toHaveLength(0)
+    expect(extra('StarlightBilly', 6)[0]).toMatchObject({ kind: 'sheer', multiplier: 100, count: 4 })
+  })
+
+  it('Promeia M6: Abloom especial de 200%', () => {
+    expect(extra('Promeia', 5)).toHaveLength(0)
+    expect(extra('Promeia', 6)[0]).toMatchObject({ kind: 'anomaly', multiplier: 200 })
+  })
+
+  it('Remielle: M4 +12% da soma dos Luminize (6512), M6 Luminize duplo (+1585) e +12% sobre os 8097', () => {
+    expect(extra('Remielle', 3)).toHaveLength(0)
+    expect(extra('Remielle', 4).map((r) => r.multiplier)).toEqual([781.4])
+    expect(extra('Remielle', 6).map((r) => r.multiplier)).toEqual([1585, 971.6])
+  })
+
+  it('os golpes extras são do próprio agente: como colega, nenhum deles entra', () => {
+    for (const k of ['Cissia', 'Norma', 'NangongYu', 'Sigrid', 'StarlightBilly', 'Promeia', 'Remielle']) {
+      const kit = resolveTeammateKit(AGENT_BY_KEY[k], null, { ...MAX_PROGRESS, mindscape: 6 }, AGENT_BY_KEY.Ellen, () => 2500, { ...DEFAULT_KIT_OPTIONS, team: null })
+      expect(kit.lines.filter((l) => l.extraRow), k).toHaveLength(0)
+    }
+  })
+})
