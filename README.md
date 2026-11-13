@@ -207,6 +207,10 @@ python3 scripts/extract-zzz-kits.py ../genshin-optimizer   # regenera os kits a 
 - **Cloudflare Pages**: conecte o repositório em *Workers & Pages → Create → Pages → Connect to Git*,
   com o preset **Vite** (build `npm run build`, saída `dist`). A versão do Node vem de `.node-version`.
   Cada push na `main` publica; outros branches ganham URL de preview.
+- `public/_headers` define o cache: arquivos de `/assets/` (com hash no nome) ficam um ano no navegador; a arte em
+  `/zzz/` fica um dia e depois é conferida em segundo plano.
+- As fontes ficam no próprio site (`src/fonts/`, geradas a partir do Google Fonts); as da primeira tela são pré-carregadas
+  pelo plugin `preloadFonts` em `vite.config.ts`.
 - O workflow `.github/workflows/ci.yml` roda testes e build a cada push e PR.
 
 ### Atualizando os dados do jogo

@@ -1,4 +1,4 @@
-import { useMemo, useState } from 'react'
+import { useEffect, useReducer, useRef, useState } from 'react'
 import type { OptimizeOutcome, ResultRow } from '../app/optimize'
 import { F } from '../games/zzz/calc'
 import { AGENT_BY_KEY } from '../games/zzz/data'
@@ -217,6 +217,31 @@ function Detail({
   )
 }
 
+type Score = ReturnType<typeof scoreBuild>
+
+/**
+ * Notas das builds do ranking. Cada nota custa dezenas de milissegundos (a build é comparada com a de benchmark e a
+ * perfeita), então o ranking aparece na hora e as notas chegam uma a uma, cada uma numa tarefa separada; a build aberta
+ * vem primeiro, depois as outras na ordem.
+ */
+function useProgressiveScores(outcome: OptimizeOutcome, rows: ResultRow[], priority: number): (Score | undefined)[] {
+  const ref = useRef<{ outcome: OptimizeOutcome; cache: ReturnType<typeof newScoreCache>; scores: (Score | undefined)[] } | null>(null)
+  if (!ref.current || ref.current.outcome !== outcome) ref.current = { outcome, cache: newScoreCache(), scores: rows.map(() => undefined) }
+  const [, bump] = useReducer((x: number) => x + 1, 0)
+  const st = ref.current
+  const next = st.scores[priority] === undefined && priority >= 0 && priority < rows.length ? priority : st.scores.findIndex((x) => x === undefined)
+  useEffect(() => {
+    if (next < 0) return
+    const id = setTimeout(() => {
+      const r = rows[next]
+      st.scores[next] = scoreBuild(outcome.prep, r.discs, st.cache, recommendedFor(outcome.agentKey), { verified: isVerified(r.discs) })
+      bump()
+    }, 0)
+    return () => clearTimeout(id)
+  })
+  return st.scores
+}
+
 export function Results({ outcome }: { outcome: OptimizeOutcome }) {
   // a build aberta mostra os discos, os stats e o dano por golpe logo abaixo da linha; -1 fecha todas
   const [selected, setSelected] = useState(0)
@@ -226,11 +251,7 @@ export function Results({ outcome }: { outcome: OptimizeOutcome }) {
   const anomaly = outcome.prep.config.rows.some((r) => r.kind === 'anomaly' || r.kind === 'disorder')
   const rows: (ResultRow & { label: string })[] = results.map((r, i) => ({ ...r, label: String(i + 1) }))
   const all = current ? [...rows, { ...current, label: 'Atual' }] : rows
-  const scores = useMemo(() => {
-    const cache = newScoreCache()
-    const rec = recommendedFor(outcome.agentKey)
-    return all.map((r) => scoreBuild(outcome.prep, r.discs, cache, rec, { verified: isVerified(r.discs) }))
-  }, [outcome])
+  const scores = useProgressiveScores(outcome, all, selected)
 
   if (!results.length && outcome.cancelled) {
     return (
@@ -274,6 +295,14 @@ export function Results({ outcome }: { outcome: OptimizeOutcome }) {
                 <small>
                   A melhor combinação pede {bestSwaps} {bestSwaps === 1 ? 'troca' : 'trocas'} de disco. As peças a trocar têm um ponto verde-limão no ranking.
                 </small>
+              </span>
+            </>
+          ) : outcome.cancelled ? (
+            <>
+              <b>…</b>
+              <span>
+                <strong>A busca parou antes de passar a build atual</strong>
+                <small>Até onde ela chegou, nada superou a build equipada. Deixe a busca terminar para ter certeza.</small>
               </span>
             </>
           ) : (
@@ -361,7 +390,7 @@ export function Results({ outcome }: { outcome: OptimizeOutcome }) {
                   </ul>
                 </div>
                 <div className="track-end">
-                  {scores[i] && <GradeBadge grade={scores[i].grade} size="s" />}
+                  {scores[i] ? <GradeBadge grade={scores[i].grade} size="s" /> : <span className="grade grade-s grade-pending" aria-hidden />}
                   <DiscStrip discs={r.discs} agentKey={agentKey} />
                   <span className="track-caret" aria-hidden>
                     ▾

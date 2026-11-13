@@ -1,5 +1,6 @@
-import { type KeyboardEvent, useEffect, useMemo, useRef, useState } from 'react'
-import { equippedAgents, type Evaluation, evaluateAgent } from '../app/evaluate'
+import { type KeyboardEvent, useEffect, useMemo, useReducer, useRef, useState } from 'react'
+import { equippedAgents, type Evaluation, evaluateAgentCached, peekEvaluation, stateFor } from '../app/evaluate'
+import { kitFor } from '../app/optimize'
 import { agentAccent, agentPortrait } from '../games/zzz/assets'
 import { F } from '../games/zzz/calc'
 import { AGENT_BY_KEY, ATTRIBUTE_LABELS, WENGINE_BY_KEY } from '../games/zzz/data'
@@ -11,7 +12,7 @@ import { BUILD_GRADES, type DiscScore, gradeOf, MAIN_EQUIVALENT, BENCH_EFFICIENC
 import { sampleInventory } from '../games/zzz/sampleBuilds'
 import { SET_BY_KEY } from '../games/zzz/sets'
 import { DISC_SLOTS, DISC_SUB_KEYS, type DiscMainKey, type DiscSubKey } from '../games/zzz/types'
-import { useStore } from '../state/store'
+import { type AppState, useStore } from '../state/store'
 import { ProgressPicker } from './AgentPanel'
 import { AgentPicker } from './AgentPicker'
 import { NumberField } from './NumberField'
@@ -49,7 +50,52 @@ function SetsLine({ sets }: { sets: SetCombo }) {
   )
 }
 
-function Roster({ evals, selected, onSelect }: { evals: Evaluation[]; selected: string; onSelect: (k: string) => void }) {
+/** Agente ainda sem nota calculada: o retrato e o W-Engine já aparecem; o resto espera a conta. */
+function pendingEvaluation(state: AppState, agentKey: string): Evaluation {
+  const s = stateFor(state, agentKey)
+  return {
+    agentKey,
+    wengineKey: s.wengineKey,
+    discs: [],
+    detail: null,
+    initial: null,
+    anomaly: null,
+    teamValue: null,
+    score: null,
+    composite: null,
+    error: null,
+    teamMode: true,
+    rowCount: (s.rowsByAgent[agentKey] ?? []).length,
+    progress: state.progressByAgent[agentKey] ?? null,
+    kit: kitFor(s),
+  }
+}
+
+/**
+ * Avaliações da lista de agentes: as que já estão no cache aparecem na hora; as que faltam são calculadas uma por vez,
+ * cada uma numa tarefa separada, para a página continuar respondendo (na primeira carga são vários agentes).
+ */
+function useRosterEvals(state: AppState, roster: string[]): RosterEntry[] {
+  const [, bump] = useReducer((x: number) => x + 1, 0)
+  const entries = roster.map((k) => ({ agentKey: k, ev: peekEvaluation(state, k) ?? null }))
+  const missing = entries.find((e) => !e.ev)?.agentKey
+  useEffect(() => {
+    if (!missing) return
+    const id = setTimeout(() => {
+      evaluateAgentCached(useStore.getState(), missing)
+      bump()
+    }, 0)
+    return () => clearTimeout(id)
+  })
+  return entries
+}
+
+interface RosterEntry {
+  agentKey: string
+  ev: Evaluation | null
+}
+
+function Roster({ evals, selected, onSelect }: { evals: RosterEntry[]; selected: string; onSelect: (k: string) => void }) {
   return (
     <section className="section roster-section" aria-labelledby="roster-title">
       <h2 id="roster-title">
@@ -57,18 +103,18 @@ function Roster({ evals, selected, onSelect }: { evals: Evaluation[]; selected: 
       </h2>
       {evals.length > 0 && (
         <ul className="roster">
-          {evals.map((e) => {
-            const agent = AGENT_BY_KEY[e.agentKey]
+          {evals.map(({ agentKey: key, ev: e }) => {
+            const agent = AGENT_BY_KEY[key]
             return (
-              <li key={e.agentKey}>
+              <li key={key}>
                 <button
                   className="roster-item"
-                  aria-pressed={e.agentKey === selected}
-                  onClick={() => onSelect(e.agentKey)}
-                  style={{ ['--accent' as string]: agentAccent(e.agentKey) }}
+                  aria-pressed={key === selected}
+                  onClick={() => onSelect(key)}
+                  style={{ ['--accent' as string]: agentAccent(key) }}
                 >
                   <span className="roster-avatar" style={{ ['--el' as string]: ATTRIBUTE_COLOR[agent?.attribute ?? ''] }}>
-                    <AgentIcon agentKey={e.agentKey} size={44} decorative />
+                    <AgentIcon agentKey={key} size={44} decorative />
                     {agent && (
                       <span className="roster-el">
                         <ElementIcon attr={agent.attribute} size={16} />
@@ -77,14 +123,14 @@ function Roster({ evals, selected, onSelect }: { evals: Evaluation[]; selected: 
                   </span>
                   <span className="roster-name">
                     <span className="roster-title">
-                      {agent?.name ?? e.agentKey}
+                      {agent?.name ?? key}
                       {agent && <SpecialtyIcon spec={agent.specialty} size={14} title />}
                     </span>
-                    <small title={e.score && !e.score.verified ? 'Discos não verificados (fora do UID)' : undefined}>
-                      {e.score ? `${fmtPct(e.composite?.overall ?? e.score.normalized)}${e.score.verified ? '' : ' · não verificado'}` : '—'}
+                    <small title={e?.score && !e.score.verified ? 'Discos não verificados (fora do UID)' : undefined}>
+                      {!e ? 'calculando…' : e.score ? `${fmtPct(e.composite?.overall ?? e.score.normalized)}${e.score.verified ? '' : ' · não verificado'}` : '—'}
                     </small>
                   </span>
-                  {e.score && <GradeBadge grade={e.composite?.grade ?? e.score.grade} size="s" />}
+                  {!e ? <span className="grade grade-s grade-pending" aria-hidden /> : e.score && <GradeBadge grade={e.composite?.grade ?? e.score.grade} size="s" />}
                 </button>
               </li>
             )
@@ -1080,8 +1126,24 @@ export function BuildsPage({ onOptimize }: { onOptimize: () => void }) {
   const state = useStore()
   const { discs, agentKey, setAgent } = state
   const roster = useMemo(() => equippedAgents(discs), [discs])
-  const evals = useMemo(() => roster.map((k) => evaluateAgent(state, k)), [state, roster])
-  const ev = evals.find((e) => e.agentKey === agentKey) ?? evaluateAgent(state, agentKey)
+  // A nota do agente na tela sai do cache. Quando ainda não existe (discos novos, mindscape ou combo mudados), a página
+  // pinta primeiro e calcula logo depois: enquanto isso fica a nota anterior do mesmo agente, esmaecida, ou um aviso
+  // de "calculando" na primeira vez. Sem discos não há conta pesada, então sai na hora.
+  const [, recalc] = useReducer((x: number) => x + 1, 0)
+  const lastShown = useRef(new Map<string, Evaluation>())
+  const fresh = peekEvaluation(state, agentKey) ?? (roster.includes(agentKey) ? undefined : evaluateAgentCached(state, agentKey))
+  if (fresh) lastShown.current.set(agentKey, fresh)
+  const ev = fresh ?? lastShown.current.get(agentKey) ?? pendingEvaluation(state, agentKey)
+  const pending = !fresh
+  useEffect(() => {
+    if (fresh) return
+    const id = setTimeout(() => {
+      evaluateAgentCached(useStore.getState(), agentKey)
+      recalc()
+    }, 0)
+    return () => clearTimeout(id)
+  })
+  const evals = useRosterEvals(state, roster)
   const accent = agentAccent(agentKey)
   const [tab, setTab] = useState<TabId>('ganho')
   const capKeys = new Set(ev.score?.waste.filter((w) => w.kind === 'cap').map((w) => w.key) ?? [])
@@ -1127,7 +1189,7 @@ export function BuildsPage({ onOptimize }: { onOptimize: () => void }) {
           <Inventory />
         </div>
       </aside>
-      <main className="showcase" style={{ ['--accent' as string]: accent }} aria-live="polite">
+      <main className={`showcase${pending ? ' stale' : ''}`} style={{ ['--accent' as string]: accent }} aria-live="polite" aria-busy={pending}>
         <div className="sc-top">
           <Portrait ev={ev} onPrev={roster.length > 1 ? () => step(-1) : undefined} onNext={roster.length > 1 ? () => step(1) : undefined} />
           {ev.detail ? (
@@ -1135,6 +1197,14 @@ export function BuildsPage({ onOptimize }: { onOptimize: () => void }) {
               <StatsPanel ev={ev} />
               <ScorePanel ev={ev} onEdit={onOptimize} />
             </>
+          ) : pending ? (
+            <div className="sc-nodiscs sc-pending">
+              <h3>Calculando a nota…</h3>
+              <p>Comparando a build de {AGENT_BY_KEY[agentKey]?.name ?? agentKey} com a de benchmark e a perfeita.</p>
+              <span className="progress" aria-hidden>
+                <span />
+              </span>
+            </div>
           ) : (
             <div className={`sc-nodiscs${discs.length ? '' : ' welcome'}`}>
               {discs.length || ev.error ? (

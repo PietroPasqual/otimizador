@@ -76,7 +76,27 @@ export function App() {
     setError(null)
     setProgress(null)
     try {
-      const result = await optimize(useStore.getState(), setProgress, controller.signal)
+      // o progresso chega dos workers muitas vezes por segundo; a tela só precisa de uns 8 quadros por segundo
+      let last = 0
+      let pending: SearchProgress | null = null
+      let timer: ReturnType<typeof setTimeout> | null = null
+      const flush = () => {
+        timer = null
+        last = performance.now()
+        if (pending) setProgress(pending)
+        pending = null
+      }
+      const onProgress = (p: SearchProgress) => {
+        pending = p
+        if (timer) return
+        timer = setTimeout(flush, Math.max(0, 120 - (performance.now() - last)))
+      }
+      // deixa a tela mostrar que a busca começou (botão de parar, TV gravando) antes da preparação, que é pesada
+      await new Promise((r) => requestAnimationFrame(() => setTimeout(r, 0)))
+      if (controller.signal.aborted) return
+      const result = await optimize(useStore.getState(), onProgress, controller.signal)
+      if (timer) clearTimeout(timer)
+      flush()
       setOutcome(result)
       // resultado novo: volta o painel ao topo e, quando ele fica abaixo da configuração (uma coluna), rola até ele
       requestAnimationFrame(() => {
@@ -108,14 +128,43 @@ export function App() {
     return () => window.removeEventListener('keydown', onKey)
   }, [view])
 
+  // os painéis não dependem do progresso da busca: o mesmo elemento a cada render faz o React pular todos eles
+  // (cada painel continua atualizando sozinho quando o estado dele muda)
+  const panels = useMemo(
+    () => (
+      <>
+        <Fold id="inventory">
+          <Inventory />
+        </Fold>
+        <Fold id="agent">
+          <AgentPanel />
+        </Fold>
+        <Fold id="team" summary={<PanelSummary id="team" />}>
+          <TeamPanel />
+        </Fold>
+        <Fold id="combo" summary={<PanelSummary id="combo" />}>
+          <ComboPanel />
+        </Fold>
+        <Fold id="enemy" summary={<PanelSummary id="enemy" />} defaultOpen={false}>
+          <EnemyPanel />
+        </Fold>
+        <Fold id="filters" summary={<PanelSummary id="filters" />}>
+          <FiltersPanel />
+        </Fold>
+      </>
+    ),
+    [],
+  )
+
   const pct = progress && progress.tasksTotal ? Math.round((progress.tasksDone / progress.tasksTotal) * 100) : 0
 
   return (
     <div className="app">
       <header className="topbar" ref={topbarRef}>
         <div className="brand">
-          <svg className="brand-mark" viewBox="0 0 48 48" aria-hidden>
-            <g className="vinyl-spin">
+          {/* o disco gira como um elemento à parte (a GPU gira a camada pronta); o brilho fica parado por cima */}
+          <span className="brand-mark" aria-hidden>
+            <svg className="vinyl-spin" viewBox="0 0 48 48">
               <circle cx="24" cy="24" r="23" fill="#0b0b0d" stroke="#000" strokeWidth="2" />
               <circle cx="24" cy="24" r="19.5" fill="none" stroke="#26262c" strokeWidth="1" />
               <circle cx="24" cy="24" r="16.5" fill="none" stroke="#26262c" strokeWidth="1" />
@@ -123,10 +172,12 @@ export function App() {
               <circle cx="24" cy="24" r="9.5" fill="currentColor" />
               <path d="M24 14.5a9.5 9.5 0 0 1 9.5 9.5H24z" fill="#0b0b0d" opacity="0.85" />
               <circle cx="24" cy="24" r="1.8" fill="#0b0b0d" />
-            </g>
-            <path d="M9 12a20 20 0 0 1 12-8" fill="none" stroke="rgb(255 255 255 / 0.4)" strokeWidth="2.2" strokeLinecap="round" />
-            <path d="M39 36a20 20 0 0 1-8 7" fill="none" stroke="rgb(255 255 255 / 0.18)" strokeWidth="2" strokeLinecap="round" />
-          </svg>
+            </svg>
+            <svg className="vinyl-glint" viewBox="0 0 48 48">
+              <path d="M9 12a20 20 0 0 1 12-8" fill="none" stroke="rgb(255 255 255 / 0.4)" strokeWidth="2.2" strokeLinecap="round" />
+              <path d="M39 36a20 20 0 0 1-8 7" fill="none" stroke="rgb(255 255 255 / 0.18)" strokeWidth="2" strokeLinecap="round" />
+            </svg>
+          </span>
           <div>
             <p className="kicker">New Eridu · ferramenta de Proxy</p>
             <h1 className="wordmark" aria-label="ZZZ Optimizer">
@@ -181,24 +232,7 @@ export function App() {
           <ChannelNav channels={CHANNELS} status={running ? `${pct}%` : outcome ? String(outcome.results.length) : undefined} />
           <div className="workspace">
             <div className="config">
-              <Fold id="inventory">
-                <Inventory />
-              </Fold>
-              <Fold id="agent">
-                <AgentPanel />
-              </Fold>
-              <Fold id="team" summary={<PanelSummary id="team" />}>
-                <TeamPanel />
-              </Fold>
-              <Fold id="combo" summary={<PanelSummary id="combo" />}>
-                <ComboPanel />
-              </Fold>
-              <Fold id="enemy" summary={<PanelSummary id="enemy" />} defaultOpen={false}>
-                <EnemyPanel />
-              </Fold>
-              <Fold id="filters" summary={<PanelSummary id="filters" />}>
-                <FiltersPanel />
-              </Fold>
+              {panels}
               <div className="runbar">
                 {running ? (
                   <button className="btn primary" onClick={() => abortRef.current?.abort()}>
