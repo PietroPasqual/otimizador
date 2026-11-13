@@ -174,6 +174,8 @@ function TeammateDialog({ index, onClose }: { index: number; onClose: () => void
 export function TeamRow() {
   const state = useStore()
   const reset = useStore((s) => s.resetBenchTeam)
+  const clearPresets = useStore((s) => s.clearTeammatePresets)
+  const hasPresets = useStore((s) => Object.keys(s.teammatePresets).length > 0)
   const [editing, setEditing] = useState<number | null>(null)
   const setup = benchSetupFor(state, state.agentKey)
   const members = setup.team.map((t, i) => ({ t, i })).filter(({ t }) => t.agentKey && t.agentKey !== state.agentKey)
@@ -199,6 +201,15 @@ export function TeamRow() {
         <button className="linkish" onClick={() => reset(state.agentKey)}>
           Restaurar a regra
         </button>
+        {hasPresets && (
+          <>
+            {' '}
+            Os ajustes de cada colega (W-Engine, M, R e sets) ficam salvos neste navegador e valem em todos os times.{' '}
+            <button className="linkish" onClick={clearPresets}>
+              Esquecer ajustes dos colegas
+            </button>
+          </>
+        )}
       </p>
       {editing !== null && <TeammateDialog key={editing} index={editing} onClose={() => setEditing(null)} />}
     </div>

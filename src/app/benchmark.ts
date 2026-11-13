@@ -72,7 +72,7 @@ export function benchStatsFor(
 export const teammateProgress = (t: TeammateConfig): AgentProgress => accountProgress(t.mindscape ?? 0, t.refine ?? 1)
 
 /** Time e Bangboo do cenário do agente: o que o usuário editou ou, sem edição, o da regra do agente (teamRules.ts). */
-export const benchSetupFor = (state: AppState, agentKey: string) => benchFor(state.benchByAgent, agentKey)
+export const benchSetupFor = (state: AppState, agentKey: string) => benchFor(state.benchByAgent, agentKey, state.teammatePresets)
 
 /** Colega do cenário: 'benchmark' vira stats fixos da build de benchmark dele; 'manual' fica como o usuário digitou. */
 export function resolveBenchTeammate(state: AppState, t: TeammateConfig): TeammateConfig {
