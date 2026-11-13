@@ -910,7 +910,7 @@ function Explainer() {
     <div className="explain-body">
       <p>
         A <b>nota da build é composta</b> (a HoYoverse não tem nota oficial; os sites usam Crit Value, rolls úteis e, só o Fribbels, o dano contra um
-        benchmark). Média ponderada de quatro eixos: <b>Dano</b> (45%, descrito abaixo), <b>Discos</b> (10%, rolls úteis dos discos contra o máximo, com 60% valendo 100%),{' '}
+        benchmark). Média ponderada de quatro eixos: <b>Dano</b> (45%, descrito abaixo), <b>Discos</b> (10%, nota média das peças pelo dano dos substats, com a peça de benchmark realista valendo 100%),{' '}
         <b>Metas de stat</b> (25%, o &quot;Best Endgame Stats&quot; do Prydwen) e <b>Build recomendada</b> (20%: sets pela performance relativa do Prydwen, mains dos discos 4/5/6 pela
         ordem dele e W-Engine pela performance na lista). Dados da aba Build de cada agente no Prydwen, lidos em 12/11/2026. Se um eixo não tem dados, os outros se renormalizam.
       </p>

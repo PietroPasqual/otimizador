@@ -18,7 +18,7 @@ Genshin e Star Rail podem entrar como novos pacotes sem mexer no solver.
   em combate, os 6 discos com os rolls de cada substat e uma **nota de SSS a D**, sem precisar rodar a busca.
   - **Nota composta.** A HoYoverse não tem nota oficial; os sites usam Crit Value, rolls úteis e, só o Fribbels (HSR), o
     dano contra um benchmark. A nota final é a média ponderada de quatro eixos, cada um com a sua nota na tela:
-    **Dano** (45%, o benchmark abaixo), **Discos** (10%, rolls úteis contra o máximo; 60% vale 100%), **Metas de stat**
+    **Dano** (45%, o benchmark abaixo), **Discos** (10%, nota média das peças pelo dano dos substats; a peça de benchmark realista vale 100%), **Metas de stat**
     (25%, o "Best Endgame Stats (Level 60)" do Prydwen, com as alternativas "escolha 1" e os tetos) e **Build
     recomendada** (20%: sets pela performance relativa do Prydwen, mains dos discos 4/5/6 pela ordem dele e W-Engine
     pela performance na lista). Os dados vêm da aba Build dos 62 agentes (12/11/2026), extraídos por

@@ -2,14 +2,14 @@ import type { InitialStats } from './calc'
 import { WENGINE_BY_KEY } from './data'
 import { recommendedFor } from './kit'
 import raw from './data/prydwenBuilds.json'
-import { BUILD_GRADES, type BuildScore, type Grade, gradeOf, setsOf } from './score'
+import { BENCH_USEFUL_ROLLS, BUILD_GRADES, type BuildScore, type Grade, gradeOf, setsOf } from './score'
 import type { Disc, DiscMainKey } from './types'
 
 /**
  * Nota composta da build. A HoYoverse não tem nota oficial; os sites usam Crit Value, contagem de rolls úteis e, só no
  * Fribbels (HSR), o dano contra um benchmark. Aqui os eixos são:
  *  - Dano: dano do combo no cenário de referência contra o benchmark e a build perfeita (score.ts).
- *  - Discos: rolls úteis de cada disco contra o máximo possível para o agente (Crit Value e rolls úteis).
+ *  - Discos: nota média das peças, cada uma pelo dano dos substats contra uma peça de benchmark realista (100%).
  *  - Metas de stat: "Best Endgame Stats (Level 60)" da aba Build do Prydwen.
  *  - Recomendada: sets, mains dos discos 4/5/6 e W-Engine da aba Build do Prydwen.
  * Dados de https://www.prydwen.gg/zenless/characters/<agente>, lidos em 12/11/2026 (scripts/extract-prydwen-builds.py).
@@ -123,7 +123,14 @@ function mainTier(build: PrydwenBuild, slot: '4' | '5' | '6', main: DiscMainKey 
 
 const mainScore = (tier: number | null, hasList: boolean) => (!hasList ? 1 : tier === null ? NOT_LISTED_MAIN : TIER_SCORE[Math.min(tier, TIER_SCORE.length - 1)])
 
-export function scoreRecommended(agentKey: string, discs: Disc[], wengineKey: string | null): RecommendedReport | null {
+/** Main fora da lista do Prydwen que o dano da build inteira confirma como a melhor (ou equivalente): vale como 3ª posição, não como erro. */
+const MEASURED_MAIN = TIER_SCORE[2]
+/** W-Engine fora da lista com o mesmo stat secundário do melhor da lista (a passiva pode variar): vale mais que um motor qualquer. */
+const SAME_SECOND_STAT_ENGINE = 0.7
+
+export type MainVerdicts = Partial<Record<'4' | '5' | '6', 'best' | 'equivalent' | 'better'>>
+
+export function scoreRecommended(agentKey: string, discs: Disc[], wengineKey: string | null, verdicts: MainVerdicts = {}): RecommendedReport | null {
   const e = prydwenEntry(agentKey)
   if (!e) return null
   // sets: o 4p listado vale a performance relativa dele; 4p só na lista de 2p vale 0,9; fora da lista, 0,4
@@ -157,7 +164,10 @@ export function scoreRecommended(agentKey: string, discs: Disc[], wengineKey: st
       let tier = mainTier(b, slot, main)
       // fora da lista do Prydwen mas na lista antiga curada (ex.: ATK% no disco 6 da Jane): vale como 2ª posição
       if (tier === null && main && (old?.mains[slot] ?? []).includes(main)) tier = 1
-      return { slot, main, tier, score: main ? mainScore(tier, (b.mains[slot] ?? []).length > 0) : 0 }
+      let score = main ? mainScore(tier, (b.mains[slot] ?? []).length > 0) : 0
+      // a main que o dano da build inteira confirma não é erro só por faltar na lista (o Prydwen dá uma ordem, não a única opção)
+      if (main && tier === null && (verdicts[slot] === 'best' || verdicts[slot] === 'equivalent')) score = Math.max(score, MEASURED_MAIN)
+      return { slot, main, tier, score }
     })
   const options = e.builds.length ? e.builds.map(evalBuild) : [evalBuild({ label: null, mains: {}, subs: [] })]
   const mains = options.reduce((a, b) => (b.reduce((s, x) => s + x.score, 0) > a.reduce((s, x) => s + x.score, 0) ? b : a))
@@ -169,8 +179,10 @@ export function scoreRecommended(agentKey: string, discs: Disc[], wengineKey: st
     const mine = wengineKey ? e.engines.filter((x) => x.key === wengineKey) : []
     const perf = mine.length ? Math.max(...mine.map((x) => x.perf)) : null
     const bestEntry = e.engines.reduce((a, b) => (b.perf > a.perf ? b : a))
+    const bestKey = bestEntry.key ?? ''
+    const sameSecond = !!wengineKey && !!WENGINE_BY_KEY[wengineKey] && !!WENGINE_BY_KEY[bestKey] && WENGINE_BY_KEY[wengineKey].secondStat === WENGINE_BY_KEY[bestKey].secondStat
     engine = {
-      score: perf !== null ? Math.min(1, perf / top) : wengineKey ? 0.5 : 0,
+      score: perf !== null ? Math.min(1, perf / top) : wengineKey ? (sameSecond ? SAME_SECOND_STAT_ENGINE : 0.5) : 0,
       listed: perf !== null,
       perf,
       best: WENGINE_BY_KEY[bestEntry.key ?? '']?.name ?? bestEntry.name,
@@ -209,18 +221,16 @@ export interface Composite {
 
 /** Pesos dos eixos; um eixo sem dados (agente fora do Prydwen, sem discos) sai e os outros são renormalizados. */
 export const AXIS_WEIGHTS: Record<AxisKey, number> = { damage: 0.45, discs: 0.1, targets: 0.25, recommended: 0.2 }
-/** Média de rolls úteis dos discos que vale 100% no eixo de discos (nota SS por disco). */
-export const DISC_AXIS_REF = 0.6
 
 export function compositeScore(score: BuildScore | null, targets: TargetsReport | null, recommended: RecommendedReport | null): Composite | null {
   if (!score) return null
   const axes: CompositeAxis[] = []
   const add = (key: AxisKey, label: string, value: number, detail: string) => axes.push({ key, label, value, weight: AXIS_WEIGHTS[key], grade: gradeOf(value, BUILD_GRADES, score.verified), detail })
   add('damage', 'Dano', score.normalized, `${Math.round(score.ofBenchmark * 100)}% do benchmark, ${Math.round(score.ofPerfect * 100)}% da perfeita`)
-  const owned = score.discs.length ? score.discs.reduce((a, d) => a + d.ratio, 0) / score.discs.length : 0
   if (score.discs.length) {
-    const v = Math.min(1.5, owned / DISC_AXIS_REF)
-    add('discs', 'Discos', v, `${score.usefulRolls.toFixed(1)} rolls úteis de ${score.discs.length * 9}, valor crítico ${(score.critValue * 100).toFixed(1)}`)
+    // média da nota das peças na escala da meta realista (100% = peça de benchmark), como a nota da build
+    const v = Math.min(1.5, score.discs.reduce((a, d) => a + d.normalized, 0) / score.discs.length)
+    add('discs', 'Discos', v, `${score.usefulRolls.toFixed(1)} rolls úteis (meta ≈ ${BENCH_USEFUL_ROLLS}), valor crítico ${(score.critValue * 100).toFixed(1)}`)
   }
   if (targets) {
     const met = targets.items.filter((t) => t.met).length

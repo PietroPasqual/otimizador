@@ -123,6 +123,21 @@ describe('eixo da build recomendada', () => {
     expect(off.engine).toMatchObject({ listed: false, score: 0.5 })
   })
 
+  it('W-Engine fora da lista com o mesmo stat secundário do melhor da lista (Maestria) vale 0,7, não 0,5', () => {
+    const same = scoreRecommended('Phoenix', phoenixDiscs(), wengine('Frostfall Sickle'))!
+    expect(same.engine).toMatchObject({ listed: false, score: 0.7 })
+  })
+
+  it('main fora da lista que o dano da build inteira confirma vale como 3ª posição; sem confirmação, continua caindo', () => {
+    const discs = phoenixDiscs({ '5': ['PhaethonsMelody', 'hp_'] })
+    const sem = scoreRecommended('Phoenix', discs, wengine('Plume of Rebirth'))!
+    const com = scoreRecommended('Phoenix', discs, wengine('Plume of Rebirth'), { '5': 'best' })!
+    const veto = scoreRecommended('Phoenix', discs, wengine('Plume of Rebirth'), { '5': 'better' })!
+    expect(sem.mains[1].score).toBe(0.25)
+    expect(com.mains[1].score).toBeCloseTo(0.7, 9)
+    expect(veto.mains[1].score).toBe(0.25)
+  })
+
   it('um set 4p que o Prydwen lista pesa pela performance relativa; fora da lista pesa menos', () => {
     const feathered = phoenixDiscs({ '1': ['FeatheredFate', 'hp'], '2': ['FeatheredFate', 'atk'], '3': ['FeatheredFate', 'def'], '4': ['FeatheredFate', 'anomProf'] })
     const f = scoreRecommended('Phoenix', feathered, wengine('Plume of Rebirth'))!
