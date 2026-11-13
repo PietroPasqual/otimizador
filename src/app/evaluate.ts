@@ -4,7 +4,7 @@ import { defaultRows } from '../games/zzz/defaults'
 import type { AgentProgress } from '../games/zzz/level'
 import { describeDiscs, prepareZzz } from '../games/zzz/problem'
 import { recommendedFor, type ResolvedKit } from '../games/zzz/kit'
-import { type Composite, compositeScore, scoreRecommended, scoreTargets } from '../games/zzz/prydwenScore'
+import { type Composite, type MainVerdicts, compositeScore, scoreRecommended, scoreTargets } from '../games/zzz/prydwenScore'
 import { type BuildScore, isVerified, scoreBuild } from '../games/zzz/score'
 import { equippedDiscs } from '../games/zzz/team'
 import type { Disc } from '../games/zzz/types'
@@ -37,6 +37,13 @@ export interface Evaluation {
 }
 
 /** O estado do otimizador visto como se `agentKey` fosse o agente selecionado. */
+/** Veredito de dano de cada main 4/5/6 (só as que o dano mede) para a nota da build recomendada. */
+function mainVerdicts(score: NonNullable<Evaluation['score']>): MainVerdicts {
+  const out: MainVerdicts = {}
+  for (const d of score.discs) if ((d.disc.slotKey === '4' || d.disc.slotKey === '5' || d.disc.slotKey === '6') && !d.mainUnmeasured) out[d.disc.slotKey] = d.mainVerdict
+  return out
+}
+
 export function stateFor(state: AppState, agentKey: string): AppState {
   if (agentKey === state.agentKey) return state
   const agent = AGENT_BY_KEY[agentKey]
@@ -71,7 +78,7 @@ export function evaluateAgent(state: AppState, agentKey: string): Evaluation {
     const anomaly = agent?.specialty === 'anomaly' ? anomalyInfo(agent, detail.finals[F.anomMas], [...base.kit.lines, ...team.views.flatMap((v) => v.lines)], state.kitDisabled, s.enemy.anomalyRotation ?? 0, team.infos.map((i) => ({ agent: i.agent, anomMas: i.stats.anomMas })), input.rows.some((r) => r.trigger)) : null
     const initial = initialStats(detail.full, prep.config.base)
     const score = scoreBuild(prep, discs, undefined, rec, { verified: isVerified(discs) })
-    const composite = compositeScore(score, scoreTargets(agentKey, initial), scoreRecommended(agentKey, discs, s.wengineKey))
+    const composite = compositeScore(score, scoreTargets(agentKey, initial), scoreRecommended(agentKey, discs, s.wengineKey, mainVerdicts(score)))
     return { ...base, detail, initial, anomaly, teamValue: teamValue(state, agentKey, discs), score, composite, error: null }
   } catch (e) {
     return { ...base, detail: null, initial: null, anomaly: null, teamValue: null, score: null, composite: null, error: e instanceof Error ? e.message : String(e) }

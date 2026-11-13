@@ -96,6 +96,8 @@ export function gradeOf(x: number, table = BUILD_GRADES, verified = true): Grade
   const g = table.find(([t]) => x >= t)?.[1] ?? 'F'
   return g === 'PHAETHON' && !verified && table === BUILD_GRADES ? 'WTF+' : g
 }
+/** Uma peça que só alcança a meta realista (100%) é boa, não excepcional: vale S+ na tabela de peças; as do topo ficam perto da perfeita. */
+export const DISC_META_GRADE = 0.55
 export const discGradeOf = (x: number): Grade => gradeOf(x, DISC_GRADES)
 
 export interface SetCombo {
@@ -116,7 +118,10 @@ export interface DiscScore {
   /** Parte de usefulRolls que vem do valor inicial dos substats (fixo); o resto são upgrades (aleatórios). */
   initialUseful: number
   maxUsefulRolls: number
+  /** Fração do dano de uma peça perfeita com a mesma main (0 = sem substats, 1 = 9 rolls no melhor lugar). */
   ratio: number
+  /** Nota da peça na mesma escala da build: 100% = peça de benchmark realista (4 substats úteis, upgrades em valor esperado, ~60% úteis); acima disso até a perfeita. */
+  normalized: number
   grade: Grade
   /** Main stat do slot 4/5/6: dano com ela dividido pelo dano com a melhor main possível. */
   mainRatio: number
@@ -836,6 +841,13 @@ export function scoreBuild(
     const noSubs = evaluate(withMain)
     const perfectSame = greedySubs(evaluate, withMain, [d.mainStatKey]).value
     const ratio = perfectSame > noSubs ? Math.max(0, (value - noSubs) / (perfectSame - noSubs)) : 0
+    const benchSame = expectedSubs(evaluate, withMain, [d.mainStatKey]).value
+    const discNorm =
+      value < benchSame
+        ? benchSame > noSubs
+          ? Math.max(0, (value - noSubs) / (benchSame - noSubs))
+          : 0
+        : 1 + (perfectSame > benchSame ? (value - benchSame) / (perfectSame - benchSame) : 0)
     let mainRatio = 1
     let bestMain = d.mainStatKey
     let mainAltGain = 0
@@ -868,7 +880,8 @@ export function scoreBuild(
       initialUseful,
       maxUsefulRolls,
       ratio,
-      grade: discGradeOf(ratio),
+      normalized: discNorm,
+      grade: discGradeOf(discNorm * DISC_META_GRADE),
       mainRatio,
       bestMain,
       mainAltGain,

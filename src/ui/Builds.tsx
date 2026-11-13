@@ -6,7 +6,7 @@ import { AGENT_BY_KEY, ATTRIBUTE_LABELS, SPECIALTY_LABELS, WENGINE_BY_KEY } from
 import { DISC_MAX_LEVEL, MAIN_LABELS, mainStatValue, SUB_LABELS, subStatValue, SUB_ROLL } from '../games/zzz/discs'
 import { attrDmgKey, IDX } from '../games/zzz/layout'
 import { type CompositeAxis, prydwenEntry, type TargetItem } from '../games/zzz/prydwenScore'
-import { BUILD_GRADES, type DiscScore, gradeOf, MAIN_EQUIVALENT, BENCH_USEFUL_ROLLS, ROLLS_PER_DISC, type SetCombo } from '../games/zzz/score'
+import { BUILD_GRADES, type DiscScore, gradeOf, MAIN_EQUIVALENT, BENCH_EFFICIENCY, BENCH_USEFUL_ROLLS, ROLLS_PER_DISC, type SetCombo } from '../games/zzz/score'
 
 import { SET_BY_KEY } from '../games/zzz/sets'
 import { DISC_SLOTS, DISC_SUB_KEYS, type DiscMainKey, type DiscSubKey } from '../games/zzz/types'
@@ -459,9 +459,9 @@ function DiscCard({ ds, weights, capped }: { ds: DiscScore; weights: Record<Disc
       </ul>
       <footer>
         <span
-          title={`Nota da peça: os substats dela dão ${fmtPct(ds.ratio)} do dano de uma peça perfeita com a mesma main (0% = sem substats, 100% = 9 rolls no melhor lugar). Rolls úteis: inicial ${fmtOne(ds.initialUseful)} + upgrades ${fmtOne(ds.usefulRolls - ds.initialUseful)}.`}
+          title={`Nota da peça: 100% (nota S+) = uma peça de benchmark com a mesma main (4 substats úteis, upgrades em valor esperado, cerca de 60% dos rolls úteis, o que uma boa peça realmente tem). A sua rende ${fmtPct(ds.normalized)} dessa meta e ${fmtPct(ds.ratio)} de uma peça perfeita (9 rolls no melhor lugar). Rolls úteis: inicial ${fmtOne(ds.initialUseful)} + upgrades ${fmtOne(ds.usefulRolls - ds.initialUseful)}.`}
         >
-          <b>{fmtPct(ds.ratio)}</b> do perfeito · {fmtOne(ds.usefulRolls)}/{fmtOne(ds.maxUsefulRolls)} rolls úteis
+          <b>{fmtPct(ds.normalized)}</b> da meta · {fmtOne(ds.usefulRolls)} rolls úteis (meta ≈ {fmtOne(ds.maxUsefulRolls * BENCH_EFFICIENCY)})
         </span>
         {ds.upsideBench > 0.005 ? (
           <span
@@ -910,7 +910,7 @@ function Explainer() {
     <div className="explain-body">
       <p>
         A <b>nota da build é composta</b> (a HoYoverse não tem nota oficial; os sites usam Crit Value, rolls úteis e, só o Fribbels, o dano contra um
-        benchmark). Média ponderada de quatro eixos: <b>Dano</b> (45%, descrito abaixo), <b>Discos</b> (10%, rolls úteis dos discos contra o máximo, com 60% valendo 100%),{' '}
+        benchmark). Média ponderada de quatro eixos: <b>Dano</b> (45%, descrito abaixo), <b>Discos</b> (10%, nota média das peças pelo dano dos substats, com a peça de benchmark realista valendo 100%),{' '}
         <b>Metas de stat</b> (25%, o &quot;Best Endgame Stats&quot; do Prydwen) e <b>Build recomendada</b> (20%: sets pela performance relativa do Prydwen, mains dos discos 4/5/6 pela
         ordem dele e W-Engine pela performance na lista). Dados da aba Build de cada agente no Prydwen, lidos em 12/11/2026. Se um eixo não tem dados, os outros se renormalizam.
       </p>

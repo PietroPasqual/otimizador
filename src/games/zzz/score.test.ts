@@ -138,6 +138,7 @@ describe('nota da build', () => {
     const worse = scoreBuild(prep, junk, cache)
     expect(worse.discs[1].ratio).toBeLessThan(base.discs[1].ratio)
     expect(worse.discs[1].ratio).toBeLessThan(0.3)
+    expect(worse.discs[1].normalized).toBeLessThan(base.discs[1].normalized)
   })
 
   it('aponta main stat errada no disco 5', () => {

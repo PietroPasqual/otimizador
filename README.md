@@ -18,7 +18,7 @@ Genshin e Star Rail podem entrar como novos pacotes sem mexer no solver.
   em combate, os 6 discos com os rolls de cada substat e uma **nota de SSS a D**, sem precisar rodar a busca.
   - **Nota composta.** A HoYoverse não tem nota oficial; os sites usam Crit Value, rolls úteis e, só o Fribbels (HSR), o
     dano contra um benchmark. A nota final é a média ponderada de quatro eixos, cada um com a sua nota na tela:
-    **Dano** (45%, o benchmark abaixo), **Discos** (10%, rolls úteis contra o máximo; 60% vale 100%), **Metas de stat**
+    **Dano** (45%, o benchmark abaixo), **Discos** (10%, nota média das peças pelo dano dos substats; a peça de benchmark realista vale 100%), **Metas de stat**
     (25%, o "Best Endgame Stats (Level 60)" do Prydwen, com as alternativas "escolha 1" e os tetos) e **Build
     recomendada** (20%: sets pela performance relativa do Prydwen, mains dos discos 4/5/6 pela ordem dele e W-Engine
     pela performance na lista). Os dados vêm da aba Build dos 62 agentes (12/11/2026), extraídos por
@@ -28,6 +28,7 @@ Genshin e Star Rail podem entrar como novos pacotes sem mexer no solver.
   - O eixo de Dano segue o [Benchmark Scoring do Fribbels](https://github.com/fribbels/hsr-optimizer/blob/main/docs/guides/en/benchmarks.md),
     adaptado ao ZZZ. O dano do combo é comparado com três builds geradas na hora, com os sets e mains de referência
     (os do jogador se estiverem entre os recomendados pelos guias; senão, os melhores recomendados):
+    **Nota de cada peça:** pelo dano dos substats dela na build, com 0% = mesma peça sem substats e 100% = peça de benchmark realista (4 substats úteis, ~60% dos rolls úteis), que vale **S+**; só peças perto da perfeita (9 rolls no melhor stat) chegam ao topo.
     **0%** sem substats; **100% (benchmark)** build forte e realista: cada disco tem 4 substats iniciais fixos (1 roll cada,
     os melhores) e 5 upgrades aleatórios entre eles, então cada um recebe em média 5/4 de roll a mais (valor esperado). Só 60% desses rolls caem em stats úteis (≈32 de 54), porque no ZZZ ninguém fecha 54/54 úteis e 30+ já é uma build forte;
     **200%** build perfeita com 54 rolls, todos os upgrades no melhor stat. Abaixo do benchmark, nota = (dano − base)/(benchmark − base);
