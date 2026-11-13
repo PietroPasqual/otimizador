@@ -40,6 +40,8 @@ export interface KitLine {
   row?: { field: RowField; match: RowMatch & { skill?: string; skillLabel?: string }; value: number }
   /** Buff que não muda o dano por golpe (atordoamento, acúmulo de anomalia, energia...). */
   ignored?: string
+  /** Golpe extra que entra no combo de quem é avaliado (preset). */
+  extraRow?: Omit<ComboRow, 'id'>
   on: boolean
 }
 
@@ -351,6 +353,10 @@ function presetLines(preset: AgentPreset, agentKey: string, ctx: KitCtx, disable
     const { id: _id, label, ...conversion } = c
     lines.push({ key, source: 'Kit', label, conversion, on: !disabled[key] })
   }
+  for (const e of preset.extraRows?.(ctx, 'self') ?? []) {
+    const key = `${agentKey}|preset|${e.id}`
+    lines.push({ key, source: 'Kit', label: e.label, extraRow: e.row, on: !disabled[key] })
+  }
   return lines
 }
 
@@ -424,11 +430,17 @@ export function resolveTeammateKit(
       lines.push({ key, source: 'Kit', label: b.label, stat: b.stat, value: b.value, on: !opts.disabled[key] })
     }
   }
+  if (!generated && preset?.extraRows) {
+    for (const e of preset.extraRows(kitCtx(progress, opts.team), { specialty: recipient.specialty })) {
+      const key = `${holder.key}|preset|${e.id}`
+      lines.push({ key, source: 'Kit', label: e.label, extraRow: e.row, on: !opts.disabled[key] })
+    }
+  }
   const wengine = wengineKey ? WENGINE_BY_KEY[wengineKey] : null
   const wsheet = wengineKey ? GENERATED_WENGINES[wengineKey] : undefined
   if (wsheet && wengine && wengine.type === holder.specialty)
     runSheet({ kind: 'wengine', sheetKey: wengineKey!, sheet: wsheet, holder, recipient, role: 'teammate', progress, opts, giverStat }, 'W-Engine', lines, conds)
-  return { lines, conds, generated: generated || !!preset?.team }
+  return { lines, conds, generated: generated || !!preset?.team || !!preset?.extraRows }
 }
 
 /** Soma os efeitos por golpe (de kit e de time) nas linhas do combo que combinam com cada um. */

@@ -82,6 +82,7 @@ export function KitConds({ conds }: { conds: KitCond[] }) {
 
 function lineValue(l: KitLine): string {
   if (l.conversion) return 'depende da build'
+  if (l.extraRow) return `${l.extraRow.multiplier}% do ATK`
   if (l.stat && l.value !== undefined) return `${fmtStat(l.stat, l.value)} ${STAT_LABELS[l.stat]}`
   if (l.row) return l.row.field === 'mult' || l.row.field === 'bonus' || l.row.field === 'critDmg' || l.row.field === 'crit' || l.row.field === 'defIgn' || l.row.field === 'resIgn' ? `+${fmtPct(l.row.value)}` : String(l.row.value)
   return ''

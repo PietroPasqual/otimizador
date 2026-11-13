@@ -66,7 +66,10 @@ export function buildInput(state: AppState, team: TeamContext): ZzzOptimizeInput
     agentKey: state.agentKey,
     wengineKey: state.wengineKey,
     discs: state.discs,
-    rows: applyRowLines(state.rowsByAgent[state.agentKey] ?? [], [...kit.rowLines, ...team.lines.filter((l) => l.row).map((l) => ({ row: l.row, on: true }))]),
+    rows: [
+      ...applyRowLines(state.rowsByAgent[state.agentKey] ?? [], [...kit.rowLines, ...team.lines.filter((l) => l.row).map((l) => ({ row: l.row, on: true }))]),
+      ...[...kit.lines.filter((l) => l.on && l.extraRow), ...team.lines.filter((l) => l.extraRow)].map((l, i) => ({ ...l.extraRow!, id: `extra-${i}` })),
+    ],
     critMode: state.critMode,
     enemy: state.enemy,
     buffs,

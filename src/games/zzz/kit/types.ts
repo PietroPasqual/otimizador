@@ -30,6 +30,13 @@ export interface KitEffects {
   conversions: KitConversion[]
 }
 
+/** Golpe extra que o kit acrescenta ao combo de quem é avaliado (ex.: o Cat Gaze da Sunna). */
+export interface KitExtraRow {
+  id: string
+  label: string
+  row: Omit<ComboRow, 'id'>
+}
+
 export interface Recommended {
   four: string[]
   two: string[]
@@ -50,6 +57,8 @@ export interface AgentPreset {
   effects: (ctx: KitCtx) => KitEffects
   /** Buffs que o agente dá aos teammates (valores calculados com os stats dele). */
   team?: (ctx: KitCtx, stat: (name: string) => number) => KitBuff[]
+  /** Golpes extras no combo: do próprio agente ('self') ou de um colega, conforme a especialidade dele. */
+  extraRows?: (ctx: KitCtx, who: 'self' | { specialty: string }) => KitExtraRow[]
   recommended?: Recommended
   sources: { label: string; url: string }[]
 }

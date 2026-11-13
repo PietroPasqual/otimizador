@@ -384,7 +384,7 @@ const PRESETS: AgentPreset[] = [
     agentKey: 'Sunna',
     confidence: 'aproximada',
     summary:
-      'Suporte Física: o time ganha ATK igual a 30% do ATK inicial dela (até 1.050) e o multiplicador de atordoamento do inimigo sobe 30% (adicional, com Atacante ou mesma facção no time). Mindscapes do Prydwen: M1 DEF do inimigo -7% por stack (até 3), M2 ATK +10% do time, M4 Dano +18% do time. O dano do Cat Gaze (150% / 240% do ATK de quem dispara) e o M6 ficam de fora.',
+      'Suporte Física: o time ganha ATK igual a 30% do ATK inicial dela (até 1.050) e o multiplicador de atordoamento do inimigo sobe 30% (adicional, com Atacante ou mesma facção no time). Mindscapes do Prydwen: M1 DEF do inimigo -7% por stack (até 3), M2 ATK +10% do time, M4 Dano +18% do time. O Cat Gaze entra no combo como um golpe extra por rotação (150% do ATK se quem dispara é Ataque, 240% se é Anomalia; +200% / +300% no M2; sempre crítico com +80% de Dano Crít.; +50% de Dano no M6). No M6 a própria Sunna também dispara o Cat Gaze (regras de Ataque). Fica de fora o Dano Crít. extra do M6 nos golpes dela.',
     effects: ({ mindscape }) => ({
       buffs: [...ifM(mindscape, 1, [buff('k.m1', 'M1: DEF do inimigo -21% (3 stacks de Cat Gaze)', 'defRed_', 0.21)]), ...ifM(mindscape, 2, [buff('k.m2', 'M2: ATK +10% (no Ether Veil)', 'c_atk_', 0.1)]), ...ifM(mindscape, 4, [buff('k.m4', 'M4: Dano +18% (Ultimate)', 'dmg_', 0.18)])],
       conversions: [conv({ id: 'k.atk', label: 'Núcleo: ATK +30% do ATK inicial (até 1.050)', ...linearConv('initial.atk', 0, 0.3, 1050, 'c_atk') })],
@@ -396,6 +396,19 @@ const PRESETS: AgentPreset[] = [
       ...ifM(ctx.mindscape, 2, [buff('t.m2', 'Sunna M2: ATK +10% (no Ether Veil)', 'c_atk_', 0.1)]),
       ...ifM(ctx.mindscape, 4, [buff('t.m4', 'Sunna M4: Dano +18% (Ultimate)', 'dmg_', 0.18)]),
     ],
+    extraRows: (ctx, who) => {
+      // Cat's Gaze: dispara quando Ataque ou Anomalia acertam o alvo marcado; o dano conta como do agente que dispara.
+      const m2 = ctx.mindscape >= 2
+      const mult = who === 'self' ? 150 + (m2 ? 200 : 0) : who.specialty === 'attack' ? 150 + (m2 ? 200 : 0) : who.specialty === 'anomaly' ? 240 + (m2 ? 300 : 0) : 0
+      if (!mult || (who === 'self' && ctx.mindscape < 6)) return []
+      return [
+        {
+          id: 'k.cat_gaze',
+          label: `Cat Gaze: ${mult}% do ATK, crítico garantido (+80% Dano Crít.)${ctx.mindscape >= 6 ? ', M6 +50% de Dano' : ''}`,
+          row: { label: 'Cat Gaze (Sunna)', kind: 'standard', damageType: 'other', attribute: 'agent', scaling: 'atk', multiplier: mult, count: 1, crit: 1, critDmg: 0.8, ...(ctx.mindscape >= 6 ? { bonus: 0.5 } : {}) },
+        },
+      ]
+    },
     sources: [
       { label: 'Texto do jogo (Zenless Optimizer, localização)', url: 'https://github.com/frzyc/genshin-optimizer/tree/master/libs/zzz/dm-localization' },
       { label: 'Prydwen (núcleo, adicional e mindscapes, 12/11/2026)', url: 'https://www.prydwen.gg/zenless/characters/sunna' },

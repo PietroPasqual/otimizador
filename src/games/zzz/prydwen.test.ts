@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest'
 import { compileConversions, computeFinals, F, FINAL_COUNT } from './calc'
 import { AGENT_BY_KEY } from './data'
-import { DEFAULT_KIT_OPTIONS, GENERATED_WENGINES, resolveKit } from './kit'
+import { DEFAULT_KIT_OPTIONS, GENERATED_WENGINES, resolveKit, resolveTeammateKit } from './kit'
 import { IDX } from './layout'
 import { MAX_PROGRESS } from './level'
 import { agentBase } from './problem'
@@ -85,5 +85,28 @@ describe('Norma e as condições de facção (Prydwen, 12/11/2026)', () => {
     // Ellen (Ataque, outra facção) não cumpre; Seth (Defesa, mesma facção) e Rina (Suporte) cumprem
     expect(on(['Ellen', 'Yixuan'])).toBeLessThan(on(['Seth', 'Ellen']))
     expect(on(['Rina', 'Ellen'])).toBe(on(['Seth', 'Ellen']))
+  })
+})
+
+describe('Sunna: Cat Gaze como golpe extra no combo (Prydwen, 12/11/2026)', () => {
+  const rowFor = (recipient: string, mindscape: number) => {
+    const kit = resolveTeammateKit(AGENT_BY_KEY.Sunna, null, { ...MAX_PROGRESS, mindscape }, AGENT_BY_KEY[recipient], () => 2500, { ...DEFAULT_KIT_OPTIONS, team: null })
+    return kit.lines.find((l) => l.extraRow)?.extraRow
+  }
+
+  it('colega de Ataque: 150% do ATK (350% no M2); de Anomalia: 240% (540% no M2); os demais não disparam', () => {
+    expect(rowFor('Ellen', 0)).toMatchObject({ multiplier: 150, crit: 1, critDmg: 0.8, damageType: 'other' })
+    expect(rowFor('Ellen', 2)!.multiplier).toBe(350)
+    expect(rowFor('Jane', 0)!.multiplier).toBe(240)
+    expect(rowFor('Jane', 2)!.multiplier).toBe(540)
+    expect(rowFor('Lycaon', 6)).toBeUndefined()
+  })
+
+  it('M6: o Cat Gaze ganha +50% de Dano, e a própria Sunna passa a disparar o dela', () => {
+    expect(rowFor('Ellen', 5)!.bonus).toBeUndefined()
+    expect(rowFor('Ellen', 6)!.bonus).toBeCloseTo(0.5, 9)
+    const own = (m: number) => resolveKit('Sunna', null, { ...MAX_PROGRESS, mindscape: m }, DEFAULT_KIT_OPTIONS).lines.filter((l) => l.extraRow)
+    expect(own(5)).toHaveLength(0)
+    expect(own(6).map((l) => l.extraRow!.multiplier)).toEqual([350])
   })
 })
