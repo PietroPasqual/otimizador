@@ -59,6 +59,8 @@ export type RowField = 'bonus' | 'crit' | 'critDmg' | 'defIgn' | 'resIgn' | 'mul
 export interface RowMatch {
   damageType?: DamageType
   hitKind?: HitKind
+  /** Só as linhas marcadas como Abloom. */
+  abloom?: boolean
 }
 
 export type Mapped =

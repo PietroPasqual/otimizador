@@ -167,4 +167,18 @@ describe('cenário de referência da avaliação de builds', () => {
     expect(rowsAt(6)).toContain('Mísseis do M6 (8 × 200%)')
     expect(rowsAt(5)).not.toContain('Mísseis do M6 (8 × 200%)')
   })
+
+  it('Promeia no time da Velina: os Abloom dela ignoram 40% de DEF no combo da nota, e a Windswept não', () => {
+    const withPromeia = { ...base(), benchByAgent: { Velina: { team: [benchTeammate('Promeia')], bangboo: { name: '', buffs: [] } } } }
+    const rows = (st: typeof withPromeia) => {
+      const sc = benchmarkScenario(stateFor(st, 'Velina'), 'Velina')
+      return buildInput(sc, teamContext(sc)).rows
+    }
+    const abl = rows(withPromeia).filter((r) => r.label.startsWith('Abloom'))
+    expect(abl.length).toBeGreaterThan(0)
+    for (const r of abl) expect(r.defIgn).toBeCloseTo(0.4, 9)
+    expect(rows(withPromeia).find((r) => r.label.startsWith('Windswept'))!.defIgn ?? 0).toBe(0)
+    const none = { ...base(), benchByAgent: { Velina: { team: [], bangboo: { name: '', buffs: [] } } } }
+    for (const r of rows(none).filter((r) => r.label.startsWith('Abloom'))) expect(r.defIgn ?? 0).toBe(0)
+  })
 })

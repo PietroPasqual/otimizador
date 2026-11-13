@@ -430,6 +430,12 @@ export function resolveTeammateKit(
       lines.push({ key, source: 'Kit', label: b.label, stat: b.stat, value: b.value, on: !opts.disabled[key] })
     }
   }
+  if (!generated && preset?.teamRows) {
+    for (const e of preset.teamRows(kitCtx(progress, opts.team))) {
+      const key = `${holder.key}|preset|${e.id}`
+      lines.push({ key, source: 'Kit', label: e.label, row: e.row, on: !opts.disabled[key] })
+    }
+  }
   if (!generated && preset?.extraRows) {
     for (const e of preset.extraRows(kitCtx(progress, opts.team), { specialty: recipient.specialty })) {
       const key = `${holder.key}|preset|${e.id}`
@@ -440,7 +446,7 @@ export function resolveTeammateKit(
   const wsheet = wengineKey ? GENERATED_WENGINES[wengineKey] : undefined
   if (wsheet && wengine && wengine.type === holder.specialty)
     runSheet({ kind: 'wengine', sheetKey: wengineKey!, sheet: wsheet, holder, recipient, role: 'teammate', progress, opts, giverStat }, 'W-Engine', lines, conds)
-  return { lines, conds, generated: generated || !!preset?.team }
+  return { lines, conds, generated: generated || !!preset?.team || !!preset?.teamRows }
 }
 
 /** Soma os efeitos por golpe (de kit e de time) nas linhas do combo que combinam com cada um. */
@@ -451,6 +457,7 @@ export function applyRowLines<T extends ComboRow>(rows: T[], lines: { row?: KitL
       if (!l.on || !l.row) continue
       const m = l.row.match
       const hit =
+        (m.abloom && r.abloom) ||
         (m.skill && r.skill === m.skill) ||
         (!m.skill && ((m.damageType && r.kind === 'standard' && r.damageType === m.damageType) || (m.hitKind && r.kind === m.hitKind)))
       if (!hit) continue

@@ -97,6 +97,8 @@ export interface ComboRow {
   defIgn?: number
   resIgn?: number
   mult?: number
+  /** Golpe de Abloom: recebe os efeitos "do Abloom" (ex.: o ignorar DEF da Promeia). */
+  abloom?: boolean
 }
 
 export type CritMode = 'avg' | 'crit'

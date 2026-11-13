@@ -33,6 +33,8 @@ const anomaly = (label: string, multiplier: number, count = 1, bonus?: number): 
   count,
   ...(bonus ? { bonus } : {}),
 })
+/** Linha de Abloom: marcada para receber os efeitos "do Abloom" (ex.: o ignorar DEF da Promeia). */
+const abloom = (label: string, multiplier: number, count = 1, bonus?: number): Row => ({ ...anomaly(label, multiplier, count, bonus), abloom: true })
 const buff = (id: string, label: string, stat: KitBuff['stat'], value: number): KitBuff => ({ id, label, stat, value })
 const conv = (c: KitConversion): KitConversion => c
 const ifM = (m: number, need: number, items: KitBuff[]) => (m >= need ? items : [])
@@ -181,9 +183,9 @@ const PRESETS: AgentPreset[] = [
     rows: ({ mindscape }) => [
       // Adicional +10%; M2 mais +15%; M6: a nova Windswept ganha 2,5% por segundo restante da anterior, até 40% (usei a metade, 20%).
       anomaly('Windswept (+10% do adicional' + (mindscape >= 2 ? ', +15% do M2' : '') + (mindscape >= 6 ? ', ~+20% do M6' : '') + ')', WIND, 1, 0.1 + (mindscape >= 2 ? 0.15 : 0) + (mindscape >= 6 ? 0.2 : 0)),
-      anomaly('Abloom: Condensed Cyclone (1,45×)', WIND * 1.45),
-      anomaly('Abloom: Sweeping Cyclone (2,55×)', WIND * 2.55),
-      anomaly('Abloom: Ultimate (6,8×)', WIND * 6.8),
+      abloom('Abloom: Condensed Cyclone (1,45×)', WIND * 1.45),
+      abloom('Abloom: Sweeping Cyclone (2,55×)', WIND * 2.55),
+      abloom('Abloom: Ultimate (6,8×)', WIND * 6.8),
       hit('EX: Wind Shear - Triple Deathblow', 'exSpecial', 1451, 2),
       hit('Ultimate: Heed the Tempest', 'ult', 4377),
       hit('Ataque em cadeia: Thousandfold Spiral', 'chain', 1601),
@@ -219,8 +221,8 @@ const PRESETS: AgentPreset[] = [
       'Anomalia de Fogo que crita contra inimigos em Sear: 30% de base, +0,7% por ponto de Maestria inicial acima de 155 (100% em 255), Dano Crít. 25% (+15% do adicional). Queimadura e Abloom são o grosso do dano.',
     rows: () => [
       anomaly('Queimadura (por tick)', ANOMALY_MULTIPLIER.fire ?? 50, 20),
-      anomaly('Abloom: Purifying Flame', 445, 2),
-      anomaly('Abloom: Soul-Searching Blaze', 597),
+      abloom('Abloom: Purifying Flame', 445, 2),
+      abloom('Abloom: Soul-Searching Blaze', 597),
       hit('Sear (50% do ATK, conta como EX)', 'exSpecial', 50, 3),
       hit('EX: Dazzling Flare + Falling Sun + Blazing Slash', 'exSpecial', 2923),
       hit('Básico: Purifying Flame', 'basic', 1095, 2),
@@ -376,7 +378,7 @@ const PRESETS: AgentPreset[] = [
     extraRows: (ctx, who) => {
       // M6: Abloom extra quando os stacks de Vibrato: Modified são limpos. Ether: 800% da anomalia original (62,5) + 25% por stack (4): 562,5.
       if (who !== 'self' || ctx.mindscape < 6) return []
-      return [{ id: 'k.m6_abloom', label: 'M6: Abloom extra (800% + 25% por stack, 4 stacks) da Corrupção', row: anomaly('Abloom extra do M6 (Vibrato: Modified)', (ANOMALY_MULTIPLIER.ether ?? 62.5) * (8 + 0.25 * 4), 1) }]
+      return [{ id: 'k.m6_abloom', label: 'M6: Abloom extra (800% + 25% por stack, 4 stacks) da Corrupção', row: abloom('Abloom extra do M6 (Vibrato: Modified)', (ANOMALY_MULTIPLIER.ether ?? 62.5) * (8 + 0.25 * 4), 1) }]
     },
     sources: [
       { label: 'Texto do jogo (Zenless Optimizer, localização)', url: 'https://github.com/frzyc/genshin-optimizer/tree/master/libs/zzz/dm-localization' },
@@ -417,7 +419,7 @@ const PRESETS: AgentPreset[] = [
     agentKey: 'Promeia',
     confidence: 'aproximada',
     summary:
-      'Anomalia de Gelo. Maestria inicial acima de 150 vira Proficiência (+1,5 por ponto). Mindscapes do Prydwen: M2 Proficiência +40, M6 Dano de Anomalia e Disorder ignora 15% da RES. No combo dela: o Abloom por Trial by Cold (330% a 635% conforme o núcleo, +120% no M2, 2 por rotação), que ignora 40% de DEF (+20% no M1), e o Abloom especial de 200% do M6. O núcleo dá Dano de Abloom +0,35% por ponto de Maestria inicial acima de 150, para ela e para o time. Fora: o ignorar DEF do Abloom dos colegas (40% do adicional e +20% do M1), porque o buff de DEF do time vale para todo golpe.',
+      'Anomalia de Gelo. Maestria inicial acima de 150 vira Proficiência (+1,5 por ponto). Mindscapes do Prydwen: M2 Proficiência +40, M6 Dano de Anomalia e Disorder ignora 15% da RES. No combo dela: o Abloom por Trial by Cold (330% a 635% conforme o núcleo, +120% no M2, 2 por rotação), que ignora 40% de DEF (+20% no M1), e o Abloom especial de 200% do M6. O núcleo dá Dano de Abloom +0,35% por ponto de Maestria inicial acima de 150, para ela e para o time. O ignorar DEF do Abloom (40% do adicional, 60% com o M1) também vale para os colegas, só nos golpes de Abloom (hoje: Velina, Phoenix e o Abloom do M6 da Nangong Yu).',
     effects: ({ mindscape }) => ({
       buffs: [
         ...ifM(mindscape, 2, [buff('k.m2', 'M2: Proficiência de Anomalia +40', 'anomProf', 40)]),
@@ -429,6 +431,10 @@ const PRESETS: AgentPreset[] = [
       ],
     }),
     team: (_ctx, stat) => [buff('t.abloom', 'Promeia: Dano de Anomalia do time +0,35% por ponto de Maestria inicial dela acima de 150 (Abloom)', 'buff_anomaly_', 0.0035 * Math.max(0, stat('initial.anomMas') - 150))],
+    teamRows: (ctx) => [
+      // Adicional (Presumption of Guilt): o Abloom de qualquer colega ignora 40% de DEF; M1 mais 20%. Só nos golpes marcados como Abloom.
+      { id: 't.abloom_def', label: `Promeia: Abloom do time ignora ${ctx.mindscape >= 1 ? 60 : 40}% de DEF`, row: { field: 'defIgn', match: { abloom: true }, value: 0.4 + (ctx.mindscape >= 1 ? 0.2 : 0) } },
+    ],
     extraRows: (ctx, who) => {
       if (who !== 'self') return []
       // Núcleo: o final do EX gasta 1 Trial by Cold (até 2, ela entra com 2) e dá um Abloom de 330% a 635% (core A a F); M2 +120%.
@@ -439,11 +445,11 @@ const PRESETS: AgentPreset[] = [
         {
           id: 'k.abloom_trial',
           label: `Abloom por Trial by Cold: ${Math.round(mult)}% (2 por rotação), ignora ${Math.round(defIgn * 100)}% de DEF`,
-          row: { ...anomaly('Abloom: Trial by Cold', mult, 2), defIgn },
+          row: { ...abloom('Abloom: Trial by Cold', mult, 2), defIgn },
         },
       ]
       // M6: Abloom especial de multiplicador fixo de 200% (Gelo), no máximo a cada 15 s.
-      if (ctx.mindscape >= 6) out.push({ id: 'k.m6_abloom', label: 'M6: Abloom especial de 200% (Gelo), 1 vez por rotação', row: { ...anomaly('Abloom especial do M6 (200%)', 200, 1), defIgn } })
+      if (ctx.mindscape >= 6) out.push({ id: 'k.m6_abloom', label: 'M6: Abloom especial de 200% (Gelo), 1 vez por rotação', row: { ...abloom('Abloom especial do M6 (200%)', 200, 1), defIgn } })
       return out
     },
     sources: [

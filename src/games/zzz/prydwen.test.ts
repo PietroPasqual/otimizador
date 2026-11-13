@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest'
 import { compileConversions, computeFinals, F, FINAL_COUNT } from './calc'
 import { AGENT_BY_KEY } from './data'
-import { DEFAULT_KIT_OPTIONS, GENERATED_WENGINES, presetRows, resolveKit, resolveTeammateKit } from './kit'
+import { applyRowLines, DEFAULT_KIT_OPTIONS, GENERATED_WENGINES, presetRows, resolveKit, resolveTeammateKit } from './kit'
 import { IDX } from './layout'
 import { MAX_PROGRESS } from './level'
 import { agentBase } from './problem'
@@ -278,5 +278,21 @@ describe('Promeia e Velina: o que tinha ficado de fora (Prydwen e parâmetros do
     expect(windswept(2)).toBeCloseTo(0.25, 9)
     expect(windswept(5)).toBeCloseTo(0.25, 9)
     expect(windswept(6)).toBeCloseTo(0.45, 9)
+  })
+
+  it('Promeia: o Abloom dos colegas ignora 40% de DEF (60% no M1), só nos golpes marcados como Abloom', () => {
+    const lines = (m: number) =>
+      resolveTeammateKit(AGENT_BY_KEY.Promeia, null, { ...MAX_PROGRESS, mindscape: m }, AGENT_BY_KEY.Velina, () => 2500, { ...DEFAULT_KIT_OPTIONS, team: null }).lines.filter((l) => l.row)
+    expect(lines(0)).toHaveLength(1)
+    expect(lines(0)[0].row).toMatchObject({ field: 'defIgn', match: { abloom: true } })
+    expect(lines(0)[0].row!.value).toBeCloseTo(0.4, 9)
+    expect(lines(1)[0].row!.value).toBeCloseTo(0.6, 9)
+
+    const rows = presetRows('Velina', MAX_PROGRESS)!.map((r, i) => ({ ...r, id: String(i) }))
+    const out = applyRowLines(rows, lines(0).map((l) => ({ row: l.row, on: true })))
+    const abl = out.filter((r) => r.abloom)
+    expect(abl.map((r) => r.label)).toEqual(['Abloom: Condensed Cyclone (1,45×)', 'Abloom: Sweeping Cyclone (2,55×)', 'Abloom: Ultimate (6,8×)'])
+    for (const r of abl) expect(r.defIgn).toBeCloseTo(0.4, 9)
+    for (const r of out.filter((r) => !r.abloom)) expect(r.defIgn ?? 0).toBe(0)
   })
 })
