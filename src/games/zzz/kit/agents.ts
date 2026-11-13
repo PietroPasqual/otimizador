@@ -177,7 +177,7 @@ const PRESETS: AgentPreset[] = [
     agentKey: 'Velina',
     confidence: 'média',
     summary:
-      'Anomalia de Vento: o grosso do dano é Windswept e as explosões Abloom dos ciclones e da Ultimate (1,45×, 2,55× e 6,8× uma Windswept). Regen. de Energia inicial acima de 1,2 vira Dano (+0,21% a cada 0,01, até 35%).',
+      'Anomalia de Vento: o grosso do dano é Windswept e as explosões Abloom dos ciclones e da Ultimate (1,45×, 2,55× e 6,8× uma Windswept). Regen. de Energia inicial acima de 1,2 vira Dano (+0,21% a cada 0,01, até 35%). Mindscapes do Prydwen: M1 o Vortex ignora 20% da RES (aplicado a todo o dano dela), M4 ATK +15%. Fora: o +20% de Daze do Sweeping Cyclone (M1), o ignorar 20% da RES de Vento da Windswept do time (M1), o +15% do adicional (M2) e os efeitos de Windbite e Windswept do M6.',
     rows: () => [
       anomaly('Windswept (+10% do adicional)', WIND, 1, 0.1),
       anomaly('Abloom: Condensed Cyclone (1,45×)', WIND * 1.45),
@@ -187,8 +187,11 @@ const PRESETS: AgentPreset[] = [
       hit('Ultimate: Heed the Tempest', 'ult', 4377),
       hit('Ataque em cadeia: Thousandfold Spiral', 'chain', 1601),
     ],
-    effects: () => ({
-      buffs: [],
+    effects: ({ mindscape }) => ({
+      buffs: [
+        ...ifM(mindscape, 1, [buff('k.m1', 'M1: Vortex ignora 20% da RES de todos os atributos', 'resIgn_', 0.2)]),
+        ...ifM(mindscape, 4, [buff('k.m4', 'M4: ATK +15% (após o EX)', 'c_atk_', 0.15)]),
+      ],
       conversions: [
         conv({ id: 'k.er_dmg', label: 'Breeze in Bloom: Dano +0,21% a cada 0,01 de Regen. inicial acima de 1,2 (até 35%)', ...linearConv('initial.enerRegen', 1.2, 0.21, 0.35, 'dmg_') }),
         conv({ id: 'k.er_am', label: 'Breeze in Bloom: Maestria +0,5 a cada 0,01 de Regen. inicial acima de 1,2 (até 84)', ...linearConv('initial.enerRegen', 1.2, 50, 84, 'c_anomMas') }),
@@ -203,6 +206,7 @@ const PRESETS: AgentPreset[] = [
     },
     sources: [
       { label: 'Texto do jogo (Zenless Optimizer, localização)', url: 'https://github.com/frzyc/genshin-optimizer/tree/master/libs/zzz/dm-localization' },
+      { label: 'Prydwen (mindscapes, 12/11/2026)', url: 'https://www.prydwen.gg/zenless/characters/velina' },
       { label: 'Icy Veins: Velina', url: 'https://www.icy-veins.com/zenless-zone-zero/velina-guide-best-builds' },
       { label: 'GenshinBuilds: Velina', url: 'https://genshin-builds.com/en/zenless/blog/velinas-ultimate-build-guide-zenless-zone-zero-optimization' },
     ],
@@ -253,7 +257,7 @@ const PRESETS: AgentPreset[] = [
     agentKey: 'Remielle',
     confidence: 'aproximada',
     summary:
-      'Anomalia Lumiflux: o Luminize causa dano de anomalia com o multiplicador das habilidades e escala com Proficiência. O adicional dá ao time ATK igual a 12% do ATK inicial dela (com 2 agentes de Anomalia; 40% com 3). O Refringe sobre anomalias de teammates fica de fora.',
+      'Anomalia Lumiflux: o Luminize causa dano de anomalia com o multiplicador das habilidades e escala com Proficiência. O adicional dá ao time ATK igual a 12% do ATK inicial dela (com 2 agentes de Anomalia; 40% com 3). O Refringe sobre anomalias de teammates fica de fora. Mindscape do Prydwen: M1 Luminize ignora 50% da RES e o time ganha Dano de Anomalia +10%. Fora: o Refringe +20% e o ignorar 15% de DEF do M2, o +12% de multiplicador do Luminize (M4) e o Luminize duplo do M6.',
     rows: () => [
       anomaly('Luminize: Fleeting Grace', 1194),
       anomaly('Luminize: Ultimate', 4019),
@@ -265,13 +269,16 @@ const PRESETS: AgentPreset[] = [
     effects: (ctx) => {
       const pct = remiellePct(ctx)
       return {
-        buffs: [],
+        buffs: [...ifM(ctx.mindscape, 1, [buff('k.m1', 'M1: Luminize ignora 50% da RES de todos os atributos', 'resIgn_', 0.5)])],
         conversions: [
           conv({ id: 'k.team_atk', label: `Adicional: ATK +${Math.round(pct * 100)}% do ATK inicial dela (${remielleTeamText(ctx)}, até 1.600)`, ...linearConv('initial.atk', 0, pct, 1600, 'c_atk') }),
         ],
       }
     },
-    team: (ctx, stat) => [buff('t.atk', `Remielle: ATK +${Math.round(remiellePct(ctx) * 100)}% do ATK inicial dela (até 1.600)`, 'c_atk', Math.min(1600, remiellePct(ctx) * stat('initial.atk')))],
+    team: (ctx, stat) => [
+      buff('t.atk', `Remielle: ATK +${Math.round(remiellePct(ctx) * 100)}% do ATK inicial dela (até 1.600)`, 'c_atk', Math.min(1600, remiellePct(ctx) * stat('initial.atk'))),
+      ...ifM(ctx.mindscape, 1, [buff('t.m1', 'Remielle M1: Dano de Anomalia de Atributo +10% (Phase Flow)', 'buff_anomaly_', 0.1)]),
+    ],
     recommended: {
       four: ['FeatheredFate'],
       two: ['FreedomBlues', 'ChaosJazz', 'HormonePunk'],
@@ -281,6 +288,7 @@ const PRESETS: AgentPreset[] = [
     },
     sources: [
       { label: 'Texto do jogo (Zenless Optimizer, localização)', url: 'https://github.com/frzyc/genshin-optimizer/tree/master/libs/zzz/dm-localization' },
+      { label: 'Prydwen (mindscapes, 12/11/2026)', url: 'https://www.prydwen.gg/zenless/characters/remielle' },
       { label: 'Pocket Tactics: Remielle', url: 'https://www.pockettactics.com/zenless-zone-zero/remielle' },
       { label: 'Icy Veins: Remielle', url: 'https://www.icy-veins.com/zenless-zone-zero/remielle-dan-guide-best-builds' },
     ],
@@ -291,34 +299,72 @@ const PRESETS: AgentPreset[] = [
   {
     agentKey: 'Aria',
     confidence: 'aproximada',
-    summary: 'Anomalia Etérea. A passiva central dá Proficiência; o Abloom do 3º golpe básico (que escala com Maestria inicial) fica de fora.',
-    effects: ({ core }) => ({ buffs: [buff('k.ap', 'Núcleo: Proficiência de Anomalia', 'anomProf', byCore([45, 52, 60, 67, 75, 82, 90], core))], conversions: [] }),
-    sources: [{ label: 'Texto do jogo (Zenless Optimizer, localização)', url: 'https://github.com/frzyc/genshin-optimizer/tree/master/libs/zzz/dm-localization' }],
+    summary:
+      'Anomalia Etérea. A passiva central dá Proficiência; o Abloom do 3º golpe básico (que escala com Maestria inicial) fica de fora. Mindscapes do Prydwen: M1 o Abloom crita (Taxa 25% + 0,5% por ponto de Maestria inicial acima de 100, Dano Crít. 25%), M2 ignora 16% de DEF (+8% no M6, em que ela fica sempre em Moment of Delusion), M6 Ultimate +40% de Dano Etéreo. Fora: ignorar 10% da RES a acúmulo de anomalia (M1), Decibéis e o dano do Fandom Power.',
+    effects: ({ core, mindscape }) => ({
+      buffs: [
+        buff('k.ap', 'Núcleo: Proficiência de Anomalia', 'anomProf', byCore([45, 52, 60, 67, 75, 82, 90], core)),
+        ...ifM(mindscape, 1, [buff('k.m1_cr', 'M1: Taxa Crít. do Abloom 25%', 'anom_crit_', 0.25), buff('k.m1_cd', 'M1: Dano Crít. do Abloom 25%', 'anom_crit_dmg_', 0.25)]),
+        ...ifM(mindscape, 2, [buff('k.m2', 'M2: ignora 16% de DEF', 'defIgn_', 0.16)]),
+        ...ifM(mindscape, 6, [buff('k.m6_def', 'M6: ignora mais 8% de DEF (Moment of Delusion)', 'defIgn_', 0.08), buff('k.m6_ult', 'M6: Ultimate +40% de Dano Etéreo', 'dmg_ult', 0.4)]),
+      ],
+      conversions: mindscape >= 1 ? [conv({ id: 'k.m1_am', label: 'M1: Taxa Crít. do Abloom +0,5% por ponto de Maestria inicial acima de 100', ...linearConv('initial.anomMas', 100, 0.005, 1, 'anom_crit_') })] : [],
+    }),
+    sources: [
+      { label: 'Texto do jogo (Zenless Optimizer, localização)', url: 'https://github.com/frzyc/genshin-optimizer/tree/master/libs/zzz/dm-localization' },
+      { label: 'Prydwen (mindscapes, 12/11/2026)', url: 'https://www.prydwen.gg/zenless/characters/aria' },
+    ],
   },
   {
     agentKey: 'Cissia',
     confidence: 'aproximada',
-    summary: 'Atacante Elétrica. Com Venom: o time ignora 6% de DEF (mais com Regen. de Energia) e ganha Dano Crít. +40% (+10% para ela).',
-    effects: () => ({
-      buffs: [buff('k.cd', 'Adicional: Dano Crít. +50% com Venom', 'crit_dmg_', 0.5), buff('k.def', 'Núcleo: ignora 6% de DEF com Venom', 'defIgn_', 0.06)],
+    summary:
+      'Atacante Elétrica. Com Venom: o time ignora 6% de DEF (mais com Regen. de Energia) e ganha Dano Crít. +40% (+10% para ela). Mindscapes do Prydwen: M1 o ignorar DEF sobe a 140% (8,4%) e o time ignora 5% da RES Elétrica, M2 o básico Serpent Kiss causa +35%. Fora: os Corrode Bone extras do M4 e do M6 e o ignorar 10% da RES do Corrode Bone.',
+    effects: ({ mindscape }) => ({
+      buffs: [
+        buff('k.cd', 'Adicional: Dano Crít. +50% com Venom', 'crit_dmg_', 0.5),
+        buff('k.def', 'Núcleo: ignora 6% de DEF com Venom', 'defIgn_', 0.06),
+        ...ifM(mindscape, 1, [buff('k.m1_def', 'M1: ignora mais 2,4% de DEF (140% do núcleo)', 'defIgn_', 0.024), buff('k.m1_res', 'M1: ignora 5% da RES Elétrica', 'resIgn_', 0.05)]),
+        ...ifM(mindscape, 2, [buff('k.m2', 'M2: básico Serpent Kiss +35%', 'dmg_basic', 0.35)]),
+      ],
       conversions: [],
     }),
-    team: () => [buff('t.cd', 'Cissia: Dano Crít. +40% com Venom', 'crit_dmg_', 0.4), buff('t.def', 'Cissia: Dano Elétrico ignora 6% de DEF', 'defIgn_', 0.06)],
-    sources: [{ label: 'Texto do jogo (Zenless Optimizer, localização)', url: 'https://github.com/frzyc/genshin-optimizer/tree/master/libs/zzz/dm-localization' }],
+    team: (ctx) => [
+      buff('t.cd', 'Cissia: Dano Crít. +40% com Venom', 'crit_dmg_', 0.4),
+      buff('t.def', 'Cissia: Dano Elétrico ignora 6% de DEF', 'defIgn_', 0.06),
+      ...ifM(ctx.mindscape, 1, [buff('t.m1_def', 'Cissia M1: ignora mais 2,4% de DEF', 'defIgn_', 0.024), buff('t.m1_res', 'Cissia M1: ignora 5% da RES Elétrica', 'resIgn_', 0.05)]),
+    ],
+    sources: [
+      { label: 'Texto do jogo (Zenless Optimizer, localização)', url: 'https://github.com/frzyc/genshin-optimizer/tree/master/libs/zzz/dm-localization' },
+      { label: 'Prydwen (mindscapes, 12/11/2026)', url: 'https://www.prydwen.gg/zenless/characters/cissia' },
+    ],
   },
   {
     agentKey: 'NangongYu',
     confidence: 'aproximada',
-    summary: 'Atordoadora Etérea de time de Anomalia. A passiva central dá Proficiência; os Abloom do Vibrato dependem do time e ficam de fora.',
-    effects: ({ core }) => ({ buffs: [buff('k.ap', 'Núcleo: Proficiência de Anomalia', 'anomProf', byCore([60, 70, 80, 90, 100, 110, 120], core))], conversions: [] }),
-    sources: [{ label: 'Texto do jogo (Zenless Optimizer, localização)', url: 'https://github.com/frzyc/genshin-optimizer/tree/master/libs/zzz/dm-localization' }],
+    summary:
+      'Atordoadora Etérea de time de Anomalia. A passiva central dá Proficiência; os Abloom do Vibrato dependem do time e ficam de fora. Mindscapes do Prydwen: M1 RES de todos os atributos do inimigo -18%, M4 Proficiência +40. Fora: o +30% de atordoamento do M2 (o valor base do adicional não está no preset), o Disorder Polarity do M2 e os Abloom do M6.',
+    effects: ({ core, mindscape }) => ({
+      buffs: [
+        buff('k.ap', 'Núcleo: Proficiência de Anomalia', 'anomProf', byCore([60, 70, 80, 90, 100, 110, 120], core)),
+        ...ifM(mindscape, 1, [buff('k.m1', 'M1: RES de todos os atributos do inimigo -18%', 'resRed_', 0.18)]),
+        ...ifM(mindscape, 4, [buff('k.m4', 'M4: Proficiência de Anomalia +40', 'anomProf', 40)]),
+      ],
+      conversions: [],
+    }),
+    team: (ctx) => [...ifM(ctx.mindscape, 1, [buff('t.m1', 'Nangong Yu M1: RES de todos os atributos do inimigo -18%', 'resRed_', 0.18)])],
+    sources: [
+      { label: 'Texto do jogo (Zenless Optimizer, localização)', url: 'https://github.com/frzyc/genshin-optimizer/tree/master/libs/zzz/dm-localization' },
+      { label: 'Prydwen (mindscapes, 12/11/2026)', url: 'https://www.prydwen.gg/zenless/characters/nangong-yu' },
+    ],
   },
   {
     agentKey: 'Norma',
     confidence: 'aproximada',
-    summary: 'Atordoadora de Fogo. Taxa Crít. inicial acima de 50% vira Dano Crít. (+1,7% por ponto, até 85%). Tech Divide aumenta o multiplicador de atordoamento do inimigo em até 30%. O núcleo também converte Sheer Force em ATK (1,25 por ponto, até 1.200).',
-    effects: ({ core }) => ({
-      buffs: [],
+    summary:
+      'Atordoadora de Fogo. Taxa Crít. inicial acima de 50% vira Dano Crít. (+1,7% por ponto, até 85%). Tech Divide aumenta o multiplicador de atordoamento do inimigo em até 30% (60% no M2, com 6% por stack). O núcleo também converte Sheer Force em ATK (1,25 por ponto, até 1.200). Mindscapes do Prydwen: M1 RES de todos os atributos do inimigo -15%, M2 Tech Divide 6% por stack. Fora: os mísseis do M6 (200% do ATK por 6 s) e o +30% de Dano/Daze das ogivas.',
+    effects: ({ core, mindscape }) => ({
+      buffs: [...ifM(mindscape, 1, [buff('k.m1', 'M1: RES de todos os atributos do inimigo -15%', 'resRed_', 0.15)])],
       conversions: [
         conv({ id: 'k.sf_atk', label: 'Núcleo: ATK +1,25 por ponto de Sheer Force (até 1.200)', ...linearConv('final.sheerForce', 0, 1.25, 1200, 'c_atk') }),
         conv({
@@ -328,57 +374,86 @@ const PRESETS: AgentPreset[] = [
         }),
       ],
     }),
-    team: () => [buff('t.stun', 'Norma: Tech Divide (+30% de multiplicador de atordoamento)', 'stunBonus_', 0.3)],
-    sources: [{ label: 'Texto do jogo (Zenless Optimizer, localização)', url: 'https://github.com/frzyc/genshin-optimizer/tree/master/libs/zzz/dm-localization' }],
+    team: (ctx) => [
+      buff('t.stun', `Norma: Tech Divide (+${ctx.mindscape >= 2 ? 60 : 30}% de multiplicador de atordoamento)`, 'stunBonus_', ctx.mindscape >= 2 ? 0.6 : 0.3),
+      ...ifM(ctx.mindscape, 1, [buff('t.m1', 'Norma M1: RES de todos os atributos do inimigo -15%', 'resRed_', 0.15)]),
+    ],
+    sources: [
+      { label: 'Texto do jogo (Zenless Optimizer, localização)', url: 'https://github.com/frzyc/genshin-optimizer/tree/master/libs/zzz/dm-localization' },
+      { label: 'Prydwen (mindscapes, 12/11/2026)', url: 'https://www.prydwen.gg/zenless/characters/norma' },
+    ],
   },
   {
     agentKey: 'Promeia',
     confidence: 'aproximada',
-    summary: 'Anomalia de Gelo. Maestria inicial acima de 150 vira Proficiência (+1,5 por ponto). Os Abloom e a redução de DEF deles ficam de fora.',
-    effects: () => ({
-      buffs: [],
+    summary:
+      'Anomalia de Gelo. Maestria inicial acima de 150 vira Proficiência (+1,5 por ponto). Os Abloom e a redução de DEF deles ficam de fora. Mindscapes do Prydwen: M2 Proficiência +40, M6 Dano de Anomalia e Disorder ignora 15% da RES. Fora: o ignorar 20% de DEF do Abloom (M1), o +120% do Abloom por Trial by Cold (M2) e o Abloom extra de 200% (M6).',
+    effects: ({ mindscape }) => ({
+      buffs: [
+        ...ifM(mindscape, 2, [buff('k.m2', 'M2: Proficiência de Anomalia +40', 'anomProf', 40)]),
+        ...ifM(mindscape, 6, [buff('k.m6', 'M6: Dano de Anomalia e Disorder ignora 15% da RES', 'resIgn_', 0.15)]),
+      ],
       conversions: [conv({ id: 'k.am_ap', label: 'Núcleo: +1,5 de Proficiência por ponto de Maestria inicial acima de 150', ...linearConv('initial.anomMas', 150, 1.5, 1000, 'c_anomProf') })],
     }),
-    sources: [{ label: 'Texto do jogo (Zenless Optimizer, localização)', url: 'https://github.com/frzyc/genshin-optimizer/tree/master/libs/zzz/dm-localization' }],
+    sources: [
+      { label: 'Texto do jogo (Zenless Optimizer, localização)', url: 'https://github.com/frzyc/genshin-optimizer/tree/master/libs/zzz/dm-localization' },
+      { label: 'Prydwen (mindscapes, 12/11/2026)', url: 'https://www.prydwen.gg/zenless/characters/promeia' },
+    ],
   },
   {
     agentKey: 'Pyrois',
     confidence: 'aproximada',
-    summary: 'Atacante Etéreo. Com atordoador ou suporte no time, Dano Crít. +40%; no estado Sunflare (Ultimate Triumphant Return), Dano +40%.',
-    effects: () => ({
-      buffs: [buff('k.cd', 'Adicional: Dano Crít. +40%', 'crit_dmg_', 0.4), buff('k.sunflare', 'Núcleo: Dano +40% em Sunflare', 'dmg_', 0.4)],
+    summary: 'Atacante Etéreo. Com atordoador ou suporte no time, Dano Crít. +40%; no estado Sunflare (Ultimate Triumphant Return), Dano +40%. Mindscape do Prydwen: M1 Taxa Crít. +8% (os M4 e M6 estão ocultos no Prydwen).',
+    effects: ({ mindscape }) => ({
+      buffs: [buff('k.cd', 'Adicional: Dano Crít. +40%', 'crit_dmg_', 0.4), buff('k.sunflare', 'Núcleo: Dano +40% em Sunflare', 'dmg_', 0.4), ...ifM(mindscape, 1, [buff('k.m1', 'M1: Taxa Crít. +8%', 'crit_', 0.08)])],
       conversions: [],
     }),
-    sources: [{ label: 'Texto do jogo (Zenless Optimizer, localização)', url: 'https://github.com/frzyc/genshin-optimizer/tree/master/libs/zzz/dm-localization' }],
+    sources: [
+      { label: 'Texto do jogo (Zenless Optimizer, localização)', url: 'https://github.com/frzyc/genshin-optimizer/tree/master/libs/zzz/dm-localization' },
+      { label: 'Prydwen (mindscapes, 12/11/2026)', url: 'https://www.prydwen.gg/zenless/characters/pyrois' },
+    ],
   },
   {
     agentKey: 'Sigrid',
     confidence: 'aproximada',
-    summary: 'Atacante de Gelo. Aerial Patrol Spear dá Taxa Crít. +66%; com suporte ou atordoador no time, ATK +840 (nível 60) e Dano +15% contra Contaminação.',
-    effects: () => ({
+    summary: 'Atacante de Gelo. Aerial Patrol Spear dá Taxa Crít. +66%; com suporte ou atordoador no time, ATK +840 (nível 60) e Dano +15% contra Contaminação. Mindscapes do Prydwen: M1 ATK +25%, M2 PEN +24% (aplicado a todos os golpes), M4 Dano +18%. Fora: os golpes de Gelo extras de 100% (M1) e de 80%/90%/100% do ATK (M6).',
+    effects: ({ mindscape }) => ({
       buffs: [
         buff('k.cr', 'Núcleo: Taxa Crít. +66% (Aerial Patrol Spear)', 'crit_', 0.66),
         buff('k.atk', 'Adicional: ATK +840', 'c_atk', 840),
         buff('k.dmg', 'Adicional: Dano +15% contra Contaminação', 'dmg_', 0.15),
+        ...ifM(mindscape, 1, [buff('k.m1', 'M1: ATK +25%', 'c_atk_', 0.25)]),
+        ...ifM(mindscape, 2, [buff('k.m2', 'M2: PEN +24% (Unbridled Spear e Converging Spear)', 'c_pen_', 0.24)]),
+        ...ifM(mindscape, 4, [buff('k.m4', 'M4: Dano +18% (Aerial Patrol Spear)', 'dmg_', 0.18)]),
       ],
       conversions: [],
     }),
-    sources: [{ label: 'Texto do jogo (Zenless Optimizer, localização)', url: 'https://github.com/frzyc/genshin-optimizer/tree/master/libs/zzz/dm-localization' }],
+    sources: [
+      { label: 'Texto do jogo (Zenless Optimizer, localização)', url: 'https://github.com/frzyc/genshin-optimizer/tree/master/libs/zzz/dm-localization' },
+      { label: 'Prydwen (mindscapes, 12/11/2026)', url: 'https://www.prydwen.gg/zenless/characters/sigrid' },
+    ],
   },
   {
     agentKey: 'StarlightBilly',
     confidence: 'aproximada',
-    summary: 'Ruptura Física: +0,1 de Sheer Force por ponto de HP, Dano Crít. +90% depois do Drive Suppression e +40% de dano em Cadeia, Ultimate e EX com 2 stacks de Starlight.',
-    effects: () => ({
+    summary: 'Ruptura Física: +0,1 de Sheer Force por ponto de HP, Dano Crít. +90% depois do Drive Suppression e +40% de dano em Cadeia, Ultimate e EX com 2 stacks de Starlight. Mindscapes do Prydwen: M1 ignora 18% da RES Física, M2 Ultimate e EX +50%, M4 Dano Crít. +16%, M6 Dano de Sheer +18%. Fora: o Basic Full-Throttle do M2, o +50% de Dano Crít. do follow-up do M2 e os 100% de Sheer Force por stack de Brilliant Starlight (M6).',
+    effects: ({ mindscape }) => ({
       buffs: [
         buff('k.cd', 'Núcleo: Dano Crít. +90% (Drive Suppression)', 'crit_dmg_', 0.9),
         buff('k.chain', 'Adicional: Cadeia +40% (2 stacks)', 'dmg_chain', 0.4),
         buff('k.ult', 'Adicional: Ultimate +40% (2 stacks)', 'dmg_ult', 0.4),
         buff('k.ex', 'Adicional: EX +40% (2 stacks)', 'dmg_exSpecial', 0.4),
+        ...ifM(mindscape, 1, [buff('k.m1', 'M1: ignora 18% da RES Física', 'resIgn_', 0.18)]),
+        ...ifM(mindscape, 2, [buff('k.m2_ult', 'M2: Ultimate +50%', 'dmg_ult', 0.5), buff('k.m2_ex', 'M2: EX Cool Wheelie +50%', 'dmg_exSpecial', 0.5)]),
+        ...ifM(mindscape, 4, [buff('k.m4', 'M4: Dano Crít. +16% (2 stacks de 8%)', 'crit_dmg_', 0.16)]),
+        ...ifM(mindscape, 6, [buff('k.m6', 'M6: Dano de Sheer +18% (Ultimate e Full-Throttle)', 'sheer_dmg_', 0.18)]),
       ],
       conversions: [conv({ id: 'k.hp_sf', label: 'Núcleo: +0,1 de Sheer Force por ponto de HP', ...linearConv('final.hp', 0, 0.1, 1e9, 'c_sheerForce') })],
     }),
-    sources: [{ label: 'Texto do jogo (Zenless Optimizer, localização)', url: 'https://github.com/frzyc/genshin-optimizer/tree/master/libs/zzz/dm-localization' }],
+    sources: [
+      { label: 'Texto do jogo (Zenless Optimizer, localização)', url: 'https://github.com/frzyc/genshin-optimizer/tree/master/libs/zzz/dm-localization' },
+      { label: 'Prydwen (mindscapes, 12/11/2026)', url: 'https://www.prydwen.gg/zenless/characters/billy-starlight' },
+    ],
   },
   {
     agentKey: 'Sunna',

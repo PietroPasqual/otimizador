@@ -148,3 +148,53 @@ describe('Sunna M6: Dano Crít. por ATK inicial (ZO mindscapeParams 0,0003 e 1,0
     expect(f[F.crit_dmg_] - f5[F.crit_dmg_]).toBeCloseTo(1.05, 6)
   })
 })
+
+describe('Mindscapes das fichas provisórias (Prydwen, 12/11/2026)', () => {
+  const total = (agent: string, mindscape: number, stat: string) =>
+    resolveKit(agent, null, { ...MAX_PROGRESS, mindscape }, DEFAULT_KIT_OPTIONS).lines
+      .filter((l) => l.on && l.stat === stat)
+      .reduce((s, l) => s + (l.value ?? 0), 0)
+  /** Quanto o stat sobe ao passar do mindscape anterior para `m`. */
+  const step = (agent: string, m: number, stat: string) => total(agent, m, stat) - total(agent, m - 1, stat)
+
+  // [agente, mindscape, stat, valor]
+  const CASES: [string, number, string, number][] = [
+    ['Aria', 1, 'anom_crit_', 0.25],
+    ['Aria', 1, 'anom_crit_dmg_', 0.25],
+    ['Aria', 2, 'defIgn_', 0.16],
+    ['Aria', 6, 'defIgn_', 0.08],
+    ['Aria', 6, 'dmg_ult', 0.4],
+    ['Cissia', 1, 'defIgn_', 0.024],
+    ['Cissia', 1, 'resIgn_', 0.05],
+    ['Cissia', 2, 'dmg_basic', 0.35],
+    ['NangongYu', 1, 'resRed_', 0.18],
+    ['NangongYu', 4, 'anomProf', 40],
+    ['Norma', 1, 'resRed_', 0.15],
+    ['Promeia', 2, 'anomProf', 40],
+    ['Promeia', 6, 'resIgn_', 0.15],
+    ['Pyrois', 1, 'crit_', 0.08],
+    ['Remielle', 1, 'resIgn_', 0.5],
+    ['Sigrid', 1, 'c_atk_', 0.25],
+    ['Sigrid', 2, 'c_pen_', 0.24],
+    ['Sigrid', 4, 'dmg_', 0.18],
+    ['StarlightBilly', 1, 'resIgn_', 0.18],
+    ['StarlightBilly', 2, 'dmg_ult', 0.5],
+    ['StarlightBilly', 2, 'dmg_exSpecial', 0.5],
+    ['StarlightBilly', 4, 'crit_dmg_', 0.16],
+    ['StarlightBilly', 6, 'sheer_dmg_', 0.18],
+    ['Velina', 1, 'resIgn_', 0.2],
+    ['Velina', 4, 'c_atk_', 0.15],
+  ]
+  it.each(CASES)('%s M%i: %s +%d', (agent, m, stat, value) => {
+    expect(step(agent, m, stat)).toBeCloseTo(value, 9)
+    // o mindscape anterior ainda não tem o efeito
+    expect(total(agent, m - 1, stat)).toBeLessThan(total(agent, m, stat))
+  })
+
+  it('Norma M2: Tech Divide passa de 30% para 60% de multiplicador de atordoamento como buff de time', () => {
+    const stun = (m: number) =>
+      resolveTeammateKit(AGENT_BY_KEY.Norma, null, { ...MAX_PROGRESS, mindscape: m }, AGENT_BY_KEY.Ellen, () => 2500, { ...DEFAULT_KIT_OPTIONS, team: null }).lines.find((l) => l.stat === 'stunBonus_')!.value
+    expect(stun(1)).toBeCloseTo(0.3, 9)
+    expect(stun(2)).toBeCloseTo(0.6, 9)
+  })
+})
