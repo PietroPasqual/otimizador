@@ -218,11 +218,14 @@ const PRESETS: AgentPreset[] = [
     agentKey: 'Phoenix',
     confidence: 'média',
     summary:
-      'Anomalia de Fogo que crita contra inimigos em Sear: 30% de base, +0,7% por ponto de Maestria inicial acima de 155 (100% em 255), Dano Crít. 25% (+15% do adicional). Queimadura e Abloom são o grosso do dano.',
-    rows: () => [
+      'Anomalia de Fogo que crita contra inimigos em Sear: 30% de base, +0,7% por ponto de Maestria inicial acima de 155 (100% em 255), Dano Crít. 25% (+15% do adicional). Queimadura e Abloom são o grosso do dano. O Abloom (445% e 597%) ganha +40% de Dano Crít., o M4 acrescenta um Abloom de 600% por golpe final e o M6 faz o Abloom ignorar 40% de DEF (Prydwen e parâmetros do ZO).',
+    rows: ({ mindscape }) => [
       anomaly('Queimadura (por tick)', ANOMALY_MULTIPLIER.fire ?? 50, 20),
-      abloom('Abloom: Purifying Flame', 445, 2),
-      abloom('Abloom: Soul-Searching Blaze', 597),
+      // Abloom: 225% + 20% por nível (445% no 12) e 300% + 27% por nível (597%); se crita, +40% de Dano Crít.; M6: ignora 40% de DEF.
+      { ...abloom('Abloom: Purifying Flame', 445, 2), critDmg: 0.4, ...(mindscape >= 6 ? { defIgn: 0.4 } : {}) },
+      { ...abloom('Abloom: Soul-Searching Blaze', 597), critDmg: 0.4, ...(mindscape >= 6 ? { defIgn: 0.4 } : {}) },
+      // M4: o golpe final de ambos dá mais um Abloom de 600% fixo (2 Purifying Flame + 1 Soul-Searching Blaze por rotação).
+      ...(mindscape >= 4 ? [{ ...abloom('Abloom extra do M4 (600%)', 600, 3), critDmg: 0.4, ...(mindscape >= 6 ? { defIgn: 0.4 } : {}) }] : []),
       hit('Sear (50% do ATK, conta como EX)', 'exSpecial', 50, 3),
       hit('EX: Dazzling Flare + Falling Sun + Blazing Slash', 'exSpecial', 2923),
       hit('Básico: Purifying Flame', 'basic', 1095, 2),
@@ -570,5 +573,40 @@ const PRESETS: AgentPreset[] = [
     ],
   }
 ]
+
+/**
+ * Abloom dos agentes cujo combo vem das fichas do ZO (sem `rows` no preset). O Abloom é um golpe extra de anomalia: o
+ * multiplicador é o da anomalia original (ANOMALY_MULTIPLIER) vezes uma razão do kit.
+ * - Grace (Pulse Grenade): 560/280/700/50/70/28% da anomalia original por atributo, que dá ~350% do ATK em qualquer um.
+ * - Burnice (EX, golpe pesado): 480/240/600/40/60/24%, ~300% do ATK.
+ * - Vivian (Featherbloom): 6,15% (núcleo F) da anomalia original por 10 de Proficiência (Etéreo); M2 o bônus vai a 130% e ignora 15% da RES.
+ * - Aria (3º golpe do Perfect Pitch): 27,5% (núcleo F) da anomalia original por 10 de Maestria inicial; +50% com o alvo atordoado.
+ * A quantidade por rotação é uma estimativa (indicada no rótulo).
+ */
+export const ABLOOM_ROWS: Record<string, (ctx: KitCtx) => Row[]> = {
+  Grace: () => [abloom('Abloom: Pulse Grenade (280% da Choque original, 1 por rotação)', (ANOMALY_MULTIPLIER.electric ?? 125) * 2.8, 1)],
+  Burnice: () => [abloom('Abloom: EX, golpe pesado (600% da Queimadura original, 2 por rotação)', (ANOMALY_MULTIPLIER.fire ?? 50) * 6, 2)],
+  Vivian: ({ core, mindscape }) => {
+    const ratio = byCore([0.0307, 0.0359, 0.0411, 0.0463, 0.0515, 0.0565, 0.0615], core) / 10
+    const per = ratio * (mindscape >= 2 ? 1.3 : 1)
+    const ether = ANOMALY_MULTIPLIER.ether ?? 62.5
+    const res = mindscape >= 2 ? { resIgn: 0.15 } : {}
+    return [
+      // Featherbloom: 220% + 20% por nível (440% no 12); no M4 sempre crita. Estimativa: 4 por rotação (1 Guard Feather cada).
+      { ...hit('Basic Attack: Featherbloom (4 por rotação)', 'basic', 440, 4), ...(mindscape >= 4 ? { crit: 1 } : {}) },
+      { ...abloom('Abloom: Featherbloom (por 10 de Proficiência, 4 por rotação)', ether, 4), scaleStat: 'anomProf', scalePer: per, ...res },
+      // M6: Suspension gasta os Guard Feathers e dá um Abloom especial de até 5x (usei 3x, estimativa).
+      ...(mindscape >= 6 ? [{ ...abloom('Abloom especial do M6 (Suspension, ~3x)', ether, 1), scaleStat: 'anomProf' as const, scalePer: per * 3, ...res }] : []),
+    ]
+  },
+  Aria: ({ core }) => [
+    {
+      ...abloom('Abloom: Perfect Pitch, 3º golpe (por 10 de Maestria, +50% atordoado, 2 por rotação)', ANOMALY_MULTIPLIER.ether ?? 62.5, 2),
+      scaleStat: 'anomMas' as const,
+      scalePer: byCore([0.138, 0.16, 0.183, 0.206, 0.229, 0.252, 0.275], core) / 10,
+      stunScale: 0.5,
+    },
+  ],
+}
 
 export const AGENT_PRESETS: Record<string, AgentPreset> = Object.fromEntries(PRESETS.map((p) => [p.agentKey, p]))

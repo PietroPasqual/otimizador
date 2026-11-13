@@ -30,6 +30,11 @@ export interface ResolvedRow {
   resIgn?: number
   /** Aumento do multiplicador da habilidade (ex.: +30% = 0,3). */
   mult?: number
+  /** Multiplicador que cresce com um stat da build (só anomalia/Abloom): multiplicador × scalePer × stat. */
+  scaleStat?: 'anomProf' | 'anomMas'
+  scalePer?: number
+  /** Aumento do multiplicador com o alvo atordoado (ex.: +50% = 0,5). */
+  stunScale?: number
 }
 
 /**
@@ -361,6 +366,10 @@ export interface CompiledRow {
   defIgn: number
   resIgn: number
   multUp: number
+  /** Índice (F) do stat que escala o multiplicador, ou -1. */
+  scaleIdx: number
+  scaleK: number
+  stunScale: number
 }
 
 const KIND_CODE: Record<HitKind, 0 | 1 | 2 | 3> = { standard: 0, sheer: 1, anomaly: 2, disorder: 3 }
@@ -383,6 +392,9 @@ export function compileRow(row: ResolvedRow): CompiledRow {
     defIgn: row.defIgn ?? 0,
     resIgn: row.resIgn ?? 0,
     multUp: row.mult ?? 0,
+    scaleIdx: kind >= 2 && row.scaleStat && (row.scalePer ?? 0) > 0 ? F[row.scaleStat] : -1,
+    scaleK: row.scalePer ?? 0,
+    stunScale: kind >= 2 ? (row.stunScale ?? 0) : 0,
   }
 }
 
@@ -422,10 +434,12 @@ export function rowDamage(
   } else {
     base = r.mult * f[F.atk] * (1 + v[I.anom_base_])
     if (kind === 2) {
-      const acd = v[I.anom_crit_dmg_] + f[F.anomCritDmg]
+      const acd = v[I.anom_crit_dmg_] + f[F.anomCritDmg] + r.critDmg
       crit = critMode === 'avg' ? 1 + clamp01(v[I.anom_crit_] + f[F.anomCrit]) * acd : 1 + acd
     } else crit = 1
     other *= (1 + (kind === 2 ? v[I.buff_anomaly_] : v[I.buff_disorder_])) * (f[F.anomProf] / 100) * ANOMALY_LEVEL_MULT
+    if (r.scaleIdx >= 0) base *= r.scaleK * f[r.scaleIdx]
+    if (r.stunScale && enemy.stunned) base *= 1 + r.stunScale
   }
   const perHit = base * (1 + r.multUp) * crit * dmgBonus * defMult * resMult * other
   if (detail) {
@@ -485,6 +499,7 @@ function makeLinearBound(config: ZzzEvalConfig, act: Int32Array, kAct: Float64Ar
   let hpConvHi = 0
   let defConvHi = 0
   let apConvHi = 0
+  let amConvHi = 0
   let sfConvHi = 0
   let penConvHi = 0
 
@@ -523,6 +538,7 @@ function makeLinearBound(config: ZzzEvalConfig, act: Int32Array, kAct: Float64Ar
       hpConvHi = Math.max(0, fHi[F.hp] - fHi0[F.hp])
       defConvHi = Math.max(0, fHi[F.def] - fHi0[F.def])
       apConvHi = Math.max(0, fHi[F.anomProf] - fHi0[F.anomProf])
+      amConvHi = Math.max(0, fHi[F.anomMas] - fHi0[F.anomMas])
       penConvHi = Math.max(0, fHi[F.pen_] - fHi0[F.pen_])
       sfConvHi = Math.max(0, fHi[F.sheerForce] - fHi0[F.sheerForce] - 0.3 * atkConvHi - 0.1 * hpConvHi)
     }
@@ -551,10 +567,19 @@ function makeLinearBound(config: ZzzEvalConfig, act: Int32Array, kAct: Float64Ar
         const rAp = 1 + hi[I.c_anomProf_]
         addLog(base.anomProf * rAp + apConvHi, [I.anomProf_, base.anomProf * rAp, I.anomProf, rAp, I.c_anomProf, 1])
         b += Math.log(ANOMALY_LEVEL_MULT / 100)
+        if (r.scaleIdx === F.anomProf) {
+          b += Math.log(r.scaleK)
+          addLog(base.anomProf * rAp + apConvHi, [I.anomProf_, base.anomProf * rAp, I.anomProf, rAp, I.c_anomProf, 1])
+        } else if (r.scaleIdx === F.anomMas) {
+          const rAm = 1 + hi[I.c_anomMas_]
+          b += Math.log(r.scaleK)
+          addLog(base.anomMas * rAm + amConvHi, [I.anomMas_, base.anomMas * rAm, I.anomMas, rAm, I.c_anomMas, 1])
+        }
+        if (r.stunScale && enemy.stunned) b += Math.log(1 + r.stunScale)
         addLog(1, [kind === 2 ? I.buff_anomaly_ : I.buff_disorder_, 1])
         if (kind === 2) {
           const ac = clamp01(hi[I.anom_crit_] + fHi[F.anomCrit])
-          const acd = hi[I.anom_crit_dmg_] + fHi[F.anomCritDmg]
+          const acd = hi[I.anom_crit_dmg_] + fHi[F.anomCritDmg] + r.critDmg
           b += Math.log(critMode === 'avg' ? 1 + ac * acd : 1 + acd)
         }
       }

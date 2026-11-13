@@ -99,6 +99,11 @@ export interface ComboRow {
   mult?: number
   /** Golpe de Abloom: recebe os efeitos "do Abloom" (ex.: o ignorar DEF da Promeia). */
   abloom?: boolean
+  /** Multiplicador que cresce com um stat da build (só anomalia/Abloom): multiplicador × scalePer × stat. */
+  scaleStat?: 'anomProf' | 'anomMas'
+  scalePer?: number
+  /** Aumento do multiplicador com o alvo atordoado (ex.: +50% = 0,5). */
+  stunScale?: number
 }
 
 export type CritMode = 'avg' | 'crit'

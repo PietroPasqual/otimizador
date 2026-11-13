@@ -3,7 +3,7 @@ import { AGENT_BY_KEY, ANOMALY_MULTIPLIER, ANOMALY_NAMES, WENGINE_BY_KEY } from 
 import { STAT_LABELS, type StatKey } from '../layout'
 import type { AgentProgress } from '../level'
 import type { AgentData, ComboRow } from '../types'
-import { AGENT_PRESETS } from './agents'
+import { ABLOOM_ROWS, AGENT_PRESETS } from './agents'
 import type { Expr } from './expr'
 import {
   convTargetFor,
@@ -25,7 +25,7 @@ import {
 import recommendedJson from '../data/recommended.json'
 import type { AgentPreset, KitCtx, Recommended } from './types'
 
-export { AGENT_PRESETS } from './agents'
+export { ABLOOM_ROWS, AGENT_PRESETS } from './agents'
 export { GENERATED_AGENTS, GENERATED_WENGINES, hasGeneratedKit, KITS_META } from './generated'
 export type { AgentPreset, Confidence, Recommended } from './types'
 
@@ -494,6 +494,7 @@ export function presetRows(agentKey: string, progress?: AgentProgress | null): O
     const ticks = agent.attribute === 'fire' || agent.attribute === 'ether' ? 20 : agent.attribute === 'electric' ? 10 : 1
     rows.push({ label: ANOMALY_NAMES[agent.attribute] ?? 'Anomalia', kind: 'anomaly', damageType: 'other', attribute: 'agent', scaling: 'atk', multiplier: anomMult, count: ticks * 2 })
   }
+  rows.push(...(ABLOOM_ROWS[agentKey]?.(kitCtx(progress)) ?? []))
   return rows
 }
 

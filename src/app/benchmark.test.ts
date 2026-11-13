@@ -181,4 +181,16 @@ describe('cenário de referência da avaliação de builds', () => {
     const none = { ...base(), benchByAgent: { Velina: { team: [], bangboo: { name: '', buffs: [] } } } }
     for (const r of rows(none).filter((r) => r.label.startsWith('Abloom'))) expect(r.defIgn ?? 0).toBe(0)
   })
+
+  it('Promeia no time da Vivian: o Abloom da Vivian também ignora 40% de DEF', () => {
+    const rowsFor = (team: string[]) => {
+      const st = { ...base(), benchByAgent: { Vivian: { team: team.map((k) => benchTeammate(k)), bangboo: { name: '', buffs: [] } } } }
+      const sc = benchmarkScenario(stateFor(st, 'Vivian'), 'Vivian')
+      return buildInput(sc, teamContext(sc)).rows
+    }
+    const withP = rowsFor(['Promeia']).filter((r) => r.abloom)
+    expect(withP.length).toBeGreaterThan(0)
+    for (const r of withP) expect(r.defIgn).toBeCloseTo(0.4, 9)
+    expect(rowsFor([]).filter((r) => r.abloom).every((r) => !r.defIgn)).toBe(true)
+  })
 })

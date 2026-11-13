@@ -1,10 +1,11 @@
 import { describe, expect, it } from 'vitest'
-import { compileConversions, computeFinals, F, FINAL_COUNT } from './calc'
-import { AGENT_BY_KEY } from './data'
+import { compileConversions, compileRow, computeFinals, emptyFull, F, FINAL_COUNT, type ResolvedRow, rowDamage } from './calc'
+import { AGENT_BY_KEY, ANOMALY_LEVEL_MULT } from './data'
 import { applyRowLines, DEFAULT_KIT_OPTIONS, GENERATED_WENGINES, presetRows, resolveKit, resolveTeammateKit } from './kit'
 import { IDX } from './layout'
 import { MAX_PROGRESS } from './level'
 import { agentBase } from './problem'
+import type { ComboRow } from './types'
 
 /**
  * Valores de W-Engine conferidos no Prydwen (https://www.prydwen.gg/zenless/w-engines, 12/11/2026) e corrigidos
@@ -294,5 +295,72 @@ describe('Promeia e Velina: o que tinha ficado de fora (Prydwen e parâmetros do
     expect(abl.map((r) => r.label)).toEqual(['Abloom: Condensed Cyclone (1,45×)', 'Abloom: Sweeping Cyclone (2,55×)', 'Abloom: Ultimate (6,8×)'])
     for (const r of abl) expect(r.defIgn).toBeCloseTo(0.4, 9)
     for (const r of out.filter((r) => !r.abloom)) expect(r.defIgn ?? 0).toBe(0)
+  })
+})
+
+describe('Abloom de Vivian, Aria, Grace, Burnice e Phoenix (Prydwen e ZO, 12/11/2026)', () => {
+  const rows = (agent: string, mindscape = 0) => presetRows(agent, { ...MAX_PROGRESS, mindscape })!
+  const abl = (agent: string, mindscape = 0) => rows(agent, mindscape).filter((r) => r.abloom)
+
+  it('Grace: Pulse Grenade = 280% da Choque original (125) = 350% do ATK; Burnice: 600% da Queimadura (50) = 300%, 2 por rotação', () => {
+    expect(abl('Grace')).toHaveLength(1)
+    expect(abl('Grace')[0]).toMatchObject({ kind: 'anomaly', multiplier: 350, count: 1 })
+    expect(abl('Burnice')).toHaveLength(1)
+    expect(abl('Burnice')[0]).toMatchObject({ kind: 'anomaly', multiplier: 300, count: 2 })
+  })
+
+  it('Vivian: Abloom com 6,15% por 10 de Proficiência (núcleo F); M2 vai a 130% e ignora 15% da RES; M4 faz o Featherbloom sempre critar; M6 acrescenta o Abloom especial', () => {
+    const a0 = abl('Vivian', 0)
+    expect(a0).toHaveLength(1)
+    expect(a0[0]).toMatchObject({ scaleStat: 'anomProf', multiplier: 62.5, count: 4 })
+    expect(a0[0].scalePer).toBeCloseTo(0.00615, 9)
+    expect(a0[0].resIgn).toBeUndefined()
+    const a2 = abl('Vivian', 2)[0]
+    expect(a2.scalePer).toBeCloseTo(0.00615 * 1.3, 9)
+    expect(a2.resIgn).toBeCloseTo(0.15, 9)
+    expect(rows('Vivian', 3).find((r) => r.label.startsWith('Basic Attack: Featherbloom'))!.crit).toBeUndefined()
+    expect(rows('Vivian', 4).find((r) => r.label.startsWith('Basic Attack: Featherbloom'))!.crit).toBe(1)
+    expect(rows('Vivian', 4).find((r) => r.label.startsWith('Basic Attack: Featherbloom'))!.multiplier).toBeCloseTo(440, 6)
+    expect(abl('Vivian', 5)).toHaveLength(1)
+    const a6 = abl('Vivian', 6)
+    expect(a6).toHaveLength(2)
+    expect(a6[1].scalePer).toBeCloseTo(0.00615 * 1.3 * 3, 9)
+  })
+
+  it('Aria: Abloom com 27,5% por 10 de Maestria inicial (núcleo F), +50% com o alvo atordoado', () => {
+    const a = abl('Aria')
+    expect(a).toHaveLength(1)
+    expect(a[0]).toMatchObject({ scaleStat: 'anomMas', multiplier: 62.5, stunScale: 0.5, count: 2 })
+    expect(a[0].scalePer).toBeCloseTo(0.0275, 9)
+  })
+
+  it('o dano do Abloom cresce com o stat: Proficiência x2 = x4 (também entra na anomalia), Maestria x2 = x2, e o alvo atordoado x1,5 na Aria', () => {
+    const enemy = (stunned: boolean) => ({ def: 0, res: 0, stunned, stunMultiplier: 100 })
+    const v = emptyFull()
+    const dmg = (row: Omit<ComboRow, 'id'>, ap: number, am: number, stunned = false) => {
+      const f = new Float64Array(FINAL_COUNT)
+      f[F.atk] = 2000
+      f[F.anomProf] = ap
+      f[F.anomMas] = am
+      return rowDamage(v, f, compileRow({ ...row, id: 'x', attribute: 'ether' } as ResolvedRow), enemy(stunned), 'avg')
+    }
+    const vivian = abl('Vivian')[0]
+    expect(dmg(vivian, 600, 100) / dmg(vivian, 300, 100)).toBeCloseTo(4, 9)
+    const aria = abl('Aria')[0]
+    expect(dmg(aria, 300, 400) / dmg(aria, 300, 200)).toBeCloseTo(2, 9)
+    expect(dmg(aria, 300, 200, true) / dmg(aria, 300, 200, false)).toBeCloseTo(1.5, 9)
+    // valor absoluto da Vivian com 330 de Proficiência: 62,5% x 0,00615 x 330 do ATK, vezes a fórmula da anomalia
+    const expected = (62.5 / 100) * 0.00615 * 330 * 2000 * (330 / 100) * ANOMALY_LEVEL_MULT * 4
+    expect(dmg(vivian, 330, 0)).toBeCloseTo(expected, 4)
+  })
+
+  it('Phoenix: Abloom de 445% e 597% com +40% de Dano Crít.; M4 acrescenta 3 Abloom de 600%; M6 faz todos ignorarem 40% de DEF', () => {
+    const a = (m: number) => abl('Phoenix', m)
+    expect(a(0).map((r) => r.multiplier)).toEqual([445, 597])
+    for (const r of a(0)) expect(r.critDmg).toBeCloseTo(0.4, 9)
+    expect(a(3)).toHaveLength(2)
+    expect(a(4).map((r) => [r.multiplier, r.count])).toEqual([[445, 2], [597, 1], [600, 3]])
+    for (const r of a(5)) expect(r.defIgn).toBeUndefined()
+    for (const r of a(6)) expect(r.defIgn).toBeCloseTo(0.4, 9)
   })
 })

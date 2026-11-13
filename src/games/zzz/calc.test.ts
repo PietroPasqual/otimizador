@@ -7,7 +7,7 @@ import { mainStatValue } from './discs'
 import { IDX, type StatKey } from './layout'
 import { agentBase, describeDiscs, prepareZzz, type ZzzOptimizeInput } from './problem'
 import { defaultRows } from './defaults'
-import { applyRowLines, resolveKit } from './kit'
+import { applyRowLines, presetRows, resolveKit } from './kit'
 import { MAX_PROGRESS } from './level'
 import { sampleDiscs } from './sample'
 import { defaultSetControls } from './sets'
@@ -199,8 +199,19 @@ describe('limite superior log-linear', () => {
         ],
       },
     ],
+    [
+      'Abloom que escala com Proficiência e com Maestria (atordoado)',
+      {
+        rows: [
+          { id: 'a', label: 'a', kind: 'anomaly', damageType: 'other', attribute: 'agent', scaling: 'atk', multiplier: 62.5, count: 4, scaleStat: 'anomProf', scalePer: 0.00615, critDmg: 0.4 },
+          { id: 'b', label: 'b', kind: 'anomaly', damageType: 'other', attribute: 'agent', scaling: 'atk', multiplier: 62.5, count: 2, scaleStat: 'anomMas', scalePer: 0.0275, stunScale: 0.5 },
+          { id: 'c', label: 'c', kind: 'standard', damageType: 'basic', attribute: 'agent', scaling: 'atk', multiplier: 300, count: 2 },
+        ],
+        enemy: { def: 953, res: 0, stunned: true, stunMultiplier: 150 },
+      },
+    ],
     // Presets de kit: conversões dependentes de stat (Jane, Phoenix, Velina, Remielle) e crítico de anomalia.
-    ...(['Jane', 'Phoenix', 'Velina', 'Remielle', 'Miyabi', 'YeShunguang', 'Ellen', 'ZhuYuan', 'Yixuan', 'StarlightBilly', 'Norma', 'Harumasa'] as const).map(
+    ...(['Jane', 'Phoenix', 'Velina', 'Remielle', 'Miyabi', 'YeShunguang', 'Ellen', 'ZhuYuan', 'Yixuan', 'StarlightBilly', 'Norma', 'Harumasa', 'Vivian', 'Aria', 'Grace', 'Burnice'] as const).map(
       (agentKey): [string, Partial<ZzzOptimizeInput>] => {
         const kit = resolveKit(agentKey, defaultWengineFor(AGENT_BY_KEY[agentKey]), { ...MAX_PROGRESS, mindscape: 1 }, {})
         return [
@@ -208,7 +219,11 @@ describe('limite superior log-linear', () => {
           {
             agentKey,
             wengineKey: null,
-            rows: applyRowLines(defaultRows(AGENT_BY_KEY[agentKey]), kit.rowLines),
+            // combo do M6 (inclui os Abloom e os golpes extras)
+            rows: applyRowLines(
+              presetRows(agentKey, { ...MAX_PROGRESS, mindscape: 6 })?.map((r, i) => ({ ...r, id: `p${i}` })) ?? defaultRows(AGENT_BY_KEY[agentKey]),
+              kit.rowLines,
+            ),
             buffs: kit.buffs,
             conversions: kit.conversions,
           },
@@ -227,8 +242,8 @@ describe('limite superior log-linear', () => {
         return s / 2147483648
       }
       const all = prep.problem.slots.flatMap((sl) => [...Array(sl.ids.length).keys()].map((i) => sl.stats.subarray(i * dims, (i + 1) * dims)))
-      const A = new Float64Array(8 * dims)
-      const B = new Float64Array(8)
+      const A = new Float64Array(16 * dims)
+      const B = new Float64Array(16)
       let checked = 0
       for (let trial = 0; trial < 400; trial++) {
         const lo = new Float64Array(dims)
