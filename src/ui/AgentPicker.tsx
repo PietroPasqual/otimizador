@@ -2,6 +2,7 @@ import { useEffect, useMemo, useRef, useState } from 'react'
 import { agentIcon } from '../games/zzz/assets'
 import { AGENT_BY_KEY, AGENTS, ATTRIBUTE_LABELS, SPECIALTY_LABELS } from '../games/zzz/data'
 import { ATTRIBUTES, type Attribute, SPECIALTIES, type Specialty } from '../games/zzz/types'
+import { ElementIcon, RankIcon, SpecialtyIcon } from './Art'
 import { ATTRIBUTE_COLOR } from './format'
 
 const SPECS = SPECIALTIES.filter((s) => AGENTS.some((a) => a.specialty === s))
@@ -66,7 +67,12 @@ export function AgentPicker({
       <button type="button" className="we-trigger" onClick={() => setOpen(true)} aria-haspopup="dialog">
         {icon ? <img src={icon} alt="" width={30} height={30} className="ag-trigger-img" /> : <span className="we-trigger-empty" aria-hidden />}
         <span className="we-trigger-name">{current ? current.name : 'Nenhum'}</span>
-        {current && <span className="attr-dot" style={{ background: ATTRIBUTE_COLOR[current.attribute] }} title={ATTRIBUTE_LABELS[current.attribute]} />}
+        {current && (
+          <span className="trigger-icons">
+            <ElementIcon attr={current.attribute} size={18} title />
+            <SpecialtyIcon spec={current.specialty} size={18} title />
+          </span>
+        )}
         <span className="we-caret" aria-hidden>
           ▾
         </span>
@@ -86,6 +92,7 @@ export function AgentPicker({
               <div className="we-chips" role="group" aria-label="Especialidade">
                 {SPECS.map((s) => (
                   <button key={s} type="button" aria-pressed={spec === s} onClick={() => setSpec(spec === s ? null : s)}>
+                    <SpecialtyIcon spec={s} size={16} />
                     {SPECIALTY_LABELS[s]}
                   </button>
                 ))}
@@ -93,7 +100,7 @@ export function AgentPicker({
               <div className="we-chips" role="group" aria-label="Atributo">
                 {ATTRS.map((x) => (
                   <button key={x} type="button" aria-pressed={attr === x} onClick={() => setAttr(attr === x ? null : x)}>
-                    <span className="attr-dot" style={{ background: ATTRIBUTE_COLOR[x] }} />
+                    <ElementIcon attr={x} size={16} />
                     {ATTRIBUTE_LABELS[x]}
                   </button>
                 ))}
@@ -101,6 +108,7 @@ export function AgentPicker({
               <div className="we-chips" role="group" aria-label="Raridade">
                 {(['S', 'A'] as const).map((r) => (
                   <button key={r} type="button" className={`r-${r}`} aria-pressed={rarity === r} onClick={() => setRarity(rarity === r ? null : r)}>
+                    <RankIcon rank={r} size={18} />
                     {r}-rank
                   </button>
                 ))}
@@ -121,10 +129,20 @@ export function AgentPicker({
                 const src = agentIcon(a.key)
                 return (
                   <li key={a.key}>
-                    <button type="button" className={`we-card ag-card r-${a.rarity}`} aria-pressed={a.key === value} onClick={() => choose(a.key)} title={a.name}>
+                    <button
+                      type="button"
+                      className={`we-card ag-card r-${a.rarity}`}
+                      aria-pressed={a.key === value}
+                      onClick={() => choose(a.key)}
+                      title={`${a.name} · ${ATTRIBUTE_LABELS[a.attribute]} · ${SPECIALTY_LABELS[a.specialty]}`}
+                      style={{ ['--el' as string]: ATTRIBUTE_COLOR[a.attribute] }}
+                    >
                       <span className="we-art">
                         {src && <img src={src} alt="" loading="lazy" decoding="async" />}
-                        <span className="ag-attr" style={{ background: ATTRIBUTE_COLOR[a.attribute] }} title={ATTRIBUTE_LABELS[a.attribute]} />
+                        <span className="ag-badges" aria-hidden>
+                          <ElementIcon attr={a.attribute} size={18} />
+                          <SpecialtyIcon spec={a.specialty} size={18} />
+                        </span>
                         {highlight?.has(a.key) && <span className="we-sig">Com discos</span>}
                       </span>
                       <span className="we-name">{a.name}</span>

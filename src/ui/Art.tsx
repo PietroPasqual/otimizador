@@ -1,9 +1,10 @@
 import { useState } from 'react'
-import { agentIcon, discSetImage, wengineImage } from '../games/zzz/assets'
-import { AGENT_BY_KEY, WENGINE_BY_KEY } from '../games/zzz/data'
+import { agentIcon, discSetImage, elementIcon, rankIcon, specialtyIcon, statIcon, wengineImage } from '../games/zzz/assets'
+import { AGENT_BY_KEY, ATTRIBUTE_LABELS, SPECIALTY_LABELS, WENGINE_BY_KEY } from '../games/zzz/data'
 import { type Grade, gradeClass } from '../games/zzz/score'
 import { SET_BY_KEY } from '../games/zzz/sets'
-import { SET_COLOR } from './format'
+import type { AgentData, Attribute, Specialty } from '../games/zzz/types'
+import { ATTRIBUTE_COLOR, SET_COLOR } from './format'
 
 function initials(name: string) {
   return name
@@ -47,6 +48,54 @@ export function GradeBadge({ grade, size = 'm' }: { grade: Grade; size?: 's' | '
   return (
     <span className={`grade grade-${size} g-${gradeClass(grade)}${grade.length > 5 ? ' xlong' : grade.length > 3 ? ' long' : ''}`} aria-label={`Nota ${grade}`}>
       {grade}
+    </span>
+  )
+}
+
+/** Ícone do atributo (Fogo, Gelo...). Sem `title`, é decorativo. */
+export function ElementIcon({ attr, size = 18, title }: { attr: string; size?: number; title?: boolean }) {
+  const src = elementIcon(attr)
+  const label = ATTRIBUTE_LABELS[attr as Attribute] ?? attr
+  if (!src) return <span className="attr-dot" style={{ background: ATTRIBUTE_COLOR[attr] }} aria-hidden />
+  return <img className="ico ico-element" src={src} alt={title ? label : ''} title={title ? label : undefined} width={size} height={size} decoding="async" />
+}
+
+/** Ícone da especialidade (Ataque, Anomalia...). */
+export function SpecialtyIcon({ spec, size = 18, title }: { spec: string; size?: number; title?: boolean }) {
+  const src = specialtyIcon(spec)
+  if (!src) return null
+  const label = SPECIALTY_LABELS[spec as Specialty] ?? spec
+  return <img className="ico ico-spec" src={src} alt={title ? label : ''} title={title ? label : undefined} width={size} height={size} decoding="async" />
+}
+
+/** Selo de rank (S, A, B) com a arte do jogo. */
+export function RankIcon({ rank, size = 22 }: { rank: string; size?: number }) {
+  const src = rankIcon(rank)
+  if (!src) return null
+  return <img className="ico ico-rank" src={src} alt={`${rank}-rank`} title={`${rank}-rank`} width={size} height={size} decoding="async" />
+}
+
+/** Ícone monocromático de stat (ATK, Taxa Crít....), na cor do texto; bônus de dano de atributo usam o ícone colorido do atributo. */
+export function StatIcon({ stat, size = 14 }: { stat: string; size?: number }) {
+  const ic = statIcon(stat)
+  if (!ic) return <span className="ico ico-stat empty" style={{ width: size, height: size }} aria-hidden />
+  if (ic.element) return <img className="ico ico-stat-el" src={ic.src} alt="" width={size} height={size} decoding="async" />
+  return <span className="ico ico-stat" style={{ width: size, height: size, ['--ico' as string]: `url("${ic.src}")` }} aria-hidden />
+}
+
+/** Rank, atributo e especialidade do agente, como as etiquetas da tela de agentes do jogo. */
+export function AgentTags({ agent, size = 20 }: { agent: AgentData; size?: number }) {
+  return (
+    <span className="agent-tags">
+      <RankIcon rank={agent.rarity} size={size + 4} />
+      <span className="agent-tag" style={{ ['--el' as string]: ATTRIBUTE_COLOR[agent.attribute] }}>
+        <ElementIcon attr={agent.attribute} size={size} />
+        {ATTRIBUTE_LABELS[agent.attribute]}
+      </span>
+      <span className="agent-tag">
+        <SpecialtyIcon spec={agent.specialty} size={size} />
+        {SPECIALTY_LABELS[agent.specialty]}
+      </span>
     </span>
   )
 }

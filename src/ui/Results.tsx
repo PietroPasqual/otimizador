@@ -7,7 +7,9 @@ import { SET_BY_KEY } from '../games/zzz/sets'
 import type { Disc } from '../games/zzz/types'
 import { recommendedFor } from '../games/zzz/kit'
 import { isVerified, newScoreCache, scoreBuild } from '../games/zzz/score'
-import { GradeBadge, SetIcon } from './Art'
+import { skillIcon } from '../games/zzz/assets'
+import type { ResolvedRow } from '../games/zzz/calc'
+import { ElementIcon, GradeBadge, SetIcon, StatIcon } from './Art'
 import { fmtCompact, fmtDuration, fmtInt, fmtOne, fmtPct, SET_ABBR } from './format'
 
 function setSummary(discs: Disc[]): string {
@@ -76,22 +78,24 @@ function DiscTable({ discs }: { discs: Disc[] }) {
   )
 }
 
-function Detail({ row, best, rupture, anomaly }: { row: ResultRow; best: number; rupture: boolean; anomaly: boolean }) {
+function Detail({ row, best, rupture, anomaly, config }: { row: ResultRow; best: number; rupture: boolean; anomaly: boolean; config: ResolvedRow[] }) {
   const f = row.detail.finals
-  const stats: [string, string][] = [
-    ['ATK', fmtInt(f[F.atk])],
-    ['HP', fmtInt(f[F.hp])],
-    ['DEF', fmtInt(f[F.def])],
-    ['Taxa Crít.', fmtPct(f[F.crit_])],
-    ['Dano Crít.', fmtPct(f[F.crit_dmg_])],
-    ['PEN Ratio', fmtPct(f[F.pen_])],
-    ['PEN', fmtInt(f[F.pen])],
-    ['Impacto', fmtInt(f[F.impact])],
-    ['Prof. Anomalia', fmtInt(f[F.anomProf])],
-    ['Maestria', fmtInt(f[F.anomMas])],
-    ['Regen. Energia', fmtOne(f[F.enerRegen])],
+  const stats: [string, string, string][] = [
+    ['ATK', fmtInt(f[F.atk]), 'atk'],
+    ['HP', fmtInt(f[F.hp]), 'hp'],
+    ['DEF', fmtInt(f[F.def]), 'def'],
+    ['Taxa Crít.', fmtPct(f[F.crit_]), 'crit_'],
+    ['Dano Crít.', fmtPct(f[F.crit_dmg_]), 'crit_dmg_'],
+    ['PEN Ratio', fmtPct(f[F.pen_]), 'pen_'],
+    ['PEN', fmtInt(f[F.pen]), 'pen'],
+    ['Impacto', fmtInt(f[F.impact]), 'impact'],
+    ['Prof. Anomalia', fmtInt(f[F.anomProf]), 'anomProf'],
+    ['Maestria', fmtInt(f[F.anomMas]), 'anomMas'],
+    ['Regen. Energia', fmtOne(f[F.enerRegen]), 'enerRegen'],
   ]
-  if (rupture) stats.push(['Sheer Force', fmtInt(f[F.sheerForce])])
+  if (rupture) stats.push(['Sheer Force', fmtInt(f[F.sheerForce]), 'sheerForce'])
+  const byId = new Map(config.map((r) => [r.id, r]))
+  const total = row.detail.total || 1
   return (
     <div className="detail">
       <div>
@@ -101,22 +105,34 @@ function Detail({ row, best, rupture, anomaly }: { row: ResultRow; best: number;
       <div>
         <h3>Stats em combate</h3>
         <dl className="statline" style={{ marginTop: 0 }}>
-          {stats.map(([k, v]) => (
+          {stats.map(([k, v, icon]) => (
             <div key={k}>
-              <dt>{k}</dt>
+              <dt>
+                <StatIcon stat={icon} size={13} />
+                {k}
+              </dt>
               <dd>{v}</dd>
             </div>
           ))}
         </dl>
         <h3 style={{ marginTop: 16 }}>Dano por golpe</h3>
-        <ul className="buff-list">
-          {row.detail.rows.map((r) => (
-            <li key={r.id}>
-              <span>{r.label}</span>
-              <span className="val">{fmtInt(r.total)}</span>
-            </li>
-          ))}
-          <li>
+        <ul className="buff-list hit-list">
+          {row.detail.rows.map((r) => {
+            const cfg = byId.get(r.id)
+            const elemental = cfg && (cfg.kind === 'anomaly' || cfg.kind === 'disorder')
+            return (
+              <li key={r.id} style={{ ['--share' as string]: `${(r.total / total) * 100}%` }}>
+                <span className="hit-name">
+                  {cfg && (elemental ? <ElementIcon attr={cfg.attribute} size={18} /> : <img src={skillIcon(cfg.damageType)} alt="" width={20} height={20} className="ico" />)}
+                  {r.label}
+                </span>
+                <span className="val">
+                  {fmtInt(r.total)} <small className="muted">{fmtPct(r.total / total)}</small>
+                </span>
+              </li>
+            )
+          })}
+          <li className="hit-total">
             <span>Total{best > 0 && row.value < best ? `, ${fmtPct(row.value / best - 1)} vs. o 1º` : ''}</span>
             <span className="val">{fmtInt(row.detail.total)}</span>
           </li>
@@ -183,7 +199,7 @@ export function Results({ outcome }: { outcome: OptimizeOutcome }) {
           </li>
         ))}
       </ol>
-      {active && <Detail row={active} best={best} rupture={rupture} anomaly={anomaly} />}
+      {active && <Detail row={active} best={best} rupture={rupture} anomaly={anomaly} config={outcome.prep.config.rows} />}
     </>
   )
 }

@@ -3,6 +3,7 @@ import { signatureWengine, wengineImage } from '../games/zzz/assets'
 import { SPECIALTY_LABELS, WENGINE_BY_KEY, WENGINES } from '../games/zzz/data'
 import { prydwenEntry } from '../games/zzz/prydwenScore'
 import { type AgentData, SPECIALTIES, type Specialty } from '../games/zzz/types'
+import { RankIcon, SpecialtyIcon } from './Art'
 
 const RARITIES = ['S', 'A', 'B'] as const
 type Rarity = (typeof RARITIES)[number]
@@ -73,7 +74,12 @@ export function WenginePicker({
       <button type="button" className={`we-trigger${offSpec ? ' off' : ''}`} onClick={openPicker} aria-haspopup="dialog">
         {img ? <img src={img} alt="" width={30} height={30} /> : <span className="we-trigger-empty" aria-hidden />}
         <span className="we-trigger-name">{current ? current.name : 'Sem W-Engine'}</span>
-        {current && <span className={`we-r r-${current.rarity}`}>{current.rarity}</span>}
+        {current && (
+          <span className="trigger-icons">
+            <SpecialtyIcon spec={current.type} size={18} title />
+            <span className={`we-r r-${current.rarity}`}>{current.rarity}</span>
+          </span>
+        )}
         <span className="we-caret" aria-hidden>
           ▾
         </span>
@@ -99,6 +105,7 @@ export function WenginePicker({
                 )}
                 {SPECS_WITH_ENGINES.map((s) => (
                   <button key={s} type="button" aria-pressed={spec === s} onClick={() => setSpec(spec === s ? null : s)}>
+                    <SpecialtyIcon spec={s} size={16} />
                     {SPECIALTY_LABELS[s]}
                   </button>
                 ))}
@@ -106,6 +113,7 @@ export function WenginePicker({
               <div className="we-chips" role="group" aria-label="Raridade">
                 {RARITIES.map((r) => (
                   <button key={r} type="button" className={`r-${r}`} aria-pressed={rarity === r} onClick={() => setRarity(rarity === r ? null : r)}>
+                    <RankIcon rank={r} size={18} />
                     {r}-rank
                   </button>
                 ))}
@@ -128,6 +136,9 @@ export function WenginePicker({
                       <span className="we-art">
                         {src && <img src={src} alt="" loading="lazy" decoding="async" />}
                         {w.key === signature && <span className="we-sig">Assinatura</span>}
+                        <span className="ag-badges" aria-hidden>
+                          <SpecialtyIcon spec={w.type} size={18} />
+                        </span>
                       </span>
                       <span className="we-name">{w.name}</span>
                     </button>
