@@ -1,0 +1,228 @@
+import type { InitialStats } from './calc'
+import { WENGINE_BY_KEY } from './data'
+import raw from './data/prydwenBuilds.json'
+import { BUILD_GRADES, type BuildScore, type Grade, gradeOf, setsOf } from './score'
+import type { Disc, DiscMainKey } from './types'
+
+/**
+ * Nota composta da build. A HoYoverse não tem nota oficial; os sites usam Crit Value, contagem de rolls úteis e, só no
+ * Fribbels (HSR), o dano contra um benchmark. Aqui os eixos são:
+ *  - Dano: dano do combo no cenário de referência contra o benchmark e a build perfeita (score.ts).
+ *  - Discos: rolls úteis de cada disco contra o máximo possível para o agente (Crit Value e rolls úteis).
+ *  - Metas de stat: "Best Endgame Stats (Level 60)" da aba Build do Prydwen.
+ *  - Recomendada: sets, mains dos discos 4/5/6 e W-Engine da aba Build do Prydwen.
+ * Dados de https://www.prydwen.gg/zenless/characters/<agente>, lidos em 12/11/2026 (scripts/extract-prydwen-builds.py).
+ */
+
+export type TargetStat = 'atk' | 'hp' | 'def' | 'impact' | 'anomProf' | 'anomMas' | 'crit_' | 'crit_dmg_' | 'pen_'
+
+export interface PrydwenTarget {
+  stat: TargetStat
+  min: number
+  max: number | null
+  optional: boolean
+  /** Passar da meta atrapalha (ex.: Taxa Crít. que estouraria o teto). */
+  cap: boolean
+  text: string
+}
+
+interface PrydwenBuild {
+  label: string | null
+  mains: Partial<Record<'4' | '5' | '6', DiscMainKey[][]>>
+  subs: string[][]
+}
+
+interface PrydwenEntry {
+  slug: string
+  engines: { name: string; key: string | null; refine: number; perf: number }[]
+  sets: { name: string; key: string | null; pcs: number; perf: number }[]
+  twoPc: { name: string; key: string }[]
+  builds: PrydwenBuild[]
+  targets: PrydwenTarget[]
+  alternatives?: TargetStat[][]
+}
+
+const DATA = (raw as unknown as { agents: Record<string, PrydwenEntry> }).agents
+export const prydwenEntry = (agentKey: string): PrydwenEntry | null => DATA[agentKey] ?? null
+
+// ------------------------------------------------------------------------------------------------ metas de stat
+
+export interface TargetItem {
+  target: PrydwenTarget
+  current: number
+  /** 0 a 1: quanto da meta (mínimo) a build alcança. */
+  progress: number
+  met: boolean
+  weight: number
+  /** Meta de uma alternativa ("escolha 1"): só a melhor alternativa conta. */
+  alt: number | null
+}
+
+export interface TargetsReport {
+  /** 0 a 1. */
+  value: number
+  items: TargetItem[]
+}
+
+const itemWeight = (t: PrydwenTarget) => (t.optional ? 0.5 : t.stat === 'hp' || t.stat === 'def' ? 0.5 : 1)
+
+function progressOf(t: PrydwenTarget, v: number): number {
+  if (t.min <= 0) return 1
+  if (t.cap && v > t.min) return Math.max(0, 1 - (v - t.min) / t.min)
+  return Math.max(0, Math.min(1, v / t.min))
+}
+
+export function scoreTargets(agentKey: string, stats: InitialStats): TargetsReport | null {
+  const e = prydwenEntry(agentKey)
+  if (!e || e.targets.length === 0) return null
+  const alts = e.alternatives ?? []
+  const altOf = (s: TargetStat) => alts.findIndex((g) => g.includes(s))
+  const items: TargetItem[] = e.targets.map((t) => {
+    const current = stats[t.stat]
+    const progress = progressOf(t, current)
+    return { target: t, current, progress, met: progress >= 0.999 || (t.max === null && current >= t.min), weight: itemWeight(t), alt: altOf(t.stat) >= 0 ? altOf(t.stat) : null }
+  })
+  const mean = (xs: TargetItem[]) => {
+    const w = xs.reduce((a, x) => a + x.weight, 0)
+    return w > 0 ? { value: xs.reduce((a, x) => a + x.weight * x.progress, 0) / w, weight: w } : null
+  }
+  const base = mean(items.filter((x) => x.alt === null))
+  const groups = alts.map((_, i) => mean(items.filter((x) => x.alt === i))).filter((g): g is { value: number; weight: number } => !!g)
+  const best = groups.length ? groups.reduce((a, b) => (b.value > a.value ? b : a)) : null
+  const parts = [base, best].filter((p): p is { value: number; weight: number } => !!p)
+  const w = parts.reduce((a, p) => a + p.weight, 0)
+  return { value: w > 0 ? parts.reduce((a, p) => a + p.weight * p.value, 0) / w : 0, items }
+}
+
+// ------------------------------------------------------------------------------------------------ build recomendada
+
+const TIER_SCORE = [1, 0.85, 0.7, 0.55]
+const NOT_LISTED_MAIN = 0.25
+
+export interface MainCheck {
+  slot: '4' | '5' | '6'
+  main: DiscMainKey | null
+  /** Posição na ordem do Prydwen (0 = a melhor); null = não listada ou sem disco. */
+  tier: number | null
+  score: number
+}
+
+export interface RecommendedReport {
+  value: number
+  sets: { score: number; four: string | null; listed: boolean }
+  mains: MainCheck[]
+  engine: { score: number; listed: boolean; perf: number | null; best: string | null } | null
+}
+
+function mainTier(build: PrydwenBuild, slot: '4' | '5' | '6', main: DiscMainKey | null): number | null {
+  if (!main) return null
+  const idx = (build.mains[slot] ?? []).findIndex((tier) => tier.includes(main))
+  return idx >= 0 ? idx : null
+}
+
+const mainScore = (tier: number | null, hasList: boolean) => (!hasList ? 1 : tier === null ? NOT_LISTED_MAIN : TIER_SCORE[Math.min(tier, TIER_SCORE.length - 1)])
+
+export function scoreRecommended(agentKey: string, discs: Disc[], wengineKey: string | null): RecommendedReport | null {
+  const e = prydwenEntry(agentKey)
+  if (!e) return null
+  // sets: o 4p listado vale a performance relativa dele; 4p só na lista de 2p vale 0,9; fora da lista, 0,4
+  const own = setsOf(discs)
+  const listedFour = new Map(e.sets.filter((s) => s.key).map((s) => [s.key!, s.perf]))
+  const twoKeys = new Set(e.twoPc.map((t) => t.key))
+  const inAny = (k: string) => listedFour.has(k) || twoKeys.has(k)
+  let setScore: number
+  let listed: boolean
+  if (own.four) {
+    const four = listedFour.has(own.four) ? Math.min(1, (listedFour.get(own.four) ?? 100) / 100) : twoKeys.has(own.four) ? 0.9 : 0.4
+    const rest = own.two.length ? own.two.filter(inAny).length / own.two.length : 1
+    setScore = own.two.length ? 0.8 * four + 0.2 * (0.6 + 0.4 * rest) : four
+    listed = inAny(own.four)
+  } else if (own.two.length) {
+    const ok = own.two.filter(inAny).length / own.two.length
+    setScore = 0.4 + 0.4 * ok
+    listed = ok > 0
+  } else {
+    setScore = 0
+    listed = false
+  }
+  // mains: a melhor das builds do Prydwen para o conjunto de discos
+  const slotMain = (slot: '4' | '5' | '6') => discs.find((d) => d.slotKey === slot)?.mainStatKey ?? null
+  const evalBuild = (b: PrydwenBuild): MainCheck[] =>
+    (['4', '5', '6'] as const).map((slot) => {
+      const main = slotMain(slot)
+      const tier = mainTier(b, slot, main)
+      return { slot, main, tier, score: main ? mainScore(tier, (b.mains[slot] ?? []).length > 0) : 0 }
+    })
+  const options = e.builds.length ? e.builds.map(evalBuild) : [evalBuild({ label: null, mains: {}, subs: [] })]
+  const mains = options.reduce((a, b) => (b.reduce((s, x) => s + x.score, 0) > a.reduce((s, x) => s + x.score, 0) ? b : a))
+  const mainsValue = mains.reduce((s, x) => s + x.score, 0) / 3
+  // W-Engine: performance relativa da lista (a melhor entrada daquele W-Engine) sobre a melhor da lista
+  let engine: RecommendedReport['engine'] = null
+  if (e.engines.length) {
+    const top = Math.max(...e.engines.map((x) => x.perf))
+    const mine = wengineKey ? e.engines.filter((x) => x.key === wengineKey) : []
+    const perf = mine.length ? Math.max(...mine.map((x) => x.perf)) : null
+    const bestEntry = e.engines.reduce((a, b) => (b.perf > a.perf ? b : a))
+    engine = {
+      score: perf !== null ? Math.min(1, perf / top) : wengineKey ? 0.5 : 0,
+      listed: perf !== null,
+      perf,
+      best: WENGINE_BY_KEY[bestEntry.key ?? '']?.name ?? bestEntry.name,
+    }
+  }
+  const parts: [number, number][] = [
+    [setScore, 0.4],
+    [mainsValue, 0.4],
+    ...(engine ? ([[engine.score, 0.2]] as [number, number][]) : []),
+  ]
+  const w = parts.reduce((a, p) => a + p[1], 0)
+  return { value: parts.reduce((a, p) => a + p[0] * p[1], 0) / w, sets: { score: setScore, four: own.four, listed }, mains, engine }
+}
+
+// ------------------------------------------------------------------------------------------------ nota composta
+
+export type AxisKey = 'damage' | 'discs' | 'targets' | 'recommended'
+
+export interface CompositeAxis {
+  key: AxisKey
+  label: string
+  /** Na escala da nota da build: 1 = build forte e realista (100%), até 2 só no eixo de dano. */
+  value: number
+  weight: number
+  grade: Grade
+  detail: string
+}
+
+export interface Composite {
+  overall: number
+  grade: Grade
+  axes: CompositeAxis[]
+  targets: TargetsReport | null
+  recommended: RecommendedReport | null
+}
+
+/** Pesos dos eixos; um eixo sem dados (agente fora do Prydwen, sem discos) sai e os outros são renormalizados. */
+export const AXIS_WEIGHTS: Record<AxisKey, number> = { damage: 0.45, discs: 0.1, targets: 0.25, recommended: 0.2 }
+/** Média de rolls úteis dos discos que vale 100% no eixo de discos (nota SS por disco). */
+export const DISC_AXIS_REF = 0.6
+
+export function compositeScore(score: BuildScore | null, targets: TargetsReport | null, recommended: RecommendedReport | null): Composite | null {
+  if (!score) return null
+  const axes: CompositeAxis[] = []
+  const add = (key: AxisKey, label: string, value: number, detail: string) => axes.push({ key, label, value, weight: AXIS_WEIGHTS[key], grade: gradeOf(value, BUILD_GRADES, score.verified), detail })
+  add('damage', 'Dano', score.normalized, `${Math.round(score.ofBenchmark * 100)}% do benchmark, ${Math.round(score.ofPerfect * 100)}% da perfeita`)
+  const owned = score.discs.length ? score.discs.reduce((a, d) => a + d.ratio, 0) / score.discs.length : 0
+  if (score.discs.length) {
+    const v = Math.min(1.5, owned / DISC_AXIS_REF)
+    add('discs', 'Discos', v, `${score.usefulRolls.toFixed(1)} rolls úteis de ${score.discs.length * 9}, valor crítico ${(score.critValue * 100).toFixed(1)}`)
+  }
+  if (targets) {
+    const met = targets.items.filter((t) => t.met).length
+    add('targets', 'Metas de stat (Prydwen)', targets.value, `${met} de ${targets.items.length} metas atingidas`)
+  }
+  if (recommended) add('recommended', 'Build recomendada (Prydwen)', recommended.value, 'sets, mains dos discos 4/5/6 e W-Engine')
+  const w = axes.reduce((a, x) => a + x.weight, 0)
+  const overall = axes.reduce((a, x) => a + x.weight * x.value, 0) / w
+  return { overall, grade: gradeOf(overall, BUILD_GRADES, score.verified), axes, targets, recommended }
+}
+

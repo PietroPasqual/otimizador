@@ -1,0 +1,156 @@
+import { describe, expect, it } from 'vitest'
+import { evaluateAgent } from '../../app/evaluate'
+import { useStore } from '../../state/store'
+import type { InitialStats } from './calc'
+import { AGENTS, WENGINES } from './data'
+import { SLOT_MAIN_KEYS } from './discs'
+import { AXIS_WEIGHTS, compositeScore, prydwenEntry, scoreRecommended, scoreTargets } from './prydwenScore'
+import { sampleInventory } from './sampleBuilds'
+import { BUILD_GRADES, gradeOf } from './score'
+import { SET_BY_KEY } from './sets'
+import type { Disc, DiscMainKey, DiscSlot } from './types'
+
+const stats = (over: Partial<InitialStats> = {}): InitialStats => ({
+  atk: 0,
+  hp: 0,
+  def: 0,
+  crit_: 0,
+  crit_dmg_: 0,
+  pen_: 0,
+  pen: 0,
+  anomProf: 0,
+  anomMas: 0,
+  impact: 0,
+  enerRegen: 0,
+  ...over,
+})
+
+const disc = (slot: DiscSlot, setKey: string, main: DiscMainKey): Disc => ({ id: `t${slot}`, setKey, slotKey: slot, level: 15, rarity: 'S', mainStatKey: main, substats: [], location: 'X' })
+const wengine = (name: string) => WENGINES.find((w) => w.name === name)!.key
+
+describe('dados do Prydwen (aba Build, 12/11/2026)', () => {
+  it('os 62 agentes têm W-Engines, sets e metas, e todos os mains são válidos no slot', () => {
+    expect(AGENTS).toHaveLength(62)
+    for (const a of AGENTS) {
+      const e = prydwenEntry(a.key)
+      expect(e, a.key).toBeTruthy()
+      expect(e!.targets.length, `${a.key} metas`).toBeGreaterThan(0)
+      expect(e!.builds.length, `${a.key} builds`).toBeGreaterThan(0)
+      for (const b of e!.builds) {
+        for (const slot of ['4', '5', '6'] as const) {
+          expect((b.mains[slot] ?? []).length, `${a.key} disco ${slot}`).toBeGreaterThan(0)
+          for (const tier of b.mains[slot]!) for (const m of tier) expect(SLOT_MAIN_KEYS[slot], `${a.key} ${slot} ${m}`).toContain(m)
+        }
+      }
+      for (const s of [...e!.sets, ...e!.twoPc]) expect(s.key ? SET_BY_KEY[s.key] : null, `${a.key} ${s.name}`).toBeTruthy()
+      for (const w of e!.engines) expect(WENGINES.some((x) => x.key === w.key), `${a.key} ${w.name}`).toBe(true)
+    }
+  })
+
+  it('metas lidas: Phoenix 330-420 de Proficiência e 255 de Maestria; Claret 128,9% de Taxa Crít.; Caesar com alternativas', () => {
+    const ph = prydwenEntry('Phoenix')!.targets
+    expect(ph.find((t) => t.stat === 'anomProf')).toMatchObject({ min: 330, max: 420 })
+    expect(ph.find((t) => t.stat === 'anomMas')).toMatchObject({ min: 255, max: null })
+    expect(prydwenEntry('Claret')!.targets.find((t) => t.stat === 'crit_')!.min).toBeCloseTo(1.289, 6)
+    expect(prydwenEntry('Caesar')!.alternatives).toEqual([['anomProf', 'anomMas'], ['crit_', 'crit_dmg_']])
+    const sig = prydwenEntry('Sigrid')!.targets.find((t) => t.stat === 'crit_')!
+    expect(sig.min).toBeCloseTo(0.338, 9)
+    expect(sig.cap).toBe(true)
+  })
+})
+
+describe('eixo de metas de stat', () => {
+  it('todas as metas atingidas dá 100%; nenhuma dá 0%; metade da meta dá a metade', () => {
+    const full = stats({ atk: 2500, hp: 9500, def: 750, anomProf: 330, anomMas: 255 })
+    expect(scoreTargets('Phoenix', full)!.value).toBeCloseTo(1, 9)
+    expect(scoreTargets('Phoenix', stats())!.value).toBe(0)
+    const half = scoreTargets('Phoenix', stats({ atk: 1200, hp: 4750, def: 375, anomProf: 165, anomMas: 127.5 }))!
+    expect(half.value).toBeCloseTo(0.5, 2)
+    expect(half.items.every((i) => !i.met)).toBe(true)
+  })
+
+  it('passar da meta não pune, exceto onde passar estoura um teto (Sigrid: Taxa Crít. 33,8%)', () => {
+    const ok = scoreTargets('Phoenix', stats({ atk: 5000, hp: 20000, def: 2000, anomProf: 600, anomMas: 400 }))!
+    expect(ok.value).toBeCloseTo(1, 9)
+    const sig = (cr: number) => scoreTargets('Sigrid', stats({ atk: 3000, hp: 9500, def: 750, crit_: cr, crit_dmg_: 1.5 }))!.items.find((i) => i.target.stat === 'crit_')!.progress
+    expect(sig(0.338)).toBeCloseTo(1, 9)
+    expect(sig(0.5)).toBeLessThan(1)
+    expect(sig(0.676)).toBeCloseTo(0, 9)
+  })
+
+  it('alternativas ("escolha 1"): só vale a melhor (Caesar: Proficiência/Maestria ou Taxa/Dano Crít.)', () => {
+    const base = { atk: 1400, hp: 12000, def: 1000, impact: 145 }
+    const crit = scoreTargets('Caesar', stats({ ...base, crit_: 0.5, crit_dmg_: 1 }))!.value
+    const ap = scoreTargets('Caesar', stats({ ...base, anomProf: 250, anomMas: 87 }))!.value
+    const none = scoreTargets('Caesar', stats(base))!.value
+    expect(crit).toBeCloseTo(1, 9)
+    expect(ap).toBeCloseTo(1, 9)
+    expect(none).toBeLessThan(1)
+  })
+})
+
+describe('eixo da build recomendada', () => {
+  const phoenixDiscs = (over: Partial<Record<DiscSlot, [string, DiscMainKey]>> = {}) => {
+    const base: Record<DiscSlot, [string, DiscMainKey]> = {
+      '1': ['FreedomBlues', 'hp'],
+      '2': ['FreedomBlues', 'atk'],
+      '3': ['FreedomBlues', 'def'],
+      '4': ['FreedomBlues', 'anomProf'],
+      '5': ['PhaethonsMelody', 'fire_dmg_'],
+      '6': ['PhaethonsMelody', 'anomMas_'],
+    }
+    return (['1', '2', '3', '4', '5', '6'] as DiscSlot[]).map((s) => disc(s, ...(over[s] ?? base[s])))
+  }
+
+  it('Phoenix com Freedom Blues 4p + Phaethon 2p, mains do Prydwen e o W-Engine melhor da lista: 100%', () => {
+    const r = scoreRecommended('Phoenix', phoenixDiscs(), wengine('Plume of Rebirth'))!
+    expect(r.value).toBeCloseTo(1, 9)
+    expect(r.mains.map((m) => m.tier)).toEqual([0, 0, 0])
+    expect(r.engine).toMatchObject({ listed: true, score: 1 })
+  })
+
+  it('main fora da lista cai, na ordem do Prydwen perde um pouco (Fire DMG > PEN > ATK) e W-Engine fora da lista vale 0,5', () => {
+    const pen = scoreRecommended('Phoenix', phoenixDiscs({ '5': ['PhaethonsMelody', 'pen_'] }), wengine('Plume of Rebirth'))!
+    const bad = scoreRecommended('Phoenix', phoenixDiscs({ '5': ['PhaethonsMelody', 'hp_'] }), wengine('Plume of Rebirth'))!
+    expect(pen.mains[1]).toMatchObject({ tier: 1, score: 0.85 })
+    expect(bad.mains[1]).toMatchObject({ tier: null, score: 0.25 })
+    expect(pen.value).toBeLessThan(1)
+    expect(bad.value).toBeLessThan(pen.value)
+    const off = scoreRecommended('Phoenix', phoenixDiscs(), wengine('Big Cylinder'))!
+    expect(off.engine).toMatchObject({ listed: false, score: 0.5 })
+  })
+
+  it('um set 4p que o Prydwen lista pesa pela performance relativa; fora da lista pesa menos', () => {
+    const feathered = phoenixDiscs({ '1': ['FeatheredFate', 'hp'], '2': ['FeatheredFate', 'atk'], '3': ['FeatheredFate', 'def'], '4': ['FeatheredFate', 'anomProf'] })
+    const f = scoreRecommended('Phoenix', feathered, wengine('Plume of Rebirth'))!
+    const blues = scoreRecommended('Phoenix', phoenixDiscs(), wengine('Plume of Rebirth'))!
+    // 4p com 98,76% do Freedom Blues (peso 0,8) + 2p listado (0,2)
+    expect(f.sets.score).toBeCloseTo(0.8 * 0.9876 + 0.2, 6)
+    expect(f.sets.score).toBeLessThan(blues.sets.score)
+    const other = phoenixDiscs({ '1': ['WoodpeckerElectro', 'hp'], '2': ['WoodpeckerElectro', 'atk'], '3': ['WoodpeckerElectro', 'def'], '4': ['WoodpeckerElectro', 'anomProf'] })
+    expect(scoreRecommended('Phoenix', other, wengine('Plume of Rebirth'))!.sets.listed).toBe(false)
+  })
+})
+
+describe('nota composta', () => {
+  it('a média ponderada dos eixos vira a nota, e o eixo sem dados sai e os outros se renormalizam', () => {
+    const inv = sampleInventory(5)
+    const state = { ...useStore.getState(), discs: inv.discs }
+    const ev = evaluateAgent(state, 'Ellen')
+    expect(ev.composite).toBeTruthy()
+    const c = ev.composite!
+    expect(c.axes.map((a) => a.key)).toEqual(['damage', 'discs', 'targets', 'recommended'])
+    const w = c.axes.reduce((s, a) => s + a.weight, 0)
+    expect(w).toBeCloseTo(Object.values(AXIS_WEIGHTS).reduce((s, x) => s + x, 0), 9)
+    expect(c.overall).toBeCloseTo(c.axes.reduce((s, a) => s + a.weight * a.value, 0) / w, 9)
+    expect(c.grade).toBe(gradeOf(c.overall, BUILD_GRADES, ev.score!.verified))
+    expect(c.axes[0].value).toBeCloseTo(ev.score!.normalized, 9)
+    const noPrydwen = compositeScore(ev.score, null, null)!
+    expect(noPrydwen.axes.map((a) => a.key)).toEqual(['damage', 'discs'])
+    expect(noPrydwen.overall).toBeCloseTo((AXIS_WEIGHTS.damage * ev.score!.normalized + AXIS_WEIGHTS.discs * noPrydwen.axes[1].value) / (AXIS_WEIGHTS.damage + AXIS_WEIGHTS.discs), 9)
+  })
+
+  it('sem discos equipados não há nota', () => {
+    expect(evaluateAgent({ ...useStore.getState(), discs: [] }, 'Ellen').composite).toBeNull()
+  })
+})

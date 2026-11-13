@@ -4,6 +4,7 @@ import { defaultRows } from '../games/zzz/defaults'
 import type { AgentProgress } from '../games/zzz/level'
 import { describeDiscs, prepareZzz } from '../games/zzz/problem'
 import { recommendedFor, type ResolvedKit } from '../games/zzz/kit'
+import { type Composite, compositeScore, scoreRecommended, scoreTargets } from '../games/zzz/prydwenScore'
 import { type BuildScore, isVerified, scoreBuild } from '../games/zzz/score'
 import { equippedDiscs } from '../games/zzz/team'
 import type { Disc } from '../games/zzz/types'
@@ -19,6 +20,8 @@ export interface Evaluation {
   /** Stats da ficha, sem os bônus de combate. */
   initial: InitialStats | null
   score: BuildScore | null
+  /** Nota composta: dano, discos, metas de stat e build recomendada do Prydwen. */
+  composite: Composite | null
   error: string | null
   teamMode: boolean
   rowCount: number
@@ -50,15 +53,18 @@ export function evaluateAgent(state: AppState, agentKey: string): Evaluation {
     progress: state.progressByAgent[agentKey] ?? null,
     kit: kitFor(s),
   }
-  if (!discs.length) return { ...base, detail: null, initial: null, score: null, error: null }
+  if (!discs.length) return { ...base, detail: null, initial: null, score: null, composite: null, error: null }
   try {
     const input = buildInput(s, teamContext(s))
     const prep = prepareZzz({ ...input, discs: [] })
     const rec = recommendedFor(agentKey)
     const detail = describeDiscs(prep, discs)
-    return { ...base, detail, initial: initialStats(detail.full, prep.config.base), score: scoreBuild(prep, discs, undefined, rec, { verified: isVerified(discs) }), error: null }
+    const initial = initialStats(detail.full, prep.config.base)
+    const score = scoreBuild(prep, discs, undefined, rec, { verified: isVerified(discs) })
+    const composite = compositeScore(score, scoreTargets(agentKey, initial), scoreRecommended(agentKey, discs, s.wengineKey))
+    return { ...base, detail, initial, score, composite, error: null }
   } catch (e) {
-    return { ...base, detail: null, initial: null, score: null, error: e instanceof Error ? e.message : String(e) }
+    return { ...base, detail: null, initial: null, score: null, composite: null, error: e instanceof Error ? e.message : String(e) }
   }
 }
 
