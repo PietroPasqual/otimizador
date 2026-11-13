@@ -27,7 +27,10 @@ const MANUAL_FIELDS: { key: keyof TeammateStats; label: string; pct?: boolean }[
 
 /** `bench`: colega do cenário de referência da avaliação de builds (stats fixos, nunca os discos da conta). */
 export function Teammate({ index, config, view, bench }: { index: number; config: TeammateConfig; view?: TeammateKitView; bench?: boolean }) {
-  const update = useStore((s) => (bench ? s.updateBenchTeammate : s.updateTeammate))
+  const updateBench = useStore((s) => s.updateBenchTeammate)
+  const updateOpt = useStore((s) => s.updateTeammate)
+  const mainAgent = useStore((s) => s.agentKey)
+  const update = (i: number, patch: Partial<TeammateConfig>) => (bench ? updateBench(mainAgent, i, patch) : updateOpt(i, patch))
   const state = useStore()
   const mainKey = useStore((s) => s.agentKey)
   const discs = useStore((s) => s.discs)

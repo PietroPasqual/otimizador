@@ -7,7 +7,7 @@ import { benchmarkReference } from '../games/zzz/score'
 import type { TeammateConfig } from '../games/zzz/team'
 import type { EnemyConfig } from '../games/zzz/types'
 import { accountProgress, type AgentProgress } from '../games/zzz/level'
-import type { AppState } from '../state/store'
+import { type AppState, benchFor } from '../state/store'
 import { stateFor } from './evaluate'
 import { buildInput, teamContext } from './optimize'
 
@@ -62,8 +62,8 @@ export function benchStatsFor(state: AppState, agentKey: string, wengineKey: str
 /** Mindscape e refino do colega no cenário (padrão M0 e R1): vêm da configuração do time, não da conta. */
 export const teammateProgress = (t: TeammateConfig): AgentProgress => accountProgress(t.mindscape ?? 0, t.refine ?? 1)
 
-/** Time do cenário: sempre o que o usuário configurou (começa com o time inicial). */
-export const benchTeamFor = (state: AppState): TeammateConfig[] => state.benchTeam
+/** Time e Bangboo do cenário do agente: o que o usuário editou ou, sem edição, o da regra do agente (teamRules.ts). */
+export const benchSetupFor = (state: AppState, agentKey: string) => benchFor(state.benchByAgent, agentKey)
 
 /** Colega do cenário: 'benchmark' vira stats fixos da build de benchmark dele; 'manual' fica como o usuário digitou. */
 export function resolveBenchTeammate(state: AppState, t: TeammateConfig): TeammateConfig {
@@ -77,10 +77,11 @@ export function resolveBenchTeammate(state: AppState, t: TeammateConfig): Teamma
  * da conta). O agente avaliado sai do time se estiver nele. Buffs extras do otimizador não entram; só os do Bangboo.
  */
 export function benchmarkScenario(state: AppState, agentKey: string): AppState {
-  const team = benchTeamFor(state).filter((t) => t.agentKey && t.agentKey !== agentKey)
+  const setup = benchSetupFor(state, agentKey)
+  const team = setup.team.filter((t) => t.agentKey && t.agentKey !== agentKey)
   const teammates = team.map((t) => resolveBenchTeammate(state, t))
   const progressByAgent = { ...state.progressByAgent, ...Object.fromEntries(team.map((t) => [t.agentKey!, teammateProgress(t)])) }
-  const bb = state.benchBangboo
+  const bb = setup.bangboo
   const manualBuffs = bb.buffs.filter((b) => b.value).map((b) => ({ ...b, label: `Bangboo${bb.name ? ` ${bb.name}` : ''}: ${b.label || 'bônus'}` }))
   return { ...state, mode: 'team', teammates, progressByAgent, manualBuffs, enemy: BENCH_ENEMY }
 }

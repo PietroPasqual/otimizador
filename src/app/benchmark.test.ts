@@ -1,8 +1,12 @@
 import { describe, expect, it } from 'vitest'
 import { sampleInventory } from '../games/zzz/sampleBuilds'
+import { AGENT_BY_KEY } from '../games/zzz/data'
+import { ruleTeam, ruleTeammates, teamRuleText } from '../games/zzz/teamRules'
 import { useStore } from '../state/store'
 import { BENCH_ENEMY, benchmarkScenario, benchStatsFor } from './benchmark'
-import { evaluateAgent } from './evaluate'
+import { DEFAULT_KIT_OPTIONS, resolveKit } from '../games/zzz/kit'
+import { evaluateAgent, stateFor } from './evaluate'
+import { kitFor } from './optimize'
 
 const base = () => useStore.getState()
 
@@ -30,9 +34,28 @@ describe('cenário de referência da avaliação de builds', () => {
     }
   })
 
-  it('o agente avaliado sai do time quando é um dos colegas de referência', () => {
+  it('o agente avaliado nunca é colega de si mesmo: Lycaon (atordoador) recebe atacante e suporte', () => {
     const sc = benchmarkScenario(base(), 'Lycaon')
-    expect(sc.teammates.map((t) => t.agentKey)).toEqual(['AstraYao'])
+    expect(sc.teammates.map((t) => t.agentKey)).toEqual(['Ellen', 'AstraYao'])
+  })
+
+  it('regras por agente: Remielle usa 3 agentes de Anomalia; atacante usa atordoador e suporte', () => {
+    const rem = ruleTeammates('Remielle')
+    expect(rem).toHaveLength(2)
+    expect(rem).not.toContain('Remielle')
+    for (const k of rem) expect(AGENT_BY_KEY[k].specialty).toBe('anomaly')
+    expect(teamRuleText('Remielle')).toBe('3 agentes de Anomalia (o agente + 2)')
+    const ellen = ruleTeammates('Ellen').map((k) => AGENT_BY_KEY[k].specialty)
+    expect(ellen).toEqual(['stun', 'support'])
+    // o cenário usa a regra do agente, e cada agente tem o seu time
+    expect(benchmarkScenario(base(), 'Remielle').teammates.map((t) => t.agentKey)).toEqual(rem)
+    expect(benchmarkScenario(base(), 'Ellen').teammates.map((t) => t.agentKey)).not.toEqual(rem)
+  })
+
+  it('o time editado de um agente não muda o de outro', () => {
+    const edited = { ...base(), benchByAgent: { Ellen: { team: [], bangboo: { name: '', buffs: [] } } } }
+    expect(benchmarkScenario(edited, 'Ellen').teammates).toHaveLength(0)
+    expect(benchmarkScenario(edited, 'Jane').teammates.length).toBeGreaterThan(0)
   })
 
   it('a nota de um agente não muda com os discos que os colegas têm na conta', () => {
@@ -54,9 +77,22 @@ describe('cenário de referência da avaliação de builds', () => {
     const inv = sampleInventory(5)
     const discs = inv.discs.filter((d) => d.location === 'Ellen')
     const none = evaluateAgent({ ...base(), discs }, 'Ellen')
-    const withBb = { ...base(), discs, benchBangboo: { name: 'Teste', buffs: [{ id: 'x', label: 'ATK', stat: 'c_atk_' as const, value: 0.3 }] } }
+    const withBb = { ...base(), discs, benchByAgent: { Ellen: { team: ruleTeam('Ellen'), bangboo: { name: 'Teste', buffs: [{ id: 'x', label: 'ATK', stat: 'c_atk_' as const, value: 0.3 }] } } } }
     const sc = benchmarkScenario(withBb, 'Ellen')
     expect(sc.manualBuffs.map((b) => b.label)).toEqual(['Bangboo Teste: ATK'])
     expect(evaluateAgent(withBb, 'Ellen').detail!.total).toBeGreaterThan(none.detail!.total * 1.05)
+  })
+
+  it('Remielle: o ATK do time é 6% / 12% / 40% do ATK inicial com 1 / 2 / 3 agentes de Anomalia (regra de 3 anomalias = 40%)', () => {
+    const pct = (team: string[]) => {
+      const kit = resolveKit('Remielle', null, undefined, { ...DEFAULT_KIT_OPTIONS, team: team.map((k) => AGENT_BY_KEY[k]) })
+      return kit.lines.find((l) => l.conversion)?.conversion?.b
+    }
+    expect(pct(['Remielle', 'Lycaon', 'AstraYao'])).toBeCloseTo(0.06, 9)
+    expect(pct(['Remielle', 'Vivian', 'AstraYao'])).toBeCloseTo(0.12, 9)
+    expect(pct(['Remielle', 'Vivian', 'Burnice'])).toBeCloseTo(0.4, 9)
+    // no cenário de referência a regra monta o time de 3 anomalias
+    const sc = benchmarkScenario(stateFor(base(), 'Remielle'), 'Remielle')
+    expect(kitFor(sc).lines.find((l) => l.conversion)?.conversion?.b).toBeCloseTo(0.4, 9)
   })
 })

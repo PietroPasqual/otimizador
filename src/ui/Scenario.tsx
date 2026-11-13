@@ -2,7 +2,8 @@ import { useMemo } from 'react'
 import { BUFFABLE_KEYS, PERCENT_KEYS, STAT_LABELS, type StatKey } from '../games/zzz/layout'
 import type { ManualBuff } from '../state/store'
 import { NumberField } from './NumberField'
-import { BENCH_ENEMY, benchmarkScenario, benchTeamFor } from '../app/benchmark'
+import { BENCH_ENEMY, benchmarkScenario, benchSetupFor } from '../app/benchmark'
+import { teamRuleText } from '../games/zzz/teamRules'
 import { WENGINE_BY_KEY } from '../games/zzz/data'
 import { teamContext } from '../app/optimize'
 import { useStore } from '../state/store'
@@ -15,8 +16,9 @@ const ENEMY_TEXT = `inimigo com vida infinita, DEF ${fmtInt(BENCH_ENEMY.def)}, s
 /** Linha do time de referência no cartão da nota, como no benchmark do Fribbels: colegas com M/R, sempre editáveis. */
 export function TeamRow({ open, onGear }: { open: boolean; onGear: () => void }) {
   const state = useStore()
-  const bangboo = state.benchBangboo
-  const members = benchTeamFor(state).filter((t) => t.agentKey && t.agentKey !== state.agentKey)
+  const setup = benchSetupFor(state, state.agentKey)
+  const bangboo = setup.bangboo
+  const members = setup.team.filter((t) => t.agentKey && t.agentKey !== state.agentKey)
   return (
     <div className="team-row">
       <p className="team-row-title">Time de referência</p>
@@ -40,7 +42,7 @@ export function TeamRow({ open, onGear }: { open: boolean; onGear: () => void })
           <span className="tm-tag">{bangboo.buffs.filter((b) => b.value).length} bônus</span>
         </button>
       </div>
-      <p className="hint">Clique em um boneco ou no Bangboo para editar. Colegas com stats fixos (não vêm da sua conta) e {ENEMY_TEXT}.</p>
+      <p className="hint">Regra do time: {teamRuleText(state.agentKey)}. Clique em um boneco ou no Bangboo para editar. Colegas com stats fixos (não vêm da sua conta) e {ENEMY_TEXT}.</p>
     </div>
   )
 }
@@ -49,7 +51,7 @@ export function TeamRow({ open, onGear }: { open: boolean; onGear: () => void })
 export function ReferenceScenario({ onClose }: { onClose: () => void }) {
   const state = useStore()
   const { agentKey } = state
-  const team = benchTeamFor(state)
+  const team = benchSetupFor(state, agentKey).team
   const reset = useStore((s) => s.resetBenchTeam)
   const ctx = useMemo(() => teamContext(benchmarkScenario(state, agentKey)), [state, agentKey])
   return (
@@ -57,8 +59,8 @@ export function ReferenceScenario({ onClose }: { onClose: () => void }) {
       <div className="row" style={{ justifyContent: 'space-between' }}>
         <h3 style={{ margin: 0 }}>Time de referência da nota</h3>
         <span className="row" style={{ gap: 6 }}>
-          <button className="btn small ghost" onClick={reset}>
-            Restaurar time inicial
+          <button className="btn small ghost" onClick={() => reset(agentKey)}>
+            Restaurar a regra do agente
           </button>
           <button className="btn small ghost" onClick={onClose}>
             Fechar
@@ -67,7 +69,7 @@ export function ReferenceScenario({ onClose }: { onClose: () => void }) {
       </div>
       <p className="hint">
         A nota é medida contra o {ENEMY_TEXT}. Os colegas têm stats fixos, iguais para qualquer conta: por padrão a build de benchmark (100%) de cada um, ou
-        stats digitados. O time é sempre editável e fica salvo no navegador.
+        stats digitados. O time segue a regra do agente ({teamRuleText(agentKey)}), é sempre editável e fica salvo no navegador por agente.
       </p>
       {team.map((t, i) => (
         <Teammate key={i} index={i} config={t} bench view={ctx.views.find((v) => v.agentKey === t.agentKey)} />
@@ -81,8 +83,10 @@ let bbCounter = 0
 
 /** Bangboo do time: o Zenless Optimizer não tem dados deles, então os bônus são digitados e entram no cálculo como buffs do time. */
 function BangbooEditor() {
-  const bb = useStore((s) => s.benchBangboo)
-  const set = useStore((s) => s.setBenchBangboo)
+  const agentKey = useStore((s) => s.agentKey)
+  const bb = useStore((s) => benchSetupFor(s, s.agentKey).bangboo)
+  const setAgent = useStore((s) => s.setBenchBangboo)
+  const set = (patch: Partial<typeof bb>) => setAgent(agentKey, patch)
   const update = (id: string, patch: Partial<ManualBuff>) => set({ buffs: bb.buffs.map((b) => (b.id === id ? { ...b, ...patch } : b)) })
   return (
     <div className="teammate">

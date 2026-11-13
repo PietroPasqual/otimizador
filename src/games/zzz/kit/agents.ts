@@ -1,7 +1,7 @@
 import { ANOMALY_MULTIPLIER } from '../data'
 import type { ComboRow } from '../types'
 import { linearConv } from '../calc'
-import { type AgentPreset, byCore, type KitBuff, type KitConversion } from './types'
+import { type AgentPreset, byCore, type KitBuff, type KitConversion, type KitCtx } from './types'
 
 /**
  * Presets de kit por agente.
@@ -38,6 +38,17 @@ const conv = (c: KitConversion): KitConversion => c
 const ifM = (m: number, need: number, items: KitBuff[]) => (m >= need ? items : [])
 
 const WIND = ANOMALY_MULTIPLIER.wind ?? 1250
+
+/** Remielle, adicional: ATK do time = 6% / 12% / 40% do ATK inicial dela com 1 / 2 / 3 agentes de Anomalia (ela inclusa). Sem time conhecido, 12%. */
+const remielleAnomalies = (ctx: KitCtx) => ctx.teamCount?.('specialty', 'anomaly')
+const remiellePct = (ctx: KitCtx) => {
+  const n = remielleAnomalies(ctx)
+  return n === undefined ? 0.12 : n >= 3 ? 0.4 : n === 2 ? 0.12 : n === 1 ? 0.06 : 0
+}
+const remielleTeamText = (ctx: KitCtx) => {
+  const n = remielleAnomalies(ctx)
+  return n === undefined ? '2 de Anomalia no time' : `${n} de Anomalia no time`
+}
 
 const PRESETS: AgentPreset[] = [
   {
@@ -251,13 +262,16 @@ const PRESETS: AgentPreset[] = [
       hit('EX: Ode to Dawn', 'exSpecial', 1443),
       hit('Ataque em cadeia: Interwoven Dance Steps', 'chain', 1571),
     ],
-    effects: () => ({
-      buffs: [],
-      conversions: [
-        conv({ id: 'k.team_atk', label: 'Adicional: ATK +12% do ATK inicial dela (2 de Anomalia no time, até 1.600)', ...linearConv('initial.atk', 0, 0.12, 1600, 'c_atk') }),
-      ],
-    }),
-    team: (_ctx, stat) => [buff('t.atk', 'Remielle: ATK +12% do ATK inicial dela (até 1.600)', 'c_atk', Math.min(1600, 0.12 * stat('initial.atk')))],
+    effects: (ctx) => {
+      const pct = remiellePct(ctx)
+      return {
+        buffs: [],
+        conversions: [
+          conv({ id: 'k.team_atk', label: `Adicional: ATK +${Math.round(pct * 100)}% do ATK inicial dela (${remielleTeamText(ctx)}, até 1.600)`, ...linearConv('initial.atk', 0, pct, 1600, 'c_atk') }),
+        ],
+      }
+    },
+    team: (ctx, stat) => [buff('t.atk', `Remielle: ATK +${Math.round(remiellePct(ctx) * 100)}% do ATK inicial dela (até 1.600)`, 'c_atk', Math.min(1600, remiellePct(ctx) * stat('initial.atk')))],
     recommended: {
       four: ['FeatheredFate'],
       two: ['FreedomBlues', 'ChaosJazz', 'HormonePunk'],

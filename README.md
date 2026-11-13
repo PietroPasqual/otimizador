@@ -41,12 +41,17 @@ Genshin e Star Rail podem entrar como novos pacotes sem mexer no solver.
     Também aparecem rolls em stats sem efeito algum para o agente (DEF e HP para atacantes, por exemplo).
   - **Cenário de referência**, igual para qualquer conta (como o time do benchmark do Fribbels): inimigo com vida infinita,
     DEF 953, sem resistência e sempre atordoado (multiplicador base 150% mais o bônus de atordoamento dos colegas), e um
-    time de colegas com **stats fixos**, que não vêm dos discos da conta. No cartão da nota aparecem os colegas com
-    mindscape (M) e refino (R); o time é sempre editável (clicar no colega ou em “Editar o time”: trocar o colega, o
-    W-Engine, M e R, ou digitar os stats) e fica salvo no navegador. Por padrão cada colega usa a sua própria build de
-    benchmark (100%). O time tem também um **Bangboo**: como a fonte de dados do projeto não traz Bangboo, o nome e os bônus do efeito dele
-    são digitados e entram como buffs do time. O dano do combo aparece no cartão, nos stats e ao lado do benchmark e da perfeita.
-    O combo e o W-Engine do agente avaliado seguem os do otimizador; buffs extras do otimizador não entram na nota.
+    time de colegas com **stats fixos**, que não vêm dos discos da conta. O time segue uma **regra por agente**
+    (`src/games/zzz/teamRules.ts`): por padrão atacante, ruptura e anomalia usam atordoador + suporte, atordoador usa
+    atacante + suporte, e há regras próprias, como a Remielle com **3 agentes de Anomalia** (o adicional dela dá ATK
+    ao time de 6%, 12% ou 40% do ATK inicial com 1, 2 ou 3 anomalias, e a nota já usa a contagem do time). Cada função
+    vira um agente representante da tabela do arquivo. No cartão da nota aparecem os colegas com mindscape (M) e refino
+    (R); o time é sempre editável (clicar no colega ou no Bangboo: trocar o colega, o W-Engine, M e R, ou digitar os
+    stats) e fica salvo no navegador por agente, com botão para voltar à regra. Por padrão cada colega usa a sua própria
+    build de benchmark (100%). O time tem também um **Bangboo**: como a fonte de dados do projeto não traz Bangboo, o nome
+    e os bônus do efeito dele são digitados e entram como buffs do time. O dano do combo aparece no cartão, nos stats e
+    ao lado do benchmark e da perfeita. O combo e o W-Engine do agente avaliado seguem os do otimizador; buffs extras do
+    otimizador não entram na nota.
   - Os stats aparecem em dois blocos: **Stats** (da ficha, sem bônus de combate) e **Atributos de combate** (com passivas,
     W-Engine, mindscape, sets e time), com ↑ no que subiu.
 - **Kits de todos os 62 agentes e 103 W-Engines**, como no Fribbels: passivas de núcleo, adicional, mindscapes e
