@@ -17,6 +17,9 @@ import { buildInput, teamContext } from './optimize'
  */
 export const BENCH_ENEMY: EnemyConfig = { def: 953, res: 0, stunned: true, stunMultiplier: 150 }
 
+/** O inimigo do cenário com a duração da rotação para os gatilhos de anomalia (0 = o dano usa a contagem fixa do combo). */
+export const benchEnemy = (state: AppState): EnemyConfig => ({ ...BENCH_ENEMY, ...(state.anomalyRotation > 0 ? { anomalyRotation: state.anomalyRotation } : {}) })
+
 const TEAM_SETS = new Set(DISC_SETS.filter((s) => s.four.some((e) => e.scope === 'team')).map((s) => s.key))
 
 export interface BenchStats {
@@ -36,10 +39,10 @@ export function benchStatsFor(
   sets?: { four?: string | null; two?: string | null },
 ): BenchStats {
   const prog = progress ?? state.progressByAgent[agentKey]
-  const key = `${agentKey}|${wengineKey}|${prog?.mindscape ?? 0}|${prog?.wenginePhase ?? 1}|${sets?.four ?? ''}|${sets?.two ?? ''}`
+  const key = `${agentKey}|${wengineKey}|${prog?.mindscape ?? 0}|${prog?.wenginePhase ?? 1}|${sets?.four ?? ''}|${sets?.two ?? ''}|${state.anomalyRotation}`
   const hit = cache.get(key)
   if (hit) return hit
-  const solo: AppState = { ...state, mode: 'solo', manualBuffs: [], enemy: BENCH_ENEMY, progressByAgent: prog ? { ...state.progressByAgent, [agentKey]: prog } : state.progressByAgent }
+  const solo: AppState = { ...state, mode: 'solo', manualBuffs: [], enemy: benchEnemy(state), progressByAgent: prog ? { ...state.progressByAgent, [agentKey]: prog } : state.progressByAgent }
   const s = { ...stateFor(solo, agentKey), wengineKey }
   const prep = prepareZzz({ ...buildInput(s, teamContext(s)), discs: [] })
   const { ideal, full } = benchmarkReference(prep, recommendedFor(agentKey), sets)
@@ -89,5 +92,5 @@ export function benchmarkScenario(state: AppState, agentKey: string): AppState {
   const progressByAgent = { ...state.progressByAgent, ...Object.fromEntries(team.map((t) => [t.agentKey!, teammateProgress(t)])) }
   const bb = setup.bangboo
   const manualBuffs = bb.buffs.filter((b) => b.value).map((b) => ({ ...b, label: `Bangboo${bb.name ? ` ${bb.name}` : ''}: ${b.label || 'bônus'}` }))
-  return { ...state, mode: 'team', teammates, progressByAgent, manualBuffs, enemy: BENCH_ENEMY }
+  return { ...state, mode: 'team', teammates, progressByAgent, manualBuffs, enemy: benchEnemy(state) }
 }

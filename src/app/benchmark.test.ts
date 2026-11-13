@@ -16,8 +16,10 @@ describe('cenário de referência da avaliação de builds', () => {
   it('o inimigo é fixo (DEF 953, sem resistência, atordoado), não o do otimizador', () => {
     const s = { ...base(), enemy: { def: 0, res: 0.5, stunned: false, stunMultiplier: 100 } }
     const sc = benchmarkScenario(s, 'Ellen')
-    expect(sc.enemy).toEqual(BENCH_ENEMY)
+    expect(sc.enemy).toEqual({ ...BENCH_ENEMY, anomalyRotation: 20 })
     expect(sc.enemy).toMatchObject({ def: 953, res: 0, stunned: true, stunMultiplier: 150 })
+    // duração 0 desliga a frequência de gatilhos de anomalia
+    expect(benchmarkScenario({ ...base(), anomalyRotation: 0 }, 'Ellen').enemy).toEqual(BENCH_ENEMY)
     expect(sc.mode).toBe('team')
   })
 
@@ -204,7 +206,7 @@ describe('cenário de referência da avaliação de builds', () => {
         const main = d.slotKey === '6' ? m : d.slotKey === '4' || d.slotKey === '5' ? mains[d.slotKey] : null
         return main ? { ...d, mainStatKey: main, substats: d.substats.filter((x) => x.key !== (main as string)) } : d
       })
-    const res = (m: 'atk_' | 'anomMas_') => evaluateAgent({ ...base(), discs: withMain(m) }, 'Jane').score!
+    const res = (m: 'atk_' | 'anomMas_', anomalyRotation = 0) => evaluateAgent({ ...base(), anomalyRotation, discs: withMain(m) }, 'Jane').score!
     const a = res('atk_')
     const b = res('anomMas_')
     for (const [name, sc] of [['atk_', a], ['anomMas_', b]] as const) {

@@ -775,8 +775,11 @@ export function scoreBuild(
       }
   const archRatio = vBest > 0 ? vPlayer / vBest : 1
   // só vira referência uma combinação de mains que está nas listas recomendadas (uma main fora delas não vira o padrão)
+  // com a frequência de gatilhos no dano, a Maestria passa a render dano nas linhas de anomalia padrão
+  const freqModel = !!prep.config.enemy.anomalyRotation && prep.config.rows.some((r) => r.trig)
   const unmeasuredMain = (m: DiscMainKey) => {
     const stat = NON_DAMAGE_MAIN[m]
+    if (m === 'anomMas_' && freqModel) return false
     return !!stat && !(prep.config.conversions ?? []).some((c) => c.source.endsWith(stat))
   }
   const unmeasured = SLOTS3.some((sl) => unmeasuredMain(playerMains[sl]) && !!allowed?.mains?.[sl]?.includes(playerMains[sl]))

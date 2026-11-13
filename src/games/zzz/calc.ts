@@ -1,5 +1,6 @@
 import type { Evaluator } from '../../core/types'
 import { ANOMALY_LEVEL_MULT, DEF_LEVEL_FACTOR } from './data'
+import { type TriggerModel, triggerFactor } from './anomalyMath'
 import { attrDmgKey, FULL_DIMS, IDX, typeDmgKey } from './layout'
 import type { Attribute, CritMode, DamageType, EnemyConfig, FinalStat, HitKind, MinConstraint, Scaling } from './types'
 
@@ -35,6 +36,12 @@ export interface ResolvedRow {
   scalePer?: number
   /** Aumento do multiplicador com o alvo atordoado (ex.: +50% = 0,5). */
   stunScale?: number
+  /** Anomalia padrão (ver ComboRow.trigger). */
+  trigger?: boolean
+  /** Dados do cálculo de gatilhos desta linha: o dano é multiplicado pelos gatilhos da rotação (quando o inimigo tem anomalyRotation). */
+  trig?: TriggerModel
+  /** Gatilhos fixos da linha quando a frequência não entra no dano. */
+  fixedTriggers?: number
 }
 
 /**
@@ -370,6 +377,9 @@ export interface CompiledRow {
   scaleIdx: number
   scaleK: number
   stunScale: number
+  trig: TriggerModel | null
+  /** Gatilhos fixos quando o modelo de frequência está desligado. */
+  fixedTrig: number
 }
 
 const KIND_CODE: Record<HitKind, 0 | 1 | 2 | 3> = { standard: 0, sheer: 1, anomaly: 2, disorder: 3 }
@@ -395,6 +405,8 @@ export function compileRow(row: ResolvedRow): CompiledRow {
     scaleIdx: kind >= 2 && row.scaleStat && (row.scalePer ?? 0) > 0 ? F[row.scaleStat] : -1,
     scaleK: row.scalePer ?? 0,
     stunScale: kind >= 2 ? (row.stunScale ?? 0) : 0,
+    trig: kind === 2 ? (row.trig ?? null) : null,
+    fixedTrig: kind === 2 ? (row.fixedTriggers ?? 1) : 1,
   }
 }
 
@@ -442,11 +454,13 @@ export function rowDamage(
     if (r.stunScale && enemy.stunned) base *= 1 + r.stunScale
   }
   const perHit = base * (1 + r.multUp) * crit * dmgBonus * defMult * resMult * other
+  // anomalia padrão: `count` é por gatilho; os gatilhos da rotação saem do acúmulo (Maestria, bônus de acúmulo, resistência)
+  const triggers = r.trig && enemy.anomalyRotation ? triggerFactor(r.trig, f[F.anomMas], v[I.anomBuildup_], v[I.anomBuildupRes_], enemy.anomalyRotation) : r.fixedTrig
   if (detail) {
     detail.id = r.row.id
     detail.label = r.row.label
     detail.perHit = perHit
-    detail.total = perHit * r.count
+    detail.total = perHit * r.count * triggers
     detail.base = base
     detail.crit = crit
     detail.dmgBonus = dmgBonus
@@ -454,7 +468,7 @@ export function rowDamage(
     detail.resMult = resMult
     detail.other = other
   }
-  return perHit * r.count
+  return perHit * r.count * triggers
 }
 
 export function compileZzz(config: ZzzEvalConfig): Evaluator {
@@ -576,6 +590,15 @@ function makeLinearBound(config: ZzzEvalConfig, act: Int32Array, kAct: Float64Ar
           addLog(base.anomMas * rAm + amConvHi, [I.anomMas_, base.anomMas * rAm, I.anomMas, rAm, I.c_anomMas, 1])
         }
         if (r.stunScale && enemy.stunned) b += Math.log(1 + r.stunScale)
+        if (r.trig && enemy.anomalyRotation) {
+          // gatilhos <= acúmulo ÷ limiar (o log do crescimento do limiar e o teto das contínuas só diminuem o valor)
+          const rAm = 1 + hi[I.c_anomMas_]
+          b += Math.log((r.trig.base / 100) / r.trig.threshold)
+          addLog(base.anomMas * rAm + amConvHi, [I.anomMas_, base.anomMas * rAm, I.anomMas, rAm, I.c_anomMas, 1])
+          addLog(1, [I.anomBuildup_, 1])
+          // a resistência vem só de buffs fixos (não de discos): vale o valor do canto que mais a reduz
+          b += Math.log(Math.max(1e-9, 1 - lo[I.anomBuildupRes_]))
+        } else if (r.fixedTrig !== 1) b += Math.log(r.fixedTrig)
         addLog(1, [kind === 2 ? I.buff_anomaly_ : I.buff_disorder_, 1])
         if (kind === 2) {
           const ac = clamp01(hi[I.anom_crit_] + fHi[F.anomCrit])

@@ -308,6 +308,30 @@ function evalValue(run: SheetRun, e: Expr, mapped: ReturnType<typeof mapBuff>): 
   }
 }
 
+const ZO_TO_OUR_DAMAGE_TYPE: Record<string, string> = {
+  basic: 'basic',
+  dash: 'dash',
+  dodgeCounter: 'dodgeCounter',
+  special: 'special',
+  exSpecial: 'exSpecial',
+  chain: 'chain',
+  ult: 'ult',
+  quickAssist: 'assist',
+  defensiveAssist: 'assist',
+  evasiveAssist: 'assist',
+  assistFollowUp: 'assist',
+  entrySkill: 'other',
+}
+
+/** Fatia do acúmulo da rotação padrão do agente que vem de um tipo de golpe (0 a 1). */
+function buildupShare(agentKey: string, zoType: string): number {
+  const rows = GENERATED_AGENTS[agentKey]?.combo ?? []
+  const total = rows.reduce((a, r) => a + (r.buildup ?? 0) * r.count, 0)
+  if (!(total > 0)) return 0
+  const ours = ZO_TO_OUR_DAMAGE_TYPE[zoType] ?? zoType
+  return rows.filter((r) => r.damageType === ours).reduce((a, r) => a + (r.buildup ?? 0) * r.count, 0) / total
+}
+
 function runSheet(run: SheetRun, source: KitLine['source'], lines: KitLine[], conds: KitCond[]) {
   const scopes = run.role === 'self' ? ['ownBuff', 'teamBuff', 'enemyDebuff'] : ['teamBuff', 'notOwnBuff', 'enemyDebuff']
   const used = new Set<string>()
@@ -318,15 +342,21 @@ function runSheet(run: SheetRun, source: KitLine['source'], lines: KitLine[], co
     const on = !run.opts.disabled[key]
     condsIn(b.value, used)
     if (mapped.kind === 'ignore') {
-      const line: KitLine = { key, source, label: buffLabel(b, mapped), ignored: mapped.reason, on: false }
       const q = b.path[1]
       if (q === 'anomBuildup_' || q === 'anomBuildupRes_') {
+        // acúmulo de anomalia: vira stat (Taxa de acúmulo do agente / resistência do inimigo ao acúmulo) para o cálculo de gatilhos
         const attr = b.path[2] && ATTRS.has(b.path[2]) ? b.path[2] : null
-        const { value } = evalValue(run, b.value, mapped)
         // efeito de outro atributo não ajuda o acúmulo deste agente
-        if (value && (!attr || attr === run.recipient.attribute)) line.buildup = { kind: q === 'anomBuildup_' ? 'rate' : 'res', value, attr }
+        if (attr && attr !== run.recipient.attribute) continue
+        let { value } = evalValue(run, b.value, mapped)
+        // bônus só de certas habilidades (ex.: só do básico) pesa pela fatia do acúmulo da rotação que vem delas
+        if (value && b.dmgType) value *= buildupShare(run.recipient.key, b.dmgType)
+        if (!value) continue
+        const kind = q === 'anomBuildup_' ? 'rate' : 'res'
+        lines.push({ key, source, label: buffLabel(b, mapped), stat: kind === 'rate' ? 'anomBuildup_' : 'anomBuildupRes_', value, on, buildup: { kind, value, attr } })
+        continue
       }
-      lines.push(line)
+      lines.push({ key, source, label: buffLabel(b, mapped), ignored: mapped.reason, on: false })
       continue
     }
     const { value, conversion } = evalValue(run, b.value, mapped)
@@ -535,7 +565,8 @@ export function presetRows(agentKey: string, progress?: AgentProgress | null): O
   const anomMult = ANOMALY_MULTIPLIER[agent.attribute]
   if (agent.specialty === 'anomaly' && anomMult) {
     const ticks = agent.attribute === 'fire' || agent.attribute === 'ether' ? 20 : agent.attribute === 'electric' ? 10 : 1
-    rows.push({ label: ANOMALY_NAMES[agent.attribute] ?? 'Anomalia', kind: 'anomaly', damageType: 'other', attribute: 'agent', scaling: 'atk', multiplier: anomMult, count: ticks * 2 })
+    // `count` é por gatilho (os gatilhos da rotação saem do acúmulo, em calc.ts); sem a frequência no dano, valem 2 gatilhos
+    rows.push({ label: ANOMALY_NAMES[agent.attribute] ?? 'Anomalia', kind: 'anomaly', damageType: 'other', attribute: 'agent', scaling: 'atk', multiplier: anomMult, count: ticks, trigger: true, fixedTriggers: 2 })
   }
   rows.push(...(ABLOOM_ROWS[agentKey]?.(kitCtx(progress)) ?? []))
   return rows

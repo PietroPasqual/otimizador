@@ -65,7 +65,7 @@ export function evaluateAgent(state: AppState, agentKey: string): Evaluation {
     const detail = describeDiscs(prep, discs)
     const agent = AGENT_BY_KEY[agentKey]
     const team = teamContext(s)
-    const anomaly = agent?.specialty === 'anomaly' ? anomalyInfo(agent, detail.finals[F.anomMas], [...base.kit.lines, ...team.views.flatMap((v) => v.lines)], state.kitDisabled) : null
+    const anomaly = agent?.specialty === 'anomaly' ? anomalyInfo(agent, detail.finals[F.anomMas], [...base.kit.lines, ...team.views.flatMap((v) => v.lines)], state.kitDisabled, s.enemy.anomalyRotation ?? 0) : null
     const initial = initialStats(detail.full, prep.config.base)
     const score = scoreBuild(prep, discs, undefined, rec, { verified: isVerified(discs) })
     const composite = compositeScore(score, scoreTargets(agentKey, initial), scoreRecommended(agentKey, discs, s.wengineKey))

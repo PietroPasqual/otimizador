@@ -9,6 +9,9 @@ import { AGENT_PRESETS } from '../games/zzz/kit'
 import { defaultSetControls } from '../games/zzz/sets'
 import { emptyManualStats, type TeammateConfig } from '../games/zzz/team'
 import { ruleTeam } from '../games/zzz/teamRules'
+
+/** Duração padrão da rotação do cenário de referência (s): suposição do projeto, ajustável no painel de anomalia. */
+export const DEFAULT_ANOMALY_ROTATION = 20
 import type { ComboRow, CritMode, Disc, DiscMainKey, EnemyConfig, MinConstraint } from '../games/zzz/types'
 
 export interface ManualBuff {
@@ -64,6 +67,8 @@ export interface AppState {
   teammates: TeammateConfig[]
   /** Time de referência editado, por agente avaliado. Sem entrada: vale a regra do agente (teamRules.ts). */
   benchByAgent: Record<string, BenchSetup>
+  /** Duração da rotação (s) do cenário de referência para a frequência de gatilhos de anomalia entrar no dano; 0 desliga. */
+  anomalyRotation: number
   manualBuffs: ManualBuff[]
   enemy: EnemyConfig
   critMode: CritMode
@@ -83,6 +88,7 @@ export interface AppState {
   updateTeammate: (i: number, patch: Partial<TeammateConfig>) => void
   updateBenchTeammate: (agentKey: string, i: number, patch: Partial<TeammateConfig>) => void
   resetBenchTeam: (agentKey: string) => void
+  setAnomalyRotation: (seconds: number) => void
   setBenchBangboo: (agentKey: string, patch: Partial<BenchSetup['bangboo']>) => void
   setManualBuffs: (buffs: ManualBuff[]) => void
   setEnemy: (patch: Partial<EnemyConfig>) => void
@@ -157,6 +163,7 @@ export const useStore = create<AppState>()(
       mode: 'solo',
       teammates: [emptyTeammate('Lycaon'), emptyTeammate('AstraYao')],
       benchByAgent: {},
+      anomalyRotation: DEFAULT_ANOMALY_ROTATION,
       manualBuffs: [],
       enemy: { def: 953, res: 0, stunned: false, stunMultiplier: 150 },
       critMode: 'avg',
@@ -247,6 +254,7 @@ export const useStore = create<AppState>()(
           void _drop
           return { benchByAgent: rest }
         }),
+      setAnomalyRotation: (anomalyRotation) => set({ anomalyRotation: Math.max(0, Math.min(60, anomalyRotation || 0)) }),
       setBenchBangboo: (agentKey, patch) =>
         set((s) => {
           const cur = benchFor(s.benchByAgent, agentKey)
