@@ -1,7 +1,10 @@
 import { describe, expect, it } from 'vitest'
+import { compileConversions, computeFinals, F, FINAL_COUNT } from './calc'
 import { AGENT_BY_KEY } from './data'
 import { DEFAULT_KIT_OPTIONS, GENERATED_WENGINES, resolveKit } from './kit'
+import { IDX } from './layout'
 import { MAX_PROGRESS } from './level'
+import { agentBase } from './problem'
 
 /**
  * Valores de W-Engine conferidos no Prydwen (https://www.prydwen.gg/zenless/w-engines, 12/11/2026) e corrigidos
@@ -54,5 +57,33 @@ describe('Sunna (ficha provisória) conferida no Prydwen', () => {
     expect(stat(2, 'c_atk_')).toBeCloseTo(0.1, 9)
     expect(stat(3, 'dmg_')).toBe(0)
     expect(stat(4, 'dmg_')).toBeCloseTo(0.18, 9)
+  })
+})
+
+describe('Norma e as condições de facção (Prydwen, 12/11/2026)', () => {
+  const atkWith = (add: Record<string, number>) => {
+    const kit = resolveKit('Norma', null, MAX_PROGRESS, {})
+    const { base, constants } = agentBase(AGENT_BY_KEY.Norma, null)
+    const v = Float64Array.from(constants)
+    for (const [k, x] of Object.entries(add)) v[IDX[k as keyof typeof IDX]] += x
+    const f = new Float64Array(FINAL_COUNT)
+    computeFinals(v, base, false, f, compileConversions(kit.conversions))
+    return f[F.atk]
+  }
+
+  it('Norma: ATK +1,25 por ponto de Sheer Force, até 1.200', () => {
+    const base = atkWith({})
+    expect(atkWith({ c_sheerForce: 400 }) - base).toBeCloseTo(500, 6)
+    expect(atkWith({ c_sheerForce: 5000 }) - base).toBeCloseTo(1200, 6)
+  })
+
+  it('Severian: o ATK por Taxa Crít. também vale com um colega da mesma facção (sem Suporte nem Atordoador)', () => {
+    const on = (mates: string[]) => {
+      const team = ['Severian', ...mates].map((k) => AGENT_BY_KEY[k])
+      return resolveKit('Severian', null, MAX_PROGRESS, { ...DEFAULT_KIT_OPTIONS, team }).lines.filter((l) => l.on && l.conversion).length
+    }
+    // Ellen (Ataque, outra facção) não cumpre; Seth (Defesa, mesma facção) e Rina (Suporte) cumprem
+    expect(on(['Ellen', 'Yixuan'])).toBeLessThan(on(['Seth', 'Ellen']))
+    expect(on(['Rina', 'Ellen'])).toBe(on(['Seth', 'Ellen']))
   })
 })

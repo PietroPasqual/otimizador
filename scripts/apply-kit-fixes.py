@@ -27,10 +27,36 @@ def fix_roaring_furnace(w):
             b["value"] = {"specEq": {"op": "prod", "args": [{"condref": "chainOrUlt"}, PHASE([0.10, 0.115, 0.13, 0.145, 0.16])]}}
 
 
+def fix_faction_clause(agents):
+    # Prydwen: Severian ("Suporte ou Atordoador, ou mesma facção") e Dialyn ("Ataque ou Ruptura, ou mesma facção").
+    # O ZO só contava as especialidades. teamCount inclui o próprio agente, então a facção precisa de 2 ou mais.
+    for key, faction in (("Severian", "CriminalInvestigationSpecialResponseTeam"), ("Dialyn", "KrampusComplianceAuthority")):
+        def walk(o):
+            if isinstance(o, dict):
+                if o.get("op") == "max" and faction in json.dumps(o):
+                    return  # já corrigido
+                args = o.get("args")
+                if o.get("op") == "sum" and isinstance(args, list) and len(args) == 2 and all(isinstance(a, dict) and set(a) == {"teamCount"} and set(a["teamCount"]) == {"specialty"} for a in args):
+                    spec = {a["teamCount"]["specialty"] for a in args}
+                    if spec in ({"support", "stun"}, {"attack", "rupture"}):
+                        inner = {"op": "sum", "args": args}
+                        o.clear()
+                        o.update({"op": "max", "args": [inner, {"op": "sum", "args": [{"teamCount": {"faction": faction}}, -1.0]}]})
+                        return
+                for v in list(o.values()):
+                    walk(v)
+            elif isinstance(o, list):
+                for v in o:
+                    walk(v)
+        for b in agents[key]["buffs"]:
+            walk(b["value"])
+
+
 def main():
     d = json.loads(KITS.read_text(encoding="utf8"))
     fix_steel_cushion(d["wengines"])
     fix_roaring_furnace(d["wengines"])
+    fix_faction_clause(d["agents"])
     KITS.write_text(json.dumps(d, separators=(",", ":"), ensure_ascii=False) + "\n", encoding="utf8")
     print("ok")
 

@@ -316,10 +316,11 @@ const PRESETS: AgentPreset[] = [
   {
     agentKey: 'Norma',
     confidence: 'aproximada',
-    summary: 'Atordoadora de Fogo. Taxa Crít. inicial acima de 50% vira Dano Crít. (+1,7% por ponto, até 85%). Tech Divide aumenta o multiplicador de atordoamento do inimigo em até 30%.',
+    summary: 'Atordoadora de Fogo. Taxa Crít. inicial acima de 50% vira Dano Crít. (+1,7% por ponto, até 85%). Tech Divide aumenta o multiplicador de atordoamento do inimigo em até 30%. O núcleo também converte Sheer Force em ATK (1,25 por ponto, até 1.200).',
     effects: ({ core }) => ({
       buffs: [],
       conversions: [
+        conv({ id: 'k.sf_atk', label: 'Núcleo: ATK +1,25 por ponto de Sheer Force (até 1.200)', ...linearConv('final.sheerForce', 0, 1.25, 1200, 'c_atk') }),
         conv({
           id: 'k.cr_cd',
           label: 'Núcleo: Dano Crít. +1,7% por 1% de Taxa Crít. inicial acima de 50% (até 85%)',

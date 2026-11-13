@@ -37,7 +37,7 @@ export const DEFAULT_ROLES: Record<Specialty, TeamRole[]> = {
  * Os times vêm da aba "Teams & Synergy" de cada agente no Prydwen (https://www.prydwen.gg/zenless/characters/<agente>,
  * lida em 12/11/2026): entre os parceiros recomendados, os dois que cumprem mais condições de composição do kit
  * (especialidade, atributo ou facção, as de `teamCount` em kits.json), usando a ordem do Prydwen para desempatar e
- * preferindo especialidades diferentes. Jane não tem regra própria: a aba dela não abriu na leitura, então usa a padrão.
+ * preferindo especialidades diferentes. A aba da Jane abriu numa segunda leitura (Remielle, Velina, Alice, Burnice, Vivian, Yuzuha, Nangong Yu).
  */
 export const ROLE_OVERRIDES: Record<string, (TeamRole | string)[]> = {
   // Adicional dela: ATK do time cresce com agentes de Anomalia (12% com 2, 40% com 3).
@@ -57,6 +57,7 @@ export const ROLE_OVERRIDES: Record<string, (TeamRole | string)[]> = {
   Grace: ['Remielle', 'NangongYu'],
   Harumasa: ['Dialyn', 'Nicole'],
   Hugo: ['Qingyi', 'Soukaku'],
+  Jane: ['Remielle', 'Yuzuha'],
   Koleda: ['Evelyn', 'Yixuan'],
   Lighter: ['Ellen', 'Lucy'],
   Lucia: ['Manato', 'Banyue'],
