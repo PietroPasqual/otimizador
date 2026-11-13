@@ -224,11 +224,12 @@ function ScorePanel({ ev, onEdit }: { ev: Evaluation; onEdit: () => void }) {
   )
 }
 
+/** O primeiro ponto é o valor inicial do substat (fixo, vem com o disco); os demais são upgrades (aleatórios). */
 function rollPips(n: number) {
   return (
-    <span className="pips" aria-hidden>
+    <span className="pips" role="img" aria-label={`1 valor inicial e ${Math.max(0, n - 1)} upgrades`} title={`1 valor inicial + ${Math.max(0, n - 1)} upgrades`}>
       {Array.from({ length: n }, (_, i) => (
-        <i key={i} />
+        <i key={i} className={i === 0 ? 'base' : undefined} />
       ))}
     </span>
   )
@@ -282,7 +283,10 @@ function DiscCard({ ds, weights, capped }: { ds: DiscScore; weights: Record<Disc
       </ul>
       <footer>
         <span>
-          <b>{fmtOne(ds.usefulRolls)}</b> de {fmtOne(ds.maxUsefulRolls)} rolls úteis
+          <b>{fmtOne(ds.usefulRolls)}</b> de {fmtOne(ds.maxUsefulRolls)} rolls úteis{' '}
+          <small className="muted">
+            (inicial {fmtOne(ds.initialUseful)} + upgrades {fmtOne(ds.usefulRolls - ds.initialUseful)})
+          </small>
         </span>
         {ds.upside > 0.005 && <span className="muted">perfeito: +{fmtPct(ds.upside)}</span>}
       </footer>
@@ -309,7 +313,7 @@ function RollsCompare({ ev }: { ev: Evaluation }) {
     <div>
       <h3>Rolls por substat</h3>
       <p className="hint" style={{ marginTop: 0 }}>
-        Barra cheia: os seus. Contorno: a build perfeita. O peso é quanto dano 1 roll daquele stat dá agora, comparado ao melhor.
+        Barra cheia: os seus (valor inicial + upgrades). Contorno: a build perfeita. O peso é quanto dano 1 roll daquele stat dá agora, comparado ao melhor.
       </p>
       <ul className="rolls">
         {keys.map((k) => (
@@ -477,12 +481,12 @@ function Explainer() {
           <b>0% (base):</b> nenhum substat.
         </li>
         <li>
-          <b>100% (benchmark):</b> uma build forte mas realista. São 48 rolls (8 por disco); antes, 2 rolls vão para cada tipo de substat; o resto vai
-          para onde dá mais dano, com retorno decrescente acima de 12 rolls num stat (menos 2 por disco com a mesma main) e no máximo 10 rolls em
-          ATK, HP ou DEF fixos.
+          <b>100% (benchmark):</b> uma build forte mas realista. Cada disco começa com 4 substats fixos (1 roll cada, escolhidos os melhores) e ganha 5
+          upgrades aleatórios entre eles; como o sorteio é aleatório, cada um dos 4 recebe em média 5/4 de roll a mais (valor esperado), em vez de
+          todos os upgrades irem para o melhor stat.
         </li>
         <li>
-          <b>200% (perfeita):</b> 54 rolls (9 por disco) distribuídos no melhor lugar, sem penalidade.
+          <b>200% (perfeita):</b> 54 rolls (9 por disco) distribuídos no melhor lugar, com sorte máxima: todos os upgrades no melhor stat do disco.
         </li>
       </ul>
       <p>

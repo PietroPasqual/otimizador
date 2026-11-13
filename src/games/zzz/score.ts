@@ -106,6 +106,8 @@ export interface IdealBuild {
 export interface DiscScore {
   disc: Disc
   usefulRolls: number
+  /** Parte de usefulRolls que vem do valor inicial dos substats (fixo); o resto são upgrades (aleatórios). */
+  initialUseful: number
   maxUsefulRolls: number
   ratio: number
   grade: Grade
@@ -197,12 +199,18 @@ export interface RollRules {
   floor: number
   /** Retorno decrescente do Fribbels: acima de 12 - 2·(mains iguais) rolls, os excedentes valem excesso^0,75. */
   diminishing: boolean
-  /** Teto de rolls em ATK/HP/DEF fixos (10 no benchmark). */
+  /** Teto de rolls em ATK/HP/DEF fixos. */
   flatCap: number
+  /**
+   * Os 4 substats iniciais de cada disco são escolhidos (valem 1 roll cada), mas os 5 upgrades são aleatórios entre
+   * esses 4: cada substat recebe, em média, 5/4 de roll a mais. Usa o valor esperado em vez de mandar todos os
+   * upgrades para o melhor stat.
+   */
+  expected?: boolean
 }
 
 export const PERFECT_RULES: RollRules = { rollsPerDisc: ROLLS_PER_DISC, floor: 0, diminishing: false, flatCap: Infinity }
-export const BENCHMARK_RULES: RollRules = { rollsPerDisc: 8, floor: 2, diminishing: true, flatCap: 10 }
+export const BENCHMARK_RULES: RollRules = { rollsPerDisc: ROLLS_PER_DISC, floor: 0, diminishing: false, flatCap: Infinity, expected: true }
 
 const FLAT_SUBS = new Set<DiscSubKey>(['hp', 'atk', 'def'])
 
@@ -302,6 +310,67 @@ export function greedySubs(evaluate: EvalFn, start: Float64Array, mains: DiscMai
   return { value: evaluate(cur), rolls: totals }
 }
 
+/**
+ * Build de benchmark: cada disco tem 4 substats iniciais (1 roll cada, escolhidos aqui) e 5 upgrades aleatórios entre
+ * eles, então cada substat do disco vale 1 + 5/4 rolls em média. Escolhe os 4 substats de cada disco (nenhum igual à
+ * main) pelo maior dano com esse valor esperado: começa gulosamente e refina trocando um substat por vez.
+ */
+export function expectedSubs(evaluate: EvalFn, start: Float64Array, mains: DiscMainKey[], rules: RollRules = BENCHMARK_RULES): { value: number; rolls: number[] } {
+  const per = 1 + (rules.rollsPerDisc - 4) / 4
+  const cur = Float64Array.from(start)
+  const chosen: number[][] = mains.map(() => [])
+  const totals = new Array<number>(SUBS.length).fill(0)
+  const toggle = (k: number, sign: 1 | -1) => {
+    cur[SUB_IDX[k]] += sign * per * SUB_STEP[k]
+    totals[k] += sign * per
+  }
+  const allowed = (d: number) => SUBS.map((_, k) => k).filter((k) => SUBS[k] !== (mains[d] as string))
+  for (let d = 0; d < mains.length; d++) {
+    for (let n = 0; n < 4; n++) {
+      let bestK = -1
+      let bestV = -Infinity
+      for (const k of allowed(d)) {
+        if (chosen[d].includes(k)) continue
+        toggle(k, 1)
+        const v = evaluate(cur)
+        toggle(k, -1)
+        if (v > bestV) {
+          bestV = v
+          bestK = k
+        }
+      }
+      chosen[d].push(bestK)
+      toggle(bestK, 1)
+    }
+  }
+  let value = evaluate(cur)
+  for (let sweep = 0; sweep < 5; sweep++) {
+    let changed = false
+    for (let d = 0; d < mains.length; d++) {
+      for (let i = 0; i < 4; i++) {
+        const old = chosen[d][i]
+        let bestK = old
+        toggle(old, -1)
+        for (const k of allowed(d)) {
+          if (k === old || chosen[d].includes(k)) continue
+          toggle(k, 1)
+          const v = evaluate(cur)
+          toggle(k, -1)
+          if (v > value * (1 + 1e-12)) {
+            value = v
+            bestK = k
+          }
+        }
+        toggle(bestK, 1)
+        chosen[d][i] = bestK
+        if (bestK !== old) changed = true
+      }
+    }
+    if (!changed) break
+  }
+  return { value: evaluate(cur), rolls: totals }
+}
+
 function mainOptions(evaluate: EvalFn, base: Float64Array, slot: '4' | '5' | '6', allowed?: DiscMainKey[]): DiscMainKey[] {
   const v0 = evaluate(base)
   const pool = allowed?.length ? SLOT_MAIN_KEYS[slot].filter((k) => allowed.includes(k)) : SLOT_MAIN_KEYS[slot]
@@ -346,7 +415,7 @@ function idealFor(
   let best: IdealBuild | null = null
   for (const m of combos) {
     const mains = [...fixed, ...m]
-    const r = greedySubs(evaluate, withMains(base, m), mains, rules)
+    const r = rules.expected ? expectedSubs(evaluate, withMains(base, m), mains, rules) : greedySubs(evaluate, withMains(base, m), mains, rules)
     if (!best || r.value > best.value) {
       const rolls: Partial<Record<DiscSubKey, number>> = {}
       r.rolls.forEach((n, k) => n && (rolls[SUBS[k]] = n))
@@ -535,8 +604,8 @@ function setsAreRecommended(sets: SetCombo, allowed?: AllowedSets | null): boole
 /**
  * Nota da build pelo método do Benchmark Scoring do Fribbels, adaptado ao ZZZ:
  * - 0% (base): sets e mains de referência, nenhum substat;
- * - 100% (benchmark): build forte e realista, 48 rolls (8 por disco), 2 rolls antes em cada tipo de substat, retorno
- *   decrescente acima de 12 - 2·(mains iguais) rolls num stat e no máximo 10 rolls em ATK/HP/DEF fixos;
+ * - 100% (benchmark): build forte e realista: os 4 substats iniciais de cada disco são os melhores e os 5 upgrades,
+ *   aleatórios, caem em média igual nos 4 (valor esperado: 1 + 5/4 rolls em cada);
  * - 200% (perfeição): 54 rolls distribuídos no melhor lugar.
  * Sets de referência: os do jogador se estiverem entre os recomendados; senão, os melhores recomendados.
  */
@@ -575,6 +644,7 @@ export function scoreBuild(
   const weights = withFrozenSteps(cur, prep.config, () => subWeights(evaluate, Float64Array.from(cur)))
   const discScores = discs.map((d): DiscScore => {
     const usefulRolls = d.substats.reduce((a, s) => a + weights[s.key] * s.upgrades * (SUB_ROLL[s.key][d.rarity] / SUB_ROLL[s.key].S), 0)
+    const initialUseful = d.substats.reduce((a, s) => a + weights[s.key] * (SUB_ROLL[s.key][d.rarity] / SUB_ROLL[s.key].S), 0)
     const maxUsefulRolls = maxUseful(weights, d.mainStatKey)
     const ratio = maxUsefulRolls > 0 ? usefulRolls / maxUsefulRolls : 0
     const without = Float64Array.from(cur)
@@ -606,6 +676,7 @@ export function scoreBuild(
     return {
       disc: d,
       usefulRolls,
+      initialUseful,
       maxUsefulRolls,
       ratio,
       grade: discGradeOf(ratio),

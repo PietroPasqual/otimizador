@@ -19,9 +19,9 @@ Genshin e Star Rail podem entrar como novos pacotes sem mexer no solver.
   - A nota segue o [Benchmark Scoring do Fribbels](https://github.com/fribbels/hsr-optimizer/blob/main/docs/guides/en/benchmarks.md),
     adaptado ao ZZZ. O dano do combo é comparado com três builds geradas na hora, com os sets e mains de referência
     (os do jogador se estiverem entre os recomendados pelos guias; senão, os melhores recomendados):
-    **0%** sem substats; **100% (benchmark)** build forte e realista com 48 rolls (8 por disco), 2 rolls antes em cada
-    tipo de substat, retorno decrescente acima de 12 − 2·(mains iguais) rolls (excesso^0,75) e no máximo 10 rolls em
-    ATK/HP/DEF fixos; **200%** build perfeita com 54 rolls. Abaixo do benchmark, nota = (dano − base)/(benchmark − base);
+    **0%** sem substats; **100% (benchmark)** build forte e realista: cada disco tem 4 substats iniciais fixos (1 roll cada,
+    os melhores) e 5 upgrades aleatórios entre eles, então cada um recebe em média 5/4 de roll a mais (valor esperado);
+    **200%** build perfeita com 54 rolls, todos os upgrades no melhor stat. Abaixo do benchmark, nota = (dano − base)/(benchmark − base);
     acima, 1 + (dano − benchmark)/(perfeita − benchmark).
   - Faixas do Fribbels: F+ 45%, D 50%, D+ 55%, C 60%, C+ 65%, B 70%, B+ 75%, A 80%, A+ 85%, S 90%, S+ 95%, SS 100%,
     SS+ 106%, SSS 113%, SSS+ 121%, WTF 130%, WTF+ 140% e **PHAETHON** 150% (o AEON do Fribbels, com o nome do Proxy
