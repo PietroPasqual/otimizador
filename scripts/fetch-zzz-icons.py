@@ -1,9 +1,9 @@
 #!/usr/bin/env python3
-"""Baixa os ícones de interface do ZZZ (atributos, especialidades, stats, ranks, facções e habilidades) e grava em public/zzz/ui/.
+"""Baixa os ícones de interface do ZZZ (atributos, especialidades, stats, ranks e habilidades) e grava em public/zzz/ui/.
 
 Fonte: o Zenless Optimizer (github.com/frzyc/genshin-optimizer, licença MIT), num commit fixo:
   - libs/zzz/svgicons: ícones vetoriais de atributo e de stat (componentes React do MUI), convertidos aqui para .svg puro;
-  - libs/zzz/assets/src/common: PNGs de especialidade, rank, facção e habilidade, convertidos para WebP.
+  - libs/zzz/assets/src/common: PNGs de especialidade, rank e habilidade, convertidos para WebP.
 As artes originais são da HoYoverse.
 
 Uso: python3 scripts/fetch-zzz-icons.py [--force]   (precisa de Pillow com suporte a WebP)
@@ -53,24 +53,6 @@ STATS = {
 }
 SPECIALTIES = ["attack", "anomaly", "stun", "support", "defense", "rupture", "armorer"]
 RANKS = ["S", "A", "B"]
-FACTIONS = {
-    "AngelsOfDelusion": "IconCampAngelsOfDelusion",
-    "BelebogHeavyIndustries": "IconCampBelobogIndustries",
-    "CovenantOfDayat": "IconCampCovenantOfDayat",
-    "CriminalInvestigationSpecialResponseTeam": "IconCampN.E.P.S.",
-    "CunningHares": "IconCampGentleHouse",
-    "HollowSpecialOoperationsSection6": "IconCampH.S.O-S6",
-    "KrampusComplianceAuthority": "IconCampBlackRoot",
-    "Mockingbird": "IconCampMockingBird",
-    "NewEriduDefenseForce": "IconCampObols",
-    "Phaethon": "IconCampPhaethon",
-    "RoscaeliferExternalStrategyDepartment": "IconCampE.S.D",
-    "SonsOfCalydon": "IconCampSonsOfCalydon",
-    "SpookShack": "IconCampSpookShack",
-    "StarsOfLyra": "IconCampStarsOfLyra",
-    "VictoriaHousekeepingCo": "IconCampVictoriaHousekeepingCo",
-    "YunkuiSummit": "IconCampSuibian",
-}
 # categoria de golpe do combo -> ícone de habilidade
 SKILLS = {
     "basic": "SkillNormal",
@@ -160,8 +142,6 @@ def main() -> int:
         jobs.append(lambda s=s: save_png(f"specialty/Icon{s.capitalize()}.png", OUT / "specialty" / f"{s}.webp", 72))
     for r in RANKS:
         jobs.append(lambda r=r: save_png(f"rarity/RANK_{r}.png", OUT / "rank" / f"{r}.webp", 96))
-    for key, name in FACTIONS.items():
-        jobs.append(lambda key=key, name=name: save_png(f"faction/{name}.png", OUT / "faction" / f"{key}.webp", 160, 82))
     for key, name in SKILLS.items():
         jobs.append(lambda key=key, name=name: save_png(f"skill/{name}.png", OUT / "skill" / f"{key}.webp", 72))
     with ThreadPoolExecutor(max_workers=8) as pool:

@@ -1,6 +1,6 @@
 import { type KeyboardEvent, useMemo, useState } from 'react'
 import { equippedAgents, type Evaluation, evaluateAgent } from '../app/evaluate'
-import { agentAccent, agentPortrait, factionIcon } from '../games/zzz/assets'
+import { agentAccent, agentPortrait } from '../games/zzz/assets'
 import { F } from '../games/zzz/calc'
 import { AGENT_BY_KEY, ATTRIBUTE_LABELS, WENGINE_BY_KEY } from '../games/zzz/data'
 import { DISC_MAX_LEVEL, MAIN_LABELS, mainStatValue, SUB_LABELS, subStatValue, SUB_ROLL } from '../games/zzz/discs'
@@ -102,10 +102,8 @@ function Portrait({ ev }: { ev: Evaluation }) {
   const wengine = ev.wengineKey ? WENGINE_BY_KEY[ev.wengineKey] : null
   const src = agentPortrait(ev.agentKey)
   const prog = progressText(ev.progress)
-  const faction = factionIcon(agent.faction)
   return (
     <div className="sc-portrait" style={{ ['--el' as string]: ATTRIBUTE_COLOR[agent.attribute] }}>
-      {faction && <img src={faction} alt="" className="sc-faction" decoding="async" />}
       {src && <img src={src} alt="" className="sc-portrait-img" decoding="async" />}
       <div className="sc-portrait-info">
         <p className="sc-tags">

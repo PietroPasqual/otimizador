@@ -3242,7 +3242,7 @@ textarea:focus {
 
 /* ==========================================================================
    Tema "Temporada 2": barra de topo fixa, ícones do jogo (atributo, especialidade,
-   rank, stat, facção, habilidade), passos numerados no otimizador e cartões
+   rank, stat, habilidade), passos numerados no otimizador e cartões
    com cara de menu do ZZZ (contorno grosso, etiqueta limão, sombra deslocada).
    ========================================================================== */
 :root {
@@ -3563,18 +3563,6 @@ textarea:focus {
   border-color: color-mix(in srgb, var(--el, var(--line)) 35%, var(--line));
 }
 
-.sc-faction {
-  position: absolute;
-  top: 12px;
-  left: 12px;
-  width: 64px;
-  height: 64px;
-  object-fit: contain;
-  opacity: 0.85;
-  z-index: 2;
-  filter: drop-shadow(0 2px 6px rgb(0 0 0 / 0.6));
-  pointer-events: none;
-}
 
 .sc-tags {
   margin-bottom: 8px;
@@ -3936,10 +3924,6 @@ input.combo-name:hover {
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
 
-  .sc-faction {
-    width: 48px;
-    height: 48px;
-  }
 }
 
 @media (prefers-reduced-motion: reduce) {

@@ -194,7 +194,7 @@ npm test           # fórmulas, solver vs. força bruta, limite log-linear
 npm run build      # gera dist/
 npm run bench      # benchmark com inventário sintético (DISCS=1200 npm run bench)
 python3 scripts/fetch-zzz-images.py   # baixa imagens novas (agentes, W-Engines, sets) para public/zzz/
-python3 scripts/fetch-zzz-icons.py    # ícones de atributo, especialidade, rank, stat, facção e habilidade para public/zzz/ui/ (do Zenless Optimizer)
+python3 scripts/fetch-zzz-icons.py    # ícones de atributo, especialidade, rank, stat e habilidade para public/zzz/ui/ (do Zenless Optimizer)
 python3 scripts/extract-zzz-kits.py ../genshin-optimizer   # regenera os kits a partir de um clone do ZO
 ```
 
