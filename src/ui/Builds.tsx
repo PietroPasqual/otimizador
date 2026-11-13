@@ -6,7 +6,7 @@ import { AGENT_BY_KEY, ATTRIBUTE_LABELS, SPECIALTY_LABELS, WENGINE_BY_KEY } from
 import { DISC_MAX_LEVEL, MAIN_LABELS, mainStatValue, SUB_LABELS, subStatValue, SUB_ROLL } from '../games/zzz/discs'
 import { attrDmgKey, IDX } from '../games/zzz/layout'
 import { type CompositeAxis, prydwenEntry, type TargetItem } from '../games/zzz/prydwenScore'
-import { BUILD_GRADES, type DiscScore, gradeOf, MAIN_EQUIVALENT, ROLLS_PER_DISC, type SetCombo } from '../games/zzz/score'
+import { BUILD_GRADES, type DiscScore, gradeOf, MAIN_EQUIVALENT, BENCH_USEFUL_ROLLS, ROLLS_PER_DISC, type SetCombo } from '../games/zzz/score'
 
 import { SET_BY_KEY } from '../games/zzz/sets'
 import { DISC_SLOTS, DISC_SUB_KEYS, type DiscMainKey, type DiscSubKey } from '../games/zzz/types'
@@ -353,7 +353,7 @@ function ScorePanel({ ev, onEdit }: { ev: Evaluation; onEdit: () => void }) {
           <dt>Rolls úteis</dt>
           <dd>
             {fmtOne(s.usefulRolls)}
-            <small>/{6 * ROLLS_PER_DISC}</small>
+            <small title={`Teto teórico: ${6 * ROLLS_PER_DISC}`}>/{BENCH_USEFUL_ROLLS} (meta)</small>
           </dd>
         </div>
         <div title="2 × Taxa Crít. + Dano Crít. dos substats">

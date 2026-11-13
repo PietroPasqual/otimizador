@@ -29,7 +29,7 @@ Genshin e Star Rail podem entrar como novos pacotes sem mexer no solver.
     adaptado ao ZZZ. O dano do combo é comparado com três builds geradas na hora, com os sets e mains de referência
     (os do jogador se estiverem entre os recomendados pelos guias; senão, os melhores recomendados):
     **0%** sem substats; **100% (benchmark)** build forte e realista: cada disco tem 4 substats iniciais fixos (1 roll cada,
-    os melhores) e 5 upgrades aleatórios entre eles, então cada um recebe em média 5/4 de roll a mais (valor esperado);
+    os melhores) e 5 upgrades aleatórios entre eles, então cada um recebe em média 5/4 de roll a mais (valor esperado). Só 60% desses rolls caem em stats úteis (≈32 de 54), porque no ZZZ ninguém fecha 54/54 úteis e 30+ já é uma build forte;
     **200%** build perfeita com 54 rolls, todos os upgrades no melhor stat. Abaixo do benchmark, nota = (dano − base)/(benchmark − base);
     acima, 1 + (dano − benchmark)/(perfeita − benchmark).
     A build perfeita escolhe os rolls olhando até 12 rolls à frente, para achar efeitos do kit que só começam acima de
@@ -69,6 +69,14 @@ Genshin e Star Rail podem entrar como novos pacotes sem mexer no solver.
     benchmark. Os buffs dependem dos stats do agente (ex.: o ATK de time da Astra Yao é 35% do ATK inicial dela, até
     1.200); agentes com buffs fixos dão o mesmo ganho com qualquer build. A build de benchmark do agente é montada para o
     dano próprio dele, que pode não ser a melhor para os buffs (não há build "perfeita" para buffs).
+  - **Validação do dano** (`src/games/zzz/damage.validation.test.ts`): (1) âncoras, números publicados por fontes
+    independentes que o motor reproduz: fator de DEF 0,4545 contra um chefe nível 60, 10% de PEN Ratio = +5,77% a 0% de PEN
+    e +12% a 90%, PEN Ratio 24% passando +30% de Dano Elemental com ~199% de bônus total, multiplicador de nível da anomalia
+    2,0; (2) um oráculo, a fórmula reescrita à parte, contra o motor em 4.000 casos aleatórios (erro < 1e-12); (3) uma
+    varredura dos 62 agentes: dano finito e positivo, os três caminhos de cálculo concordando, nenhum stat bom derrubando o
+    dano, limite superior da busca nunca abaixo do real, combos sem linha inválida (rupturas em Sheer, Claret em DEF) e
+    nota com referências em ordem. O oráculo prova que a implementação segue a fórmula; que a fórmula é a do jogo é o que as
+    âncoras e as fontes sustentam (sem os tetos de redução de DEF e de RES, cujos valores não achei).
   - **Build recomendada:** os sets 4p/2p e as mains de cada slot que definem as builds de referência do dano vêm do
     Prydwen (`data/prydwenBuilds.json`) e da lista antiga curada, juntas (o Prydwen vem primeiro na ordem; 39 agentes não
     têm 4p na página dele). O eixo "Build recomendada" da nota composta usa as mesmas listas, então os dois eixos concordam.

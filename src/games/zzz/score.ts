@@ -7,6 +7,15 @@ import { DISC_SLOTS, DISC_SUB_KEYS, type Disc, type DiscMainKey, type DiscSlot, 
 
 /** Rolls de um disco S +15: 4 substats iniciais + 5 upgrades. */
 export const ROLLS_PER_DISC = 9
+/**
+ * Fração dos rolls de uma build que cai em stats úteis na build de benchmark. No ZZZ ninguém fecha 54/54 úteis: 30 a 33
+ * já é uma build forte (0,6 × 54 ≈ 32). A build perfeita continua sendo o teto teórico (54).
+ */
+export const BENCH_EFFICIENCY = 0.6
+/** Meta de rolls úteis por build (o que vale 100% da nota de benchmark). */
+export const BENCH_USEFUL_ROLLS = Math.round(6 * ROLLS_PER_DISC * BENCH_EFFICIENCY)
+/** Um disco individual varia mais que a build: a meta dele é esta fração do melhor caso (6 rolls num stat + 1 em cada outro útil). */
+export const DISC_EFFICIENCY = 0.7
 export const MAX_SUB_ROLLS = 6
 const SUBS = DISC_SUB_KEYS
 const SUB_IDX = SUBS.map((k) => IDX[DISC_STAT_TO_KEY[k]])
@@ -235,6 +244,8 @@ export interface RollRules {
    * upgrades para o melhor stat.
    */
   expected?: boolean
+  /** Só com `expected`: fração dos rolls esperados que cai em stats úteis (o resto vai para stats sem valor). */
+  efficiency?: number
   /**
    * Olha vários rolls à frente ao escolher onde pôr o próximo. Efeitos do kit que só começam acima de um valor (ex.:
    * Dano Crít. do JuFufu acima de 2800 de ATK, Taxa Crít. de anomalia da Jane acima de 120 de Proficiência) não dão
@@ -247,7 +258,7 @@ export interface RollRules {
 export const LOOKAHEAD = [1, 2, 3, 4, 6, 9, 12]
 
 export const PERFECT_RULES: RollRules = { rollsPerDisc: ROLLS_PER_DISC, floor: 0, diminishing: false, flatCap: Infinity, lookahead: true }
-export const BENCHMARK_RULES: RollRules = { rollsPerDisc: ROLLS_PER_DISC, floor: 0, diminishing: false, flatCap: Infinity, expected: true }
+export const BENCHMARK_RULES: RollRules = { rollsPerDisc: ROLLS_PER_DISC, floor: 0, diminishing: false, flatCap: Infinity, expected: true, efficiency: BENCH_EFFICIENCY }
 
 const FLAT_SUBS = new Set<DiscSubKey>(['hp', 'atk', 'def'])
 
@@ -366,7 +377,7 @@ function greedyPass(evaluate: EvalFn, start: Float64Array, mains: DiscMainKey[],
  * main) pelo maior dano com esse valor esperado: começa gulosamente e refina trocando um substat por vez.
  */
 export function expectedSubs(evaluate: EvalFn, start: Float64Array, mains: DiscMainKey[], rules: RollRules = BENCHMARK_RULES): { value: number; rolls: number[] } {
-  const per = 1 + (rules.rollsPerDisc - 4) / 4
+  const per = (1 + (rules.rollsPerDisc - 4) / 4) * (rules.efficiency ?? 1)
   const cur = Float64Array.from(start)
   const chosen: number[][] = mains.map(() => [])
   const totals = new Array<number>(SUBS.length).fill(0)
@@ -566,7 +577,7 @@ function maxUseful(weights: Record<DiscSubKey, number>, main: DiscMainKey): numb
   const w = SUBS.filter((k) => k !== (main as string))
     .map((k) => weights[k])
     .sort((a, b) => b - a)
-  return w[0] * MAX_SUB_ROLLS + w[1] + w[2] + w[3]
+  return (w[0] * MAX_SUB_ROLLS + w[1] + w[2] + w[3]) * DISC_EFFICIENCY
 }
 
 function discVector(d: Disc): [number, number][] {
