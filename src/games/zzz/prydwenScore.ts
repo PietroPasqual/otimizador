@@ -1,5 +1,6 @@
 import type { InitialStats } from './calc'
 import { WENGINE_BY_KEY } from './data'
+import { recommendedFor } from './kit'
 import raw from './data/prydwenBuilds.json'
 import { BUILD_GRADES, type BuildScore, type Grade, gradeOf, setsOf } from './score'
 import type { Disc, DiscMainKey } from './types'
@@ -127,8 +128,11 @@ export function scoreRecommended(agentKey: string, discs: Disc[], wengineKey: st
   if (!e) return null
   // sets: o 4p listado vale a performance relativa dele; 4p só na lista de 2p vale 0,9; fora da lista, 0,4
   const own = setsOf(discs)
+  // páginas do Prydwen sem lista de 4p (39 agentes) ou de 2p usam a lista curada antiga como "listada", sem nota de performance
+  const old = recommendedFor(agentKey)
   const listedFour = new Map(e.sets.filter((s) => s.key).map((s) => [s.key!, s.perf]))
-  const twoKeys = new Set(e.twoPc.map((t) => t.key))
+  if (listedFour.size === 0) for (const k of old?.four ?? []) listedFour.set(k, 100)
+  const twoKeys = new Set(e.twoPc.length ? e.twoPc.map((t) => t.key) : (old?.two ?? []))
   const inAny = (k: string) => listedFour.has(k) || twoKeys.has(k)
   let setScore: number
   let listed: boolean

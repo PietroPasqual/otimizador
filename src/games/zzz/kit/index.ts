@@ -83,13 +83,45 @@ export interface RecommendedBuild extends Recommended {
   sources: { label: string; url: string }[]
 }
 
+import prydwenJson from '../data/prydwenBuilds.json'
+
 const RECOMMENDED = recommendedJson as unknown as Record<string, RecommendedBuild>
 
-/** Build recomendada pelos guias: a do preset (curada) ou a da tabela de todos os agentes (data/recommended.json). */
+interface PrydwenRecEntry {
+  sets: { key: string | null; pcs: number }[]
+  twoPc: { key: string }[]
+  builds: { mains: Partial<Record<'4' | '5' | '6', string[][]>>; subs: string[][] }[]
+}
+const PRYDWEN = (prydwenJson as unknown as { agents: Record<string, PrydwenRecEntry> }).agents
+
+const uniq = <T,>(xs: T[]) => [...new Set(xs)]
+
+/**
+ * Build recomendada. O Prydwen (aba Build, data/prydwenBuilds.json) é a fonte principal: sets 4p, sets 2p e as mains de
+ * cada slot (todas as posições da lista). Onde a página dele não traz uma dessas listas (39 agentes não têm 4p, por
+ * exemplo), vale a lista antiga, curada à mão no preset ou em data/recommended.json. Assim a build de referência do
+ * dano e o eixo "Build recomendada" da nota concordam.
+ */
 export function recommendedFor(agentKey: string): RecommendedBuild | null {
   const preset = AGENT_PRESETS[agentKey]
-  if (preset?.recommended) return { ...preset.recommended, sources: preset.sources }
-  return RECOMMENDED[agentKey] ?? null
+  const old: RecommendedBuild | null = preset?.recommended ? { ...preset.recommended, sources: preset.sources } : (RECOMMENDED[agentKey] ?? null)
+  const p = PRYDWEN[agentKey]
+  if (!p) return old
+  const four = uniq(p.sets.filter((x) => x.key && x.pcs === 4).map((x) => x.key!))
+  const two = uniq(p.twoPc.map((x) => x.key))
+  const mains = { '4': [], '5': [], '6': [] } as unknown as RecommendedBuild['mains']
+  for (const slot of ['4', '5', '6'] as const) {
+    const fromP = uniq(p.builds.flatMap((b) => (b.mains[slot] ?? []).flat())) as RecommendedBuild['mains']['4']
+    mains[slot] = fromP.length ? fromP : (old?.mains[slot] ?? [])
+  }
+  return {
+    four: four.length ? four : (old?.four ?? []),
+    two: two.length ? two : (old?.two ?? []),
+    mains,
+    subs: old?.subs ?? [],
+    note: old?.note,
+    sources: [{ label: `Prydwen: ${agentKey}`, url: 'https://www.prydwen.gg/zenless/characters' }, ...(old?.sources ?? [])],
+  }
 }
 
 export const DEFAULT_KIT_OPTIONS: KitOptions = { disabled: {}, condValues: {}, enemyStunned: false, team: null }

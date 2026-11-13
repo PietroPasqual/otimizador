@@ -505,8 +505,10 @@ export function perfectBuild(prep: ZzzPrepared, evaluate: EvalFn, allowed?: Allo
   for (const [k, n] of Object.entries(rough.rolls)) probe[IDX[DISC_STAT_TO_KEY[k]]] += n! * SUB_ROLL[k as DiscSubKey].S
   const ranked: { sets: SetCombo; v: number }[] = []
   for (const f of fours.length ? fours : keys) {
-    for (const t of twos.length ? twos : keys) {
-      if (t === f) continue
+    // se o único 2p listado é o próprio 4p, qualquer outro set pode ser o 2p
+    let ts = (twos.length ? twos : keys).filter((t) => t !== f)
+    if (!ts.length) ts = keys.filter((t) => t !== f)
+    for (const t of ts) {
       const full = Float64Array.from(probe)
       const sets = { four: f, two: [t] }
       addSets(full, prep, sets)

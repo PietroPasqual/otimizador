@@ -3,9 +3,9 @@ import { buildInput, teamContext } from '../../app/optimize'
 import { stateFor } from '../../app/evaluate'
 import { useStore } from '../../state/store'
 import { conversionStates } from './calc'
-import { recommendedFor } from './kit'
+import recommendedOld from './data/recommended.json'
 import { prepareZzz } from './problem'
-import { greedySubs, makeFullEvaluator, PERFECT_RULES, perfectBuild } from './score'
+import { type AllowedSets, greedySubs, makeFullEvaluator, PERFECT_RULES, perfectBuild } from './score'
 
 const prepFor = (key: string) => {
   const s = stateFor(useStore.getState(), key)
@@ -44,7 +44,8 @@ describe('efeitos de kit que dependem de um valor mínimo', () => {
     it(`${key}: olhar à frente acha uma build perfeita bem melhor que a escolha 1 a 1`, () => {
       const prep = prepFor(key)
       const ev = makeFullEvaluator(prep.config)
-      const rec = recommendedFor(key)
+      // lista antiga de sets e mains: o caso em que a escolha 1 a 1 jogava quase tudo em ATK%
+      const rec = (recommendedOld as unknown as Record<string, AllowedSets>)[key]
       const ahead = perfectBuild(prep, ev, rec)
       PERFECT_RULES.lookahead = false
       try {

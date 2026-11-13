@@ -34,7 +34,11 @@ Genshin e Star Rail podem entrar como novos pacotes sem mexer no solver.
     acima, 1 + (dano − benchmark)/(perfeita − benchmark).
     A build perfeita escolhe os rolls olhando até 12 rolls à frente, para achar efeitos do kit que só começam acima de
     um valor (Dano Crít. do JuFufu acima de 2800 de ATK, Taxa Crít. da Jane acima de 120 de Proficiência) e a combinação
-    Taxa + Dano Crít., que a escolha de 1 em 1 subestima (Koleda e Pulchra ganharam ~9% na perfeita).
+    Taxa + Dano Crít., que a escolha de 1 em 1 subestima (com a lista antiga de mains, Koleda e Pulchra ganhavam ~9% na perfeita; com as
+    listas do Prydwen a diferença sumiu, e o olhar à frente fica como garantia, nunca pior que a escolha 1 a 1).
+  - **Build recomendada única:** os sets 4p/2p e as mains de cada slot que definem as builds de referência do dano vêm do
+    Prydwen (`data/prydwenBuilds.json`); onde a página dele não traz uma lista (39 agentes não têm 4p, por exemplo) vale a
+    lista antiga curada. O eixo "Build recomendada" da nota composta usa as mesmas listas, então os dois eixos concordam.
   - Faixas do Fribbels: F+ 45%, D 50%, D+ 55%, C 60%, C+ 65%, B 70%, B+ 75%, A 80%, A+ 85%, S 90%, S+ 95%, SS 100%,
     SS+ 106%, SSS 113%, SSS+ 121%, WTF 130%, WTF+ 140% e **PHAETHON** 150% (o AEON do Fribbels, com o nome do Proxy
     lendário de New Eridu), que só vale para discos verificados: importados do jogo pelo UID.

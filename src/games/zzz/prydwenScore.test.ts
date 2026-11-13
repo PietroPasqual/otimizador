@@ -1,12 +1,15 @@
 import { describe, expect, it } from 'vitest'
-import { evaluateAgent } from '../../app/evaluate'
+import { evaluateAgent, stateFor } from '../../app/evaluate'
+import { buildInput, teamContext } from '../../app/optimize'
+import { recommendedFor } from './kit'
+import { prepareZzz } from './problem'
 import { useStore } from '../../state/store'
 import type { InitialStats } from './calc'
 import { AGENTS, WENGINES } from './data'
 import { SLOT_MAIN_KEYS } from './discs'
 import { AXIS_WEIGHTS, compositeScore, prydwenEntry, scoreRecommended, scoreTargets } from './prydwenScore'
 import { sampleInventory } from './sampleBuilds'
-import { BUILD_GRADES, gradeOf } from './score'
+import { BUILD_GRADES, gradeOf, makeFullEvaluator, perfectBuild } from './score'
 import { SET_BY_KEY } from './sets'
 import type { Disc, DiscMainKey, DiscSlot } from './types'
 
@@ -154,3 +157,35 @@ describe('nota composta', () => {
     expect(evaluateAgent({ ...useStore.getState(), discs: [] }, 'Ellen').composite).toBeNull()
   })
 })
+
+describe('build recomendada única: Prydwen primeiro, lista antiga só para lacunas', () => {
+  it('Ye Shunguang: slot 5 é PEN Ratio ou ATK% (o Prydwen não lista Dano Físico); o 4p vem da lista antiga porque o Prydwen não traz 4p', () => {
+    const r = recommendedFor('YeShunguang')!
+    expect([...r.mains['5']].sort()).toEqual(['atk_', 'pen_'])
+    expect(r.four).toContain('WhiteWaterBallad')
+    expect(r.two).toContain('BranchBladeSong')
+  })
+
+  it('Ellen: o Prydwen aceita PEN Ratio e Dano de Gelo no slot 5', () => {
+    const r = recommendedFor('Ellen')!
+    expect(r.mains['5']).toEqual(expect.arrayContaining(['pen_', 'ice_dmg_']))
+    expect(r.four).toEqual(expect.arrayContaining(['PufferElectro', 'WoodpeckerElectro']))
+  })
+
+  it('agente sem 4p na página do Prydwen não perde nota de set quando usa o 4p da lista antiga', () => {
+    const four = recommendedFor('Lycaon')!.four[0]
+    const discs = (['1', '2', '3', '4', '5', '6'] as const).map((slot) => disc(slot, four, slot === '4' ? 'crit_' : slot === '5' ? 'ice_dmg_' : slot === '6' ? 'atk_' : slot === '1' ? 'hp' : slot === '2' ? 'atk' : 'def'))
+    const r = scoreRecommended('Lycaon', discs, null)!
+    expect(r.sets.listed).toBe(true)
+    expect(r.sets.score).toBeGreaterThan(0.9)
+  })
+
+  it('a build perfeita não quebra quando o único 2p listado é o mesmo set do 4p', () => {
+    const s = stateFor(useStore.getState(), 'Ellen')
+    const prep = prepareZzz({ ...buildInput(s, teamContext(s)), discs: [] })
+    const b = perfectBuild(prep, makeFullEvaluator(prep.config), { four: ['PolarMetal'], two: ['PolarMetal'] })
+    expect(b.sets.four).toBe('PolarMetal')
+    expect(b.sets.two[0]).not.toBe('PolarMetal')
+  })
+})
+
