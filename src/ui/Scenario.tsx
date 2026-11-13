@@ -2,15 +2,14 @@ import { type ReactNode, useEffect, useMemo, useRef, useState } from 'react'
 import { BENCH_ENEMY, benchmarkScenario, benchSetupFor, benchStatsFor, teammateProgress } from '../app/benchmark'
 import { teamContext } from '../app/optimize'
 import { AGENT_BY_KEY, defaultWengineFor, WENGINE_BY_KEY } from '../games/zzz/data'
-import { BUFFABLE_KEYS, PERCENT_KEYS, STAT_LABELS, type StatKey } from '../games/zzz/layout'
+import { STAT_LABELS } from '../games/zzz/layout'
 import type { BuffLine, TeammateConfig } from '../games/zzz/team'
 import { teamRuleText } from '../games/zzz/teamRules'
-import { type ManualBuff, useStore } from '../state/store'
+import { useStore } from '../state/store'
 import { AgentPicker } from './AgentPicker'
 import { AgentIcon, WengineIcon } from './Art'
 import { fmtInt, fmtPct, fmtStat } from './format'
 import { TeammateKit } from './KitPanel'
-import { NumberField } from './NumberField'
 import { WenginePicker } from './WenginePicker'
 
 const ENEMY_TEXT = `Inimigo com vida infinita, DEF ${fmtInt(BENCH_ENEMY.def)}, sem resistência, atordoado (base ${BENCH_ENEMY.stunMultiplier}% mais o bônus do time)`
@@ -171,69 +170,12 @@ function TeammateDialog({ index, onClose }: { index: number; onClose: () => void
   )
 }
 
-let bbCounter = 0
-
-/** Bangboo do time: o Zenless Optimizer não tem dados deles, então os bônus são digitados e entram como buffs do time. */
-function BangbooDialog({ onClose }: { onClose: () => void }) {
-  const agentKey = useStore((s) => s.agentKey)
-  const orig = useStore((s) => benchSetupFor(s, s.agentKey).bangboo)
-  const setAgent = useStore((s) => s.setBenchBangboo)
-  const [bb, setBb] = useState(orig)
-  const update = (id: string, patch: Partial<ManualBuff>) => setBb({ ...bb, buffs: bb.buffs.map((b) => (b.id === id ? { ...b, ...patch } : b)) })
-  return (
-    <Modal title="Bangboo do time" onClose={onClose}>
-      <p className="hint" style={{ marginTop: 0 }}>
-        Sem dados de Bangboo na fonte do projeto: digite o nome e os bônus do efeito dele (ex.: ATK, Dano Crít., Dano %). Eles entram como buffs do time na nota.
-      </p>
-      <label className="field">
-        <span>Nome</span>
-        <input type="text" value={bb.name} placeholder="ex.: Butler" onChange={(e) => setBb({ ...bb, name: e.target.value })} />
-      </label>
-      {bb.buffs.map((b) => (
-        <div className="combo-row" key={b.id}>
-          <label className="field wide">
-            <span>Efeito</span>
-            <input type="text" value={b.label} placeholder="ex.: passiva" onChange={(e) => update(b.id, { label: e.target.value })} />
-          </label>
-          <NumberField label="Valor" value={b.value} percent={PERCENT_KEYS.has(b.stat)} onChange={(v) => update(b.id, { value: v })} />
-          <label className="field wide">
-            <span>Stat</span>
-            <select value={b.stat} onChange={(e) => update(b.id, { stat: e.target.value as StatKey })}>
-              {BUFFABLE_KEYS.map((k) => (
-                <option key={k} value={k}>
-                  {STAT_LABELS[k]}
-                </option>
-              ))}
-            </select>
-          </label>
-          <div className="field" style={{ justifyContent: 'flex-end' }}>
-            <button className="btn ghost danger" onClick={() => setBb({ ...bb, buffs: bb.buffs.filter((x) => x.id !== b.id) })}>
-              Remover
-            </button>
-          </div>
-        </div>
-      ))}
-      <button className="btn small" onClick={() => setBb({ ...bb, buffs: [...bb.buffs, { id: `bb${Date.now()}${bbCounter++}`, label: '', stat: 'c_atk_', value: 0.1 }] })}>
-        Adicionar bônus
-      </button>
-      <Footer
-        onCancel={onClose}
-        onSave={() => {
-          setAgent(agentKey, bb)
-          onClose()
-        }}
-      />
-    </Modal>
-  )
-}
-
 /** Linha do time de referência no cartão da nota, como no benchmark do Fribbels: clicar em um colega abre a janela dele. */
 export function TeamRow() {
   const state = useStore()
   const reset = useStore((s) => s.resetBenchTeam)
-  const [editing, setEditing] = useState<number | 'bangboo' | null>(null)
+  const [editing, setEditing] = useState<number | null>(null)
   const setup = benchSetupFor(state, state.agentKey)
-  const bangboo = setup.bangboo
   const members = setup.team.map((t, i) => ({ t, i })).filter(({ t }) => t.agentKey && t.agentKey !== state.agentKey)
   return (
     <div className="team-row">
@@ -250,13 +192,6 @@ export function TeamRow() {
             </button>
           )
         })}
-        <button className="tm bangboo" onClick={() => setEditing('bangboo')} aria-label="Editar o Bangboo" title="Clique para editar">
-          <span className="bb-icon" aria-hidden>
-            🐾
-          </span>
-          <span className="tm-tag">{bangboo.name || 'Bangboo'}</span>
-          <span className="tm-tag">{bangboo.buffs.filter((b) => b.value).length} bônus</span>
-        </button>
       </div>
       <p className="hint">
         Regra: {teamRuleText(state.agentKey)}. Clique num colega para trocar agente, M, W-Engine e R (build sempre 100%).{' '}
@@ -265,8 +200,7 @@ export function TeamRow() {
           Restaurar a regra
         </button>
       </p>
-      {typeof editing === 'number' && <TeammateDialog key={editing} index={editing} onClose={() => setEditing(null)} />}
-      {editing === 'bangboo' && <BangbooDialog onClose={() => setEditing(null)} />}
+      {editing !== null && <TeammateDialog key={editing} index={editing} onClose={() => setEditing(null)} />}
     </div>
   )
 }

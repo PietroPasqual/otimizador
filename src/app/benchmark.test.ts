@@ -121,14 +121,14 @@ describe('cenário de referência da avaliação de builds', () => {
     expect(b.stats.crit_).toBeLessThanOrEqual(1.5)
   })
 
-  it('os bônus do Bangboo entram no cenário como buffs e aumentam o dano', () => {
+  it('o Bangboo está fora do cenário por enquanto: bônus salvos não mudam o dano', () => {
     const inv = sampleInventory(5)
     const discs = inv.discs.filter((d) => d.location === 'Ellen')
     const none = evaluateAgent({ ...base(), discs }, 'Ellen')
     const withBb = { ...base(), discs, benchByAgent: { Ellen: { team: ruleTeam('Ellen'), bangboo: { name: 'Teste', buffs: [{ id: 'x', label: 'ATK', stat: 'c_atk_' as const, value: 0.3 }] } } } }
     const sc = benchmarkScenario(withBb, 'Ellen')
-    expect(sc.manualBuffs.map((b) => b.label)).toEqual(['Bangboo Teste: ATK'])
-    expect(evaluateAgent(withBb, 'Ellen').detail!.total).toBeGreaterThan(none.detail!.total * 1.05)
+    expect(sc.manualBuffs).toEqual([])
+    expect(evaluateAgent(withBb, 'Ellen').detail!.total).toBeCloseTo(none.detail!.total, 6)
   })
 
   it('Remielle: o ATK do time é 6% / 12% / 40% do ATK inicial com 1 / 2 / 3 agentes de Anomalia (regra de 3 anomalias = 40%)', () => {
