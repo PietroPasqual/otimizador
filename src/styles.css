@@ -2071,3 +2071,32 @@ details.disclosure > summary {
   text-overflow: ellipsis;
   white-space: nowrap;
 }
+
+/* Janela de edição de colega do time de referência */
+.team-dialog {
+  width: min(520px, calc(100vw - 24px));
+}
+
+.team-dialog .we-panel {
+  gap: 14px;
+}
+
+.dlg-sec {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.dlg-h {
+  margin: 4px 0 0;
+  font-size: 0.95rem;
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}
+
+.team-dialog-foot {
+  display: flex;
+  justify-content: flex-end;
+  gap: 10px;
+  margin-top: 4px;
+}

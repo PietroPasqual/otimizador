@@ -1,5 +1,4 @@
 import { useMemo } from 'react'
-import { benchStatsFor, teammateProgress } from '../app/benchmark'
 import { teamContext } from '../app/optimize'
 import { AGENT_BY_KEY } from '../games/zzz/data'
 import { kitFor, type TeammateStats } from '../games/zzz/kits'
@@ -14,9 +13,9 @@ import { fmtInt, fmtPct, fmtStat } from './format'
 import { TeammateKit } from './KitPanel'
 import { NumberField } from './NumberField'
 
-const TEAM_SETS = DISC_SETS.filter((s) => s.four.some((e) => e.scope === 'team'))
+export const TEAM_SETS = DISC_SETS.filter((s) => s.four.some((e) => e.scope === 'team'))
 
-const MANUAL_FIELDS: { key: keyof TeammateStats; label: string; pct?: boolean }[] = [
+export const MANUAL_FIELDS: { key: keyof TeammateStats; label: string; pct?: boolean }[] = [
   { key: 'atkInitial', label: 'ATK inicial' },
   { key: 'hpInitial', label: 'HP inicial' },
   { key: 'crit_', label: 'Taxa Crít.', pct: true },
@@ -25,13 +24,8 @@ const MANUAL_FIELDS: { key: keyof TeammateStats; label: string; pct?: boolean }[
   { key: 'impact', label: 'Impacto' },
 ]
 
-/** `bench`: colega do cenário de referência da avaliação de builds (stats fixos, nunca os discos da conta). */
-export function Teammate({ index, config, view, bench }: { index: number; config: TeammateConfig; view?: TeammateKitView; bench?: boolean }) {
-  const updateBench = useStore((s) => s.updateBenchTeammate)
-  const updateOpt = useStore((s) => s.updateTeammate)
-  const mainAgent = useStore((s) => s.agentKey)
-  const update = (i: number, patch: Partial<TeammateConfig>) => (bench ? updateBench(mainAgent, i, patch) : updateOpt(i, patch))
-  const state = useStore()
+function Teammate({ index, config, view }: { index: number; config: TeammateConfig; view?: TeammateKitView }) {
+  const update = useStore((s) => s.updateTeammate)
   const mainKey = useStore((s) => s.agentKey)
   const discs = useStore((s) => s.discs)
   const withDiscs = useMemo(() => new Set(equippedAgents(discs)), [discs])
@@ -57,47 +51,12 @@ export function Teammate({ index, config, view, bench }: { index: number; config
       </div>
       {agent && (
         <>
-          {bench && (
-            <div className="grid-2" style={{ marginTop: 10 }}>
-              <label className="field">
-                <span>Mindscape</span>
-                <select value={config.mindscape ?? 0} onChange={(e) => update(index, { mindscape: Number(e.target.value) })}>
-                  {[0, 1, 2, 3, 4, 5, 6].map((m) => (
-                    <option key={m} value={m}>
-                      M{m}
-                    </option>
-                  ))}
-                </select>
-              </label>
-              <label className="field">
-                <span>Refino do W-Engine</span>
-                <select value={config.refine ?? 1} onChange={(e) => update(index, { refine: Number(e.target.value) })}>
-                  {[1, 2, 3, 4, 5].map((r) => (
-                    <option key={r} value={r}>
-                      R{r}
-                    </option>
-                  ))}
-                </select>
-              </label>
-            </div>
-          )}
           <div className="row" style={{ marginTop: 10 }}>
             <div className="segmented" role="group" aria-label="Origem da build do teammate">
-              {bench ? (
-                <button aria-pressed={config.source === 'benchmark'} onClick={() => update(index, { source: 'benchmark' })}>
-                  Build de benchmark
-                </button>
-              ) : (
-                <button aria-pressed={config.source === 'equipped'} onClick={() => update(index, { source: 'equipped' })}>
-                  Discos equipados
-                </button>
-              )}
-              <button
-                aria-pressed={config.source === 'manual'}
-                onClick={() =>
-                  update(index, bench && config.agentKey ? { source: 'manual', manual: benchStatsFor(state, config.agentKey, config.wengineKey, teammateProgress(config)).stats } : { source: 'manual' })
-                }
-              >
+              <button aria-pressed={config.source === 'equipped'} onClick={() => update(index, { source: 'equipped' })}>
+                Discos equipados
+              </button>
+              <button aria-pressed={config.source === 'manual'} onClick={() => update(index, { source: 'manual' })}>
                 Stats digitados
               </button>
             </div>
@@ -132,17 +91,6 @@ export function Teammate({ index, config, view, bench }: { index: number; config
                 </select>
               </label>
             </>
-          ) : config.source === 'benchmark' ? (
-            (() => {
-              const b = benchStatsFor(state, agent.key, config.wengineKey, teammateProgress(config))
-              return (
-                <p className="hint">
-                  Build de benchmark (100%) de {agent.name}, igual para qualquer conta: ATK inicial {fmtInt(b.stats.atkInitial)}, HP {fmtInt(b.stats.hpInitial)}, Taxa
-                  Crít. {fmtPct(b.stats.crit_)}, Dano Crít. {fmtPct(b.stats.crit_dmg_)}, Impacto {fmtInt(b.stats.impact)}.
-                  {b.fourSet && ` Set 4p de time: ${SET_BY_KEY[b.fourSet]?.name ?? b.fourSet}.`} 
-                </p>
-              )
-            })()
           ) : (
             info && (
               <p className="hint">

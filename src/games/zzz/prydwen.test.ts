@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest'
 import { compileConversions, computeFinals, F, FINAL_COUNT } from './calc'
 import { AGENT_BY_KEY } from './data'
-import { DEFAULT_KIT_OPTIONS, GENERATED_WENGINES, resolveKit } from './kit'
+import { DEFAULT_KIT_OPTIONS, GENERATED_WENGINES, resolveKit, resolveTeammateKit } from './kit'
 import { IDX } from './layout'
 import { MAX_PROGRESS } from './level'
 import { agentBase } from './problem'
@@ -85,5 +85,66 @@ describe('Norma e as condições de facção (Prydwen, 12/11/2026)', () => {
     // Ellen (Ataque, outra facção) não cumpre; Seth (Defesa, mesma facção) e Rina (Suporte) cumprem
     expect(on(['Ellen', 'Yixuan'])).toBeLessThan(on(['Seth', 'Ellen']))
     expect(on(['Rina', 'Ellen'])).toBe(on(['Seth', 'Ellen']))
+  })
+})
+
+describe('Sunna: Cat Gaze como golpe extra no combo (Prydwen, 12/11/2026)', () => {
+  const rowFor = (recipient: string, mindscape: number) => {
+    const kit = resolveTeammateKit(AGENT_BY_KEY.Sunna, null, { ...MAX_PROGRESS, mindscape }, AGENT_BY_KEY[recipient], () => 2500, { ...DEFAULT_KIT_OPTIONS, team: null })
+    return kit.lines.find((l) => l.extraRow)?.extraRow
+  }
+
+  it('colega de Ataque: 150% do ATK (350% no M2); de Anomalia: 240% (540% no M2); os demais não disparam', () => {
+    expect(rowFor('Ellen', 0)).toMatchObject({ multiplier: 150, crit: 1, critDmg: 0.8, damageType: 'other' })
+    expect(rowFor('Ellen', 2)!.multiplier).toBe(350)
+    expect(rowFor('Jane', 0)!.multiplier).toBe(240)
+    expect(rowFor('Jane', 2)!.multiplier).toBe(540)
+    expect(rowFor('Lycaon', 6)).toBeUndefined()
+  })
+
+  it('M6: o Cat Gaze ganha +50% de Dano, e a própria Sunna passa a disparar o dela', () => {
+    expect(rowFor('Ellen', 5)!.bonus).toBeUndefined()
+    expect(rowFor('Ellen', 6)!.bonus).toBeCloseTo(0.5, 9)
+    const own = (m: number) => resolveKit('Sunna', null, { ...MAX_PROGRESS, mindscape: m }, DEFAULT_KIT_OPTIONS).lines.filter((l) => l.extraRow)
+    expect(own(5)).toHaveLength(0)
+    expect(own(6).map((l) => l.extraRow!.multiplier)).toEqual([350])
+  })
+})
+
+describe('Sunna M6: Dano Crít. por ATK inicial (ZO mindscapeParams 0,0003 e 1,05; Prydwen)', () => {
+  const finals = (mindscape: number, atkExtra = 0) => {
+    const kit = resolveKit('Sunna', null, { ...MAX_PROGRESS, mindscape }, DEFAULT_KIT_OPTIONS)
+    const { base, constants } = agentBase(AGENT_BY_KEY.Sunna, null)
+    const v = Float64Array.from(constants)
+    v[IDX.c_atk] += atkExtra
+    for (const [k, x] of Object.entries(kit.buffs)) v[IDX[k as keyof typeof IDX]] += x ?? 0
+    const f = new Float64Array(FINAL_COUNT)
+    computeFinals(v, base, false, f, compileConversions(kit.conversions))
+    return f
+  }
+
+  it('antes do M6 não há bônus; no M6 o crítico é garantido e o Dano Crít. sobe 0,03% por ponto de ATK inicial', () => {
+    const m5 = finals(5)
+    const m6 = finals(6)
+    expect(m6[F.crit_]).toBeGreaterThanOrEqual(1)
+    expect(m6[F.crit_dmg_] - m5[F.crit_dmg_]).toBeCloseTo(Math.min(1.05, 0.0003 * m6[F.atkInitial]), 6)
+    expect(m6[F.crit_dmg_] - m5[F.crit_dmg_]).toBeGreaterThan(0)
+  })
+
+  it('o bônus tem teto de 105% (com 3500 ou mais de ATK inicial)', () => {
+    // ATK inicial = base + ATK% dos discos; basta subir muito o ATK% para passar de 3500
+    const kit = resolveKit('Sunna', null, { ...MAX_PROGRESS, mindscape: 6 }, DEFAULT_KIT_OPTIONS)
+    const { base, constants } = agentBase(AGENT_BY_KEY.Sunna, null)
+    const v = Float64Array.from(constants)
+    v[IDX.atk_] += 10
+    const f = new Float64Array(FINAL_COUNT)
+    computeFinals(v, base, false, f, compileConversions(kit.conversions))
+    const v0 = Float64Array.from(constants)
+    v0[IDX.atk_] += 10
+    const kit5 = resolveKit('Sunna', null, { ...MAX_PROGRESS, mindscape: 5 }, DEFAULT_KIT_OPTIONS)
+    const f5 = new Float64Array(FINAL_COUNT)
+    computeFinals(v0, base, false, f5, compileConversions(kit5.conversions))
+    expect(f[F.atkInitial]).toBeGreaterThan(3500)
+    expect(f[F.crit_dmg_] - f5[F.crit_dmg_]).toBeCloseTo(1.05, 6)
   })
 })

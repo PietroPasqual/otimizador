@@ -49,8 +49,8 @@ Genshin e Star Rail podem entrar como novos pacotes sem mexer no solver.
     **dois colegas fixos** tirados da aba "Teams & Synergy" do Prydwen (lida em 12/11/2026): entre os parceiros que o
     Prydwen recomenda, ficam os dois que cumprem mais condições do kit (especialidade, atributo ou facção), usando a ordem
     do Prydwen para desempatar. A Jane (Remielle + Yuzuha) foi lida numa segunda tentativa. No cartão da nota aparecem os colegas com mindscape (M) e refino
-    (R); o time é sempre editável (clicar no colega ou no Bangboo: trocar o colega, o W-Engine, M e R, ou digitar os
-    stats) e fica salvo no navegador por agente, com botão para voltar à regra. Por padrão cada colega usa a sua própria
+    (R); o time é sempre editável: clicar no colega abre uma janela como a do Fribbels (agente e mindscape, W-Engine e
+    refino, sets de 4 e 2 peças, ou stats digitados, com Cancelar e Salvar) e clicar no Bangboo abre a dele e fica salvo no navegador por agente, com botão para voltar à regra. Por padrão cada colega usa a sua própria
     build de benchmark (100%). O time tem também um **Bangboo**: como a fonte de dados do projeto não traz Bangboo, o nome
     e os bônus do efeito dele são digitados e entram como buffs do time. O dano do combo aparece no cartão, nos stats e
     ao lado do benchmark e da perfeita. O combo e o W-Engine do agente avaliado seguem os do otimizador; buffs extras do
@@ -70,7 +70,7 @@ Genshin e Star Rail podem entrar como novos pacotes sem mexer no solver.
     de núcleo, adicional e mindscapes dos 62 agentes foram comparados com o `kits.json`. As divergências do Zenless
     Optimizer corrigidas estão em `scripts/apply-kit-fixes.py` (rode depois do extrator): Steel Cushion (Dano Físico
     20/25/30/35/40%, não 25-50%) e Roaring Fur-nace (+10/11,5/13/14,5/16% de Dano de Fogo ao time por stack, que o
-    extrator deixava como texto sem efeito). Lucy, Astra Yao, Soukaku, Yuzuha e Roxy conferem em todos os números de dano; a Sunna (ficha provisória) ganhou M1, M2 e M4. Os valores no nível máximo do núcleo (controle de nível da página) conferem para Dialyn, Norma, Ben e Sunna; a Norma ganhou a conversão de Sheer Force em ATK, e Severian e Dialyn a cláusula "ou mesma facção" do adicional. O Bangboo não tem dados no projeto (os efeitos continuam digitados).
+    extrator deixava como texto sem efeito). Lucy, Astra Yao, Soukaku, Yuzuha e Roxy conferem em todos os números de dano; a Sunna (ficha provisória) ganhou M1, M2, M4 e o **Cat Gaze** como golpe extra no combo de quem é avaliado (150% do ATK para Ataque, 240% para Anomalia; +200% / +300% no M2; crítico garantido com +80% de Dano Crít.; +50% de Dano no M6, em que ela também dispara o dela, com crítico garantido e Dano Crít. +0,03% por ponto de ATK inicial até 105%, conferidos nos parâmetros do ZO). É o primeiro efeito de preset que acrescenta uma linha ao combo (`extraRows` em `kit/agents.ts`). Os valores no nível máximo do núcleo (controle de nível da página) conferem para Dialyn, Norma, Ben e Sunna; a Norma ganhou a conversão de Sheer Force em ATK, e Severian e Dialyn a cláusula "ou mesma facção" do adicional. O Bangboo não tem dados no projeto (os efeitos continuam digitados).
   - **Times:** qualquer agente pode ser teammate; os buffs de time do kit e do W-Engine dele entram calculados com os
     stats dele (discos equipados ou digitados), com as condições ajustáveis.
   - Efeitos que não mudam o dano por golpe (atordoamento, acúmulo de anomalia, energia, escudos) aparecem listados,

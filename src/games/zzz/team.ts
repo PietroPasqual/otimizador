@@ -19,6 +19,9 @@ export interface TeammateConfig {
   /** Só no time de referência: mindscape e refino do colega (padrão M0 e R1). */
   mindscape?: number
   refine?: number
+  /** Só no time de referência: sets da build de benchmark do colega (sem valor: os melhores do guia). */
+  fourSet?: string | null
+  twoSet?: string | null
 }
 
 export interface BuffLine {
@@ -28,6 +31,8 @@ export interface BuffLine {
   value: number
   /** Efeito que vale só para certos golpes do combo. */
   row?: KitLine['row']
+  /** Golpe extra para o combo de quem é avaliado (preset). */
+  extraRow?: KitLine['extraRow']
   key?: string
   on?: boolean
 }
@@ -199,6 +204,7 @@ export function teamBuffs(
         if (!l.on || l.ignored) continue
         if (l.stat && l.value) lines.push({ source: src, label: l.label, stat: l.stat, value: l.value, key: l.key, on: true })
         else if (l.row) lines.push({ source: src, label: l.label, value: l.row.value, row: l.row, key: l.key, on: true })
+        else if (l.extraRow) lines.push({ source: src, label: l.label, value: l.extraRow.multiplier / 100, extraRow: l.extraRow, key: l.key, on: true })
       }
       continue
     }

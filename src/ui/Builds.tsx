@@ -1,4 +1,4 @@
-import { useMemo, useState } from 'react'
+import { useMemo } from 'react'
 import { equippedAgents, type Evaluation, evaluateAgent } from '../app/evaluate'
 import { agentAccent, agentPortrait } from '../games/zzz/assets'
 import { F } from '../games/zzz/calc'
@@ -12,7 +12,7 @@ import { DISC_SLOTS, DISC_SUB_KEYS, type DiscSubKey } from '../games/zzz/types'
 import { useStore } from '../state/store'
 import { ProgressPicker } from './AgentPanel'
 import { AgentPicker } from './AgentPicker'
-import { TeamDialog, TeamRow } from './Scenario'
+import { TeamRow } from './Scenario'
 import { WenginePicker } from './WenginePicker'
 import { AgentIcon, GradeBadge, SetIcon, WengineIcon } from './Art'
 import { fmtDmg, fmtInt, fmtOne, fmtPct } from './format'
@@ -184,7 +184,7 @@ function StatsPanel({ ev }: { ev: Evaluation }) {
   )
 }
 
-function ScorePanel({ ev, onEdit, teamOpen, onTeam }: { ev: Evaluation; onEdit: () => void; teamOpen: boolean; onTeam: () => void }) {
+function ScorePanel({ ev, onEdit }: { ev: Evaluation; onEdit: () => void }) {
   const s = ev.score
   if (!s) return null
   return (
@@ -245,7 +245,7 @@ function ScorePanel({ ev, onEdit, teamOpen, onTeam }: { ev: Evaluation; onEdit: 
         <span className="muted">Sets</span>
         <SetsLine sets={{ four: s.sameSets.sets.four, two: s.sameSets.sets.two }} />
       </div>
-      <TeamRow open={teamOpen} onGear={onTeam} />
+      <TeamRow />
       {!s.verified && (
         <p className="hint">Discos não verificados (fora do UID): a faixa máxima, PHAETHON, só vale para discos importados do jogo pelo UID.</p>
       )}
@@ -570,7 +570,6 @@ function Explainer() {
 
 export function BuildsPage({ onOptimize }: { onOptimize: () => void }) {
   const state = useStore()
-  const [teamOpen, setTeamOpen] = useState(false)
   const { discs, agentKey, setAgent } = state
   const roster = useMemo(() => equippedAgents(discs), [discs])
   const evals = useMemo(() => roster.map((k) => evaluateAgent(state, k)), [state, roster])
@@ -592,7 +591,7 @@ export function BuildsPage({ onOptimize }: { onOptimize: () => void }) {
           {ev.detail ? (
             <>
               <StatsPanel ev={ev} />
-              <ScorePanel ev={ev} onEdit={onOptimize} teamOpen={teamOpen} onTeam={() => setTeamOpen(true)} />
+              <ScorePanel ev={ev} onEdit={onOptimize} />
             </>
           ) : (
             <div className="sc-nodiscs">
@@ -607,7 +606,6 @@ export function BuildsPage({ onOptimize }: { onOptimize: () => void }) {
             </div>
           )}
         </div>
-        <TeamDialog open={teamOpen} onClose={() => setTeamOpen(false)} />
         {ev.score && (
           <>
             <div className="sc-discs">

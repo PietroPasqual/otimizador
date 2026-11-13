@@ -1,12 +1,13 @@
 import { describe, expect, it } from 'vitest'
 import { sampleInventory } from '../games/zzz/sampleBuilds'
 import { AGENT_BY_KEY } from '../games/zzz/data'
-import { ROLE_OVERRIDES, ruleTeam, ruleTeammates, teamRuleText } from '../games/zzz/teamRules'
+import { DISC_SETS } from '../games/zzz/sets'
+import { benchTeammate, ROLE_OVERRIDES, ruleTeam, ruleTeammates, teamRuleText } from '../games/zzz/teamRules'
 import { useStore } from '../state/store'
 import { BENCH_ENEMY, benchmarkScenario, benchStatsFor } from './benchmark'
 import { DEFAULT_KIT_OPTIONS, GENERATED_AGENTS, resolveKit } from '../games/zzz/kit'
 import { evaluateAgent, stateFor } from './evaluate'
-import { kitFor } from './optimize'
+import { buildInput, kitFor, teamContext } from './optimize'
 
 const base = () => useStore.getState()
 
@@ -131,5 +132,21 @@ describe('cenário de referência da avaliação de builds', () => {
     // no cenário de referência a regra monta o time de 3 anomalias
     const sc = benchmarkScenario(stateFor(base(), 'Remielle'), 'Remielle')
     expect(kitFor(sc).lines.find((l) => l.conversion)?.conversion?.b).toBeCloseTo(0.4, 9)
+  })
+
+  it('Sunna no time de um Atacante: o Cat Gaze entra no combo da nota como golpe extra', () => {
+    const withSunna = { ...base(), benchByAgent: { Ellen: { team: [benchTeammate('Sunna')], bangboo: { name: '', buffs: [] } } } }
+    const sc = benchmarkScenario(withSunna, 'Ellen')
+    const rows = buildInput(sc, teamContext(sc)).rows
+    expect(rows.some((r) => r.label === 'Cat Gaze (Sunna)')).toBe(true)
+    const without = buildInput(benchmarkScenario(base(), 'Ellen'), teamContext(benchmarkScenario(base(), 'Ellen'))).rows
+    expect(without.some((r) => r.label === 'Cat Gaze (Sunna)')).toBe(false)
+  })
+
+  it('o set 4p escolhido para o colega vale na build de benchmark dele', () => {
+    const team = DISC_SETS.find((x) => x.four.some((e) => e.scope === 'team'))!
+    const other = DISC_SETS.find((x) => x.key !== team.key && !x.four.some((e) => e.scope === 'team'))!
+    expect(benchStatsFor(base(), 'AstraYao', null, undefined, { four: team.key }).fourSet).toBe(team.key)
+    expect(benchStatsFor(base(), 'AstraYao', null, undefined, { four: other.key }).fourSet).toBeNull()
   })
 })

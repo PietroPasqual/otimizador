@@ -457,10 +457,19 @@ export function idealVector(prep: ZzzPrepared, ideal: IdealBuild): Float64Array 
 }
 
 /** Build de benchmark (100%) de um agente sem discos: melhores sets e mains recomendados, 4 substats + upgrades esperados. */
-export function benchmarkReference(prep: ZzzPrepared, allowed?: AllowedSets | null): { ideal: IdealBuild; full: Float64Array } {
+export function benchmarkReference(
+  prep: ZzzPrepared,
+  allowed?: AllowedSets | null,
+  /** Sets escolhidos pelo usuário; o que ficar sem valor usa o melhor do guia. */
+  forced?: { four?: string | null; two?: string | null },
+): { ideal: IdealBuild; full: Float64Array } {
   const evaluate = makeFullEvaluator(prep.config)
   const best = perfectBuild(prep, evaluate, allowed)
-  const ideal = idealFor(prep, evaluate, best.sets, true, undefined, allowed?.mains, BENCHMARK_RULES)
+  const sets: SetCombo = {
+    four: forced?.four || best.sets.four,
+    two: forced?.two ? [forced.two] : best.sets.two.filter((t) => t !== (forced?.four || best.sets.four)),
+  }
+  const ideal = idealFor(prep, evaluate, sets, true, undefined, allowed?.mains, BENCHMARK_RULES)
   return { ideal, full: idealVector(prep, ideal) }
 }
 
