@@ -45,7 +45,9 @@ Genshin e Star Rail podem entrar como novos pacotes sem mexer no solver.
   - O peso de cada substat é o ganho de dano de 1 roll na build atual, comparado com o melhor stat. A nota de cada disco é
     a soma dos rolls ponderados dividida pelo máximo possível com aquela main, em passos de 5% como o Stat Score do
     Fribbels (S 50%, SS 60%, SSS 70%, WTF 80%, PHAETHON 90%).
-  - Aponta main stat errada, quanto um disco perfeito do mesmo set renderia em cada slot e compara os seus rolls com os
+  - Aponta main stat errada e, para cada slot, a **troca realista**: quanto renderia um disco de benchmark do mesmo set
+    (melhor main permitida, 4 melhores substats e upgrades em valor esperado) e a nota que a build teria depois dela;
+    o disco perfeito (sorte máxima nos 9 rolls) fica só como teto. Também compara os seus rolls com os
     da build perfeita.
   - **Stats sobrando:** só a Taxa Crít. tem teto de verdade (o crítico para em 100%): os rolls que passam disso
     aparecem com quanto renderia movê-los para o melhor stat. Os demais stats essenciais do agente nunca contam como sobra

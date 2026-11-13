@@ -116,8 +116,14 @@ export interface DiscScore {
   bestMain: DiscMainKey
   /** A main está entre as recomendadas pelos guias (quando o agente tem preset). */
   mainRecommended: boolean
-  /** Ganho de dano se este disco fosse trocado por um perfeito do mesmo set. */
+  /** Ganho de dano se este disco fosse trocado por um perfeito do mesmo set (sorte máxima nos 9 rolls). */
   upside: number
+  /** Ganho de dano com um disco de benchmark do mesmo set: melhor main permitida, 4 melhores substats e upgrades esperados. */
+  upsideBench: number
+  /** Main desse disco de benchmark. */
+  benchMain: DiscMainKey
+  /** Nota da build (fração, como BuildScore.normalized) depois da troca pelo disco de benchmark. */
+  normalizedAfter: number
 }
 
 export interface WasteItem {
@@ -559,6 +565,19 @@ function bestDiscValue(evaluate: EvalFn, without: Float64Array, slot: DiscSlot):
   return best
 }
 
+/** Disco de benchmark do slot: melhor main (entre as permitidas, se houver lista) com 4 substats e upgrades em valor esperado. */
+function bestBenchDisc(evaluate: EvalFn, without: Float64Array, slot: DiscSlot, allowedMains?: DiscMainKey[]): { value: number; main: DiscMainKey } {
+  const pool = allowedMains?.length ? SLOT_MAIN_KEYS[slot].filter((m) => allowedMains.includes(m)) : SLOT_MAIN_KEYS[slot]
+  let best = { value: -Infinity, main: (pool[0] ?? SLOT_MAIN_KEYS[slot][0]) as DiscMainKey }
+  for (const m of pool.length ? pool : SLOT_MAIN_KEYS[slot]) {
+    const full = Float64Array.from(without)
+    full[mainIdx(m)] += mainS15(m)
+    const r = expectedSubs(evaluate, full, [m])
+    if (r.value > best.value) best = { value: r.value, main: m }
+  }
+  return best
+}
+
 /** Perda de dano tolerada ao tirar rolls para dizer que eles "não fazem nada" (0,05%). */
 const WASTE_TOLERANCE = 5e-4
 
@@ -693,6 +712,9 @@ export function scoreBuild(
   const baseline = evaluate(baseFull)
 
   // degraus dos sets travados na build atual: o peso é o ganho contínuo de 1 roll, sem o salto de cruzar o degrau
+  // nota (fração) para um dano qualquer, com a mesma fórmula da nota da build
+  const normOf = (v: number) =>
+    v < bench.value ? (bench.value > baseline ? Math.max(0, (v - baseline) / (bench.value - baseline)) : 0) : 1 + (perf.value > bench.value ? (v - bench.value) / (perf.value - bench.value) : 0)
   const weights = withFrozenSteps(cur, prep.config, () => subWeights(evaluate, Float64Array.from(cur)))
   const discScores = discs.map((d): DiscScore => {
     const usefulRolls = d.substats.reduce((a, s) => a + weights[s.key] * s.upgrades * (SUB_ROLL[s.key][d.rarity] / SUB_ROLL[s.key].S), 0)
@@ -725,6 +747,9 @@ export function scoreBuild(
       mainRatio = bestV > 0 ? Math.min(1, evaluate(subsOnly) / bestV) : 1
     }
     const ideal = bestDiscValue(evaluate, without, d.slotKey)
+    const slotAllowed = d.slotKey === '4' || d.slotKey === '5' || d.slotKey === '6' ? allowed?.mains?.[d.slotKey] : undefined
+    const benchDisc = bestBenchDisc(evaluate, without, d.slotKey, slotAllowed)
+    const gainBench = value > 0 ? Math.max(0, benchDisc.value / value - 1) : 0
     return {
       disc: d,
       usefulRolls,
@@ -736,6 +761,9 @@ export function scoreBuild(
       bestMain,
       mainRecommended,
       upside: value > 0 ? Math.max(0, ideal.value / value - 1) : 0,
+      upsideBench: gainBench,
+      benchMain: benchDisc.main,
+      normalizedAfter: normOf(Math.max(value, benchDisc.value)),
     }
   })
 

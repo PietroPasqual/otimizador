@@ -221,4 +221,20 @@ describe('stats sobrando', () => {
     expect(def?.kind).toBe('useless')
     expect(score.uselessGain).toBeGreaterThan(0)
   })
+
+  it('troca realista por disco: não passa do perfeito, nunca piora a nota e vale um disco de benchmark', () => {
+    const discs = sampleDiscs(300, 11)
+    const prep = prepareZzz(input('Ellen', discs))
+    const ev = compileZzz(prep.config)
+    const problem = pruneDominated(sortCandidates(prep.problem, ev)).problem
+    void problem
+    const ellen = discs.filter((d) => d.slotKey).slice(0, 6)
+    const sc = scoreBuild(prep, ellen)
+    for (const d of sc.discs) {
+      expect(d.upsideBench, `disco ${d.disc.slotKey}`).toBeGreaterThanOrEqual(0)
+      expect(d.upsideBench, `disco ${d.disc.slotKey}`).toBeLessThanOrEqual(d.upside + 1e-9)
+      expect(d.normalizedAfter, `disco ${d.disc.slotKey}`).toBeGreaterThanOrEqual(sc.normalized - 1e-9)
+      if (d.upsideBench === 0) expect(d.normalizedAfter).toBeCloseTo(sc.normalized, 9)
+    }
+  })
 })

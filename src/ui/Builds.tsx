@@ -6,7 +6,7 @@ import { AGENT_BY_KEY, ATTRIBUTE_LABELS, SPECIALTY_LABELS, WENGINE_BY_KEY } from
 import { DISC_MAX_LEVEL, MAIN_LABELS, mainStatValue, SUB_LABELS, subStatValue, SUB_ROLL } from '../games/zzz/discs'
 import { attrDmgKey, IDX } from '../games/zzz/layout'
 import { type CompositeAxis, prydwenEntry, type TargetItem } from '../games/zzz/prydwenScore'
-import { BUILD_GRADES, type DiscScore, ROLLS_PER_DISC, type SetCombo } from '../games/zzz/score'
+import { BUILD_GRADES, type DiscScore, gradeOf, ROLLS_PER_DISC, type SetCombo } from '../games/zzz/score'
 
 import { SET_BY_KEY } from '../games/zzz/sets'
 import { DISC_SLOTS, DISC_SUB_KEYS, type DiscSubKey } from '../games/zzz/types'
@@ -438,7 +438,13 @@ function DiscCard({ ds, weights, capped }: { ds: DiscScore; weights: Record<Disc
             (inicial {fmtOne(ds.initialUseful)} + upgrades {fmtOne(ds.usefulRolls - ds.initialUseful)})
           </small>
         </span>
-        {ds.upside > 0.005 && <span className="muted">perfeito: +{fmtPct(ds.upside)}</span>}
+        {ds.upsideBench > 0.005 ? (
+          <span className="muted" title={`Disco de benchmark do mesmo set: main ${MAIN_LABELS[ds.benchMain]}, 4 melhores substats e upgrades em valor esperado. Perfeito (sorte máxima): +${fmtPct(ds.upside)}`}>
+            troca realista: +{fmtPct(ds.upsideBench)} → {fmtPct(ds.normalizedAfter)}
+          </span>
+        ) : (
+          ds.upside > 0.005 && <span className="muted">perfeito: +{fmtPct(ds.upside)}</span>
+        )}
       </footer>
     </article>
   )
@@ -489,8 +495,8 @@ function Upgrades({ ev }: { ev: Evaluation }) {
   const s = ev.score!
   const sameSets = s.perfect.sets.four === s.sameSets.sets.four && s.perfect.sets.two.join() === s.sameSets.sets.two.join()
   const tips = [...s.discs]
-    .filter((d) => d.upside > 0.01)
-    .sort((a, b) => b.upside - a.upside)
+    .filter((d) => d.upsideBench > 0.01)
+    .sort((a, b) => b.upsideBench - a.upsideBench)
     .slice(0, 3)
   return (
     <div>
@@ -526,14 +532,15 @@ function Upgrades({ ev }: { ev: Evaluation }) {
               <SetIcon setKey={d.disc.setKey} size={28} decorative />
               <span>
                 <b>Disco {d.disc.slotKey}</b>
-                {d.mainRatio < 0.97 && !d.mainRecommended ? `: trocar a main para ${MAIN_LABELS[d.bestMain]}` : `: ${fmtOne(d.usefulRolls)} rolls úteis`}. Um disco perfeito do mesmo
-                set aqui daria <b>+{fmtPct(d.upside)}</b> de dano.
+                {d.benchMain !== d.disc.mainStatKey ? `: trocar a main para ${MAIN_LABELS[d.benchMain]}` : `: ${fmtOne(d.usefulRolls)} rolls úteis`}. Um disco de benchmark do mesmo set
+                aqui (main {MAIN_LABELS[d.benchMain]}, 4 melhores substats) daria <b>+{fmtPct(d.upsideBench)}</b> de dano e levaria a nota de {fmtPct(s.normalized)} para{' '}
+                <b>{fmtPct(d.normalizedAfter)}</b> ({gradeOf(d.normalizedAfter, BUILD_GRADES, s.verified)}). Perfeito, com sorte máxima: +{fmtPct(d.upside)}.
               </span>
             </li>
           ))}
         </ol>
       ) : (
-        <p className="hint">Todos os discos já estão perto do perfeito.</p>
+        <p className="hint">Nenhum disco de benchmark rende mais que os seus.</p>
       )}
     </div>
   )
