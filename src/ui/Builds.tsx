@@ -458,8 +458,10 @@ function DiscCard({ ds, weights, capped }: { ds: DiscScore; weights: Record<Disc
         ))}
       </ul>
       <footer>
-        <span title={`Inicial ${fmtOne(ds.initialUseful)} + upgrades ${fmtOne(ds.usefulRolls - ds.initialUseful)}`}>
-          <b>{fmtOne(ds.usefulRolls)}</b>/{fmtOne(ds.maxUsefulRolls)} rolls úteis
+        <span
+          title={`Nota da peça: os substats dela dão ${fmtPct(ds.ratio)} do dano de uma peça perfeita com a mesma main (0% = sem substats, 100% = 9 rolls no melhor lugar). Rolls úteis: inicial ${fmtOne(ds.initialUseful)} + upgrades ${fmtOne(ds.usefulRolls - ds.initialUseful)}.`}
+        >
+          <b>{fmtPct(ds.ratio)}</b> do perfeito · {fmtOne(ds.usefulRolls)}/{fmtOne(ds.maxUsefulRolls)} rolls úteis
         </span>
         {ds.upsideBench > 0.005 ? (
           <span

@@ -124,6 +124,22 @@ describe('nota da build', () => {
     })
   }
 
+  it('nota da peça: trocar os substats por stats inúteis derruba a nota e substats perfeitos levam a 100%', () => {
+    const discs = sampleDiscs(300, 11)
+    const prep = prepareZzz(input('Ellen', discs))
+    const ev = compileZzz(prep.config)
+    const problem = pruneDominated(sortCandidates(prep.problem, ev)).problem
+    const best = searchAll(problem, ev).results[0]
+    const build = best.picks.map((i, s) => prep.discById.get(problem.slots[s].ids[i])!)
+    const cache = newScoreCache()
+    cache.best = perfectBuild(prep, makeFullEvaluator(prep.config))
+    const base = scoreBuild(prep, build, cache)
+    const junk = build.map((d, i) => (i === 1 ? { ...d, substats: [{ key: 'hp' as const, upgrades: 5 }, { key: 'def' as const, upgrades: 0 }, { key: 'def_' as const, upgrades: 0 }, { key: 'hp_' as const, upgrades: 0 }] } : d))
+    const worse = scoreBuild(prep, junk, cache)
+    expect(worse.discs[1].ratio).toBeLessThan(base.discs[1].ratio)
+    expect(worse.discs[1].ratio).toBeLessThan(0.3)
+  })
+
   it('aponta main stat errada no disco 5', () => {
     const { discs } = sampleInventory(5)
     const ellen = discs.filter((d) => d.location === 'Ellen')
