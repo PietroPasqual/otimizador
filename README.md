@@ -45,10 +45,10 @@ Genshin e Star Rail podem entrar como novos pacotes sem mexer no solver.
     (`src/games/zzz/teamRules.ts`): por padrão atacante, ruptura e anomalia usam atordoador + suporte, atordoador usa
     atacante + suporte, e há regras próprias, como a Remielle com **3 agentes de Anomalia** (o adicional dela dá ATK
     ao time de 6%, 12% ou 40% do ATK inicial com 1, 2 ou 3 anomalias, e a nota já usa a contagem do time). Cada função
-    vira um agente representante da tabela do arquivo. Os agentes cujo kit tem condição de composição de time (45) têm
-    **dois colegas fixos** tirados da aba "Teams & Synergy" do Prydwen (lida em 12/11/2026): entre os parceiros que o
+    vira um agente representante da tabela do arquivo. Os **62 agentes** têm
+    **dois colegas fixos** (os 45 com condição de composição no kit e os outros 15, sem condição ou com ficha provisória; a regra padrão por especialidade só fica de reserva) tirados da aba "Teams & Synergy" do Prydwen (lida em 12/11/2026): entre os parceiros que o
     Prydwen recomenda, ficam os dois que cumprem mais condições do kit (especialidade, atributo ou facção), usando a ordem
-    do Prydwen para desempatar. A Jane (Remielle + Yuzuha) foi lida numa segunda tentativa. No cartão da nota aparecem os colegas com mindscape (M) e refino
+    do Prydwen e especialidades diferentes para desempatar. A Astra Yao, suporte de Atacante, usa Evelyn mais um atordoador. A Jane (Remielle + Yuzuha) foi lida numa segunda tentativa. No cartão da nota aparecem os colegas com mindscape (M) e refino
     (R); o time é sempre editável: clicar no colega abre uma janela como a do Fribbels (agente e mindscape, W-Engine e
     refino, sets de 4 e 2 peças, ou stats digitados, com Cancelar e Salvar) e clicar no Bangboo abre a dele e fica salvo no navegador por agente, com botão para voltar à regra. Por padrão cada colega usa a sua própria
     build de benchmark (100%). O time tem também um **Bangboo**: como a fonte de dados do projeto não traz Bangboo, o nome

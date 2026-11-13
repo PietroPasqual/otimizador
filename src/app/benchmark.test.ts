@@ -35,10 +35,11 @@ describe('cenário de referência da avaliação de builds', () => {
     }
   })
 
-  it('o agente avaliado nunca é colega de si mesmo, e sem regra própria vale a padrão (atacante: atordoador e suporte)', () => {
-    const plain = Object.values(AGENT_BY_KEY).find((a) => a.specialty === 'attack' && !ROLE_OVERRIDES[a.key])!
-    expect(ruleTeammates(plain.key).map((k) => AGENT_BY_KEY[k].specialty), plain.key).toEqual(['stun', 'support'])
-    expect(benchmarkScenario(base(), plain.key).teammates).toHaveLength(2)
+  it('o agente avaliado nunca é colega de si mesmo; a regra padrão (atacante: atordoador e suporte) fica de reserva para quem não tem regra própria', () => {
+    expect(ruleTeammates('AgenteNovo').map((k) => AGENT_BY_KEY[k].specialty)).toEqual(['stun', 'support'])
+    // todos os 62 agentes têm time próprio (Prydwen, 12/11/2026)
+    expect(Object.keys(AGENT_BY_KEY).filter((k) => !ROLE_OVERRIDES[k])).toEqual([])
+    expect(benchmarkScenario(base(), 'Ellen').teammates).toHaveLength(2)
     for (const k of Object.keys(AGENT_BY_KEY)) {
       const mates = ruleTeammates(k)
       expect(mates, k).not.toContain(k)
@@ -51,6 +52,12 @@ describe('cenário de referência da avaliação de builds', () => {
     expect(ruleTeammates('Severian')).toEqual(['Roxy', 'Rina'])
     expect(ruleTeammates('Dialyn')).toEqual(['YeShunguang', 'Yixuan'])
     expect(ruleTeammates('Jane')).toEqual(['Remielle', 'Yuzuha'])
+    // agentes sem condição de composição no kit
+    expect(ruleTeammates('AstraYao')).toEqual(['Evelyn', 'Lycaon'])
+    expect(ruleTeammates('Velina')).toEqual(['Phoenix', 'NangongYu'])
+    // Norma (Ataque ou Ruptura, ou mesma facção) e Sunna (Ataque, ou mesma facção)
+    expect(ruleTeammates('Norma').some((k) => ['attack', 'rupture'].includes(AGENT_BY_KEY[k].specialty))).toBe(true)
+    expect(ruleTeammates('Sunna').some((k) => AGENT_BY_KEY[k].specialty === 'attack')).toBe(true)
     expect(benchmarkScenario(base(), 'Claret').teammates.map((t) => t.agentKey)).toEqual(['Norma', 'Rina'])
   })
 
