@@ -1,4 +1,4 @@
-import { type KeyboardEvent, useMemo, useState } from 'react'
+import { type KeyboardEvent, useEffect, useMemo, useState } from 'react'
 import { equippedAgents, type Evaluation, evaluateAgent } from '../app/evaluate'
 import { agentAccent, agentPortrait } from '../games/zzz/assets'
 import { F } from '../games/zzz/calc'
@@ -8,6 +8,7 @@ import { attrDmgKey, IDX } from '../games/zzz/layout'
 import { type CompositeAxis, prydwenEntry, type TargetItem } from '../games/zzz/prydwenScore'
 import { BUILD_GRADES, type DiscScore, gradeOf, MAIN_EQUIVALENT, BENCH_EFFICIENCY, BENCH_USEFUL_ROLLS, ROLLS_PER_DISC, type SetCombo } from '../games/zzz/score'
 
+import { sampleInventory } from '../games/zzz/sampleBuilds'
 import { SET_BY_KEY } from '../games/zzz/sets'
 import { DISC_SLOTS, DISC_SUB_KEYS, type DiscMainKey, type DiscSubKey } from '../games/zzz/types'
 import { useStore } from '../state/store'
@@ -107,10 +108,10 @@ function Portrait({ ev, onPrev, onNext }: { ev: Evaluation; onPrev?: () => void;
       {src && <img src={src} alt="" className="sc-portrait-img" decoding="async" />}
       {onPrev && onNext && (
         <div className="sc-nav">
-          <button onClick={onPrev} aria-label="Agente anterior" title="Agente anterior">
+          <button onClick={onPrev} aria-label="Agente anterior" title="Agente anterior (←)">
             ❮
           </button>
-          <button onClick={onNext} aria-label="Próximo agente" title="Próximo agente">
+          <button onClick={onNext} aria-label="Próximo agente" title="Próximo agente (→)">
             ❯
           </button>
         </div>
@@ -1069,6 +1070,35 @@ export function BuildsPage({ onOptimize }: { onOptimize: () => void }) {
   const idx = roster.indexOf(agentKey)
   const step = (d: number) => roster.length > 1 && setAgent(roster[(Math.max(0, idx) + d + roster.length) % roster.length])
 
+  // setas do teclado trocam de agente, como na tela de agentes do jogo (fora de campos, abas e janelas)
+  useEffect(() => {
+    if (roster.length < 2) return
+    const onKey = (e: globalThis.KeyboardEvent) => {
+      if (e.altKey || e.ctrlKey || e.metaKey || e.shiftKey) return
+      const d = e.key === 'ArrowRight' ? 1 : e.key === 'ArrowLeft' ? -1 : 0
+      if (!d) return
+      const t = e.target as HTMLElement | null
+      if (t?.closest('input, select, textarea, [contenteditable], [role="tablist"], [role="listbox"], [role="dialog"], dialog')) return
+      if (document.querySelector('dialog[open], [role="dialog"]')) return
+      e.preventDefault()
+      setAgent(roster[(Math.max(0, roster.indexOf(agentKey)) + d + roster.length) % roster.length])
+    }
+    window.addEventListener('keydown', onKey)
+    return () => window.removeEventListener('keydown', onKey)
+  }, [roster, agentKey, setAgent])
+
+  const loadSample = () => {
+    const sample = sampleInventory(Date.now() % 100000)
+    state.setDiscs(sample.discs, sample.wengineByAgent, {})
+    // o botão fica no fim da página no celular: volta ao topo para mostrar a build carregada
+    window.scrollTo(0, 0)
+  }
+  const focusUid = () => {
+    const input = document.querySelector<HTMLInputElement>('.uid-form input')
+    input?.scrollIntoView({ block: 'center' })
+    input?.focus({ preventScroll: true })
+  }
+
   return (
     <div className={`builds${discs.length ? '' : ' no-discs'}`}>
       <aside className="builds-side">
@@ -1107,7 +1137,15 @@ export function BuildsPage({ onOptimize }: { onOptimize: () => void }) {
                       <span>
                         <b className="es-title">Traga os seus discos</b>
                         <span className="es-detail">
-                          No painel Inventário, digite o UID do jogo (traz os agentes da vitrine do perfil), importe um export ZOOD ou clique em “Usar exemplo” para testar.
+                          Digite o UID do jogo no painel Inventário (traz os agentes da vitrine do perfil), importe um export ZOOD ou carregue o exemplo para testar.
+                        </span>
+                        <span className="es-actions">
+                          <button className="btn primary small" onClick={focusUid}>
+                            Digitar meu UID
+                          </button>
+                          <button className="btn small" onClick={loadSample}>
+                            Carregar o exemplo
+                          </button>
                         </span>
                       </span>
                     </li>

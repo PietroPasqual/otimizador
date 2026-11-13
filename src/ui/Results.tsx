@@ -158,6 +158,15 @@ export function Results({ outcome }: { outcome: OptimizeOutcome }) {
     return all.map((r) => scoreBuild(outcome.prep, r.discs, cache, rec, { verified: isVerified(r.discs) }))
   }, [outcome])
 
+  if (!results.length && outcome.cancelled) {
+    return (
+      <div className="empty">
+        <h2>Busca interrompida</h2>
+        <p>A busca parou antes de fechar a primeira build. Clique em Otimizar build de novo e deixe rodar um pouco mais para ver o ranking.</p>
+      </div>
+    )
+  }
+
   if (!results.length) {
     return (
       <div className="empty">
@@ -190,16 +199,37 @@ export function Results({ outcome }: { outcome: OptimizeOutcome }) {
               }
             }}>
             <div className={`rank${r.label === 'Atual' ? ' current' : ''}`}>{r.label}</div>
-            <div>
+            <div className="track-main">
               <div className="dmg">
                 {fmtInt(r.value)}
                 {i > 0 && best > 0 && <small>{fmtPct(r.value / best - 1)}</small>}
               </div>
-              <div className="sub">
-                {setSummary(r.discs)}. Crít. {fmtPct(r.detail.finals[F.crit_])}/{fmtPct(r.detail.finals[F.crit_dmg_])}, ATK {fmtInt(r.detail.finals[F.atk])}
-                {anomaly ? `, Prof. ${fmtInt(r.detail.finals[F.anomProf])}` : ''}
-                {scores[i] ? `. Nota ${scores[i].grade} (${fmtPct(scores[i].normalized)})` : ''}
-              </div>
+              <div className="sub">{setSummary(r.discs)}</div>
+              <ul className="tchips">
+                <li title="Taxa Crít.">
+                  <StatIcon stat="crit_" size={13} />
+                  <span className="sr-only">Taxa Crít. </span>
+                  {fmtPct(r.detail.finals[F.crit_])}
+                </li>
+                <li title="Dano Crít.">
+                  <StatIcon stat="crit_dmg_" size={13} />
+                  <span className="sr-only">Dano Crít. </span>
+                  {fmtPct(r.detail.finals[F.crit_dmg_])}
+                </li>
+                <li title="ATK">
+                  <StatIcon stat="atk" size={13} />
+                  <span className="sr-only">ATK </span>
+                  {fmtInt(r.detail.finals[F.atk])}
+                </li>
+                {anomaly && (
+                  <li title="Prof. de Anomalia">
+                    <StatIcon stat="anomProf" size={13} />
+                    <span className="sr-only">Prof. de Anomalia </span>
+                    {fmtInt(r.detail.finals[F.anomProf])}
+                  </li>
+                )}
+                {scores[i] && <li className="tchip-score">Nota {fmtPct(scores[i].normalized)}</li>}
+              </ul>
             </div>
             <div className="track-end">
               {scores[i] && <GradeBadge grade={scores[i].grade} size="s" />}

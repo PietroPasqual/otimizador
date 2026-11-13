@@ -1,3 +1,4 @@
+import { useState } from 'react'
 import { AGENT_BY_KEY, ANOMALY_MULTIPLIER, ANOMALY_NAMES, ATTRIBUTE_LABELS } from '../games/zzz/data'
 import { defaultRows, rowId } from '../games/zzz/defaults'
 import { ATTRIBUTES, type ComboRow, DAMAGE_TYPES, type DamageType, type HitKind } from '../games/zzz/types'
@@ -31,6 +32,14 @@ export function ComboPanel() {
   const setRows = useStore((s) => s.setRows)
   const agent = AGENT_BY_KEY[useStore((s) => s.agentKey)]
   const update = (id: string, patch: Partial<ComboRow>) => setRows(rows.map((r) => (r.id === id ? { ...r, ...patch } : r)))
+  // atributo, categoria e escala quase nunca mudam: ficam recolhidos, com um resumo, até a pessoa pedir
+  const [open, setOpen] = useState<Set<string>>(() => new Set())
+  const toggle = (id: string) =>
+    setOpen((prev) => {
+      const next = new Set(prev)
+      if (!next.delete(id)) next.add(id)
+      return next
+    })
 
   const addRow = (kind: HitKind) => {
     const anomaly = kind === 'anomaly' && agent ? ANOMALY_MULTIPLIER[agent.attribute] ?? 500 : null
@@ -60,6 +69,15 @@ export function ComboPanel() {
       {rows.map((r, i) => {
         const attr = r.attribute === 'agent' ? agent?.attribute : r.attribute
         const elemental = r.kind === 'anomaly' || r.kind === 'disorder'
+        const direct = r.kind === 'standard' || r.kind === 'sheer'
+        const isOpen = open.has(r.id)
+        const summary = [
+          direct ? DAMAGE_TYPE_LABELS[r.damageType] : null,
+          r.attribute === 'agent' ? 'atributo do agente' : ATTRIBUTE_LABELS[r.attribute],
+          r.kind === 'standard' ? `escala com ${r.scaling.toUpperCase()}` : null,
+        ]
+          .filter(Boolean)
+          .join(' · ')
         return (
           <div className="combo-row" key={r.id}>
             <div className="combo-head">
@@ -90,40 +108,48 @@ export function ComboPanel() {
                   ))}
                 </select>
               </label>
-              <label className="field">
-                <span>Atributo</span>
-                <select value={r.attribute} onChange={(e) => update(r.id, { attribute: e.target.value as ComboRow['attribute'] })}>
-                  <option value="agent">Do agente</option>
-                  {ATTRIBUTES.map((a) => (
-                    <option key={a} value={a}>
-                      {ATTRIBUTE_LABELS[a]}
-                    </option>
-                  ))}
-                </select>
-              </label>
-              {(r.kind === 'standard' || r.kind === 'sheer') && (
+            </div>
+            <button type="button" className="combo-more" aria-expanded={isOpen} aria-controls={`combo-adv-${r.id}`} onClick={() => toggle(r.id)}>
+              <span>{summary}</span>
+              <b>{isOpen ? 'Fechar' : 'Ajustar'}</b>
+            </button>
+            {isOpen && (
+              <div className="combo-fields combo-adv" id={`combo-adv-${r.id}`}>
                 <label className="field">
-                  <span>Categoria</span>
-                  <select value={r.damageType} onChange={(e) => update(r.id, { damageType: e.target.value as DamageType })}>
-                    {DAMAGE_TYPES.map((t) => (
-                      <option key={t} value={t}>
-                        {DAMAGE_TYPE_LABELS[t]}
+                  <span>Atributo</span>
+                  <select value={r.attribute} onChange={(e) => update(r.id, { attribute: e.target.value as ComboRow['attribute'] })}>
+                    <option value="agent">Do agente</option>
+                    {ATTRIBUTES.map((a) => (
+                      <option key={a} value={a}>
+                        {ATTRIBUTE_LABELS[a]}
                       </option>
                     ))}
                   </select>
                 </label>
-              )}
-              {r.kind === 'standard' && (
-                <label className="field">
-                  <span>Escala com</span>
-                  <select value={r.scaling} onChange={(e) => update(r.id, { scaling: e.target.value as ComboRow['scaling'] })}>
-                    <option value="atk">ATK</option>
-                    <option value="hp">HP</option>
-                    <option value="def">DEF</option>
-                  </select>
-                </label>
-              )}
-            </div>
+                {direct && (
+                  <label className="field">
+                    <span>Categoria</span>
+                    <select value={r.damageType} onChange={(e) => update(r.id, { damageType: e.target.value as DamageType })}>
+                      {DAMAGE_TYPES.map((t) => (
+                        <option key={t} value={t}>
+                          {DAMAGE_TYPE_LABELS[t]}
+                        </option>
+                      ))}
+                    </select>
+                  </label>
+                )}
+                {r.kind === 'standard' && (
+                  <label className="field">
+                    <span>Escala com</span>
+                    <select value={r.scaling} onChange={(e) => update(r.id, { scaling: e.target.value as ComboRow['scaling'] })}>
+                      <option value="atk">ATK</option>
+                      <option value="hp">HP</option>
+                      <option value="def">DEF</option>
+                    </select>
+                  </label>
+                )}
+              </div>
+            )}
           </div>
         )
       })}

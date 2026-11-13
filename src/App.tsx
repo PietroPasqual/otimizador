@@ -1,4 +1,5 @@
-import { type ReactNode, useRef, useState } from 'react'
+import { type ReactNode, useEffect, useMemo, useRef, useState } from 'react'
+import { equippedAgents } from './app/evaluate'
 import { optimize, type OptimizeOutcome } from './app/optimize'
 import type { SearchProgress } from './core/types'
 import { AGENT_BY_KEY, DATA_META } from './games/zzz/data'
@@ -6,6 +7,7 @@ import { useRows, useStore } from './state/store'
 import { AgentIcon, AgentTags } from './ui/Art'
 import { AgentPanel } from './ui/AgentPanel'
 import { BuildsPage } from './ui/Builds'
+import { type Channel, ChannelNav, goToChannel } from './ui/ChannelNav'
 import { ComboPanel, EnemyPanel } from './ui/ComboPanel'
 import { FiltersPanel } from './ui/FiltersPanel'
 import { fmtCompact, fmtDuration, fmtInt } from './ui/format'
@@ -13,9 +15,24 @@ import { Inventory } from './ui/Inventory'
 import { Results } from './ui/Results'
 import { TeamPanel } from './ui/TeamPanel'
 import { Ticker } from './ui/Ticker'
+import { TvScreen } from './ui/TvScreen'
+
+const CHANNELS: Channel[] = [
+  { id: 'inventory', label: 'Inventário' },
+  { id: 'agent', label: 'Agente' },
+  { id: 'team', label: 'Time' },
+  { id: 'combo', label: 'Combo' },
+  { id: 'enemy', label: 'Inimigo' },
+  { id: 'filters', label: 'Filtros' },
+  { id: 'results', label: 'Resultado', narrowOnly: true },
+]
+
+const smooth = (): ScrollBehavior => (window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth')
 
 export function App() {
-  const discCount = useStore((s) => s.discs.length)
+  const discs = useStore((s) => s.discs)
+  const discCount = discs.length
+  const agentCount = useMemo(() => equippedAgents(discs).length, [discs])
   const view = useStore((s) => s.view)
   const setView = useStore((s) => s.setView)
   const [running, setRunning] = useState(false)
@@ -23,6 +40,32 @@ export function App() {
   const [outcome, setOutcome] = useState<OptimizeOutcome | null>(null)
   const [error, setError] = useState<string | null>(null)
   const abortRef = useRef<AbortController | null>(null)
+  const topbarRef = useRef<HTMLElement>(null)
+
+  // a altura da barra de topo vira variável de CSS: o que fica preso logo abaixo dela (canais, resultados) usa esse valor
+  useEffect(() => {
+    const el = topbarRef.current
+    if (!el || typeof ResizeObserver === 'undefined') return
+    const apply = () => document.documentElement.style.setProperty('--topbar-h', `${Math.round(el.getBoundingClientRect().height)}px`)
+    const ro = new ResizeObserver(apply)
+    ro.observe(el)
+    apply()
+    return () => ro.disconnect()
+  }, [])
+
+  // trocar de aba começa a outra página do topo (na primeira carga não mexe na rolagem)
+  const firstView = useRef(true)
+  useEffect(() => {
+    if (firstView.current) firstView.current = false
+    else window.scrollTo(0, 0)
+  }, [view])
+
+  const goToInventory = () => {
+    if (useStore.getState().view === 'optimizer') goToChannel('inventory')
+    else document.querySelector('.builds-inv')?.scrollIntoView({ behavior: smooth(), block: 'center' })
+    // deixa o campo do UID pronto para digitar quando ainda não há discos
+    if (!discCount) document.querySelector<HTMLInputElement>('.uid-form input')?.focus({ preventScroll: true })
+  }
 
   const run = async () => {
     const controller = new AbortController()
@@ -33,6 +76,13 @@ export function App() {
     try {
       const result = await optimize(useStore.getState(), setProgress, controller.signal)
       setOutcome(result)
+      // resultado novo: volta o painel ao topo e, quando ele fica abaixo da configuração (uma coluna), rola até ele
+      requestAnimationFrame(() => {
+        const el = document.getElementById('ch-results')
+        if (!el) return
+        el.scrollTop = 0
+        if (window.matchMedia('(max-width: 980px)').matches) el.scrollIntoView({ behavior: smooth(), block: 'start' })
+      })
     } catch (e) {
       setError(e instanceof Error ? e.message : String(e))
     } finally {
@@ -45,7 +95,7 @@ export function App() {
 
   return (
     <div className="app">
-      <header className="topbar">
+      <header className="topbar" ref={topbarRef}>
         <div className="brand">
           <svg className="brand-mark" viewBox="0 0 48 48" aria-hidden>
             <g className="vinyl-spin">
@@ -77,7 +127,9 @@ export function App() {
             <svg viewBox="0 0 24 24" aria-hidden>
               <path d="M12 2l2.9 6.2 6.8.8-5 4.7 1.3 6.7L12 17.1 6 20.4l1.3-6.7-5-4.7 6.8-.8z" fill="currentColor" />
             </svg>
-            Avaliar builds
+            <span>
+              Avaliar<span className="tab-extra"> builds</span>
+            </span>
           </button>
           <button aria-pressed={view === 'optimizer'} onClick={() => setView('optimizer')}>
             <svg viewBox="0 0 24 24" aria-hidden>
@@ -87,81 +139,102 @@ export function App() {
             Otimizar
           </button>
         </nav>
-        <div className="meta">
-          Dados via Zenless Optimizer
-          <br />
-          commit {DATA_META.commit.slice(0, 7)}
-        </div>
+        <button type="button" className={`status-chip${discCount ? '' : ' is-empty'}`} onClick={goToInventory} title="Ir para o inventário">
+          <span className="status-led" aria-hidden />
+          {discCount ? (
+            <span>
+              <b>{fmtInt(discCount)}</b> discos
+              <i aria-hidden> · </i>
+              <b>{agentCount}</b> {agentCount === 1 ? 'agente' : 'agentes'}
+            </span>
+          ) : (
+            <span>Sem discos · importar</span>
+          )}
+        </button>
       </header>
       <Ticker />
       {!discCount && <p className="lede">Avalie as builds dos seus agentes e encontre a combinação de Drive Discs que dá mais dano, sozinho ou com os buffs do time.</p>}
 
       {view === 'builds' ? (
-        <BuildsPage onOptimize={() => setView('optimizer')} />
+        <div className="view" key="builds">
+          <BuildsPage onOptimize={() => setView('optimizer')} />
+        </div>
       ) : (
-        <div className="workspace">
-          <div className="config">
-            <Fold id="inventory">
-              <Inventory />
-            </Fold>
-            <Fold id="agent">
-              <AgentPanel />
-            </Fold>
-            <Fold id="team">
-              <TeamPanel />
-            </Fold>
-            <Fold id="combo">
-              <ComboPanel />
-            </Fold>
-            <Fold id="enemy" defaultOpen={false}>
-              <EnemyPanel />
-            </Fold>
-            <Fold id="filters">
-              <FiltersPanel />
-            </Fold>
-            <div className="runbar">
-              {running ? (
-                <button className="btn primary" onClick={() => abortRef.current?.abort()}>
-                  Parar busca
-                </button>
-              ) : (
-                <button className="btn primary" onClick={run} disabled={!discCount}>
-                  {discCount ? 'Otimizar build' : 'Importe discos para otimizar'}
-                </button>
-              )}
-              {running && (
-                <>
-                  <div className="progress" role="progressbar" aria-valuenow={pct} aria-valuemin={0} aria-valuemax={100} aria-label="Progresso da busca">
+        <div className="view" key="optimizer">
+          <ChannelNav channels={CHANNELS} status={running ? `${pct}%` : outcome ? String(outcome.results.length) : undefined} />
+          <div className="workspace">
+            <div className="config">
+              <Fold id="inventory">
+                <Inventory />
+              </Fold>
+              <Fold id="agent">
+                <AgentPanel />
+              </Fold>
+              <Fold id="team">
+                <TeamPanel />
+              </Fold>
+              <Fold id="combo">
+                <ComboPanel />
+              </Fold>
+              <Fold id="enemy" defaultOpen={false}>
+                <EnemyPanel />
+              </Fold>
+              <Fold id="filters">
+                <FiltersPanel />
+              </Fold>
+              <div className="runbar">
+                {running ? (
+                  <button className="btn primary" onClick={() => abortRef.current?.abort()}>
+                    Parar busca
+                  </button>
+                ) : (
+                  <button className="btn primary" onClick={run} disabled={!discCount}>
+                    {discCount ? 'Otimizar build' : 'Importe discos para otimizar'}
+                  </button>
+                )}
+                {running && (
+                  <>
+                    <div className="progress" role="progressbar" aria-valuenow={pct} aria-valuemin={0} aria-valuemax={100} aria-label="Progresso da busca">
+                      <div style={{ width: `${pct}%` }} />
+                    </div>
+                    <p className="hint" style={{ margin: 0 }} aria-live="polite">
+                      {progress
+                        ? `${pct}% em ${fmtDuration(progress.elapsedMs)}, ${fmtCompact(progress.leaves)} builds avaliadas${progress.best ? `, melhor até agora ${fmtInt(progress.best)}` : ''}`
+                        : 'Preparando a busca…'}
+                    </p>
+                  </>
+                )}
+                {error && (
+                  <p className="error" role="alert">
+                    {error}
+                  </p>
+                )}
+              </div>
+            </div>
+
+            <main className={`chart${running && outcome ? ' searching' : ''}`} id="ch-results" aria-live="polite">
+              {running && outcome && (
+                <div className="chart-busy" aria-hidden>
+                  <b>{pct}%</b>
+                  <div className="progress" aria-hidden>
                     <div style={{ width: `${pct}%` }} />
                   </div>
-                  <p className="hint" style={{ margin: 0 }} aria-live="polite">
-                    {progress
-                      ? `${pct}% em ${fmtDuration(progress.elapsedMs)}, ${fmtCompact(progress.leaves)} builds avaliadas${progress.best ? `, melhor até agora ${fmtInt(progress.best)}` : ''}`
-                      : 'Preparando a busca…'}
-                  </p>
-                </>
+                  <span>Buscando de novo… o ranking abaixo é da busca anterior.</span>
+                </div>
               )}
-              {error && (
-                <p className="error" role="alert">
-                  {error}
-                </p>
+              {outcome ? (
+                <Results key={outcome.elapsedMs} outcome={outcome} />
+              ) : (
+                <EmptyState
+                  discCount={discCount}
+                  running={running}
+                  onRun={run}
+                  pct={pct}
+                  progressText={progress ? `${fmtCompact(progress.leaves)} builds avaliadas em ${fmtDuration(progress.elapsedMs)}` : 'Preparando a busca…'}
+                />
               )}
-            </div>
+            </main>
           </div>
-
-          <main className="chart" aria-live="polite">
-            {outcome ? (
-              <Results key={outcome.elapsedMs} outcome={outcome} />
-            ) : (
-              <EmptyState
-                discCount={discCount}
-                running={running}
-                onRun={run}
-                pct={pct}
-                progressText={progress ? `${fmtCompact(progress.leaves)} builds avaliadas em ${fmtDuration(progress.elapsedMs)}` : 'Preparando a busca…'}
-              />
-            )}
-          </main>
         </div>
       )}
 
@@ -174,7 +247,7 @@ export function App() {
         <a href="https://github.com/fribbels/hsr-optimizer" target="_blank" rel="noreferrer">
           Fribbels HSR Optimizer
         </a>
-        .
+        . Dados do commit <code>{DATA_META.commit.slice(0, 7)}</code>.
       </footer>
     </div>
   )
@@ -208,18 +281,37 @@ function EmptyState({ discCount, running, onRun, pct, progressText }: { discCoun
     { done: true, title: 'Time', detail: teamMode === 'team' ? 'Com os buffs do time' : 'Solo (só o agente e os buffs extras)' },
     { done: rows.length > 0, title: 'Combo', detail: `${rows.length} ${rows.length === 1 ? 'golpe' : 'golpes'} na soma do dano` },
   ]
+  const title = running ? 'Buscando a melhor build…' : discCount ? 'Pronto para otimizar' : 'Comece pelo inventário'
   return (
     <div className="empty">
-      <h2>{running ? 'Buscando a melhor build…' : discCount ? 'Pronto para otimizar' : 'Comece pelo inventário'}</h2>
-      {running && (
-        <div className="es-running">
-          <span className="es-pct">{pct}%</span>
-          <div className="progress" aria-hidden>
-            <div style={{ width: `${pct}%` }} />
-          </div>
-          <span className="muted">{progressText}</span>
+      <div className="es-top">
+        <TvScreen
+          state={running ? 'searching' : discCount ? 'ready' : 'nosignal'}
+          pct={pct}
+          caption={running ? 'Buscando' : discCount ? `${fmtInt(discCount)} discos na fita` : 'Importe os discos'}
+        />
+        <div className="es-intro">
+          <h2>{title}</h2>
+          {running ? (
+            <p className="es-progress">{progressText}</p>
+          ) : (
+            <p>
+              A busca é exata: testa todas as combinações que passam nos filtros e descarta cedo as que não podem entrar no ranking. Ajuste o combo e os filtros e clique em
+              Otimizar build.
+            </p>
+          )}
+          {!running &&
+            (discCount > 0 ? (
+              <button className="btn primary" onClick={onRun}>
+                Otimizar build
+              </button>
+            ) : (
+              <button className="btn primary" onClick={() => goToChannel('inventory')}>
+                Ir para o inventário
+              </button>
+            ))}
         </div>
-      )}
+      </div>
       <ol className="es-steps">
         {steps.map((st, i) => (
           <li key={st.title} className={st.done ? 'done' : undefined}>
@@ -233,15 +325,6 @@ function EmptyState({ discCount, running, onRun, pct, progressText }: { discCoun
           </li>
         ))}
       </ol>
-      <p>
-        A busca é exata: testa todas as combinações que passam nos filtros, descartando por limite superior as que não podem entrar no ranking. Ajuste o combo e os
-        filtros à esquerda e clique em Otimizar build.
-      </p>
-      {discCount > 0 && !running && (
-        <button className="btn primary" onClick={onRun}>
-          Otimizar build
-        </button>
-      )}
     </div>
   )
 }
@@ -257,6 +340,20 @@ function Fold({ id, defaultOpen = true, children }: { id: string; defaultOpen?: 
       return defaultOpen
     }
   })
+  // o seletor de canais pede para abrir o painel antes de rolar até ele
+  useEffect(() => {
+    const onOpen = (e: Event) => {
+      if ((e as CustomEvent<string>).detail !== id) return
+      setOpen(true)
+      try {
+        localStorage.setItem(key, '1')
+      } catch {
+        /* sem armazenamento: só não lembra */
+      }
+    }
+    window.addEventListener('fold-open', onOpen)
+    return () => window.removeEventListener('fold-open', onOpen)
+  }, [id, key])
   const toggle = () => {
     setOpen((o) => {
       try {
@@ -269,6 +366,7 @@ function Fold({ id, defaultOpen = true, children }: { id: string; defaultOpen?: 
   }
   return (
     <div
+      id={`ch-${id}`}
       className={`fold${open ? '' : ' closed'}`}
       onClick={(e) => {
         const t = e.target as HTMLElement

@@ -1,5 +1,5 @@
 import { useMemo } from 'react'
-import { signatureWengine } from '../games/zzz/assets'
+import { agentAccent, agentPortrait, signatureWengine } from '../games/zzz/assets'
 import { AGENT_BY_KEY, AGENTS, ATTRIBUTE_LABELS, SPECIALTY_LABELS, WENGINE_BY_KEY, WENGINES } from '../games/zzz/data'
 import { accountProgress } from '../games/zzz/level'
 import { resolveKit } from '../games/zzz/kit'
@@ -12,7 +12,7 @@ import { KitPanel } from './KitPanel'
 import { WenginePicker } from './WenginePicker'
 import { AgentPicker } from './AgentPicker'
 import { equippedAgents } from '../app/evaluate'
-import { fmtInt, fmtPct } from './format'
+import { ATTRIBUTE_COLOR, fmtInt, fmtPct } from './format'
 
 export function AgentSelect({
   value,
@@ -161,6 +161,7 @@ export function AgentPanel() {
   const discs = useStore((s) => s.discs)
   const withDiscs = useMemo(() => new Set(equippedAgents(discs)), [discs])
   const wengine = wengineKey ? WENGINE_BY_KEY[wengineKey] : null
+  const portrait = agentPortrait(agentKey)
 
   const summary = useMemo(() => {
     if (!agent) return null
@@ -178,6 +179,13 @@ export function AgentPanel() {
           </small>
         )}
       </h2>
+      {agent && (
+        <div className="agent-banner" style={{ ['--el' as string]: ATTRIBUTE_COLOR[agent.attribute], ['--accent' as string]: agentAccent(agent.key) }} aria-hidden>
+          {portrait && <img src={portrait} alt="" decoding="async" />}
+          <b>{agent.name}</b>
+          <span>{[progress ? `M${progress.mindscape ?? 0}` : 'M0', wengine?.name].filter(Boolean).join(' · ')}</span>
+        </div>
+      )}
       <div className="pick-row">
         <AgentIcon agentKey={agentKey} size={44} decorative />
         <AgentPicker label="Quem otimizar" value={agentKey} onChange={(k) => k && setAgent(k)} highlight={withDiscs} />
