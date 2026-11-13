@@ -64,13 +64,13 @@ describe('presets de kit', () => {
 
   it('passiva de W-Engine só vale na mesma especialidade e pode ser desligada', () => {
     const on = resolveKit('Miyabi', 'HailstormShrine', MAX_PROGRESS, {})
-    expect(on.buffs.crit_dmg_).toBeCloseTo(0.5, 6)
+    expect(on.buffs.c_crit_dmg_).toBeCloseTo(0.5, 6)
     const offSpec = resolveKit('Ellen', 'HailstormShrine', MAX_PROGRESS, {})
-    expect(offSpec.buffs.crit_dmg_).toBeUndefined()
+    expect(offSpec.buffs.c_crit_dmg_).toBeUndefined()
     expect(offSpec.wengineOffSpec).toBe(true)
-    const line = on.lines.find((l) => l.stat === 'crit_dmg_')!
+    const line = on.lines.find((l) => l.stat === 'c_crit_dmg_')!
     const off = resolveKit('Miyabi', 'HailstormShrine', MAX_PROGRESS, { [line.key]: true })
-    expect(off.buffs.crit_dmg_).toBeUndefined()
+    expect(off.buffs.c_crit_dmg_).toBeUndefined()
   })
 })
 
@@ -114,7 +114,7 @@ describe('kits extraídos de todas as fichas', () => {
     const on = tm.lines.filter((l) => !l.ignored && l.on)
     expect(on.find((l) => l.stat === 'c_atk')?.value).toBeCloseTo(1050, 6)
     expect(on.find((l) => l.stat === 'dmg_')?.value).toBeCloseTo(0.2, 6)
-    expect(on.find((l) => l.stat === 'crit_dmg_')?.value).toBeCloseTo(0.25, 6)
+    expect(on.find((l) => l.stat === 'c_crit_dmg_')?.value).toBeCloseTo(0.25, 6)
     const capped = resolveTeammateKit(astra, null, MAX_PROGRESS, ellen, () => 9000, { ...DEFAULT_KIT_OPTIONS, team: [ellen, astra] })
     expect(capped.lines.find((l) => l.stat === 'c_atk')?.value).toBeCloseTo(1200, 6)
   })

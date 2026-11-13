@@ -181,7 +181,7 @@ describe('Mindscapes das fichas provisórias (Prydwen, 12/11/2026)', () => {
     ['StarlightBilly', 1, 'resIgn_', 0.18],
     ['StarlightBilly', 2, 'dmg_ult', 0.5],
     ['StarlightBilly', 2, 'dmg_exSpecial', 0.5],
-    ['StarlightBilly', 4, 'crit_dmg_', 0.16],
+    ['StarlightBilly', 4, 'c_crit_dmg_', 0.16],
     ['StarlightBilly', 6, 'sheer_dmg_', 0.18],
     ['Velina', 1, 'resIgn_', 0.2],
     ['Velina', 4, 'c_atk_', 0.15],

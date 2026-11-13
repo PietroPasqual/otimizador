@@ -208,10 +208,11 @@ export function mapBuff(b: RawBuff, recipient: AgentData): Mapped {
       return { kind: 'stat', key: 'c_impact_' }
     case 'sheerForce':
       return { kind: 'stat', key: 'c_sheerForce' }
+    // bônus de combate (passivas, estados) vão em c_crit_*: a Taxa/Dano Crít. da ficha (e as metas do Prydwen, medidas fora de combate) não os contam
     case 'crit_':
-      return typed('crit_', 'crit')
+      return typed(initial ? 'crit_' : 'c_crit_', 'crit')
     case 'crit_dmg_':
-      return typed('crit_dmg_', 'critDmg')
+      return typed(initial ? 'crit_dmg_' : 'c_crit_dmg_', 'critDmg')
     case 'defIgn_':
       return typed('defIgn_', 'defIgn')
     case 'resIgn_':

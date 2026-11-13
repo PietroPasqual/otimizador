@@ -78,7 +78,12 @@ describe('eixo de metas de stat', () => {
     const sig = (cr: number) => scoreTargets('Sigrid', stats({ atk: 3000, hp: 9500, def: 750, crit_: cr, crit_dmg_: 1.5 }))!.items.find((i) => i.target.stat === 'crit_')!.progress
     expect(sig(0.338)).toBeCloseTo(1, 9)
     expect(sig(0.5)).toBeLessThan(1)
-    expect(sig(0.676)).toBeCloseTo(0, 9)
+    expect(sig(0.676)).toBeCloseTo(0.325, 9) // o dobro da meta: 1 - (100% - 10%) × 0,75
+    // até 10% de sobra é tolerado (bônus de combate, arredondamento) e a meta conta como atingida
+    expect(sig(0.37)).toBeCloseTo(1, 9)
+    const at = (cr: number) => scoreTargets('Sigrid', stats({ atk: 3000, hp: 9500, def: 750, crit_: cr, crit_dmg_: 1.5 }))!.items.find((i) => i.target.stat === 'crit_')!
+    expect(at(0.37)).toMatchObject({ met: true, over: false })
+    expect(at(0.5)).toMatchObject({ met: false, over: true })
   })
 
   it('alternativas ("escolha 1"): só vale a melhor (Caesar: Proficiência/Maestria ou Taxa/Dano Crít.)', () => {
