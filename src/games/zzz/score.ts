@@ -447,6 +447,23 @@ function idealFor(
   return best!
 }
 
+/** Vetor de stats de uma build ideal: base do agente + sets + mains + rolls de substat. */
+export function idealVector(prep: ZzzPrepared, ideal: IdealBuild): Float64Array {
+  const full = Float64Array.from(prep.config.constants)
+  addSets(full, prep, ideal.sets)
+  for (const m of [...Object.values(FIXED_MAINS), ...Object.values(ideal.mains)]) full[mainIdx(m)] += mainS15(m)
+  for (const [k, n] of Object.entries(ideal.rolls)) full[IDX[DISC_STAT_TO_KEY[k]]] += n! * SUB_ROLL[k as DiscSubKey].S
+  return full
+}
+
+/** Build de benchmark (100%) de um agente sem discos: melhores sets e mains recomendados, 4 substats + upgrades esperados. */
+export function benchmarkReference(prep: ZzzPrepared, allowed?: AllowedSets | null): { ideal: IdealBuild; full: Float64Array } {
+  const evaluate = makeFullEvaluator(prep.config)
+  const best = perfectBuild(prep, evaluate, allowed)
+  const ideal = idealFor(prep, evaluate, best.sets, true, undefined, allowed?.mains, BENCHMARK_RULES)
+  return { ideal, full: idealVector(prep, ideal) }
+}
+
 export function setsOf(discs: Disc[]): SetCombo {
   const counts = new Map<string, number>()
   for (const d of discs) counts.set(d.setKey, (counts.get(d.setKey) ?? 0) + 1)

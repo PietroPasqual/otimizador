@@ -9,6 +9,7 @@ import { equippedDiscs } from '../games/zzz/team'
 import type { Disc } from '../games/zzz/types'
 import type { AppState } from '../state/store'
 import { buildInput, kitFor, teamContext } from './optimize'
+import { benchmarkScenario } from './benchmark'
 
 export interface Evaluation {
   agentKey: string
@@ -36,7 +37,7 @@ export function stateFor(state: AppState, agentKey: string): AppState {
 }
 
 export function evaluateAgent(state: AppState, agentKey: string): Evaluation {
-  const s = stateFor(state, agentKey)
+  const s = benchmarkScenario(stateFor(state, agentKey), agentKey)
   const discs = equippedDiscs(agentKey, state.discs)
   const base = {
     agentKey,

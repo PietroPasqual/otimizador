@@ -1,4 +1,5 @@
 import { useMemo } from 'react'
+import { benchStatsFor } from '../app/benchmark'
 import { teamContext } from '../app/optimize'
 import { AGENT_BY_KEY } from '../games/zzz/data'
 import { kitFor, type TeammateStats } from '../games/zzz/kits'
@@ -24,8 +25,10 @@ const MANUAL_FIELDS: { key: keyof TeammateStats; label: string; pct?: boolean }[
   { key: 'impact', label: 'Impacto' },
 ]
 
-function Teammate({ index, config, view }: { index: number; config: TeammateConfig; view?: TeammateKitView }) {
-  const update = useStore((s) => s.updateTeammate)
+/** `bench`: colega do cenário de referência da avaliação de builds (stats fixos, nunca os discos da conta). */
+export function Teammate({ index, config, view, bench }: { index: number; config: TeammateConfig; view?: TeammateKitView; bench?: boolean }) {
+  const update = useStore((s) => (bench ? s.updateBenchTeammate : s.updateTeammate))
+  const state = useStore()
   const mainKey = useStore((s) => s.agentKey)
   const discs = useStore((s) => s.discs)
   const withDiscs = useMemo(() => new Set(equippedAgents(discs)), [discs])
@@ -53,10 +56,21 @@ function Teammate({ index, config, view }: { index: number; config: TeammateConf
         <>
           <div className="row" style={{ marginTop: 10 }}>
             <div className="segmented" role="group" aria-label="Origem da build do teammate">
-              <button aria-pressed={config.source === 'equipped'} onClick={() => update(index, { source: 'equipped' })}>
-                Discos equipados
-              </button>
-              <button aria-pressed={config.source === 'manual'} onClick={() => update(index, { source: 'manual' })}>
+              {bench ? (
+                <button aria-pressed={config.source === 'benchmark'} onClick={() => update(index, { source: 'benchmark' })}>
+                  Build de benchmark
+                </button>
+              ) : (
+                <button aria-pressed={config.source === 'equipped'} onClick={() => update(index, { source: 'equipped' })}>
+                  Discos equipados
+                </button>
+              )}
+              <button
+                aria-pressed={config.source === 'manual'}
+                onClick={() =>
+                  update(index, bench && config.agentKey ? { source: 'manual', manual: benchStatsFor(state, config.agentKey, config.wengineKey).stats } : { source: 'manual' })
+                }
+              >
                 Stats digitados
               </button>
             </div>
@@ -91,6 +105,17 @@ function Teammate({ index, config, view }: { index: number; config: TeammateConf
                 </select>
               </label>
             </>
+          ) : config.source === 'benchmark' ? (
+            (() => {
+              const b = benchStatsFor(state, agent.key, config.wengineKey)
+              return (
+                <p className="hint">
+                  Build de benchmark (100%) de {agent.name}, igual para qualquer conta: ATK inicial {fmtInt(b.stats.atkInitial)}, HP {fmtInt(b.stats.hpInitial)}, Taxa
+                  Crít. {fmtPct(b.stats.crit_)}, Dano Crít. {fmtPct(b.stats.crit_dmg_)}, Impacto {fmtInt(b.stats.impact)}.
+                  {b.fourSet && ` Set 4p de time: ${SET_BY_KEY[b.fourSet]?.name ?? b.fourSet}.`} Mindscape e refino vêm da sua conta.
+                </p>
+              )
+            })()
           ) : (
             info && (
               <p className="hint">

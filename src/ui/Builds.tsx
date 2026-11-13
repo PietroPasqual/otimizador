@@ -12,6 +12,7 @@ import { DISC_SLOTS, DISC_SUB_KEYS, type DiscSubKey } from '../games/zzz/types'
 import { useStore } from '../state/store'
 import { ProgressPicker } from './AgentPanel'
 import { AgentPicker } from './AgentPicker'
+import { ReferenceScenario } from './Scenario'
 import { WenginePicker } from './WenginePicker'
 import { AgentIcon, GradeBadge, SetIcon, WengineIcon } from './Art'
 import { fmtInt, fmtOne, fmtPct } from './format'
@@ -215,9 +216,9 @@ function ScorePanel({ ev, onEdit }: { ev: Evaluation; onEdit: () => void }) {
       )}
       {s.missingSlots.length > 0 && <p className="warn">Faltam discos nos slots {s.missingSlots.join(', ')}: a nota conta esses slots como vazios.</p>}
       <p className="hint">
-        Avaliado com o combo de {ev.rowCount} {ev.rowCount === 1 ? 'golpe' : 'golpes'} do otimizador{ev.teamMode ? ', com os buffs do time' : ', solo'}.{' '}
+        Avaliado com o combo de {ev.rowCount} {ev.rowCount === 1 ? 'golpe' : 'golpes'} do otimizador{ev.teamMode ? ', no cenário de referência (time e inimigo fixos)' : ', solo'}.{' '}
         <button className="linkish" onClick={onEdit}>
-          Ajustar combo e time
+          Ajustar o combo
         </button>
       </p>
     </div>
@@ -498,8 +499,7 @@ function Explainer() {
     <details className="explain">
       <summary>Como a nota é calculada</summary>
       <p>
-        A nota segue o Benchmark Scoring do Fribbels (HSR Optimizer), adaptado ao ZZZ. O dano do combo, com o mesmo W-Engine, nível, kit, time e
-        buffs, é comparado com três builds geradas na hora, todas com os sets e as mains de referência (os seus sets, se estiverem entre os recomendados
+        A nota segue o Benchmark Scoring do Fribbels (HSR Optimizer), adaptado ao ZZZ. O dano do combo, no cenário de referência (inimigo e time fixos, veja o painel acima), com o mesmo W-Engine, nível e kit, é comparado com três builds geradas na hora, todas com os sets e as mains de referência (os seus sets, se estiverem entre os recomendados
         pelos guias; senão, os melhores recomendados):
       </p>
       <ul>
@@ -571,6 +571,7 @@ export function BuildsPage({ onOptimize }: { onOptimize: () => void }) {
             </div>
           )}
         </div>
+        <ReferenceScenario />
         {ev.score && (
           <>
             <div className="sc-discs">

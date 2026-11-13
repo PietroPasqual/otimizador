@@ -55,6 +55,8 @@ export interface AppState {
   rowsByAgent: Record<string, ComboRow[]>
   mode: 'solo' | 'team'
   teammates: TeammateConfig[]
+  /** Time do cenário de referência da avaliação de builds: colegas editáveis com stats fixos, iguais para toda conta. */
+  benchTeam: TeammateConfig[]
   manualBuffs: ManualBuff[]
   enemy: EnemyConfig
   critMode: CritMode
@@ -72,6 +74,7 @@ export interface AppState {
   setRows: (rows: ComboRow[]) => void
   setMode: (mode: 'solo' | 'team') => void
   updateTeammate: (i: number, patch: Partial<TeammateConfig>) => void
+  updateBenchTeammate: (i: number, patch: Partial<TeammateConfig>) => void
   setManualBuffs: (buffs: ManualBuff[]) => void
   setEnemy: (patch: Partial<EnemyConfig>) => void
   setCritMode: (mode: CritMode) => void
@@ -89,6 +92,20 @@ const emptyTeammate = (agentKey: string | null): TeammateConfig => ({
   manual: emptyManualStats(),
   manualFourSet: null,
 })
+
+const benchTeammate = (agentKey: string | null): TeammateConfig => ({ ...emptyTeammate(agentKey), source: 'benchmark' })
+
+function patchTeammate(list: TeammateConfig[], i: number, patch: Partial<TeammateConfig>, wengineByAgent: Record<string, string>): TeammateConfig[] {
+  return list.map((t, j) => {
+    if (j !== i) return t
+    const next = { ...t, ...patch }
+    if (patch.agentKey !== undefined && patch.agentKey !== t.agentKey && patch.wengineKey === undefined) {
+      const agent = patch.agentKey ? AGENT_BY_KEY[patch.agentKey] : null
+      next.wengineKey = agent ? (wengineByAgent[agent.key] ?? defaultWengineFor(agent)) : null
+    }
+    return next
+  })
+}
 
 export const defaultFilters = (): FilterState => ({
   setFour: null,
@@ -118,6 +135,7 @@ export const useStore = create<AppState>()(
       rowsByAgent: { [initialAgent.key]: defaultRows(initialAgent) },
       mode: 'solo',
       teammates: [emptyTeammate('Lycaon'), emptyTeammate('AstraYao')],
+      benchTeam: [benchTeammate('Lycaon'), benchTeammate('AstraYao')],
       manualBuffs: [],
       enemy: { def: 953, res: 0, stunned: false, stunMultiplier: 150 },
       critMode: 'avg',
@@ -196,19 +214,8 @@ export const useStore = create<AppState>()(
         }),
       setRows: (rows) => set((s) => ({ rowsByAgent: { ...s.rowsByAgent, [s.agentKey]: rows } })),
       setMode: (mode) => set({ mode }),
-      updateTeammate: (i, patch) =>
-        set((s) => {
-          const teammates = s.teammates.map((t, j) => {
-            if (j !== i) return t
-            const next = { ...t, ...patch }
-            if (patch.agentKey !== undefined && patch.agentKey !== t.agentKey && patch.wengineKey === undefined) {
-              const agent = patch.agentKey ? AGENT_BY_KEY[patch.agentKey] : null
-              next.wengineKey = agent ? (s.wengineByAgent[agent.key] ?? defaultWengineFor(agent)) : null
-            }
-            return next
-          })
-          return { teammates }
-        }),
+      updateTeammate: (i, patch) => set((s) => ({ teammates: patchTeammate(s.teammates, i, patch, s.wengineByAgent) })),
+      updateBenchTeammate: (i, patch) => set((s) => ({ benchTeam: patchTeammate(s.benchTeam, i, patch, s.wengineByAgent) })),
       setManualBuffs: (manualBuffs) => set({ manualBuffs }),
       setEnemy: (patch) => set((s) => ({ enemy: { ...s.enemy, ...patch } })),
       setCritMode: (critMode) => set({ critMode }),

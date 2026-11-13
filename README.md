@@ -39,7 +39,11 @@ Genshin e Star Rail podem entrar como novos pacotes sem mexer no solver.
     por causa do kit: quando um efeito chega no máximo (Paixão da Jane em 420 de Proficiência, crítico da Sear da Phoenix
     em 255 de Maestria, bônus de Regen. da Velina), o painel só avisa, e diz se o stat continua aumentando o dano direto.
     Também aparecem rolls em stats sem efeito algum para o agente (DEF e HP para atacantes, por exemplo).
-  - Usa o mesmo combo, W-Engine, inimigo e time configurados no otimizador, então a nota muda se o agente estiver em time.
+  - **Cenário de referência**, igual para qualquer conta (como o time do Fribbels): inimigo com vida infinita, DEF 953, sem
+    resistência e sempre atordoado (multiplicador base 150% mais o bônus de atordoamento dos colegas), e um time de
+    colegas editáveis com **stats fixos**, que não vêm dos discos da conta. Por padrão cada colega usa a sua própria
+    build de benchmark (100%); dá para trocar o colega, o W-Engine ou digitar os stats. Mindscape e refino vêm da conta.
+    O combo e o W-Engine do agente avaliado seguem os do otimizador; buffs extras do otimizador não entram na nota.
 - **Kits de todos os 62 agentes e 103 W-Engines**, como no Fribbels: passivas de núcleo, adicional, mindscapes e
   passiva do W-Engine por refino, com as condições de cada um (liga/desliga, stacks, opções). Vêm das fichas do
   Zenless Optimizer, lidas por `scripts/extract-zzz-kits.py` (o script interpreta o texto das fichas, sem executar o
