@@ -4,12 +4,13 @@ import { F } from '../games/zzz/calc'
 import { AGENT_BY_KEY } from '../games/zzz/data'
 import { MAIN_LABELS, mainStatValue, SUB_LABELS, subStatValue } from '../games/zzz/discs'
 import { SET_BY_KEY } from '../games/zzz/sets'
-import type { Disc } from '../games/zzz/types'
+import type { Disc, DiscSubKey } from '../games/zzz/types'
 import { recommendedFor } from '../games/zzz/kit'
 import { isVerified, newScoreCache, scoreBuild } from '../games/zzz/score'
 import { skillIcon } from '../games/zzz/assets'
 import type { ResolvedRow } from '../games/zzz/calc'
 import { ElementIcon, GradeBadge, SetIcon, StatIcon } from './Art'
+import { rollPips, weightClass } from './Builds'
 import { fmtCompact, fmtDuration, fmtInt, fmtOne, fmtPct, SET_ABBR } from './format'
 
 function setSummary(discs: Disc[]): string {
@@ -22,11 +23,22 @@ function setSummary(discs: Disc[]): string {
     .join(' + ') || 'sem bônus de set'
 }
 
-function DiscStrip({ discs }: { discs: Disc[] }) {
+/** Discos que o agente ainda não tem equipados: é o que precisa trocar no jogo para montar a build. */
+const swapsOf = (discs: Disc[], agentKey: string) => discs.filter((d) => d.location !== agentKey)
+
+const listPt = (items: string[]) => (items.length < 2 ? items.join('') : `${items.slice(0, -1).join(', ')} e ${items[items.length - 1]}`)
+
+const signedPct = (x: number) => `${x > 0 ? '+' : ''}${fmtPct(x)}`
+
+function DiscStrip({ discs, agentKey }: { discs: Disc[]; agentKey: string }) {
   return (
     <div className="discs" aria-label={setSummary(discs)}>
       {discs.map((d) => (
-        <div key={d.id} className="disc" title={`${d.slotKey}: ${SET_BY_KEY[d.setKey]?.name ?? d.setKey}`}>
+        <div
+          key={d.id}
+          className={`disc${d.location !== agentKey ? ' swap' : ''}`}
+          title={`${d.slotKey}: ${SET_BY_KEY[d.setKey]?.name ?? d.setKey}${d.location !== agentKey ? ' (trocar)' : ''}`}
+        >
           <SetIcon setKey={d.setKey} size={34} decorative />
           <span>{SET_ABBR[d.setKey]}</span>
         </div>
@@ -36,122 +48,184 @@ function DiscStrip({ discs }: { discs: Disc[] }) {
 }
 
 const pctMain = (k: string) => k.endsWith('_')
+const fmtVal = (k: string, v: number) => (pctMain(k) ? fmtPct(v) : fmtInt(v))
 
-function DiscTable({ discs }: { discs: Disc[] }) {
+/** Um disco da build escolhida, no mesmo cartão da página de builds, com a etiqueta de onde ele está hoje. */
+function ResultDisc({ d, agentKey, weights }: { d: Disc; agentKey: string; weights?: Record<DiscSubKey, number> }) {
+  const setName = SET_BY_KEY[d.setKey]?.name ?? d.setKey
+  const owner = d.location && AGENT_BY_KEY[d.location] ? AGENT_BY_KEY[d.location].name : null
+  const equipped = d.location === agentKey
   return (
-    <table className="disc-table">
-      <thead>
-        <tr>
-          <th scope="col">Slot</th>
-          <th scope="col">Set e main</th>
-          <th scope="col">Substats</th>
-        </tr>
-      </thead>
-      <tbody>
-        {discs.map((d) => (
-          <tr key={d.id}>
-            <td>{d.slotKey}</td>
-            <td>
-              <div className="set">
-                <SetIcon setKey={d.setKey} size={20} decorative />
-                {SET_BY_KEY[d.setKey]?.name ?? d.setKey}
-              </div>
-              <div className="subs">
-                {MAIN_LABELS[d.mainStatKey]} {pctMain(d.mainStatKey) ? fmtPct(mainStatValue(d.rarity, d.mainStatKey, d.level)) : fmtInt(mainStatValue(d.rarity, d.mainStatKey, d.level))}
-                {d.level < 15 ? ` (+${d.level})` : ''}
-                {d.location && AGENT_BY_KEY[d.location] ? `, em ${AGENT_BY_KEY[d.location].name}` : ''}
-              </div>
-            </td>
-            <td className="subs">
-              {d.substats.map((s, i) => (
-                <span key={s.key}>
-                  {i > 0 && ', '}
-                  {SUB_LABELS[s.key]} <b>{pctMain(s.key) ? fmtPct(subStatValue(d.rarity, s.key, s.upgrades)) : fmtInt(subStatValue(d.rarity, s.key, s.upgrades))}</b>
-                  {s.upgrades > 1 ? ` ×${s.upgrades}` : ''}
-                </span>
-              ))}
-            </td>
-          </tr>
+    <article className={`dcard rdisc${equipped ? '' : ' swap'}`} aria-label={`Disco ${d.slotKey}, ${setName}${equipped ? ', já equipado' : ', trocar'}`}>
+      {!equipped && <span className="dribbon">Trocar</span>}
+      <header>
+        <span className="dslot" aria-hidden>
+          <SetIcon setKey={d.setKey} size={32} decorative />
+          <i>{d.slotKey}</i>
+        </span>
+        <div className="dcard-title">
+          <b title={setName}>{setName}</b>
+          <small>{equipped ? 'já equipado' : owner ? `está em ${owner}` : 'livre no inventário'}</small>
+        </div>
+      </header>
+      <div className="dmain">
+        <span>
+          <StatIcon stat={d.mainStatKey} size={15} />
+          {MAIN_LABELS[d.mainStatKey]}
+        </span>
+        <b>
+          {fmtVal(d.mainStatKey, mainStatValue(d.rarity, d.mainStatKey, d.level))}
+          {d.level < 15 ? ` (+${d.level})` : ''}
+        </b>
+      </div>
+      <ul className="dsubs">
+        {d.substats.map((s) => (
+          <li key={s.key} className={weights ? weightClass(weights[s.key]) : undefined}>
+            <span className="dsub-name">
+              <StatIcon stat={s.key} size={13} />
+              {SUB_LABELS[s.key]}
+            </span>
+            {rollPips(s.upgrades)}
+            <b>{fmtVal(s.key, subStatValue(d.rarity, s.key, s.upgrades))}</b>
+          </li>
         ))}
-      </tbody>
-    </table>
+      </ul>
+    </article>
   )
 }
 
-function Detail({ row, best, rupture, anomaly, config }: { row: ResultRow; best: number; rupture: boolean; anomaly: boolean; config: ResolvedRow[] }) {
+function Detail({
+  id,
+  row,
+  best,
+  current,
+  agentKey,
+  rupture,
+  anomaly,
+  config,
+  weights,
+}: {
+  id: string
+  row: ResultRow
+  best: number
+  current: ResultRow | null
+  agentKey: string
+  rupture: boolean
+  anomaly: boolean
+  config: ResolvedRow[]
+  weights?: Record<DiscSubKey, number>
+}) {
   const f = row.detail.finals
-  const stats: [string, string, string][] = [
-    ['ATK', fmtInt(f[F.atk]), 'atk'],
-    ['HP', fmtInt(f[F.hp]), 'hp'],
-    ['DEF', fmtInt(f[F.def]), 'def'],
-    ['Taxa Crít.', fmtPct(f[F.crit_]), 'crit_'],
-    ['Dano Crít.', fmtPct(f[F.crit_dmg_]), 'crit_dmg_'],
-    ['PEN Ratio', fmtPct(f[F.pen_]), 'pen_'],
-    ['PEN', fmtInt(f[F.pen]), 'pen'],
-    ['Impacto', fmtInt(f[F.impact]), 'impact'],
-    ['Prof. Anomalia', fmtInt(f[F.anomProf]), 'anomProf'],
-    ['Maestria', fmtInt(f[F.anomMas]), 'anomMas'],
-    ['Regen. Energia', fmtOne(f[F.enerRegen]), 'enerRegen'],
+  // [rótulo, índice do stat, ícone, é percentual]
+  const stats: [string, number, string, 'int' | 'pct' | 'one'][] = [
+    ['ATK', F.atk, 'atk', 'int'],
+    ['HP', F.hp, 'hp', 'int'],
+    ['DEF', F.def, 'def', 'int'],
+    ['Taxa Crít.', F.crit_, 'crit_', 'pct'],
+    ['Dano Crít.', F.crit_dmg_, 'crit_dmg_', 'pct'],
+    ['PEN Ratio', F.pen_, 'pen_', 'pct'],
+    ['PEN', F.pen, 'pen', 'int'],
+    ['Impacto', F.impact, 'impact', 'int'],
+    ['Prof. Anomalia', F.anomProf, 'anomProf', 'int'],
+    ['Maestria', F.anomMas, 'anomMas', 'int'],
+    ['Regen. Energia', F.enerRegen, 'enerRegen', 'one'],
   ]
-  if (rupture) stats.push(['Sheer Force', fmtInt(f[F.sheerForce]), 'sheerForce'])
+  if (rupture) stats.push(['Sheer Force', F.sheerForce, 'sheerForce', 'int'])
+  const fmt = (kind: 'int' | 'pct' | 'one', v: number) => (kind === 'pct' ? fmtPct(v) : kind === 'one' ? fmtOne(v) : fmtInt(v))
+  // diferença para a build equipada hoje, só quando muda o número que aparece na tela
+  const base = current && current !== row && current.discs !== row.discs ? current.detail.finals : null
+  const delta = (kind: 'int' | 'pct' | 'one', idx: number) => {
+    if (!base) return null
+    const d = f[idx] - base[idx]
+    const eps = kind === 'pct' ? 0.0005 : kind === 'one' ? 0.05 : 0.5
+    if (Math.abs(d) < eps) return null
+    return (
+      <small className={d > 0 ? 'up' : 'down'}>
+        {d > 0 ? '+' : '−'}
+        {fmt(kind, Math.abs(d))}
+      </small>
+    )
+  }
   const byId = new Map(config.map((r) => [r.id, r]))
   const total = row.detail.total || 1
+  const swaps = swapsOf(row.discs, agentKey)
   return (
-    <div className="detail">
+    <div className="detail rdetail" id={id}>
       <div>
-        <h3>Discos</h3>
-        <DiscTable discs={row.discs} />
-      </div>
-      <div>
-        <h3>Stats em combate</h3>
-        <dl className="statline" style={{ marginTop: 0 }}>
-          {stats.map(([k, v, icon]) => (
-            <div key={k}>
-              <dt>
-                <StatIcon stat={icon} size={13} />
-                {k}
-              </dt>
-              <dd>{v}</dd>
-            </div>
+        <div className="rdetail-head">
+          <h3>Discos</h3>
+          <p>
+            {swaps.length === 0
+              ? 'Todos já estão equipados neste agente.'
+              : `${swaps.length} ${swaps.length === 1 ? 'troca' : 'trocas'} para montar: ${swaps.length === 1 ? 'disco' : 'discos'} ${listPt(swaps.map((d) => d.slotKey))}.`}
+          </p>
+        </div>
+        <div className="rdiscs">
+          {row.discs.map((d) => (
+            <ResultDisc key={d.id} d={d} agentKey={agentKey} weights={weights} />
           ))}
-        </dl>
-        <h3 style={{ marginTop: 16 }}>Dano por golpe</h3>
-        <ul className="buff-list hit-list">
-          {row.detail.rows.map((r) => {
-            const cfg = byId.get(r.id)
-            const elemental = cfg && (cfg.kind === 'anomaly' || cfg.kind === 'disorder')
-            return (
-              <li key={r.id} style={{ ['--share' as string]: `${(r.total / total) * 100}%` }}>
-                <span className="hit-name">
-                  {cfg && (elemental ? <ElementIcon attr={cfg.attribute} size={18} /> : <img src={skillIcon(cfg.damageType)} alt="" width={20} height={20} className="ico" />)}
-                  {r.label}
-                </span>
-                <span className="val">
-                  {fmtInt(r.total)} <small className="muted">{fmtPct(r.total / total)}</small>
-                </span>
-              </li>
-            )
-          })}
-          <li className="hit-total">
-            <span>Total{best > 0 && row.value < best ? `, ${fmtPct(row.value / best - 1)} vs. o 1º` : ''}</span>
-            <span className="val">{fmtInt(row.detail.total)}</span>
-          </li>
-        </ul>
-        {anomaly && <p className="hint">Anomalia não crita (salvo buffs específicos) e escala com Prof. de Anomalia e nível 60.</p>}
+        </div>
+      </div>
+      <div className="rdetail-cols">
+        <div>
+          <div className="rdetail-head">
+            <h3>Stats em combate</h3>
+            {base && <p>diferença para a build atual</p>}
+          </div>
+          <dl className="statline" style={{ marginTop: 0 }}>
+            {stats.map(([k, idx, icon, kind]) => (
+              <div key={k}>
+                <dt>
+                  <StatIcon stat={icon} size={13} />
+                  {k}
+                </dt>
+                <dd>
+                  {fmt(kind, f[idx])}
+                  {delta(kind, idx)}
+                </dd>
+              </div>
+            ))}
+          </dl>
+        </div>
+        <div>
+          <h3>Dano por golpe</h3>
+          <ul className="buff-list hit-list">
+            {row.detail.rows.map((r) => {
+              const cfg = byId.get(r.id)
+              const elemental = cfg && (cfg.kind === 'anomaly' || cfg.kind === 'disorder')
+              return (
+                <li key={r.id} style={{ ['--share' as string]: `${(r.total / total) * 100}%` }}>
+                  <span className="hit-name">
+                    {cfg && (elemental ? <ElementIcon attr={cfg.attribute} size={18} /> : <img src={skillIcon(cfg.damageType)} alt="" width={20} height={20} className="ico" />)}
+                    {r.label}
+                  </span>
+                  <span className="val">
+                    {fmtInt(r.total)} <small className="muted">{fmtPct(r.total / total)}</small>
+                  </span>
+                </li>
+              )
+            })}
+            <li className="hit-total">
+              <span>Total{best > 0 && row.value < best ? `, ${fmtPct(row.value / best - 1)} vs. o 1º` : ''}</span>
+              <span className="val">{fmtInt(row.detail.total)}</span>
+            </li>
+          </ul>
+          {anomaly && <p className="hint">Anomalia não crita (salvo buffs específicos) e escala com Prof. de Anomalia e nível 60.</p>}
+        </div>
       </div>
     </div>
   )
 }
 
 export function Results({ outcome }: { outcome: OptimizeOutcome }) {
+  // a build aberta mostra os discos, os stats e o dano por golpe logo abaixo da linha; -1 fecha todas
   const [selected, setSelected] = useState(0)
-  const { results, current } = outcome
+  const { results, current, agentKey } = outcome
   const best = results[0]?.value ?? 0
   const rupture = outcome.prep.config.rupture
   const anomaly = outcome.prep.config.rows.some((r) => r.kind === 'anomaly' || r.kind === 'disorder')
   const rows: (ResultRow & { label: string })[] = results.map((r, i) => ({ ...r, label: String(i + 1) }))
   const all = current ? [...rows, { ...current, label: 'Atual' }] : rows
-  const active = all[selected] ?? all[0]
   const scores = useMemo(() => {
     const cache = newScoreCache()
     const rec = recommendedFor(outcome.agentKey)
@@ -176,6 +250,10 @@ export function Results({ outcome }: { outcome: OptimizeOutcome }) {
     )
   }
 
+  const gain = current && current.value > 0 ? best / current.value - 1 : null
+  const bestSwaps = swapsOf(results[0].discs, agentKey).length
+  const focusRow = (li: Element | null) => (li?.querySelector('.track') as HTMLElement | null)?.focus()
+
   return (
     <>
       <div className="chart-head">
@@ -186,59 +264,127 @@ export function Results({ outcome }: { outcome: OptimizeOutcome }) {
           {outcome.cancelled ? '. Busca interrompida: resultados parciais' : ''}.
         </p>
       </div>
-      <ol className="tracks" role="listbox" aria-label="Builds encontradas">
-        {all.map((r, i) => (
-          <li key={r.label} className="track" role="option" aria-selected={i === selected} tabIndex={0} onClick={() => setSelected(i)} onKeyDown={(e) => {
-              if (e.key === 'Enter' || e.key === ' ') setSelected(i)
-              const step = e.key === 'ArrowDown' ? 1 : e.key === 'ArrowUp' ? -1 : 0
-              const next = i + step
-              if (step && next >= 0 && next < all.length) {
-                e.preventDefault()
-                setSelected(next)
-                ;((step > 0 ? e.currentTarget.nextElementSibling : e.currentTarget.previousElementSibling) as HTMLElement | null)?.focus()
-              }
-            }}>
-            <div className={`rank${r.label === 'Atual' ? ' current' : ''}`}>{r.label}</div>
-            <div className="track-main">
-              <div className="dmg">
-                {fmtInt(r.value)}
-                {i > 0 && best > 0 && <small>{fmtPct(r.value / best - 1)}</small>}
+      {gain !== null && (
+        <div className={`gain${gain > 0.0005 ? '' : ' flat'}`}>
+          {gain > 0.0005 ? (
+            <>
+              <b>{signedPct(gain)}</b>
+              <span>
+                <strong>de dano sobre a build atual</strong>
+                <small>
+                  A melhor combinação pede {bestSwaps} {bestSwaps === 1 ? 'troca' : 'trocas'} de disco. As peças a trocar têm um ponto verde-limão no ranking.
+                </small>
+              </span>
+            </>
+          ) : (
+            <>
+              <b>✓</b>
+              <span>
+                <strong>A build atual já é a melhor</strong>
+                <small>Nenhuma combinação do inventário passa a que está equipada, com este combo e estes filtros.</small>
+              </span>
+            </>
+          )}
+        </div>
+      )}
+      <ol className="tracks" aria-label="Builds encontradas">
+        {all.map((r, i) => {
+          const open = i === selected
+          const isCurrent = r.label === 'Atual'
+          const swaps = swapsOf(r.discs, agentKey).length
+          const vsCurrent = current && !isCurrent && current.value > 0 ? r.value / current.value - 1 : null
+          return (
+            <li key={r.label} className={`track-item${open ? ' open' : ''}`}>
+              <div
+                className="track"
+                role="button"
+                tabIndex={0}
+                aria-expanded={open}
+                aria-controls={open ? `build-${r.label}` : undefined}
+                onClick={() => setSelected(open ? -1 : i)}
+                onKeyDown={(e) => {
+                  if (e.key === 'Enter' || e.key === ' ') {
+                    e.preventDefault()
+                    setSelected(open ? -1 : i)
+                  }
+                  const li = e.currentTarget.parentElement
+                  if (e.key === 'ArrowDown' && li?.nextElementSibling) {
+                    e.preventDefault()
+                    focusRow(li.nextElementSibling)
+                  } else if (e.key === 'ArrowUp' && li?.previousElementSibling) {
+                    e.preventDefault()
+                    focusRow(li.previousElementSibling)
+                  }
+                }}
+              >
+                <div className={`rank${isCurrent ? ' current' : ''}`}>{r.label}</div>
+                <div className="track-main">
+                  <div className="dmg">
+                    {fmtInt(r.value)}
+                    {i > 0 && best > 0 && <small>{fmtPct(r.value / best - 1)}</small>}
+                  </div>
+                  <div className="sub">{setSummary(r.discs)}</div>
+                  <ul className="tchips">
+                    <li title="Taxa Crít.">
+                      <StatIcon stat="crit_" size={13} />
+                      <span className="sr-only">Taxa Crít. </span>
+                      {fmtPct(r.detail.finals[F.crit_])}
+                    </li>
+                    <li title="Dano Crít.">
+                      <StatIcon stat="crit_dmg_" size={13} />
+                      <span className="sr-only">Dano Crít. </span>
+                      {fmtPct(r.detail.finals[F.crit_dmg_])}
+                    </li>
+                    <li title="ATK">
+                      <StatIcon stat="atk" size={13} />
+                      <span className="sr-only">ATK </span>
+                      {fmtInt(r.detail.finals[F.atk])}
+                    </li>
+                    {anomaly && (
+                      <li title="Prof. de Anomalia">
+                        <StatIcon stat="anomProf" size={13} />
+                        <span className="sr-only">Prof. de Anomalia </span>
+                        {fmtInt(r.detail.finals[F.anomProf])}
+                      </li>
+                    )}
+                    {scores[i] && <li className="tchip-score">Nota {fmtPct(scores[i].normalized)}</li>}
+                    {vsCurrent !== null && Math.abs(vsCurrent) > 0.0005 && (
+                      <li className={vsCurrent > 0 ? 'tchip-up' : 'tchip-down'} title="Dano em relação à build equipada hoje">
+                        {signedPct(vsCurrent)} vs. atual
+                      </li>
+                    )}
+                    {!isCurrent && (
+                      <li className="tchip-swaps" title="Discos que este agente ainda não tem equipados">
+                        {swaps === 0 ? 'já equipada' : `${swaps} ${swaps === 1 ? 'troca' : 'trocas'}`}
+                      </li>
+                    )}
+                  </ul>
+                </div>
+                <div className="track-end">
+                  {scores[i] && <GradeBadge grade={scores[i].grade} size="s" />}
+                  <DiscStrip discs={r.discs} agentKey={agentKey} />
+                  <span className="track-caret" aria-hidden>
+                    ▾
+                  </span>
+                </div>
               </div>
-              <div className="sub">{setSummary(r.discs)}</div>
-              <ul className="tchips">
-                <li title="Taxa Crít.">
-                  <StatIcon stat="crit_" size={13} />
-                  <span className="sr-only">Taxa Crít. </span>
-                  {fmtPct(r.detail.finals[F.crit_])}
-                </li>
-                <li title="Dano Crít.">
-                  <StatIcon stat="crit_dmg_" size={13} />
-                  <span className="sr-only">Dano Crít. </span>
-                  {fmtPct(r.detail.finals[F.crit_dmg_])}
-                </li>
-                <li title="ATK">
-                  <StatIcon stat="atk" size={13} />
-                  <span className="sr-only">ATK </span>
-                  {fmtInt(r.detail.finals[F.atk])}
-                </li>
-                {anomaly && (
-                  <li title="Prof. de Anomalia">
-                    <StatIcon stat="anomProf" size={13} />
-                    <span className="sr-only">Prof. de Anomalia </span>
-                    {fmtInt(r.detail.finals[F.anomProf])}
-                  </li>
-                )}
-                {scores[i] && <li className="tchip-score">Nota {fmtPct(scores[i].normalized)}</li>}
-              </ul>
-            </div>
-            <div className="track-end">
-              {scores[i] && <GradeBadge grade={scores[i].grade} size="s" />}
-              <DiscStrip discs={r.discs} />
-            </div>
-          </li>
-        ))}
+              {open && (
+                <Detail
+                  id={`build-${r.label}`}
+                  row={r}
+                  best={best}
+                  current={current}
+                  agentKey={agentKey}
+                  rupture={rupture}
+                  anomaly={anomaly}
+                  config={outcome.prep.config.rows}
+                  weights={scores[i]?.weights}
+                />
+              )}
+            </li>
+          )
+        })}
       </ol>
-      {active && <Detail row={active} best={best} rupture={rupture} anomaly={anomaly} config={outcome.prep.config.rows} />}
     </>
   )
 }

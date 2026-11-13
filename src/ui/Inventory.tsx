@@ -6,6 +6,7 @@ import { EnkaError, fetchEnka, isValidUid } from '../games/zzz/enka'
 import { parseZood, toZood } from '../games/zzz/zood'
 import { useStore } from '../state/store'
 import { fmtInt } from './format'
+import { toast } from './Toaster'
 
 export function Inventory() {
   const discs = useStore((s) => s.discs)
@@ -21,7 +22,12 @@ export function Inventory() {
   const [paste, setPaste] = useState('')
   const [showPaste, setShowPaste] = useState(false)
   const [confirmClear, setConfirmClear] = useState(false)
-  const [message, setMessage] = useState<{ kind: 'ok' | 'error'; text: string } | null>(null)
+  const [message, setMessageState] = useState<{ kind: 'ok' | 'error'; text: string } | null>(null)
+  // a mensagem fica no painel e também vira um aviso na tela (o painel pode estar recolhido ou fora de vista)
+  const setMessage = (m: { kind: 'ok' | 'error'; text: string } | null) => {
+    setMessageState(m)
+    if (m) toast(m.kind, m.text)
+  }
 
   const load = (text: string) => {
     try {

@@ -1,4 +1,4 @@
-import { type KeyboardEvent, useEffect, useMemo, useState } from 'react'
+import { type KeyboardEvent, useEffect, useMemo, useRef, useState } from 'react'
 import { equippedAgents, type Evaluation, evaluateAgent } from '../app/evaluate'
 import { agentAccent, agentPortrait } from '../games/zzz/assets'
 import { F } from '../games/zzz/calc'
@@ -21,6 +21,7 @@ import { AgentIcon, AgentTags, ElementIcon, GradeBadge, SetIcon, SpecialtyIcon, 
 import { ATTRIBUTE_COLOR, fmtDmg, fmtInt, fmtOne, fmtPct, fmtStat } from './format'
 import { progressText } from './progress'
 import { Inventory } from './Inventory'
+import { toast } from './Toaster'
 import { KitPanel } from './KitPanel'
 
 /** A barra vai até 200% (perfeição), com marca no benchmark (100%). */
@@ -103,8 +104,26 @@ function Portrait({ ev, onPrev, onNext }: { ev: Evaluation; onPrev?: () => void;
   const wengine = ev.wengineKey ? WENGINE_BY_KEY[ev.wengineKey] : null
   const src = agentPortrait(ev.agentKey)
   const prog = progressText(ev.progress)
+  const swipe = useRef<{ x: number; y: number } | null>(null)
   return (
-    <div className="sc-portrait" style={{ ['--el' as string]: ATTRIBUTE_COLOR[agent.attribute] }}>
+    <div
+      className="sc-portrait"
+      style={{ ['--el' as string]: ATTRIBUTE_COLOR[agent.attribute] }}
+      onTouchStart={(e) => {
+        const t = e.touches[0]
+        swipe.current = (e.target as HTMLElement).closest('button, select, input, .sc-wengine') ? null : { x: t.clientX, y: t.clientY }
+      }}
+      onTouchEnd={(e) => {
+        const from = swipe.current
+        swipe.current = null
+        if (!from || !onPrev || !onNext) return
+        const t = e.changedTouches[0]
+        const dx = t.clientX - from.x
+        const dy = t.clientY - from.y
+        // arrastar o retrato de lado troca de agente; arrasto mais vertical é rolagem da página
+        if (Math.abs(dx) > 56 && Math.abs(dx) > Math.abs(dy) * 1.8) (dx < 0 ? onNext : onPrev)()
+      }}
+    >
       {src && <img src={src} alt="" className="sc-portrait-img" decoding="async" />}
       {onPrev && onNext && (
         <div className="sc-nav">
@@ -419,7 +438,7 @@ function ScorePanel({ ev, onEdit }: { ev: Evaluation; onEdit: () => void }) {
 }
 
 /** O primeiro ponto é o valor inicial do substat (fixo, vem com o disco); os demais são upgrades (aleatórios). */
-function rollPips(n: number) {
+export function rollPips(n: number) {
   return (
     <span className="pips" role="img" aria-label={`1 valor inicial e ${Math.max(0, n - 1)} upgrades`} title={`1 valor inicial + ${Math.max(0, n - 1)} upgrades`}>
       {Array.from({ length: n }, (_, i) => (
@@ -429,7 +448,7 @@ function rollPips(n: number) {
   )
 }
 
-const weightClass = (w: number) => (w >= 0.7 ? 'w-hi' : w >= 0.3 ? 'w-mid' : w > 0.02 ? 'w-lo' : 'w-none')
+export const weightClass = (w: number) => (w >= 0.7 ? 'w-hi' : w >= 0.3 ? 'w-mid' : w > 0.02 ? 'w-lo' : 'w-none')
 
 function DiscCard({ ds, weights, capped, top }: { ds: DiscScore; weights: Record<DiscSubKey, number>; capped: Set<DiscSubKey>; top?: boolean }) {
   const d = ds.disc
@@ -1090,6 +1109,7 @@ export function BuildsPage({ onOptimize }: { onOptimize: () => void }) {
   const loadSample = () => {
     const sample = sampleInventory(Date.now() % 100000)
     state.setDiscs(sample.discs, sample.wengineByAgent, {})
+    toast('ok', `${fmtInt(sample.discs.length)} discos de exemplo, com builds equipadas em ${Object.keys(sample.wengineByAgent).length} agentes.`)
     // o botão fica no fim da página no celular: volta ao topo para mostrar a build carregada
     window.scrollTo(0, 0)
   }

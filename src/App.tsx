@@ -3,6 +3,7 @@ import { equippedAgents } from './app/evaluate'
 import { optimize, type OptimizeOutcome } from './app/optimize'
 import type { SearchProgress } from './core/types'
 import { AGENT_BY_KEY, DATA_META } from './games/zzz/data'
+import { SET_BY_KEY } from './games/zzz/sets'
 import { useRows, useStore } from './state/store'
 import { AgentIcon, AgentTags } from './ui/Art'
 import { AgentPanel } from './ui/AgentPanel'
@@ -15,6 +16,7 @@ import { Inventory } from './ui/Inventory'
 import { Results } from './ui/Results'
 import { TeamPanel } from './ui/TeamPanel'
 import { Ticker } from './ui/Ticker'
+import { Toaster } from './ui/Toaster'
 import { TvScreen } from './ui/TvScreen'
 
 const CHANNELS: Channel[] = [
@@ -90,6 +92,21 @@ export function App() {
       abortRef.current = null
     }
   }
+
+  // Ctrl+Enter (ou ⌘+Enter) dispara a busca de qualquer campo do otimizador
+  const runRef = useRef(run)
+  runRef.current = run
+  useEffect(() => {
+    if (view !== 'optimizer') return
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key !== 'Enter' || !(e.ctrlKey || e.metaKey) || e.repeat) return
+      if (abortRef.current || !useStore.getState().discs.length) return
+      e.preventDefault()
+      void runRef.current()
+    }
+    window.addEventListener('keydown', onKey)
+    return () => window.removeEventListener('keydown', onKey)
+  }, [view])
 
   const pct = progress && progress.tasksTotal ? Math.round((progress.tasksDone / progress.tasksTotal) * 100) : 0
 
@@ -170,16 +187,16 @@ export function App() {
               <Fold id="agent">
                 <AgentPanel />
               </Fold>
-              <Fold id="team">
+              <Fold id="team" summary={<PanelSummary id="team" />}>
                 <TeamPanel />
               </Fold>
-              <Fold id="combo">
+              <Fold id="combo" summary={<PanelSummary id="combo" />}>
                 <ComboPanel />
               </Fold>
-              <Fold id="enemy" defaultOpen={false}>
+              <Fold id="enemy" summary={<PanelSummary id="enemy" />} defaultOpen={false}>
                 <EnemyPanel />
               </Fold>
-              <Fold id="filters">
+              <Fold id="filters" summary={<PanelSummary id="filters" />}>
                 <FiltersPanel />
               </Fold>
               <div className="runbar">
@@ -188,7 +205,7 @@ export function App() {
                     Parar busca
                   </button>
                 ) : (
-                  <button className="btn primary" onClick={run} disabled={!discCount}>
+                  <button className="btn primary" onClick={run} disabled={!discCount} title="Ctrl+Enter">
                     {discCount ? 'Otimizar build' : 'Importe discos para otimizar'}
                   </button>
                 )}
@@ -238,6 +255,7 @@ export function App() {
         </div>
       )}
 
+      <Toaster />
       <footer className="footnote">
         Projeto de fã, sem relação com a HoYoverse. Imagens via Enka.Network; ícones de atributo, especialidade e stat via Zenless Optimizer. Números de agentes, W-Engines e discos extraídos do{' '}
         <a href="https://github.com/frzyc/genshin-optimizer" target="_blank" rel="noreferrer">
@@ -329,8 +347,37 @@ function EmptyState({ discCount, running, onRun, pct, progressText }: { discCoun
   )
 }
 
+/** O que está configurado num painel, em uma linha: aparece no título quando o painel está recolhido. */
+function PanelSummary({ id }: { id: 'team' | 'combo' | 'enemy' | 'filters' }) {
+  const rows = useRows()
+  const text = useStore((s) => {
+    if (id === 'team') {
+      if (s.mode !== 'team') return 'Solo'
+      const names = s.teammates.map((t) => (t.agentKey ? AGENT_BY_KEY[t.agentKey]?.name : null)).filter(Boolean)
+      return names.length ? names.join(' + ') : 'Com time'
+    }
+    if (id === 'enemy') {
+      const res = s.enemy.res === -0.2 ? 'fraco' : s.enemy.res === 0 ? 'neutro' : s.enemy.res === 0.2 ? 'resistente' : 'RES personalizada'
+      return `DEF ${fmtInt(s.enemy.def)} · ${res}${s.enemy.stunned ? ' · atordoado' : ''}`
+    }
+    if (id === 'filters') {
+      const f = s.filters
+      const mains = Object.values(f.mains).filter((m) => m && m.length).length
+      return [
+        f.setFour ? `4p ${SET_BY_KEY[f.setFour]?.name ?? f.setFour}` : 'todos os 4p',
+        mains ? `${mains} ${mains === 1 ? 'main filtrada' : 'mains filtradas'}` : null,
+        f.constraints.length ? `${f.constraints.length} ${f.constraints.length === 1 ? 'mínimo' : 'mínimos'}` : null,
+      ]
+        .filter(Boolean)
+        .join(' · ')
+    }
+    return ''
+  })
+  return <>{id === 'combo' ? `${rows.length} ${rows.length === 1 ? 'golpe' : 'golpes'}` : text}</>
+}
+
 /** Painel do otimizador que recolhe ao clicar no título; o estado fica salvo no navegador. */
-function Fold({ id, defaultOpen = true, children }: { id: string; defaultOpen?: boolean; children: ReactNode }) {
+function Fold({ id, defaultOpen = true, summary, children }: { id: string; defaultOpen?: boolean; summary?: ReactNode; children: ReactNode }) {
   const key = `fold:${id}`
   const [open, setOpen] = useState(() => {
     try {
@@ -367,7 +414,7 @@ function Fold({ id, defaultOpen = true, children }: { id: string; defaultOpen?: 
   return (
     <div
       id={`ch-${id}`}
-      className={`fold${open ? '' : ' closed'}`}
+      className={`fold${open ? '' : ' closed'}${summary ? ' has-sum' : ''}`}
       onClick={(e) => {
         const t = e.target as HTMLElement
         const h = t.closest('h2')
@@ -377,6 +424,7 @@ function Fold({ id, defaultOpen = true, children }: { id: string; defaultOpen?: 
       <button type="button" className="fold-btn" aria-expanded={open} aria-label={open ? 'Recolher painel' : 'Expandir painel'} onClick={toggle}>
         ▾
       </button>
+      {!open && summary && <span className="fold-sum">{summary}</span>}
       {children}
     </div>
   )
