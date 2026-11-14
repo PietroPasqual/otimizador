@@ -5,6 +5,8 @@ const TIPS = [
   'Clique num colega do time de referência para trocar agente, mindscape, W-Engine e refino',
   'No otimizador, ajuste o combo: o ranking muda com a proporção entre os golpes',
   'Filtre as mains dos discos 4, 5 e 6 para a busca terminar mais rápido',
+  'Na aba Discos, escolha um agente e ordene o inventário pelo potencial de cada disco para ele',
+  'Clique num disco na aba Discos para ver quais agentes aproveitam melhor os substats dele',
   'Discos ficam salvos só neste navegador; use Exportar para levar o inventário',
 ]
 

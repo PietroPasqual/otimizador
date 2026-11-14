@@ -8,6 +8,7 @@ import { useRows, useStore } from './state/store'
 import { AgentIcon, AgentTags } from './ui/Art'
 import { AgentPanel } from './ui/AgentPanel'
 import { BuildsPage } from './ui/Builds'
+import { DiscsPage } from './ui/DiscsPage'
 import { type Channel, ChannelNav, goToChannel } from './ui/ChannelNav'
 import { ComboPanel, EnemyPanel } from './ui/ComboPanel'
 import { FiltersPanel } from './ui/FiltersPanel'
@@ -63,8 +64,10 @@ export function App() {
   }, [view])
 
   const goToInventory = () => {
-    if (useStore.getState().view === 'optimizer') goToChannel('inventory')
-    else document.querySelector('.builds-inv')?.scrollIntoView({ behavior: smooth(), block: 'center' })
+    const v = useStore.getState().view
+    if (v === 'optimizer') goToChannel('inventory')
+    else if (v === 'discs' && discCount) window.scrollTo({ top: 0, behavior: smooth() })
+    else document.querySelector('.builds-inv, .discs-empty .section')?.scrollIntoView({ behavior: smooth(), block: 'center' })
     // deixa o campo do UID pronto para digitar quando ainda não há discos
     if (!discCount) document.querySelector<HTMLInputElement>('.uid-form input')?.focus({ preventScroll: true })
   }
@@ -206,6 +209,13 @@ export function App() {
             </svg>
             Otimizar
           </button>
+          <button aria-pressed={view === 'discs'} onClick={() => setView('discs')}>
+            <svg viewBox="0 0 24 24" aria-hidden>
+              <path d="M12 2.5 20.2 7.25v9.5L12 21.5 3.8 16.75v-9.5z" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinejoin="round" />
+              <circle cx="12" cy="12" r="3.2" fill="currentColor" />
+            </svg>
+            Discos
+          </button>
         </nav>
         <button type="button" className={`status-chip${discCount ? '' : ' is-empty'}`} onClick={goToInventory} title="Ir para o inventário">
           <span className="status-led" aria-hidden />
@@ -226,6 +236,10 @@ export function App() {
       {view === 'builds' ? (
         <div className="view" key="builds">
           <BuildsPage onOptimize={() => setView('optimizer')} />
+        </div>
+      ) : view === 'discs' ? (
+        <div className="view" key="discs">
+          <DiscsPage />
         </div>
       ) : (
         <div className="view" key="optimizer">

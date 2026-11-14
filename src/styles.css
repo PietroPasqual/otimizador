@@ -5952,3 +5952,975 @@ body {
     animation: none;
   }
 }
+
+/* ==========================================================================
+   Aba Discos: inventário em tabela com potencial por agente (como as relíquias do Fribbels)
+   ========================================================================== */
+.dpage {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  margin-top: 16px;
+}
+
+.dfilters {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  gap: 12px 16px;
+  padding: 14px 16px;
+  border: 1.5px solid var(--line);
+  border-radius: var(--radius-m);
+  background-image: var(--scan), linear-gradient(180deg, rgb(255 255 255 / 0.03), transparent 140px);
+  background-color: var(--panel);
+  box-shadow: inset 0 0 0 1px rgb(255 255 255 / 0.03), 0 5px 0 #000;
+  position: relative;
+}
+
+.dfilters::before {
+  content: '';
+  position: absolute;
+  top: -1.5px;
+  left: 18px;
+  width: 64px;
+  height: 7px;
+  border-radius: 0 0 3px 3px;
+  background: repeating-linear-gradient(-45deg, var(--label) 0 5px, transparent 5px 10px);
+}
+
+.dfilters .field {
+  min-width: 150px;
+}
+
+.dfilters-agent {
+  display: flex;
+  align-items: flex-end;
+  gap: 10px;
+  min-width: 240px;
+  flex: 1 1 260px;
+}
+
+.dfilters-agent .field {
+  flex: 1;
+}
+
+.dfilters-max {
+  align-self: center;
+  padding-top: 18px;
+}
+
+.dslots button {
+  min-width: 34px;
+  padding-left: 9px;
+  padding-right: 9px;
+}
+
+.dsummary {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px 18px;
+  padding: 0 4px;
+  color: var(--ink-2);
+  font-size: 13.5px;
+}
+
+.dsummary b {
+  color: var(--ink);
+  font-family: var(--display);
+  font-style: italic;
+  font-size: 17px;
+}
+
+.dweights {
+  display: inline-flex;
+  flex-wrap: wrap;
+  gap: 5px;
+  margin-left: auto;
+}
+
+.dweight {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 1px 8px 1px 6px;
+  border-radius: 6px;
+  border: 1px solid color-mix(in srgb, var(--label) calc(var(--w) * 70%), var(--line));
+  background: rgb(212 255 42 / calc(var(--w) * 0.16));
+  color: var(--ink);
+  font-size: 12px;
+  font-weight: 600;
+}
+
+.dlayout {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 16px;
+  align-items: start;
+}
+
+@media (min-width: 1181px) {
+  .dlayout.has-sel {
+    grid-template-columns: minmax(0, 1fr) 340px;
+  }
+}
+
+.dtable-wrap {
+  container: dtable / inline-size;
+  border: 1.5px solid var(--line);
+  border-radius: var(--radius-m);
+  background: var(--panel);
+  box-shadow: 0 5px 0 #000;
+  overflow: auto;
+}
+
+@media (min-width: 981px) {
+  .dtable-wrap {
+    max-height: calc(100vh - var(--topbar-h) - 210px);
+    max-height: calc(100dvh - var(--topbar-h) - 210px);
+    min-height: 360px;
+    scrollbar-width: thin;
+    scrollbar-color: #45454f transparent;
+  }
+}
+
+.dtable {
+  width: 100%;
+  border-collapse: separate;
+  border-spacing: 0;
+  font-size: 13px;
+}
+
+.dtable thead th {
+  position: sticky;
+  top: 0;
+  z-index: 2;
+  padding: 0;
+  background: #0e0e11;
+  border-bottom: 1.5px solid var(--line-2);
+  text-align: left;
+  white-space: nowrap;
+}
+
+.dtable thead th button {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  width: 100%;
+  padding: 9px 8px;
+  border: 0;
+  background: none;
+  color: var(--ink-3);
+  font: italic 700 13.5px/1 var(--display);
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+  cursor: pointer;
+  white-space: nowrap;
+}
+
+.dtable thead th button i {
+  font-style: normal;
+  font-size: 10px;
+  opacity: 0.45;
+}
+
+.dtable thead th[aria-sort] button {
+  color: var(--label);
+}
+
+.dtable thead th[aria-sort] button i {
+  opacity: 1;
+}
+
+.dtable thead th button:hover {
+  color: var(--ink);
+}
+
+.dtable thead th.c-subs {
+  padding: 9px 8px;
+  color: var(--ink-3);
+  font: italic 700 13.5px/1 var(--display);
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+}
+
+/* substat que conta para o agente: cabeçalho com uma régua do peso */
+.dtable thead th.c-sub.useful button {
+  color: var(--ink);
+  box-shadow: inset 0 -3px 0 rgb(212 255 42 / calc(0.25 + var(--w) * 0.75));
+}
+
+.dtable thead th.c-sub[aria-sort] button {
+  color: var(--label);
+}
+
+.dtable td {
+  padding: 6px 8px;
+  border-bottom: 1px solid var(--line);
+  vertical-align: middle;
+  white-space: nowrap;
+}
+
+.dtable tbody tr {
+  cursor: pointer;
+  transition: background 0.1s;
+}
+
+.dtable tbody tr:hover td {
+  background-color: #1a1a20;
+}
+
+.dtable tbody tr.sel td {
+  background-color: rgb(212 255 42 / 0.08);
+}
+
+.dtable tbody tr.sel td:first-child {
+  box-shadow: inset 4px 0 0 var(--label);
+}
+
+.dtable tbody tr:focus-visible {
+  outline: 2px solid var(--label);
+  outline-offset: -2px;
+}
+
+.dtable .c-owner {
+  width: 44px;
+  text-align: center;
+}
+
+.dtable .c-owner .art-agent {
+  border-radius: 50%;
+  display: block;
+  margin: 0 auto;
+}
+
+.dset {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.dset > span {
+  display: flex;
+  flex-direction: column;
+  line-height: 1.2;
+}
+
+.dset b {
+  font-weight: 600;
+}
+
+.dset small {
+  color: var(--ink-3);
+  font-size: 11.5px;
+}
+
+.lvl-inline {
+  display: none;
+}
+
+.dlvl {
+  display: inline-block;
+  padding: 1px 7px;
+  border-radius: 5px;
+  background: #0c0c0f;
+  border: 1px solid var(--line);
+  font: italic 800 13px/1.4 var(--display);
+  letter-spacing: 0.04em;
+}
+
+.dlvl.r-S {
+  color: #ffc23d;
+  border-color: rgb(255 194 61 / 0.4);
+}
+
+.dlvl.r-A {
+  color: #c08bff;
+  border-color: rgb(192 139 255 / 0.4);
+}
+
+.dlvl.under {
+  opacity: 0.6;
+}
+
+.dmain-cell {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.dmain-cell i {
+  margin-left: 5px;
+  font-style: normal;
+  font-weight: 800;
+}
+
+.dmain-cell .mok {
+  color: var(--label);
+}
+
+.dmain-cell .mbad {
+  color: var(--danger);
+}
+
+.dtable td.c-sub {
+  min-width: 52px;
+  text-align: right;
+  color: var(--ink-3);
+  font-variant-numeric: tabular-nums;
+}
+
+.dtable td.c-sub.has {
+  color: var(--ink-2);
+}
+
+/* mapa de calor: quanto mais o substat vale para o agente, mais verde-limão a célula */
+.dtable td.c-sub.useful {
+  color: var(--ink);
+  font-weight: 600;
+  background-image: linear-gradient(rgb(212 255 42 / calc(0.05 + var(--w) * 0.2)), rgb(212 255 42 / calc(0.05 + var(--w) * 0.2)));
+}
+
+.dtable td.c-sub sup {
+  margin-left: 2px;
+  color: var(--ink-3);
+  font-size: 10px;
+  font-weight: 500;
+}
+
+.dtable .c-subs {
+  display: none;
+}
+
+.dtable td.c-subs {
+  white-space: normal;
+  font-size: 12px;
+  line-height: 1.35;
+}
+
+.dtable td.c-subs span {
+  display: inline-block;
+  margin-right: 8px;
+}
+
+.dtable td.c-subs .useful {
+  color: var(--label);
+  font-weight: 600;
+}
+
+.dtable td.c-subs .dead {
+  color: var(--ink-3);
+}
+
+.pot {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.pot-bar {
+  position: relative;
+  width: 64px;
+  height: 7px;
+  border-radius: 999px;
+  background: #050506;
+  border: 1px solid #000;
+  overflow: hidden;
+}
+
+.pot-bar i {
+  position: absolute;
+  inset: 0 auto 0 0;
+  border-radius: 999px;
+  background: var(--ink-3);
+}
+
+.pot-bar i.pot-max {
+  background: rgb(255 255 255 / 0.12);
+}
+
+.pot-hi .pot-bar i:not(.pot-max) {
+  background: var(--label);
+  box-shadow: 0 0 6px rgb(212 255 42 / 0.6);
+}
+
+.pot-mid .pot-bar i:not(.pot-max) {
+  background: #9fcc00;
+}
+
+.pot-lo .pot-bar i:not(.pot-max) {
+  background: #ffb14a;
+}
+
+.pot b {
+  min-width: 36px;
+  text-align: right;
+  font: italic 800 15px/1 var(--display);
+}
+
+.pot-hi b {
+  color: var(--label);
+}
+
+.pot-none b {
+  color: var(--ink-3);
+}
+
+.dmax {
+  font: italic 700 14px/1 var(--display);
+  color: var(--ink-2);
+}
+
+.dmax small {
+  margin-left: 4px;
+  padding: 0 4px;
+  border-radius: 4px;
+  background: #1a1a20;
+  color: var(--ink-3);
+  font-size: 11px;
+  font-style: normal;
+}
+
+.dpager {
+  position: sticky;
+  left: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 14px;
+  padding: 10px;
+  color: var(--ink-3);
+  font-size: 13px;
+}
+
+.dnone {
+  margin: 0;
+  padding: 28px 16px;
+  color: var(--ink-3);
+  text-align: center;
+}
+
+/* sem espaço para as 10 colunas de substat: uma coluna só com os substats do disco */
+@container dtable (max-width: 1060px) {
+  .dtable .c-sub {
+    display: none;
+  }
+
+  .dtable .c-subs {
+    display: table-cell;
+  }
+}
+
+@container dtable (max-width: 600px) {
+  .dtable .c-lvl,
+  .dtable .c-max {
+    display: none;
+  }
+
+  .lvl-inline {
+    display: inline;
+  }
+
+  .dtable td.c-subs {
+    min-width: 130px;
+  }
+}
+
+/* Disco escolhido e quem aproveita */
+.dinsight {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding: 14px;
+  border: 1.5px solid color-mix(in srgb, var(--label) 35%, var(--line));
+  border-radius: var(--radius-m);
+  background: var(--panel);
+  box-shadow: 0 5px 0 #000;
+}
+
+@media (min-width: 1181px) {
+  .dinsight {
+    position: sticky;
+    top: calc(var(--topbar-h) + 14px);
+    max-height: calc(100vh - var(--topbar-h) - 28px);
+    overflow-y: auto;
+  }
+}
+
+.dinsight h3 {
+  margin: 0;
+  font: italic 800 18px/1.1 var(--display);
+  letter-spacing: 0.03em;
+  text-transform: uppercase;
+}
+
+.dinsight-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.dinsight .hint {
+  margin: 0;
+}
+
+.dwho {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.dwho button {
+  display: grid;
+  grid-template-columns: 30px minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 10px;
+  width: 100%;
+  padding: 6px 8px;
+  border-radius: 10px;
+  border: 1.5px solid var(--line);
+  background: #0f0f13;
+  color: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+
+.dwho button:hover {
+  border-color: var(--label);
+}
+
+.dwho .art-agent {
+  border-radius: 50%;
+}
+
+.dwho-name {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  font-weight: 600;
+  line-height: 1.2;
+}
+
+.dwho-name small {
+  color: var(--danger);
+  font-size: 11.5px;
+  font-weight: 500;
+}
+
+.dwho-name small.here {
+  color: var(--ink-3);
+}
+
+.dwho-wait {
+  padding: 6px 8px;
+  font-size: 12.5px;
+}
+
+.discs-empty {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 380px);
+  gap: 16px;
+  align-items: start;
+  margin-top: 16px;
+}
+
+@media (max-width: 980px) {
+  .discs-empty {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+@media (max-width: 640px) {
+  .dfilters {
+    padding: 12px;
+  }
+
+  .dfilters .field,
+  .dfilters-agent {
+    min-width: 0;
+    flex: 1 1 100%;
+  }
+
+  .dweights {
+    margin-left: 0;
+  }
+
+  .dslots {
+    display: flex;
+  }
+
+  .dslots button {
+    flex: 1;
+  }
+}
+
+.dfilters-checks {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  align-self: center;
+}
+
+.dsort-mobile {
+  display: none;
+}
+
+/* Celular: cada disco vira um cartão (disco, dono e potencial em cima; main e substats embaixo) */
+@container dtable (max-width: 600px) {
+  .dtable,
+  .dtable tbody {
+    display: block;
+  }
+
+  .dtable thead {
+    display: none;
+  }
+
+  .dtable tbody tr {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto auto;
+    grid-template-areas:
+      'disc owner pot'
+      'main main main'
+      'subs subs subs';
+    align-items: center;
+    gap: 4px 10px;
+    padding: 10px 12px;
+    border-bottom: 1px solid var(--line);
+  }
+
+  .dtable tbody td {
+    display: block;
+    padding: 0;
+    border: 0;
+    background: none !important;
+  }
+
+  .dtable td.c-disc {
+    grid-area: disc;
+    min-width: 0;
+  }
+
+  .dtable td.c-owner {
+    grid-area: owner;
+    width: auto;
+  }
+
+  .dtable td.c-pot:not(.c-max) {
+    grid-area: pot;
+  }
+
+  .dtable td.c-main {
+    grid-area: main;
+    font-size: 12.5px;
+  }
+
+  .dtable td.c-subs {
+    grid-area: subs;
+    min-width: 0;
+  }
+
+  .dtable td.c-lvl,
+  .dtable td.c-max,
+  .dtable td.c-sub {
+    display: none;
+  }
+
+  .dtable tbody tr.sel {
+    background: rgb(212 255 42 / 0.08);
+    box-shadow: inset 4px 0 0 var(--label);
+  }
+
+  .dtable tbody tr.sel td:first-child {
+    box-shadow: none;
+  }
+
+  .dset b {
+    white-space: normal;
+  }
+
+  .pot-bar {
+    width: 44px;
+  }
+}
+
+/* Disco escolhido fora da tela larga: folha que sobe de baixo, por cima da tabela */
+@media (max-width: 1180px) {
+  .dinsight {
+    position: fixed;
+    left: 12px;
+    right: 12px;
+    bottom: 12px;
+    z-index: 32;
+    max-width: 560px;
+    margin: 0 auto;
+    max-height: min(72vh, 640px);
+    overflow-y: auto;
+    box-shadow: 0 0 0 1.5px #000, 0 -10px 40px rgb(0 0 0 / 0.7), 0 6px 0 #000;
+    animation: sheet-up 0.2s ease-out;
+  }
+
+  .dlayout.has-sel {
+    padding-bottom: 40vh;
+  }
+}
+
+@keyframes sheet-up {
+  from {
+    transform: translateY(24px);
+    opacity: 0;
+  }
+}
+
+@media (max-width: 640px) {
+  .dsort-mobile {
+    display: flex;
+  }
+
+  .dfilters-checks {
+    flex-direction: row;
+    flex-wrap: wrap;
+    gap: 6px 16px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .dinsight {
+    animation: none;
+  }
+}
+
+/* ==========================================================================
+   Ranking em tabela (como a grade de resultados do Fribbels)
+   ========================================================================== */
+.results-mode {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px 14px;
+  font-size: 12.5px;
+}
+
+.rtable-wrap {
+  border: 1.5px solid var(--line);
+  border-radius: var(--radius-m);
+  background: var(--panel);
+  box-shadow: 0 5px 0 #000;
+  overflow-x: auto;
+  scrollbar-width: thin;
+  scrollbar-color: #45454f transparent;
+}
+
+.rtable {
+  width: 100%;
+  border-collapse: separate;
+  border-spacing: 0;
+  font-size: 13px;
+  font-variant-numeric: tabular-nums;
+}
+
+.rtable th,
+.rtable td {
+  padding: 7px 9px;
+  border-bottom: 1px solid var(--line);
+  white-space: nowrap;
+  text-align: right;
+}
+
+.rtable thead th {
+  padding: 0;
+  background: #0e0e11;
+  border-bottom: 1.5px solid var(--line-2);
+  vertical-align: bottom;
+}
+
+.rtable thead th.c-rank,
+.rtable thead th.c-sets {
+  padding: 9px;
+  color: var(--ink-3);
+  font: italic 700 13.5px/1 var(--display);
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+  text-align: left;
+}
+
+.rtable thead th button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 4px;
+  width: 100%;
+  padding: 9px;
+  border: 0;
+  background: none;
+  color: var(--ink-3);
+  font: italic 700 13.5px/1 var(--display);
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+  cursor: pointer;
+}
+
+.rtable thead th button span {
+  max-width: 108px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.rtable thead th button i {
+  font-style: normal;
+  font-size: 10px;
+}
+
+.rtable thead th button:hover {
+  color: var(--ink);
+}
+
+.rtable thead th[aria-sort] button {
+  color: var(--label);
+}
+
+/* # e sets ficam presos à esquerda ao rolar a tabela de lado */
+.rtable .c-rank,
+.rtable .c-sets {
+  position: sticky;
+  z-index: 1;
+  background: var(--panel);
+  text-align: left;
+}
+
+.rtable thead .c-rank,
+.rtable thead .c-sets {
+  z-index: 2;
+  background: #0e0e11;
+}
+
+.rtable .c-rank {
+  left: 0;
+  width: 46px;
+  font: italic 900 18px/1 var(--display);
+  color: var(--ink-3);
+}
+
+.rtable .c-sets {
+  left: 46px;
+  box-shadow: 1px 0 0 var(--line);
+}
+
+.rtable tbody tr:first-child .c-rank {
+  color: var(--label);
+}
+
+.rsets {
+  display: inline-flex;
+  gap: 6px;
+}
+
+.rset {
+  position: relative;
+  display: inline-grid;
+}
+
+.rset small {
+  position: absolute;
+  right: -4px;
+  bottom: -3px;
+  min-width: 13px;
+  height: 13px;
+  border-radius: 4px;
+  background: #000;
+  color: var(--label);
+  font: 800 9.5px/13px var(--font);
+  text-align: center;
+}
+
+/* mapa de calor por coluna: o melhor valor da lista fica verde-limão */
+.rtable td[data-heat] {
+  background-color: rgb(212 255 42 / calc(var(--t) * 0.26));
+}
+
+.rtable td.c-total {
+  font-weight: 800;
+  color: var(--ink);
+}
+
+.rtable td.up {
+  color: var(--ok);
+  font-weight: 700;
+}
+
+.rtable td.down {
+  color: var(--danger);
+  font-weight: 700;
+}
+
+.rtable tbody tr {
+  cursor: pointer;
+}
+
+.rtable tbody tr:hover td {
+  box-shadow: inset 0 0 0 999px rgb(255 255 255 / 0.04);
+}
+
+.rtable tbody tr.sel td {
+  box-shadow: inset 0 0 0 999px rgb(255 255 255 / 0.06);
+  border-bottom-color: var(--label);
+}
+
+.rtable tbody tr.sel .c-rank {
+  box-shadow: inset 4px 0 0 var(--label);
+  color: var(--label);
+}
+
+.rtable tbody tr.current .c-rank {
+  font-size: 12px;
+  font-style: normal;
+  font-weight: 700;
+  color: var(--ink-2);
+}
+
+.rtable tbody tr.current td {
+  border-top: 1px dashed var(--line-2);
+}
+
+.rtable tbody tr:focus-visible {
+  outline: 2px solid var(--label);
+  outline-offset: -2px;
+}
+
+.rtable-wrap + .detail.rdetail {
+  border-radius: 14px;
+  border-top-color: color-mix(in srgb, var(--label) 30%, var(--line));
+}
+
+/* Celular: as três abas do topo numa linha */
+@media (max-width: 640px) {
+  .topbar .tabs button {
+    gap: 5px;
+    padding: 6px 7px;
+    font-size: 14px;
+    letter-spacing: 0.02em;
+  }
+
+  .topbar .tabs button svg {
+    width: 13px;
+    height: 13px;
+  }
+
+  .topbar .tabs {
+    grid-template-columns: repeat(3, auto);
+  }
+}
+
+@media (max-width: 380px) {
+  .topbar .tabs button svg {
+    display: none;
+  }
+}
+
+/* a coluna de resultados rola por inteiro: nenhum bloco dela encolhe (a tabela, com rolagem lateral, sumia) */
+.chart > * {
+  flex-shrink: 0;
+}

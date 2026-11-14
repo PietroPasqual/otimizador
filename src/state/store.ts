@@ -34,7 +34,7 @@ export interface FilterState {
   fast: boolean
 }
 
-export type View = 'builds' | 'optimizer'
+export type View = 'builds' | 'optimizer' | 'discs'
 
 export interface ImportedProfile {
   uid: string

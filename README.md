@@ -155,6 +155,13 @@ Genshin e Star Rail podem entrar como novos pacotes sem mexer no solver.
 - **Filtros**: set 4p + opções de 2p, main stats por slot, mínimos de stat final, nível e raridade.
 - **Busca exata** com resultados ranqueados, nota de cada build, comparação com a build equipada atual e detalhamento de
   stats e dano.
+- **Ranking em tabela** (como a grade de resultados do Fribbels): além da lista, uma tabela com uma coluna por stat e por
+  golpe, ordenável, com mapa de calor por coluna; a build clicada abre embaixo com os discos e as trocas.
+- **Aba Discos** (como a aba de relíquias do Fribbels): o inventário inteiro em tabela, com filtros (set, slot, main,
+  livres/equipados, nível, só mains do guia) e o **potencial** de cada disco para um agente: rolls úteis dos substats
+  (cada um vale o peso do substat para o agente, medido na build de benchmark dele) sobre os de um disco perfeito com a
+  mesma main, e o teto com os upgrades que faltam. Clicar num disco mostra **quem aproveita** ele entre os agentes com
+  discos (`src/app/discPotential.ts`).
 
 ## Como a busca funciona
 
