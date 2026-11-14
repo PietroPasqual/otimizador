@@ -84,6 +84,10 @@ Genshin e Star Rail podem entrar como novos pacotes sem mexer no solver.
     Koleda tem erro no site e vale a explicação dela). Os sets e mains dele entram na lista de "build recomendada" por último, só
     acrescentando alternativas (a nota de sets vale 0,9 para um 4p que só ele lista). Os times dele aparecem como botões abaixo
     do time de referência de cada agente: a regra padrão continua a do Game8/Prydwen, e o clique só troca os colegas daquele agente.
+  - **Estudo dos melhores discos** (`npm run study:discs` → `src/games/zzz/data/bestDiscs.json`; relatório em
+    [`docs/melhores-discos.md`](docs/melhores-discos.md), gerado por `scripts/build-disc-report.py`): para os 62 agentes, todos os sets
+    4p/2p e todas as mains medidos pelo dano da build inteira no cenário de referência (substats em valor esperado), sem olhar guia, e
+    a comparação com a melhor build que usa só os sets e mains das fontes. Só mede dano; suportes e atordoadores seguem o guia.
   - **Build recomendada:** os sets 4p/2p e as mains de cada slot que definem as builds de referência do dano vêm do
     Prydwen (`data/prydwenBuilds.json`) e da lista antiga curada, juntas (o Prydwen vem primeiro na ordem; 39 agentes não
     têm 4p na página dele). O eixo "Build recomendada" da nota composta usa as mesmas listas, então os dois eixos concordam.

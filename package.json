@@ -10,6 +10,7 @@
     "test": "vitest run",
     "typecheck": "tsc --noEmit",
     "bench": "vitest run -c vitest.bench.config.ts",
+    "study:discs": "vitest run -c vitest.study.config.ts",
     "data:zzz": "node scripts/extract-zzz-data.mjs"
   },
   "dependencies": {
