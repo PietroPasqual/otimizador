@@ -7,7 +7,7 @@ const TIPS = [
   'Filtre as mains dos discos 4, 5 e 6 para a busca terminar mais rápido',
   'Na aba Discos, escolha um agente e ordene o inventário pelo potencial de cada disco para ele',
   'Clique num disco na aba Discos para ver quais agentes aproveitam melhor os substats dele',
-  'Discos ficam salvos só neste navegador; use Exportar para levar o inventário',
+  'Discos ficam salvos só neste navegador; busque o UID de novo para atualizar com o que está no jogo',
 ]
 
 export function Ticker() {

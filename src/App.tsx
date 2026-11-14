@@ -333,7 +333,7 @@ function EmptyState({ discCount, running, onRun, pct, progressText }: { discCoun
     {
       done: discCount > 0,
       title: 'Inventário',
-      detail: discCount ? `${fmtInt(discCount)} discos` : 'Puxe pelo UID, importe o export ZOOD do Zenless Optimizer ou use o exemplo. Os discos ficam salvos só neste navegador.',
+      detail: discCount ? `${fmtInt(discCount)} discos` : 'Puxe a sua conta pelo UID: vêm os agentes da vitrine do perfil com os discos. Ficam salvos só neste navegador.',
     },
     {
       done: !!agent,

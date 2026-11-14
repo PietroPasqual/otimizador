@@ -141,8 +141,8 @@ Genshin e Star Rail podem entrar como novos pacotes sem mexer no solver.
     mains (efeitos de acúmulo de anomalia, como Freedom Blues 4p, não aparecem num cálculo por golpe); se os sets do
     jogador renderem mais no cálculo, a tela avisa quanto os sets dele rendem a mais.
 - **Imagens** de agentes, W-Engines e sets (WebP em `public/zzz/`, cerca de 4,6 MB).
-- **Importa discos** no formato ZOOD (export do [Zenless Optimizer](https://frzyc.github.io/zenless-optimizer/), que tem
-  scanner por screenshot). Também gera um inventário de exemplo, com builds já equipadas em seis agentes.
+- **Discos só pelo UID**: a busca por UID é a única forma de trazer discos (sem arquivo, colar JSON ou inventário de
+  exemplo na tela; o gerador de exemplo em `src/games/zzz/sampleBuilds.ts` fica só para os testes).
 - **Agente + W-Engine** no nível 60 com núcleo F, a partir dos dados do jogo (62 agentes, 103 W-Engines, 30 sets).
   O W-Engine padrão de cada agente é o de assinatura, e o seletor só mostra os W-Engines da especialidade do agente.
 - **Modo solo ou com time.** Com time, cada teammate usa os discos equipados nele no inventário (ou stats digitados), e os
@@ -242,7 +242,7 @@ Efeitos de 4 peças e kits de suporte são transcritos à mão em `src/games/zzz
 src/
   core/            solver genérico (tipos, branch-and-bound, poda, workers)
   games/registry   liga o id do jogo ao compilador do avaliador (usado pelos workers)
-  games/zzz/       dados, fórmulas, sets, kits, time, import ZOOD
+  games/zzz/       dados, fórmulas, sets, kits, time, busca por UID (Enka)
   app/             monta a otimização a partir do estado da tela
   state/           estado persistido (Zustand + localStorage)
   ui/              componentes

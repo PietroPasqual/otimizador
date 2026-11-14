@@ -132,7 +132,7 @@ export function equipDiscs(discs: Disc[], agentKey: string, discIds: string[]): 
   return discs.map((d) => (loc.get(d.id) === d.location ? d : { ...d, location: loc.get(d.id)! }))
 }
 
-/** Disco do inventário de exemplo (botão "Usar exemplo" ou amostra dos testes), não de uma conta. */
+/** Disco do inventário de exemplo (o antigo botão "Usar exemplo" ou a amostra dos testes), não de uma conta. */
 export const isSampleDisc = (d: Disc) => d.id.startsWith('exemplo_') || d.id.startsWith('amostra_')
 
 /**
@@ -390,9 +390,12 @@ export const useStore = create<AppState>()(
       storage: createJSONStorage(() => localStorage),
       merge: (persisted, current) => {
         const p = (persisted ?? {}) as Partial<AppState>
+        // o inventário de exemplo saiu do site (só a busca por UID traz discos): o que ficou salvo dele é descartado
+        const discs = (p.discs ?? current.discs).filter((d) => !isSampleDisc(d))
         return {
           ...current,
           ...p,
+          discs,
           userEdits: { progress: {}, wengine: {}, ...(p.userEdits ?? {}) },
           teammatePresets: p.teammatePresets ?? {},
           filters: { ...defaultFilters(), ...(p.filters ?? {}) },

@@ -9,7 +9,6 @@ import { attrDmgKey, IDX } from '../games/zzz/layout'
 import { type CompositeAxis, prydwenEntry, type TargetItem } from '../games/zzz/prydwenScore'
 import { BUILD_GRADES, type DiscScore, gradeOf, MAIN_EQUIVALENT, BENCH_EFFICIENCY, BENCH_USEFUL_ROLLS, ROLLS_PER_DISC, type SetCombo } from '../games/zzz/score'
 
-import { sampleInventory } from '../games/zzz/sampleBuilds'
 import { SET_BY_KEY } from '../games/zzz/sets'
 import { DISC_SLOTS, DISC_SUB_KEYS, type DiscMainKey, type DiscSubKey } from '../games/zzz/types'
 import { type AppState, useStore } from '../state/store'
@@ -22,7 +21,6 @@ import { AgentIcon, AgentTags, ElementIcon, GradeBadge, SetIcon, SpecialtyIcon, 
 import { ATTRIBUTE_COLOR, fmtDmg, fmtInt, fmtOne, fmtPct, fmtStat } from './format'
 import { progressText } from './progress'
 import { Inventory } from './Inventory'
-import { toast } from './Toaster'
 import { KitPanel } from './KitPanel'
 
 /** A barra vai até 200% (perfeição), com marca no benchmark (100%). */
@@ -1131,7 +1129,7 @@ export function BuildsPage({ onOptimize }: { onOptimize: () => void }) {
   // de "calculando" na primeira vez. Sem discos não há conta pesada, então sai na hora.
   const [, recalc] = useReducer((x: number) => x + 1, 0)
   const lastShown = useRef(new Map<string, Evaluation>())
-  // inventário novo (outro UID, arquivo ou exemplo): a nota anterior é de outros discos e não serve nem de prévia
+  // inventário novo (outro UID ou Limpar): a nota anterior é de outros discos e não serve nem de prévia
   const shownFor = useRef(discs)
   if (shownFor.current !== discs) {
     shownFor.current = discs
@@ -1174,13 +1172,6 @@ export function BuildsPage({ onOptimize }: { onOptimize: () => void }) {
     return () => window.removeEventListener('keydown', onKey)
   }, [roster, agentKey, setAgent])
 
-  const loadSample = () => {
-    const sample = sampleInventory(Date.now() % 100000)
-    state.setDiscs(sample.discs, sample.wengineByAgent, {})
-    toast('ok', `${fmtInt(sample.discs.length)} discos de exemplo, com builds equipadas em ${Object.keys(sample.wengineByAgent).length} agentes.`)
-    // o botão fica no fim da página no celular: volta ao topo para mostrar a build carregada
-    window.scrollTo(0, 0)
-  }
   const focusUid = () => {
     const input = document.querySelector<HTMLInputElement>('.uid-form input')
     input?.scrollIntoView({ block: 'center' })
@@ -1231,16 +1222,13 @@ export function BuildsPage({ onOptimize }: { onOptimize: () => void }) {
                         1
                       </span>
                       <span>
-                        <b className="es-title">Traga os seus discos</b>
+                        <b className="es-title">Puxe a sua conta pelo UID</b>
                         <span className="es-detail">
-                          Digite o UID do jogo no painel Inventário (traz os agentes da vitrine do perfil), importe um export ZOOD ou carregue o exemplo para testar.
+                          Digite o UID do jogo no painel Inventário. Vêm os agentes da vitrine do perfil (até 6), com W-Engine, mindscape e discos.
                         </span>
                         <span className="es-actions">
                           <button className="btn primary small" onClick={focusUid}>
                             Digitar meu UID
-                          </button>
-                          <button className="btn small" onClick={loadSample}>
-                            Carregar o exemplo
                           </button>
                         </span>
                       </span>
