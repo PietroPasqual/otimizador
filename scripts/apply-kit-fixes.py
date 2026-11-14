@@ -72,11 +72,10 @@ def fix_roxy_core(agents):
 
 def fix_caesar_defensive_assist(agents):
     # Habilidade Adicional da Caesar (Mobalytics e Prydwen, confirmado em 14/11/2026): vale com outro agente dos Sons of Calydon OU
-    # com qualquer colega que execute Defensive Assist, o que todo agente do time faz. O ZO deixava isso numa condição manual
-    # (`can_defensive_assist`), que ficava desligada. Troca por "há pelo menos um colega no time" (tamanho do time por especialidade;
-    # sem time, teamCount já conta como cumprido).
-    size = {"op": "sum", "args": [{"teamCount": {"specialty": sp}} for sp in ("attack", "anomaly", "rupture", "stun", "support", "defense", "armorer")]}
-    has_mate = {"cmp": "GE", "a": size, "b": 2.0, "then": 1.0, "else": 0.0}
+    # com qualquer colega que execute Defensive Assist (56 agentes; 6 têm Evasive Assist, ver EVASIVE_ASSIST em kit/index.ts). O ZO deixava
+    # isso numa condição manual (`can_defensive_assist`), que ficava desligada. Troca por "há pelo menos um colega com Defensive Assist"
+    # (teamCount inclui a própria Caesar, então 2 ou mais; sem time, teamCount já conta como cumprido).
+    has_mate = {"cmp": "GE", "a": {"teamCount": {"assist": "defensive"}}, "b": 2.0, "then": 1.0, "else": 0.0}
     old = {"if": "can_defensive_assist", "then": 1.0, "else": 0.0}
 
     def walk(o):

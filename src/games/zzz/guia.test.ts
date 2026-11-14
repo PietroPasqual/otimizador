@@ -70,5 +70,11 @@ describe('guia da versão 3.3: dados', () => {
       resolveKit('Caesar', null, undefined, { ...DEFAULT_KIT_OPTIONS, team }).lines.filter((l) => l.stat === 'dmgInc_' && l.on && (l.value ?? 0) > 0)
     expect(lines([AGENT_BY_KEY.Caesar, AGENT_BY_KEY.YeShunguang, AGENT_BY_KEY.Zhao]).length).toBeGreaterThan(0)
     expect(lines([AGENT_BY_KEY.Caesar])).toHaveLength(0)
+    // 6 agentes têm Evasive Assist, não Defensive: só com eles no time o adicional não ativa (sem outro Sons of Calydon)
+    expect(lines([AGENT_BY_KEY.Caesar, AGENT_BY_KEY.ZhuYuan, AGENT_BY_KEY.AstraYao])).toHaveLength(0)
+    expect(lines([AGENT_BY_KEY.Caesar, AGENT_BY_KEY.Rina, AGENT_BY_KEY.AstraYao])).toHaveLength(0)
+    expect(lines([AGENT_BY_KEY.Caesar, AGENT_BY_KEY.ZhuYuan, AGENT_BY_KEY.Zhao]).length).toBeGreaterThan(0)
+    // ... ou com outro agente dos Sons of Calydon (Lucy), mesmo ao lado de quem só tem Evasive Assist
+    expect(lines([AGENT_BY_KEY.Caesar, AGENT_BY_KEY.Lucy, AGENT_BY_KEY.AstraYao]).length).toBeGreaterThan(0)
   })
 })

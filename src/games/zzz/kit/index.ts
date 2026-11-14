@@ -342,11 +342,18 @@ function envFor(run: SheetRun): ExprEnv {
     specMatch: !wengine || wengine.type === holder.specialty,
     teamCount: (kind, value) => {
       if (!team) return 3
-      return team.filter((a) => (kind === 'specialty' ? a.specialty : kind === 'faction' ? a.faction : a.attribute) === value).length
+      return team.filter((a) => (kind === 'specialty' ? a.specialty : kind === 'faction' ? a.faction : kind === 'assist' ? assistOf(a.key) : a.attribute) === value).length
     },
     stat: run.giverStat,
   }
 }
+
+/**
+ * Assistência que o agente tem ao ser trocado em campo: 56 agentes têm Defensive Assist e 6 têm Evasive Assist (wiki do ZZZ, conferido
+ * pelo dono do projeto em 14/11/2026). Só 3 dos 6 foram informados: Zhu Yuan, Rina e Astra Yao. Complete a lista quando houver os outros 3.
+ */
+const EVASIVE_ASSIST = new Set(['ZhuYuan', 'Rina', 'AstraYao'])
+export const assistOf = (key: string) => (EVASIVE_ASSIST.has(key) ? 'evasive' : 'defensive')
 
 function condKey(run: SheetRun, name: string) {
   return `${run.holder.key}|${run.sheetKey}|${name}`
