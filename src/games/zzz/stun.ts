@@ -59,13 +59,15 @@ export function dazeProfile(agentKey: string): DazeProfile | null {
   return { dazeBasic: f('dazeBasic'), dazeEx: f('dazeEx'), dazeDodge: f('dazeDodge'), dazeAssist: f('dazeAssist') }
 }
 
-const countOf = (rows: ComboRow[], type: ComboRow['damageType']) => rows.filter((r) => r.damageType === type && (r.kind === 'standard' || r.kind === 'sheer')).reduce((a, r) => a + r.count, 0)
+/** Golpes da categoria que somam o Daze do perfil do agente (os extras, com Daze próprio, entram à parte). */
+const countOf = (rows: ComboRow[], type: ComboRow['damageType']) => rows.filter((r) => r.damageType === type && (r.kind === 'standard' || r.kind === 'sheer') && r.daze === undefined).reduce((a, r) => a + r.count, 0)
 
 /** Daze por ponto de Impacto numa rotação de `seconds`, a partir das linhas do combo (que cobrem 30 s; Cadeia e Ultimate não somam). */
 export function dazePerImpact(agentKey: string, rows: ComboRow[], seconds = ROTATION_SECONDS): number {
   const p = dazeProfile(agentKey)
   if (!p) return 0
-  return ((countOf(rows, 'basic') * p.dazeBasic + countOf(rows, 'exSpecial') * p.dazeEx + countOf(rows, 'dodgeCounter') * p.dazeDodge + countOf(rows, 'assist') * p.dazeAssist) * seconds) / ROTATION_SECONDS
+  const own = rows.filter((r) => r.daze !== undefined && (r.kind === 'standard' || r.kind === 'sheer')).reduce((a, r) => a + r.count * (r.daze ?? 0), 0)
+  return ((countOf(rows, 'basic') * p.dazeBasic + countOf(rows, 'exSpecial') * p.dazeEx + countOf(rows, 'dodgeCounter') * p.dazeDodge + countOf(rows, 'assist') * p.dazeAssist + own) * seconds) / ROTATION_SECONDS
 }
 
 export interface StunModel {

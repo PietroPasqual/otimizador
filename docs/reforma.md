@@ -13,6 +13,7 @@ Base: `Especificacao_Reforma_Zzz-1.md` (decisões fechadas, dicas de precisão e
 | **+1 roll por substat** | Na aba "Onde melhorar": ganho de dano e de nota de +1 roll em cada substat útil | `score.ts` (`rollGains`), `Builds.tsx` |
 | **Limpeza** | Zeros ausentes do ZSim (Anton, Ju Fufu, Nicole, Astra Yao, Yixuan) viram a média da especialidade; Pulchra com os dados; times de referência de Zhao e Dialyn: Ye Shunguang + Sunna (guia 3.3) | `energy.ts`, `stun.ts`, `teamRules.ts` |
 | **Armorer (Claret)** | Dano Afiado: os golpes do Armorer escalam com DEF e o crítico usa o Dano de Laceração (150% base + bônus do kit e do time) no lugar do Dano Crítico, com a 1ª checagem até 100% de Taxa Crít. e a 2ª de 100% a 200% (multiplicando; teto em 200%). O Dano Crít. só vale pela conversão do núcleo em Taxa Crít. Os bônus de Laceração do time (adicional da Claret, core da Roxy, potencial do Koleda) passam a entrar. O Armorer vira atacante possível no "Valor no time". O benchmark da Claret bate com o guia (Thorned Rose, Taxa Crít., PEN Ratio, DEF%) | `calc.ts` (`sharpCrit`), `problem.ts`, `kit/generated.ts`, `teamValue.ts` |
+| **Aftershock** | Pulchra, Trigger, Ju Fufu, Soldier 0 - Anby e Orphie & Magus ganham linhas de Aftershock no combo do próprio dono (stats dele, nunca os do agente em campo): categoria primária (Special, Basic, Chain, EX) mais o bônus de dano de Aftershock, contagem por ciclo de 30 s e **Daze próprio** somado com o Impacto do dono (os de 0% de Daze não somam). Cadeia e Ultimate da Soldier 0 - Anby e quase todo o kit da Orphie (o EX do combo é o Crimson Vortex) passam a contar como Aftershock. Golpes extras sem custo de energia não entram no limite de energia. O tempo atordoado dos times com esses agentes sobe (Trigger 25% → 34%, Soldier 0 - Anby 26% → 35%, Orphie 21% → 30%) | `aftershock.ts`, `data/aftershock.json`, `calc.ts` (`afterIdx`), `energy.ts`, `stun.ts` |
 | **W-Engine e Mindscape da conta no benchmark** | Já era assim: o benchmark do agente avaliado usa o W-Engine e o mindscape/refino equipados na conta (padrão: o de assinatura só quando nada foi escolhido) | `evaluate.ts`, `benchmark.ts` |
 
 Estado salvo migrado para a versão 6: os combos padrão salvos e a rotação de anomalia (20 s) são refeitos; combos que o usuário editou à mão se perdem.
@@ -33,9 +34,9 @@ Estado salvo migrado para a versão 6: os combos padrão salvos e a rotação de
 
 1. Disorder de Vento e Lumiflux (Contamination, Vortex, Refringe).
 2. Aftershock fora de campo (Pulchra, Trigger, Ju Fufu, Soldier 0 - Anby).
-3. Dreno contínuo e bateria (Anton, Roxy, Seed, Norma, Severian, Cissia).
-4. Daze de Cadeia/Ultimate e EX com custo 0 condicional (Dialyn, Nangong Yu, Promeia, Velina, Phoenix, Banyue).
-5. Do Armorer, ainda fora: a regeneração de Sharpness, o Maim e o Gash, e o efeito Moment of Unsealing (dano extra com Taxa Crít. acima de 100%).
+2. Dreno contínuo e bateria (Anton, Roxy, Seed, Norma, Severian, Cissia).
+3. Daze de Cadeia/Ultimate e EX com custo 0 condicional (Dialyn, Nangong Yu, Promeia, Velina, Phoenix, Banyue).
+4. Do Armorer, ainda fora: a regeneração de Sharpness, o Maim e o Gash, e o efeito Moment of Unsealing (dano extra com Taxa Crít. acima de 100%).
 
 ## Vento e Lumiflux (adiado, 14/11/2026)
 
@@ -45,3 +46,9 @@ Sem os números públicos do Vortex, não foi modelado. O que já está confirma
 - **Refringe** (Remielle): Coeficiente de Refringe = 0,02% por ponto de Proficiência dela (Lv.1 no Prydwen; confirmar se escala até o núcleo F), +10% com 3 agentes de Anomalia no time (+20% no M2); multiplica a anomalia inteira, inclusive Ablooms e Vortex, mas não o Disorder comum. Voidflares: até 3, com a Força do Efeito da anomalia refratada; Luminize soma os Voidflares com 320% (assistência, não consome), 336% (Ultimate, não consome), 160% (Rainbow's End) e 320% (Fleeting Grace) (os dois últimos consomem os 3).
 - **Anti-sinergia com a Velina:** Yanagi (Disorder de Vento prejudica o Polarity Disorder), Alice (perde Blade Etiquette) e Miyabi (perde Fallen Frost e a redução de RES do adicional).
 - **Falta:** multiplicador base do Vortex por atributo e fator de Proficiência, fórmula do Coeficiente de Tempestade e a recarga do Vortex.
+
+## Limites do Aftershock (etapa atual)
+
+- O dano dos Aftershocks de um **colega** não entra no dano do atacante do "Valor no time" (só o Daze e os buffs). O dano deles aparece na avaliação do próprio dono.
+- Gatilhos e recargas (Hunter's Gait, Purge, Might, Silver Star, 5 s da Orphie) não são simulados: a contagem por 30 s é o ponto médio das faixas informadas (Pulchra 12,5 normais e 2,5 finalizadores; Trigger 17 Harmonizing Shot e 4 Tartarus; Ju Fufu 4; Soldier 0 - Anby 10,5 / 3,5 / 3,5; Orphie 3,5 Corrosive Flash e 1,5 Heat Charge + Fiery Eruption).
+- Fora: os Aftershocks em campo da Orphie que o combo do ZO não tem (Watch Your Step, Overheated Barrel já é a Cadeia), o Daze extra de +30% da Core F da Pulchra, a conversão de Taxa Crít. acima de 40% em Daze de Aftershock do Trigger e os bônus de M6.

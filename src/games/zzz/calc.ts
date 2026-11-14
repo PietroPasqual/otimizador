@@ -47,6 +47,8 @@ export interface ResolvedRow {
   disorderTeam?: number
   /** Limite de energia do EX Special (ver ComboRow.energy). */
   energy?: { need: number; extra: number; seconds: number }
+  /** Aftershock (ver ComboRow.aftershock). */
+  aftershock?: boolean
   /** Dano Afiado (Armorer): o crítico usa o Dano de Laceração no lugar do Dano Crítico, com uma segunda checagem acima de 100% de Taxa Crít. */
   sharp?: boolean
   /** Atordoamento pelo Daze (ver ComboRow.stun). */
@@ -406,6 +408,8 @@ export interface CompiledRow {
   /** Limite de energia do EX Special, ou null. */
   energy: { need: number; extra: number; seconds: number } | null
   sharp: boolean
+  /** Índice do bônus de dano de Aftershock, ou -1. */
+  afterIdx: number
   stun: { seconds: number; bar: number; window: number; team: number; perImpact: number } | null
 }
 
@@ -438,6 +442,7 @@ export function compileRow(row: ResolvedRow): CompiledRow {
     energy: kind <= 1 && row.energy && row.energy.need > 0 ? row.energy : null,
     stun: row.stun ?? null,
     sharp: kind === 0 && !!row.sharp,
+    afterIdx: row.aftershock ? I.dmg_aftershock : -1,
   }
 }
 
@@ -453,6 +458,7 @@ export function rowDamage(
   let dmgBonus = 1 + v[I.dmg_] + v[r.attrIdx] + f[F.dmgExtra] + r.bonus
   if (r.typeIdx >= 0) dmgBonus += v[r.typeIdx]
   if (r.kindDmgIdx >= 0) dmgBonus += v[r.kindDmgIdx]
+  if (r.afterIdx >= 0 && r.afterIdx !== r.typeIdx) dmgBonus += v[r.afterIdx]
   const resMult = 1 - enemy.res + v[I.resRed_] + v[I.resIgn_] + r.resIgn
   // atordoamento: com o modelo de Daze, o multiplicador vale só na fração do tempo atordoado (1 como teto = sempre atordoado)
   const stunM = enemy.stunned ? enemy.stunMultiplier / 100 + v[I.stunBonus_] : 1
@@ -674,6 +680,7 @@ function makeLinearBound(config: ZzzEvalConfig, act: Int32Array, kAct: Float64Ar
       const dmgTerms = [I.dmg_, 1, r.attrIdx, 1]
       if (r.typeIdx >= 0) dmgTerms.push(r.typeIdx, 1)
       if (r.kindDmgIdx >= 0) dmgTerms.push(r.kindDmgIdx, 1)
+      if (r.afterIdx >= 0 && r.afterIdx !== r.typeIdx) dmgTerms.push(r.afterIdx, 1)
       addLog(1 + fHi[F.dmgExtra] + r.bonus, dmgTerms)
       addLog(1 - enemy.res + r.resIgn, [I.resRed_, 1, I.resIgn_, 1])
       if (r.multUp) b += Math.log(1 + r.multUp)

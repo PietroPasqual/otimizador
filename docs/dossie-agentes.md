@@ -212,7 +212,7 @@ Ataque · Fogo · S-Rank · facção NewEriduDefenseForce · papel na rotação:
 - **Kit:** ficha do Zenless Optimizer (8 buffs, 2 condições)
 - **Efeitos no time/inimigo (ficha):** teamBuff:combat.atk, teamBuff:combat.defIgn_, teamBuff:combat.common_dmg_
 - **Condições do kit:** zeroedIn, ultUsed
-- **Combo padrão (nível 12):** Ultimate ×0.5 (2331%); Chain Attack ×1 (1253%); EX Special Attack ×2 (1357%); Basic Attack ×0.5 (1057%); Dodge Counter ×0 (516%); Assist Follow-Up ×1 (723%)
+- **Combo padrão (nível 12):** Ultimate ×0.5 (2331%); Chain Attack ×1 (1253%); EX Special Attack ×2 (1357%); Basic Attack ×0.5 (1057%); Dodge Counter ×0 (516%); Assist Follow-Up ×1 (723%); Aftershock ×3.5 (990%); Aftershock ×1.5 (779%); Aftershock ×1.5 (519%)
 - **W-Engine:** padrão Bellicose Blaze (enerRegen_); Prydwen: Bellicose Blaze S1 100% · Heartstring Nocturne S1 90% · Severed Innocence S1 89% · Myriad Eclipse S1 87%
 - **Time de referência:** Trigger + Yuzuha (regra própria); times do guia 3.3: Soldier 0 - Anby + Trigger; Seed + Trigger; Lighter + Norma
 - **4p:** Prydwen — · guia 3.3 Shadow Harmony, Astral Voice · GenshinBuilds Shadow Harmony
@@ -224,7 +224,7 @@ Ataque · Fogo · S-Rank · facção NewEriduDefenseForce · papel na rotação:
 - **Medido (só dano):** Woodpecker Electro + Inferno Metal; mains 4: Dano Crít., Taxa Crít. · 5: Fire (dano), PEN Ratio · 6: ATK%, Regen.; substats Taxa Crít. 100% > Dano Crít. 97% > ATK% 69% > PEN 37%; guia/medido 90%
 - **Energia:** EX custa 30 (energy); golpes devolvem básico 12,5 · esquiva 3,2 · assistência 3,0; marcas: continuous_drain_special_resource, auto_offfield_ex
 - **Daze (× Impacto):** básico 5.21 · EX 4.22 · esquiva 3.36 · assistência 8.78; rotação de 30 s: 0.5 básicos, 2 EX, 0 esquivas, 1 assistências
-- **Na calibração (build de exemplo):** nota S (91%); Regen. 2,8/s, Impacto 93,0; EX sustentados 100%; tempo atordoado 21%; disco 4/6 do benchmark: Dano Crít./ATK%
+- **Na calibração (build de exemplo):** nota S (91%); Regen. 2,8/s, Impacto 93,0; EX sustentados 100%; tempo atordoado 30%; disco 4/6 do benchmark: Dano Crít./ATK%
 
 ## Pyrois
 
@@ -266,7 +266,7 @@ Ataque · Elétrico · S-Rank · facção NewEriduDefenseForce · papel na rota�
 - **Medido (só dano):** Woodpecker Electro + Thunder Metal; mains 4: Taxa Crít., ATK% · 5: Electric (dano), ATK% · 6: ATK%, Impacto; substats Taxa Crít. 100% > Dano Crít. 85% > ATK% 78% > PEN 43%; guia/medido 100%
 - **Energia:** EX custa 10 (energy); golpes devolvem básico 8,7 · esquiva 3,3 · assistência 1,8
 - **Daze (× Impacto):** básico 5.77 · EX 0.88 · esquiva 3.83 · assistência 10.11; rotação de 30 s: 3.5 básicos, 1.5 EX, 1 esquivas, 1 assistências
-- **Na calibração (build de exemplo):** nota SS (103%); Regen. 1,2/s, Impacto 93,0; EX sustentados 100%; tempo atordoado 28%; disco 4/6 do benchmark: Taxa Crít./ATK%
+- **Na calibração (build de exemplo):** nota SS (103%); Regen. 1,2/s, Impacto 93,0; EX sustentados 100%; tempo atordoado 36%; disco 4/6 do benchmark: Taxa Crít./ATK%
 
 ## Severian
 
@@ -317,7 +317,7 @@ Ataque · Elétrico · S-Rank · facção NewEriduDefenseForce · papel na rota�
 - **Kit:** ficha do Zenless Optimizer (6 buffs, 1 condições)
 - **Efeitos no time/inimigo (ficha):** teamBuff:final.crit_dmg_, teamBuff:combat.dmg_
 - **Condições do kit:** markedWithSilverStar
-- **Combo padrão (nível 12):** Ultimate ×0.875 (3471%); Chain Attack ×1 (1128%); EX Special Attack ×1.5 (760%); Basic Attack ×3.5 (1078%); Dodge Counter ×1 (501%); Assist Follow-Up ×1 (815%)
+- **Combo padrão (nível 12):** Ultimate ×0.875 (3471%); Chain Attack ×1 (1128%); EX Special Attack ×1.5 (760%); Basic Attack ×3.5 (1078%); Dodge Counter ×1 (501%); Assist Follow-Up ×1 (815%); Aftershock ×10.5 (334%); Aftershock ×3.5 (376%); Aftershock ×3.5 (499%)
 - **W-Engine:** padrão Severed Innocence (crit_dmg_); Prydwen: Severed Innocence S1 100% · Cordis Germina S1 95% · Heartstring Nocturne S1 88% · Marcato Desire S5 76%
 - **Time de referência:** Trigger + Orphie & Magus (regra própria); times do guia 3.3: Orphie & Magus + Trigger; Seed + Trigger; Pulchra + Nicole
 - **4p:** Prydwen — · guia 3.3 Shadow Harmony · GenshinBuilds Shadow Harmony
@@ -329,7 +329,7 @@ Ataque · Elétrico · S-Rank · facção NewEriduDefenseForce · papel na rota�
 - **Medido (só dano):** Woodpecker Electro + Astral Voice; mains 4: Taxa Crít., ATK% · 5: Electric (dano), ATK% · 6: ATK%, Impacto; substats Taxa Crít. 100% > ATK% 78% > Dano Crít. 68% > PEN 32%; guia/medido 93%
 - **Energia:** EX custa 60 (energy); golpes devolvem básico 13,8 · esquiva 3,5 · assistência 1,8
 - **Daze (× Impacto):** básico 6.36 · EX 6.88 · esquiva 3.28 · assistência 9.42; rotação de 30 s: 3.5 básicos, 1.5 EX, 1 esquivas, 1 assistências
-- **Na calibração (build de exemplo):** nota SS (106%); Regen. 1,2/s, Impacto 93,0; EX sustentados 100%; tempo atordoado 26%; disco 4/6 do benchmark: Taxa Crít./ATK%
+- **Na calibração (build de exemplo):** nota SS (106%); Regen. 1,2/s, Impacto 93,0; EX sustentados 100%; tempo atordoado 35%; disco 4/6 do benchmark: Taxa Crít./ATK%
 
 ## Soldier 11
 
@@ -828,7 +828,7 @@ Atordoamento · Fogo · S-Rank · facção YunkuiSummit · papel na rotação: *
 - **Kit:** ficha do Zenless Optimizer (9 buffs, 2 condições)
 - **Efeitos no time/inimigo (ficha):** teamBuff:combat.crit_dmg_, teamBuff:combat.dmg_, enemyDebuff:common.stun_
 - **Condições do kit:** tigers_roar, chain_hit
-- **Combo padrão (nível 12):** Ultimate ×0.5 (3328%); Chain Attack ×1 (1337%); EX Special Attack ×1 (1053%); Basic Attack ×0 (678%); Dodge Counter ×0 (416%); Assist Follow-Up ×1.5 (815%)
+- **Combo padrão (nível 12):** Ultimate ×0.5 (3328%); Chain Attack ×1 (1337%); EX Special Attack ×1 (1053%); Basic Attack ×0 (678%); Dodge Counter ×0 (416%); Assist Follow-Up ×1.5 (815%); Aftershock ×4 (710%)
 - **W-Engine:** padrão Roaring Fur-nace (atk_); Prydwen: Roaring Fur-nace S1 100% · Blazing Laurel S1 81% · Hellfire Gears S1 73% · Precious Fossilized Core S5 70%
 - **Time de referência:** Yixuan + Soldier 11 (regra própria); times do guia 3.3: Yixuan + Lucia; Evelyn + Astra Yao; Soldier 0 - Anby + Orphie & Magus
 - **4p:** Prydwen — · guia 3.3 King of the Summit, Swing Jazz · GenshinBuilds King of the Summit
@@ -840,7 +840,7 @@ Atordoamento · Fogo · S-Rank · facção YunkuiSummit · papel na rotação: *
 - **Medido (só dano):** Woodpecker Electro + Inferno Metal; mains 4: Taxa Crít., ATK% · 5: Fire (dano), PEN Ratio · 6: ATK%, Impacto; substats Taxa Crít. 100% > Dano Crít. 97% > ATK% 83% > ATK 36%; guia/medido 77%
 - **Energia:** sem limite (sem dados)
 - **Daze (× Impacto):** básico 4.08 · EX 5.17 · esquiva 2.52 · assistência 6.88; rotação de 30 s: 0 básicos, 1 EX, 0 esquivas, 1.5 assistências
-- **Na calibração (build de exemplo):** nota S+ (96%); Regen. 1,4/s, Impacto 168,0; tempo atordoado 27%; disco 4/6 do benchmark: Taxa Crít./ATK%
+- **Na calibração (build de exemplo):** nota S+ (96%); Regen. 1,4/s, Impacto 168,0; tempo atordoado 31%; disco 4/6 do benchmark: Taxa Crít./ATK%
 
 ## Koleda
 
@@ -956,7 +956,7 @@ Atordoamento · Físico · A-Rank · facção SonsOfCalydon · papel na rotaçã
 - **Kit:** ficha do Zenless Optimizer (6 buffs, 2 condições)
 - **Efeitos no time/inimigo (ficha):** teamBuff:combat.dmg_, teamBuff:combat.common_dmg_
 - **Condições do kit:** hunters_gait, binding_trap
-- **Combo padrão (nível 12):** Ultimate ×0.5 (2789%); Chain Attack ×1 (1069%); EX Special Attack ×1 (696%); Basic Attack ×0 (597%); Dodge Counter ×0 (404%); Assist Follow-Up ×1.5 (615%)
+- **Combo padrão (nível 12):** Ultimate ×0.5 (2789%); Chain Attack ×1 (1069%); EX Special Attack ×1 (696%); Basic Attack ×0 (597%); Dodge Counter ×0 (404%); Assist Follow-Up ×1.5 (615%); Aftershock ×12.5 (94%); Aftershock ×2.5 (107%)
 - **W-Engine:** padrão Box Cutter (impact_); Prydwen: Blazing Laurel S1 110% · Box Cutter S5 100% · Steam Oven S5 100% · Hellfire Gears S1 98%
 - **Time de referência:** Manato + Soldier 0 - Anby (regra própria); times do guia 3.3: Soldier 0 - Anby + Trigger; Yixuan + Lucia; Nekomata + Sunna
 - **4p:** Prydwen — · guia 3.3 King of the Summit, Astral Voice · GenshinBuilds King of the Summit
@@ -968,7 +968,7 @@ Atordoamento · Físico · A-Rank · facção SonsOfCalydon · papel na rotaçã
 - **Medido (só dano):** Woodpecker Electro + Fanged Metal; mains 4: Taxa Crít., ATK% · 5: Physical (dano), PEN Ratio · 6: ATK%, Regen.; substats Dano Crít. 100% > ATK% 94% > Taxa Crít. 84% > ATK 46%; guia/medido 74%
 - **Energia:** EX custa 60 (energy); golpes devolvem básico 13,2 · esquiva 3,1 · assistência 3,1; marcas: evasive_assist_no_daze, offfield_aftershock
 - **Daze (× Impacto):** básico 3.58 · EX 3.18 · esquiva 2.69 · assistência 3.98; rotação de 30 s: 0 básicos, 1 EX, 0 esquivas, 1.5 assistências
-- **Na calibração (build de exemplo):** nota S+ (100%); Regen. 1,2/s, Impacto 189,0; EX sustentados 68%; tempo atordoado 26%; disco 4/6 do benchmark: Taxa Crít./Impacto
+- **Na calibração (build de exemplo):** nota S+ (100%); Regen. 1,2/s, Impacto 189,0; EX sustentados 68%; tempo atordoado 29%; disco 4/6 do benchmark: Taxa Crít./Impacto
 
 ## Qingyi
 
@@ -1022,7 +1022,7 @@ Atordoamento · Elétrico · S-Rank · facção NewEriduDefenseForce · papel na
 - **Kit:** ficha do Zenless Optimizer (5 buffs, 2 condições)
 - **Efeitos no time/inimigo (ficha):** enemyDebuff:common.stun_, teamBuff:combat.crit_dmg_
 - **Condições do kit:** aftershock_hit, hunters_gaze
-- **Combo padrão (nível 12):** Ultimate ×0.5 (2961%); Chain Attack ×1 (1150%); EX Special Attack ×1 (1269%); Basic Attack ×0 (892%); Dodge Counter ×0 (440%); Assist Follow-Up ×1.5 (866%)
+- **Combo padrão (nível 12):** Ultimate ×0.5 (2961%); Chain Attack ×1 (1150%); EX Special Attack ×1 (1269%); Basic Attack ×0 (892%); Dodge Counter ×0 (440%); Assist Follow-Up ×1.5 (866%); Aftershock ×17 (193%); Aftershock ×4 (229%)
 - **W-Engine:** padrão Spectral Gaze (crit_); Prydwen: Spectral Gaze S1 100% · Blazing Laurel S1 75% · Ice-Jade Teapot S1 87% · The Restrained S1 74%
 - **Time de referência:** Soldier 0 - Anby + Lucy (regra própria); times do guia 3.3: Claret + Rina; Soldier 0 - Anby + Orphie & Magus; Cissia + Seed
 - **4p:** Prydwen — · guia 3.3 King of the Summit, Astral Voice · GenshinBuilds Shadow Harmony · **referência:** King of the Summit
@@ -1034,7 +1034,7 @@ Atordoamento · Elétrico · S-Rank · facção NewEriduDefenseForce · papel na
 - **Medido (só dano):** Thunder Metal + Woodpecker Electro; mains 4: Dano Crít., ATK% · 5: Electric (dano), PEN Ratio · 6: ATK%, Regen.; substats Taxa Crít. 100% > Dano Crít. 87% > ATK% 79% > ATK 34%; guia/medido 75%
 - **Energia:** EX custa 60 (energy); golpes devolvem básico 14,2 · esquiva 2,8 · assistência 2,8
 - **Daze (× Impacto):** básico 4.26 · EX 6.49 · esquiva 2.92 · assistência 8.99; rotação de 30 s: 0 básicos, 1 EX, 0 esquivas, 1.5 assistências
-- **Na calibração (build de exemplo):** nota S+ (97%); Regen. 1,2/s, Impacto 185,5; EX sustentados 67%; tempo atordoado 25%; disco 4/6 do benchmark: Taxa Crít./Impacto
+- **Na calibração (build de exemplo):** nota S+ (96%); Regen. 1,2/s, Impacto 185,5; EX sustentados 67%; tempo atordoado 34%; disco 4/6 do benchmark: Taxa Crít./Impacto
 
 ## Astra Yao
 
@@ -1337,7 +1337,7 @@ Armorer · Elétrico · S-Rank · facção RoscaeliferExternalStrategyDepartment
 - **Mains Prydwen:** 4: Taxa Crít. · 5: PEN Ratio · 6: DEF%
 - **Substats Prydwen:** Taxa Crít. > DEF% > Dano Crít. > PEN > DEF
 - **Metas de stat (Prydwen):** DEF: 2300- 2600+ · HP: 9500+ · CRIT RATE: 128,9% (with Signature)
-- **Medido (só dano):** Chaotic Metal + Puffer Electro; mains 4: DEF%, Dano Crít. · 5: PEN Ratio, Electric (dano) · 6: DEF%, Impacto; substats Dano Crít. 100% > DEF% 90% > PEN 47% > DEF 32%; guia/medido 93%
+- **Medido (só dano):** Thorned Rose + Puffer Electro; mains 4: Taxa Crít., DEF% · 5: PEN Ratio, Electric (dano) · 6: DEF%, Impacto; substats Taxa Crít. 100% > DEF% 95% > Dano Crít. 70% > PEN 45%; guia/medido 100%
 - **Energia:** sem limite (sharpness); marcas: sharpness_not_energy
 - **Daze (× Impacto):** básico 4.78 · EX 3.88 · esquiva 2.95 · assistência 8.82; rotação de 30 s: 3.5 básicos, 1.5 EX, 1 esquivas, 1 assistências
 - **Na calibração (build de exemplo):** nota SSS (115%); Regen. 0,0/s, Impacto 93,0; tempo atordoado 30%; disco 4/6 do benchmark: Taxa Crít./DEF%

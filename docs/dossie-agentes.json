@@ -5014,7 +5014,7 @@
   "measured": {
    "sets": [
     {
-     "four": "ChaoticMetal",
+     "four": "ThornedRose",
      "rel": 1,
      "twos": [
       {
@@ -5022,60 +5022,60 @@
        "rel": 1
       },
       {
-       "two": "ThunderMetal",
-       "rel": 0.9897
-      },
-      {
        "two": "SoulRock",
-       "rel": 0.9863
+       "rel": 0.9898
       },
       {
-       "two": "ThornedRose",
-       "rel": 0.9863
+       "two": "ThunderMetal",
+       "rel": 0.9852
+      },
+      {
+       "two": "DawnsBloom",
+       "rel": 0.9657
       }
      ]
     },
     {
      "four": "FangedMetal",
-     "rel": 0.9973,
+     "rel": 0.9128,
      "twos": [
       {
        "two": "PufferElectro",
-       "rel": 0.9973
+       "rel": 0.9128
       },
       {
        "two": "SoulRock",
-       "rel": 0.9891
+       "rel": 0.9067
       },
       {
        "two": "ThornedRose",
-       "rel": 0.9891
+       "rel": 0.9067
       },
       {
        "two": "ThunderMetal",
-       "rel": 0.9776
+       "rel": 0.8948
       }
      ]
     },
     {
-     "four": "ThornedRose",
-     "rel": 0.9548,
+     "four": "ShiningAria",
+     "rel": 0.8681,
      "twos": [
       {
        "two": "PufferElectro",
-       "rel": 0.9548
-      },
-      {
-       "two": "BranchBladeSong",
-       "rel": 0.947
+       "rel": 0.8681
       },
       {
        "two": "SoulRock",
-       "rel": 0.9437
+       "rel": 0.8623
+      },
+      {
+       "two": "ThornedRose",
+       "rel": 0.8623
       },
       {
        "two": "ThunderMetal",
-       "rel": 0.9406
+       "rel": 0.853
       }
      ]
     }
@@ -5083,12 +5083,16 @@
    "mains": {
     "4": [
      {
-      "main": "def_",
+      "main": "crit_",
       "rel": 1
      },
      {
+      "main": "def_",
+      "rel": 0.967
+     },
+     {
       "main": "crit_dmg_",
-      "rel": 0.9946
+      "rel": 0.9514
      }
     ],
     "5": [
@@ -5098,11 +5102,11 @@
      },
      {
       "main": "electric_dmg_",
-      "rel": 0.9727
+      "rel": 0.9608
      },
      {
       "main": "def_",
-      "rel": 0.9523
+      "rel": 0.9603
      }
     ],
     "6": [
@@ -5112,33 +5116,38 @@
      },
      {
       "main": "impact_",
-      "rel": 0.8684
+      "rel": 0.8431
      }
     ]
    },
    "subs": [
     {
-     "key": "crit_dmg_",
+     "key": "crit_",
      "weight": 1,
-     "rolls": 8.1
+     "rolls": 6.75
     },
     {
      "key": "def_",
-     "weight": 0.8984,
-     "rolls": 5.4
+     "weight": 0.9497,
+     "rolls": 6.75
+    },
+    {
+     "key": "crit_dmg_",
+     "weight": 0.7,
+     "rolls": 8.1
     },
     {
      "key": "pen",
-     "weight": 0.4729,
+     "weight": 0.4462,
      "rolls": 8.1
     },
     {
      "key": "def",
-     "weight": 0.3218,
-     "rolls": 6.75
+     "weight": 0.3402,
+     "rolls": 2.7
     }
    ],
-   "guideVsFree": 0.9253
+   "guideVsFree": 1
   },
   "energy": {
    "profile": null,
@@ -8723,6 +8732,14 @@
     "mult": 815,
     "count": 1.5,
     "trigger": false
+   },
+   {
+    "label": "Aftershock: Suppressing Tiger Cauldron",
+    "kind": "standard",
+    "type": "chain",
+    "mult": 710,
+    "count": 4,
+    "trigger": false
    }
   ],
   "wengine": {
@@ -9030,15 +9047,15 @@
   },
   "calibration": {
    "grade": "S+",
-   "norm": 0.9649858669130917,
+   "norm": 0.9597933780553678,
    "er": 1.44,
    "impact": 168,
    "energy": null,
    "stun": {
-    "uptime": 0.2700466491210524,
-    "loss": 0.24331778362631595,
-    "fill": 32.436766903265,
-    "gain10": 0.0013122289366422901
+    "uptime": 0.3108305094002756,
+    "loss": 0.22972316353324151,
+    "fill": 26.606248862613608,
+    "gain10": 0.0021302710525987756
    },
    "m4": "crit_",
    "m6": "atk_"
@@ -13770,6 +13787,30 @@
     "mult": 723,
     "count": 1,
     "trigger": false
+   },
+   {
+    "label": "Aftershock: Corrosive Flash",
+    "kind": "standard",
+    "type": "special",
+    "mult": 990,
+    "count": 3.5,
+    "trigger": false
+   },
+   {
+    "label": "Aftershock: Heat Charge",
+    "kind": "standard",
+    "type": "exSpecial",
+    "mult": 779,
+    "count": 1.5,
+    "trigger": false
+   },
+   {
+    "label": "Aftershock: Fiery Eruption",
+    "kind": "standard",
+    "type": "exSpecial",
+    "mult": 519,
+    "count": 1.5,
+    "trigger": false
    }
   ],
   "wengine": {
@@ -14108,7 +14149,7 @@
   },
   "calibration": {
    "grade": "S",
-   "norm": 0.9074434812241794,
+   "norm": 0.9098276339973848,
    "er": 2.8080000000000003,
    "impact": 93,
    "energy": {
@@ -14119,10 +14160,10 @@
     "erFull": 0.8578883333333333
    },
    "stun": {
-    "uptime": 0.20595684444037698,
-    "loss": 0.36483063904090796,
-    "fill": 46.26463321773175,
-    "gain10": 0.0032595370296233384
+    "uptime": 0.30209715109376545,
+    "loss": 0.3206580657136754,
+    "fill": 27.72232097043318,
+    "gain10": 0.0028432295867002466
    },
    "m4": "crit_dmg_",
    "m6": "atk_"
@@ -15931,6 +15972,22 @@
     "mult": 615,
     "count": 1.5,
     "trigger": false
+   },
+   {
+    "label": "Aftershock: Nightmare Shadow (golpe normal)",
+    "kind": "standard",
+    "type": "special",
+    "mult": 94,
+    "count": 12.5,
+    "trigger": false
+   },
+   {
+    "label": "Aftershock: Nightmare Shadow (finalizador)",
+    "kind": "standard",
+    "type": "special",
+    "mult": 107,
+    "count": 2.5,
+    "trigger": false
    }
   ],
   "wengine": {
@@ -16297,21 +16354,21 @@
   },
   "calibration": {
    "grade": "S+",
-   "norm": 0.9991551864376595,
+   "norm": 0.9991551864376593,
    "er": 1.2,
    "impact": 189.04,
    "energy": {
     "factor": 0.6786,
-    "loss": 0.054831018728335026,
+    "loss": 0.03737420923199107,
     "need": 60,
     "income": 40.716,
     "erFull": 1.8428
    },
    "stun": {
-    "uptime": 0.2583374389117405,
-    "loss": 0.2472208536960866,
-    "fill": 34.45087467983969,
-    "gain10": 0.000807041567550959
+    "uptime": 0.29194481373588704,
+    "loss": 0.23601839542137093,
+    "fill": 29.10365875811039,
+    "gain10": 0.001265479234483946
    },
    "m4": "crit_",
    "m6": "impact_"
@@ -18836,10 +18893,10 @@
     "erFull": 0
    },
    "stun": {
-    "uptime": 0.28465426155831447,
-    "loss": 0.3286723663110447,
-    "fill": 30.156403822331928,
-    "gain10": 0.004460485423124716
+    "uptime": 0.35794601488785655,
+    "loss": 0.29499777694341733,
+    "fill": 21.52460846298167,
+    "gain10": 0.003424860199022328
    },
    "m4": "crit_",
    "m6": "atk_"
@@ -20186,6 +20243,30 @@
     "mult": 815,
     "count": 1,
     "trigger": false
+   },
+   {
+    "label": "Aftershock: White Thunder (Azure Flash)",
+    "kind": "standard",
+    "type": "special",
+    "mult": 334,
+    "count": 10.5,
+    "trigger": false
+   },
+   {
+    "label": "Aftershock: Thunder Smite",
+    "kind": "standard",
+    "type": "special",
+    "mult": 376,
+    "count": 3.5,
+    "trigger": false
+   },
+   {
+    "label": "Aftershock: Azure Flash - Boundary",
+    "kind": "standard",
+    "type": "special",
+    "mult": 499,
+    "count": 3.5,
+    "trigger": false
    }
   ],
   "wengine": {
@@ -20510,21 +20591,21 @@
   },
   "calibration": {
    "grade": "SS",
-   "norm": 1.0562917684314825,
+   "norm": 1.0562917684314828,
    "er": 1.2,
    "impact": 93,
    "energy": {
     "factor": 0.9970166666666668,
-    "loss": 0.00032726695519059334,
+    "loss": 0.00017513510388836277,
     "need": 90,
     "income": 89.73150000000001,
     "erFull": 1.20895
    },
    "stun": {
-    "uptime": 0.26144720841341007,
-    "loss": 0.3393350664046494,
-    "fill": 33.89836729495751,
-    "gain10": 0.006156653962543501
+    "uptime": 0.35252408947842356,
+    "loss": 0.2974889318612649,
+    "fill": 22.040226918264167,
+    "gain10": 0.0049459026986637955
    },
    "m4": "crit_",
    "m6": "atk_"
@@ -22317,6 +22398,22 @@
     "mult": 866,
     "count": 1.5,
     "trigger": false
+   },
+   {
+    "label": "Aftershock: Harmonizing Shot",
+    "kind": "standard",
+    "type": "basic",
+    "mult": 193,
+    "count": 17,
+    "trigger": false
+   },
+   {
+    "label": "Aftershock: Harmonizing Shot - Tartarus",
+    "kind": "standard",
+    "type": "basic",
+    "mult": 229,
+    "count": 4,
+    "trigger": false
    }
   ],
   "wengine": {
@@ -22647,21 +22744,21 @@
   },
   "calibration": {
    "grade": "S+",
-   "norm": 0.9650619765556332,
+   "norm": 0.9589465964249044,
    "er": 1.2,
    "impact": 185.49599999999998,
    "energy": {
     "factor": 0.669,
-    "loss": 0.08079708026389179,
+    "loss": 0.041612860664885606,
     "need": 60,
     "income": 40.14,
     "erFull": 1.8619999999999999
    },
    "stun": {
-    "uptime": 0.2545107993243518,
-    "loss": 0.34252206517529793,
-    "fill": 35.14927630519539,
-    "gain10": 0.0027985195416340147
+    "uptime": 0.34121673426917115,
+    "loss": 0.3026842031736241,
+    "fill": 23.16826343731934,
+    "gain10": 0.004484857559695188
    },
    "m4": "crit_",
    "m6": "impact_"

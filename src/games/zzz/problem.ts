@@ -136,6 +136,7 @@ function relevantKeys(rows: ResolvedRow[], constraints: MinConstraint[], rupture
     if (r.stun) add('impact', 'impact_', 'c_impact', 'c_impact_')
     const t = typeDmgKey(r.damageType)
     if (t) add(t)
+    if (r.aftershock) add('dmg_aftershock')
     if (r.kind === 'standard') {
       if (r.sharp) add('laceration_dmg_')
       crit()

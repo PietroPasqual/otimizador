@@ -91,7 +91,7 @@ export function buildInput(state: AppState, team: TeamContext): ZzzOptimizeInput
         refine: state.progressByAgent[state.agentKey]?.wenginePhase ?? 1,
       })
     : null
-  const limitedRows = energy ? comboRows.map((r) => (r.damageType === 'exSpecial' && (r.kind === 'standard' || r.kind === 'sheer') ? { ...r, energy: { need: energy.need, extra: energy.extra, seconds: energy.seconds } } : r)) : comboRows
+  const limitedRows = energy ? comboRows.map((r) => (r.damageType === 'exSpecial' && !r.noEnergy && (r.kind === 'standard' || r.kind === 'sheer') ? { ...r, energy: { need: energy.need, extra: energy.extra, seconds: energy.seconds } } : r)) : comboRows
   const stun = state.stunModel ? stunModelFor(state, team, comboRows) : null
   const finalRows = stun ? limitedRows.map((r) => ({ ...r, stun })) : limitedRows
   const buffs = sumBuffs(team.lines) as Partial<Record<StatKey, number>>

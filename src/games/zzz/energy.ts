@@ -111,7 +111,9 @@ export interface EnergyInputs {
   refine: number
 }
 
-const countOf = (rows: ComboRow[], type: ComboRow['damageType']) => rows.filter((r) => r.damageType === type && (r.kind === 'standard' || r.kind === 'sheer')).reduce((a, r) => a + r.count, 0)
+/** Golpes da categoria que gastam ou devolvem energia: os extras de Aftershock (com Daze próprio) e os sem custo de energia ficam de fora. */
+const countOf = (rows: ComboRow[], type: ComboRow['damageType']) =>
+  rows.filter((r) => r.damageType === type && (r.kind === 'standard' || r.kind === 'sheer') && r.daze === undefined && !r.noEnergy).reduce((a, r) => a + r.count, 0)
 
 export function energyModel(inp: EnergyInputs): EnergyModel | null {
   const p = energyProfile(inp.agentKey)

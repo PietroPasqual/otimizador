@@ -1,5 +1,6 @@
 import { ANOMALY_MULTIPLIER } from './data'
 import { presetRows } from './kit'
+import { withAftershock } from './aftershock'
 import { rotationFor } from './rotation'
 import type { AgentData, ComboRow } from './types'
 
@@ -34,7 +35,8 @@ export function scaleToRotation(agentKey: string, rows: ComboRow[]): ComboRow[] 
 /** Combo padrão: o do preset do agente, quando existe; senão um golpe genérico da especialidade. Escalado para a rotação de 30 s. */
 export function defaultRows(agent: AgentData): ComboRow[] {
   const preset = presetRows(agent.key)
-  if (preset) return scaleToRotation(agent.key, preset.map((r) => ({ ...r, id: rowId() })))
+  // o combo na rotação de 30 s, mais os golpes de Aftershock do agente (com contagem e Daze próprios, fora da escala)
+  if (preset) return withAftershock(agent.key, scaleToRotation(agent.key, preset.map((r) => ({ ...r, id: rowId() }))), rowId) as ComboRow[]
   if (agent.specialty === 'rupture') {
     return [{ id: rowId(), label: 'Golpe Sheer', kind: 'sheer', damageType: 'exSpecial', attribute: 'agent', scaling: 'atk', multiplier: 500, count: 1 }]
   }

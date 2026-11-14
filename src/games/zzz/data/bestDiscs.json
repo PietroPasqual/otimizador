@@ -7392,25 +7392,25 @@
       },
       {
        "two": "BranchBladeSong",
-       "rel": 0.9964
+       "rel": 0.9966
       },
       {
        "two": "AstralVoice",
-       "rel": 0.9886
+       "rel": 0.9889
       },
       {
        "two": "PufferElectro",
-       "rel": 0.9877
+       "rel": 0.988
       }
      ]
     },
     {
      "four": "HormonePunk",
-     "rel": 0.973,
+     "rel": 0.9733,
      "twos": [
       {
        "two": "WoodpeckerElectro",
-       "rel": 0.973
+       "rel": 0.9733
       },
       {
        "two": "InfernoMetal",
@@ -7418,21 +7418,21 @@
       },
       {
        "two": "BranchBladeSong",
-       "rel": 0.9651
+       "rel": 0.9654
       },
       {
        "two": "PufferElectro",
-       "rel": 0.9601
+       "rel": 0.9603
       }
      ]
     },
     {
      "four": "ThunderMetal",
-     "rel": 0.9511,
+     "rel": 0.9514,
      "twos": [
       {
        "two": "WoodpeckerElectro",
-       "rel": 0.9511
+       "rel": 0.9514
       },
       {
        "two": "InfernoMetal",
@@ -7440,11 +7440,33 @@
       },
       {
        "two": "BranchBladeSong",
-       "rel": 0.9434
+       "rel": 0.9437
       },
       {
        "two": "PufferElectro",
-       "rel": 0.9385
+       "rel": 0.9387
+      }
+     ]
+    },
+    {
+     "four": "ShadowHarmony",
+     "rel": 0.9338,
+     "twos": [
+      {
+       "two": "InfernoMetal",
+       "rel": 0.9338
+      },
+      {
+       "two": "BranchBladeSong",
+       "rel": 0.9337
+      },
+      {
+       "two": "WoodpeckerElectro",
+       "rel": 0.9322
+      },
+      {
+       "two": "PufferElectro",
+       "rel": 0.9242
       }
      ]
     },
@@ -7472,99 +7494,77 @@
     },
     {
      "four": "PufferElectro",
-     "rel": 0.9281,
+     "rel": 0.9164,
      "twos": [
       {
        "two": "WoodpeckerElectro",
-       "rel": 0.9281
+       "rel": 0.9164
       },
       {
        "two": "InfernoMetal",
-       "rel": 0.9252
+       "rel": 0.914
       },
       {
        "two": "BranchBladeSong",
-       "rel": 0.9205
+       "rel": 0.909
       },
       {
        "two": "AstralVoice",
-       "rel": 0.9165
-      }
-     ]
-    },
-    {
-     "four": "ShadowHarmony",
-     "rel": 0.9072,
-     "twos": [
-      {
-       "two": "InfernoMetal",
-       "rel": 0.9072
-      },
-      {
-       "two": "BranchBladeSong",
-       "rel": 0.9053
-      },
-      {
-       "two": "WoodpeckerElectro",
-       "rel": 0.9038
-      },
-      {
-       "two": "PufferElectro",
-       "rel": 0.896
+       "rel": 0.905
       }
      ]
     },
     {
      "four": "AstralVoice",
-     "rel": 0.8679,
+     "rel": 0.8677,
      "twos": [
       {
        "two": "WoodpeckerElectro",
-       "rel": 0.8679
+       "rel": 0.8677
       },
       {
        "two": "BranchBladeSong",
-       "rel": 0.8633
+       "rel": 0.863
       },
       {
        "two": "InfernoMetal",
-       "rel": 0.8623
+       "rel": 0.8618
       },
       {
        "two": "PufferElectro",
-       "rel": 0.8578
+       "rel": 0.8575
       }
      ]
     },
     {
      "four": "FangedMetal",
-     "rel": 0.8658,
+     "rel": 0.8659,
      "twos": [
       {
        "two": "WoodpeckerElectro",
-       "rel": 0.8658
+       "rel": 0.8659
       },
       {
        "two": "InfernoMetal",
-       "rel": 0.8635
+       "rel": 0.8634
       },
       {
        "two": "BranchBladeSong",
-       "rel": 0.8588
+       "rel": 0.8589
       },
       {
        "two": "PufferElectro",
-       "rel": 0.8548
+       "rel": 0.8549
       }
      ]
     },
     {
      "four": "ChaoticMetal",
-     "rel": 0.843,
+     "rel": 0.8432,
      "twos": [
       {
        "two": "WoodpeckerElectro",
-       "rel": 0.843
+       "rel": 0.8432
       },
       {
        "two": "InfernoMetal",
@@ -7572,25 +7572,25 @@
       },
       {
        "two": "PufferElectro",
-       "rel": 0.8253
+       "rel": 0.8256
       },
       {
        "two": "BranchBladeSong",
-       "rel": 0.8251
+       "rel": 0.8253
       }
      ]
     },
     {
      "four": "BranchBladeSong",
-     "rel": 0.8264,
+     "rel": 0.8267,
      "twos": [
       {
        "two": "AstralVoice",
-       "rel": 0.8264
+       "rel": 0.8267
       },
       {
        "two": "WoodpeckerElectro",
-       "rel": 0.8229
+       "rel": 0.8232
       },
       {
        "two": "InfernoMetal",
@@ -7598,7 +7598,7 @@
       },
       {
        "two": "PufferElectro",
-       "rel": 0.8057
+       "rel": 0.8059
       }
      ]
     }
@@ -7625,11 +7625,11 @@
      },
      {
       "main": "pen_",
-      "rel": 0.9594
+      "rel": 0.9603
      },
      {
       "main": "atk_",
-      "rel": 0.9404
+      "rel": 0.9413
      }
     ],
     "6": [
@@ -7639,7 +7639,7 @@
      },
      {
       "main": "impact_",
-      "rel": 0.8728
+      "rel": 0.8743
      }
     ]
    },
@@ -7683,7 +7683,7 @@
       },
       {
        "two": "ShockstarDisco",
-       "rel": 0.9436
+       "rel": 0.9441
       },
       {
        "two": "KingOfTheSummit",
@@ -7693,20 +7693,20 @@
     },
     {
      "four": "KingOfTheSummit",
-     "rel": 0.9961,
+     "rel": 0.9967,
      "twos": [
       {
        "two": "WoodpeckerElectro",
-       "rel": 0.9961
+       "rel": 0.9967
       },
       {
        "two": "ShockstarDisco",
-       "rel": 0.9341
+       "rel": 0.9352
       }
      ]
     }
    ],
-   "best": 289695.1076482199,
+   "best": 455967.9409654832,
    "mains": {
     "4": "crit_",
     "5": "atk_",
@@ -7737,8 +7737,8 @@
     ]
    }
   },
-  "freeBest": 378414.96561967954,
-  "guideVsFree": 0.7655
+  "freeBest": 595166.0835247298,
+  "guideVsFree": 0.7661
  },
  "Koleda": {
   "name": "Koleda",
@@ -11725,20 +11725,42 @@
      "rel": 1,
      "twos": [
       {
-       "two": "InfernoMetal",
+       "two": "ShadowHarmony",
        "rel": 1
       },
       {
        "two": "BranchBladeSong",
-       "rel": 0.9963
+       "rel": 0.9927
       },
       {
        "two": "PufferElectro",
-       "rel": 0.9833
+       "rel": 0.984
       },
       {
        "two": "AstralVoice",
-       "rel": 0.9816
+       "rel": 0.978
+      }
+     ]
+    },
+    {
+     "four": "ShadowHarmony",
+     "rel": 0.9989,
+     "twos": [
+      {
+       "two": "BranchBladeSong",
+       "rel": 0.9989
+      },
+      {
+       "two": "PufferElectro",
+       "rel": 0.9902
+      },
+      {
+       "two": "AstralVoice",
+       "rel": 0.9814
+      },
+      {
+       "two": "HormonePunk",
+       "rel": 0.9814
       }
      ]
     },
@@ -11747,20 +11769,20 @@
      "rel": 0.9719,
      "twos": [
       {
-       "two": "InfernoMetal",
+       "two": "ShadowHarmony",
        "rel": 0.9719
       },
       {
        "two": "BranchBladeSong",
-       "rel": 0.9695
+       "rel": 0.966
       },
       {
        "two": "PufferElectro",
-       "rel": 0.9557
+       "rel": 0.9564
       },
       {
-       "two": "AstralVoice",
-       "rel": 0.9511
+       "two": "InfernoMetal",
+       "rel": 0.9549
       }
      ]
     },
@@ -11769,42 +11791,20 @@
      "rel": 0.9694,
      "twos": [
       {
-       "two": "InfernoMetal",
+       "two": "ShadowHarmony",
        "rel": 0.9694
       },
       {
        "two": "BranchBladeSong",
-       "rel": 0.9634
+       "rel": 0.9599
       },
       {
        "two": "PufferElectro",
-       "rel": 0.9532
-      },
-      {
-       "two": "AstralVoice",
-       "rel": 0.95
-      }
-     ]
-    },
-    {
-     "four": "FangedMetal",
-     "rel": 0.9663,
-     "twos": [
-      {
-       "two": "BranchBladeSong",
-       "rel": 0.9663
+       "rel": 0.9539
       },
       {
        "two": "InfernoMetal",
-       "rel": 0.963
-      },
-      {
-       "two": "PufferElectro",
-       "rel": 0.9561
-      },
-      {
-       "two": "AstralVoice",
-       "rel": 0.9516
+       "rel": 0.9524
       }
      ]
     },
@@ -11813,130 +11813,130 @@
      "rel": 0.9479,
      "twos": [
       {
-       "two": "InfernoMetal",
+       "two": "ShadowHarmony",
        "rel": 0.9479
       },
       {
        "two": "BranchBladeSong",
-       "rel": 0.9419
+       "rel": 0.9385
       },
       {
        "two": "PufferElectro",
-       "rel": 0.932
+       "rel": 0.9327
       },
       {
        "two": "AstralVoice",
-       "rel": 0.9305
+       "rel": 0.9271
       }
      ]
     },
     {
      "four": "PufferElectro",
-     "rel": 0.9371,
+     "rel": 0.9314,
      "twos": [
       {
-       "two": "InfernoMetal",
-       "rel": 0.9371
+       "two": "ShadowHarmony",
+       "rel": 0.9314
       },
       {
        "two": "BranchBladeSong",
-       "rel": 0.9323
+       "rel": 0.9216
+      },
+      {
+       "two": "InfernoMetal",
+       "rel": 0.9152
       },
       {
        "two": "AstralVoice",
-       "rel": 0.9198
+       "rel": 0.9092
+      }
+     ]
+    },
+    {
+     "four": "FangedMetal",
+     "rel": 0.9266,
+     "twos": [
+      {
+       "two": "ShadowHarmony",
+       "rel": 0.9266
       },
       {
-       "two": "HormonePunk",
-       "rel": 0.9198
+       "two": "BranchBladeSong",
+       "rel": 0.924
+      },
+      {
+       "two": "PufferElectro",
+       "rel": 0.9195
+      },
+      {
+       "two": "AstralVoice",
+       "rel": 0.91
       }
      ]
     },
     {
      "four": "ShiningAria",
-     "rel": 0.9189,
+     "rel": 0.892,
      "twos": [
       {
-       "two": "BranchBladeSong",
-       "rel": 0.9189
+       "two": "ShadowHarmony",
+       "rel": 0.892
       },
       {
-       "two": "InfernoMetal",
-       "rel": 0.918
+       "two": "BranchBladeSong",
+       "rel": 0.8876
       },
       {
        "two": "PufferElectro",
-       "rel": 0.9093
+       "rel": 0.8833
       },
       {
        "two": "AstralVoice",
-       "rel": 0.905
+       "rel": 0.8741
       }
      ]
     },
     {
      "four": "SwingJazz",
-     "rel": 0.8852,
+     "rel": 0.8693,
      "twos": [
       {
-       "two": "InfernoMetal",
-       "rel": 0.8852
+       "two": "ShadowHarmony",
+       "rel": 0.8693
       },
       {
        "two": "BranchBladeSong",
-       "rel": 0.8837
+       "rel": 0.863
       },
       {
        "two": "PufferElectro",
-       "rel": 0.8744
+       "rel": 0.8588
       },
       {
-       "two": "AstralVoice",
-       "rel": 0.8698
+       "two": "InfernoMetal",
+       "rel": 0.855
       }
      ]
     },
     {
-     "four": "ChaosJazz",
-     "rel": 0.873,
+     "four": "TheSkyAblaze",
+     "rel": 0.8564,
      "twos": [
       {
-       "two": "InfernoMetal",
-       "rel": 0.873
+       "two": "ShadowHarmony",
+       "rel": 0.8564
       },
       {
        "two": "BranchBladeSong",
-       "rel": 0.8716
+       "rel": 0.8479
       },
       {
        "two": "PufferElectro",
-       "rel": 0.8624
+       "rel": 0.8427
       },
-      {
-       "two": "AstralVoice",
-       "rel": 0.8583
-      }
-     ]
-    },
-    {
-     "four": "ProtoPunk",
-     "rel": 0.873,
-     "twos": [
       {
        "two": "InfernoMetal",
-       "rel": 0.873
-      },
-      {
-       "two": "BranchBladeSong",
-       "rel": 0.8716
-      },
-      {
-       "two": "PufferElectro",
-       "rel": 0.8624
-      },
-      {
-       "two": "AstralVoice",
-       "rel": 0.8583
+       "rel": 0.8414
       }
      ]
     }
@@ -11958,16 +11958,16 @@
     ],
     "5": [
      {
-      "main": "fire_dmg_",
+      "main": "pen_",
       "rel": 1
      },
      {
-      "main": "pen_",
-      "rel": 0.9453
+      "main": "fire_dmg_",
+      "rel": 0.994
      },
      {
       "main": "atk_",
-      "rel": 0.9232
+      "rel": 0.9766
      }
     ],
     "6": [
@@ -11981,7 +11981,7 @@
      },
      {
       "main": "impact_",
-      "rel": 0.8957
+      "rel": 0.8951
      }
     ]
    },
@@ -12003,7 +12003,7 @@
     },
     {
      "key": "pen",
-     "weight": 0.3674,
+     "weight": 0.4176,
      "rolls": 8.1
     },
     {
@@ -12031,20 +12031,20 @@
     },
     {
      "four": "AstralVoice",
-     "rel": 0.8836,
+     "rel": 0.8363,
      "twos": [
       {
        "two": "SwingJazz",
-       "rel": 0.8836
+       "rel": 0.8363
       },
       {
        "two": "MoonlightLullaby",
-       "rel": 0.8836
+       "rel": 0.8363
       }
      ]
     }
    ],
-   "best": 792065.5268596606,
+   "best": 2434749.3534141025,
    "mains": {
     "4": "crit_dmg_",
     "5": "fire_dmg_",
@@ -12076,8 +12076,8 @@
     ]
    }
   },
-  "freeBest": 876048.5203296999,
-  "guideVsFree": 0.9041
+  "freeBest": 2557899.947220381,
+  "guideVsFree": 0.9519
  },
  "PanYinhu": {
   "name": "Pan Yinhu",
@@ -13590,11 +13590,11 @@
       },
       {
        "two": "BranchBladeSong",
-       "rel": 0.9895
+       "rel": 0.9955
       },
       {
        "two": "PufferElectro",
-       "rel": 0.9791
+       "rel": 0.9851
       }
      ]
     },
@@ -13612,33 +13612,11 @@
       },
       {
        "two": "BranchBladeSong",
-       "rel": 0.9714
+       "rel": 0.9773
       },
       {
        "two": "WoodpeckerElectro",
-       "rel": 0.9706
-      }
-     ]
-    },
-    {
-     "four": "FangedMetal",
-     "rel": 0.967,
-     "twos": [
-      {
-       "two": "WhiteWaterBallad",
-       "rel": 0.967
-      },
-      {
-       "two": "BranchBladeSong",
-       "rel": 0.966
-      },
-      {
-       "two": "WoodpeckerElectro",
-       "rel": 0.9652
-      },
-      {
-       "two": "PufferElectro",
-       "rel": 0.9615
+       "rel": 0.9765
       }
      ]
     },
@@ -13656,77 +13634,99 @@
       },
       {
        "two": "BranchBladeSong",
-       "rel": 0.9436
+       "rel": 0.9493
       },
       {
        "two": "WoodpeckerElectro",
-       "rel": 0.9428
+       "rel": 0.9486
+      }
+     ]
+    },
+    {
+     "four": "FangedMetal",
+     "rel": 0.9504,
+     "twos": [
+      {
+       "two": "BranchBladeSong",
+       "rel": 0.9504
+      },
+      {
+       "two": "WoodpeckerElectro",
+       "rel": 0.9496
+      },
+      {
+       "two": "WhiteWaterBallad",
+       "rel": 0.9478
+      },
+      {
+       "two": "PufferElectro",
+       "rel": 0.9459
       }
      ]
     },
     {
      "four": "PufferElectro",
-     "rel": 0.9441,
+     "rel": 0.9299,
      "twos": [
       {
        "two": "FangedMetal",
-       "rel": 0.9441
+       "rel": 0.9299
       },
       {
        "two": "WhiteWaterBallad",
-       "rel": 0.9441
+       "rel": 0.9299
       },
       {
        "two": "BranchBladeSong",
-       "rel": 0.9316
+       "rel": 0.9221
       },
       {
        "two": "WoodpeckerElectro",
-       "rel": 0.9308
-      }
-     ]
-    },
-    {
-     "four": "AstralVoice",
-     "rel": 0.9123,
-     "twos": [
-      {
-       "two": "FangedMetal",
-       "rel": 0.9123
-      },
-      {
-       "two": "WhiteWaterBallad",
-       "rel": 0.9123
-      },
-      {
-       "two": "BranchBladeSong",
-       "rel": 0.9058
-      },
-      {
-       "two": "WoodpeckerElectro",
-       "rel": 0.905
+       "rel": 0.9213
       }
      ]
     },
     {
      "four": "ShadowHarmony",
-     "rel": 0.9041,
+     "rel": 0.9258,
      "twos": [
       {
        "two": "FangedMetal",
-       "rel": 0.9041
+       "rel": 0.9258
       },
       {
        "two": "WhiteWaterBallad",
-       "rel": 0.9041
+       "rel": 0.9258
       },
       {
        "two": "BranchBladeSong",
-       "rel": 0.8962
+       "rel": 0.9246
       },
       {
-       "two": "PufferElectro",
-       "rel": 0.8852
+       "two": "WoodpeckerElectro",
+       "rel": 0.9194
+      }
+     ]
+    },
+    {
+     "four": "AstralVoice",
+     "rel": 0.9015,
+     "twos": [
+      {
+       "two": "FangedMetal",
+       "rel": 0.9015
+      },
+      {
+       "two": "WhiteWaterBallad",
+       "rel": 0.9015
+      },
+      {
+       "two": "BranchBladeSong",
+       "rel": 0.8992
+      },
+      {
+       "two": "WoodpeckerElectro",
+       "rel": 0.8984
       }
      ]
     },
@@ -13744,21 +13744,21 @@
       },
       {
        "two": "BranchBladeSong",
-       "rel": 0.8841
+       "rel": 0.8895
       },
       {
        "two": "PufferElectro",
-       "rel": 0.8814
+       "rel": 0.8867
       }
      ]
     },
     {
      "four": "ChaoticMetal",
-     "rel": 0.8776,
+     "rel": 0.8829,
      "twos": [
       {
        "two": "WoodpeckerElectro",
-       "rel": 0.8776
+       "rel": 0.8829
       },
       {
        "two": "FangedMetal",
@@ -13770,29 +13770,29 @@
       },
       {
        "two": "PufferElectro",
-       "rel": 0.8591
+       "rel": 0.8644
       }
      ]
     },
     {
      "four": "ShiningAria",
-     "rel": 0.8703,
+     "rel": 0.8596,
      "twos": [
       {
        "two": "FangedMetal",
-       "rel": 0.8703
+       "rel": 0.8596
       },
       {
        "two": "WhiteWaterBallad",
-       "rel": 0.8703
+       "rel": 0.8596
       },
       {
        "two": "BranchBladeSong",
-       "rel": 0.8643
+       "rel": 0.8576
       },
       {
        "two": "WoodpeckerElectro",
-       "rel": 0.8636
+       "rel": 0.8569
       }
      ]
     }
@@ -13819,11 +13819,11 @@
      },
      {
       "main": "pen_",
-      "rel": 0.9309
+      "rel": 0.9506
      },
      {
       "main": "atk_",
-      "rel": 0.9263
+      "rel": 0.9459
      }
     ],
     "6": [
@@ -13833,11 +13833,11 @@
      },
      {
       "main": "enerRegen_",
-      "rel": 0.9189
+      "rel": 0.902
      },
      {
       "main": "impact_",
-      "rel": 0.8703
+      "rel": 0.8713
      }
     ]
    },
@@ -13881,22 +13881,22 @@
       },
       {
        "two": "KingOfTheSummit",
-       "rel": 0.9993
+       "rel": 0.999
       }
      ]
     },
     {
      "four": "KingOfTheSummit",
-     "rel": 0.8462,
+     "rel": 0.8576,
      "twos": [
       {
        "two": "ShockstarDisco",
-       "rel": 0.8462
+       "rel": 0.8576
       }
      ]
     }
    ],
-   "best": 103565.11175675776,
+   "best": 157047.53898189307,
    "mains": {
     "4": "crit_",
     "5": "physical_dmg_",
@@ -13927,8 +13927,8 @@
     ]
    }
   },
-  "freeBest": 139346.3906472001,
-  "guideVsFree": 0.7432
+  "freeBest": 212527.58712780417,
+  "guideVsFree": 0.739
  },
  "Pyrois": {
   "name": "Pyrois",
@@ -15982,7 +15982,7 @@
      },
      {
       "main": "impact_",
-      "rel": 0.8817
+      "rel": 0.8802
      }
     ]
    },
@@ -16055,7 +16055,7 @@
      ]
     }
    ],
-   "best": 4939091.677669115,
+   "best": 5186842.367121048,
    "mains": {
     "4": "crit_",
     "5": "electric_dmg_",
@@ -16087,7 +16087,7 @@
     ]
    }
   },
-  "freeBest": 4939487.889771389,
+  "freeBest": 5187258.453691729,
   "guideVsFree": 0.9999
  },
  "Seth": {
@@ -17204,121 +17204,143 @@
       },
       {
        "two": "ThunderMetal",
-       "rel": 0.9967
+       "rel": 0.9987
       },
       {
-       "two": "BranchBladeSong",
-       "rel": 0.9917
+       "two": "ShadowHarmony",
+       "rel": 0.9962
       }
      ]
     },
     {
      "four": "ThunderMetal",
-     "rel": 0.9884,
+     "rel": 0.9904,
      "twos": [
       {
        "two": "AstralVoice",
-       "rel": 0.9884
+       "rel": 0.9904
       },
       {
        "two": "HormonePunk",
-       "rel": 0.9884
+       "rel": 0.9904
+      },
+      {
+       "two": "ShadowHarmony",
+       "rel": 0.9843
       },
       {
        "two": "BranchBladeSong",
-       "rel": 0.9784
-      },
-      {
-       "two": "PufferElectro",
-       "rel": 0.9768
+       "rel": 0.9804
       }
      ]
     },
     {
      "four": "HormonePunk",
-     "rel": 0.9675,
+     "rel": 0.9688,
      "twos": [
+      {
+       "two": "ThunderMetal",
+       "rel": 0.9688
+      },
       {
        "two": "AstralVoice",
        "rel": 0.9675
       },
       {
-       "two": "ThunderMetal",
-       "rel": 0.9668
+       "two": "ShadowHarmony",
+       "rel": 0.9664
       },
       {
        "two": "BranchBladeSong",
        "rel": 0.9603
-      },
-      {
-       "two": "PufferElectro",
-       "rel": 0.9587
       }
      ]
     },
     {
      "four": "ShadowHarmony",
-     "rel": 0.9192,
+     "rel": 0.965,
      "twos": [
       {
        "two": "AstralVoice",
-       "rel": 0.9192
+       "rel": 0.965
       },
       {
        "two": "HormonePunk",
-       "rel": 0.9192
+       "rel": 0.965
       },
       {
        "two": "ThunderMetal",
-       "rel": 0.9166
+       "rel": 0.9619
       },
       {
        "two": "BranchBladeSong",
-       "rel": 0.9127
+       "rel": 0.9581
       }
      ]
     },
     {
      "four": "PufferElectro",
-     "rel": 0.9134,
+     "rel": 0.904,
      "twos": [
       {
        "two": "AstralVoice",
-       "rel": 0.9134
+       "rel": 0.904
       },
       {
        "two": "HormonePunk",
-       "rel": 0.9134
+       "rel": 0.904
       },
       {
        "two": "ThunderMetal",
-       "rel": 0.9095
+       "rel": 0.9024
       },
       {
-       "two": "BranchBladeSong",
-       "rel": 0.9046
+       "two": "ShadowHarmony",
+       "rel": 0.9001
       }
      ]
     },
     {
      "four": "FangedMetal",
-     "rel": 0.881,
+     "rel": 0.8866,
      "twos": [
       {
        "two": "AstralVoice",
-       "rel": 0.881
+       "rel": 0.8866
       },
       {
        "two": "HormonePunk",
-       "rel": 0.881
+       "rel": 0.8866
       },
       {
        "two": "ThunderMetal",
-       "rel": 0.8764
+       "rel": 0.8795
+      },
+      {
+       "two": "ShadowHarmony",
+       "rel": 0.8776
+      }
+     ]
+    },
+    {
+     "four": "AstralVoice",
+     "rel": 0.8857,
+     "twos": [
+      {
+       "two": "HormonePunk",
+       "rel": 0.8857
+      },
+      {
+       "two": "ThunderMetal",
+       "rel": 0.8827
+      },
+      {
+       "two": "ShadowHarmony",
+       "rel": 0.8807
       },
       {
        "two": "BranchBladeSong",
-       "rel": 0.873
+       "rel": 0.8799
       }
      ]
     },
@@ -17336,55 +17358,33 @@
       },
       {
        "two": "ThunderMetal",
-       "rel": 0.8544
+       "rel": 0.8561
       },
       {
-       "two": "PufferElectro",
-       "rel": 0.8472
+       "two": "ShadowHarmony",
+       "rel": 0.854
       }
      ]
     },
     {
      "four": "ShiningAria",
-     "rel": 0.8433,
+     "rel": 0.8474,
      "twos": [
       {
        "two": "AstralVoice",
-       "rel": 0.8433
+       "rel": 0.8474
       },
       {
        "two": "HormonePunk",
-       "rel": 0.8433
+       "rel": 0.8474
       },
       {
        "two": "ThunderMetal",
-       "rel": 0.8369
+       "rel": 0.8422
       },
       {
-       "two": "BranchBladeSong",
-       "rel": 0.8357
-      }
-     ]
-    },
-    {
-     "four": "DawnsBloom",
-     "rel": 0.8244,
-     "twos": [
-      {
-       "two": "AstralVoice",
-       "rel": 0.8244
-      },
-      {
-       "two": "HormonePunk",
-       "rel": 0.8244
-      },
-      {
-       "two": "ThunderMetal",
-       "rel": 0.8189
-      },
-      {
-       "two": "BranchBladeSong",
-       "rel": 0.8169
+       "two": "ShadowHarmony",
+       "rel": 0.8403
       }
      ]
     },
@@ -17402,11 +17402,11 @@
       },
       {
        "two": "ThunderMetal",
-       "rel": 0.8155
+       "rel": 0.8172
       },
       {
-       "two": "BranchBladeSong",
-       "rel": 0.81
+       "two": "ShadowHarmony",
+       "rel": 0.8151
       }
      ]
     }
@@ -17433,11 +17433,11 @@
      },
      {
       "main": "atk_",
-      "rel": 0.9684
+      "rel": 0.9611
      },
      {
       "main": "pen_",
-      "rel": 0.9645
+      "rel": 0.9571
      }
     ],
     "6": [
@@ -17447,11 +17447,11 @@
      },
      {
       "main": "impact_",
-      "rel": 0.8711
+      "rel": 0.8694
      },
      {
       "main": "enerRegen_",
-      "rel": 0.8626
+      "rel": 0.8625
      }
     ]
    },
@@ -17504,7 +17504,7 @@
      ]
     }
    ],
-   "best": 1465395.4742463874,
+   "best": 2560983.4460410867,
    "mains": {
     "4": "crit_",
     "5": "electric_dmg_",
@@ -17534,8 +17534,8 @@
     ]
    }
   },
-  "freeBest": 1578552.9249766455,
-  "guideVsFree": 0.9283
+  "freeBest": 2627978.780836654,
+  "guideVsFree": 0.9745
  },
  "Soldier11": {
   "name": "Soldier 11",
@@ -19028,11 +19028,11 @@
        "rel": 0.9941
       },
       {
-       "two": "AstralVoice",
-       "rel": 0.9855
+       "two": "DawnsBloom",
+       "rel": 0.9787
       },
       {
-       "two": "PufferElectro",
+       "two": "ShadowHarmony",
        "rel": 0.9787
       }
      ]
@@ -19047,59 +19047,59 @@
       },
       {
        "two": "BranchBladeSong",
-       "rel": 0.9793
+       "rel": 0.9839
       },
       {
-       "two": "AstralVoice",
-       "rel": 0.976
+       "two": "DawnsBloom",
+       "rel": 0.9762
       },
       {
-       "two": "PufferElectro",
-       "rel": 0.9693
+       "two": "ShadowHarmony",
+       "rel": 0.9762
       }
      ]
     },
     {
      "four": "HormonePunk",
-     "rel": 0.9671,
+     "rel": 0.9682,
      "twos": [
+      {
+       "two": "WoodpeckerElectro",
+       "rel": 0.9682
+      },
       {
        "two": "ThunderMetal",
        "rel": 0.9671
       },
       {
-       "two": "WoodpeckerElectro",
-       "rel": 0.9638
-      },
-      {
        "two": "BranchBladeSong",
-       "rel": 0.9581
+       "rel": 0.9625
       },
       {
-       "two": "PufferElectro",
-       "rel": 0.9434
+       "two": "DawnsBloom",
+       "rel": 0.95
       }
      ]
     },
     {
-     "four": "FangedMetal",
-     "rel": 0.957,
+     "four": "ShadowHarmony",
+     "rel": 0.966,
      "twos": [
       {
+       "two": "ThunderMetal",
+       "rel": 0.966
+      },
+      {
        "two": "WoodpeckerElectro",
-       "rel": 0.957
+       "rel": 0.9645
       },
       {
        "two": "BranchBladeSong",
-       "rel": 0.9514
+       "rel": 0.9606
       },
       {
-       "two": "ThunderMetal",
-       "rel": 0.9487
-      },
-      {
-       "two": "PufferElectro",
-       "rel": 0.9368
+       "two": "DawnsBloom",
+       "rel": 0.9496
       }
      ]
     },
@@ -19113,15 +19113,37 @@
       },
       {
        "two": "BranchBladeSong",
-       "rel": 0.9448
+       "rel": 0.9492
       },
       {
-       "two": "AstralVoice",
-       "rel": 0.9321
+       "two": "DawnsBloom",
+       "rel": 0.9337
+      },
+      {
+       "two": "ShadowHarmony",
+       "rel": 0.9337
+      }
+     ]
+    },
+    {
+     "four": "FangedMetal",
+     "rel": 0.948,
+     "twos": [
+      {
+       "two": "WoodpeckerElectro",
+       "rel": 0.948
+      },
+      {
+       "two": "BranchBladeSong",
+       "rel": 0.9425
+      },
+      {
+       "two": "ThunderMetal",
+       "rel": 0.9368
       },
       {
        "two": "PufferElectro",
-       "rel": 0.9272
+       "rel": 0.928
       }
      ]
     },
@@ -19135,103 +19157,81 @@
       },
       {
        "two": "WoodpeckerElectro",
-       "rel": 0.9342
+       "rel": 0.9385
       },
       {
        "two": "BranchBladeSong",
-       "rel": 0.933
+       "rel": 0.9373
       },
       {
-       "two": "PufferElectro",
-       "rel": 0.9202
+       "two": "DawnsBloom",
+       "rel": 0.9267
       }
      ]
     },
     {
      "four": "AstralVoice",
-     "rel": 0.9418,
+     "rel": 0.9365,
      "twos": [
       {
        "two": "WoodpeckerElectro",
-       "rel": 0.9418
-      },
-      {
-       "two": "ThunderMetal",
-       "rel": 0.9367
+       "rel": 0.9365
       },
       {
        "two": "BranchBladeSong",
-       "rel": 0.9363
+       "rel": 0.931
+      },
+      {
+       "two": "ThunderMetal",
+       "rel": 0.9282
       },
       {
        "two": "PufferElectro",
-       "rel": 0.9219
+       "rel": 0.9168
       }
      ]
     },
     {
      "four": "PufferElectro",
-     "rel": 0.9351,
+     "rel": 0.9196,
      "twos": [
       {
-       "two": "ThunderMetal",
-       "rel": 0.9351
+       "two": "WoodpeckerElectro",
+       "rel": 0.9196
       },
       {
-       "two": "WoodpeckerElectro",
-       "rel": 0.9343
+       "two": "ThunderMetal",
+       "rel": 0.9173
       },
       {
        "two": "BranchBladeSong",
-       "rel": 0.9288
+       "rel": 0.9141
       },
       {
-       "two": "AstralVoice",
-       "rel": 0.9203
+       "two": "DawnsBloom",
+       "rel": 0.9014
       }
      ]
     },
     {
-     "four": "ShadowHarmony",
-     "rel": 0.9277,
+     "four": "BranchBladeSong",
+     "rel": 0.8971,
      "twos": [
       {
        "two": "ThunderMetal",
-       "rel": 0.9277
+       "rel": 0.8971
       },
       {
        "two": "WoodpeckerElectro",
-       "rel": 0.9197
+       "rel": 0.8967
       },
       {
-       "two": "BranchBladeSong",
-       "rel": 0.916
+       "two": "DawnsBloom",
+       "rel": 0.8813
       },
       {
-       "two": "PufferElectro",
-       "rel": 0.905
-      }
-     ]
-    },
-    {
-     "four": "ShiningAria",
-     "rel": 0.9047,
-     "twos": [
-      {
-       "two": "WoodpeckerElectro",
-       "rel": 0.9047
-      },
-      {
-       "two": "ThunderMetal",
-       "rel": 0.8995
-      },
-      {
-       "two": "BranchBladeSong",
-       "rel": 0.8994
-      },
-      {
-       "two": "PufferElectro",
-       "rel": 0.8856
+       "two": "ShadowHarmony",
+       "rel": 0.8813
       }
      ]
     }
@@ -19258,11 +19258,11 @@
      },
      {
       "main": "pen_",
-      "rel": 0.9198
+      "rel": 0.9347
      },
      {
       "main": "atk_",
-      "rel": 0.9194
+      "rel": 0.9342
      }
     ],
     "6": [
@@ -19272,11 +19272,11 @@
      },
      {
       "main": "enerRegen_",
-      "rel": 0.9458
+      "rel": 0.9073
      },
      {
       "main": "impact_",
-      "rel": 0.8765
+      "rel": 0.8811
      }
     ]
    },
@@ -19320,12 +19320,12 @@
       },
       {
        "two": "ShockstarDisco",
-       "rel": 0.9529
+       "rel": 0.9544
       }
      ]
     }
    ],
-   "best": 272781.5374822719,
+   "best": 585680.7785739771,
    "mains": {
     "4": "crit_",
     "5": "electric_dmg_",
@@ -19356,8 +19356,8 @@
     ]
    }
   },
-  "freeBest": 362448.1455670889,
-  "guideVsFree": 0.7526
+  "freeBest": 770594.8641449583,
+  "guideVsFree": 0.76
  },
  "Velina": {
   "name": "Velina",

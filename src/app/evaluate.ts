@@ -36,7 +36,7 @@ function energyView(input: ReturnType<typeof buildInput>, detail: BuildDetail, a
   if (!model) return null
   const report = energyReport(model, detail.finals[F.enerRegen])
   const limited = input.rows.some((r) => r.energy)
-  const exIds = new Set(input.rows.filter((r) => r.damageType === 'exSpecial' && (r.kind === 'standard' || r.kind === 'sheer')).map((r) => r.id))
+  const exIds = new Set(input.rows.filter((r) => r.damageType === 'exSpecial' && !r.noEnergy && (r.kind === 'standard' || r.kind === 'sheer')).map((r) => r.id))
   const ex = detail.rows.filter((r) => exIds.has(r.id)).reduce((a, r) => a + r.total, 0)
   const exFull = limited ? ex / Math.max(report.factor, 1e-9) : ex
   const totalFull = detail.total - ex + exFull
