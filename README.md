@@ -104,6 +104,10 @@ Genshin e Star Rail podem entrar como novos pacotes sem mexer no solver.
     padrão: "Atordoar pelo Daze no dano" faz o multiplicador de atordoamento valer só nesse tempo, para o time inteiro, então o Impacto dos
     atordoadores passa a render dano no "Valor no time". Com o cenário padrão o time de referência fica atordoado 45% a 70% do tempo.
     O Daze da Cadeia e da Ultimate não conta (elas acontecem dentro da janela).
+  - **Guia da versão 3.3** (colado em 14/11/2026, citando Prydwen, Mobalytics, Icy Veins e Timesaver; `scripts/build-guia-v33.py` →
+    `data/guiaV33.json`): 1º e 2º set 4p/2p, mains dos espaços 4/5/6 e até 3 times de cada um dos 62 agentes. Entra por último na lista de
+    build recomendada (só acrescenta alternativas; a nota de sets vale 0,9 para um set que só as fontes secundárias listam) e os times viram
+    botões na linha do time de referência, junto com os do Zenlesslab. O time padrão continua o do Game8/Prydwen.
   - **Build recomendada:** os sets 4p/2p e as mains de cada slot que definem as builds de referência do dano vêm do
     Prydwen (`data/prydwenBuilds.json`) e da lista antiga curada, juntas (o Prydwen vem primeiro na ordem; 39 agentes não
     têm 4p na página dele). O eixo "Build recomendada" da nota composta usa as mesmas listas, então os dois eixos concordam.

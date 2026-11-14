@@ -1,0 +1,2272 @@
+{
+ "meta": {
+  "source": "guia colado pelo usuário, versão 3.3 (14/11/2026), citando Prydwen, Mobalytics, Icy Veins e Timesaver"
+ },
+ "agents": {
+  "Soldier0Anby": {
+   "four": [
+    "ShadowHarmony"
+   ],
+   "two": [
+    "HormonePunk",
+    "AstralVoice"
+   ],
+   "mains": {
+    "4": [
+     "crit_",
+     "crit_dmg_"
+    ],
+    "5": [
+     "electric_dmg_",
+     "atk_"
+    ],
+    "6": [
+     "atk_"
+    ]
+   },
+   "teams": [
+    [
+     "OrphieMagus",
+     "Trigger"
+    ],
+    [
+     "Seed",
+     "Trigger"
+    ],
+    [
+     "Pulchra",
+     "Nicole"
+    ]
+   ]
+  },
+  "Anton": {
+   "four": [
+    "ThunderMetal",
+    "PufferElectro"
+   ],
+   "two": [
+    "HormonePunk"
+   ],
+   "mains": {
+    "4": [
+     "crit_",
+     "crit_dmg_"
+    ],
+    "5": [
+     "electric_dmg_"
+    ],
+    "6": [
+     "atk_"
+    ]
+   },
+   "teams": [
+    [
+     "Dialyn",
+     "AstraYao"
+    ],
+    [
+     "Cissia",
+     "AstraYao"
+    ],
+    [
+     "Grace",
+     "AstraYao"
+    ]
+   ]
+  },
+  "Billy": {
+   "four": [
+    "WoodpeckerElectro",
+    "ShadowHarmony"
+   ],
+   "two": [
+    "HormonePunk",
+    "AstralVoice",
+    "BranchBladeSong"
+   ],
+   "mains": {
+    "4": [
+     "crit_",
+     "crit_dmg_"
+    ],
+    "5": [
+     "pen_",
+     "atk_"
+    ],
+    "6": [
+     "atk_"
+    ]
+   },
+   "teams": [
+    [
+     "Dialyn",
+     "Sunna"
+    ],
+    [
+     "Norma",
+     "Sunna"
+    ],
+    [
+     "Norma",
+     "Nicole"
+    ]
+   ]
+  },
+  "Cissia": {
+   "four": [
+    "AstralVoice",
+    "DawnsBloom"
+   ],
+   "two": [
+    "BranchBladeSong"
+   ],
+   "mains": {
+    "4": [
+     "crit_",
+     "crit_dmg_"
+    ],
+    "5": [
+     "electric_dmg_",
+     "atk_"
+    ],
+    "6": [
+     "enerRegen_"
+    ]
+   },
+   "teams": [
+    [
+     "Seed",
+     "AstraYao"
+    ],
+    [
+     "Seed",
+     "Sunna"
+    ],
+    [
+     "Seed",
+     "Nicole"
+    ]
+   ]
+  },
+  "Corin": {
+   "four": [
+    "PufferElectro",
+    "HormonePunk"
+   ],
+   "two": [
+    "BranchBladeSong"
+   ],
+   "mains": {
+    "4": [
+     "crit_"
+    ],
+    "5": [
+     "pen_",
+     "atk_",
+     "physical_dmg_"
+    ],
+    "6": [
+     "atk_"
+    ]
+   },
+   "teams": [
+    [
+     "Dialyn",
+     "AstraYao"
+    ],
+    [
+     "Roxy",
+     "Sunna"
+    ],
+    [
+     "Seed",
+     "AstraYao"
+    ]
+   ]
+  },
+  "Ellen": {
+   "four": [
+    "PufferElectro",
+    "WoodpeckerElectro"
+   ],
+   "two": [
+    "PolarMetal"
+   ],
+   "mains": {
+    "4": [
+     "crit_dmg_"
+    ],
+    "5": [
+     "pen_",
+     "ice_dmg_"
+    ],
+    "6": [
+     "atk_"
+    ]
+   },
+   "teams": [
+    [
+     "Dialyn",
+     "AstraYao"
+    ],
+    [
+     "Lighter",
+     "AstraYao"
+    ],
+    [
+     "Lycaon",
+     "Soukaku"
+    ]
+   ]
+  },
+  "Evelyn": {
+   "four": [
+    "HormonePunk",
+    "PufferElectro",
+    "AstralVoice"
+   ],
+   "two": [],
+   "mains": {
+    "4": [
+     "atk_",
+     "crit_dmg_"
+    ],
+    "5": [
+     "pen_",
+     "fire_dmg_"
+    ],
+    "6": [
+     "atk_"
+    ]
+   },
+   "teams": [
+    [
+     "Lighter",
+     "AstraYao"
+    ],
+    [
+     "Dialyn",
+     "AstraYao"
+    ],
+    [
+     "Koleda",
+     "Lucy"
+    ]
+   ]
+  },
+  "Harumasa": {
+   "four": [
+    "ThunderMetal",
+    "ShadowHarmony"
+   ],
+   "two": [
+    "BranchBladeSong",
+    "WoodpeckerElectro"
+   ],
+   "mains": {
+    "4": [
+     "atk_",
+     "crit_dmg_",
+     "crit_"
+    ],
+    "5": [
+     "atk_",
+     "electric_dmg_"
+    ],
+    "6": [
+     "atk_"
+    ]
+   },
+   "teams": [
+    [
+     "Dialyn",
+     "Rina"
+    ],
+    [
+     "Qingyi",
+     "AstraYao"
+    ],
+    [
+     "Seed",
+     "Trigger"
+    ]
+   ]
+  },
+  "Hugo": {
+   "four": [
+    "HormonePunk",
+    "PufferElectro"
+   ],
+   "two": [
+    "WoodpeckerElectro"
+   ],
+   "mains": {
+    "4": [
+     "crit_dmg_",
+     "crit_"
+    ],
+    "5": [
+     "ice_dmg_",
+     "atk_",
+     "pen_"
+    ],
+    "6": [
+     "atk_"
+    ]
+   },
+   "teams": [
+    [
+     "Dialyn",
+     "Lighter"
+    ],
+    [
+     "Lighter",
+     "Lycaon"
+    ],
+    [
+     "Dialyn",
+     "Lycaon"
+    ]
+   ]
+  },
+  "Nekomata": {
+   "four": [
+    "WoodpeckerElectro",
+    "PufferElectro"
+   ],
+   "two": [
+    "PufferElectro",
+    "WoodpeckerElectro"
+   ],
+   "mains": {
+    "4": [
+     "crit_",
+     "crit_dmg_",
+     "atk_"
+    ],
+    "5": [
+     "pen_",
+     "atk_"
+    ],
+    "6": [
+     "atk_"
+    ]
+   },
+   "teams": [
+    [
+     "Dialyn",
+     "Sunna"
+    ],
+    [
+     "Norma",
+     "Sunna"
+    ],
+    [
+     "Seed",
+     "AstraYao"
+    ]
+   ]
+  },
+  "OrphieMagus": {
+   "four": [
+    "ShadowHarmony",
+    "AstralVoice"
+   ],
+   "two": [
+    "SwingJazz",
+    "MoonlightLullaby"
+   ],
+   "mains": {
+    "4": [
+     "crit_dmg_",
+     "crit_"
+    ],
+    "5": [
+     "fire_dmg_",
+     "atk_"
+    ],
+    "6": [
+     "enerRegen_",
+     "atk_"
+    ]
+   },
+   "teams": [
+    [
+     "Soldier0Anby",
+     "Trigger"
+    ],
+    [
+     "Seed",
+     "Trigger"
+    ],
+    [
+     "Lighter",
+     "Norma"
+    ]
+   ]
+  },
+  "Pyrois": {
+   "four": [
+    "TheSkyAblaze",
+    "PufferElectro"
+   ],
+   "two": [
+    "PufferElectro",
+    "BranchBladeSong"
+   ],
+   "mains": {
+    "4": [
+     "crit_",
+     "crit_dmg_"
+    ],
+    "5": [
+     "pen_",
+     "ether_dmg_"
+    ],
+    "6": [
+     "atk_"
+    ]
+   },
+   "teams": [
+    [
+     "Dialyn",
+     "Sunna"
+    ],
+    [
+     "Norma",
+     "Sunna"
+    ],
+    [
+     "Roxy",
+     "AstraYao"
+    ]
+   ]
+  },
+  "Seed": {
+   "four": [
+    "DawnsBloom",
+    "WoodpeckerElectro"
+   ],
+   "two": [
+    "BranchBladeSong",
+    "WoodpeckerElectro"
+   ],
+   "mains": {
+    "4": [
+     "crit_dmg_",
+     "crit_"
+    ],
+    "5": [
+     "pen_",
+     "atk_",
+     "electric_dmg_"
+    ],
+    "6": [
+     "atk_"
+    ]
+   },
+   "teams": [
+    [
+     "Cissia",
+     "AstraYao"
+    ],
+    [
+     "OrphieMagus",
+     "Trigger"
+    ],
+    [
+     "Soldier0Anby",
+     "Trigger"
+    ]
+   ]
+  },
+  "Severian": {
+   "four": [
+    "DawnsBloom",
+    "WoodpeckerElectro",
+    "PufferElectro"
+   ],
+   "two": [
+    "PufferElectro"
+   ],
+   "mains": {
+    "4": [
+     "crit_"
+    ],
+    "5": [
+     "pen_",
+     "wind_dmg_",
+     "atk_"
+    ],
+    "6": [
+     "atk_"
+    ]
+   },
+   "teams": [
+    [
+     "Norma",
+     "Sunna"
+    ],
+    [
+     "Roxy",
+     "Sunna"
+    ],
+    [
+     "Dialyn",
+     "Sunna"
+    ]
+   ]
+  },
+  "Sigrid": {
+   "four": [
+    "HormonePunk",
+    "PufferElectro",
+    "DawnsBloom"
+   ],
+   "two": [
+    "BranchBladeSong"
+   ],
+   "mains": {
+    "4": [
+     "crit_dmg_",
+     "atk_"
+    ],
+    "5": [
+     "pen_"
+    ],
+    "6": [
+     "atk_"
+    ]
+   },
+   "teams": [
+    [
+     "Norma",
+     "Sunna"
+    ],
+    [
+     "Dialyn",
+     "Sunna"
+    ],
+    [
+     "Roxy",
+     "AstraYao"
+    ]
+   ]
+  },
+  "Soldier11": {
+   "four": [
+    "PufferElectro",
+    "WoodpeckerElectro",
+    "DawnsBloom"
+   ],
+   "two": [
+    "PufferElectro"
+   ],
+   "mains": {
+    "4": [
+     "crit_",
+     "atk_",
+     "crit_dmg_"
+    ],
+    "5": [
+     "pen_",
+     "atk_"
+    ],
+    "6": [
+     "atk_"
+    ]
+   },
+   "teams": [
+    [
+     "Dialyn",
+     "OrphieMagus"
+    ],
+    [
+     "Norma",
+     "AstraYao"
+    ],
+    [
+     "Lighter",
+     "AstraYao"
+    ]
+   ]
+  },
+  "YeShunguang": {
+   "four": [
+    "WhiteWaterBallad"
+   ],
+   "two": [
+    "PufferElectro",
+    "BranchBladeSong",
+    "AstralVoice"
+   ],
+   "mains": {
+    "4": [
+     "crit_dmg_",
+     "atk_"
+    ],
+    "5": [
+     "pen_",
+     "physical_dmg_"
+    ],
+    "6": [
+     "atk_"
+    ]
+   },
+   "teams": [
+    [
+     "Dialyn",
+     "Zhao"
+    ],
+    [
+     "Dialyn",
+     "AstraYao"
+    ],
+    [
+     "Seed",
+     "Zhao"
+    ]
+   ]
+  },
+  "ZhuYuan": {
+   "four": [
+    "ChaoticMetal",
+    "PufferElectro"
+   ],
+   "two": [
+    "WoodpeckerElectro",
+    "BranchBladeSong"
+   ],
+   "mains": {
+    "4": [
+     "crit_dmg_",
+     "crit_"
+    ],
+    "5": [
+     "atk_",
+     "ether_dmg_",
+     "pen_"
+    ],
+    "6": [
+     "atk_"
+    ]
+   },
+   "teams": [
+    [
+     "Dialyn",
+     "Sunna"
+    ],
+    [
+     "Norma",
+     "Sunna"
+    ],
+    [
+     "Trigger",
+     "Nicole"
+    ]
+   ]
+  },
+  "Alice": {
+   "four": [
+    "FangedMetal",
+    "HormonePunk"
+   ],
+   "two": [
+    "PhaethonsMelody"
+   ],
+   "mains": {
+    "4": [
+     "anomProf",
+     "atk_"
+    ],
+    "5": [
+     "pen_",
+     "physical_dmg_"
+    ],
+    "6": [
+     "anomMas_"
+    ]
+   },
+   "teams": [
+    [
+     "Remielle",
+     "Velina"
+    ],
+    [
+     "NangongYu",
+     "Yuzuha"
+    ],
+    [
+     "Jane",
+     "Yuzuha"
+    ]
+   ]
+  },
+  "Aria": {
+   "four": [
+    "PhaethonsMelody",
+    "ShiningAria"
+   ],
+   "two": [
+    "ShiningAria",
+    "FreedomBlues",
+    "ChaosJazz"
+   ],
+   "mains": {
+    "4": [
+     "anomProf"
+    ],
+    "5": [
+     "ether_dmg_",
+     "atk_",
+     "pen_"
+    ],
+    "6": [
+     "anomMas_"
+    ]
+   },
+   "teams": [
+    [
+     "Remielle",
+     "Velina"
+    ],
+    [
+     "NangongYu",
+     "Sunna"
+    ],
+    [
+     "Velina",
+     "Yuzuha"
+    ]
+   ]
+  },
+  "Burnice": {
+   "four": [
+    "FreedomBlues",
+    "ChaosJazz"
+   ],
+   "two": [
+    "SwingJazz",
+    "MoonlightLullaby"
+   ],
+   "mains": {
+    "4": [
+     "anomProf"
+    ],
+    "5": [
+     "pen_",
+     "fire_dmg_"
+    ],
+    "6": [
+     "anomMas_"
+    ]
+   },
+   "teams": [
+    [
+     "Remielle",
+     "Velina"
+    ],
+    [
+     "Velina",
+     "Yuzuha"
+    ],
+    [
+     "Miyabi",
+     "Yuzuha"
+    ]
+   ]
+  },
+  "Grace": {
+   "four": [
+    "ThunderMetal",
+    "ChaosJazz"
+   ],
+   "two": [
+    "PufferElectro",
+    "PhaethonsMelody"
+   ],
+   "mains": {
+    "4": [
+     "anomProf",
+     "atk_"
+    ],
+    "5": [
+     "pen_",
+     "electric_dmg_",
+     "atk_"
+    ],
+    "6": [
+     "anomMas_"
+    ]
+   },
+   "teams": [
+    [
+     "Remielle",
+     "Velina"
+    ],
+    [
+     "Velina",
+     "Yuzuha"
+    ],
+    [
+     "Remielle",
+     "Burnice"
+    ]
+   ]
+  },
+  "Jane": {
+   "four": [
+    "FangedMetal"
+   ],
+   "two": [
+    "PufferElectro",
+    "PhaethonsMelody"
+   ],
+   "mains": {
+    "4": [
+     "anomProf"
+    ],
+    "5": [
+     "pen_",
+     "physical_dmg_"
+    ],
+    "6": [
+     "anomMas_"
+    ]
+   },
+   "teams": [
+    [
+     "Remielle",
+     "Velina"
+    ],
+    [
+     "Velina",
+     "Yuzuha"
+    ],
+    [
+     "Alice",
+     "Yuzuha"
+    ]
+   ]
+  },
+  "Miyabi": {
+   "four": [
+    "BranchBladeSong",
+    "WoodpeckerElectro"
+   ],
+   "two": [
+    "PolarMetal"
+   ],
+   "mains": {
+    "4": [
+     "crit_",
+     "atk_"
+    ],
+    "5": [
+     "ice_dmg_",
+     "atk_"
+    ],
+    "6": [
+     "atk_"
+    ]
+   },
+   "teams": [
+    [
+     "NangongYu",
+     "Yuzuha"
+    ],
+    [
+     "Remielle",
+     "Velina"
+    ],
+    [
+     "Yuzuha",
+     "Soukaku"
+    ]
+   ]
+  },
+  "Phoenix": {
+   "four": [
+    "FreedomBlues",
+    "ChaosJazz",
+    "FeatheredFate"
+   ],
+   "two": [
+    "PhaethonsMelody"
+   ],
+   "mains": {
+    "4": [
+     "anomProf"
+    ],
+    "5": [
+     "fire_dmg_",
+     "pen_"
+    ],
+    "6": [
+     "anomMas_"
+    ]
+   },
+   "teams": [
+    [
+     "Remielle",
+     "Velina"
+    ],
+    [
+     "Velina",
+     "Yuzuha"
+    ],
+    [
+     "NangongYu",
+     "Yuzuha"
+    ]
+   ]
+  },
+  "Piper": {
+   "four": [
+    "FangedMetal"
+   ],
+   "two": [
+    "PhaethonsMelody",
+    "PufferElectro"
+   ],
+   "mains": {
+    "4": [
+     "anomProf"
+    ],
+    "5": [
+     "pen_",
+     "atk_",
+     "physical_dmg_"
+    ],
+    "6": [
+     "anomMas_"
+    ]
+   },
+   "teams": [
+    [
+     "Remielle",
+     "Velina"
+    ],
+    [
+     "Velina",
+     "Yuzuha"
+    ],
+    [
+     "Vivian",
+     "Yuzuha"
+    ]
+   ]
+  },
+  "Promeia": {
+   "four": [
+    "NotesFromTheChained"
+   ],
+   "two": [
+    "PhaethonsMelody",
+    "FreedomBlues"
+   ],
+   "mains": {
+    "4": [
+     "anomProf"
+    ],
+    "5": [
+     "ice_dmg_",
+     "atk_",
+     "pen_"
+    ],
+    "6": [
+     "anomMas_"
+    ]
+   },
+   "teams": [
+    [
+     "Remielle",
+     "Velina"
+    ],
+    [
+     "Vivian",
+     "Yuzuha"
+    ],
+    [
+     "NangongYu",
+     "Yuzuha"
+    ]
+   ]
+  },
+  "Remielle": {
+   "four": [
+    "FeatheredFate"
+   ],
+   "two": [
+    "AstralVoice",
+    "HormonePunk",
+    "FreedomBlues",
+    "ChaosJazz"
+   ],
+   "mains": {
+    "4": [
+     "anomProf"
+    ],
+    "5": [
+     "atk_"
+    ],
+    "6": [
+     "atk_"
+    ]
+   },
+   "teams": [
+    [
+     "Phoenix",
+     "Velina"
+    ],
+    [
+     "Burnice",
+     "Velina"
+    ],
+    [
+     "Promeia",
+     "Vivian"
+    ]
+   ]
+  },
+  "Velina": {
+   "four": [
+    "WutheringSalon"
+   ],
+   "two": [
+    "MoonlightLullaby",
+    "SwingJazz"
+   ],
+   "mains": {
+    "4": [
+     "anomProf"
+    ],
+    "5": [
+     "pen_",
+     "wind_dmg_"
+    ],
+    "6": [
+     "enerRegen_"
+    ]
+   },
+   "teams": [
+    [
+     "Remielle",
+     "Phoenix"
+    ],
+    [
+     "Remielle",
+     "Burnice"
+    ],
+    [
+     "Yuzuha",
+     "Phoenix"
+    ]
+   ]
+  },
+  "Vivian": {
+   "four": [
+    "PhaethonsMelody"
+   ],
+   "two": [
+    "ChaoticMetal",
+    "FreedomBlues",
+    "ChaosJazz"
+   ],
+   "mains": {
+    "4": [
+     "anomProf"
+    ],
+    "5": [
+     "ether_dmg_",
+     "pen_",
+     "atk_"
+    ],
+    "6": [
+     "anomMas_"
+    ]
+   },
+   "teams": [
+    [
+     "Miyabi",
+     "Yuzuha"
+    ],
+    [
+     "Remielle",
+     "Phoenix"
+    ],
+    [
+     "Promeia",
+     "Yuzuha"
+    ]
+   ]
+  },
+  "Yanagi": {
+   "four": [
+    "ChaosJazz",
+    "FeatheredFate",
+    "FreedomBlues"
+   ],
+   "two": [
+    "PufferElectro"
+   ],
+   "mains": {
+    "4": [
+     "anomProf"
+    ],
+    "5": [
+     "pen_",
+     "electric_dmg_"
+    ],
+    "6": [
+     "anomMas_",
+     "atk_"
+    ]
+   },
+   "teams": [
+    [
+     "Miyabi",
+     "Yuzuha"
+    ],
+    [
+     "Remielle",
+     "Velina"
+    ],
+    [
+     "NangongYu",
+     "Yuzuha"
+    ]
+   ]
+  },
+  "Anby": {
+   "four": [
+    "KingOfTheSummit",
+    "AstralVoice"
+   ],
+   "two": [
+    "ShockstarDisco",
+    "KingOfTheSummit"
+   ],
+   "mains": {
+    "4": [
+     "crit_",
+     "crit_dmg_"
+    ],
+    "5": [
+     "electric_dmg_",
+     "atk_"
+    ],
+    "6": [
+     "impact_"
+    ]
+   },
+   "teams": [
+    [
+     "Harumasa",
+     "Rina"
+    ],
+    [
+     "ZhuYuan",
+     "Nicole"
+    ],
+    [
+     "Nekomata",
+     "Nicole"
+    ]
+   ]
+  },
+  "Dialyn": {
+   "four": [
+    "KingOfTheSummit"
+   ],
+   "two": [
+    "WoodpeckerElectro",
+    "SwingJazz"
+   ],
+   "mains": {
+    "4": [
+     "crit_"
+    ],
+    "5": [
+     "atk_",
+     "physical_dmg_",
+     "pen_"
+    ],
+    "6": [
+     "enerRegen_"
+    ]
+   },
+   "teams": [
+    [
+     "YeShunguang",
+     "Sunna"
+    ],
+    [
+     "YeShunguang",
+     "Zhao"
+    ],
+    [
+     "Evelyn",
+     "Sunna"
+    ]
+   ]
+  },
+  "JuFufu": {
+   "four": [
+    "KingOfTheSummit",
+    "SwingJazz"
+   ],
+   "two": [
+    "ShockstarDisco",
+    "KingOfTheSummit"
+   ],
+   "mains": {
+    "4": [
+     "crit_",
+     "atk_"
+    ],
+    "5": [
+     "atk_"
+    ],
+    "6": [
+     "impact_",
+     "atk_"
+    ]
+   },
+   "teams": [
+    [
+     "Yixuan",
+     "Lucia"
+    ],
+    [
+     "Evelyn",
+     "AstraYao"
+    ],
+    [
+     "Soldier0Anby",
+     "OrphieMagus"
+    ]
+   ]
+  },
+  "Koleda": {
+   "four": [
+    "KingOfTheSummit",
+    "AstralVoice"
+   ],
+   "two": [
+    "ShockstarDisco",
+    "KingOfTheSummit"
+   ],
+   "mains": {
+    "4": [
+     "crit_",
+     "crit_dmg_"
+    ],
+    "5": [
+     "fire_dmg_",
+     "atk_"
+    ],
+    "6": [
+     "impact_"
+    ]
+   },
+   "teams": [
+    [
+     "Claret",
+     "Rina"
+    ],
+    [
+     "Yixuan",
+     "Lucia"
+    ],
+    [
+     "Evelyn",
+     "AstraYao"
+    ]
+   ]
+  },
+  "Lighter": {
+   "four": [
+    "KingOfTheSummit",
+    "AstralVoice"
+   ],
+   "two": [
+    "ShockstarDisco",
+    "KingOfTheSummit"
+   ],
+   "mains": {
+    "4": [
+     "crit_",
+     "crit_dmg_"
+    ],
+    "5": [
+     "atk_",
+     "fire_dmg_",
+     "pen_"
+    ],
+    "6": [
+     "impact_"
+    ]
+   },
+   "teams": [
+    [
+     "Ellen",
+     "AstraYao"
+    ],
+    [
+     "Sigrid",
+     "AstraYao"
+    ],
+    [
+     "Hugo",
+     "Lycaon"
+    ]
+   ]
+  },
+  "Lycaon": {
+   "four": [
+    "KingOfTheSummit",
+    "AstralVoice"
+   ],
+   "two": [
+    "ShockstarDisco",
+    "KingOfTheSummit"
+   ],
+   "mains": {
+    "4": [
+     "crit_",
+     "crit_dmg_"
+    ],
+    "5": [
+     "ice_dmg_",
+     "atk_"
+    ],
+    "6": [
+     "impact_"
+    ]
+   },
+   "teams": [
+    [
+     "Claret",
+     "Rina"
+    ],
+    [
+     "Yidhari",
+     "Lucia"
+    ],
+    [
+     "Miyabi",
+     "Soukaku"
+    ]
+   ]
+  },
+  "NangongYu": {
+   "four": [
+    "PhaethonsMelody",
+    "FreedomBlues"
+   ],
+   "two": [
+    "ShiningAria",
+    "PhaethonsMelody"
+   ],
+   "mains": {
+    "4": [
+     "anomProf"
+    ],
+    "5": [
+     "ether_dmg_",
+     "atk_",
+     "pen_"
+    ],
+    "6": [
+     "anomMas_"
+    ]
+   },
+   "teams": [
+    [
+     "Miyabi",
+     "Yuzuha"
+    ],
+    [
+     "Aria",
+     "Sunna"
+    ],
+    [
+     "Promeia",
+     "Yuzuha"
+    ]
+   ]
+  },
+  "Norma": {
+   "four": [
+    "KingOfTheSummit",
+    "AstralVoice"
+   ],
+   "two": [
+    "WoodpeckerElectro"
+   ],
+   "mains": {
+    "4": [
+     "crit_"
+    ],
+    "5": [
+     "fire_dmg_",
+     "pen_"
+    ],
+    "6": [
+     "enerRegen_",
+     "impact_"
+    ]
+   },
+   "teams": [
+    [
+     "Claret",
+     "Rina"
+    ],
+    [
+     "Sigrid",
+     "Sunna"
+    ],
+    [
+     "Hugo",
+     "Lighter"
+    ]
+   ]
+  },
+  "Pulchra": {
+   "four": [
+    "KingOfTheSummit",
+    "AstralVoice"
+   ],
+   "two": [
+    "ShockstarDisco"
+   ],
+   "mains": {
+    "4": [
+     "crit_",
+     "crit_dmg_"
+    ],
+    "5": [
+     "atk_",
+     "physical_dmg_"
+    ],
+    "6": [
+     "impact_"
+    ]
+   },
+   "teams": [
+    [
+     "Soldier0Anby",
+     "Trigger"
+    ],
+    [
+     "Yixuan",
+     "Lucia"
+    ],
+    [
+     "Nekomata",
+     "Sunna"
+    ]
+   ]
+  },
+  "Qingyi": {
+   "four": [
+    "KingOfTheSummit",
+    "AstralVoice"
+   ],
+   "two": [
+    "ShockstarDisco"
+   ],
+   "mains": {
+    "4": [
+     "crit_",
+     "crit_dmg_"
+    ],
+    "5": [
+     "electric_dmg_",
+     "atk_"
+    ],
+    "6": [
+     "impact_"
+    ]
+   },
+   "teams": [
+    [
+     "Claret",
+     "Rina"
+    ],
+    [
+     "Harumasa",
+     "AstraYao"
+    ],
+    [
+     "ZhuYuan",
+     "Nicole"
+    ]
+   ]
+  },
+  "Roxy": {
+   "four": [
+    "KingOfTheSummit",
+    "AstralVoice"
+   ],
+   "two": [
+    "MoonlightLullaby",
+    "SwingJazz"
+   ],
+   "mains": {
+    "4": [
+     "crit_"
+    ],
+    "5": [
+     "pen_",
+     "wind_dmg_",
+     "atk_"
+    ],
+    "6": [
+     "enerRegen_"
+    ]
+   },
+   "teams": [
+    [
+     "Claret",
+     "Rina"
+    ],
+    [
+     "Sigrid",
+     "Sunna"
+    ],
+    [
+     "Yixuan",
+     "Lucia"
+    ]
+   ]
+  },
+  "Trigger": {
+   "four": [
+    "KingOfTheSummit",
+    "AstralVoice"
+   ],
+   "two": [
+    "ShockstarDisco"
+   ],
+   "mains": {
+    "4": [
+     "crit_"
+    ],
+    "5": [
+     "electric_dmg_",
+     "atk_"
+    ],
+    "6": [
+     "impact_"
+    ]
+   },
+   "teams": [
+    [
+     "Claret",
+     "Rina"
+    ],
+    [
+     "Soldier0Anby",
+     "OrphieMagus"
+    ],
+    [
+     "Cissia",
+     "Seed"
+    ]
+   ]
+  },
+  "AstraYao": {
+   "four": [
+    "AstralVoice",
+    "MoonlightLullaby"
+   ],
+   "two": [
+    "HormonePunk"
+   ],
+   "mains": {
+    "4": [
+     "atk_"
+    ],
+    "5": [
+     "atk_"
+    ],
+    "6": [
+     "enerRegen_",
+     "atk_"
+    ]
+   },
+   "teams": [
+    [
+     "Evelyn",
+     "Lighter"
+    ],
+    [
+     "YeShunguang",
+     "Dialyn"
+    ],
+    [
+     "Miyabi",
+     "Nicole"
+    ]
+   ]
+  },
+  "Lucia": {
+   "four": [
+    "MoonlightLullaby"
+   ],
+   "two": [
+    "YunkuiTales"
+   ],
+   "mains": {
+    "4": [
+     "hp_"
+    ],
+    "5": [
+     "hp_"
+    ],
+    "6": [
+     "hp_"
+    ]
+   },
+   "teams": [
+    [
+     "Yixuan",
+     "Dialyn"
+    ],
+    [
+     "Yidhari",
+     "Lycaon"
+    ],
+    [
+     "Yixuan",
+     "JuFufu"
+    ]
+   ]
+  },
+  "Lucy": {
+   "four": [
+    "MoonlightLullaby",
+    "AstralVoice"
+   ],
+   "two": [
+    "AstralVoice",
+    "HormonePunk"
+   ],
+   "mains": {
+    "4": [
+     "atk_",
+     "crit_"
+    ],
+    "5": [
+     "atk_"
+    ],
+    "6": [
+     "enerRegen_",
+     "atk_"
+    ]
+   },
+   "teams": [
+    [
+     "Burnice",
+     "Piper"
+    ],
+    [
+     "Evelyn",
+     "Lighter"
+    ],
+    [
+     "Soldier11",
+     "Koleda"
+    ]
+   ]
+  },
+  "Nicole": {
+   "four": [
+    "MoonlightLullaby",
+    "AstralVoice"
+   ],
+   "two": [
+    "AstralVoice",
+    "HormonePunk"
+   ],
+   "mains": {
+    "4": [
+     "atk_",
+     "anomProf"
+    ],
+    "5": [
+     "ether_dmg_",
+     "atk_"
+    ],
+    "6": [
+     "enerRegen_",
+     "atk_"
+    ]
+   },
+   "teams": [
+    [
+     "Miyabi",
+     "AstraYao"
+    ],
+    [
+     "Pyrois",
+     "Roxy"
+    ],
+    [
+     "Claret",
+     "Trigger"
+    ]
+   ]
+  },
+  "Rina": {
+   "four": [
+    "MoonlightLullaby"
+   ],
+   "two": [
+    "PufferElectro"
+   ],
+   "mains": {
+    "4": [
+     "atk_",
+     "anomProf",
+     "crit_"
+    ],
+    "5": [
+     "pen_"
+    ],
+    "6": [
+     "enerRegen_"
+    ]
+   },
+   "teams": [
+    [
+     "Claret",
+     "Roxy"
+    ],
+    [
+     "Sigrid",
+     "Norma"
+    ],
+    [
+     "Yanagi",
+     "Harumasa"
+    ]
+   ]
+  },
+  "Soukaku": {
+   "four": [
+    "FreedomBlues",
+    "MoonlightLullaby"
+   ],
+   "two": [
+    "AstralVoice",
+    "HormonePunk"
+   ],
+   "mains": {
+    "4": [
+     "atk_",
+     "crit_"
+    ],
+    "5": [
+     "atk_",
+     "ice_dmg_"
+    ],
+    "6": [
+     "enerRegen_",
+     "atk_"
+    ]
+   },
+   "teams": [
+    [
+     "Miyabi",
+     "Yuzuha"
+    ],
+    [
+     "Miyabi",
+     "Lycaon"
+    ],
+    [
+     "Ellen",
+     "Lycaon"
+    ]
+   ]
+  },
+  "Sunna": {
+   "four": [
+    "MoonlightLullaby"
+   ],
+   "two": [
+    "SwingJazz",
+    "AstralVoice",
+    "HormonePunk"
+   ],
+   "mains": {
+    "4": [
+     "atk_"
+    ],
+    "5": [
+     "atk_"
+    ],
+    "6": [
+     "enerRegen_"
+    ]
+   },
+   "teams": [
+    [
+     "YeShunguang",
+     "Zhao"
+    ],
+    [
+     "Sigrid",
+     "Norma"
+    ],
+    [
+     "Aria",
+     "NangongYu"
+    ]
+   ]
+  },
+  "Yuzuha": {
+   "four": [
+    "MoonlightLullaby",
+    "AstralVoice"
+   ],
+   "two": [
+    "AstralVoice",
+    "HormonePunk"
+   ],
+   "mains": {
+    "4": [
+     "atk_",
+     "anomProf"
+    ],
+    "5": [
+     "atk_",
+     "pen_"
+    ],
+    "6": [
+     "anomMas_",
+     "atk_"
+    ]
+   },
+   "teams": [
+    [
+     "Miyabi",
+     "Soukaku"
+    ],
+    [
+     "Alice",
+     "Vivian"
+    ],
+    [
+     "Velina",
+     "Piper"
+    ]
+   ]
+  },
+  "Banyue": {
+   "four": [
+    "YunkuiTales"
+   ],
+   "two": [
+    "WoodpeckerElectro",
+    "BranchBladeSong"
+   ],
+   "mains": {
+    "4": [
+     "crit_dmg_",
+     "crit_"
+    ],
+    "5": [
+     "fire_dmg_",
+     "hp_"
+    ],
+    "6": [
+     "hp_"
+    ]
+   },
+   "teams": [
+    [
+     "Dialyn",
+     "Lucia"
+    ],
+    [
+     "JuFufu",
+     "Lucia"
+    ],
+    [
+     "Dialyn",
+     "PanYinhu"
+    ]
+   ]
+  },
+  "StarlightBilly": {
+   "four": [
+    "YunkuiTales"
+   ],
+   "two": [
+    "WoodpeckerElectro",
+    "BranchBladeSong"
+   ],
+   "mains": {
+    "4": [
+     "crit_",
+     "crit_dmg_",
+     "hp_"
+    ],
+    "5": [
+     "physical_dmg_",
+     "hp_"
+    ],
+    "6": [
+     "hp_"
+    ]
+   },
+   "teams": [
+    [
+     "Dialyn",
+     "Lucia"
+    ],
+    [
+     "JuFufu",
+     "Lucia"
+    ],
+    [
+     "Dialyn",
+     "PanYinhu"
+    ]
+   ]
+  },
+  "Manato": {
+   "four": [
+    "YunkuiTales"
+   ],
+   "two": [
+    "WoodpeckerElectro",
+    "BranchBladeSong"
+   ],
+   "mains": {
+    "4": [
+     "crit_",
+     "crit_dmg_"
+    ],
+    "5": [
+     "fire_dmg_",
+     "hp_"
+    ],
+    "6": [
+     "hp_"
+    ]
+   },
+   "teams": [
+    [
+     "Dialyn",
+     "Lucia"
+    ],
+    [
+     "Norma",
+     "Lucia"
+    ],
+    [
+     "JuFufu",
+     "PanYinhu"
+    ]
+   ]
+  },
+  "Yidhari": {
+   "four": [
+    "YunkuiTales"
+   ],
+   "two": [
+    "WoodpeckerElectro",
+    "BranchBladeSong"
+   ],
+   "mains": {
+    "4": [
+     "crit_",
+     "crit_dmg_"
+    ],
+    "5": [
+     "ice_dmg_",
+     "hp_"
+    ],
+    "6": [
+     "hp_"
+    ]
+   },
+   "teams": [
+    [
+     "Dialyn",
+     "Lucia"
+    ],
+    [
+     "Lycaon",
+     "Lucia"
+    ],
+    [
+     "JuFufu",
+     "PanYinhu"
+    ]
+   ]
+  },
+  "Yixuan": {
+   "four": [
+    "YunkuiTales"
+   ],
+   "two": [
+    "WoodpeckerElectro",
+    "BranchBladeSong"
+   ],
+   "mains": {
+    "4": [
+     "crit_dmg_",
+     "crit_"
+    ],
+    "5": [
+     "ether_dmg_",
+     "hp_"
+    ],
+    "6": [
+     "hp_"
+    ]
+   },
+   "teams": [
+    [
+     "Dialyn",
+     "Lucia"
+    ],
+    [
+     "JuFufu",
+     "Lucia"
+    ],
+    [
+     "JuFufu",
+     "PanYinhu"
+    ]
+   ]
+  },
+  "Ben": {
+   "four": [
+    "InfernoMetal",
+    "WoodpeckerElectro",
+    "PufferElectro"
+   ],
+   "two": [
+    "WoodpeckerElectro",
+    "BranchBladeSong"
+   ],
+   "mains": {
+    "4": [
+     "crit_",
+     "crit_dmg_"
+    ],
+    "5": [
+     "fire_dmg_",
+     "pen_"
+    ],
+    "6": [
+     "atk_"
+    ]
+   },
+   "teams": [
+    [
+     "OrphieMagus",
+     "Norma"
+    ],
+    [
+     "Claret",
+     "Koleda"
+    ]
+   ]
+  },
+  "Caesar": {
+   "four": [
+    "AstralVoice",
+    "ProtoPunk"
+   ],
+   "two": [
+    "ShockstarDisco"
+   ],
+   "mains": {
+    "4": [
+     "crit_",
+     "anomProf"
+    ],
+    "5": [
+     "physical_dmg_",
+     "atk_",
+     "pen_"
+    ],
+    "6": [
+     "impact_"
+    ]
+   },
+   "teams": [
+    [
+     "YeShunguang",
+     "Zhao"
+    ],
+    [
+     "Yixuan",
+     "Lucia"
+    ],
+    [
+     "Claret",
+     "Rina"
+    ]
+   ]
+  },
+  "PanYinhu": {
+   "four": [
+    "AstralVoice",
+    "ProtoPunk",
+    "SwingJazz"
+   ],
+   "two": [
+    "HormonePunk"
+   ],
+   "mains": {
+    "4": [
+     "crit_",
+     "crit_dmg_",
+     "atk_"
+    ],
+    "5": [
+     "physical_dmg_",
+     "atk_"
+    ],
+    "6": [
+     "atk_"
+    ]
+   },
+   "teams": [
+    [
+     "Yixuan",
+     "Lucia"
+    ],
+    [
+     "StarlightBilly",
+     "Dialyn"
+    ],
+    [
+     "Banyue",
+     "Dialyn"
+    ]
+   ]
+  },
+  "Seth": {
+   "four": [
+    "AstralVoice",
+    "SwingJazz",
+    "ProtoPunk",
+    "FreedomBlues"
+   ],
+   "two": [
+    "SwingJazz"
+   ],
+   "mains": {
+    "4": [
+     "atk_",
+     "anomProf"
+    ],
+    "5": [
+     "atk_",
+     "electric_dmg_"
+    ],
+    "6": [
+     "enerRegen_",
+     "anomMas_"
+    ]
+   },
+   "teams": [
+    [
+     "Cissia",
+     "AstraYao"
+    ],
+    [
+     "Jane",
+     "Remielle"
+    ],
+    [
+     "NangongYu",
+     "Sunna"
+    ]
+   ]
+  },
+  "Zhao": {
+   "four": [
+    "BunnyInWonderland",
+    "AstralVoice",
+    "ProtoPunk",
+    "SwingJazz"
+   ],
+   "two": [
+    "YunkuiTales"
+   ],
+   "mains": {
+    "4": [
+     "hp_"
+    ],
+    "5": [
+     "hp_"
+    ],
+    "6": [
+     "enerRegen_",
+     "hp_"
+    ]
+   },
+   "teams": [
+    [
+     "YeShunguang",
+     "Sunna"
+    ],
+    [
+     "YeShunguang",
+     "Dialyn"
+    ],
+    [
+     "Seed",
+     "YeShunguang"
+    ]
+   ]
+  },
+  "Claret": {
+   "four": [
+    "ThornedRose"
+   ],
+   "two": [
+    "PufferElectro",
+    "WoodpeckerElectro",
+    "SoulRock",
+    "BranchBladeSong"
+   ],
+   "mains": {
+    "4": [
+     "crit_"
+    ],
+    "5": [
+     "pen_"
+    ],
+    "6": [
+     "def_"
+    ]
+   },
+   "teams": [
+    [
+     "Roxy",
+     "Rina"
+    ],
+    [
+     "Norma",
+     "Rina"
+    ],
+    [
+     "Roxy",
+     "Norma"
+    ]
+   ]
+  }
+ }
+}

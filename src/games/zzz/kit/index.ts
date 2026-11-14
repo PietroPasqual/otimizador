@@ -87,6 +87,7 @@ export interface RecommendedBuild extends Recommended {
 }
 
 import prydwenJson from '../data/prydwenBuilds.json'
+import guiaJson from '../data/guiaV33.json'
 import zenlesslabJson from '../data/zenlesslabBuilds.json'
 
 const RECOMMENDED = recommendedJson as unknown as Record<string, RecommendedBuild>
@@ -109,6 +110,27 @@ export interface ZenlesslabEntry {
 const ZENLESSLAB = zenlesslabJson as unknown as Record<string, ZenlesslabEntry>
 export const zenlesslabFor = (agentKey: string): ZenlesslabEntry | null => ZENLESSLAB[agentKey] ?? null
 
+/** Guia da versão 3.3 (data/guiaV33.json, scripts/build-guia-v33.py): 1º e 2º sets, mains dos espaços 4/5/6 e times de todos os agentes. */
+interface GuiaEntry {
+  four: string[]
+  two: string[]
+  mains: Record<'4' | '5' | '6', string[]>
+  teams: string[][]
+}
+const GUIA = (guiaJson as unknown as { agents: Record<string, GuiaEntry> }).agents
+export const guiaFor = (agentKey: string): GuiaEntry | null => GUIA[agentKey] ?? null
+
+/** Sets que as fontes secundárias (Zenlesslab e o guia 3.3) listam, para a nota de sets. */
+export function secondarySets(agentKey: string): { four: Set<string>; two: Set<string> } {
+  const z = ZENLESSLAB[agentKey]?.discs ?? []
+  const g = GUIA[agentKey]
+  return { four: new Set([...z.flatMap((d) => d.four), ...(g?.four ?? [])]), two: new Set([...z.flatMap((d) => d.two), ...(g?.two ?? [])]) }
+}
+
+/** Times do guia 3.3 para o agente (só agentes que existem no projeto). */
+export const guideTeams = (agentKey: string) =>
+  (GUIA[agentKey]?.teams ?? []).map((t) => ({ label: 'Guia 3.3', bangboo: [] as string[], mates: t.filter((k) => k !== agentKey && AGENT_BY_KEY[k]).slice(0, 2) })).filter((t) => t.mates.length > 0)
+
 /** Colegas de cada time do Zenlesslab para o agente (sem ele, no máximo 2, só agentes que existem no projeto). */
 export function zenlesslabTeams(agentKey: string) {
   return (ZENLESSLAB[agentKey]?.teams ?? [])
@@ -129,7 +151,7 @@ export function zenlesslabTeams(agentKey: string) {
 const PINNED_MAINS: Record<string, Partial<Record<'4' | '5' | '6', string>>> = { Anby: { '6': 'impact_' } }
 
 export function recommendedFor(agentKey: string): RecommendedBuild | null {
-  const rec = mergedRecommended(agentKey)
+  const rec = withGuide(agentKey, mergedRecommended(agentKey))
   const pin = PINNED_MAINS[agentKey]
   if (!rec || !pin) return rec
   const mains = { ...rec.mains }
@@ -138,6 +160,22 @@ export function recommendedFor(agentKey: string): RecommendedBuild | null {
     if (m && (rec.mains[slot] as string[]).includes(m)) mains[slot] = [m] as RecommendedBuild['mains']['4']
   }
   return { ...rec, mains }
+}
+
+/** O guia 3.3 entra por último, só acrescentando alternativas. */
+function withGuide(agentKey: string, base: RecommendedBuild | null): RecommendedBuild | null {
+  const g = GUIA[agentKey]
+  if (!g) return base
+  const mains = { '4': [], '5': [], '6': [] } as unknown as RecommendedBuild['mains']
+  for (const slot of ['4', '5', '6'] as const) mains[slot] = uniq([...(base?.mains[slot] ?? []), ...g.mains[slot]]) as RecommendedBuild['mains']['4']
+  return {
+    four: uniq([...(base?.four ?? []), ...g.four]),
+    two: uniq([...(base?.two ?? []), ...g.two]),
+    mains,
+    subs: base?.subs ?? [],
+    note: base?.note,
+    sources: [...(base?.sources ?? []), { label: `Guia 3.3: ${agentKey}`, url: 'https://www.prydwen.gg/zenless/characters' }],
+  }
 }
 
 function mergedRecommended(agentKey: string): RecommendedBuild | null {

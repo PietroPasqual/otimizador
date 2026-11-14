@@ -1,0 +1,35 @@
+import { describe, expect, it } from 'vitest'
+import { AGENTS, AGENT_BY_KEY } from './data'
+import discSetNames from './data/discSetNames.json'
+import guia from './data/guiaV33.json'
+import { SLOT_MAIN_KEYS } from './discs'
+import { guideTeams, recommendedFor, secondarySets } from './kit'
+
+type Entry = { four: string[]; two: string[]; mains: Record<'4' | '5' | '6', string[]>; teams: string[][] }
+const entries = Object.entries((guia as unknown as { agents: Record<string, Entry> }).agents)
+
+describe('guia da versão 3.3: dados', () => {
+  it('cobre os 62 agentes, com sets, mains (válidos para o espaço) e colegas que existem', () => {
+    expect(entries.map(([k]) => k).sort()).toEqual(AGENTS.map((a) => a.key).sort())
+    for (const [k, e] of entries) {
+      expect(e.four.length, k).toBeGreaterThan(0)
+      for (const s of [...e.four, ...e.two]) expect(s in discSetNames, `${k}: ${s}`).toBe(true)
+      for (const slot of ['4', '5', '6'] as const) {
+        expect(e.mains[slot].length, `${k} ${slot}`).toBeGreaterThan(0)
+        for (const m of e.mains[slot]) expect(SLOT_MAIN_KEYS[slot as unknown as keyof typeof SLOT_MAIN_KEYS] as string[], `${k} ${slot} ${m}`).toContain(m)
+      }
+      expect(e.teams.length, k).toBeGreaterThan(0)
+      for (const t of e.teams) for (const m of t) expect(AGENT_BY_KEY[m], `${k} time ${m}`).toBeTruthy()
+    }
+  })
+
+  it('entra na build recomendada sem tirar as outras fontes, e os times viram opções', () => {
+    // 4p que só o guia lista para a Anby (atordoadora): Astral Voice
+    expect(recommendedFor('Anby')!.four).toContain('KingOfTheSummit')
+    expect(recommendedFor('Claret')!.mains['6']).toContain('def_')
+    expect(secondarySets('Ellen').two.has('PolarMetal')).toBe(true)
+    const t = guideTeams('Ellen')
+    expect(t[0].mates).toEqual(['Dialyn', 'AstraYao'])
+    expect(t.every((x) => x.mates.length > 0 && !x.mates.includes('Ellen'))).toBe(true)
+  })
+})
