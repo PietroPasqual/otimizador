@@ -74,6 +74,7 @@ describe('guia da versão 3.3: dados', () => {
     expect(lines([AGENT_BY_KEY.Caesar, AGENT_BY_KEY.ZhuYuan, AGENT_BY_KEY.AstraYao])).toHaveLength(0)
     expect(lines([AGENT_BY_KEY.Caesar, AGENT_BY_KEY.Rina, AGENT_BY_KEY.AstraYao])).toHaveLength(0)
     expect(lines([AGENT_BY_KEY.Caesar, AGENT_BY_KEY.ZhuYuan, AGENT_BY_KEY.Zhao]).length).toBeGreaterThan(0)
+    expect(lines([AGENT_BY_KEY.Caesar, AGENT_BY_KEY.Grace, AGENT_BY_KEY.Rina])).toHaveLength(0)
     // ... ou com outro agente dos Sons of Calydon (Lucy), mesmo ao lado de quem só tem Evasive Assist
     expect(lines([AGENT_BY_KEY.Caesar, AGENT_BY_KEY.Lucy, AGENT_BY_KEY.AstraYao]).length).toBeGreaterThan(0)
   })

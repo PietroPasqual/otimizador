@@ -350,9 +350,10 @@ function envFor(run: SheetRun): ExprEnv {
 
 /**
  * Assistência que o agente tem ao ser trocado em campo: 56 agentes têm Defensive Assist e 6 têm Evasive Assist (wiki do ZZZ, conferido
- * pelo dono do projeto em 14/11/2026). Só 3 dos 6 foram informados: Zhu Yuan, Rina e Astra Yao. Complete a lista quando houver os outros 3.
+ * pelo dono do projeto em 14/11/2026). Os 6: Astra Yao, Billy, Grace, Pulchra, Rina e Zhu Yuan (Billy e Pulchra continuam ativando o adicional da
+ * Caesar pela facção Sons of Calydon).
  */
-const EVASIVE_ASSIST = new Set(['ZhuYuan', 'Rina', 'AstraYao'])
+const EVASIVE_ASSIST = new Set(['AstraYao', 'Billy', 'Grace', 'Pulchra', 'Rina', 'ZhuYuan'])
 export const assistOf = (key: string) => (EVASIVE_ASSIST.has(key) ? 'evasive' : 'defensive')
 
 function condKey(run: SheetRun, name: string) {
