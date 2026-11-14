@@ -13,7 +13,7 @@ Parâmetros (definidos pelo dono do projeto em 14/11/2026, versão 3.3):
 
 - Nota média: +0.03 pontos percentuais; maior queda -2.8 pontos, maior alta +3.3; 4 agentes caem mais de meio ponto e 4 sobem mais de meio ponto.
 - Faixa de nota muda em **1** dos 62 agentes: Alice (SS → S+).
-- Energia limita o EX em **14** agentes com os parâmetros novos (os que têm EX caro e rotação com poucos golpes): Anby (76% dos EX), Billy (80% dos EX), Harumasa (59% dos EX), Hugo (84% dos EX), Koleda (93% dos EX), Remielle (71% dos EX), Rina (83% dos EX), Sigrid (96% dos EX), Soldier 0 - Anby (100% dos EX), Sunna (84% dos EX), Trigger (67% dos EX), Ye Shunguang (96% dos EX), Zhao (52% dos EX), Zhu Yuan (66% dos EX). Nos outros, os golpes e o Regen. base já bastam.
+- Energia limita o EX em **15** agentes com os parâmetros novos (os que têm EX caro e rotação com poucos golpes): Anby (76% dos EX), Billy (80% dos EX), Harumasa (59% dos EX), Hugo (84% dos EX), Koleda (93% dos EX), Pulchra (68% dos EX), Remielle (71% dos EX), Rina (83% dos EX), Sigrid (96% dos EX), Soldier 0 - Anby (100% dos EX), Sunna (84% dos EX), Trigger (67% dos EX), Ye Shunguang (96% dos EX), Zhao (52% dos EX), Zhu Yuan (66% dos EX). Nos outros, os golpes e o Regen. base já bastam.
 - Tempo atordoado do time de referência: de 16% a 49% (mediana 26%) com a barra de 11.031; a barra de 5.543 daria o dobro. Impacto passa a valer, mas pouco para o dano próprio: o ganho está no time.
 - Disco 6 do benchmark muda em **0** agentes: nenhum.
 
@@ -58,7 +58,7 @@ Parâmetros (definidos pelo dono do projeto em 14/11/2026, versão 3.3):
 | Phoenix | DPS em campo | 1,2 | 87,0 ÷ 60,0 | 100% | 86,0 | 22% | SSS+ (127%) | SSS+ (127%) | Maestria |
 | Piper | DPS em campo | 1,6 | 140,1 ÷ 30,0 | 100% | 86,0 | 24% | SSS+ (128%) | SSS+ (127%) | Maestria |
 | Promeia | DPS em campo | 1,2 | 112,0 ÷ 60,0 | 100% | 86,0 | 26% | SSS+ (126%) | SSS+ (124%) | Maestria |
-| Pulchra | Atordoador fora de campo | 1,2 | — | — | 189,0 | 28% | SSS (119%) | SSS (119%) | Impacto |
+| Pulchra | Atordoador fora de campo | 1,2 | 40,7 ÷ 60,0 | 68% | 189,0 | 26% | SSS (119%) | SSS (119%) | Impacto |
 | Pyrois | DPS em campo | 1,0 | 80,0 ÷ 60,0 | 100% | 94,0 | 28% | SS (102%) | SS (102%) | ATK% |
 | Qingyi | Atordoador em campo | 1,2 | — | — | 233,7 | 30% | SS (104%) | SS (104%) | Impacto |
 | Remielle | Sub-DPS fora de campo | 1,2 | 42,6 ÷ 60,0 | 71% | 83,0 | 23% | WTF+ (146%) | WTF+ (146%) | ATK% |

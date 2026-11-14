@@ -29,7 +29,7 @@ Respostas à lista de informações incongruentes e o que mudou no projeto por c
 
 ## Dados dos 24 agentes fora do ZSim (14/11/2026)
 
-- Importados: 23 agentes com custo de EX e Daze (`data/energyExtra.json`). **Falta a Pulchra**; a Seed já está no ZSim e confere (custo 10, básico 8,711, Daze).
+- Importados: 24 agentes com custo de EX e Daze (`data/energyExtra.json`), inclusive a Pulchra (custo 60, 55 na M4; só o Follow-Up conta no Daze da assistência, porque o Evasive Assist não dá Daze). A Seed já está no ZSim e confere (custo 10, básico 8,711, Daze).
 - Definição do Daze da assistência (a do dono do projeto): Defensive Assist leve + Follow-Up. Os dados do ZSim usavam só a maior assistência e foram refeitos com essa definição (Seed 10,106 = 407,7% + 602,9%).
 - Adrenalina e Sharpness: Yidhari, Manato, Banyue, Billy - Starlight e Claret pagam o EX com Adrenalina ou Sharpness, então ficam sem limite de energia (o Daze vale).
 - Energia dos golpes (básico, esquiva, assistência): indisponível para quase todos (o Honey Hunter World encerrou); usa a média da especialidade. Só Dialyn (básico 4,801) e Remielle (7,622) têm.

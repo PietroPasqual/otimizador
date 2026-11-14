@@ -59,7 +59,7 @@ describe('energia: modelo', () => {
   })
 
   it('sem dados de energia (ou EX sem custo), ou com rotação 0: sem limite', () => {
-    expect(energyModel({ agentKey: 'Pulchra', rows: ellenRows(), seconds: 30, team: [], wengineKey: null, refine: 1 })).toBeNull()
+    expect(energyModel({ agentKey: 'Yixuan', rows: ellenRows(), seconds: 30, team: [], wengineKey: null, refine: 1 })).toBeNull()
     expect(energyProfile('Anton')?.exCost).toBe(40) // o ZSim não tem custo; vale o confirmado (40)
     expect(energyProfile('Piper')?.exCost).toBe(20)
     expect(energyProfile('OrphieMagus')?.exCost).toBe(30)
@@ -68,6 +68,7 @@ describe('energia: modelo', () => {
     expect(energyProfile('Seed')?.exCost).toBe(10)
     // agentes que o ZSim não cobre, com os dados do dono do projeto
     expect(energyProfile('Zhao')?.exCost).toBe(80)
+    expect(energyProfile('Pulchra')?.exCost).toBe(60)
     expect(energyProfile('Sigrid')?.exCost).toBe(60)
     expect(energyProfile('Dialyn')?.basic).toBe(4.801)
     expect(energyProfile('Remielle')?.basic).toBe(7.622)

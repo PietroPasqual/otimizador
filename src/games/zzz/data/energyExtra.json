@@ -1,10 +1,8 @@
 {
  "meta": {
   "source": "dados do dono do projeto, 14/11/2026 (Wiki do ZZZ, Prydwen, zzz-build, Honey Hunter World)",
-  "missing": [
-   "Pulchra"
-  ],
-  "seed": "Seed já está no ZSim e confere (custo 10, básico 8,711, Daze); bateria de 2 energia/s ao Vanguard ainda fora do modelo"
+  "missing": [],
+  "seed": "Seed já está no ZSim e confere (custo 10, básico 8,711, Daze); Sigrid: Shattered Jade custa 60 (tabela de Skill Scaling da Wiki; o 50 do Prydwen é do texto corrido); bateria de 2 energia/s ao Vanguard ainda fora do modelo"
  },
  "agents": {
   "OrphieMagus": {
@@ -215,7 +213,7 @@
    "flags": [
     "conditional_ex_cost"
    ],
-   "note": "Scattered Jade custa 60; Shattered Jade custa 60 na Wiki e 50 no Prydwen (divergência a confirmar).",
+   "note": "Scattered Jade e Shattered Jade custam 60 (tabela de Skill Scaling da Wiki; o 50 do Prydwen é do texto corrido, confirmado em 14/11/2026).",
    "dazeBasic": 4.945,
    "dazeEx": 5.441,
    "dazeDodge": 2.592,
@@ -295,6 +293,19 @@
    "dazeEx": 5.541,
    "dazeDodge": 3.165,
    "dazeAssist": 7.752
+  },
+  "Pulchra": {
+   "exCost": 60,
+   "resource": "energy",
+   "flags": [
+    "evasive_assist_no_daze",
+    "offfield_aftershock"
+   ],
+   "note": "Rending Claw - Flashstep custa 60 (55 na M4). dazeAssist só o Follow-Up (Evasive Assist não dá Daze na entrada); os Aftershocks fora de campo dão 44,4% por golpe + 52,4% no final (fora do modelo).",
+   "dazeBasic": 3.578,
+   "dazeEx": 3.184,
+   "dazeDodge": 2.685,
+   "dazeAssist": 3.984
   }
  }
 }

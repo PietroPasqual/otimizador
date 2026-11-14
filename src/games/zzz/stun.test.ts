@@ -22,7 +22,7 @@ describe('atordoamento: modelo', () => {
     expect(dazeProfile('Zhao')).toMatchObject({ dazeBasic: 9.587, dazeEx: 12.159, dazeDodge: 4.29, dazeAssist: 9.92 })
     expect(dazeProfile('Velina')!.dazeDodge).toBeGreaterThan(0) // sem dado de esquiva: média
     expect(dazeProfile('Velina')!.dazeEx).toBeCloseTo(7.737, 9)
-    expect(dazePerImpact('Pulchra')).toBeGreaterThan(0) // sem nenhum dado: média da especialidade (nunca zero)
+    expect(dazeProfile('Pulchra')).toMatchObject({ dazeBasic: 3.578, dazeEx: 3.184, dazeDodge: 2.685, dazeAssist: 3.984 })
     // numa rotação mais curta o Daze escala
     expect(dazePerImpact('Ellen', 15)).toBeCloseTo(dazePerImpact('Ellen') / 2, 9)
   })
