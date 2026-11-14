@@ -98,6 +98,9 @@ Genshin e Star Rail podem entrar como novos pacotes sem mexer no solver.
     encher + janela). O chefe de referência é o de Shiyu/Deadly Assault (barra de 11.031, 12 s), com outros chefes selecionáveis.
     **Ligado por padrão:** o multiplicador de atordoamento vale só nesse tempo (14% a 47% no time de referência), para o time inteiro, então
     o Impacto dos atordoadores passa a render dano no "Valor no time". O Daze da Cadeia e da Ultimate não conta (acontecem na janela).
+  - **Dossiê e visão geral para a reforma** (`docs/avaliador.md`, `docs/dossie-agentes.md`, `npm run dossier` e `scripts/build-dossier.py`): como o
+    avaliador funciona de ponta a ponta, as fontes de dados, os limites conhecidos e, para cada um dos 62 agentes, kit, W-Engine, times, builds
+    de cada fonte, metas, energia, Daze, rotação e resultado da calibração.
   - **Calibração** (`docs/calibracao.md`, `npm run calibration` e `scripts/build-calibration-report.py`): comparação dos 62 agentes com
     energia e atordoamento desligados e ligados. A build de benchmark usa o mesmo modelo, então continua valendo 100%; as faixas de nota
     mantêm o significado.
