@@ -122,7 +122,25 @@ export function zenlesslabTeams(agentKey: string) {
  * slot conforme a build (Jane: ATK% ou Maestria no disco 6), então nenhuma das fontes sozinha é "a" resposta: a nota
  * mede cada alternativa pela build inteira (score.ts) e o Prydwen vem primeiro na ordem.
  */
+/**
+ * Mains que a referência fixa por escolha de jogo, não por dano: o motor só mede dano, e Impacto (atordoamento) não rende dano.
+ * Anby é atordoadora: o disco 6 de referência é Impacto (e não Regen. de Energia ou ATK%).
+ */
+const PINNED_MAINS: Record<string, Partial<Record<'4' | '5' | '6', string>>> = { Anby: { '6': 'impact_' } }
+
 export function recommendedFor(agentKey: string): RecommendedBuild | null {
+  const rec = mergedRecommended(agentKey)
+  const pin = PINNED_MAINS[agentKey]
+  if (!rec || !pin) return rec
+  const mains = { ...rec.mains }
+  for (const slot of ['4', '5', '6'] as const) {
+    const m = pin[slot]
+    if (m && (rec.mains[slot] as string[]).includes(m)) mains[slot] = [m] as RecommendedBuild['mains']['4']
+  }
+  return { ...rec, mains }
+}
+
+function mergedRecommended(agentKey: string): RecommendedBuild | null {
   const base = prydwenRecommended(agentKey)
   const z = ZENLESSLAB[agentKey]
   if (!z?.discs.length) return base

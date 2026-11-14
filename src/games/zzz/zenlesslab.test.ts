@@ -38,6 +38,8 @@ describe('Zenlesslab: dados extraídos', () => {
     expect(rec.sources.some((s) => s.label.startsWith('Zenlesslab'))).toBe(true)
     // Anby: a opção de Anomalia do Zenlesslab traz Proficiência no disco 4
     expect(recommendedFor('Anby')!.mains['4']).toContain('anomProf')
+    // Anby é atordoadora: o disco 6 de referência é Impacto
+    expect(recommendedFor('Anby')!.mains['6']).toEqual(['impact_'])
   })
 
   it('times: no máximo 2 colegas, sem o próprio agente', () => {
