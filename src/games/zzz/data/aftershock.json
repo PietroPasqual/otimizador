@@ -1,0 +1,118 @@
+{
+ "meta": {
+  "source": "dono do projeto, 14/11/2026 (Fandom Wiki, Prydwen, Mobalytics, Honey Hunter, HoYoWiki)",
+  "seconds": 30
+ },
+ "rows": {
+  "Pulchra": [
+   {
+    "label": "Nightmare Shadow (golpe normal)",
+    "damageType": "special",
+    "multiplier": 93.6,
+    "daze": 0.444,
+    "count": 12.5,
+    "noEnergy": true
+   },
+   {
+    "label": "Nightmare Shadow (finalizador)",
+    "damageType": "special",
+    "multiplier": 107.4,
+    "daze": 0.524,
+    "count": 2.5,
+    "noEnergy": true
+   }
+  ],
+  "Trigger": [
+   {
+    "label": "Harmonizing Shot",
+    "damageType": "basic",
+    "multiplier": 192.6,
+    "daze": 1.092,
+    "count": 17,
+    "noEnergy": true
+   },
+   {
+    "label": "Harmonizing Shot - Tartarus",
+    "damageType": "basic",
+    "multiplier": 228.5,
+    "daze": 1.29,
+    "count": 4,
+    "noEnergy": true
+   }
+  ],
+  "JuFufu": [
+   {
+    "label": "Suppressing Tiger Cauldron",
+    "damageType": "chain",
+    "multiplier": 709.8,
+    "daze": 3.327,
+    "count": 4,
+    "noEnergy": true
+   }
+  ],
+  "Soldier0Anby": [
+   {
+    "label": "White Thunder (Azure Flash)",
+    "damageType": "special",
+    "multiplier": 334.4,
+    "daze": 0.0,
+    "count": 10.5,
+    "noEnergy": true
+   },
+   {
+    "label": "Thunder Smite",
+    "damageType": "special",
+    "multiplier": 376.2,
+    "daze": 0.0,
+    "count": 3.5,
+    "noEnergy": true
+   },
+   {
+    "label": "Azure Flash - Boundary",
+    "damageType": "special",
+    "multiplier": 499.1,
+    "daze": 1.438,
+    "count": 3.5,
+    "noEnergy": true
+   }
+  ],
+  "OrphieMagus": [
+   {
+    "label": "Corrosive Flash",
+    "damageType": "special",
+    "multiplier": 990.0,
+    "daze": 0.825,
+    "count": 3.5,
+    "noEnergy": true
+   },
+   {
+    "label": "Heat Charge",
+    "damageType": "exSpecial",
+    "multiplier": 778.8,
+    "daze": 0.495,
+    "count": 1.5,
+    "noEnergy": true
+   },
+   {
+    "label": "Fiery Eruption",
+    "damageType": "exSpecial",
+    "multiplier": 519.2,
+    "daze": 0.33,
+    "count": 1.5,
+    "noEnergy": true
+   }
+  ]
+ },
+ "flags": {
+  "Soldier0Anby": [
+   "chain",
+   "ult"
+  ],
+  "OrphieMagus": [
+   "basic",
+   "exSpecial",
+   "chain",
+   "ult"
+  ]
+ }
+}

@@ -17,8 +17,10 @@ it('compara antes e depois', () => {
       const ev = evaluateAgent({ ...base, discs: mine, energyLimit: on, stunModel: on }, a.key)
       const sc = ev.score!
       return {
-        grade: sc.grade,
-        norm: sc.normalized,
+        grade: ev.composite?.grade ?? sc.grade,
+        norm: ev.composite?.overall ?? sc.normalized,
+        damageNorm: sc.normalized,
+        axes: ev.composite?.axes.map((a) => ({ key: a.key, value: a.value })) ?? [],
         bench: sc.benchmark.value,
         perfect: sc.perfect.value,
         base: sc.baseline,

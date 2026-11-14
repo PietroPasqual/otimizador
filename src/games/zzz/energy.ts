@@ -1,7 +1,8 @@
 import { AGENT_BY_KEY } from './data'
-import { rotationFor, ROTATION_SECONDS } from './rotation'
+import { ROTATION_SECONDS } from './rotation'
 import type { ComboRow } from './types'
 import energyJson from './data/energy.json'
+import energyExtraJson from './data/energyExtra.json'
 
 /**
  * Energia: o EX Special gasta energia (barra de até 120) e a energia vem de três fontes: o Regen. de Energia (por segundo,
@@ -24,32 +25,54 @@ interface EnergyProfile {
 }
 const PROFILES = (energyJson as unknown as { agents: Record<string, EnergyProfile> }).agents
 
+/** Agentes que o ZSim não cobre (data/energyExtra.json, fornecidos pelo dono do projeto): custo de EX e Daze; energia dos golpes quase sempre indisponível. */
+export interface ExtraProfile {
+  exCost: number
+  /** Com o que o EX é pago: só 'energy' entra no limite de energia (Ruptura usa Adrenalina; Armorer, Sharpness). */
+  resource: 'energy' | 'adrenaline' | 'sharpness'
+  basic?: number
+  dodge?: number
+  assist?: number
+  dazeBasic?: number
+  dazeEx?: number
+  dazeDodge?: number
+  dazeAssist?: number
+}
+export const EXTRA = (energyExtraJson as unknown as { agents: Record<string, ExtraProfile> }).agents
+
 /**
  * Correções dos dados do ZSim, confirmadas pelo dono do projeto em 14/11/2026 (guia 3.3, Prydwen e wiki): o ZSim não tem custo de EX
  * para Piper (20, o EX gasta energia continuamente e ativa Really Heavy com 20) e Anton (40 para entrar no Burst Mode, que depois
- * drena a cada acerto; o dreno não entra), tem o Dodge Counter antigo da Anby (7,2 no kit atual) e não tem a Orphie & Magus (30).
+ * drena a cada acerto; o dreno não entra) e tem o Dodge Counter antigo da Anby (7,2 no kit atual).
  * Soldier 11 (80) e Seed (2 por segundo ao Vanguard) conferem com o ZSim.
  */
 const OVERRIDES: Record<string, Partial<EnergyProfile>> = {
   Piper: { exCost: 20 },
   Anton: { exCost: 40 },
   Anby: { dodge: 7.2 },
-  OrphieMagus: { exCost: 30 },
 }
 
-/** Energia dos golpes de um agente que o ZSim não cobre: média dos atacantes que ele cobre. */
-function attackAverage(): EnergyProfile {
-  const known = Object.entries(PROFILES).filter(([k, p]) => p.exCost > 0 && AGENT_BY_KEY[k]?.specialty === 'attack').map(([, p]) => p)
+/** Energia dos golpes de um agente sem esses dados: média dos agentes da mesma especialidade que o ZSim cobre (ou dos atacantes). */
+function hitAverage(agentKey: string): Omit<EnergyProfile, 'exCost'> {
+  const spec = AGENT_BY_KEY[agentKey]?.specialty
+  const pick = (s: string | undefined) => Object.entries(PROFILES).filter(([k, p]) => p.exCost > 0 && AGENT_BY_KEY[k]?.specialty === s).map(([, p]) => p)
+  const known = pick(spec).length ? pick(spec) : pick('attack')
   const avg = (f: keyof EnergyProfile) => known.reduce((a, p) => a + p[f], 0) / Math.max(1, known.length)
-  return { exCost: 0, basic: avg('basic'), dodge: avg('dodge'), assist: avg('assist') }
+  return { basic: avg('basic'), dodge: avg('dodge'), assist: avg('assist') }
 }
 
 export const energyProfile = (agentKey: string): EnergyProfile | null => {
   const o = OVERRIDES[agentKey]
-  const base = PROFILES[agentKey] ?? (o ? attackAverage() : null)
+  const x = EXTRA[agentKey]
+  // sem dados do ZSim: os do dono do projeto; o EX pago com Adrenalina ou Sharpness não usa energia
+  const extra: EnergyProfile | null = x && x.resource === 'energy' ? { exCost: x.exCost, ...hitAverage(agentKey), ...(x.basic !== undefined ? { basic: x.basic } : {}) } : null
+  const base = PROFILES[agentKey] ?? extra ?? (o ? { exCost: 0, ...hitAverage(agentKey) } : null)
   if (!base) return null
   const p = { ...base, ...o }
-  return p.exCost > 0 ? p : null
+  if (!(p.exCost > 0)) return null
+  // zero nos dados do ZSim = valor ausente (Anton, Ju Fufu, Nicole): usa a média da especialidade
+  const avg = hitAverage(agentKey)
+  return { exCost: p.exCost, basic: p.basic > 0 ? p.basic : avg.basic, dodge: p.dodge > 0 ? p.dodge : avg.dodge, assist: p.assist > 0 ? p.assist : avg.assist }
 }
 
 /** Energia que a Yuzuha dá a cada colega ao usar a Ultimate (uma vez por rotação). Dos dados do ZSim. */
@@ -79,7 +102,7 @@ export interface EnergyModel {
 
 export interface EnergyInputs {
   agentKey: string
-  /** Linhas do combo (só para saber se o agente tem EX de dano direto; a rotação de energia vem de rotation.ts). */
+  /** Linhas do combo em uso (já na rotação de 30 s do agente): de onde saem os EX que gastam energia e os golpes que a devolvem. */
   rows: ComboRow[]
   seconds: number
   /** Chaves dos colegas do time (sem o próprio agente). */
@@ -88,20 +111,22 @@ export interface EnergyInputs {
   refine: number
 }
 
+/** Golpes da categoria que gastam ou devolvem energia: os extras de Aftershock (com Daze próprio) e os sem custo de energia ficam de fora. */
+const countOf = (rows: ComboRow[], type: ComboRow['damageType']) =>
+  rows.filter((r) => r.damageType === type && (r.kind === 'standard' || r.kind === 'sheer') && r.daze === undefined && !r.noEnergy).reduce((a, r) => a + r.count, 0)
+
 export function energyModel(inp: EnergyInputs): EnergyModel | null {
   const p = energyProfile(inp.agentKey)
   if (!p || inp.seconds <= 0) return null
-  if (!inp.rows.some((r) => r.damageType === 'exSpecial' && (r.kind === 'standard' || r.kind === 'sheer'))) return null
-  // a rotação é a do ciclo de 30 s por função; em outra duração ela escala proporcionalmente
+  // o combo cobre uma rotação de 30 s; em outra duração tudo escala proporcionalmente
   const k = inp.seconds / ROTATION_SECONDS
-  const rot = rotationFor(inp.agentKey)
-  const exCasts = rot.ex * k
+  const exCasts = countOf(inp.rows, 'exSpecial') * k
   if (exCasts <= 0) return null
   const parts: EnergyPart[] = []
   const add = (label: string, value: number) => value > 0 && parts.push({ label, value })
-  add('Ataques básicos', rot.basic * k * p.basic)
-  add('Contra-ataque de esquiva', rot.dodge * k * p.dodge)
-  add('Assistência', rot.assist * k * p.assist)
+  add('Ataques básicos', countOf(inp.rows, 'basic') * k * p.basic)
+  add('Contra-ataque de esquiva', countOf(inp.rows, 'dodgeCounter') * k * p.dodge)
+  add('Assistência', countOf(inp.rows, 'assist') * k * p.assist)
   if (inp.team.includes('Yuzuha') && inp.agentKey !== 'Yuzuha') add('Ultimate da Yuzuha (time)', YUZUHA_GIFT)
   if (inp.wengineKey === 'ElegantVanity') {
     const v = ELEGANT_VANITY[Math.min(4, Math.max(0, Math.round(inp.refine) - 1))]

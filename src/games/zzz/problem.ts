@@ -109,6 +109,7 @@ export function resolveRows(rows: ComboRow[], agent: AgentData, anomalyFreq = fa
     .map((r) => ({
       ...r,
       attribute: r.attribute === 'agent' ? agent.attribute : r.attribute,
+      ...(agent.specialty === 'armorer' && r.kind === 'standard' ? { sharp: true } : {}),
       ...(anomalyFreq && (r.trigger || r.disorderTeam !== undefined) && base > 0 ? { trig: { base, threshold: thresholdFor(agent.attribute), dot: isDotAnomaly(agent.attribute) } } : {}),
     }))
 }
@@ -135,7 +136,9 @@ function relevantKeys(rows: ResolvedRow[], constraints: MinConstraint[], rupture
     if (r.stun) add('impact', 'impact_', 'c_impact', 'c_impact_')
     const t = typeDmgKey(r.damageType)
     if (t) add(t)
+    if (r.aftershock) add('dmg_aftershock')
     if (r.kind === 'standard') {
+      if (r.sharp) add('laceration_dmg_')
       crit()
       pen()
       add('direct_dmg_')

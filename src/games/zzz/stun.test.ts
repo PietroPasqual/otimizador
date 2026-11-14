@@ -10,18 +10,23 @@ import { prepareZzz } from './problem'
 import { recommendedFor } from './kit'
 import { sampleDiscs } from './sample'
 import { benchmarkReference, makeFullEvaluator } from './score'
-import { dazePerImpact, stunReport, stunUptime, STUN_BAR_DEFAULT, STUN_WINDOW_DEFAULT } from './stun'
+import { defaultRows } from './defaults'
+import { dazePerImpact, dazeProfile, stunReport, stunUptime, STUN_BAR_DEFAULT, STUN_WINDOW_DEFAULT } from './stun'
 
 const model = (over = {}) => ({ seconds: 30, bar: STUN_BAR_DEFAULT, window: STUN_WINDOW_DEFAULT, team: 0, perImpact: 30, ...over })
 
 describe('atordoamento: modelo', () => {
   it('Daze por Impacto: Ellen (dados do ZSim) soma a rotação de DPS em campo de 30 s', () => {
-    // DPS em campo: 3,5 básicos, 1,5 EX, 1 esquiva e 1 assistência
-    expect(dazePerImpact('Ellen')).toBeCloseTo(3.5 * 5.781 + 1.5 * 6.086 + 3.418 + 5.144, 3)
-    // agente sem dados usa a média da especialidade (nunca zero)
-    expect(dazePerImpact('Velina')).toBeGreaterThan(0)
+    // DPS em campo: 3,5 básicos, 1,5 EX, 1 esquiva e 1 assistência (Defensive Assist leve + Follow-Up)
+    const rows = (k: string) => defaultRows(AGENTS.find((a) => a.key === k)!)
+    expect(dazePerImpact('Ellen', rows('Ellen'))).toBeCloseTo(3.5 * 5.781 + 1.5 * 6.086 + 3.418 + 9.85, 3)
+    // agentes que o ZSim não cobre: dados do dono do projeto (Zhao: básico 958,7%, EX 1215,9%) e, no que falta, a média da especialidade
+    expect(dazeProfile('Zhao')).toMatchObject({ dazeBasic: 9.587, dazeEx: 12.159, dazeDodge: 4.29, dazeAssist: 9.92 })
+    expect(dazeProfile('Velina')!.dazeDodge).toBeGreaterThan(0) // sem dado de esquiva: média
+    expect(dazeProfile('Velina')!.dazeEx).toBeCloseTo(7.737, 9)
+    expect(dazeProfile('Pulchra')).toMatchObject({ dazeBasic: 3.578, dazeEx: 3.184, dazeDodge: 2.685, dazeAssist: 3.984 })
     // numa rotação mais curta o Daze escala
-    expect(dazePerImpact('Ellen', 15)).toBeCloseTo(dazePerImpact('Ellen') / 2, 9)
+    expect(dazePerImpact('Ellen', rows('Ellen'), 15)).toBeCloseTo(dazePerImpact('Ellen', rows('Ellen')) / 2, 9)
   })
 
   it('tempo atordoado: sobe com o Impacto e com o Daze dos colegas, nunca passa de 1, e fecha as contas', () => {

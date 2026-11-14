@@ -25,7 +25,7 @@ w('- **Rotação por função** (`src/games/zzz/rotation.ts`): DPS em campo 3,5 
 w('- **Chefe de referência:** Shiyu/Deadly Assault (barra de 11.031 e atordoamento de 12 s).')
 w('- **Escala da nota:** a build de benchmark é calculada com o mesmo modelo, então continua valendo 100% por construção; as faixas (S, SS...) mantêm o significado e só passam a punir quem ignora Regen. de Energia ou Impacto.')
 w('')
-w('"Antes" = energia e atordoamento desligados (o inimigo sempre atordoado e o EX sempre disponível). "Depois" = ligados com os parâmetros acima. A nota é a de uma build de exemplo de qualidade média (0,6, montada só pelo dano), igual nos dois casos, para comparar só o efeito do modelo.')
+w('"Antes" = energia e atordoamento desligados (o inimigo sempre atordoado e o EX sempre disponível). "Depois" = ligados com os parâmetros acima. A nota é a **composta** (dano ou valor no time, discos, metas e build recomendada) de uma build de exemplo de qualidade média (0,6, montada só pelo dano), igual nos dois casos, para comparar só o efeito do modelo.')
 w('')
 w('## Resumo')
 w('')

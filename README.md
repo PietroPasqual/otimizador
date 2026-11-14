@@ -87,7 +87,9 @@ Genshin e Star Rail podem entrar como novos pacotes sem mexer no solver.
     golpes (ataque básico, contra-ataque de esquiva, assistência; o Regen. não os multiplica) e efeitos de colegas e de W-Engines (Ultimate
     da Yuzuha: 25 para cada colega; Elegant Vanity). A Astra Yao não dá energia ao time: o Elegant Vanity é dela e o Tremolo gasta 25. A
     rotação é a de um ciclo de endgame de **30 s por função** (`src/games/zzz/rotation.ts`, parâmetros do dono do projeto para a 3.3). Custos
-    e energia dos golpes vêm do ZSim e só existem para 38 dos 62 agentes. **Ligado por padrão:** o EX sai só na fração que a energia
+    e energia dos golpes vêm do ZSim (38 agentes) e, para os outros 24, dos dados do dono do projeto (`data/energyExtra.json`, de
+    `scripts/build-energy-extra.py`: custo do EX e Daze; a energia dos golpes ficou indisponível e usa a média da especialidade; o EX pago com
+    Adrenalina ou Sharpness, de Ruptura e Armorer, não entra no limite de energia). **Ligado por padrão:** o EX sai só na fração que a energia
     sustenta, então o Regen. de Energia rende dano (hoje limita 9 agentes, os de EX caro e poucos golpes) e pode virar a main do disco 6.
     A aba mostra a conta da rotação, o Regen. que a fecha, o dano perdido e quanto rende +0,1 de Regen.; o interruptor está na própria aba.
   - **Atordoamento** (aba "Atordoamento"; `src/games/zzz/stun.ts`): cada golpe soma Daze à barra do inimigo (multiplicador de Daze do golpe
@@ -96,6 +98,12 @@ Genshin e Star Rail podem entrar como novos pacotes sem mexer no solver.
     encher + janela). O chefe de referência é o de Shiyu/Deadly Assault (barra de 11.031, 12 s), com outros chefes selecionáveis.
     **Ligado por padrão:** o multiplicador de atordoamento vale só nesse tempo (14% a 47% no time de referência), para o time inteiro, então
     o Impacto dos atordoadores passa a render dano no "Valor no time". O Daze da Cadeia e da Ultimate não conta (acontecem na janela).
+  - **Dossiê e visão geral para a reforma** (`docs/avaliador.md`, `docs/dossie-agentes.md`, `npm run dossier` e `scripts/build-dossier.py`): como o
+    avaliador funciona de ponta a ponta, as fontes de dados, os limites conhecidos e, para cada um dos 62 agentes, kit, W-Engine, times, builds
+    de cada fonte, metas, energia, Daze, rotação e resultado da calibração.
+  - **Reforma do avaliador** (`docs/reforma.md`): nota por função (suporte, atordoador e defesa pelo valor no time), rotação única de 30 s por
+    agente (dano, energia, Daze e anomalia dos mesmos golpes), valor no time sobre o atacante do time na tela, aviso do progresso real do UID e
+    ganho de +1 roll por substat.
   - **Calibração** (`docs/calibracao.md`, `npm run calibration` e `scripts/build-calibration-report.py`): comparação dos 62 agentes com
     energia e atordoamento desligados e ligados. A build de benchmark usa o mesmo modelo, então continua valendo 100%; as faixas de nota
     mantêm o significado.

@@ -140,7 +140,6 @@ const IGNORED: Record<string, string> = {
   enerRegen_: 'gera energia',
   flat_dmg: 'dano fixo extra (fora do modelo)',
   anom_flat_dmg: 'dano fixo extra (fora do modelo)',
-  laceration_dmg_: 'dano de Laceração (fora do modelo)',
   addl_disorder_: 'Desordem extra (fora do modelo)',
   veilVulnerabilityCap_: 'vulnerabilidade do Ether Veil (fora do modelo)',
   shield_: 'escudo',
@@ -244,6 +243,8 @@ export function mapBuff(b: RawBuff, recipient: AgentData): Mapped {
       return otherAttr ? { kind: 'ignore', reason: 'outro atributo' } : { kind: 'stat', key: 'sheer_dmg_' }
     case 'direct_dmg_':
       return { kind: 'stat', key: 'direct_dmg_' }
+    case 'laceration_dmg_':
+      return { kind: 'stat', key: 'laceration_dmg_' }
     default:
       return { kind: 'ignore', reason: 'fora do modelo' }
   }

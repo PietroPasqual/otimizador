@@ -12,7 +12,7 @@
    "dazeBasic": 7.394,
    "dazeEx": 6.088,
    "dazeDodge": 3.295,
-   "dazeAssist": 4.637,
+   "dazeAssist": 7.545,
    "assist": 2.671
   },
   "Anby": {
@@ -22,7 +22,7 @@
    "dazeBasic": 4.852,
    "dazeEx": 7.227,
    "dazeDodge": 2.431,
-   "dazeAssist": 4.679,
+   "dazeAssist": 8.087,
    "assist": 2.219
   },
   "Anton": {
@@ -32,7 +32,7 @@
    "dazeBasic": 12.078,
    "dazeEx": 2.93,
    "dazeDodge": 0,
-   "dazeAssist": 4.679,
+   "dazeAssist": 7.956,
    "assist": 0.0
   },
   "AstraYao": {
@@ -52,7 +52,7 @@
    "dazeBasic": 6.984,
    "dazeEx": 5.524,
    "dazeDodge": 2.957,
-   "dazeAssist": 4.026,
+   "dazeAssist": 7.631,
    "assist": 3.481
   },
   "Billy": {
@@ -72,7 +72,7 @@
    "dazeBasic": 4.142,
    "dazeEx": 8.794,
    "dazeDodge": 2.923,
-   "dazeAssist": 5.144,
+   "dazeAssist": 8.32,
    "assist": 1.38
   },
   "Caesar": {
@@ -82,7 +82,7 @@
    "dazeBasic": 9.517,
    "dazeEx": 4.336,
    "dazeDodge": 2.622,
-   "dazeAssist": 5.18,
+   "dazeAssist": 9.422,
    "assist": 2.101
   },
   "Corin": {
@@ -92,7 +92,7 @@
    "dazeBasic": 11.473,
    "dazeEx": 9.292,
    "dazeDodge": 0.989,
-   "dazeAssist": 4.679,
+   "dazeAssist": 11.049,
    "assist": 4.739
   },
   "Ellen": {
@@ -102,7 +102,7 @@
    "dazeBasic": 5.781,
    "dazeEx": 6.086,
    "dazeDodge": 3.418,
-   "dazeAssist": 5.144,
+   "dazeAssist": 9.85,
    "assist": 3.962
   },
   "Evelyn": {
@@ -112,7 +112,7 @@
    "dazeBasic": 6.971,
    "dazeEx": 6.56,
    "dazeDodge": 2.817,
-   "dazeAssist": 5.144,
+   "dazeAssist": 7.821,
    "assist": 2.522
   },
   "Grace": {
@@ -132,7 +132,7 @@
    "dazeBasic": 5.168,
    "dazeEx": 6.745,
    "dazeDodge": 2.922,
-   "dazeAssist": 4.437,
+   "dazeAssist": 7.672,
    "assist": 2.759
   },
   "Hugo": {
@@ -142,7 +142,7 @@
    "dazeBasic": 4.418,
    "dazeEx": 6.491,
    "dazeDodge": 3.223,
-   "dazeAssist": 5.144,
+   "dazeAssist": 7.822,
    "assist": 2.67
   },
   "Jane": {
@@ -152,7 +152,7 @@
    "dazeBasic": 7.494,
    "dazeEx": 7.024,
    "dazeDodge": 3.718,
-   "dazeAssist": 5.144,
+   "dazeAssist": 8.563,
    "assist": 4.499
   },
   "JuFufu": {
@@ -162,7 +162,7 @@
    "dazeBasic": 4.075,
    "dazeEx": 5.168,
    "dazeDodge": 0,
-   "dazeAssist": 4.092,
+   "dazeAssist": 6.875,
    "assist": 1.231
   },
   "Koleda": {
@@ -172,7 +172,7 @@
    "dazeBasic": 6.786,
    "dazeEx": 7.415,
    "dazeDodge": 4.34,
-   "dazeAssist": 4.912,
+   "dazeAssist": 8.588,
    "assist": 6.299
   },
   "Lighter": {
@@ -182,7 +182,7 @@
    "dazeBasic": 4.689,
    "dazeEx": 6.059,
    "dazeDodge": 2.534,
-   "dazeAssist": 5.144,
+   "dazeAssist": 6.813,
    "assist": 2.28
   },
   "Lucy": {
@@ -192,7 +192,7 @@
    "dazeBasic": 6.968,
    "dazeEx": 5.854,
    "dazeDodge": 3.909,
-   "dazeAssist": 3.449,
+   "dazeAssist": 7.694,
    "assist": 5.759
   },
   "Lycaon": {
@@ -202,7 +202,7 @@
    "dazeBasic": 6.193,
    "dazeEx": 0.358,
    "dazeDodge": 2.528,
-   "dazeAssist": 4.912,
+   "dazeAssist": 7.599,
    "assist": 2.162
   },
   "Miyabi": {
@@ -212,7 +212,7 @@
    "dazeBasic": 7.273,
    "dazeEx": 3.651,
    "dazeDodge": 3.223,
-   "dazeAssist": 5.144,
+   "dazeAssist": 8.459,
    "assist": 3.42
   },
   "Nekomata": {
@@ -222,7 +222,7 @@
    "dazeBasic": 3.997,
    "dazeEx": 6.831,
    "dazeDodge": 2.996,
-   "dazeAssist": 4.912,
+   "dazeAssist": 7.767,
    "assist": 3.239
   },
   "Nicole": {
@@ -232,7 +232,7 @@
    "dazeBasic": 4.628,
    "dazeEx": 4.864,
    "dazeDodge": 0,
-   "dazeAssist": 4.679,
+   "dazeAssist": 8.674,
    "assist": 1.14
   },
   "PanYinhu": {
@@ -242,7 +242,7 @@
    "dazeBasic": 4.871,
    "dazeEx": 3.86,
    "dazeDodge": 2.885,
-   "dazeAssist": 4.026,
+   "dazeAssist": 7.793,
    "assist": 1.65
   },
   "Piper": {
@@ -252,7 +252,7 @@
    "dazeBasic": 7.046,
    "dazeEx": 5.959,
    "dazeDodge": 3.455,
-   "dazeAssist": 4.679,
+   "dazeAssist": 8.99,
    "assist": 4.679
   },
   "Qingyi": {
@@ -262,7 +262,7 @@
    "dazeBasic": 9.799,
    "dazeEx": 0.38,
    "dazeDodge": 2.861,
-   "dazeAssist": 4.572,
+   "dazeAssist": 7.934,
    "assist": 4.381
   },
   "Rina": {
@@ -282,7 +282,7 @@
    "dazeBasic": 5.77,
    "dazeEx": 0.88,
    "dazeDodge": 3.825,
-   "dazeAssist": 5.144,
+   "dazeAssist": 10.106,
    "assist": 1.75
   },
   "Seth": {
@@ -292,7 +292,7 @@
    "dazeBasic": 4.623,
    "dazeEx": 12.736,
    "dazeDodge": 3.001,
-   "dazeAssist": 4.679,
+   "dazeAssist": 9.382,
    "assist": 3.6
   },
   "Soldier0Anby": {
@@ -302,7 +302,7 @@
    "dazeBasic": 6.363,
    "dazeEx": 6.885,
    "dazeDodge": 3.282,
-   "dazeAssist": 5.144,
+   "dazeAssist": 9.421,
    "assist": 1.77
   },
   "Soldier11": {
@@ -312,7 +312,7 @@
    "dazeBasic": 4.816,
    "dazeEx": 8.163,
    "dazeDodge": 3.391,
-   "dazeAssist": 4.912,
+   "dazeAssist": 8.926,
    "assist": 4.14
   },
   "Soukaku": {
@@ -332,7 +332,7 @@
    "dazeBasic": 4.265,
    "dazeEx": 6.494,
    "dazeDodge": 2.923,
-   "dazeAssist": 5.144,
+   "dazeAssist": 8.99,
    "assist": 2.76
   },
   "Vivian": {
@@ -342,7 +342,7 @@
    "dazeBasic": 4.214,
    "dazeEx": 7.279,
    "dazeDodge": 3.118,
-   "dazeAssist": 5.144,
+   "dazeAssist": 8.958,
    "assist": 1.591
   },
   "Yanagi": {
@@ -352,7 +352,7 @@
    "dazeBasic": 6.427,
    "dazeEx": 1.909,
    "dazeDodge": 2.756,
-   "dazeAssist": 4.637,
+   "dazeAssist": 8.475,
    "assist": 3.062
   },
   "Yixuan": {
@@ -362,7 +362,7 @@
    "dazeBasic": 6.032,
    "dazeEx": 7.209,
    "dazeDodge": 3.553,
-   "dazeAssist": 5.144,
+   "dazeAssist": 8.923,
    "assist": 0.0
   },
   "Yuzuha": {
@@ -372,7 +372,7 @@
    "dazeBasic": 6.76,
    "dazeEx": 6.322,
    "dazeDodge": 3.583,
-   "dazeAssist": 5.144,
+   "dazeAssist": 8.216,
    "assist": 2.011
   },
   "ZhuYuan": {

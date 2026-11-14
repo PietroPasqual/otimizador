@@ -46,7 +46,15 @@ for cid, L in by.items():
         'dazeBasic': round(max(string(cid, L, 'NA', 'S_LEVEL12'), string(cid, L, 'SNA', 'S_LEVEL12')), 3),
         'dazeEx': round(max([f(x['S_LEVEL12']) for x in L if x['CN_TriggerLevel'] == EX] or [0]), 3),
         'dazeDodge': round(max([f(x['S_LEVEL12']) for x in L if x['skill_tag'].endswith('_CA')] or [0]), 3),
-        'dazeAssist': round(max([f(x['S_LEVEL12']) for x in L if '_Aid' in x['skill_tag'] and 'Assault' not in x['skill_tag']] or [0]), 3),
+        # assistência = Defensive Assist leve + Follow-Up (a definição dos dados novos); sem as duas, a maior assistência
+        'dazeAssist': round(
+            (lambda light, fol, any_: (light + fol) if light and fol else any_)(
+                max([f(x['S_LEVEL12']) for x in L if x['skill_tag'].endswith('_Light_parry_Aid')] or [0]),
+                max([f(x['S_LEVEL12']) for x in L if x['skill_tag'].endswith('_Assault_Aid')] or [0]),
+                max([f(x['S_LEVEL12']) for x in L if '_Aid' in x['skill_tag'] and 'Assault' not in x['skill_tag']] or [0]),
+            ),
+            3,
+        ),
         'assist': round(max([f(x['sp_recovery']) for x in L if '_Aid' in x['skill_tag'] and 'Assault' not in x['skill_tag']] or [0]), 3),
     }
 commit = subprocess.run(['git', '-C', ZSIM, 'rev-parse', 'HEAD'], capture_output=True, text=True).stdout.strip()

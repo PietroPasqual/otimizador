@@ -194,6 +194,8 @@ export interface BuildScore {
   sameSets: IdealBuild
   baseline: number
   weights: Record<DiscSubKey, number>
+  /** Ganho de +1 roll de cada substat útil na build atual (fração do dano e da nota), do maior para o menor. */
+  rollGains: { key: DiscSubKey; gain: number; noteDelta: number }[]
   usefulRolls: number
   critValue: number
   discs: DiscScore[]
@@ -912,7 +914,9 @@ export function scoreBuild(
   const fin = new Float64Array(FINAL_COUNT)
   computeFinals(cur, prep.config.base, prep.config.rupture, fin, compileConversions(prep.config.conversions))
   const critRows = prep.config.rows.some((r) => r.kind === 'standard' || r.kind === 'sheer')
-  const waste = findWaste(evaluate, cur, value, discs, weights, critRows && fin[F.crit_] > 1)
+  // o crítico para em 100% (Armorer: 200%, com a segunda checagem de Laceração)
+  const critCap = prep.config.rows.some((r) => r.sharp) ? 2 : 1
+  const waste = findWaste(evaluate, cur, value, discs, weights, critRows && fin[F.crit_] > critCap)
   const uselessGain = uselessMoveGain(evaluate, cur, value, waste)
 
   let critValue = 0
@@ -929,6 +933,16 @@ export function scoreBuild(
   if (value < bench.value) normalized = bench.value > baseline ? Math.max(0, (value - baseline) / (bench.value - baseline)) : 0
   else normalized = 1 + (perf.value > bench.value ? (value - bench.value) / (perf.value - bench.value) : 0)
   const present = new Set(discs.map((d) => d.slotKey))
+  const rollGains = withFrozenSteps(cur, prep.config, () =>
+    SUBS.map((key, k) => {
+      const full = Float64Array.from(cur)
+      full[SUB_IDX[k]] += SUB_STEP[k]
+      const v = evaluate(full)
+      return { key, gain: value > 0 ? v / value - 1 : 0, noteDelta: normOf(v) - normOf(value) }
+    })
+      .filter((r) => r.gain > 0.0005)
+      .sort((a, b) => b.gain - a.gain),
+  )
   return {
     archetype: { playerMains, bestMains, ratio: archRatio, bestGain: vPlayer > 0 ? Math.max(0, vBest / vPlayer - 1) : 0, viable, unmeasured },
     value,
@@ -946,6 +960,7 @@ export function scoreBuild(
     sameSets,
     baseline,
     weights,
+    rollGains,
     usefulRolls: discScores.reduce((a, d) => a + d.usefulRolls, 0),
     critValue,
     discs: discScores,

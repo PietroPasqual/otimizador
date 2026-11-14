@@ -3,7 +3,8 @@ import { AGENT_BY_KEY } from './data'
 /**
  * Rotação padrão de um ciclo de endgame (30 s: acúmulo de Daze fora do atordoamento, janela de atordoamento de ~12 s e a explosão),
  * por função do agente. Usada para a energia (o que o EX gasta e o que os golpes devolvem) e para o Daze (o que enche a barra);
- * o dano do combo continua vindo das linhas do combo. Parâmetros definidos pelo dono do projeto em 14/11/2026 para a versão 3.3.
+ * o combo padrão de cada agente é escalado para esta mesma rotação (`defaults.ts`), então dano, energia, Daze e anomalia saem dos mesmos
+ * golpes. Parâmetros definidos pelo dono do projeto em 14/11/2026 para a versão 3.3.
  * Cadeia e Ultimate não gastam energia nem somam Daze aqui (acontecem dentro da janela).
  */
 export const ROTATION_SECONDS = 30
@@ -15,23 +16,28 @@ export interface Rotation {
   ex: number
   dodge: number
   assist: number
+  /** Cadeias e Ultimates por ciclo (não gastam energia nem somam Daze aqui; só entram no dano do combo). */
+  chain: number
+  ult: number
 }
 
 export type RotationRole = 'dps' | 'burst' | 'sub' | 'stunOn' | 'stunOff' | 'buffer'
 
 export const ROLE_ROTATION: Record<RotationRole, Rotation> = {
+  // Cadeia e Ultimate: 1 Cadeia e 0,75 a 1 Ultimate nos DPS; 1 a 2 Cadeias nos de explosão; nos demais papéis o dono do projeto não fixou,
+  // então valem 1 Cadeia e 0,5 Ultimate (suposição a confirmar).
   // DPS em campo (Ataque, Ruptura, Anomalia): 3 a 4 sequências, 1 a 2 EX, 1 a 2 esquivas/assistências
-  dps: { basic: 3.5, ex: 1.5, dodge: 1, assist: 1 },
+  dps: { basic: 3.5, ex: 1.5, dodge: 1, assist: 1, chain: 1, ult: 0.875 },
   // DPS de explosão: 1 a 2 básicos, 1 a 2 EX, dano concentrado nas Cadeias da janela
-  burst: { basic: 1.5, ex: 1.5, dodge: 0, assist: 0 },
+  burst: { basic: 1.5, ex: 1.5, dodge: 0, assist: 0, chain: 1.5, ult: 0.875 },
   // sub-DPS fora de campo: 1 EX, 0 a 1 básico, 1 assistência
-  sub: { basic: 0.5, ex: 1, dodge: 0, assist: 1 },
+  sub: { basic: 0.5, ex: 1, dodge: 0, assist: 1, chain: 1, ult: 0.5 },
   // atordoador em campo: 2 a 3 básicos, 1 a 2 EX, 1 a 2 assistências
-  stunOn: { basic: 2.5, ex: 1.5, dodge: 0, assist: 1.5 },
+  stunOn: { basic: 2.5, ex: 1.5, dodge: 0, assist: 1.5, chain: 1, ult: 0.5 },
   // atordoador fora de campo: 1 EX, 1 a 2 assistências
-  stunOff: { basic: 0, ex: 1, dodge: 0, assist: 1.5 },
+  stunOff: { basic: 0, ex: 1, dodge: 0, assist: 1.5, chain: 1, ult: 0.5 },
   // suporte e defesa: 1 EX, 1 a 2 assistências
-  buffer: { basic: 0, ex: 1, dodge: 0, assist: 1.5 },
+  buffer: { basic: 0, ex: 1, dodge: 0, assist: 1.5, chain: 1, ult: 0.5 },
 }
 
 const BURST = new Set(['ZhuYuan', 'Corin', 'Harumasa', 'Hugo'])
