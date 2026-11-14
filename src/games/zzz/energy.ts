@@ -111,9 +111,9 @@ export interface EnergyInputs {
   refine: number
 }
 
-/** Golpes da categoria que gastam ou devolvem energia: os extras de Aftershock (com Daze próprio) e os sem custo de energia ficam de fora. */
+/** Casts da categoria que gastam ou devolvem energia: os sem custo (Aftershock, EX de custo 0) ficam de fora e os casts grátis (`freeCount`) não pagam energia. */
 const countOf = (rows: ComboRow[], type: ComboRow['damageType']) =>
-  rows.filter((r) => r.damageType === type && (r.kind === 'standard' || r.kind === 'sheer') && r.daze === undefined && !r.noEnergy).reduce((a, r) => a + r.count, 0)
+  rows.filter((r) => r.damageType === type && (r.kind === 'standard' || r.kind === 'sheer') && !r.noEnergy).reduce((a, r) => a + Math.max(0, r.count - (r.freeCount ?? 0)), 0)
 
 export function energyModel(inp: EnergyInputs): EnergyModel | null {
   const p = energyProfile(inp.agentKey)
