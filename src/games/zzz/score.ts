@@ -530,8 +530,16 @@ export function setsOf(discs: Disc[]): SetCombo {
 /** Sets e mains aceitos na build perfeita (os recomendados pelos guias, quando o agente tem preset). */
 export interface AllowedSets {
   four: string[]
+  /** 4p da referência, em ordem de preferência: o 1º substitui `four` na escolha da build de benchmark e da perfeita. */
+  referenceFour?: string[]
   two: string[]
   mains?: Partial<Record<'4' | '5' | '6', DiscMainKey[]>>
+}
+
+const refFour = (allowed: AllowedSets | null | undefined, keys: string[]) => {
+  // referenceFour vem em ordem de preferência: só o 1º vale como referência (os outros continuam válidos pela lista `four`)
+  const list = allowed?.referenceFour?.length ? allowed.referenceFour.slice(0, 1) : allowed?.four
+  return list?.length ? list.filter((k) => keys.includes(k)) : keys
 }
 
 /** Todo 4p + 2p dos conjuntos dados (vazio = todos os sets) no vetor `probe`, do melhor para o pior dano. */
@@ -555,7 +563,7 @@ function rankSetCombos(prep: ZzzPrepared, evaluate: EvalFn, probe: Float64Array,
 /** Melhor build teórica: testa todo 4p + 2p, refina as mais promissoras com todas as combinações de main. */
 export function perfectBuild(prep: ZzzPrepared, evaluate: EvalFn, allowed?: AllowedSets | null): IdealBuild {
   const keys = DISC_SETS.map((s) => s.key)
-  const fours = allowed?.four.length ? allowed.four.filter((k) => keys.includes(k)) : keys
+  const fours = refFour(allowed, keys)
   const twos = allowed?.two.length ? allowed.two.filter((k) => keys.includes(k)) : keys
   const mains = allowed?.mains
   const rough = idealFor(prep, evaluate, { four: null, two: [] }, false, undefined, mains)
@@ -967,7 +975,7 @@ export interface DiscStudy {
 export function studyDiscs(prep: ZzzPrepared, allowed?: AllowedSets | null, topFours = 6, twosPerFour = 4): DiscStudy {
   const evaluate = makeFullEvaluator(prep.config)
   const keys = DISC_SETS.map((s) => s.key)
-  const fours = allowed?.four.length ? allowed.four.filter((k) => keys.includes(k)) : keys
+  const fours = refFour(allowed, keys)
   const twos = allowed?.two.length ? allowed.two.filter((k) => keys.includes(k)) : keys
   const rough = idealFor(prep, evaluate, { four: null, two: [] }, false, undefined, allowed?.mains)
   const probe = Float64Array.from(prep.config.constants)

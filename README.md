@@ -78,39 +78,12 @@ Genshin e Star Rail podem entrar como novos pacotes sem mexer no solver.
     dano, limite superior da busca nunca abaixo do real, combos sem linha inválida (rupturas em Sheer, Claret em DEF) e
     nota com referências em ordem. O oráculo prova que a implementação segue a fórmula; que a fórmula é a do jogo é o que as
     âncoras e as fontes sustentam (sem os tetos de redução de DEF e de RES, cujos valores não achei).
-  - **Zenlesslab (segunda fonte de discos e times):** a aba Build/Time de [zenlesslab.com](https://zenlesslab.com) (lida em 14/11/2026,
-    `scripts/extract-zenlesslab-builds.py` → `data/zenlesslabBuilds.json`) cobre 17 agentes com discos (Burnice, Caesar, Jane,
-    Qingyi, Seth e Yanagi têm página resumida, sem discos; a da Lucy é cópia da do Koleda e fica de fora; a tabela de mains do
-    Koleda tem erro no site e vale a explicação dela). Os sets e mains dele entram na lista de "build recomendada" por último, só
-    acrescentando alternativas (a nota de sets vale 0,9 para um 4p que só ele lista). Os times dele aparecem como botões abaixo
-    do time de referência de cada agente: a regra padrão continua a do Game8/Prydwen, e o clique só troca os colegas daquele agente.
-  - **Estudo dos melhores discos** (`npm run study:discs` → `src/games/zzz/data/bestDiscs.json`; relatório em
-    [`docs/melhores-discos.md`](docs/melhores-discos.md), gerado por `scripts/build-disc-report.py`): para os 62 agentes, todos os sets
-    4p/2p e todas as mains medidos pelo dano da build inteira no cenário de referência (substats em valor esperado), sem olhar guia, e
-    a comparação com a melhor build que usa só os sets e mains das fontes. Só mede dano; suportes e atordoadores seguem o guia.
-  - **Energia** (aba "Energia" da avaliação; `src/games/zzz/energy.ts`, dados em `data/energy.json` de `scripts/extract-zsim-energy.py`):
-    o EX Special gasta energia (custo por agente) e a energia entra por três vias: Regen. de Energia por segundo, golpes (ataque básico,
-    contra-ataque de esquiva, assistência; o Regen. não os multiplica) e efeitos de colegas e de W-Engines (Ultimate da Yuzuha: 25 para cada
-    colega; Elegant Vanity). A aba mostra a conta da rotação, quantos EX a energia sustenta, o Regen. que fecha a rotação, o dano que a falta
-    de energia tira e quanto rende +0,1 de Regen. A Astra Yao não dá energia ao time: o Elegant Vanity é dela e o Tremolo gasta 25. Custos e
-    energia dos golpes vêm do ZSim e só existem para 38 dos 62 agentes (28 com custo no EX). Opcional, desligado por padrão: "Limitar os EX
-    pela energia no dano" faz o EX sair só na fração que a energia sustenta (o Regen. de Energia passa a render dano e a main de Regen. no
-    disco 6 passa a competir com ATK%; Anby, Koleda e Rina escolhem Regen., como os guias). O combo padrão é curto, então a falta é uma
-    estimativa, não a rotação real; por isso fica fora da nota até ser calibrado.
-  - **Atordoamento** (aba "Atordoamento"; `src/games/zzz/stun.ts`): cada golpe soma Daze à barra do inimigo (multiplicador de Daze do golpe
-    × Impacto do agente; multiplicadores do ZSim em `data/energy.json`, média da especialidade para os agentes sem dados). Com a barra
-    cheia o inimigo fica atordoado por uma janela e depois a barra recomeça, então o tempo atordoado = janela ÷ (tempo para encher + janela).
-    Barra e janela são do cenário (padrão 5.543 e 12 s, valores comuns dos chefes nos dados do ZSim) e editáveis. Opcional, desligado por
-    padrão: "Atordoar pelo Daze no dano" faz o multiplicador de atordoamento valer só nesse tempo, para o time inteiro, então o Impacto dos
-    atordoadores passa a render dano no "Valor no time". Com o cenário padrão o time de referência fica atordoado 45% a 70% do tempo.
-    O Daze da Cadeia e da Ultimate não conta (elas acontecem dentro da janela).
   - **Guia da versão 3.3** (colado em 14/11/2026, citando Prydwen, Mobalytics, Icy Veins e Timesaver; `scripts/build-guia-v33.py` →
     `data/guiaV33.json`): 1º e 2º set 4p/2p, mains dos espaços 4/5/6 e até 3 times de cada um dos 62 agentes. Entra por último na lista de
     build recomendada (só acrescenta alternativas; a nota de sets vale 0,9 para um set que só as fontes secundárias listam) e os times viram
-    botões na linha do time de referência, junto com os do Zenlesslab. O time padrão continua o do Game8/Prydwen.
-  - **Informações para confirmar** (`docs/inconsistencias.md`, gerado por `scripts/build-inconsistencies.py`): onde Prydwen, GenshinBuilds,
-    Zenlesslab, o guia 3.3, os dados do ZSim e o motor divergem (função e atributo, 4p, mains, times de referência, custos de energia, barra de
-    Daze), para o dono do projeto confirmar.
+    botões na linha do time de referência. O time padrão continua o do Game8/Prydwen.
+  - **Confirmações** (`docs/confirmacoes.md`): respostas do dono do projeto às divergências entre Prydwen, GenshinBuilds, guia 3.3 e ZSim
+    (4p de referência de 18 agentes, 6 times de referência, custos de energia, chefes de Daze) e o que mudou por causa delas.
   - **Valor no time por atacante:** na aba "Valor no time" de suportes, atordoadores e defensores, o ganho também é calculado para cada
     atacante dos times do guia 3.3 (com o outro colega do time), além do atacante da regra.
   - **Build recomendada:** os sets 4p/2p e as mains de cada slot que definem as builds de referência do dano vêm do

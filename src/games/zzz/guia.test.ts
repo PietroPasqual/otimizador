@@ -1,5 +1,10 @@
 import { describe, expect, it } from 'vitest'
+import { benchmarkScenario } from '../../app/benchmark'
+import { stateFor } from '../../app/evaluate'
+import { buildInput, teamContext } from '../../app/optimize'
 import { teamValueByCarry } from '../../app/teamValue'
+import { prepareZzz } from './problem'
+import { benchmarkReference } from './score'
 import { useStore } from '../../state/store'
 import { sampleDiscs } from './sample'
 import { AGENTS, AGENT_BY_KEY } from './data'
@@ -43,5 +48,20 @@ describe('guia da versão 3.3: dados', () => {
     expect(new Set(list.map((v) => v.carryKey)).size).toBe(list.length)
     for (let i = 1; i < list.length; i++) expect(list[i].gainBench).toBeLessThanOrEqual(list[i - 1].gainBench)
     for (const v of list) expect(v.gainBench).toBeGreaterThan(0)
+  })
+
+  it('a referência usa o 4p confirmado do guia 3.3, não o de maior dano do motor', () => {
+    const four = (k: string) => {
+      const sc = benchmarkScenario(stateFor(useStore.getState(), k), k)
+      const prep = prepareZzz({ ...buildInput(sc, teamContext(sc)), discs: [] })
+      return benchmarkReference(prep, recommendedFor(k)).ideal.sets.four
+    }
+    expect(four('Lycaon')).toBe('KingOfTheSummit')
+    expect(four('Trigger')).toBe('KingOfTheSummit')
+    expect(four('Nicole')).toBe('MoonlightLullaby')
+    expect(four('Burnice')).toBe('FreedomBlues')
+    expect(four('Piper')).toBe('FangedMetal')
+    // Ellen sem Dialyn no time: Woodpecker (e não o Puffer, que só passa na frente com a Dialyn)
+    expect(four('Ellen')).toBe('WoodpeckerElectro')
   })
 })

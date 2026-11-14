@@ -21,6 +21,7 @@ import { WenginePicker } from './WenginePicker'
 import { AgentIcon, AgentTags, ElementIcon, GradeBadge, SetIcon, SpecialtyIcon, StatIcon, WengineIcon } from './Art'
 import { ATTRIBUTE_COLOR, fmtDmg, fmtInt, fmtOne, fmtPct, fmtStat } from './format'
 import { progressText } from './progress'
+import { STUN_PRESETS } from '../games/zzz/stun'
 import { Inventory } from './Inventory'
 import { toast } from './Toaster'
 import { KitPanel } from './KitPanel'
@@ -954,6 +955,26 @@ function StunPanel({ ev }: { ev: Evaluation }) {
       </p>
       <label className="check" style={{ display: 'block', marginBottom: 8 }}>
         <input type="checkbox" checked={on} onChange={(e) => setOn(e.target.checked)} /> Atordoar pelo Daze no dano (experimental; desligado, o inimigo fica sempre atordoado e o Impacto não rende dano)
+      </label>
+      <label className="field" style={{ display: 'block', maxWidth: 360, marginBottom: 8 }}>
+        <span className="hint">Chefe de referência</span>
+        <select
+          value={STUN_PRESETS.findIndex((p) => p.bar === bar && p.window === win)}
+          onChange={(e) => {
+            const p = STUN_PRESETS[Number(e.target.value)]
+            if (p) {
+              setBar(p.bar)
+              setWin(p.window)
+            }
+          }}
+        >
+          {STUN_PRESETS.findIndex((p) => p.bar === bar && p.window === win) < 0 && <option value={-1}>Personalizado</option>}
+          {STUN_PRESETS.map((p, i) => (
+            <option key={p.label} value={i}>
+              {p.label}
+            </option>
+          ))}
+        </select>
       </label>
       <div style={{ display: 'flex', gap: 12, flexWrap: 'wrap', maxWidth: 480, marginBottom: 8 }}>
         <NumberField label="Barra de Daze do inimigo" value={bar} onChange={setBar} />

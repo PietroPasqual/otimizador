@@ -1,3 +1,4 @@
+import { AGENT_BY_KEY } from './data'
 import type { ComboRow } from './types'
 import energyJson from './data/energy.json'
 
@@ -7,8 +8,8 @@ import energyJson from './data/energy.json'
  * que o Regen. de Energia não multiplica) e efeitos de colegas e de W-Engines. Se a rotação precisa de mais energia do que
  * entra, os EX que faltam não saem, e é aí que o Regen. de Energia vira dano.
  *
- * Custo do EX e energia dos golpes vêm do ZSim (data/energy.json, 38 dos 62 agentes). Agente sem entrada, ou com EX que não
- * gasta energia nos dados, não tem limite de energia no cálculo.
+ * Custo do EX e energia dos golpes vêm do ZSim (data/energy.json, 38 dos 62 agentes) com as correções de OVERRIDES. Agente sem entrada,
+ * ou com EX que não gasta energia nos dados, não tem limite de energia no cálculo.
  */
 
 export const ENERGY_ROTATION_DEFAULT = 20
@@ -22,9 +23,32 @@ interface EnergyProfile {
 }
 const PROFILES = (energyJson as unknown as { agents: Record<string, EnergyProfile> }).agents
 
+/**
+ * Correções dos dados do ZSim, confirmadas pelo dono do projeto em 14/11/2026 (guia 3.3, Prydwen e wiki): o ZSim não tem custo de EX
+ * para Piper (20, o EX gasta energia continuamente e ativa Really Heavy com 20) e Anton (40 para entrar no Burst Mode, que depois
+ * drena a cada acerto; o dreno não entra), tem o Dodge Counter antigo da Anby (7,2 no kit atual) e não tem a Orphie & Magus (30).
+ * Soldier 11 (80) e Seed (2 por segundo ao Vanguard) conferem com o ZSim.
+ */
+const OVERRIDES: Record<string, Partial<EnergyProfile>> = {
+  Piper: { exCost: 20 },
+  Anton: { exCost: 40 },
+  Anby: { dodge: 7.2 },
+  OrphieMagus: { exCost: 30 },
+}
+
+/** Energia dos golpes de um agente que o ZSim não cobre: média dos atacantes que ele cobre. */
+function attackAverage(): EnergyProfile {
+  const known = Object.entries(PROFILES).filter(([k, p]) => p.exCost > 0 && AGENT_BY_KEY[k]?.specialty === 'attack').map(([, p]) => p)
+  const avg = (f: keyof EnergyProfile) => known.reduce((a, p) => a + p[f], 0) / Math.max(1, known.length)
+  return { exCost: 0, basic: avg('basic'), dodge: avg('dodge'), assist: avg('assist') }
+}
+
 export const energyProfile = (agentKey: string): EnergyProfile | null => {
-  const p = PROFILES[agentKey]
-  return p && p.exCost > 0 ? p : null
+  const o = OVERRIDES[agentKey]
+  const base = PROFILES[agentKey] ?? (o ? attackAverage() : null)
+  if (!base) return null
+  const p = { ...base, ...o }
+  return p.exCost > 0 ? p : null
 }
 
 /** Energia que a Yuzuha dá a cada colega ao usar a Ultimate (uma vez por rotação). Dos dados do ZSim. */

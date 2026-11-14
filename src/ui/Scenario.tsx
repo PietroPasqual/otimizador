@@ -2,7 +2,7 @@ import { type ReactNode, useEffect, useMemo, useRef, useState } from 'react'
 import { BENCH_ENEMY, benchmarkScenario, benchSetupFor, benchStatsFor, teammateProgress } from '../app/benchmark'
 import { teamContext } from '../app/optimize'
 import { AGENT_BY_KEY, defaultWengineFor, WENGINE_BY_KEY } from '../games/zzz/data'
-import { guideTeams, zenlesslabTeams } from '../games/zzz/kit'
+import { guideTeams } from '../games/zzz/kit'
 import { STAT_LABELS } from '../games/zzz/layout'
 import type { BuffLine, TeammateConfig } from '../games/zzz/team'
 import { teamRuleText } from '../games/zzz/teamRules'
@@ -181,7 +181,7 @@ export function TeamRow() {
   const [editing, setEditing] = useState<number | null>(null)
   const setup = benchSetupFor(state, state.agentKey)
   const members = setup.team.map((t, i) => ({ t, i })).filter(({ t }) => t.agentKey && t.agentKey !== state.agentKey)
-  const zlTeams = [...zenlesslabTeams(state.agentKey).map((t) => ({ ...t, label: `Zenlesslab: ${t.label}` })), ...guideTeams(state.agentKey)]
+  const zlTeams = guideTeams(state.agentKey)
   // coloca os colegas do time do Zenlesslab nas vagas de colega do time de referência (a edição fica salva por agente, como as outras)
   const applyZl = (mates: string[]) => members.forEach(({ i }, n) => mates[n] && updateBench(state.agentKey, i, { agentKey: mates[n] }))
   return (
@@ -209,15 +209,14 @@ export function TeamRow() {
         {zlTeams.length > 0 && (
           <>
             {' '}
-            Times de outras fontes:{' '}
+            Times do guia 3.3:{' '}
             {zlTeams.map((z) => (
               <button
                 className="linkish"
                 key={`${z.label}-${z.mates.join('+')}`}
-                title={z.bangboo.length ? `Bangboo sugerido: ${z.bangboo.join(', ')}` : undefined}
                 onClick={() => applyZl(z.mates)}
               >
-                {z.label} ({z.mates.map((k) => AGENT_BY_KEY[k]?.name ?? k).join(' + ')})
+                {z.mates.map((k) => AGENT_BY_KEY[k]?.name ?? k).join(' + ')}
               </button>
             ))}
           </>

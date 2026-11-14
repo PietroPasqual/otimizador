@@ -83,12 +83,13 @@ export interface ResolvedKit {
 }
 
 export interface RecommendedBuild extends Recommended {
+  /** 4p da referência quando difere da lista (ver REFERENCE_FOUR). */
+  referenceFour?: string[]
   sources: { label: string; url: string }[]
 }
 
 import prydwenJson from '../data/prydwenBuilds.json'
 import guiaJson from '../data/guiaV33.json'
-import zenlesslabJson from '../data/zenlesslabBuilds.json'
 
 const RECOMMENDED = recommendedJson as unknown as Record<string, RecommendedBuild>
 
@@ -101,15 +102,6 @@ const PRYDWEN = (prydwenJson as unknown as { agents: Record<string, PrydwenRecEn
 
 const uniq = <T,>(xs: T[]) => [...new Set(xs)]
 
-/** Aba Build e Time do Zenlesslab (data/zenlesslabBuilds.json, scripts/extract-zenlesslab-builds.py). Só 17 agentes têm discos. */
-export interface ZenlesslabEntry {
-  url: string
-  discs: { label: string; four: string[]; two: string[]; mains: Partial<Record<'4' | '5' | '6', string[]>>; subs: string[] }[]
-  teams: { label: string; members: { agent: string; role: string }[]; bangboo: string[] }[]
-}
-const ZENLESSLAB = zenlesslabJson as unknown as Record<string, ZenlesslabEntry>
-export const zenlesslabFor = (agentKey: string): ZenlesslabEntry | null => ZENLESSLAB[agentKey] ?? null
-
 /** Guia da versão 3.3 (data/guiaV33.json, scripts/build-guia-v33.py): 1º e 2º sets, mains dos espaços 4/5/6 e times de todos os agentes. */
 interface GuiaEntry {
   four: string[]
@@ -120,23 +112,15 @@ interface GuiaEntry {
 const GUIA = (guiaJson as unknown as { agents: Record<string, GuiaEntry> }).agents
 export const guiaFor = (agentKey: string): GuiaEntry | null => GUIA[agentKey] ?? null
 
-/** Sets que as fontes secundárias (Zenlesslab e o guia 3.3) listam, para a nota de sets. */
+/** Sets que o guia 3.3 lista, para a nota de sets. */
 export function secondarySets(agentKey: string): { four: Set<string>; two: Set<string> } {
-  const z = ZENLESSLAB[agentKey]?.discs ?? []
   const g = GUIA[agentKey]
-  return { four: new Set([...z.flatMap((d) => d.four), ...(g?.four ?? [])]), two: new Set([...z.flatMap((d) => d.two), ...(g?.two ?? [])]) }
+  return { four: new Set(g?.four ?? []), two: new Set(g?.two ?? []) }
 }
 
 /** Times do guia 3.3 para o agente (só agentes que existem no projeto). */
 export const guideTeams = (agentKey: string) =>
   (GUIA[agentKey]?.teams ?? []).map((t) => ({ label: 'Guia 3.3', bangboo: [] as string[], mates: t.filter((k) => k !== agentKey && AGENT_BY_KEY[k]).slice(0, 2) })).filter((t) => t.mates.length > 0)
-
-/** Colegas de cada time do Zenlesslab para o agente (sem ele, no máximo 2, só agentes que existem no projeto). */
-export function zenlesslabTeams(agentKey: string) {
-  return (ZENLESSLAB[agentKey]?.teams ?? [])
-    .map((t) => ({ label: t.label, bangboo: t.bangboo, mates: t.members.map((m) => m.agent).filter((k) => k !== agentKey && AGENT_BY_KEY[k]).slice(0, 2) }))
-    .filter((t) => t.mates.length > 0)
-}
 
 /**
  * Build recomendada: a união das listas do Prydwen (aba Build, data/prydwenBuilds.json; todas as posições da lista) e da
@@ -150,8 +134,37 @@ export function zenlesslabTeams(agentKey: string) {
  */
 const PINNED_MAINS: Record<string, Partial<Record<'4' | '5' | '6', string>>> = { Anby: { '6': 'impact_' } }
 
+/**
+ * Set de 4 peças da referência (a build de benchmark e a build perfeita), confirmado pelo dono do projeto contra o guia 3.3 e o
+ * Prydwen em 14/11/2026. O motor só mede dano e ignora buffs de time, então nos casos abaixo vale o guia, na ordem dada.
+ * Ellen e Corin: Puffer Electro só passa na frente com a Dialyn no time (ela gera Ultimates extras); o time de referência da
+ * Ellen não tem Dialyn, o da Corin tem.
+ */
+const REFERENCE_FOUR: Record<string, string[]> = {
+  Anby: ['KingOfTheSummit', 'AstralVoice'],
+  Lycaon: ['KingOfTheSummit', 'AstralVoice'],
+  Qingyi: ['KingOfTheSummit', 'AstralVoice'],
+  Roxy: ['KingOfTheSummit', 'AstralVoice'],
+  Trigger: ['KingOfTheSummit', 'AstralVoice'],
+  Lucy: ['MoonlightLullaby', 'AstralVoice'],
+  Nicole: ['MoonlightLullaby', 'AstralVoice'],
+  Ben: ['InfernoMetal', 'WoodpeckerElectro'],
+  Burnice: ['FreedomBlues', 'ChaosJazz'],
+  Caesar: ['AstralVoice', 'ProtoPunk'],
+  Seth: ['AstralVoice', 'SwingJazz'],
+  Corin: ['PufferElectro', 'HormonePunk'],
+  Nekomata: ['WoodpeckerElectro', 'PufferElectro'],
+  Ellen: ['WoodpeckerElectro', 'PufferElectro'],
+  Evelyn: ['HormonePunk', 'PufferElectro'],
+  Hugo: ['HormonePunk', 'PufferElectro'],
+  Piper: ['FangedMetal'],
+  Sigrid: ['HormonePunk', 'PufferElectro', 'DawnsBloom'],
+  Yanagi: ['ChaosJazz', 'FeatheredFate', 'FreedomBlues'],
+}
+
 export function recommendedFor(agentKey: string): RecommendedBuild | null {
-  const rec = withGuide(agentKey, mergedRecommended(agentKey))
+  const merged = withGuide(agentKey, mergedRecommended(agentKey))
+  const rec = merged && REFERENCE_FOUR[agentKey] ? { ...merged, referenceFour: REFERENCE_FOUR[agentKey] } : merged
   const pin = PINNED_MAINS[agentKey]
   if (!rec || !pin) return rec
   const mains = { ...rec.mains }
@@ -179,22 +192,7 @@ function withGuide(agentKey: string, base: RecommendedBuild | null): Recommended
 }
 
 function mergedRecommended(agentKey: string): RecommendedBuild | null {
-  const base = prydwenRecommended(agentKey)
-  const z = ZENLESSLAB[agentKey]
-  if (!z?.discs.length) return base
-  // o Zenlesslab entra por último: só acrescenta alternativas, não muda a ordem das fontes anteriores
-  const mains = { '4': [], '5': [], '6': [] } as unknown as RecommendedBuild['mains']
-  for (const slot of ['4', '5', '6'] as const) {
-    mains[slot] = uniq([...(base?.mains[slot] ?? []), ...z.discs.flatMap((d) => d.mains[slot] ?? [])]) as RecommendedBuild['mains']['4']
-  }
-  return {
-    four: uniq([...(base?.four ?? []), ...z.discs.flatMap((d) => d.four)]),
-    two: uniq([...(base?.two ?? []), ...z.discs.flatMap((d) => d.two)]),
-    mains,
-    subs: base?.subs ?? [],
-    note: base?.note,
-    sources: [...(base?.sources ?? []), { label: `Zenlesslab: ${agentKey}`, url: z.url }],
-  }
+  return prydwenRecommended(agentKey)
 }
 
 function prydwenRecommended(agentKey: string): RecommendedBuild | null {

@@ -58,7 +58,12 @@ describe('energia: modelo', () => {
 
   it('sem dados de energia (ou EX sem custo), ou com rotação 0: sem limite', () => {
     expect(energyModel({ agentKey: 'Velina', rows: ellenRows(), seconds: 20, team: [], wengineKey: null, refine: 1 })).toBeNull()
-    expect(energyProfile('Anton')).toBeNull()
+    expect(energyProfile('Anton')?.exCost).toBe(40) // o ZSim não tem custo; vale o confirmado (40)
+    expect(energyProfile('Piper')?.exCost).toBe(20)
+    expect(energyProfile('OrphieMagus')?.exCost).toBe(30)
+    expect(energyProfile('Anby')?.dodge).toBe(7.2)
+    expect(energyProfile('Soldier11')?.exCost).toBe(80)
+    expect(energyProfile('Seed')?.exCost).toBe(10)
     expect(model({ seconds: 0 })).toBeNull()
   })
 })

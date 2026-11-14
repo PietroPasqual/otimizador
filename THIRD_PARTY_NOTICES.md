@@ -56,4 +56,3 @@ Google Fonts (https://fonts.google.com/specimen/Archivo e https://fonts.google.c
 SIL Open Font License 1.1 (https://openfontlicense.org). Ficam no próprio site para a primeira tela não depender de
 servidores externos.
 
-- Zenlesslab (https://zenlesslab.com): sets, mains de discos e composições de time lidos das páginas de build, em `src/games/zzz/data/zenlesslabBuilds.json`. Só fatos de jogo (nomes de sets, stats e agentes), sem texto nem imagens do site.

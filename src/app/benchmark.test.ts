@@ -82,6 +82,8 @@ describe('cenário de referência da avaliação de builds', () => {
       expect(AGENT_BY_KEY[k], k).toBeTruthy()
       expect(roles, k).toHaveLength(2)
       if (k === 'Remielle') continue
+      // Caesar: o time do guia 3.3 (Ye Shunguang + Zhao) não tem outro agente dos Sons of Calydon, então o adicional dela não vale; é o que acontece no jogo (confirmado em 14/11/2026)
+      if (k === 'Caesar') continue
       const mates = ruleTeammates(k)
       expect(mates, k).toHaveLength(2)
       const need = conds(GENERATED_AGENTS[k]?.buffs)

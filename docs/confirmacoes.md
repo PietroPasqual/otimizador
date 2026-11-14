@@ -1,0 +1,23 @@
+# Confirmações do dono do projeto (14/11/2026)
+
+Respostas à lista de informações incongruentes e o que mudou no projeto por causa delas. Fontes citadas pelo dono: fichas da versão 3.3, Prydwen, Mobalytics, Timesaver e a wiki do jogo. O Zenlesslab foi descartado (site abandonado, com páginas copiadas entre agentes, mains inválidas e times do lançamento) e saiu dos dados e do código.
+
+## Aplicado
+
+| Tema | Decisão | Onde está |
+| --- | --- | --- |
+| Atributo da Remielle | Lumiflux (o guia 3.3 que diz Éter está errado); nenhum ajuste | `data/agents.json` |
+| 4p de 18 agentes | Vale o guia 3.3 na referência: Anby, Lycaon, Qingyi, Roxy, Trigger (King of the Summit); Lucy, Nicole (Moonlight Lullaby); Ben (Inferno Metal); Burnice (Freedom Blues); Caesar, Seth (Astral Voice); Nekomata (Woodpecker); Evelyn, Hugo, Sigrid (Hormone Punk); Piper (Fanged Metal); Yanagi (Chaos Jazz); Corin (Puffer, com Dialyn no time) | `REFERENCE_FOUR` em `kit/index.ts` |
+| Ellen | Sem Dialyn no time de referência, o 1º 4p é Woodpecker Electro (Puffer só passa na frente com a Dialyn) | `REFERENCE_FOUR` |
+| Times de referência | Caesar (Ye Shunguang + Zhao), Koleda (Claret + Rina), Lucia (Yixuan + Dialyn), Nekomata (Dialyn + Sunna), Nicole (Miyabi + Astra Yao), Zhu Yuan (Dialyn + Sunna). Na Caesar o adicional dela não vale, porque o time não tem outro agente dos Sons of Calydon (é o que acontece no jogo) | `ROLE_OVERRIDES` em `teamRules.ts` |
+| Energia | Piper: EX custa 20. Anton: 40 para entrar no Burst Mode (o dreno contínuo não entra no modelo). Anby: Dodge Counter dá 7,2. Orphie & Magus: EX custa 30 (hits pela média dos atacantes). Soldier 11 (80) e Seed (2 por segundo) conferem com o ZSim | `OVERRIDES` em `energy.ts` |
+| Daze | Padrão 5.543 / 12 s, com chefes de referência selecionáveis (elite, janela curta, chefe alto, Shiyu/Deadly Assault) | `STUN_PRESETS` em `stun.ts` |
+| Astra Yao | O intervalo de 5 s do Elegant Vanity (4 por rotação de 20 s) está coerente; nenhum ajuste | `energy.ts` |
+| Ye Shunguang, Zhao | Mantêm White Water Ballad e Bunny in Wonderland como 1º (fontes confirmadas) | `data/guiaV33.json` |
+
+## Sem mudança (confirmado)
+
+- Anby (Stun) sem buffs de dano ao time, e a contagem 18 + 13 + 12 + 8 + 11 = 62.
+- "Evite PEN Ratio com Nicole": o DEF Shred dela reduz o ganho do PEN Ratio, e o motor já mede isso quando ela está no time.
+- Remielle com ATK% nos espaços 5 e 6 (4.000 de ATK para o buff de 1.600 ao time): o motor mede só o dano próprio, então a divergência é esperada.
+- Seed: "2 por segundo" e "2 a cada 1 s" são a mesma taxa.

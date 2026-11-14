@@ -15,6 +15,15 @@ import type { ComboRow, Specialty } from './types'
 export const STUN_BAR_DEFAULT = 5543
 export const STUN_WINDOW_DEFAULT = 12
 
+/** Chefes de referência (barra de Daze e duração do atordoamento) dos dados do ZSim; o padrão é o chefe mais comum. */
+export const STUN_PRESETS: { label: string; bar: number; window: number }[] = [
+  { label: 'Chefe padrão (5.543 · 12 s)', bar: 5543, window: 12 },
+  { label: 'Elite (3.502 · 10 s)', bar: 3502, window: 10 },
+  { label: 'Chefe de janela curta (5.253 · 7 s)', bar: 5253, window: 7 },
+  { label: 'Chefe alto (7.189 · 12 s)', bar: 7189, window: 12 },
+  { label: 'Chefe de Shiyu/Deadly Assault (11.031 · 12 s)', bar: 11031, window: 12 },
+]
+
 interface DazeProfile {
   dazeBasic: number
   dazeEx: number
