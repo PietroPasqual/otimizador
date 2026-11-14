@@ -197,6 +197,8 @@ export class Searcher {
   private linB: Float64Array
   private linLo: Float64Array
   private linMax: Float64Array
+  private linNz: Int32Array
+  private linNzCount: Int32Array
 
   constructor(prepared: Prepared, evaluator: Evaluator, heap: TopK) {
     this.p = prepared
@@ -215,6 +217,8 @@ export class Searcher {
     this.linB = new Float64Array(terms)
     this.linLo = new Float64Array(dims)
     this.linMax = new Float64Array(terms)
+    this.linNz = new Int32Array(terms * dims)
+    this.linNzCount = new Int32Array(terms)
   }
 
   private linearPrune(d: number, next: Float64Array, hi: Float64Array): boolean {
@@ -234,18 +238,33 @@ export class Searcher {
       for (let k = 0; k < dims; k++) acc += A[o + k] * (hi[k] - smax[k])
       mx[t] = acc
     }
+    // só as dimensões com coeficiente diferente de zero entram no produto escalar (A costuma ser esparsa)
+    const nz = this.linNz
+    const nzCount = this.linNzCount
+    for (let t = 0; t < terms; t++) {
+      let c = 0
+      const o = t * dims
+      for (let k = 0; k < dims; k++) if (A[o + k] !== 0) nz[o + c++] = k
+      nzCount[t] = c
+    }
     for (let e = d + 1; e < p.slotCount; e++) {
       const v = p.vecs[e]
       const n = p.n[e]
       for (let t = 0; t < terms; t++) {
         const o = t * dims
+        const c = nzCount[t]
         let best = -Infinity
-        for (let i = 0; i < n; i++) {
-          const oi = i * dims
-          let dot = 0
-          for (let k = 0; k < dims; k++) dot += A[o + k] * v[oi + k]
-          if (dot > best) best = dot
-        }
+        if (c === 0) best = 0
+        else
+          for (let i = 0; i < n; i++) {
+            const oi = i * dims
+            let dot = 0
+            for (let q = 0; q < c; q++) {
+              const k = nz[o + q]
+              dot += A[o + k] * v[oi + k]
+            }
+            if (dot > best) best = dot
+          }
         mx[t] += best
       }
     }
