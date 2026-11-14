@@ -11,7 +11,7 @@ import { AGENTS, AGENT_BY_KEY } from './data'
 import discSetNames from './data/discSetNames.json'
 import guia from './data/guiaV33.json'
 import { SLOT_MAIN_KEYS } from './discs'
-import { guideTeams, recommendedFor, secondarySets } from './kit'
+import { DEFAULT_KIT_OPTIONS, guideTeams, recommendedFor, resolveKit, secondarySets } from './kit'
 
 type Entry = { four: string[]; two: string[]; mains: Record<'4' | '5' | '6', string[]>; teams: string[][] }
 const entries = Object.entries((guia as unknown as { agents: Record<string, Entry> }).agents)
@@ -63,5 +63,12 @@ describe('guia da versão 3.3: dados', () => {
     expect(four('Piper')).toBe('FangedMetal')
     // Ellen sem Dialyn no time: Woodpecker (e não o Puffer, que só passa na frente com a Dialyn)
     expect(four('Ellen')).toBe('WoodpeckerElectro')
+  })
+
+  it('Caesar: o adicional (+25% de vulnerabilidade) vale com qualquer colega que faça Defensive Assist, como Ye Shunguang + Zhao', () => {
+    const lines = (team: (typeof AGENTS)[number][] | null) =>
+      resolveKit('Caesar', null, undefined, { ...DEFAULT_KIT_OPTIONS, team }).lines.filter((l) => l.stat === 'dmgInc_' && l.on && (l.value ?? 0) > 0)
+    expect(lines([AGENT_BY_KEY.Caesar, AGENT_BY_KEY.YeShunguang, AGENT_BY_KEY.Zhao]).length).toBeGreaterThan(0)
+    expect(lines([AGENT_BY_KEY.Caesar])).toHaveLength(0)
   })
 })

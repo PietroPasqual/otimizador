@@ -70,12 +70,39 @@ def fix_roxy_core(agents):
             walk(b["value"])
 
 
+def fix_caesar_defensive_assist(agents):
+    # Habilidade Adicional da Caesar (Mobalytics e Prydwen, confirmado em 14/11/2026): vale com outro agente dos Sons of Calydon OU
+    # com qualquer colega que execute Defensive Assist, o que todo agente do time faz. O ZO deixava isso numa condição manual
+    # (`can_defensive_assist`), que ficava desligada. Troca por "há pelo menos um colega no time" (tamanho do time por especialidade;
+    # sem time, teamCount já conta como cumprido).
+    size = {"op": "sum", "args": [{"teamCount": {"specialty": sp}} for sp in ("attack", "anomaly", "rupture", "stun", "support", "defense", "armorer")]}
+    has_mate = {"cmp": "GE", "a": size, "b": 2.0, "then": 1.0, "else": 0.0}
+    old = {"if": "can_defensive_assist", "then": 1.0, "else": 0.0}
+
+    def walk(o):
+        if isinstance(o, dict):
+            for k, v in list(o.items()):
+                if v == old:
+                    o[k] = has_mate
+                else:
+                    walk(v)
+        elif isinstance(o, list):
+            for i, v in enumerate(o):
+                if v == old:
+                    o[i] = has_mate
+                else:
+                    walk(v)
+
+    walk(agents["Caesar"]["buffs"])
+
+
 def main():
     d = json.loads(KITS.read_text(encoding="utf8"))
     fix_steel_cushion(d["wengines"])
     fix_roaring_furnace(d["wengines"])
     fix_faction_clause(d["agents"])
     fix_roxy_core(d["agents"])
+    fix_caesar_defensive_assist(d["agents"])
     KITS.write_text(json.dumps(d, separators=(",", ":"), ensure_ascii=False) + "\n", encoding="utf8")
     print("ok")
 
