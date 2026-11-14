@@ -1,5 +1,7 @@
 # Como o avaliador de builds funciona (base para a reforma)
 
+> Atualização: a primeira etapa da reforma está descrita em `docs/reforma.md` (nota por função, rotação única de 30 s, valor no time pelo time na tela, aviso do progresso do UID, +1 roll). Este documento descreve o estado **antes** dessa etapa; os itens 1, 2, 6, 10 e 11 da seção 7 foram resolvidos.
+
 Visão técnica do que existe hoje (14/11/2026, depois do PR #20), com o que cada parte usa, de onde vêm os dados e onde estão os limites. Complementos: `docs/dossie-agentes.md` (tudo de cada um dos 62 agentes), `docs/melhores-discos.md`, `docs/calibracao.md`, `docs/confirmacoes.md`.
 
 ## 1. Fluxo, do disco à nota

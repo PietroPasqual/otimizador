@@ -9,7 +9,7 @@ import { benchTeammate, ruleTeammates } from '../games/zzz/teamRules'
 import type { TeammateStats } from '../games/zzz/kits'
 import type { Disc } from '../games/zzz/types'
 import type { AppState } from '../state/store'
-import { benchmarkScenario } from './benchmark'
+import { benchmarkScenario, benchSetupFor } from './benchmark'
 import { stateFor } from './evaluate'
 import { buildInput, teamContext } from './optimize'
 
@@ -53,9 +53,12 @@ const discSignature = (discs: Disc[]) => discs.map((d) => `${d.id}:${d.level}:${
 export function teamValue(state: AppState, agentKey: string, discs: Disc[], forced?: { carry: string; other: string | null }): TeamValue | null {
   const agent = AGENT_BY_KEY[agentKey]
   if (!agent || !TEAM_VALUE_SPECIALTIES.includes(agent.specialty) || !discs.length) return null
-  const carryKey = forced?.carry ?? ruleTeammates(agentKey).find((k) => ['attack', 'anomaly', 'rupture'].includes(AGENT_BY_KEY[k].specialty))
+  // o time que está na tela (o editado ou o da regra do agente): o atacante dele é o carry do valor no time
+  const isCarry = (k: string) => ['attack', 'anomaly', 'rupture'].includes(AGENT_BY_KEY[k]?.specialty ?? '')
+  const selected = benchSetupFor(state, agentKey).team.map((t) => t.agentKey).filter((k): k is string => !!k && k !== agentKey && !!AGENT_BY_KEY[k])
+  const carryKey = forced?.carry ?? selected.find(isCarry) ?? ruleTeammates(agentKey).find(isCarry)
   if (!carryKey || !AGENT_BY_KEY[carryKey]) return null
-  const otherKey = forced ? forced.other : (ruleTeammates(carryKey).find((k) => k !== agentKey && k !== carryKey) ?? null)
+  const otherKey = forced ? forced.other : (selected.find((k) => k !== carryKey) ?? ruleTeammates(carryKey).find((k) => k !== agentKey && k !== carryKey) ?? null)
 
   const prog = state.progressByAgent[agentKey]
   const wengineKey = state.wengineByAgent[agentKey] ?? defaultWengineFor(agent)

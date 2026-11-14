@@ -12,6 +12,7 @@ const imp = (over: Partial<EnkaImport> = {}): EnkaImport => ({
   discs: [],
   wengineByAgent: { Ellen: 'DeepSeaVisitor', Jane: 'Weeping Gemini' },
   progressByAgent: { Ellen: accountProgress(1, 1), Jane: accountProgress(0, 1) },
+  realByAgent: { Ellen: { level: 55, core: 4, wengineLevel: 50 } },
   agents: ['Ellen', 'Jane'],
   warnings: [],
   ...over,
@@ -54,6 +55,17 @@ const disc = (id: string, location: string, slotKey: Disc['slotKey'] = '1'): Dis
   location,
 })
 const equipped = () => [...new Set(useStore.getState().discs.map((d) => d.location).filter(Boolean))].sort()
+
+describe('progresso real da conta (só aviso)', () => {
+  it('nível, núcleo e nível do W-Engine reais ficam no perfil e não mudam o progresso usado na nota', () => {
+    useStore.getState().importProfile(imp())
+    const s = useStore.getState()
+    expect(s.profile?.real?.Ellen).toEqual({ level: 55, core: 4, wengineLevel: 50 })
+    // a nota continua usando nível 60, núcleo F e W-Engine 60 (accountProgress)
+    expect(s.progressByAgent.Ellen.level).toBe(60)
+    expect(s.progressByAgent.Ellen.core).toBe(6)
+  })
+})
 
 describe('trocar de conta (outro UID)', () => {
   beforeEach(() => useStore.setState({ discs: [], profile: null, wengineByAgent: {}, progressByAgent: {}, userEdits: { progress: {}, wengine: {} } }))

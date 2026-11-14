@@ -101,6 +101,9 @@ Genshin e Star Rail podem entrar como novos pacotes sem mexer no solver.
   - **Dossiê e visão geral para a reforma** (`docs/avaliador.md`, `docs/dossie-agentes.md`, `npm run dossier` e `scripts/build-dossier.py`): como o
     avaliador funciona de ponta a ponta, as fontes de dados, os limites conhecidos e, para cada um dos 62 agentes, kit, W-Engine, times, builds
     de cada fonte, metas, energia, Daze, rotação e resultado da calibração.
+  - **Reforma do avaliador** (`docs/reforma.md`): nota por função (suporte, atordoador e defesa pelo valor no time), rotação única de 30 s por
+    agente (dano, energia, Daze e anomalia dos mesmos golpes), valor no time sobre o atacante do time na tela, aviso do progresso real do UID e
+    ganho de +1 roll por substat.
   - **Calibração** (`docs/calibracao.md`, `npm run calibration` e `scripts/build-calibration-report.py`): comparação dos 62 agentes com
     energia e atordoamento desligados e ligados. A build de benchmark usa o mesmo modelo, então continua valendo 100%; as faixas de nota
     mantêm o significado.

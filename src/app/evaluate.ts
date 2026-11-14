@@ -112,7 +112,7 @@ export function stateFor(state: AppState, agentKey: string): AppState {
 
 /** Atordoamento: tempo atordoado, perda frente a "sempre atordoado" e o ganho de +10 de Impacto. */
 function stunView(s: AppState, team: ReturnType<typeof teamContext>, input: ReturnType<typeof buildInput>, detail: BuildDetail): StunView | null {
-  const model = stunModelFor(s, team)
+  const model = stunModelFor(s, team, input.rows)
   if (model.perImpact <= 0 && model.team <= 0) return null
   const impact = detail.finals[F.impact]
   const report = stunReport(model, impact)
@@ -155,8 +155,11 @@ export function evaluateAgent(state: AppState, agentKey: string): Evaluation {
     const stun = stunView(s, team, input, detail)
     const energy = energyView(input, detail, agentKey, team.infos.map((i) => i.agent.key), s.wengineKey, state.progressByAgent[agentKey]?.wenginePhase ?? 1, ENERGY_ROTATION_DEFAULT)
     const score = scoreBuild(prep, discs, undefined, rec, { verified: isVerified(discs) })
-    const composite = compositeScore(score, scoreTargets(agentKey, initial), scoreRecommended(agentKey, discs, s.wengineKey, mainVerdicts(score)))
-    return { ...base, detail, initial, anomaly, energy, stun, teamValue: teamValue(state, agentKey, discs), teamValues: teamValueByCarry(state, agentKey, discs, guiaFor(agentKey)?.teams ?? []), score, composite, error: null }
+    const tv = teamValue(state, agentKey, discs)
+    // suporte, atordoador e defesa: o valor no time (o que a build entrega do ganho do benchmark) no lugar do dano próprio
+    const teamAxis = tv ? { value: Math.max(0, Math.min(1.5, tv.ofBench)), detail: `${Math.round(tv.ofBench * 100)}% do ganho do benchmark para ${tv.carryName} (+${(tv.gainPlayer * 100).toFixed(0)}% de dano com a sua build)` } : null
+    const composite = compositeScore(score, scoreTargets(agentKey, initial), scoreRecommended(agentKey, discs, s.wengineKey, mainVerdicts(score)), teamAxis)
+    return { ...base, detail, initial, anomaly, energy, stun, teamValue: tv, teamValues: teamValueByCarry(state, agentKey, discs, guiaFor(agentKey)?.teams ?? []), score, composite, error: null }
   } catch (e) {
     return { ...base, detail: null, initial: null, anomaly: null, energy: null, stun: null, teamValue: null, teamValues: [], score: null, composite: null, error: e instanceof Error ? e.message : String(e) }
   }

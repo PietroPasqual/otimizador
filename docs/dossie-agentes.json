@@ -41,7 +41,7 @@
     "kind": "standard",
     "type": "ult",
     "mult": 4525,
-    "count": 1,
+    "count": 0.875,
     "trigger": false
    },
    {
@@ -49,7 +49,7 @@
     "kind": "standard",
     "type": "chain",
     "mult": 1333,
-    "count": 2,
+    "count": 1,
     "trigger": false
    },
    {
@@ -57,7 +57,7 @@
     "kind": "standard",
     "type": "exSpecial",
     "mult": 1064,
-    "count": 2,
+    "count": 1.5,
     "trigger": false
    },
    {
@@ -65,7 +65,7 @@
     "kind": "standard",
     "type": "basic",
     "mult": 2919,
-    "count": 2,
+    "count": 3.5,
     "trigger": false
    },
    {
@@ -411,35 +411,29 @@
     "exCost": 40,
     "basic": 17.882,
     "dodge": 4.38,
-    "dazeBasic": 7.394,
-    "dazeEx": 6.088,
-    "dazeDodge": 3.295,
-    "dazeAssist": 7.545,
     "assist": 2.671
    },
    "resource": "energy",
    "flags": []
   },
   "daze": {
-   "exCost": 40,
-   "basic": 17.882,
-   "dodge": 4.38,
    "dazeBasic": 7.394,
    "dazeEx": 6.088,
    "dazeDodge": 3.295,
-   "dazeAssist": 7.545,
-   "assist": 2.671
+   "dazeAssist": 7.545
   },
   "rotation": {
    "role": "dps",
    "basic": 3.5,
    "ex": 1.5,
    "dodge": 1,
-   "assist": 1
+   "assist": 1,
+   "chain": 1,
+   "ult": 0.875
   },
   "calibration": {
    "grade": "S+",
-   "norm": 0.9788137952206706,
+   "norm": 0.9737092718728462,
    "er": 1.2,
    "impact": 86,
    "energy": {
@@ -497,7 +491,7 @@
     "kind": "standard",
     "type": "ult",
     "mult": 3026,
-    "count": 1,
+    "count": 0.5,
     "trigger": false
    },
    {
@@ -505,7 +499,7 @@
     "kind": "standard",
     "type": "chain",
     "mult": 1086,
-    "count": 2,
+    "count": 1,
     "trigger": false
    },
    {
@@ -513,7 +507,7 @@
     "kind": "standard",
     "type": "exSpecial",
     "mult": 1166,
-    "count": 2,
+    "count": 1.5,
     "trigger": false
    },
    {
@@ -521,7 +515,7 @@
     "kind": "standard",
     "type": "basic",
     "mult": 838,
-    "count": 2,
+    "count": 2.5,
     "trigger": false
    },
    {
@@ -529,7 +523,7 @@
     "kind": "standard",
     "type": "dodgeCounter",
     "mult": 361,
-    "count": 1,
+    "count": 0,
     "trigger": false
    },
    {
@@ -537,7 +531,7 @@
     "kind": "standard",
     "type": "assist",
     "mult": 671,
-    "count": 1,
+    "count": 1.5,
     "trigger": false
    }
   ],
@@ -847,49 +841,43 @@
     "exCost": 60,
     "basic": 11.565,
     "dodge": 7.2,
-    "dazeBasic": 4.852,
-    "dazeEx": 7.227,
-    "dazeDodge": 2.431,
-    "dazeAssist": 8.087,
     "assist": 2.219
    },
    "resource": "energy",
    "flags": []
   },
   "daze": {
-   "exCost": 60,
-   "basic": 11.565,
-   "dodge": 2.219,
    "dazeBasic": 4.852,
    "dazeEx": 7.227,
    "dazeDodge": 2.431,
-   "dazeAssist": 8.087,
-   "assist": 2.219
+   "dazeAssist": 8.087
   },
   "rotation": {
    "role": "stunOn",
    "basic": 2.5,
    "ex": 1.5,
    "dodge": 0,
-   "assist": 1.5
+   "assist": 1.5,
+   "chain": 1,
+   "ult": 0.5
   },
   "calibration": {
-   "grade": "SSS+",
-   "norm": 1.2457938752786295,
+   "grade": "S+",
+   "norm": 0.9851981372397683,
    "er": 1.2,
    "impact": 189.04,
    "energy": {
     "factor": 0.7582333333333333,
-    "loss": 0.055076329937056544,
+    "loss": 0.05677018708590379,
     "need": 90,
     "income": 68.241,
     "erFull": 1.9253
    },
    "stun": {
-    "uptime": 0.3246783771312544,
-    "loss": 0.22510720762291525,
-    "fill": 24.95965252145166,
-    "gain10": 0.0024757453372070692
+    "uptime": 0.32886697033837975,
+    "loss": 0.2237110098872067,
+    "fill": 24.488918262764088,
+    "gain10": 0.00244086093303153
    },
    "m4": "crit_dmg_",
    "m6": "impact_"
@@ -934,7 +922,7 @@
     "kind": "standard",
     "type": "ult",
     "mult": 3634,
-    "count": 1,
+    "count": 0.875,
     "trigger": false
    },
    {
@@ -942,7 +930,7 @@
     "kind": "standard",
     "type": "chain",
     "mult": 1282,
-    "count": 2,
+    "count": 1,
     "trigger": false
    },
    {
@@ -950,7 +938,7 @@
     "kind": "standard",
     "type": "exSpecial",
     "mult": 391,
-    "count": 2,
+    "count": 1,
     "trigger": false
    },
    {
@@ -958,7 +946,7 @@
     "kind": "standard",
     "type": "basic",
     "mult": 2335,
-    "count": 2,
+    "count": 3.5,
     "trigger": false
    },
    {
@@ -1288,50 +1276,44 @@
    "profile": {
     "exCost": 40,
     "basic": 13.816,
-    "dodge": 0,
-    "dazeBasic": 12.078,
-    "dazeEx": 2.93,
-    "dazeDodge": 0,
-    "dazeAssist": 7.956,
-    "assist": 0
+    "dodge": 3.1646,
+    "assist": 3.0073
    },
    "resource": "energy",
    "flags": []
   },
   "daze": {
-   "exCost": 0,
-   "basic": 13.816,
-   "dodge": 0,
    "dazeBasic": 12.078,
    "dazeEx": 2.93,
-   "dazeDodge": 0,
-   "dazeAssist": 7.956,
-   "assist": 0
+   "dazeDodge": 2.68275,
+   "dazeAssist": 7.956
   },
   "rotation": {
    "role": "dps",
    "basic": 3.5,
    "ex": 1,
    "dodge": 1,
-   "assist": 1
+   "assist": 1,
+   "chain": 1,
+   "ult": 0.875
   },
   "calibration": {
-   "grade": "SS+",
-   "norm": 1.0787672558813242,
+   "grade": "S+",
+   "norm": 0.9917154285090339,
    "er": 1.7999999999999998,
    "impact": 95,
    "energy": {
     "factor": 1,
     "loss": 0,
     "need": 40,
-    "income": 102.356,
+    "income": 108.52789999999999,
     "erFull": 0
    },
    "stun": {
-    "uptime": 0.2251768210272808,
-    "loss": 0.2582743929909065,
-    "fill": 41.2914531134009,
-    "gain10": 0.005124176462612651
+    "uptime": 0.23068560042554914,
+    "loss": 0.2564381331914837,
+    "fill": 40.01885153587143,
+    "gain10": 0.005290055863173437
    },
    "m4": "crit_dmg_",
    "m6": "atk_"
@@ -1377,7 +1359,7 @@
     "kind": "standard",
     "type": "ult",
     "mult": 3245,
-    "count": 1,
+    "count": 0.875,
     "trigger": false
    },
    {
@@ -1385,7 +1367,7 @@
     "kind": "standard",
     "type": "chain",
     "mult": 1632,
-    "count": 2,
+    "count": 1,
     "trigger": false
    },
    {
@@ -1393,7 +1375,7 @@
     "kind": "standard",
     "type": "exSpecial",
     "mult": 1089,
-    "count": 2,
+    "count": 1.5,
     "trigger": false
    },
    {
@@ -1401,7 +1383,7 @@
     "kind": "standard",
     "type": "basic",
     "mult": 2053,
-    "count": 2,
+    "count": 3.5,
     "trigger": false
    },
    {
@@ -1764,11 +1746,13 @@
    "basic": 3.5,
    "ex": 1.5,
    "dodge": 1,
-   "assist": 1
+   "assist": 1,
+   "chain": 1,
+   "ult": 0.875
   },
   "calibration": {
-   "grade": "WTF+",
-   "norm": 1.4579807315694802,
+   "grade": "SSS",
+   "norm": 1.2057003662961012,
    "er": 1.2,
    "impact": 87,
    "energy": {
@@ -1833,7 +1817,7 @@
     "kind": "standard",
     "type": "ult",
     "mult": 3920,
-    "count": 1,
+    "count": 0.5,
     "trigger": false
    },
    {
@@ -1841,7 +1825,7 @@
     "kind": "standard",
     "type": "chain",
     "mult": 1344,
-    "count": 2,
+    "count": 1,
     "trigger": false
    },
    {
@@ -1849,7 +1833,7 @@
     "kind": "standard",
     "type": "exSpecial",
     "mult": 140,
-    "count": 2,
+    "count": 1,
     "trigger": false
    },
    {
@@ -1857,7 +1841,7 @@
     "kind": "standard",
     "type": "basic",
     "mult": 991,
-    "count": 2,
+    "count": 0,
     "trigger": false
    },
    {
@@ -1865,7 +1849,7 @@
     "kind": "standard",
     "type": "dodgeCounter",
     "mult": 220,
-    "count": 1,
+    "count": 0,
     "trigger": false
    },
    {
@@ -1873,7 +1857,7 @@
     "kind": "standard",
     "type": "assist",
     "mult": 609,
-    "count": 1,
+    "count": 1.5,
     "trigger": false
    }
   ],
@@ -2171,35 +2155,29 @@
     "exCost": 25,
     "basic": 5.188,
     "dodge": 1.267,
-    "dazeBasic": 4.766,
-    "dazeEx": 0,
-    "dazeDodge": 1.452,
-    "dazeAssist": 0.726,
     "assist": 0.634
    },
    "resource": "energy",
    "flags": []
   },
   "daze": {
-   "exCost": 25,
-   "basic": 5.188,
-   "dodge": 1.267,
    "dazeBasic": 4.766,
-   "dazeEx": 0,
+   "dazeEx": 4.6425,
    "dazeDodge": 1.452,
-   "dazeAssist": 0.726,
-   "assist": 0.634
+   "dazeAssist": 0.726
   },
   "rotation": {
    "role": "buffer",
    "basic": 0,
    "ex": 1,
    "dodge": 0,
-   "assist": 1.5
+   "assist": 1.5,
+   "chain": 1,
+   "ult": 0.5
   },
   "calibration": {
-   "grade": "SS",
-   "norm": 1.0117562086273448,
+   "grade": "S+",
+   "norm": 0.989835534235286,
    "er": 1.56,
    "impact": 83,
    "energy": {
@@ -2210,10 +2188,10 @@
     "erFull": 0
    },
    "stun": {
-    "uptime": 0.25817678462252874,
-    "loss": 0.24727440512582366,
-    "fill": 34.47977941759861,
-    "gain10": 0.0000962030158973004
+    "uptime": 0.26578701134090127,
+    "loss": 0.24473766288636634,
+    "fill": 33.14893312302861,
+    "gain10": 0.0004937149154757847
    },
    "m4": "atk_",
    "m6": "atk_"
@@ -2258,7 +2236,7 @@
     "kind": "sheer",
     "type": "ult",
     "mult": 3198,
-    "count": 1,
+    "count": 0.875,
     "trigger": false
    },
    {
@@ -2266,7 +2244,7 @@
     "kind": "sheer",
     "type": "chain",
     "mult": 1122,
-    "count": 2,
+    "count": 1,
     "trigger": false
    },
    {
@@ -2274,7 +2252,7 @@
     "kind": "sheer",
     "type": "exSpecial",
     "mult": 651,
-    "count": 2,
+    "count": 1.5,
     "trigger": false
    },
    {
@@ -2282,7 +2260,7 @@
     "kind": "sheer",
     "type": "basic",
     "mult": 1740,
-    "count": 2,
+    "count": 3.5,
     "trigger": false
    },
    {
@@ -2623,11 +2601,13 @@
    "basic": 3.5,
    "ex": 1.5,
    "dodge": 1,
-   "assist": 1
+   "assist": 1,
+   "chain": 1,
+   "ult": 0.875
   },
   "calibration": {
-   "grade": "SSS",
-   "norm": 1.2056064916725717,
+   "grade": "SS",
+   "norm": 1.0577113899616963,
    "er": 0,
    "impact": 95,
    "energy": null,
@@ -2681,7 +2661,7 @@
     "kind": "standard",
     "type": "ult",
     "mult": 3286,
-    "count": 1,
+    "count": 0.5,
     "trigger": false
    },
    {
@@ -2689,7 +2669,7 @@
     "kind": "standard",
     "type": "chain",
     "mult": 1255,
-    "count": 2,
+    "count": 1,
     "trigger": false
    },
    {
@@ -2697,7 +2677,7 @@
     "kind": "standard",
     "type": "exSpecial",
     "mult": 3859,
-    "count": 2,
+    "count": 1,
     "trigger": false
    },
    {
@@ -2705,7 +2685,7 @@
     "kind": "standard",
     "type": "basic",
     "mult": 1207,
-    "count": 2,
+    "count": 0,
     "trigger": false
    },
    {
@@ -2713,7 +2693,7 @@
     "kind": "standard",
     "type": "dodgeCounter",
     "mult": 452,
-    "count": 1,
+    "count": 0,
     "trigger": false
    },
    {
@@ -2721,7 +2701,7 @@
     "kind": "standard",
     "type": "assist",
     "mult": 653,
-    "count": 1,
+    "count": 1.5,
     "trigger": false
    }
   ],
@@ -3028,35 +3008,29 @@
     "exCost": 30,
     "basic": 16.703,
     "dodge": 3.481,
-    "dazeBasic": 6.984,
-    "dazeEx": 5.524,
-    "dazeDodge": 2.957,
-    "dazeAssist": 7.631,
     "assist": 3.481
    },
    "resource": "energy",
    "flags": []
   },
   "daze": {
-   "exCost": 30,
-   "basic": 16.703,
-   "dodge": 3.481,
    "dazeBasic": 6.984,
    "dazeEx": 5.524,
    "dazeDodge": 2.957,
-   "dazeAssist": 7.631,
-   "assist": 3.481
+   "dazeAssist": 7.631
   },
   "rotation": {
    "role": "buffer",
    "basic": 0,
    "ex": 1,
    "dodge": 0,
-   "assist": 1.5
+   "assist": 1.5,
+   "chain": 1,
+   "ult": 0.5
   },
   "calibration": {
-   "grade": "D+",
-   "norm": 0.597462165914575,
+   "grade": "S",
+   "norm": 0.9211627562039206,
    "er": 1.56,
    "impact": 95,
    "energy": {
@@ -3067,10 +3041,10 @@
     "erFull": 0.8259500000000001
    },
    "stun": {
-    "uptime": 0.36741039063707687,
-    "loss": 0.2108632031209744,
-    "fill": 20.6610251255889,
-    "gain10": 0.001036150796810853
+    "uptime": 0.371087118277112,
+    "loss": 0.2096376272409627,
+    "fill": 20.337419999146704,
+    "gain10": 0.0010225761615274553
    },
    "m4": "crit_dmg_",
    "m6": "atk_"
@@ -3113,7 +3087,7 @@
     "kind": "standard",
     "type": "ult",
     "mult": 3196,
-    "count": 1,
+    "count": 0.875,
     "trigger": false
    },
    {
@@ -3121,7 +3095,7 @@
     "kind": "standard",
     "type": "chain",
     "mult": 1471,
-    "count": 2,
+    "count": 1,
     "trigger": false
    },
    {
@@ -3129,7 +3103,7 @@
     "kind": "standard",
     "type": "exSpecial",
     "mult": 1088,
-    "count": 2,
+    "count": 1.5,
     "trigger": false
    },
    {
@@ -3137,7 +3111,7 @@
     "kind": "standard",
     "type": "basic",
     "mult": 401,
-    "count": 2,
+    "count": 3.5,
     "trigger": false
    },
    {
@@ -3479,40 +3453,34 @@
     "exCost": 60,
     "basic": 8.437,
     "dodge": 3.362,
-    "dazeBasic": 2.717,
-    "dazeEx": 6.595,
-    "dazeDodge": 2.902,
-    "dazeAssist": 1.407,
     "assist": 3.362
    },
    "resource": "energy",
    "flags": []
   },
   "daze": {
-   "exCost": 60,
-   "basic": 8.437,
-   "dodge": 3.362,
    "dazeBasic": 2.717,
    "dazeEx": 6.595,
    "dazeDodge": 2.902,
-   "dazeAssist": 1.407,
-   "assist": 3.362
+   "dazeAssist": 1.407
   },
   "rotation": {
    "role": "dps",
    "basic": 3.5,
    "ex": 1.5,
    "dodge": 1,
-   "assist": 1
+   "assist": 1,
+   "chain": 1,
+   "ult": 0.875
   },
   "calibration": {
-   "grade": "S+",
-   "norm": 0.97042365379526,
+   "grade": "S",
+   "norm": 0.9497024282253246,
    "er": 1.2,
    "impact": 91,
    "energy": {
     "factor": 0.8028166666666667,
-    "loss": 0.03668013851349205,
+    "loss": 0.03267928975747069,
     "need": 90,
     "income": 72.2535,
     "erFull": 1.79155
@@ -3572,7 +3540,7 @@
     "kind": "standard",
     "type": "ult",
     "mult": 4025,
-    "count": 1,
+    "count": 0.5,
     "trigger": false
    },
    {
@@ -3580,7 +3548,7 @@
     "kind": "standard",
     "type": "chain",
     "mult": 1362,
-    "count": 2,
+    "count": 1,
     "trigger": false
    },
    {
@@ -3588,7 +3556,7 @@
     "kind": "standard",
     "type": "exSpecial",
     "mult": 2490,
-    "count": 2,
+    "count": 1,
     "trigger": false
    },
    {
@@ -3596,7 +3564,7 @@
     "kind": "standard",
     "type": "basic",
     "mult": 717,
-    "count": 2,
+    "count": 0.5,
     "trigger": false
    },
    {
@@ -3604,7 +3572,7 @@
     "kind": "standard",
     "type": "dodgeCounter",
     "mult": 440,
-    "count": 1,
+    "count": 0,
     "trigger": false
    },
    {
@@ -3921,33 +3889,31 @@
    "flags": []
   },
   "daze": {
-   "exCost": 0,
-   "basic": 5.87,
-   "dodge": 1.38,
    "dazeBasic": 4.142,
    "dazeEx": 8.794,
    "dazeDodge": 2.923,
-   "dazeAssist": 8.32,
-   "assist": 1.38
+   "dazeAssist": 8.32
   },
   "rotation": {
    "role": "sub",
    "basic": 0.5,
    "ex": 1,
    "dodge": 0,
-   "assist": 1
+   "assist": 1,
+   "chain": 1,
+   "ult": 0.5
   },
   "calibration": {
-   "grade": "WTF+",
-   "norm": 1.4039402945098334,
+   "grade": "SSS+",
+   "norm": 1.279784141622953,
    "er": 1.56,
    "impact": 83,
    "energy": null,
    "stun": {
-    "uptime": 0.19131972815586964,
-    "loss": 0.2695600906147101,
-    "fill": 50.72223003695421,
-    "gain10": 0.0020645169577580003
+    "uptime": 0.1320046617904282,
+    "loss": 0.28933177940319066,
+    "fill": 78.9058804230059,
+    "gain10": 0.002443649834309669
    },
    "m4": "anomProf",
    "m6": "anomMas_"
@@ -3997,7 +3963,7 @@
     "kind": "standard",
     "type": "ult",
     "mult": 4025,
-    "count": 1,
+    "count": 0.5,
     "trigger": false
    },
    {
@@ -4005,7 +3971,7 @@
     "kind": "standard",
     "type": "chain",
     "mult": 1278,
-    "count": 2,
+    "count": 1,
     "trigger": false
    },
    {
@@ -4013,7 +3979,7 @@
     "kind": "standard",
     "type": "exSpecial",
     "mult": 1549,
-    "count": 2,
+    "count": 1,
     "trigger": false
    },
    {
@@ -4021,7 +3987,7 @@
     "kind": "standard",
     "type": "basic",
     "mult": 2067,
-    "count": 2,
+    "count": 0,
     "trigger": false
    },
    {
@@ -4029,7 +3995,7 @@
     "kind": "standard",
     "type": "dodgeCounter",
     "mult": 387,
-    "count": 1,
+    "count": 0,
     "trigger": false
    },
    {
@@ -4037,7 +4003,7 @@
     "kind": "standard",
     "type": "assist",
     "mult": 815,
-    "count": 1,
+    "count": 1.5,
     "trigger": false
    }
   ],
@@ -4340,33 +4306,31 @@
    "flags": []
   },
   "daze": {
-   "exCost": 0,
-   "basic": 22.997,
-   "dodge": 2.101,
    "dazeBasic": 9.517,
    "dazeEx": 4.336,
    "dazeDodge": 2.622,
-   "dazeAssist": 9.422,
-   "assist": 2.101
+   "dazeAssist": 9.422
   },
   "rotation": {
    "role": "buffer",
    "basic": 0,
    "ex": 1,
    "dodge": 0,
-   "assist": 1.5
+   "assist": 1.5,
+   "chain": 1,
+   "ult": 0.5
   },
   "calibration": {
-   "grade": "SS",
-   "norm": 1.0448557566248426,
+   "grade": "S+",
+   "norm": 0.9745089584103082,
    "er": 1.2,
    "impact": 209.59199999999998,
    "energy": null,
    "stun": {
-    "uptime": 0.23930367557578228,
-    "loss": 0.25356544147473914,
-    "fill": 38.14548970519201,
-    "gain10": 0.001721833856641597
+    "uptime": 0.22715135398673952,
+    "loss": 0.2576162153377535,
+    "fill": 40.82821250847806,
+    "gain10": 0.0017868397469344988
    },
    "m4": "crit_",
    "m6": "impact_"
@@ -4412,7 +4376,7 @@
     "kind": "standard",
     "type": "ult",
     "mult": 3623,
-    "count": 1,
+    "count": 0.875,
     "trigger": false
    },
    {
@@ -4420,7 +4384,7 @@
     "kind": "standard",
     "type": "chain",
     "mult": 1476,
-    "count": 2,
+    "count": 1,
     "trigger": false
    },
    {
@@ -4428,7 +4392,7 @@
     "kind": "standard",
     "type": "exSpecial",
     "mult": 536,
-    "count": 2,
+    "count": 1.5,
     "trigger": false
    },
    {
@@ -4436,7 +4400,7 @@
     "kind": "standard",
     "type": "basic",
     "mult": 1206,
-    "count": 2,
+    "count": 3.5,
     "trigger": false
    },
    {
@@ -4783,11 +4747,13 @@
    "basic": 3.5,
    "ex": 1.5,
    "dodge": 1,
-   "assist": 1
+   "assist": 1,
+   "chain": 1,
+   "ult": 0.875
   },
   "calibration": {
-   "grade": "SSS",
-   "norm": 1.1831544250444412,
+   "grade": "SS",
+   "norm": 1.059005521969544,
    "er": 3.4320000000000004,
    "impact": 93,
    "energy": {
@@ -4845,7 +4811,7 @@
     "kind": "standard",
     "type": "ult",
     "mult": 4505,
-    "count": 1,
+    "count": 0.875,
     "trigger": false
    },
    {
@@ -4853,7 +4819,7 @@
     "kind": "standard",
     "type": "chain",
     "mult": 2116,
-    "count": 2,
+    "count": 1,
     "trigger": false
    },
    {
@@ -4861,7 +4827,7 @@
     "kind": "standard",
     "type": "exSpecial",
     "mult": 1250,
-    "count": 2,
+    "count": 1.5,
     "trigger": false
    },
    {
@@ -4869,7 +4835,7 @@
     "kind": "standard",
     "type": "basic",
     "mult": 2051,
-    "count": 2,
+    "count": 3.5,
     "trigger": false
    },
    {
@@ -5184,11 +5150,13 @@
    "basic": 3.5,
    "ex": 1.5,
    "dodge": 1,
-   "assist": 1
+   "assist": 1,
+   "chain": 1,
+   "ult": 0.875
   },
   "calibration": {
-   "grade": "D",
-   "norm": 0.5267505961196797,
+   "grade": "B",
+   "norm": 0.7204804581018784,
    "er": 0,
    "impact": 93,
    "energy": null,
@@ -5242,7 +5210,7 @@
     "kind": "standard",
     "type": "ult",
     "mult": 4058,
-    "count": 1,
+    "count": 0.875,
     "trigger": false
    },
    {
@@ -5250,7 +5218,7 @@
     "kind": "standard",
     "type": "chain",
     "mult": 1375,
-    "count": 2,
+    "count": 1.5,
     "trigger": false
    },
    {
@@ -5258,7 +5226,7 @@
     "kind": "standard",
     "type": "exSpecial",
     "mult": 3452,
-    "count": 2,
+    "count": 1.5,
     "trigger": false
    },
    {
@@ -5266,7 +5234,7 @@
     "kind": "standard",
     "type": "basic",
     "mult": 1987,
-    "count": 2,
+    "count": 1.5,
     "trigger": false
    },
    {
@@ -5274,7 +5242,7 @@
     "kind": "standard",
     "type": "dodgeCounter",
     "mult": 544,
-    "count": 1,
+    "count": 0,
     "trigger": false
    },
    {
@@ -5282,7 +5250,7 @@
     "kind": "standard",
     "type": "assist",
     "mult": 1095,
-    "count": 1,
+    "count": 0,
     "trigger": false
    }
   ],
@@ -5588,35 +5556,29 @@
     "exCost": 40,
     "basic": 27.477,
     "dodge": 2.37,
-    "dazeBasic": 11.473,
-    "dazeEx": 9.292,
-    "dazeDodge": 0.989,
-    "dazeAssist": 11.049,
     "assist": 4.739
    },
    "resource": "energy",
    "flags": []
   },
   "daze": {
-   "exCost": 40,
-   "basic": 27.477,
-   "dodge": 2.37,
    "dazeBasic": 11.473,
    "dazeEx": 9.292,
    "dazeDodge": 0.989,
-   "dazeAssist": 11.049,
-   "assist": 4.739
+   "dazeAssist": 11.049
   },
   "rotation": {
    "role": "burst",
    "basic": 1.5,
    "ex": 1.5,
    "dodge": 0,
-   "assist": 0
+   "assist": 0,
+   "chain": 1.5,
+   "ult": 0.875
   },
   "calibration": {
    "grade": "S",
-   "norm": 0.9220485418667421,
+   "norm": 0.9305487727602215,
    "er": 1.2,
    "impact": 93,
    "energy": {
@@ -5678,7 +5640,7 @@
     "kind": "standard",
     "type": "ult",
     "mult": 3245,
-    "count": 1,
+    "count": 0.5,
     "trigger": false
    },
    {
@@ -5686,7 +5648,7 @@
     "kind": "standard",
     "type": "chain",
     "mult": 1241,
-    "count": 2,
+    "count": 1,
     "trigger": false
    },
    {
@@ -5694,7 +5656,7 @@
     "kind": "standard",
     "type": "exSpecial",
     "mult": 1404,
-    "count": 2,
+    "count": 1.5,
     "trigger": false
    },
    {
@@ -5702,7 +5664,7 @@
     "kind": "standard",
     "type": "basic",
     "mult": 816,
-    "count": 2,
+    "count": 2.5,
     "trigger": false
    },
    {
@@ -5710,7 +5672,7 @@
     "kind": "standard",
     "type": "dodgeCounter",
     "mult": 535,
-    "count": 1,
+    "count": 0,
     "trigger": false
    },
    {
@@ -5718,7 +5680,7 @@
     "kind": "standard",
     "type": "assist",
     "mult": 754,
-    "count": 1,
+    "count": 1.5,
     "trigger": false
    }
   ],
@@ -5732,7 +5694,7 @@
   "team": {
    "rule": [
     "YeShunguang",
-    "Yixuan"
+    "Sunna"
    ],
    "override": true,
    "guide": [
@@ -6011,11 +5973,13 @@
    "basic": 2.5,
    "ex": 1.5,
    "dodge": 0,
-   "assist": 1.5
+   "assist": 1.5,
+   "chain": 1,
+   "ult": 0.5
   },
   "calibration": {
-   "grade": "WTF",
-   "norm": 1.345733056301111,
+   "grade": "S",
+   "norm": 0.9375376896852414,
    "er": 1.2,
    "impact": 209.39999999999998,
    "energy": {
@@ -6026,10 +5990,10 @@
     "erFull": 0.6927166666666665
    },
    "stun": {
-    "uptime": 0.30538099124070756,
-    "loss": 0.30871955944857443,
-    "fill": 27.295176661933596,
-    "gain10": 0.003043704507379008
+    "uptime": 0.2676109120845849,
+    "loss": 0.3836323793842652,
+    "fill": 32.84122081018547,
+    "gain10": 0.004470975968611679
    },
    "m4": "crit_",
    "m6": "impact_"
@@ -6074,7 +6038,7 @@
     "kind": "standard",
     "type": "ult",
     "mult": 3782,
-    "count": 1,
+    "count": 0.875,
     "trigger": false
    },
    {
@@ -6082,7 +6046,7 @@
     "kind": "standard",
     "type": "chain",
     "mult": 1590,
-    "count": 2,
+    "count": 1,
     "trigger": false
    },
    {
@@ -6090,7 +6054,7 @@
     "kind": "standard",
     "type": "exSpecial",
     "mult": 1107,
-    "count": 2,
+    "count": 1.5,
     "trigger": false
    },
    {
@@ -6098,7 +6062,7 @@
     "kind": "standard",
     "type": "basic",
     "mult": 1562,
-    "count": 2,
+    "count": 3.5,
     "trigger": false
    },
    {
@@ -6433,35 +6397,29 @@
     "exCost": 40,
     "basic": 10.295,
     "dodge": 3.842,
-    "dazeBasic": 5.781,
-    "dazeEx": 6.086,
-    "dazeDodge": 3.418,
-    "dazeAssist": 9.85,
     "assist": 3.962
    },
    "resource": "energy",
    "flags": []
   },
   "daze": {
-   "exCost": 40,
-   "basic": 10.295,
-   "dodge": 3.842,
    "dazeBasic": 5.781,
    "dazeEx": 6.086,
    "dazeDodge": 3.418,
-   "dazeAssist": 9.85,
-   "assist": 3.962
+   "dazeAssist": 9.85
   },
   "rotation": {
    "role": "dps",
    "basic": 3.5,
    "ex": 1.5,
    "dodge": 1,
-   "assist": 1
+   "assist": 1,
+   "chain": 1,
+   "ult": 0.875
   },
   "calibration": {
-   "grade": "A+",
-   "norm": 0.8864641547750771,
+   "grade": "S",
+   "norm": 0.926651674072436,
    "er": 1.2,
    "impact": 93,
    "energy": {
@@ -6472,10 +6430,10 @@
     "erFull": 0.5387833333333333
    },
    "stun": {
-    "uptime": 0.4619204164207643,
-    "loss": 0.17935986119307856,
-    "fill": 13.97850100020081,
-    "gain10": 0.0018029641343277891
+    "uptime": 0.4659356903720796,
+    "loss": 0.17802143654264013,
+    "fill": 13.754627189896587,
+    "gain10": 0.001773373320129945
    },
    "m4": "crit_dmg_",
    "m6": "atk_"
@@ -6518,7 +6476,7 @@
     "kind": "standard",
     "type": "ult",
     "mult": 3977,
-    "count": 1,
+    "count": 0.875,
     "trigger": false
    },
    {
@@ -6526,7 +6484,7 @@
     "kind": "standard",
     "type": "chain",
     "mult": 1659,
-    "count": 2,
+    "count": 1,
     "trigger": false
    },
    {
@@ -6534,7 +6492,7 @@
     "kind": "standard",
     "type": "exSpecial",
     "mult": 1203,
-    "count": 2,
+    "count": 1.5,
     "trigger": false
    },
    {
@@ -6542,7 +6500,7 @@
     "kind": "standard",
     "type": "basic",
     "mult": 1207,
-    "count": 2,
+    "count": 3.5,
     "trigger": false
    },
    {
@@ -6866,33 +6824,31 @@
    "flags": []
   },
   "daze": {
-   "exCost": 0,
-   "basic": 15.141,
-   "dodge": 2.522,
    "dazeBasic": 6.971,
    "dazeEx": 6.56,
    "dazeDodge": 2.817,
-   "dazeAssist": 7.821,
-   "assist": 2.522
+   "dazeAssist": 7.821
   },
   "rotation": {
    "role": "dps",
    "basic": 3.5,
    "ex": 1.5,
    "dodge": 1,
-   "assist": 1
+   "assist": 1,
+   "chain": 1,
+   "ult": 0.875
   },
   "calibration": {
-   "grade": "A+",
-   "norm": 0.8835522294476306,
+   "grade": "S",
+   "norm": 0.9089934944217479,
    "er": 1.2,
    "impact": 93,
    "energy": null,
    "stun": {
-    "uptime": 0.22123946396790795,
-    "loss": 0.34611579379204094,
-    "fill": 42.23987106450714,
-    "gain10": 0.006623987463394876
+    "uptime": 0.22962214301268785,
+    "loss": 0.3423901586610276,
+    "fill": 40.25976834184034,
+    "gain10": 0.00644629627819282
    },
    "m4": "crit_dmg_",
    "m6": "atk_"
@@ -6946,7 +6902,7 @@
     "kind": "standard",
     "type": "ult",
     "mult": 2958,
-    "count": 1,
+    "count": 0.875,
     "trigger": false
    },
    {
@@ -6954,7 +6910,7 @@
     "kind": "standard",
     "type": "chain",
     "mult": 1143,
-    "count": 2,
+    "count": 1,
     "trigger": false
    },
    {
@@ -6962,7 +6918,7 @@
     "kind": "standard",
     "type": "exSpecial",
     "mult": 334,
-    "count": 2,
+    "count": 1.5,
     "trigger": false
    },
    {
@@ -6970,7 +6926,7 @@
     "kind": "standard",
     "type": "basic",
     "mult": 936,
-    "count": 2,
+    "count": 3.5,
     "trigger": false
    },
    {
@@ -7321,35 +7277,29 @@
     "exCost": 40,
     "basic": 8.339,
     "dodge": 1.56,
-    "dazeBasic": 3.492,
-    "dazeEx": 2.013,
-    "dazeDodge": 2.264,
-    "dazeAssist": 4.701,
     "assist": 1.56
    },
    "resource": "energy",
    "flags": []
   },
   "daze": {
-   "exCost": 40,
-   "basic": 8.339,
-   "dodge": 1.56,
    "dazeBasic": 3.492,
    "dazeEx": 2.013,
    "dazeDodge": 2.264,
-   "dazeAssist": 4.701,
-   "assist": 1.56
+   "dazeAssist": 4.701
   },
   "rotation": {
    "role": "dps",
    "basic": 3.5,
    "ex": 1.5,
    "dodge": 1,
-   "assist": 1
+   "assist": 1,
+   "chain": 1,
+   "ult": 0.875
   },
   "calibration": {
-   "grade": "WTF",
-   "norm": 1.389703874098998,
+   "grade": "SSS+",
+   "norm": 1.2149682684162109,
    "er": 1.2,
    "impact": 83,
    "energy": {
@@ -7360,10 +7310,10 @@
     "erFull": 0.9231166666666667
    },
    "stun": {
-    "uptime": 0.21301041956796693,
-    "loss": 0.26232986014401105,
-    "fill": 44.33527235117747,
-    "gain10": 0.0022394234429605753
+    "uptime": 0.19414920324214577,
+    "loss": 0.26861693225261807,
+    "fill": 49.80813415460388,
+    "gain10": 0.0023678778631779362
    },
    "m4": "anomProf",
    "m6": "anomMas_"
@@ -7408,7 +7358,7 @@
     "kind": "standard",
     "type": "ult",
     "mult": 3909,
-    "count": 1,
+    "count": 0.875,
     "trigger": false
    },
    {
@@ -7416,7 +7366,7 @@
     "kind": "standard",
     "type": "chain",
     "mult": 1036,
-    "count": 2,
+    "count": 1.5,
     "trigger": false
    },
    {
@@ -7424,7 +7374,7 @@
     "kind": "standard",
     "type": "exSpecial",
     "mult": 1027,
-    "count": 2,
+    "count": 1.5,
     "trigger": false
    },
    {
@@ -7432,7 +7382,7 @@
     "kind": "standard",
     "type": "basic",
     "mult": 755,
-    "count": 2,
+    "count": 1.5,
     "trigger": false
    },
    {
@@ -7440,7 +7390,7 @@
     "kind": "standard",
     "type": "dodgeCounter",
     "mult": 440,
-    "count": 1,
+    "count": 0,
     "trigger": false
    },
    {
@@ -7448,7 +7398,7 @@
     "kind": "standard",
     "type": "assist",
     "mult": 615,
-    "count": 1,
+    "count": 0,
     "trigger": false
    }
   ],
@@ -7774,49 +7724,43 @@
     "exCost": 60,
     "basic": 11.188,
     "dodge": 2.759,
-    "dazeBasic": 5.168,
-    "dazeEx": 6.745,
-    "dazeDodge": 2.922,
-    "dazeAssist": 7.672,
     "assist": 2.759
    },
    "resource": "energy",
    "flags": []
   },
   "daze": {
-   "exCost": 60,
-   "basic": 11.188,
-   "dodge": 2.759,
    "dazeBasic": 5.168,
    "dazeEx": 6.745,
    "dazeDodge": 2.922,
-   "dazeAssist": 7.672,
-   "assist": 2.759
+   "dazeAssist": 7.672
   },
   "rotation": {
    "role": "burst",
    "basic": 1.5,
    "ex": 1.5,
    "dodge": 0,
-   "assist": 0
+   "assist": 0,
+   "chain": 1.5,
+   "ult": 0.875
   },
   "calibration": {
-   "grade": "SSS",
-   "norm": 1.1935670129109532,
+   "grade": "SS+",
+   "norm": 1.0754429214811727,
    "er": 1.2,
    "impact": 90,
    "energy": {
     "factor": 0.5864666666666666,
-    "loss": 0.06767819797562774,
+    "loss": 0.06810226105078424,
     "need": 90,
     "income": 52.782,
     "erFull": 2.4406000000000003
    },
    "stun": {
-    "uptime": 0.27264481276347674,
-    "loss": 0.4111138014815131,
-    "fill": 32.01330756441045,
-    "gain10": 0.003274859527417684
+    "uptime": 0.2799625487696338,
+    "loss": 0.40697768982585913,
+    "fill": 30.862875955148407,
+    "gain10": 0.0031870627003014462
    },
    "m4": "crit_",
    "m6": "atk_"
@@ -7861,7 +7805,7 @@
     "kind": "standard",
     "type": "ult",
     "mult": 3055,
-    "count": 1,
+    "count": 0.875,
     "trigger": false
    },
    {
@@ -7869,7 +7813,7 @@
     "kind": "standard",
     "type": "chain",
     "mult": 1403,
-    "count": 2,
+    "count": 1.5,
     "trigger": false
    },
    {
@@ -7877,7 +7821,7 @@
     "kind": "standard",
     "type": "exSpecial",
     "mult": 747,
-    "count": 2,
+    "count": 1.5,
     "trigger": false
    },
    {
@@ -7885,7 +7829,7 @@
     "kind": "standard",
     "type": "basic",
     "mult": 1230,
-    "count": 2,
+    "count": 1.5,
     "trigger": false
    },
    {
@@ -7893,7 +7837,7 @@
     "kind": "standard",
     "type": "dodgeCounter",
     "mult": 1242,
-    "count": 1,
+    "count": 0,
     "trigger": false
    },
    {
@@ -7901,7 +7845,7 @@
     "kind": "standard",
     "type": "assist",
     "mult": 584,
-    "count": 1,
+    "count": 0,
     "trigger": false
    }
   ],
@@ -8214,40 +8158,34 @@
     "exCost": 40,
     "basic": 9.596,
     "dodge": 3.42,
-    "dazeBasic": 4.418,
-    "dazeEx": 6.491,
-    "dazeDodge": 3.223,
-    "dazeAssist": 7.822,
     "assist": 2.67
    },
    "resource": "energy",
    "flags": []
   },
   "daze": {
-   "exCost": 40,
-   "basic": 9.596,
-   "dodge": 3.42,
    "dazeBasic": 4.418,
    "dazeEx": 6.491,
    "dazeDodge": 3.223,
-   "dazeAssist": 7.822,
-   "assist": 2.67
+   "dazeAssist": 7.822
   },
   "rotation": {
    "role": "burst",
    "basic": 1.5,
    "ex": 1.5,
    "dodge": 0,
-   "assist": 0
+   "assist": 0,
+   "chain": 1.5,
+   "ult": 0.875
   },
   "calibration": {
-   "grade": "SS+",
-   "norm": 1.129749538331801,
+   "grade": "SS",
+   "norm": 1.026399590671354,
    "er": 1.2,
    "impact": 95,
    "energy": {
     "factor": 0.8399,
-    "loss": 0.050503990141043564,
+    "loss": 0.045994399715715145,
     "need": 60,
     "income": 50.394,
     "erFull": 1.5202
@@ -8320,7 +8258,7 @@
     "kind": "standard",
     "type": "basic",
     "mult": 1288,
-    "count": 1,
+    "count": 1.75,
     "trigger": false
    },
    {
@@ -8328,7 +8266,7 @@
     "kind": "standard",
     "type": "basic",
     "mult": 1472,
-    "count": 1,
+    "count": 1.75,
     "trigger": false
    },
    {
@@ -8336,7 +8274,7 @@
     "kind": "standard",
     "type": "exSpecial",
     "mult": 1150,
-    "count": 2,
+    "count": 1.5,
     "trigger": false
    },
    {
@@ -8352,7 +8290,7 @@
     "kind": "standard",
     "type": "ult",
     "mult": 2941,
-    "count": 1,
+    "count": 0.875,
     "trigger": false
    }
   ],
@@ -8653,49 +8591,43 @@
     "exCost": 60,
     "basic": 16.273,
     "dodge": 4.499,
-    "dazeBasic": 7.494,
-    "dazeEx": 7.024,
-    "dazeDodge": 3.718,
-    "dazeAssist": 8.563,
     "assist": 4.499
    },
    "resource": "energy",
    "flags": []
   },
   "daze": {
-   "exCost": 60,
-   "basic": 16.273,
-   "dodge": 4.499,
    "dazeBasic": 7.494,
    "dazeEx": 7.024,
    "dazeDodge": 3.718,
-   "dazeAssist": 8.563,
-   "assist": 4.499
+   "dazeAssist": 8.563
   },
   "rotation": {
    "role": "dps",
    "basic": 3.5,
    "ex": 1.5,
    "dodge": 1,
-   "assist": 1
+   "assist": 1,
+   "chain": 1,
+   "ult": 0.875
   },
   "calibration": {
    "grade": "SS",
-   "norm": 1.0356043016260514,
+   "norm": 1.0361525163511682,
    "er": 1.2,
    "impact": 86,
    "energy": {
     "factor": 1,
     "loss": 0,
     "need": 90,
-    "income": 126.9535,
-    "erFull": 0
+    "income": 117.9555,
+    "erFull": 0.26815
    },
    "stun": {
-    "uptime": 0.2491312886011847,
-    "loss": 0.25028957046627187,
-    "fill": 36.16737418803258,
-    "gain10": 0.004399473488623684
+    "uptime": 0.1728632315144043,
+    "loss": 0.2757122561618651,
+    "fill": 57.41904241215153,
+    "gain10": 0.004151826436829875
    },
    "m4": "anomProf",
    "m6": "anomMas_"
@@ -8741,7 +8673,7 @@
     "kind": "standard",
     "type": "ult",
     "mult": 3328,
-    "count": 1,
+    "count": 0.5,
     "trigger": false
    },
    {
@@ -8749,7 +8681,7 @@
     "kind": "standard",
     "type": "chain",
     "mult": 1337,
-    "count": 2,
+    "count": 1,
     "trigger": false
    },
    {
@@ -8757,7 +8689,7 @@
     "kind": "standard",
     "type": "exSpecial",
     "mult": 1053,
-    "count": 2,
+    "count": 1,
     "trigger": false
    },
    {
@@ -8765,7 +8697,7 @@
     "kind": "standard",
     "type": "basic",
     "mult": 678,
-    "count": 2,
+    "count": 0,
     "trigger": false
    },
    {
@@ -8773,7 +8705,7 @@
     "kind": "standard",
     "type": "dodgeCounter",
     "mult": 416,
-    "count": 1,
+    "count": 0,
     "trigger": false
    },
    {
@@ -8781,7 +8713,7 @@
     "kind": "standard",
     "type": "assist",
     "mult": 815,
-    "count": 1,
+    "count": 1.5,
     "trigger": false
    }
   ],
@@ -9074,25 +9006,23 @@
    "flags": []
   },
   "daze": {
-   "exCost": 0,
-   "basic": 8.834,
-   "dodge": 0,
    "dazeBasic": 4.075,
    "dazeEx": 5.168,
-   "dazeDodge": 0,
-   "dazeAssist": 6.875,
-   "assist": 1.231
+   "dazeDodge": 2.516714285714286,
+   "dazeAssist": 6.875
   },
   "rotation": {
    "role": "stunOff",
    "basic": 0,
    "ex": 1,
    "dodge": 0,
-   "assist": 1.5
+   "assist": 1.5,
+   "chain": 1,
+   "ult": 0.5
   },
   "calibration": {
    "grade": "S+",
-   "norm": 0.9739044437189146,
+   "norm": 0.9649858669130917,
    "er": 1.44,
    "impact": 168,
    "energy": null,
@@ -9150,7 +9080,7 @@
     "kind": "standard",
     "type": "ult",
     "mult": 6486,
-    "count": 1,
+    "count": 0.5,
     "trigger": false
    },
    {
@@ -9158,7 +9088,7 @@
     "kind": "standard",
     "type": "chain",
     "mult": 1273,
-    "count": 2,
+    "count": 1,
     "trigger": false
    },
    {
@@ -9166,7 +9096,7 @@
     "kind": "standard",
     "type": "exSpecial",
     "mult": 2851,
-    "count": 2,
+    "count": 1.5,
     "trigger": false
    },
    {
@@ -9174,7 +9104,7 @@
     "kind": "standard",
     "type": "basic",
     "mult": 3310,
-    "count": 2,
+    "count": 2.5,
     "trigger": false
    },
    {
@@ -9182,7 +9112,7 @@
     "kind": "standard",
     "type": "dodgeCounter",
     "mult": 688,
-    "count": 1,
+    "count": 0,
     "trigger": false
    },
    {
@@ -9190,7 +9120,7 @@
     "kind": "standard",
     "type": "assist",
     "mult": 719,
-    "count": 1,
+    "count": 1.5,
     "trigger": false
    }
   ],
@@ -9502,40 +9432,34 @@
     "exCost": 60,
     "basic": 15.457,
     "dodge": 6.299,
-    "dazeBasic": 6.786,
-    "dazeEx": 7.415,
-    "dazeDodge": 4.34,
-    "dazeAssist": 8.588,
     "assist": 6.299
    },
    "resource": "energy",
    "flags": []
   },
   "daze": {
-   "exCost": 60,
-   "basic": 15.457,
-   "dodge": 6.299,
    "dazeBasic": 6.786,
    "dazeEx": 7.415,
    "dazeDodge": 4.34,
-   "dazeAssist": 8.588,
-   "assist": 6.299
+   "dazeAssist": 8.588
   },
   "rotation": {
    "role": "stunOn",
    "basic": 2.5,
    "ex": 1.5,
    "dodge": 0,
-   "assist": 1.5
+   "assist": 1.5,
+   "chain": 1,
+   "ult": 0.5
   },
   "calibration": {
-   "grade": "SSS+",
-   "norm": 1.2334939931897164,
+   "grade": "SS+",
+   "norm": 1.093375247605433,
    "er": 1.2,
    "impact": 228.33599999999998,
    "energy": {
     "factor": 0.9343444444444445,
-    "loss": 0.01573004088496705,
+    "loss": 0.015042217139855511,
     "need": 90,
     "income": 84.09100000000001,
     "erFull": 1.3969666666666667
@@ -9595,7 +9519,7 @@
     "kind": "standard",
     "type": "ult",
     "mult": 3016,
-    "count": 1,
+    "count": 0.5,
     "trigger": false
    },
    {
@@ -9603,7 +9527,7 @@
     "kind": "standard",
     "type": "chain",
     "mult": 1425,
-    "count": 2,
+    "count": 1,
     "trigger": false
    },
    {
@@ -9611,7 +9535,7 @@
     "kind": "standard",
     "type": "exSpecial",
     "mult": 1560,
-    "count": 2,
+    "count": 1.5,
     "trigger": false
    },
    {
@@ -9619,7 +9543,7 @@
     "kind": "standard",
     "type": "basic",
     "mult": 4054,
-    "count": 2,
+    "count": 2.5,
     "trigger": false
    },
    {
@@ -9627,7 +9551,7 @@
     "kind": "standard",
     "type": "dodgeCounter",
     "mult": 373,
-    "count": 1,
+    "count": 0,
     "trigger": false
    },
    {
@@ -9635,7 +9559,7 @@
     "kind": "standard",
     "type": "assist",
     "mult": 440,
-    "count": 1,
+    "count": 1.5,
     "trigger": false
    }
   ],
@@ -9940,35 +9864,29 @@
     "exCost": 40,
     "basic": 10.495,
     "dodge": 1.921,
-    "dazeBasic": 4.689,
-    "dazeEx": 6.059,
-    "dazeDodge": 2.534,
-    "dazeAssist": 6.813,
     "assist": 2.28
    },
    "resource": "energy",
    "flags": []
   },
   "daze": {
-   "exCost": 40,
-   "basic": 10.495,
-   "dodge": 1.921,
    "dazeBasic": 4.689,
    "dazeEx": 6.059,
    "dazeDodge": 2.534,
-   "dazeAssist": 6.813,
-   "assist": 2.28
+   "dazeAssist": 6.813
   },
   "rotation": {
    "role": "stunOn",
    "basic": 2.5,
    "ex": 1.5,
    "dodge": 0,
-   "assist": 1.5
+   "assist": 1.5,
+   "chain": 1,
+   "ult": 0.5
   },
   "calibration": {
-   "grade": "S+",
-   "norm": 0.9685406772136179,
+   "grade": "A",
+   "norm": 0.8400149689784342,
    "er": 1.2,
    "impact": 632.255,
    "energy": {
@@ -10031,7 +9949,7 @@
     "kind": "standard",
     "type": "ult",
     "mult": 3992,
-    "count": 1,
+    "count": 0.5,
     "trigger": false
    },
    {
@@ -10039,7 +9957,7 @@
     "kind": "standard",
     "type": "chain",
     "mult": 1234,
-    "count": 2,
+    "count": 1,
     "trigger": false
    },
    {
@@ -10047,7 +9965,7 @@
     "kind": "standard",
     "type": "exSpecial",
     "mult": 1277,
-    "count": 2,
+    "count": 1,
     "trigger": false
    },
    {
@@ -10055,7 +9973,7 @@
     "kind": "standard",
     "type": "basic",
     "mult": 2738,
-    "count": 2,
+    "count": 0,
     "trigger": false
    },
    {
@@ -10063,7 +9981,7 @@
     "kind": "standard",
     "type": "dodgeCounter",
     "mult": 1269,
-    "count": 1,
+    "count": 0,
     "trigger": false
    },
    {
@@ -10071,7 +9989,7 @@
     "kind": "standard",
     "type": "assist",
     "mult": 656,
-    "count": 1,
+    "count": 1.5,
     "trigger": false
    }
   ],
@@ -10351,11 +10269,13 @@
    "basic": 0,
    "ex": 1,
    "dodge": 0,
-   "assist": 1.5
+   "assist": 1.5,
+   "chain": 1,
+   "ult": 0.5
   },
   "calibration": {
-   "grade": "SSS+",
-   "norm": 1.293763085993092,
+   "grade": "SS",
+   "norm": 1.024184657273867,
    "er": 1.8719999999999999,
    "impact": 83,
    "energy": {
@@ -10413,7 +10333,7 @@
     "kind": "standard",
     "type": "ult",
     "mult": 3438,
-    "count": 1,
+    "count": 0.5,
     "trigger": false
    },
    {
@@ -10421,7 +10341,7 @@
     "kind": "standard",
     "type": "chain",
     "mult": 985,
-    "count": 2,
+    "count": 1,
     "trigger": false
    },
    {
@@ -10429,7 +10349,7 @@
     "kind": "standard",
     "type": "exSpecial",
     "mult": 2091,
-    "count": 2,
+    "count": 1,
     "trigger": false
    },
    {
@@ -10437,7 +10357,7 @@
     "kind": "standard",
     "type": "basic",
     "mult": 1617,
-    "count": 2,
+    "count": 0,
     "trigger": false
    },
    {
@@ -10445,7 +10365,7 @@
     "kind": "standard",
     "type": "dodgeCounter",
     "mult": 616,
-    "count": 1,
+    "count": 0,
     "trigger": false
    },
    {
@@ -10453,7 +10373,7 @@
     "kind": "standard",
     "type": "assist",
     "mult": 699,
-    "count": 1,
+    "count": 1.5,
     "trigger": false
    }
   ],
@@ -10726,35 +10646,29 @@
     "exCost": 60,
     "basic": 16.689,
     "dodge": 5.759,
-    "dazeBasic": 6.968,
-    "dazeEx": 5.854,
-    "dazeDodge": 3.909,
-    "dazeAssist": 7.694,
     "assist": 5.759
    },
    "resource": "energy",
    "flags": []
   },
   "daze": {
-   "exCost": 60,
-   "basic": 16.689,
-   "dodge": 5.759,
    "dazeBasic": 6.968,
    "dazeEx": 5.854,
    "dazeDodge": 3.909,
-   "dazeAssist": 7.694,
-   "assist": 5.759
+   "dazeAssist": 7.694
   },
   "rotation": {
    "role": "buffer",
    "basic": 0,
    "ex": 1,
    "dodge": 0,
-   "assist": 1.5
+   "assist": 1.5,
+   "chain": 1,
+   "ult": 0.5
   },
   "calibration": {
-   "grade": "S",
-   "norm": 0.9052216002937248,
+   "grade": "S+",
+   "norm": 0.9735864335058091,
    "er": 2.652,
    "impact": 86,
    "energy": {
@@ -10819,7 +10733,7 @@
     "kind": "standard",
     "type": "ult",
     "mult": 3389,
-    "count": 1,
+    "count": 0.5,
     "trigger": false
    },
    {
@@ -10827,7 +10741,7 @@
     "kind": "standard",
     "type": "chain",
     "mult": 1276,
-    "count": 2,
+    "count": 1,
     "trigger": false
    },
    {
@@ -10835,7 +10749,7 @@
     "kind": "standard",
     "type": "exSpecial",
     "mult": 2145,
-    "count": 2,
+    "count": 1.5,
     "trigger": false
    },
    {
@@ -10843,7 +10757,7 @@
     "kind": "standard",
     "type": "basic",
     "mult": 2992,
-    "count": 2,
+    "count": 2.5,
     "trigger": false
    },
    {
@@ -10851,7 +10765,7 @@
     "kind": "standard",
     "type": "dodgeCounter",
     "mult": 374,
-    "count": 1,
+    "count": 0,
     "trigger": false
    },
    {
@@ -10859,7 +10773,7 @@
     "kind": "standard",
     "type": "assist",
     "mult": 822,
-    "count": 1,
+    "count": 1.5,
     "trigger": false
    }
   ],
@@ -11163,35 +11077,29 @@
     "exCost": 40,
     "basic": 14.102,
     "dodge": 2.162,
-    "dazeBasic": 6.193,
-    "dazeEx": 0.358,
-    "dazeDodge": 2.528,
-    "dazeAssist": 7.599,
     "assist": 2.162
    },
    "resource": "energy",
    "flags": []
   },
   "daze": {
-   "exCost": 40,
-   "basic": 14.102,
-   "dodge": 2.162,
    "dazeBasic": 6.193,
    "dazeEx": 0.358,
    "dazeDodge": 2.528,
-   "dazeAssist": 7.599,
-   "assist": 2.162
+   "dazeAssist": 7.599
   },
   "rotation": {
    "role": "stunOn",
    "basic": 2.5,
    "ex": 1.5,
    "dodge": 0,
-   "assist": 1.5
+   "assist": 1.5,
+   "chain": 1,
+   "ult": 0.5
   },
   "calibration": {
-   "grade": "SSS",
-   "norm": 1.1798697880671787,
+   "grade": "S+",
+   "norm": 0.9850991797001641,
    "er": 1.2,
    "impact": 194.54,
    "energy": {
@@ -11202,10 +11110,10 @@
     "erFull": 0.7167333333333332
    },
    "stun": {
-    "uptime": 0.2684518200466698,
-    "loss": 0.3361167313299085,
-    "fill": 32.700758586452594,
-    "gain10": 0.0036557370832783764
+    "uptime": 0.24842196656630322,
+    "loss": 0.3453196369830499,
+    "fill": 36.30490703324027,
+    "gain10": 0.003912134695577718
    },
    "m4": "crit_",
    "m6": "impact_"
@@ -11249,7 +11157,7 @@
     "kind": "sheer",
     "type": "ult",
     "mult": 3125,
-    "count": 1,
+    "count": 0.875,
     "trigger": false
    },
    {
@@ -11257,7 +11165,7 @@
     "kind": "sheer",
     "type": "chain",
     "mult": 967,
-    "count": 2,
+    "count": 1,
     "trigger": false
    },
    {
@@ -11265,7 +11173,7 @@
     "kind": "sheer",
     "type": "exSpecial",
     "mult": 1306,
-    "count": 2,
+    "count": 1.5,
     "trigger": false
    },
    {
@@ -11273,7 +11181,7 @@
     "kind": "sheer",
     "type": "basic",
     "mult": 1117,
-    "count": 2,
+    "count": 3.5,
     "trigger": false
    },
    {
@@ -11620,11 +11528,13 @@
    "basic": 3.5,
    "ex": 1.5,
    "dodge": 1,
-   "assist": 1
+   "assist": 1,
+   "chain": 1,
+   "ult": 0.875
   },
   "calibration": {
    "grade": "S",
-   "norm": 0.9476901996433662,
+   "norm": 0.9497113051679194,
    "er": 0,
    "impact": 95,
    "energy": null,
@@ -11688,7 +11598,7 @@
     "kind": "standard",
     "type": "basic",
     "mult": 4283,
-    "count": 2,
+    "count": 3.5,
     "trigger": false
    },
    {
@@ -11696,7 +11606,7 @@
     "kind": "standard",
     "type": "ult",
     "mult": 4776,
-    "count": 1,
+    "count": 0.875,
     "trigger": false
    },
    {
@@ -11704,7 +11614,7 @@
     "kind": "standard",
     "type": "exSpecial",
     "mult": 1755,
-    "count": 1,
+    "count": 1.5,
     "trigger": false
    },
    {
@@ -11712,7 +11622,7 @@
     "kind": "standard",
     "type": "chain",
     "mult": 1259,
-    "count": 2,
+    "count": 1,
     "trigger": false
    },
    {
@@ -12035,49 +11945,43 @@
     "exCost": 20,
     "basic": 9.807,
     "dodge": 3.42,
-    "dazeBasic": 7.273,
-    "dazeEx": 3.651,
-    "dazeDodge": 3.223,
-    "dazeAssist": 8.459,
     "assist": 3.42
    },
    "resource": "energy",
    "flags": []
   },
   "daze": {
-   "exCost": 20,
-   "basic": 9.807,
-   "dodge": 3.42,
    "dazeBasic": 7.273,
    "dazeEx": 3.651,
    "dazeDodge": 3.223,
-   "dazeAssist": 8.459,
-   "assist": 3.42
+   "dazeAssist": 8.459
   },
   "rotation": {
    "role": "dps",
    "basic": 3.5,
    "ex": 1.5,
    "dodge": 1,
-   "assist": 1
+   "assist": 1,
+   "chain": 1,
+   "ult": 0.875
   },
   "calibration": {
-   "grade": "SS",
-   "norm": 1.002721748586,
+   "grade": "S+",
+   "norm": 0.9563306141377723,
    "er": 1.2,
    "impact": 86,
    "energy": {
     "factor": 1,
     "loss": 0,
     "need": 30,
-    "income": 102.1645,
+    "income": 95.3245,
     "erFull": 0
    },
    "stun": {
-    "uptime": 0.23379900609332263,
-    "loss": 0.25540033130222584,
-    "fill": 39.326137781826624,
-    "gain10": 0.004013534759369497
+    "uptime": 0.2117980801456231,
+    "loss": 0.2627339732847923,
+    "fill": 44.657737368295905,
+    "gain10": 0.0031229136708028626
    },
    "m4": "crit_",
    "m6": "atk_"
@@ -12123,7 +12027,7 @@
     "kind": "standard",
     "type": "ult",
     "mult": 4204,
-    "count": 1,
+    "count": 0.5,
     "trigger": false
    },
    {
@@ -12131,7 +12035,7 @@
     "kind": "standard",
     "type": "chain",
     "mult": 1597,
-    "count": 2,
+    "count": 1,
     "trigger": false
    },
    {
@@ -12139,7 +12043,7 @@
     "kind": "standard",
     "type": "exSpecial",
     "mult": 1067,
-    "count": 2,
+    "count": 1.5,
     "trigger": false
    },
    {
@@ -12147,7 +12051,7 @@
     "kind": "standard",
     "type": "basic",
     "mult": 1994,
-    "count": 2,
+    "count": 2.5,
     "trigger": false
    },
    {
@@ -12155,7 +12059,7 @@
     "kind": "standard",
     "type": "dodgeCounter",
     "mult": 711,
-    "count": 1,
+    "count": 0,
     "trigger": false
    },
    {
@@ -12163,7 +12067,7 @@
     "kind": "standard",
     "type": "assist",
     "mult": 1073,
-    "count": 1,
+    "count": 1.5,
     "trigger": false
    }
   ],
@@ -12482,11 +12386,13 @@
    "basic": 2.5,
    "ex": 1.5,
    "dodge": 0,
-   "assist": 1.5
+   "assist": 1.5,
+   "chain": 1,
+   "ult": 0.5
   },
   "calibration": {
-   "grade": "SSS+",
-   "norm": 1.2671455347260943,
+   "grade": "SS",
+   "norm": 1.026765816538235,
    "er": 1.2,
    "impact": 120,
    "energy": {
@@ -12497,10 +12403,10 @@
     "erFull": 0
    },
    "stun": {
-    "uptime": 0.2605359053357252,
-    "loss": 0.2464880315547583,
-    "fill": 34.058910707669504,
-    "gain10": 0.003219290041243328
+    "uptime": 0.24006416445995243,
+    "loss": 0.25331194518001576,
+    "fill": 37.98663597707372,
+    "gain10": 0.003430144493849152
    },
    "m4": "anomProf",
    "m6": "anomMas_"
@@ -12546,7 +12452,7 @@
     "kind": "standard",
     "type": "ult",
     "mult": 3143,
-    "count": 1,
+    "count": 0.875,
     "trigger": false
    },
    {
@@ -12554,7 +12460,7 @@
     "kind": "standard",
     "type": "chain",
     "mult": 1073,
-    "count": 2,
+    "count": 1,
     "trigger": false
    },
    {
@@ -12562,7 +12468,7 @@
     "kind": "standard",
     "type": "exSpecial",
     "mult": 1080,
-    "count": 2,
+    "count": 1.5,
     "trigger": false
    },
    {
@@ -12570,7 +12476,7 @@
     "kind": "standard",
     "type": "basic",
     "mult": 972,
-    "count": 2,
+    "count": 3.5,
     "trigger": false
    },
    {
@@ -12903,35 +12809,29 @@
     "exCost": 40,
     "basic": 9.056,
     "dodge": 3.239,
-    "dazeBasic": 3.997,
-    "dazeEx": 6.831,
-    "dazeDodge": 2.996,
-    "dazeAssist": 7.767,
     "assist": 3.239
    },
    "resource": "energy",
    "flags": []
   },
   "daze": {
-   "exCost": 40,
-   "basic": 9.056,
-   "dodge": 3.239,
    "dazeBasic": 3.997,
    "dazeEx": 6.831,
    "dazeDodge": 2.996,
-   "dazeAssist": 7.767,
-   "assist": 3.239
+   "dazeAssist": 7.767
   },
   "rotation": {
    "role": "dps",
    "basic": 3.5,
    "ex": 1.5,
    "dodge": 1,
-   "assist": 1
+   "assist": 1,
+   "chain": 1,
+   "ult": 0.875
   },
   "calibration": {
-   "grade": "S+",
-   "norm": 0.9533000920015229,
+   "grade": "S",
+   "norm": 0.9415290593458172,
    "er": 1.2,
    "impact": 92,
    "energy": {
@@ -12991,7 +12891,7 @@
     "kind": "standard",
     "type": "ult",
     "mult": 3040,
-    "count": 1,
+    "count": 0.5,
     "trigger": false
    },
    {
@@ -12999,7 +12899,7 @@
     "kind": "standard",
     "type": "chain",
     "mult": 988,
-    "count": 2,
+    "count": 1,
     "trigger": false
    },
    {
@@ -13007,7 +12907,7 @@
     "kind": "standard",
     "type": "exSpecial",
     "mult": 1635,
-    "count": 2,
+    "count": 1,
     "trigger": false
    },
    {
@@ -13015,7 +12915,7 @@
     "kind": "standard",
     "type": "basic",
     "mult": 1288,
-    "count": 2,
+    "count": 0,
     "trigger": false
    },
    {
@@ -13023,7 +12923,7 @@
     "kind": "standard",
     "type": "dodgeCounter",
     "mult": 365,
-    "count": 1,
+    "count": 0,
     "trigger": false
    },
    {
@@ -13031,7 +12931,7 @@
     "kind": "standard",
     "type": "assist",
     "mult": 754,
-    "count": 1,
+    "count": 1.5,
     "trigger": false
    }
   ],
@@ -13302,36 +13202,30 @@
    "profile": {
     "exCost": 60,
     "basic": 8.549,
-    "dodge": 0,
-    "dazeBasic": 4.628,
-    "dazeEx": 4.864,
-    "dazeDodge": 0,
-    "dazeAssist": 8.674,
+    "dodge": 3.2515,
     "assist": 1.14
    },
    "resource": "energy",
    "flags": []
   },
   "daze": {
-   "exCost": 60,
-   "basic": 8.549,
-   "dodge": 0,
    "dazeBasic": 4.628,
    "dazeEx": 4.864,
-   "dazeDodge": 0,
-   "dazeAssist": 8.674,
-   "assist": 1.14
+   "dazeDodge": 2.5941666666666667,
+   "dazeAssist": 8.674
   },
   "rotation": {
    "role": "buffer",
    "basic": 0,
    "ex": 1,
    "dodge": 0,
-   "assist": 1.5
+   "assist": 1.5,
+   "chain": 1,
+   "ult": 0.5
   },
   "calibration": {
-   "grade": "SS",
-   "norm": 1.0490297969007405,
+   "grade": "S+",
+   "norm": 0.9671090359302479,
    "er": 2.652,
    "impact": 88,
    "energy": {
@@ -13342,10 +13236,10 @@
     "erFull": 1.943
    },
    "stun": {
-    "uptime": 0.16192308497639515,
-    "loss": 0.27935897167453494,
-    "fill": 62.10925997209934,
-    "gain10": 0.002094430185886953
+    "uptime": 0.1458469010441296,
+    "loss": 0.2847176996519568,
+    "fill": 70.27805948629037,
+    "gain10": 0.002191624124960212
    },
    "m4": "atk_",
    "m6": "atk_"
@@ -13391,7 +13285,7 @@
     "kind": "standard",
     "type": "ult",
     "mult": 3874,
-    "count": 1,
+    "count": 0.5,
     "trigger": false
    },
    {
@@ -13399,7 +13293,7 @@
     "kind": "standard",
     "type": "chain",
     "mult": 1506,
-    "count": 2,
+    "count": 1,
     "trigger": false
    },
    {
@@ -13407,7 +13301,7 @@
     "kind": "standard",
     "type": "exSpecial",
     "mult": 2798,
-    "count": 2,
+    "count": 1.5,
     "trigger": false
    },
    {
@@ -13415,7 +13309,7 @@
     "kind": "standard",
     "type": "basic",
     "mult": 559,
-    "count": 2,
+    "count": 2.5,
     "trigger": false
    },
    {
@@ -13423,7 +13317,7 @@
     "kind": "standard",
     "type": "dodgeCounter",
     "mult": 627,
-    "count": 1,
+    "count": 0,
     "trigger": false
    },
    {
@@ -13431,7 +13325,7 @@
     "kind": "standard",
     "type": "assist",
     "mult": 902,
-    "count": 1,
+    "count": 1.5,
     "trigger": false
    }
   ],
@@ -13756,11 +13650,13 @@
    "basic": 2.5,
    "ex": 1.5,
    "dodge": 0,
-   "assist": 1.5
+   "assist": 1.5,
+   "chain": 1,
+   "ult": 0.5
   },
   "calibration": {
-   "grade": "SS+",
-   "norm": 1.099731690672489,
+   "grade": "S+",
+   "norm": 0.959414214163173,
    "er": 1.2,
    "impact": 155.07999999999998,
    "energy": {
@@ -13820,7 +13716,7 @@
     "kind": "standard",
     "type": "ult",
     "mult": 2331,
-    "count": 1,
+    "count": 0.5,
     "trigger": false
    },
    {
@@ -13828,7 +13724,7 @@
     "kind": "standard",
     "type": "chain",
     "mult": 1253,
-    "count": 2,
+    "count": 1,
     "trigger": false
    },
    {
@@ -13844,7 +13740,7 @@
     "kind": "standard",
     "type": "basic",
     "mult": 1057,
-    "count": 2,
+    "count": 0.5,
     "trigger": false
    },
    {
@@ -13852,7 +13748,7 @@
     "kind": "standard",
     "type": "dodgeCounter",
     "mult": 516,
-    "count": 1,
+    "count": 0,
     "trigger": false
    },
    {
@@ -14194,11 +14090,13 @@
    "basic": 0.5,
    "ex": 2,
    "dodge": 0,
-   "assist": 1
+   "assist": 1,
+   "chain": 1,
+   "ult": 0.5
   },
   "calibration": {
    "grade": "S",
-   "norm": 0.948991526323454,
+   "norm": 0.9074434812241794,
    "er": 2.8080000000000003,
    "impact": 93,
    "energy": {
@@ -14257,7 +14155,7 @@
     "kind": "standard",
     "type": "ult",
     "mult": 3256,
-    "count": 1,
+    "count": 0.5,
     "trigger": false
    },
    {
@@ -14265,7 +14163,7 @@
     "kind": "standard",
     "type": "chain",
     "mult": 1265,
-    "count": 2,
+    "count": 1,
     "trigger": false
    },
    {
@@ -14273,7 +14171,7 @@
     "kind": "standard",
     "type": "exSpecial",
     "mult": 769,
-    "count": 2,
+    "count": 1,
     "trigger": false
    },
    {
@@ -14281,7 +14179,7 @@
     "kind": "standard",
     "type": "basic",
     "mult": 844,
-    "count": 2,
+    "count": 0,
     "trigger": false
    },
    {
@@ -14289,7 +14187,7 @@
     "kind": "standard",
     "type": "dodgeCounter",
     "mult": 439,
-    "count": 1,
+    "count": 0,
     "trigger": false
    },
    {
@@ -14297,7 +14195,7 @@
     "kind": "standard",
     "type": "assist",
     "mult": 675,
-    "count": 1,
+    "count": 1.5,
     "trigger": false
    }
   ],
@@ -14574,25 +14472,23 @@
    "flags": []
   },
   "daze": {
-   "exCost": 0,
-   "basic": 11.631,
-   "dodge": 3.3,
    "dazeBasic": 4.871,
    "dazeEx": 3.86,
    "dazeDodge": 2.885,
-   "dazeAssist": 7.793,
-   "assist": 1.65
+   "dazeAssist": 7.793
   },
   "rotation": {
    "role": "buffer",
    "basic": 0,
    "ex": 1,
    "dodge": 0,
-   "assist": 1.5
+   "assist": 1.5,
+   "chain": 1,
+   "ult": 0.5
   },
   "calibration": {
-   "grade": "S+",
-   "norm": 0.9967133551384136,
+   "grade": "SS",
+   "norm": 1.0137916561576743,
    "er": 1.56,
    "impact": 94,
    "energy": null,
@@ -14680,7 +14576,7 @@
     "kind": "standard",
     "type": "exSpecial",
     "mult": 50,
-    "count": 3,
+    "count": 1.125,
     "trigger": false
    },
    {
@@ -14688,7 +14584,7 @@
     "kind": "standard",
     "type": "exSpecial",
     "mult": 2923,
-    "count": 1,
+    "count": 0.375,
     "trigger": false
    },
    {
@@ -14696,7 +14592,7 @@
     "kind": "standard",
     "type": "basic",
     "mult": 1095,
-    "count": 2,
+    "count": 3.5,
     "trigger": false
    },
    {
@@ -14704,7 +14600,7 @@
     "kind": "standard",
     "type": "chain",
     "mult": 1766,
-    "count": 2,
+    "count": 1,
     "trigger": false
    },
    {
@@ -14712,7 +14608,7 @@
     "kind": "standard",
     "type": "ult",
     "mult": 3628,
-    "count": 1,
+    "count": 0.875,
     "trigger": false
    }
   ],
@@ -15046,25 +14942,27 @@
    "basic": 3.5,
    "ex": 1.5,
    "dodge": 1,
-   "assist": 1
+   "assist": 1,
+   "chain": 1,
+   "ult": 0.875
   },
   "calibration": {
    "grade": "SSS+",
-   "norm": 1.2682103132473768,
+   "norm": 1.2420033292231343,
    "er": 1.2,
    "impact": 86,
    "energy": {
     "factor": 1,
     "loss": 0,
     "need": 60,
-    "income": 87.02508333333333,
-    "erFull": 0.29916388888888906
+    "income": 80.87408333333332,
+    "erFull": 0.5041972222222225
    },
    "stun": {
-    "uptime": 0.2233216587263962,
-    "loss": 0.25889278042453456,
-    "fill": 41.734152201967426,
-    "gain10": 0.00387804579306672
+    "uptime": 0.11945995651356686,
+    "loss": 0.293513347828811,
+    "fill": 88.45207072076224,
+    "gain10": 0.0036546480535406545
    },
    "m4": "anomProf",
    "m6": "anomMas_"
@@ -15107,7 +15005,7 @@
     "kind": "standard",
     "type": "ult",
     "mult": 3321,
-    "count": 1,
+    "count": 0.875,
     "trigger": false
    },
    {
@@ -15115,7 +15013,7 @@
     "kind": "standard",
     "type": "chain",
     "mult": 1305,
-    "count": 2,
+    "count": 1,
     "trigger": false
    },
    {
@@ -15123,7 +15021,7 @@
     "kind": "standard",
     "type": "exSpecial",
     "mult": 1227,
-    "count": 2,
+    "count": 1.5,
     "trigger": false
    },
    {
@@ -15131,7 +15029,7 @@
     "kind": "standard",
     "type": "basic",
     "mult": 1219,
-    "count": 2,
+    "count": 3.5,
     "trigger": false
    },
    {
@@ -15455,35 +15353,29 @@
     "exCost": 20,
     "basic": 16.847,
     "dodge": 4.679,
-    "dazeBasic": 7.046,
-    "dazeEx": 5.959,
-    "dazeDodge": 3.455,
-    "dazeAssist": 8.99,
     "assist": 4.679
    },
    "resource": "energy",
    "flags": []
   },
   "daze": {
-   "exCost": 0,
-   "basic": 16.847,
-   "dodge": 4.679,
    "dazeBasic": 7.046,
    "dazeEx": 5.959,
    "dazeDodge": 3.455,
-   "dazeAssist": 8.99,
-   "assist": 4.679
+   "dazeAssist": 8.99
   },
   "rotation": {
    "role": "dps",
    "basic": 3.5,
    "ex": 1.5,
    "dodge": 1,
-   "assist": 1
+   "assist": 1,
+   "chain": 1,
+   "ult": 0.875
   },
   "calibration": {
-   "grade": "SSS+",
-   "norm": 1.2708451237440597,
+   "grade": "SS+",
+   "norm": 1.1144553700799738,
    "er": 1.56,
    "impact": 86,
    "energy": {
@@ -15494,10 +15386,10 @@
     "erFull": 0
    },
    "stun": {
-    "uptime": 0.2438166587937271,
-    "loss": 0.2520611137354244,
-    "fill": 37.21730967592414,
-    "gain10": 0.004201852801838157
+    "uptime": 0.19219849605242761,
+    "loss": 0.26926716798252415,
+    "fill": 50.43545213135621,
+    "gain10": 0.004903813705140481
    },
    "m4": "anomProf",
    "m6": "anomMas_"
@@ -15543,7 +15435,7 @@
     "kind": "standard",
     "type": "ult",
     "mult": 3077,
-    "count": 1,
+    "count": 0.875,
     "trigger": false
    },
    {
@@ -15551,7 +15443,7 @@
     "kind": "standard",
     "type": "chain",
     "mult": 1662,
-    "count": 2,
+    "count": 1,
     "trigger": false
    },
    {
@@ -15559,7 +15451,7 @@
     "kind": "standard",
     "type": "exSpecial",
     "mult": 1025,
-    "count": 2,
+    "count": 1.5,
     "trigger": false
    },
    {
@@ -15567,7 +15459,7 @@
     "kind": "standard",
     "type": "basic",
     "mult": 1623,
-    "count": 2,
+    "count": 3.5,
     "trigger": false
    },
    {
@@ -15920,11 +15812,13 @@
    "basic": 3.5,
    "ex": 1.5,
    "dodge": 1,
-   "assist": 1
+   "assist": 1,
+   "chain": 1,
+   "ult": 0.875
   },
   "calibration": {
-   "grade": "SSS+",
-   "norm": 1.238881746210653,
+   "grade": "SS+",
+   "norm": 1.1178212358707327,
    "er": 1.2,
    "impact": 86,
    "energy": {
@@ -15983,7 +15877,7 @@
     "kind": "standard",
     "type": "ult",
     "mult": 2789,
-    "count": 1,
+    "count": 0.5,
     "trigger": false
    },
    {
@@ -15991,7 +15885,7 @@
     "kind": "standard",
     "type": "chain",
     "mult": 1069,
-    "count": 2,
+    "count": 1,
     "trigger": false
    },
    {
@@ -15999,7 +15893,7 @@
     "kind": "standard",
     "type": "exSpecial",
     "mult": 696,
-    "count": 2,
+    "count": 1,
     "trigger": false
    },
    {
@@ -16007,7 +15901,7 @@
     "kind": "standard",
     "type": "basic",
     "mult": 597,
-    "count": 2,
+    "count": 0,
     "trigger": false
    },
    {
@@ -16015,7 +15909,7 @@
     "kind": "standard",
     "type": "dodgeCounter",
     "mult": 404,
-    "count": 1,
+    "count": 0,
     "trigger": false
    },
    {
@@ -16023,7 +15917,7 @@
     "kind": "standard",
     "type": "assist",
     "mult": 615,
-    "count": 1,
+    "count": 1.5,
     "trigger": false
    }
   ],
@@ -16381,16 +16275,18 @@
    "basic": 0,
    "ex": 1,
    "dodge": 0,
-   "assist": 1.5
+   "assist": 1.5,
+   "chain": 1,
+   "ult": 0.5
   },
   "calibration": {
-   "grade": "SSS",
-   "norm": 1.19233741737235,
+   "grade": "S+",
+   "norm": 0.9991551864376595,
    "er": 1.2,
    "impact": 189.04,
    "energy": {
     "factor": 0.6786,
-    "loss": 0.05247100910763893,
+    "loss": 0.054831018728335026,
     "need": 60,
     "income": 40.716,
     "erFull": 1.8428
@@ -16445,7 +16341,7 @@
     "kind": "standard",
     "type": "ult",
     "mult": 1995,
-    "count": 1,
+    "count": 0.875,
     "trigger": false
    },
    {
@@ -16453,7 +16349,7 @@
     "kind": "standard",
     "type": "chain",
     "mult": 2118,
-    "count": 2,
+    "count": 1,
     "trigger": false
    },
    {
@@ -16461,7 +16357,7 @@
     "kind": "standard",
     "type": "exSpecial",
     "mult": 1476,
-    "count": 2,
+    "count": 1.5,
     "trigger": false
    },
    {
@@ -16469,7 +16365,7 @@
     "kind": "standard",
     "type": "basic",
     "mult": 2884,
-    "count": 2,
+    "count": 3.5,
     "trigger": false
    },
    {
@@ -16810,11 +16706,13 @@
    "basic": 3.5,
    "ex": 1.5,
    "dodge": 1,
-   "assist": 1
+   "assist": 1,
+   "chain": 1,
+   "ult": 0.875
   },
   "calibration": {
-   "grade": "SS",
-   "norm": 1.0159345939187772,
+   "grade": "S+",
+   "norm": 0.9915037445886727,
    "er": 1,
    "impact": 94,
    "energy": {
@@ -16875,7 +16773,7 @@
     "kind": "standard",
     "type": "ult",
     "mult": 3342,
-    "count": 1,
+    "count": 0.5,
     "trigger": false
    },
    {
@@ -16883,7 +16781,7 @@
     "kind": "standard",
     "type": "chain",
     "mult": 1296,
-    "count": 2,
+    "count": 1,
     "trigger": false
    },
    {
@@ -16891,7 +16789,7 @@
     "kind": "standard",
     "type": "exSpecial",
     "mult": 1207,
-    "count": 2,
+    "count": 1.5,
     "trigger": false
    },
    {
@@ -16899,7 +16797,7 @@
     "kind": "standard",
     "type": "basic",
     "mult": 1687,
-    "count": 2,
+    "count": 2.5,
     "trigger": false
    },
    {
@@ -16907,7 +16805,7 @@
     "kind": "standard",
     "type": "dodgeCounter",
     "mult": 569,
-    "count": 1,
+    "count": 0,
     "trigger": false
    },
    {
@@ -16915,7 +16813,7 @@
     "kind": "standard",
     "type": "assist",
     "mult": 754,
-    "count": 1,
+    "count": 1.5,
     "trigger": false
    }
   ],
@@ -17219,25 +17117,23 @@
    "flags": []
   },
   "daze": {
-   "exCost": 0,
-   "basic": 18.872,
-   "dodge": 4.381,
    "dazeBasic": 9.799,
    "dazeEx": 0.38,
    "dazeDodge": 2.861,
-   "dazeAssist": 7.934,
-   "assist": 4.381
+   "dazeAssist": 7.934
   },
   "rotation": {
    "role": "stunOn",
    "basic": 2.5,
    "ex": 1.5,
    "dodge": 0,
-   "assist": 1.5
+   "assist": 1.5,
+   "chain": 1,
+   "ult": 0.5
   },
   "calibration": {
-   "grade": "SS",
-   "norm": 1.0393149678296956,
+   "grade": "S",
+   "norm": 0.9456075817967196,
    "er": 1.2,
    "impact": 233.6752,
    "energy": null,
@@ -17614,25 +17510,27 @@
    "basic": 0.5,
    "ex": 1,
    "dodge": 0,
-   "assist": 1
+   "assist": 1,
+   "chain": 1,
+   "ult": 0.5
   },
   "calibration": {
-   "grade": "WTF+",
-   "norm": 1.4590811722684611,
+   "grade": "SSS+",
+   "norm": 1.246935580053406,
    "er": 1.2,
    "impact": 83,
    "energy": {
-    "factor": 0.7101916666666667,
-    "loss": 0.002907199315270584,
+    "factor": 0.6,
+    "loss": 0.004012582083934442,
     "need": 60,
-    "income": 42.6115,
-    "erFull": 1.7796166666666666
+    "income": 36,
+    "erFull": 2
    },
    "stun": {
-    "uptime": 0.22628442886997294,
-    "loss": 0.2579051903766757,
-    "fill": 41.030604270589976,
-    "gain10": 0.0013726447474429193
+    "uptime": 0.1512631756081885,
+    "loss": 0.28291227479727044,
+    "fill": 67.33193225483487,
+    "gain10": 0.000515611931009019
    },
    "m4": "anomProf",
    "m6": "atk_"
@@ -17680,7 +17578,7 @@
     "kind": "standard",
     "type": "ult",
     "mult": 4234,
-    "count": 1,
+    "count": 0.5,
     "trigger": false
    },
    {
@@ -17688,7 +17586,7 @@
     "kind": "standard",
     "type": "chain",
     "mult": 2026,
-    "count": 2,
+    "count": 1,
     "trigger": false
    },
    {
@@ -17696,7 +17594,7 @@
     "kind": "standard",
     "type": "exSpecial",
     "mult": 1093,
-    "count": 2,
+    "count": 1,
     "trigger": false
    },
    {
@@ -17704,7 +17602,7 @@
     "kind": "standard",
     "type": "basic",
     "mult": 915,
-    "count": 2,
+    "count": 0,
     "trigger": false
    },
    {
@@ -17712,7 +17610,7 @@
     "kind": "standard",
     "type": "dodgeCounter",
     "mult": 455,
-    "count": 1,
+    "count": 0,
     "trigger": false
    },
    {
@@ -17720,7 +17618,7 @@
     "kind": "standard",
     "type": "assist",
     "mult": 699,
-    "count": 1,
+    "count": 1.5,
     "trigger": false
    }
   ],
@@ -18007,40 +17905,34 @@
     "exCost": 60,
     "basic": 12.767,
     "dodge": 4.202,
-    "dazeBasic": 5.367,
-    "dazeEx": 6.678,
-    "dazeDodge": 3.42,
-    "dazeAssist": 4.554,
     "assist": 4.202
    },
    "resource": "energy",
    "flags": []
   },
   "daze": {
-   "exCost": 60,
-   "basic": 12.767,
-   "dodge": 4.202,
    "dazeBasic": 5.367,
    "dazeEx": 6.678,
    "dazeDodge": 3.42,
-   "dazeAssist": 4.554,
-   "assist": 4.202
+   "dazeAssist": 4.554
   },
   "rotation": {
    "role": "buffer",
    "basic": 0,
    "ex": 1,
    "dodge": 0,
-   "assist": 1.5
+   "assist": 1.5,
+   "chain": 1,
+   "ult": 0.5
   },
   "calibration": {
-   "grade": "SSS+",
-   "norm": 1.263535292459269,
+   "grade": "S+",
+   "norm": 0.9959142518675514,
    "er": 1.44,
    "impact": 83,
    "energy": {
     "factor": 0.8250499999999998,
-    "loss": 0.028412717274179794,
+    "loss": 0.030417977787324805,
     "need": 60,
     "income": 49.50299999999999,
     "erFull": 1.7899
@@ -18101,7 +17993,7 @@
     "kind": "standard",
     "type": "ult",
     "mult": 4263,
-    "count": 1,
+    "count": 0.5,
     "trigger": false
    },
    {
@@ -18109,7 +18001,7 @@
     "kind": "standard",
     "type": "chain",
     "mult": 1805,
-    "count": 2,
+    "count": 1,
     "trigger": false
    },
    {
@@ -18117,7 +18009,7 @@
     "kind": "standard",
     "type": "exSpecial",
     "mult": 2637,
-    "count": 2,
+    "count": 1.5,
     "trigger": false
    },
    {
@@ -18125,7 +18017,7 @@
     "kind": "standard",
     "type": "basic",
     "mult": 1052,
-    "count": 2,
+    "count": 2.5,
     "trigger": false
    },
    {
@@ -18133,7 +18025,7 @@
     "kind": "standard",
     "type": "dodgeCounter",
     "mult": 785,
-    "count": 1,
+    "count": 0,
     "trigger": false
    },
    {
@@ -18141,7 +18033,7 @@
     "kind": "standard",
     "type": "assist",
     "mult": 1223,
-    "count": 1,
+    "count": 1.5,
     "trigger": false
    }
   ],
@@ -18459,11 +18351,13 @@
    "basic": 2.5,
    "ex": 1.5,
    "dodge": 0,
-   "assist": 1.5
+   "assist": 1.5,
+   "chain": 1,
+   "ult": 0.5
   },
   "calibration": {
-   "grade": "SS+",
-   "norm": 1.0788925915431813,
+   "grade": "S",
+   "norm": 0.9214569454991444,
    "er": 2.64,
    "impact": 157.60000000000002,
    "energy": {
@@ -18525,7 +18419,7 @@
     "kind": "standard",
     "type": "ult",
     "mult": 6500,
-    "count": 1,
+    "count": 0.875,
     "trigger": false
    },
    {
@@ -18533,7 +18427,7 @@
     "kind": "standard",
     "type": "chain",
     "mult": 1469,
-    "count": 2,
+    "count": 1,
     "trigger": false
    },
    {
@@ -18541,7 +18435,7 @@
     "kind": "standard",
     "type": "exSpecial",
     "mult": 1368,
-    "count": 2,
+    "count": 1.5,
     "trigger": false
    },
    {
@@ -18549,7 +18443,7 @@
     "kind": "standard",
     "type": "basic",
     "mult": 1979,
-    "count": 2,
+    "count": 3.5,
     "trigger": false
    },
    {
@@ -18889,35 +18783,29 @@
     "exCost": 10,
     "basic": 8.711,
     "dodge": 3.293,
-    "dazeBasic": 5.77,
-    "dazeEx": 0.88,
-    "dazeDodge": 3.825,
-    "dazeAssist": 10.106,
     "assist": 1.75
    },
    "resource": "energy",
    "flags": []
   },
   "daze": {
-   "exCost": 10,
-   "basic": 8.711,
-   "dodge": 3.293,
    "dazeBasic": 5.77,
    "dazeEx": 0.88,
    "dazeDodge": 3.825,
-   "dazeAssist": 10.106,
-   "assist": 1.75
+   "dazeAssist": 10.106
   },
   "rotation": {
    "role": "dps",
    "basic": 3.5,
    "ex": 1.5,
    "dodge": 1,
-   "assist": 1
+   "assist": 1,
+   "chain": 1,
+   "ult": 0.875
   },
   "calibration": {
-   "grade": "SS+",
-   "norm": 1.0757791128406624,
+   "grade": "SS",
+   "norm": 1.025395602035697,
    "er": 1.2,
    "impact": 93,
    "energy": {
@@ -18976,7 +18864,7 @@
     "kind": "standard",
     "type": "ult",
     "mult": 4049,
-    "count": 1,
+    "count": 0.5,
     "trigger": false
    },
    {
@@ -18984,7 +18872,7 @@
     "kind": "standard",
     "type": "chain",
     "mult": 1409,
-    "count": 2,
+    "count": 1,
     "trigger": false
    },
    {
@@ -18992,7 +18880,7 @@
     "kind": "standard",
     "type": "exSpecial",
     "mult": 3293,
-    "count": 2,
+    "count": 1,
     "trigger": false
    },
    {
@@ -19000,7 +18888,7 @@
     "kind": "standard",
     "type": "basic",
     "mult": 1614,
-    "count": 2,
+    "count": 0,
     "trigger": false
    },
    {
@@ -19008,7 +18896,7 @@
     "kind": "standard",
     "type": "dodgeCounter",
     "mult": 461,
-    "count": 1,
+    "count": 0,
     "trigger": false
    },
    {
@@ -19016,7 +18904,7 @@
     "kind": "standard",
     "type": "assist",
     "mult": 858,
-    "count": 1,
+    "count": 1.5,
     "trigger": false
    }
   ],
@@ -19297,33 +19185,31 @@
    "flags": []
   },
   "daze": {
-   "exCost": 0,
-   "basic": 10.616,
-   "dodge": 3.6,
    "dazeBasic": 4.623,
    "dazeEx": 12.736,
    "dazeDodge": 3.001,
-   "dazeAssist": 9.382,
-   "assist": 3.6
+   "dazeAssist": 9.382
   },
   "rotation": {
    "role": "buffer",
    "basic": 0,
    "ex": 1,
    "dodge": 0,
-   "assist": 1.5
+   "assist": 1.5,
+   "chain": 1,
+   "ult": 0.5
   },
   "calibration": {
-   "grade": "SSS+",
-   "norm": 1.2294653790403713,
+   "grade": "S+",
+   "norm": 0.9858256197013746,
    "er": 1.56,
    "impact": 94,
    "energy": null,
    "stun": {
-    "uptime": 0.26385710422005615,
-    "loss": 0.2453809652599812,
-    "fill": 33.479162046711586,
-    "gain10": 0.002310489997117582
+    "uptime": 0.2425010279901742,
+    "loss": 0.2524996573366086,
+    "fill": 37.48432631174752,
+    "gain10": 0.002469282529306449
    },
    "m4": "atk_",
    "m6": "anomMas_"
@@ -19365,7 +19251,7 @@
     "kind": "standard",
     "type": "ult",
     "mult": 5354,
-    "count": 1,
+    "count": 0.875,
     "trigger": false
    },
    {
@@ -19373,7 +19259,7 @@
     "kind": "standard",
     "type": "chain",
     "mult": 1744,
-    "count": 2,
+    "count": 1,
     "trigger": false
    },
    {
@@ -19381,7 +19267,7 @@
     "kind": "standard",
     "type": "exSpecial",
     "mult": 1951,
-    "count": 2,
+    "count": 1.5,
     "trigger": false
    },
    {
@@ -19389,7 +19275,7 @@
     "kind": "standard",
     "type": "basic",
     "mult": 4056,
-    "count": 2,
+    "count": 3.5,
     "trigger": false
    },
    {
@@ -19743,11 +19629,13 @@
    "basic": 3.5,
    "ex": 1.5,
    "dodge": 1,
-   "assist": 1
+   "assist": 1,
+   "chain": 1,
+   "ult": 0.875
   },
   "calibration": {
    "grade": "S",
-   "norm": 0.9120716052724701,
+   "norm": 0.9419948582085174,
    "er": 1.2,
    "impact": 94,
    "energy": {
@@ -19758,10 +19646,10 @@
     "erFull": 0.334525
    },
    "stun": {
-    "uptime": 0.20076317424003354,
-    "loss": 0.3552163670044296,
-    "fill": 47.77191805929874,
-    "gain10": 0.005492518155037818
+    "uptime": 0.20958996925128287,
+    "loss": 0.3512933469994298,
+    "fill": 45.25464841121708,
+    "gain10": 0.005339970891110601
    },
    "m4": "crit_",
    "m6": "atk_"
@@ -19807,7 +19695,7 @@
     "kind": "standard",
     "type": "ult",
     "mult": 4380,
-    "count": 1,
+    "count": 0.875,
     "trigger": false
    },
    {
@@ -19815,7 +19703,7 @@
     "kind": "standard",
     "type": "chain",
     "mult": 1888,
-    "count": 2,
+    "count": 1,
     "trigger": false
    },
    {
@@ -19823,7 +19711,7 @@
     "kind": "standard",
     "type": "exSpecial",
     "mult": 2096,
-    "count": 2,
+    "count": 1.5,
     "trigger": false
    },
    {
@@ -19831,7 +19719,7 @@
     "kind": "standard",
     "type": "basic",
     "mult": 1630,
-    "count": 2,
+    "count": 3.5,
     "trigger": false
    },
    {
@@ -20168,25 +20056,27 @@
    "basic": 3.5,
    "ex": 1.5,
    "dodge": 1,
-   "assist": 1
+   "assist": 1,
+   "chain": 1,
+   "ult": 0.875
   },
   "calibration": {
-   "grade": "SS+",
-   "norm": 1.1225837763410524,
+   "grade": "SS",
+   "norm": 1.0412015442922653,
    "er": 1.2,
    "impact": 93,
    "energy": {
     "factor": 0.9551583333333332,
-    "loss": 0.010978201594300258,
+    "loss": 0.008765235727979716,
     "need": 90,
     "income": 85.96424999999999,
     "erFull": 1.334525
    },
    "stun": {
-    "uptime": 0.20574227148867316,
-    "loss": 0.35300343489392305,
-    "fill": 46.325398631854036,
-    "gain10": 0.005821591369566503
+    "uptime": 0.21446003028159094,
+    "loss": 0.34912887543040394,
+    "fill": 43.95448244711952,
+    "gain10": 0.0056612616786571035
    },
    "m4": "crit_dmg_",
    "m6": "atk_"
@@ -20230,7 +20120,7 @@
     "kind": "standard",
     "type": "ult",
     "mult": 3471,
-    "count": 1,
+    "count": 0.875,
     "trigger": false
    },
    {
@@ -20238,7 +20128,7 @@
     "kind": "standard",
     "type": "chain",
     "mult": 1128,
-    "count": 2,
+    "count": 1,
     "trigger": false
    },
    {
@@ -20246,7 +20136,7 @@
     "kind": "standard",
     "type": "exSpecial",
     "mult": 760,
-    "count": 2,
+    "count": 1.5,
     "trigger": false
    },
    {
@@ -20254,7 +20144,7 @@
     "kind": "standard",
     "type": "basic",
     "mult": 1078,
-    "count": 2,
+    "count": 3.5,
     "trigger": false
    },
    {
@@ -20574,40 +20464,34 @@
     "exCost": 60,
     "basic": 13.835,
     "dodge": 3.539,
-    "dazeBasic": 6.363,
-    "dazeEx": 6.885,
-    "dazeDodge": 3.282,
-    "dazeAssist": 9.421,
     "assist": 1.77
    },
    "resource": "energy",
    "flags": []
   },
   "daze": {
-   "exCost": 60,
-   "basic": 13.835,
-   "dodge": 3.539,
    "dazeBasic": 6.363,
    "dazeEx": 6.885,
    "dazeDodge": 3.282,
-   "dazeAssist": 9.421,
-   "assist": 1.77
+   "dazeAssist": 9.421
   },
   "rotation": {
    "role": "dps",
    "basic": 3.5,
    "ex": 1.5,
    "dodge": 1,
-   "assist": 1
+   "assist": 1,
+   "chain": 1,
+   "ult": 0.875
   },
   "calibration": {
-   "grade": "SSS",
-   "norm": 1.1360830015322945,
+   "grade": "SS",
+   "norm": 1.0562917684314825,
    "er": 1.2,
    "impact": 93,
    "energy": {
     "factor": 0.9970166666666668,
-    "loss": 0.00042312521572028083,
+    "loss": 0.00032726695519059334,
     "need": 90,
     "income": 89.73150000000001,
     "erFull": 1.20895
@@ -20661,7 +20545,7 @@
     "kind": "standard",
     "type": "ult",
     "mult": 4206,
-    "count": 1,
+    "count": 0.875,
     "trigger": false
    },
    {
@@ -20669,7 +20553,7 @@
     "kind": "standard",
     "type": "chain",
     "mult": 1265,
-    "count": 2,
+    "count": 1,
     "trigger": false
    },
    {
@@ -20677,7 +20561,7 @@
     "kind": "standard",
     "type": "exSpecial",
     "mult": 1350,
-    "count": 2,
+    "count": 1,
     "trigger": false
    },
    {
@@ -20685,7 +20569,7 @@
     "kind": "standard",
     "type": "basic",
     "mult": 3106,
-    "count": 2,
+    "count": 3.5,
     "trigger": false
    },
    {
@@ -21034,35 +20918,29 @@
     "exCost": 80,
     "basic": 10.922,
     "dodge": 4.14,
-    "dazeBasic": 4.816,
-    "dazeEx": 8.163,
-    "dazeDodge": 3.391,
-    "dazeAssist": 8.926,
     "assist": 4.14
    },
    "resource": "energy",
    "flags": []
   },
   "daze": {
-   "exCost": 80,
-   "basic": 10.922,
-   "dodge": 4.14,
    "dazeBasic": 4.816,
    "dazeEx": 8.163,
    "dazeDodge": 3.391,
-   "dazeAssist": 8.926,
-   "assist": 4.14
+   "dazeAssist": 8.926
   },
   "rotation": {
    "role": "dps",
    "basic": 3.5,
    "ex": 1,
    "dodge": 1,
-   "assist": 1
+   "assist": 1,
+   "chain": 1,
+   "ult": 0.875
   },
   "calibration": {
    "grade": "A+",
-   "norm": 0.8756170527735481,
+   "norm": 0.8624559675827431,
    "er": 1.2,
    "impact": 93,
    "energy": {
@@ -21125,7 +21003,7 @@
     "kind": "standard",
     "type": "ult",
     "mult": 3980,
-    "count": 1,
+    "count": 0.5,
     "trigger": false
    },
    {
@@ -21133,7 +21011,7 @@
     "kind": "standard",
     "type": "chain",
     "mult": 1492,
-    "count": 2,
+    "count": 1,
     "trigger": false
    },
    {
@@ -21141,7 +21019,7 @@
     "kind": "standard",
     "type": "exSpecial",
     "mult": 730,
-    "count": 2,
+    "count": 1,
     "trigger": false
    },
    {
@@ -21149,7 +21027,7 @@
     "kind": "standard",
     "type": "basic",
     "mult": 1634,
-    "count": 2,
+    "count": 0,
     "trigger": false
    },
    {
@@ -21157,7 +21035,7 @@
     "kind": "standard",
     "type": "dodgeCounter",
     "mult": 495,
-    "count": 1,
+    "count": 0,
     "trigger": false
    },
    {
@@ -21165,7 +21043,7 @@
     "kind": "standard",
     "type": "assist",
     "mult": 755,
-    "count": 1,
+    "count": 1.5,
     "trigger": false
    }
   ],
@@ -21440,35 +21318,29 @@
     "exCost": 30,
     "basic": 15.939,
     "dodge": 4.079,
-    "dazeBasic": 6.661,
-    "dazeEx": 4.137,
-    "dazeDodge": 3.201,
-    "dazeAssist": 4.679,
     "assist": 4.079
    },
    "resource": "energy",
    "flags": []
   },
   "daze": {
-   "exCost": 30,
-   "basic": 15.939,
-   "dodge": 4.079,
    "dazeBasic": 6.661,
    "dazeEx": 4.137,
    "dazeDodge": 3.201,
-   "dazeAssist": 4.679,
-   "assist": 4.079
+   "dazeAssist": 4.679
   },
   "rotation": {
    "role": "buffer",
    "basic": 0,
    "ex": 1,
    "dodge": 0,
-   "assist": 1.5
+   "assist": 1.5,
+   "chain": 1,
+   "ult": 0.5
   },
   "calibration": {
-   "grade": "S",
-   "norm": 0.9376977713567619,
+   "grade": "S+",
+   "norm": 0.9565423529557135,
    "er": 1.8719999999999999,
    "impact": 86,
    "energy": {
@@ -21479,10 +21351,10 @@
     "erFull": 0.79605
    },
    "stun": {
-    "uptime": 0.23748103328253237,
-    "loss": 0.2541729889058225,
-    "fill": 38.53035113639387,
-    "gain10": 0.0010479451847136279
+    "uptime": 0.21569405928101548,
+    "loss": 0.26143531357299477,
+    "fill": 43.63435562388802,
+    "gain10": 0.0011194886320804454
    },
    "m4": "crit_",
    "m6": "atk_"
@@ -21528,7 +21400,7 @@
     "kind": "sheer",
     "type": "ult",
     "mult": 3185,
-    "count": 1,
+    "count": 0.875,
     "trigger": false
    },
    {
@@ -21536,7 +21408,7 @@
     "kind": "sheer",
     "type": "chain",
     "mult": 1326,
-    "count": 2,
+    "count": 1,
     "trigger": false
    },
    {
@@ -21544,7 +21416,7 @@
     "kind": "sheer",
     "type": "exSpecial",
     "mult": 1918,
-    "count": 2,
+    "count": 1.5,
     "trigger": false
    },
    {
@@ -21552,7 +21424,7 @@
     "kind": "sheer",
     "type": "basic",
     "mult": 2087,
-    "count": 2,
+    "count": 3.5,
     "trigger": false
    },
    {
@@ -21898,11 +21770,13 @@
    "basic": 3.5,
    "ex": 1.5,
    "dodge": 1,
-   "assist": 1
+   "assist": 1,
+   "chain": 1,
+   "ult": 0.875
   },
   "calibration": {
-   "grade": "SSS+",
-   "norm": 1.218399789079151,
+   "grade": "SS+",
+   "norm": 1.0684107725175578,
    "er": 0,
    "impact": 95,
    "energy": null,
@@ -21956,7 +21830,7 @@
     "kind": "standard",
     "type": "ult",
     "mult": 4182,
-    "count": 1,
+    "count": 0.5,
     "trigger": false
    },
    {
@@ -21964,7 +21838,7 @@
     "kind": "standard",
     "type": "chain",
     "mult": 1623,
-    "count": 2,
+    "count": 1,
     "trigger": false
    },
    {
@@ -21972,7 +21846,7 @@
     "kind": "standard",
     "type": "exSpecial",
     "mult": 1905,
-    "count": 2,
+    "count": 1,
     "trigger": false
    },
    {
@@ -21980,7 +21854,7 @@
     "kind": "standard",
     "type": "basic",
     "mult": 1613,
-    "count": 2,
+    "count": 0,
     "trigger": false
    },
    {
@@ -21988,7 +21862,7 @@
     "kind": "standard",
     "type": "dodgeCounter",
     "mult": 638,
-    "count": 1,
+    "count": 0,
     "trigger": false
    },
    {
@@ -21996,7 +21870,7 @@
     "kind": "standard",
     "type": "assist",
     "mult": 1071,
-    "count": 1,
+    "count": 1.5,
     "trigger": false
    }
   ],
@@ -22308,16 +22182,18 @@
    "basic": 0,
    "ex": 1,
    "dodge": 0,
-   "assist": 1.5
+   "assist": 1.5,
+   "chain": 1,
+   "ult": 0.5
   },
   "calibration": {
-   "grade": "SS",
-   "norm": 1.0084032468379607,
+   "grade": "S+",
+   "norm": 0.9864528925847804,
    "er": 1.8,
    "impact": 98,
    "energy": {
     "factor": 0.8350892857142856,
-    "loss": 0.03884738412918249,
+    "loss": 0.04347442787554814,
     "need": 70,
     "income": 58.45625,
     "erFull": 2.184791666666667
@@ -22371,7 +22247,7 @@
     "kind": "standard",
     "type": "ult",
     "mult": 2961,
-    "count": 1,
+    "count": 0.5,
     "trigger": false
    },
    {
@@ -22379,7 +22255,7 @@
     "kind": "standard",
     "type": "chain",
     "mult": 1150,
-    "count": 2,
+    "count": 1,
     "trigger": false
    },
    {
@@ -22387,7 +22263,7 @@
     "kind": "standard",
     "type": "exSpecial",
     "mult": 1269,
-    "count": 2,
+    "count": 1,
     "trigger": false
    },
    {
@@ -22395,7 +22271,7 @@
     "kind": "standard",
     "type": "basic",
     "mult": 892,
-    "count": 2,
+    "count": 0,
     "trigger": false
    },
    {
@@ -22403,7 +22279,7 @@
     "kind": "standard",
     "type": "dodgeCounter",
     "mult": 440,
-    "count": 1,
+    "count": 0,
     "trigger": false
    },
    {
@@ -22411,7 +22287,7 @@
     "kind": "standard",
     "type": "assist",
     "mult": 866,
-    "count": 1,
+    "count": 1.5,
     "trigger": false
    }
   ],
@@ -22721,40 +22597,34 @@
     "exCost": 60,
     "basic": 14.195,
     "dodge": 2.76,
-    "dazeBasic": 4.265,
-    "dazeEx": 6.494,
-    "dazeDodge": 2.923,
-    "dazeAssist": 8.99,
     "assist": 2.76
    },
    "resource": "energy",
    "flags": []
   },
   "daze": {
-   "exCost": 60,
-   "basic": 14.195,
-   "dodge": 2.76,
    "dazeBasic": 4.265,
    "dazeEx": 6.494,
    "dazeDodge": 2.923,
-   "dazeAssist": 8.99,
-   "assist": 2.76
+   "dazeAssist": 8.99
   },
   "rotation": {
    "role": "stunOff",
    "basic": 0,
    "ex": 1,
    "dodge": 0,
-   "assist": 1.5
+   "assist": 1.5,
+   "chain": 1,
+   "ult": 0.5
   },
   "calibration": {
-   "grade": "SS+",
-   "norm": 1.0889704244189367,
+   "grade": "S+",
+   "norm": 0.9650619765556332,
    "er": 1.2,
    "impact": 185.49599999999998,
    "energy": {
     "factor": 0.669,
-    "loss": 0.07715460414542981,
+    "loss": 0.08079708026389179,
     "need": 60,
     "income": 40.14,
     "erFull": 1.8619999999999999
@@ -22841,7 +22711,7 @@
     "kind": "standard",
     "type": "exSpecial",
     "mult": 1451,
-    "count": 2,
+    "count": 1.5,
     "trigger": false
    },
    {
@@ -22849,7 +22719,7 @@
     "kind": "standard",
     "type": "ult",
     "mult": 4377,
-    "count": 1,
+    "count": 0.875,
     "trigger": false
    },
    {
@@ -23174,25 +23044,27 @@
    "basic": 3.5,
    "ex": 1.5,
    "dodge": 1,
-   "assist": 1
+   "assist": 1,
+   "chain": 1,
+   "ult": 0.875
   },
   "calibration": {
-   "grade": "WTF+",
-   "norm": 1.481202405785255,
+   "grade": "SSS+",
+   "norm": 1.2370352868227292,
    "er": 1.92,
    "impact": 86,
    "energy": {
     "factor": 1,
     "loss": 0,
     "need": 67.5,
-    "income": 133.62508333333332,
-    "erFull": 0
+    "income": 82.6,
+    "erFull": 1.4166666666666667
    },
    "stun": {
-    "uptime": 0.23551742122804356,
-    "loss": 0.25482752625731875,
-    "fill": 38.95164483981338,
-    "gain10": 0.0036300346452176058
+    "uptime": 0.182720450600719,
+    "loss": 0.2724265164664269,
+    "fill": 53.67409373470962,
+    "gain10": 0.0012833968522409922
    },
    "m4": "anomProf",
    "m6": "atk_"
@@ -23245,7 +23117,7 @@
     "kind": "standard",
     "type": "ult",
     "mult": 3374,
-    "count": 1,
+    "count": 0.5,
     "trigger": false
    },
    {
@@ -23253,7 +23125,7 @@
     "kind": "standard",
     "type": "chain",
     "mult": 1318,
-    "count": 2,
+    "count": 1,
     "trigger": false
    },
    {
@@ -23261,7 +23133,7 @@
     "kind": "standard",
     "type": "exSpecial",
     "mult": 1186,
-    "count": 2,
+    "count": 1,
     "trigger": false
    },
    {
@@ -23269,7 +23141,7 @@
     "kind": "standard",
     "type": "basic",
     "mult": 528,
-    "count": 2,
+    "count": 0.16666666666666666,
     "trigger": false
    },
    {
@@ -23277,7 +23149,7 @@
     "kind": "standard",
     "type": "dodgeCounter",
     "mult": 473,
-    "count": 1,
+    "count": 0,
     "trigger": false
    },
    {
@@ -23301,7 +23173,7 @@
     "kind": "standard",
     "type": "basic",
     "mult": 440,
-    "count": 4,
+    "count": 0.3333333333333333,
     "trigger": false
    },
    {
@@ -23594,35 +23466,29 @@
     "exCost": 60,
     "basic": 9.142,
     "dodge": 3.182,
-    "dazeBasic": 4.214,
-    "dazeEx": 7.279,
-    "dazeDodge": 3.118,
-    "dazeAssist": 8.958,
     "assist": 1.591
    },
    "resource": "energy",
    "flags": []
   },
   "daze": {
-   "exCost": 60,
-   "basic": 9.142,
-   "dodge": 3.182,
    "dazeBasic": 4.214,
    "dazeEx": 7.279,
    "dazeDodge": 3.118,
-   "dazeAssist": 8.958,
-   "assist": 1.591
+   "dazeAssist": 8.958
   },
   "rotation": {
    "role": "sub",
    "basic": 0.5,
    "ex": 1,
    "dodge": 0,
-   "assist": 1
+   "assist": 1,
+   "chain": 1,
+   "ult": 0.5
   },
   "calibration": {
-   "grade": "WTF",
-   "norm": 1.3017676233640845,
+   "grade": "SSS+",
+   "norm": 1.2490757215962016,
    "er": 1.2,
    "impact": 86,
    "energy": {
@@ -23691,7 +23557,7 @@
     "kind": "standard",
     "type": "ult",
     "mult": 3024,
-    "count": 1,
+    "count": 0.875,
     "trigger": false
    },
    {
@@ -23699,7 +23565,7 @@
     "kind": "standard",
     "type": "chain",
     "mult": 1187,
-    "count": 2,
+    "count": 1,
     "trigger": false
    },
    {
@@ -23707,7 +23573,7 @@
     "kind": "standard",
     "type": "exSpecial",
     "mult": 1084,
-    "count": 2,
+    "count": 1.5,
     "trigger": false
    },
    {
@@ -23715,7 +23581,7 @@
     "kind": "standard",
     "type": "basic",
     "mult": 1392,
-    "count": 2,
+    "count": 3.5,
     "trigger": false
    },
    {
@@ -24039,35 +23905,29 @@
     "exCost": 10,
     "basic": 15.484,
     "dodge": 3.062,
-    "dazeBasic": 6.427,
-    "dazeEx": 1.909,
-    "dazeDodge": 2.756,
-    "dazeAssist": 8.475,
     "assist": 3.062
    },
    "resource": "energy",
    "flags": []
   },
   "daze": {
-   "exCost": 10,
-   "basic": 15.484,
-   "dodge": 3.062,
    "dazeBasic": 6.427,
    "dazeEx": 1.909,
    "dazeDodge": 2.756,
-   "dazeAssist": 8.475,
-   "assist": 3.062
+   "dazeAssist": 8.475
   },
   "rotation": {
    "role": "dps",
    "basic": 3.5,
    "ex": 1.5,
    "dodge": 1,
-   "assist": 1
+   "assist": 1,
+   "chain": 1,
+   "ult": 0.875
   },
   "calibration": {
    "grade": "SS+",
-   "norm": 1.1223454229930678,
+   "norm": 1.0971844905980903,
    "er": 1.2,
    "impact": 86,
    "energy": {
@@ -24078,10 +23938,10 @@
     "erFull": 0
    },
    "stun": {
-    "uptime": 0.1647859396562498,
-    "loss": 0.2784046867812501,
-    "fill": 60.82174695870589,
-    "gain10": 0.0042285373780184266
+    "uptime": 0.14351113444842475,
+    "loss": 0.2854962885171918,
+    "fill": 71.61720535567628,
+    "gain10": 0.004489583063677971
    },
    "m4": "anomProf",
    "m6": "atk_"
@@ -24127,7 +23987,7 @@
     "kind": "standard",
     "type": "ult",
     "mult": 6169,
-    "count": 1,
+    "count": 0.4375,
     "trigger": false
    },
    {
@@ -24135,7 +23995,7 @@
     "kind": "standard",
     "type": "ult",
     "mult": 3850,
-    "count": 1,
+    "count": 0.4375,
     "trigger": false
    },
    {
@@ -24143,7 +24003,7 @@
     "kind": "standard",
     "type": "exSpecial",
     "mult": 2323,
-    "count": 1,
+    "count": 0.75,
     "trigger": false
    },
    {
@@ -24151,7 +24011,7 @@
     "kind": "standard",
     "type": "exSpecial",
     "mult": 2116,
-    "count": 1,
+    "count": 0.75,
     "trigger": false
    },
    {
@@ -24159,7 +24019,7 @@
     "kind": "standard",
     "type": "basic",
     "mult": 2103,
-    "count": 2,
+    "count": 1.4,
     "trigger": false
    },
    {
@@ -24167,7 +24027,7 @@
     "kind": "standard",
     "type": "basic",
     "mult": 1210,
-    "count": 1,
+    "count": 0.7,
     "trigger": false
    },
    {
@@ -24175,7 +24035,7 @@
     "kind": "standard",
     "type": "basic",
     "mult": 971,
-    "count": 2,
+    "count": 1.4,
     "trigger": false
    },
    {
@@ -24183,7 +24043,7 @@
     "kind": "standard",
     "type": "chain",
     "mult": 1817,
-    "count": 2,
+    "count": 1,
     "trigger": false
    }
   ],
@@ -24495,25 +24355,27 @@
    "basic": 3.5,
    "ex": 1.5,
    "dodge": 1,
-   "assist": 1
+   "assist": 1,
+   "chain": 1,
+   "ult": 0.875
   },
   "calibration": {
-   "grade": "SS+",
-   "norm": 1.083880467836746,
+   "grade": "SS",
+   "norm": 1.0250572848875654,
    "er": 1.2,
    "impact": 83,
    "energy": {
-    "factor": 0.9551583333333332,
-    "loss": 0.007728936623802702,
+    "factor": 0.8865816666666666,
+    "loss": 0.0251948464562065,
     "need": 90,
-    "income": 85.96424999999999,
-    "erFull": 1.334525
+    "income": 79.79235,
+    "erFull": 1.5402550000000004
    },
    "stun": {
-    "uptime": 0.2803796057270902,
-    "loss": 0.37694401604771466,
-    "fill": 30.799118605225164,
-    "gain10": 0.004324331074246679
+    "uptime": 0.2695136214949236,
+    "loss": 0.3826357220740877,
+    "fill": 32.52465123446841,
+    "gain10": 0.003383255289674203
    },
    "m4": "crit_dmg_",
    "m6": "atk_"
@@ -24558,7 +24420,7 @@
     "kind": "sheer",
     "type": "ult",
     "mult": 3045,
-    "count": 1,
+    "count": 0.875,
     "trigger": false
    },
    {
@@ -24566,7 +24428,7 @@
     "kind": "sheer",
     "type": "chain",
     "mult": 2406,
-    "count": 2,
+    "count": 1,
     "trigger": false
    },
    {
@@ -24574,7 +24436,7 @@
     "kind": "sheer",
     "type": "exSpecial",
     "mult": 2174,
-    "count": 2,
+    "count": 1.5,
     "trigger": false
    },
    {
@@ -24582,7 +24444,7 @@
     "kind": "sheer",
     "type": "basic",
     "mult": 1996,
-    "count": 2,
+    "count": 3.5,
     "trigger": false
    },
    {
@@ -24922,11 +24784,13 @@
    "basic": 3.5,
    "ex": 1.5,
    "dodge": 1,
-   "assist": 1
+   "assist": 1,
+   "chain": 1,
+   "ult": 0.875
   },
   "calibration": {
-   "grade": "SSS",
-   "norm": 1.1345009288302055,
+   "grade": "SS",
+   "norm": 1.0242890596011516,
    "er": 0,
    "impact": 95,
    "energy": null,
@@ -24977,7 +24841,7 @@
     "kind": "sheer",
     "type": "ult",
     "mult": 3707,
-    "count": 1,
+    "count": 0.875,
     "trigger": false
    },
    {
@@ -24985,7 +24849,7 @@
     "kind": "sheer",
     "type": "chain",
     "mult": 1067,
-    "count": 2,
+    "count": 1,
     "trigger": false
    },
    {
@@ -24993,7 +24857,7 @@
     "kind": "sheer",
     "type": "exSpecial",
     "mult": 2494,
-    "count": 2,
+    "count": 1.5,
     "trigger": false
    },
    {
@@ -25001,7 +24865,7 @@
     "kind": "sheer",
     "type": "basic",
     "mult": 837,
-    "count": 2,
+    "count": 3.5,
     "trigger": false
    },
    {
@@ -25327,25 +25191,23 @@
    "flags": []
   },
   "daze": {
-   "exCost": 0,
-   "basic": 0,
-   "dodge": 0,
    "dazeBasic": 6.032,
    "dazeEx": 7.209,
    "dazeDodge": 3.553,
-   "dazeAssist": 8.923,
-   "assist": 0
+   "dazeAssist": 8.923
   },
   "rotation": {
    "role": "dps",
    "basic": 3.5,
    "ex": 1.5,
    "dodge": 1,
-   "assist": 1
+   "assist": 1,
+   "chain": 1,
+   "ult": 0.875
   },
   "calibration": {
-   "grade": "SSS+",
-   "norm": 1.235648010266768,
+   "grade": "SS+",
+   "norm": 1.078026568368288,
    "er": 0,
    "impact": 93,
    "energy": null,
@@ -25404,7 +25266,7 @@
     "kind": "standard",
     "type": "ult",
     "mult": 2886,
-    "count": 1,
+    "count": 0.5,
     "trigger": false
    },
    {
@@ -25412,7 +25274,7 @@
     "kind": "standard",
     "type": "chain",
     "mult": 1198,
-    "count": 2,
+    "count": 1,
     "trigger": false
    },
    {
@@ -25420,7 +25282,7 @@
     "kind": "standard",
     "type": "exSpecial",
     "mult": 842,
-    "count": 2,
+    "count": 1,
     "trigger": false
    },
    {
@@ -25428,7 +25290,7 @@
     "kind": "standard",
     "type": "basic",
     "mult": 850,
-    "count": 2,
+    "count": 0,
     "trigger": false
    },
    {
@@ -25436,7 +25298,7 @@
     "kind": "standard",
     "type": "dodgeCounter",
     "mult": 554,
-    "count": 1,
+    "count": 0,
     "trigger": false
    },
    {
@@ -25444,7 +25306,7 @@
     "kind": "standard",
     "type": "assist",
     "mult": 928,
-    "count": 1,
+    "count": 1.5,
     "trigger": false
    }
   ],
@@ -25789,35 +25651,29 @@
     "exCost": 60,
     "basic": 14.699,
     "dodge": 4.202,
-    "dazeBasic": 6.76,
-    "dazeEx": 6.322,
-    "dazeDodge": 3.583,
-    "dazeAssist": 8.216,
     "assist": 2.011
    },
    "resource": "energy",
    "flags": []
   },
   "daze": {
-   "exCost": 60,
-   "basic": 14.699,
-   "dodge": 4.202,
    "dazeBasic": 6.76,
    "dazeEx": 6.322,
    "dazeDodge": 3.583,
-   "dazeAssist": 8.216,
-   "assist": 2.011
+   "dazeAssist": 8.216
   },
   "rotation": {
    "role": "buffer",
    "basic": 0,
    "ex": 1,
    "dodge": 0,
-   "assist": 1.5
+   "assist": 1.5,
+   "chain": 1,
+   "ult": 0.5
   },
   "calibration": {
-   "grade": "SS",
-   "norm": 1.016209706720601,
+   "grade": "S",
+   "norm": 0.9100798442097542,
    "er": 1.92,
    "impact": 86,
    "energy": {
@@ -25828,10 +25684,10 @@
     "erFull": 1.89945
    },
    "stun": {
-    "uptime": 0.2538059195804364,
-    "loss": 0.24873136013985453,
-    "fill": 35.28022112264781,
-    "gain10": 0.001662004730066613
+    "uptime": 0.20358779546777275,
+    "loss": 0.2654707348440758,
+    "fill": 46.94262950501647,
+    "gain10": 0.0019357262138626208
    },
    "m4": "atk_",
    "m6": "atk_"
@@ -25882,7 +25738,7 @@
     "kind": "standard",
     "type": "ult",
     "mult": 4375,
-    "count": 1,
+    "count": 0.5,
     "trigger": false
    },
    {
@@ -25890,7 +25746,7 @@
     "kind": "standard",
     "type": "chain",
     "mult": 1542,
-    "count": 2,
+    "count": 1,
     "trigger": false
    },
    {
@@ -25898,7 +25754,7 @@
     "kind": "standard",
     "type": "exSpecial",
     "mult": 2422,
-    "count": 2,
+    "count": 1,
     "trigger": false
    },
    {
@@ -25906,7 +25762,7 @@
     "kind": "standard",
     "type": "basic",
     "mult": 1657,
-    "count": 2,
+    "count": 0,
     "trigger": false
    },
    {
@@ -25914,7 +25770,7 @@
     "kind": "standard",
     "type": "dodgeCounter",
     "mult": 678,
-    "count": 1,
+    "count": 0,
     "trigger": false
    },
    {
@@ -25922,7 +25778,7 @@
     "kind": "standard",
     "type": "assist",
     "mult": 732,
-    "count": 1,
+    "count": 1.5,
     "trigger": false
    }
   ],
@@ -25936,7 +25792,7 @@
   "team": {
    "rule": [
     "YeShunguang",
-    "Yanagi"
+    "Sunna"
    ],
    "override": true,
    "guide": [
@@ -26211,28 +26067,30 @@
    "basic": 0,
    "ex": 1,
    "dodge": 0,
-   "assist": 1.5
+   "assist": 1.5,
+   "chain": 1,
+   "ult": 0.5
   },
   "calibration": {
-   "grade": "SSS",
-   "norm": 1.1421646313400147,
+   "grade": "S+",
+   "norm": 0.9912867699193575,
    "er": 1.2,
    "impact": 93,
    "energy": {
     "factor": 0.5152687499999999,
-    "loss": 0.137903279029132,
+    "loss": 0.16192698129310346,
     "need": 80,
     "income": 41.2215,
     "erFull": 2.4926166666666663
    },
    "stun": {
-    "uptime": 0.2237958372095458,
-    "loss": 0.2587347209301515,
-    "fill": 41.62030031311124,
-    "gain10": 0.002636331880118581
+    "uptime": 0.19981485553912515,
+    "loss": 0.35563784198261106,
+    "fill": 48.055594803612166,
+    "gain10": 0.00429645385084676
    },
    "m4": "crit_dmg_",
-   "m6": "hp_"
+   "m6": "enerRegen_"
   }
  },
  "ZhuYuan": {
@@ -26273,7 +26131,7 @@
     "kind": "standard",
     "type": "ult",
     "mult": 3955,
-    "count": 1,
+    "count": 0.875,
     "trigger": false
    },
    {
@@ -26281,7 +26139,7 @@
     "kind": "standard",
     "type": "chain",
     "mult": 1176,
-    "count": 2,
+    "count": 1.5,
     "trigger": false
    },
    {
@@ -26289,7 +26147,7 @@
     "kind": "standard",
     "type": "exSpecial",
     "mult": 1175,
-    "count": 2,
+    "count": 1.5,
     "trigger": false
    },
    {
@@ -26297,7 +26155,7 @@
     "kind": "standard",
     "type": "basic",
     "mult": 1898,
-    "count": 2,
+    "count": 1.5,
     "trigger": false
    },
    {
@@ -26305,7 +26163,7 @@
     "kind": "standard",
     "type": "dodgeCounter",
     "mult": 354,
-    "count": 1,
+    "count": 0,
     "trigger": false
    },
    {
@@ -26313,7 +26171,7 @@
     "kind": "standard",
     "type": "assist",
     "mult": 712,
-    "count": 1,
+    "count": 0,
     "trigger": false
    }
   ],
@@ -26620,40 +26478,34 @@
     "exCost": 60,
     "basic": 15.604,
     "dodge": 1.682,
-    "dazeBasic": 7.191,
-    "dazeEx": 7.209,
-    "dazeDodge": 2.428,
-    "dazeAssist": 0.778,
     "assist": 1.682
    },
    "resource": "energy",
    "flags": []
   },
   "daze": {
-   "exCost": 60,
-   "basic": 15.604,
-   "dodge": 1.682,
    "dazeBasic": 7.191,
    "dazeEx": 7.209,
    "dazeDodge": 2.428,
-   "dazeAssist": 0.778,
-   "assist": 1.682
+   "dazeAssist": 0.778
   },
   "rotation": {
    "role": "burst",
    "basic": 1.5,
    "ex": 1.5,
    "dodge": 0,
-   "assist": 0
+   "assist": 0,
+   "chain": 1.5,
+   "ult": 0.875
   },
   "calibration": {
-   "grade": "A+",
-   "norm": 0.8930748641709171,
+   "grade": "S",
+   "norm": 0.9023024409009847,
    "er": 1.2,
    "impact": 90,
    "energy": {
     "factor": 0.6600666666666667,
-    "loss": 0.05062938903649522,
+    "loss": 0.05163568061352107,
     "need": 90,
     "income": 59.406,
     "erFull": 2.2197999999999998

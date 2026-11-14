@@ -9,10 +9,11 @@ import { AGENT_PRESETS } from '../games/zzz/kit'
 import { defaultSetControls } from '../games/zzz/sets'
 import { emptyManualStats, type TeammateConfig } from '../games/zzz/team'
 import { ruleTeam } from '../games/zzz/teamRules'
+import { ROTATION_SECONDS } from '../games/zzz/rotation'
 import { STUN_BAR_DEFAULT, STUN_WINDOW_DEFAULT } from '../games/zzz/stun'
 
 /** Duração padrão da rotação do cenário de referência (s): suposição do projeto, ajustável no painel de anomalia. */
-export const DEFAULT_ANOMALY_ROTATION = 20
+export const DEFAULT_ANOMALY_ROTATION = ROTATION_SECONDS
 import type { ComboRow, CritMode, Disc, DiscMainKey, EnemyConfig, MinConstraint } from '../games/zzz/types'
 
 export interface ManualBuff {
@@ -42,6 +43,8 @@ export interface ImportedProfile {
   nickname: string
   fetchedAt: number
   agents: string[]
+  /** Progresso real da conta por agente (aviso na tela; não entra na nota). */
+  real?: Record<string, { level: number; core: number; wengineLevel: number | null }>
 }
 
 /** Time do cenário de referência de um agente: colegas com stats fixos e o Bangboo (bônus digitados, sem dados no Zenless Optimizer). */
@@ -265,7 +268,7 @@ export const useStore = create<AppState>()(
             wengineByAgent,
             progressByAgent,
             userEdits,
-            profile: { uid: data.uid, nickname: data.nickname, fetchedAt: Date.now(), agents: data.agents },
+            profile: { uid: data.uid, nickname: data.nickname, fetchedAt: Date.now(), agents: data.agents, real: { ...(fresh ? {} : s.profile?.real), ...data.realByAgent } },
             agentKey,
             wengineKey: wengineByAgent[agentKey] ?? defaultWengineFor(agent),
             rowsByAgent: s.rowsByAgent[agentKey] ? s.rowsByAgent : { ...s.rowsByAgent, [agentKey]: defaultRows(agent) },
@@ -364,10 +367,16 @@ export const useStore = create<AppState>()(
     }),
     {
       name: 'otimizador-zzz',
-      version: 5,
+      version: 6,
       // v2: agentes com preset de kit trocam o combo genérico salvo pelo do preset.
       migrate: (persisted, version) => {
         const p = (persisted ?? {}) as Partial<AppState>
+        // v6: rotação única de 30 s por agente: os combos padrão salvos (contagens antigas) e a duração da rotação de anomalia (20 s) são refeitos.
+        if (version < 6) {
+          const cur = p.agentKey ? AGENT_BY_KEY[p.agentKey] : undefined
+          p.rowsByAgent = cur ? { [cur.key]: defaultRows(cur) } : {}
+          p.anomalyRotation = ROTATION_SECONDS
+        }
         // v5: energia e atordoamento entram no dano por padrão, com a rotação de 30 s e o chefe de Shiyu/Deadly Assault.
         if (version < 5) {
           p.energyLimit = true

@@ -1,5 +1,5 @@
 import { AGENT_BY_KEY } from './data'
-import { rotationFor, ROTATION_SECONDS } from './rotation'
+import { ROTATION_SECONDS } from './rotation'
 import type { ComboRow } from './types'
 import energyJson from './data/energy.json'
 import energyExtraJson from './data/energyExtra.json'
@@ -69,7 +69,10 @@ export const energyProfile = (agentKey: string): EnergyProfile | null => {
   const base = PROFILES[agentKey] ?? extra ?? (o ? { exCost: 0, ...hitAverage(agentKey) } : null)
   if (!base) return null
   const p = { ...base, ...o }
-  return p.exCost > 0 ? p : null
+  if (!(p.exCost > 0)) return null
+  // zero nos dados do ZSim = valor ausente (Anton, Ju Fufu, Nicole): usa a média da especialidade
+  const avg = hitAverage(agentKey)
+  return { exCost: p.exCost, basic: p.basic > 0 ? p.basic : avg.basic, dodge: p.dodge > 0 ? p.dodge : avg.dodge, assist: p.assist > 0 ? p.assist : avg.assist }
 }
 
 /** Energia que a Yuzuha dá a cada colega ao usar a Ultimate (uma vez por rotação). Dos dados do ZSim. */
@@ -99,7 +102,7 @@ export interface EnergyModel {
 
 export interface EnergyInputs {
   agentKey: string
-  /** Linhas do combo (só para saber se o agente tem EX de dano direto; a rotação de energia vem de rotation.ts). */
+  /** Linhas do combo em uso (já na rotação de 30 s do agente): de onde saem os EX que gastam energia e os golpes que a devolvem. */
   rows: ComboRow[]
   seconds: number
   /** Chaves dos colegas do time (sem o próprio agente). */
@@ -108,20 +111,20 @@ export interface EnergyInputs {
   refine: number
 }
 
+const countOf = (rows: ComboRow[], type: ComboRow['damageType']) => rows.filter((r) => r.damageType === type && (r.kind === 'standard' || r.kind === 'sheer')).reduce((a, r) => a + r.count, 0)
+
 export function energyModel(inp: EnergyInputs): EnergyModel | null {
   const p = energyProfile(inp.agentKey)
   if (!p || inp.seconds <= 0) return null
-  if (!inp.rows.some((r) => r.damageType === 'exSpecial' && (r.kind === 'standard' || r.kind === 'sheer'))) return null
-  // a rotação é a do ciclo de 30 s por função; em outra duração ela escala proporcionalmente
+  // o combo cobre uma rotação de 30 s; em outra duração tudo escala proporcionalmente
   const k = inp.seconds / ROTATION_SECONDS
-  const rot = rotationFor(inp.agentKey)
-  const exCasts = rot.ex * k
+  const exCasts = countOf(inp.rows, 'exSpecial') * k
   if (exCasts <= 0) return null
   const parts: EnergyPart[] = []
   const add = (label: string, value: number) => value > 0 && parts.push({ label, value })
-  add('Ataques básicos', rot.basic * k * p.basic)
-  add('Contra-ataque de esquiva', rot.dodge * k * p.dodge)
-  add('Assistência', rot.assist * k * p.assist)
+  add('Ataques básicos', countOf(inp.rows, 'basic') * k * p.basic)
+  add('Contra-ataque de esquiva', countOf(inp.rows, 'dodgeCounter') * k * p.dodge)
+  add('Assistência', countOf(inp.rows, 'assist') * k * p.assist)
   if (inp.team.includes('Yuzuha') && inp.agentKey !== 'Yuzuha') add('Ultimate da Yuzuha (time)', YUZUHA_GIFT)
   if (inp.wengineKey === 'ElegantVanity') {
     const v = ELEGANT_VANITY[Math.min(4, Math.max(0, Math.round(inp.refine) - 1))]

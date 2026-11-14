@@ -154,6 +154,8 @@ function Portrait({ ev, onPrev, onNext }: { ev: Evaluation; onPrev?: () => void;
   const wengine = ev.wengineKey ? WENGINE_BY_KEY[ev.wengineKey] : null
   const src = agentPortrait(ev.agentKey)
   const prog = progressText(ev.progress)
+  const real = useStore((s) => s.profile?.real?.[ev.agentKey])
+  const notMax = real && (real.level < 60 || real.core < 6 || (real.wengineLevel !== null && real.wengineLevel < 60))
   const swipe = useRef<{ x: number; y: number } | null>(null)
   return (
     <div
@@ -200,6 +202,11 @@ function Portrait({ ev, onPrev, onNext }: { ev: Evaluation; onPrev?: () => void;
           <div className="sc-wengine-pick">
             <WenginePicker label="W-Engine (nível 60, mod. 5)" agent={agent} value={ev.wengineKey} onChange={setWengine} />
             <ProgressPicker agentKey={ev.agentKey} compact />
+            {notMax && (
+              <p className="hint" style={{ margin: '4px 0 0' }} title="A nota avalia a qualidade dos discos: agente nível 60, núcleo F, habilidades no 12 e W-Engine 60/60 para todos.">
+                Na conta: nível {real.level}, núcleo {real.core >= 1 ? 'ABCDEF'[Math.min(5, real.core - 1)] : '—'}{real.wengineLevel !== null ? `, W-Engine nível ${real.wengineLevel}` : ''}. A nota usa o máximo.
+              </p>
+            )}
           </div>
         </div>
       </div>
@@ -690,6 +697,23 @@ function Upgrades({ ev }: { ev: Evaluation }) {
           <p className="hint">Nenhum disco de benchmark rende mais que os seus.</p>
         )}
       </div>
+      {s.rollGains.length > 0 && (
+        <div>
+          <h3>+1 roll de cada substat</h3>
+          <p className="hint" style={{ marginTop: 0 }}>
+            O ganho de dano e de nota de mais um roll (disco S) em cada substat útil, na sua build atual.
+          </p>
+          <ol className="tips">
+            {s.rollGains.slice(0, 6).map((r) => (
+              <li key={r.key}>
+                <span>
+                  <b>{SUB_LABELS[r.key]}</b>: <b>+{fmtPct(r.gain)}</b> de dano, nota {fmtPct(s.normalized)} → <b>{fmtPct(s.normalized + r.noteDelta)}</b>
+                </span>
+              </li>
+            ))}
+          </ol>
+        </div>
+      )}
       <div>
         <h3>Build perfeita (200%)</h3>
         <dl className="sc-facts compact">

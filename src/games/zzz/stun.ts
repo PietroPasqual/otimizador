@@ -1,8 +1,8 @@
 import { AGENT_BY_KEY, AGENTS } from './data'
 import energyJson from './data/energy.json'
 import { EXTRA } from './energy'
-import { rotationFor, ROTATION_SECONDS } from './rotation'
-import type { Specialty } from './types'
+import { ROTATION_SECONDS } from './rotation'
+import type { ComboRow, Specialty } from './types'
 
 /**
  * Atordoamento: cada golpe soma Daze à barra do inimigo (Daze = multiplicador de Daze do golpe × Impacto do agente).
@@ -47,20 +47,25 @@ function specialtyAverage(spec: Specialty | undefined): DazeProfile | null {
 /** Daze do agente: do ZSim, dos dados do dono do projeto (campo a campo) ou, no que faltar, a média da especialidade. */
 export function dazeProfile(agentKey: string): DazeProfile | null {
   const own = PROFILES[agentKey]
-  if (own && 'dazeBasic' in own) return own as DazeProfile
   const avg = specialtyAverage(AGENT_BY_KEY[agentKey]?.specialty)
+  if (own && 'dazeBasic' in own) {
+    // zero nos dados do ZSim = valor ausente (Anton, Ju Fufu, Nicole, Astra Yao): média da especialidade, campo a campo
+    const g = (k: keyof DazeProfile) => (own[k] && (own[k] as number) > 0 ? (own[k] as number) : (avg?.[k] ?? 0))
+    return { dazeBasic: g('dazeBasic'), dazeEx: g('dazeEx'), dazeDodge: g('dazeDodge'), dazeAssist: g('dazeAssist') }
+  }
   const x = EXTRA[agentKey]
   if (!x) return avg
   const f = (k: keyof DazeProfile) => x[k] ?? avg?.[k] ?? 0
   return { dazeBasic: f('dazeBasic'), dazeEx: f('dazeEx'), dazeDodge: f('dazeDodge'), dazeAssist: f('dazeAssist') }
 }
 
-/** Daze por ponto de Impacto numa rotação de `seconds` (a rotação por função de rotation.ts, em ciclo de 30 s). */
-export function dazePerImpact(agentKey: string, seconds = ROTATION_SECONDS): number {
+const countOf = (rows: ComboRow[], type: ComboRow['damageType']) => rows.filter((r) => r.damageType === type && (r.kind === 'standard' || r.kind === 'sheer')).reduce((a, r) => a + r.count, 0)
+
+/** Daze por ponto de Impacto numa rotação de `seconds`, a partir das linhas do combo (que cobrem 30 s; Cadeia e Ultimate não somam). */
+export function dazePerImpact(agentKey: string, rows: ComboRow[], seconds = ROTATION_SECONDS): number {
   const p = dazeProfile(agentKey)
   if (!p) return 0
-  const rot = rotationFor(agentKey)
-  return ((rot.basic * p.dazeBasic + rot.ex * p.dazeEx + rot.dodge * p.dazeDodge + rot.assist * p.dazeAssist) * seconds) / ROTATION_SECONDS
+  return ((countOf(rows, 'basic') * p.dazeBasic + countOf(rows, 'exSpecial') * p.dazeEx + countOf(rows, 'dodgeCounter') * p.dazeDodge + countOf(rows, 'assist') * p.dazeAssist) * seconds) / ROTATION_SECONDS
 }
 
 export interface StunModel {
