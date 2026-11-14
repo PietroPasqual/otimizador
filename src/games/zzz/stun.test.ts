@@ -5,7 +5,6 @@ import { buildInput, teamContext } from '../../app/optimize'
 import { useStore } from '../../state/store'
 import { compileZzz } from './calc'
 import { AGENTS } from './data'
-import { defaultRows } from './defaults'
 import { IDX } from './layout'
 import { prepareZzz } from './problem'
 import { recommendedFor } from './kit'
@@ -13,15 +12,16 @@ import { sampleDiscs } from './sample'
 import { benchmarkReference, makeFullEvaluator } from './score'
 import { dazePerImpact, stunReport, stunUptime, STUN_BAR_DEFAULT, STUN_WINDOW_DEFAULT } from './stun'
 
-const model = (over = {}) => ({ seconds: 20, bar: STUN_BAR_DEFAULT, window: STUN_WINDOW_DEFAULT, team: 0, perImpact: 30, ...over })
+const model = (over = {}) => ({ seconds: 30, bar: STUN_BAR_DEFAULT, window: STUN_WINDOW_DEFAULT, team: 0, perImpact: 30, ...over })
 
 describe('atordoamento: modelo', () => {
-  it('Daze por Impacto: Ellen (dados do ZSim) soma 2 básicos + 2 EX + esquiva + assistência', () => {
-    const ellen = AGENTS.find((a) => a.key === 'Ellen')!
-    expect(dazePerImpact('Ellen', defaultRows(ellen))).toBeCloseTo(2 * 5.781 + 2 * 6.086 + 3.418 + 5.144, 3)
+  it('Daze por Impacto: Ellen (dados do ZSim) soma a rotação de DPS em campo de 30 s', () => {
+    // DPS em campo: 3,5 básicos, 1,5 EX, 1 esquiva e 1 assistência
+    expect(dazePerImpact('Ellen')).toBeCloseTo(3.5 * 5.781 + 1.5 * 6.086 + 3.418 + 5.144, 3)
     // agente sem dados usa a média da especialidade (nunca zero)
-    const velina = AGENTS.find((a) => a.key === 'Velina')!
-    expect(dazePerImpact('Velina', defaultRows(velina))).toBeGreaterThan(0)
+    expect(dazePerImpact('Velina')).toBeGreaterThan(0)
+    // numa rotação mais curta o Daze escala
+    expect(dazePerImpact('Ellen', 15)).toBeCloseTo(dazePerImpact('Ellen') / 2, 9)
   })
 
   it('tempo atordoado: sobe com o Impacto e com o Daze dos colegas, nunca passa de 1, e fecha as contas', () => {
@@ -37,7 +37,7 @@ describe('atordoamento: modelo', () => {
     const r = stunReport(model(), 100)
     // janela ÷ (encher + janela)
     expect(r.uptime).toBeCloseTo(12 / (r.fill + 12), 12)
-    expect(r.fill).toBeCloseTo(STUN_BAR_DEFAULT / ((30 * 100) / 20), 9)
+    expect(r.fill).toBeCloseTo(STUN_BAR_DEFAULT / ((30 * 100) / 30), 9)
   })
 })
 

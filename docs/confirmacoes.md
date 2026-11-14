@@ -21,3 +21,8 @@ Respostas à lista de informações incongruentes e o que mudou no projeto por c
 - "Evite PEN Ratio com Nicole": o DEF Shred dela reduz o ganho do PEN Ratio, e o motor já mede isso quando ela está no time.
 - Remielle com ATK% nos espaços 5 e 6 (4.000 de ATK para o buff de 1.600 ao time): o motor mede só o dano próprio, então a divergência é esperada.
 - Seed: "2 por segundo" e "2 a cada 1 s" são a mesma taxa.
+
+## Calibração (14/11/2026)
+
+- Rotação de **30 s** por função, chefe de **Shiyu/Deadly Assault** (11.031 de barra, 12 s) e benchmark recalibrado a 100% (por construção, com o mesmo modelo). Energia e atordoamento passam a vir **ligados por padrão**. Detalhes e a tabela dos 62 agentes em `docs/calibracao.md`.
+- Billy é dos Cunning Hares (os dados do projeto já estavam certos; o resumo anterior dizia errado). Só a Pulchra ativa o adicional da Caesar pela facção.

@@ -194,8 +194,8 @@ export const useStore = create<AppState>()(
       benchByAgent: {},
       teammatePresets: {},
       anomalyRotation: DEFAULT_ANOMALY_ROTATION,
-      energyLimit: false,
-      stunModel: false,
+      energyLimit: true,
+      stunModel: true,
       stunBar: STUN_BAR_DEFAULT,
       stunWindow: STUN_WINDOW_DEFAULT,
       manualBuffs: [],
@@ -332,10 +332,17 @@ export const useStore = create<AppState>()(
     }),
     {
       name: 'otimizador-zzz',
-      version: 4,
+      version: 5,
       // v2: agentes com preset de kit trocam o combo genérico salvo pelo do preset.
       migrate: (persisted, version) => {
         const p = (persisted ?? {}) as Partial<AppState>
+        // v5: energia e atordoamento entram no dano por padrão, com a rotação de 30 s e o chefe de Shiyu/Deadly Assault.
+        if (version < 5) {
+          p.energyLimit = true
+          p.stunModel = true
+          p.stunBar = STUN_BAR_DEFAULT
+          p.stunWindow = STUN_WINDOW_DEFAULT
+        }
         // v4: da conta só valem mindscape e refino; nível, núcleo e nível do W-Engine passam a ser o máximo.
         if (version < 4 && p.progressByAgent) {
           p.progressByAgent = Object.fromEntries(

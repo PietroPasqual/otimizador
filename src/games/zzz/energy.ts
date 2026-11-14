@@ -1,4 +1,5 @@
 import { AGENT_BY_KEY } from './data'
+import { rotationFor, ROTATION_SECONDS } from './rotation'
 import type { ComboRow } from './types'
 import energyJson from './data/energy.json'
 
@@ -12,7 +13,7 @@ import energyJson from './data/energy.json'
  * ou com EX que não gasta energia nos dados, não tem limite de energia no cálculo.
  */
 
-export const ENERGY_ROTATION_DEFAULT = 20
+export const ENERGY_ROTATION_DEFAULT = ROTATION_SECONDS
 export const ENERGY_LIMIT = 120
 
 interface EnergyProfile {
@@ -78,6 +79,7 @@ export interface EnergyModel {
 
 export interface EnergyInputs {
   agentKey: string
+  /** Linhas do combo (só para saber se o agente tem EX de dano direto; a rotação de energia vem de rotation.ts). */
   rows: ComboRow[]
   seconds: number
   /** Chaves dos colegas do time (sem o próprio agente). */
@@ -86,22 +88,25 @@ export interface EnergyInputs {
   refine: number
 }
 
-const count = (rows: ComboRow[], type: ComboRow['damageType']) => rows.filter((r) => r.damageType === type).reduce((a, r) => a + r.count, 0)
-
 export function energyModel(inp: EnergyInputs): EnergyModel | null {
   const p = energyProfile(inp.agentKey)
   if (!p || inp.seconds <= 0) return null
-  const exCasts = inp.rows.filter((r) => r.damageType === 'exSpecial' && (r.kind === 'standard' || r.kind === 'sheer')).reduce((a, r) => a + r.count, 0)
+  if (!inp.rows.some((r) => r.damageType === 'exSpecial' && (r.kind === 'standard' || r.kind === 'sheer'))) return null
+  // a rotação é a do ciclo de 30 s por função; em outra duração ela escala proporcionalmente
+  const k = inp.seconds / ROTATION_SECONDS
+  const rot = rotationFor(inp.agentKey)
+  const exCasts = rot.ex * k
   if (exCasts <= 0) return null
   const parts: EnergyPart[] = []
   const add = (label: string, value: number) => value > 0 && parts.push({ label, value })
-  add('Ataques básicos', count(inp.rows, 'basic') * p.basic)
-  add('Contra-ataque de esquiva', count(inp.rows, 'dodgeCounter') * p.dodge)
-  add('Assistência', count(inp.rows, 'assist') * p.assist)
+  add('Ataques básicos', rot.basic * k * p.basic)
+  add('Contra-ataque de esquiva', rot.dodge * k * p.dodge)
+  add('Assistência', rot.assist * k * p.assist)
   if (inp.team.includes('Yuzuha') && inp.agentKey !== 'Yuzuha') add('Ultimate da Yuzuha (time)', YUZUHA_GIFT)
   if (inp.wengineKey === 'ElegantVanity') {
     const v = ELEGANT_VANITY[Math.min(4, Math.max(0, Math.round(inp.refine) - 1))]
-    add(`W-Engine Elegant Vanity (${Math.floor(inp.seconds / ELEGANT_VANITY_COOLDOWN)} gatilhos de ${v})`, v * Math.floor(inp.seconds / ELEGANT_VANITY_COOLDOWN))
+    const n = Math.floor(inp.seconds / ELEGANT_VANITY_COOLDOWN)
+    add(`W-Engine Elegant Vanity (${n} gatilhos de ${v})`, v * n)
   }
   return { seconds: inp.seconds, need: exCasts * p.exCost, extra: parts.reduce((a, x) => a + x.value, 0), exCost: p.exCost, exCasts, parts }
 }

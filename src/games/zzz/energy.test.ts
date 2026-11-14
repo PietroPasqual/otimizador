@@ -15,22 +15,24 @@ import { benchmarkReference, makeFullEvaluator } from './score'
 import { recommendedFor } from './kit'
 
 const ellenRows = () => defaultRows(AGENTS.find((a) => a.key === 'Ellen')!)
-const model = (over = {}) => energyModel({ agentKey: 'Ellen', rows: ellenRows(), seconds: 20, team: [], wengineKey: null, refine: 1, ...over })!
+const model = (over = {}) => energyModel({ agentKey: 'Ellen', rows: ellenRows(), seconds: 30, team: [], wengineKey: null, refine: 1, ...over })!
 
 describe('energia: modelo', () => {
-  it('Ellen: 2 EX de 40 de energia = 80 a gastar; golpes devolvem 2 sequências + contra-ataque + assistência', () => {
-    const m = model()
+  it('Ellen (DPS em campo, ciclo de 30 s): 1,5 EX de 40 = 60 a gastar; os golpes devolvem 3,5 sequências + esquiva + assistência', () => {
+    const m = model({ seconds: 30 })
     expect(m.exCost).toBe(40)
-    expect(m.exCasts).toBe(2)
-    expect(m.need).toBe(80)
+    expect(m.exCasts).toBe(1.5)
+    expect(m.need).toBe(60)
     const p = energyProfile('Ellen')!
-    expect(m.extra).toBeCloseTo(2 * p.basic + p.dodge + p.assist, 9)
+    expect(m.extra).toBeCloseTo(3.5 * p.basic + p.dodge + p.assist, 9)
+    // numa rotação mais curta tudo escala
+    expect(model({ seconds: 15 }).need).toBeCloseTo(30, 9)
   })
 
   it('fração de EX sustentada: sobe com o Regen. de Energia, nunca passa de 1 nem fica negativa', () => {
     const m = model()
     let prev = -1
-    for (const er of [0, 0.6, 1.2, 1.8, 2.4, 3, 6, 100]) {
+    for (const er of [0, 0.2, 0.6, 1.2, 1.8, 2.4, 3, 6, 100]) {
       const f = energyFactor(m, er)
       expect(f).toBeGreaterThanOrEqual(prev)
       expect(f).toBeLessThanOrEqual(1)
@@ -38,7 +40,7 @@ describe('energia: modelo', () => {
     }
     expect(energyFactor(m, 100)).toBe(1)
     // com o Regen. de referência (erForFull) a energia fecha exatamente
-    const r = energyReport(m, 1.2)
+    const r = energyReport(m, 0.2)
     expect(energyFactor(m, r.erForFull)).toBeCloseTo(1, 9)
     expect(r.factor).toBeLessThan(1)
     expect(r.per01).toBeGreaterThan(0)
@@ -49,15 +51,15 @@ describe('energia: modelo', () => {
     const base = model().extra
     expect(model({ team: ['Yuzuha'] }).extra).toBe(base + 25)
     expect(model({ team: ['AstraYao'] }).extra).toBe(base)
-    expect(model({ wengineKey: 'ElegantVanity', refine: 1 }).extra).toBe(base + 5 * 4)
-    expect(model({ wengineKey: 'ElegantVanity', refine: 5 }).extra).toBe(base + 7 * 4)
+    expect(model({ wengineKey: 'ElegantVanity', refine: 1 }).extra).toBe(base + 5 * 6)
+    expect(model({ wengineKey: 'ElegantVanity', refine: 5 }).extra).toBe(base + 7 * 6)
     // a própria Yuzuha não recebe a energia da Ultimate dela
-    const yz = energyModel({ agentKey: 'Yuzuha', rows: defaultRows(AGENTS.find((a) => a.key === 'Yuzuha')!), seconds: 20, team: ['Yuzuha'], wengineKey: null, refine: 1 })!
+    const yz = energyModel({ agentKey: 'Yuzuha', rows: defaultRows(AGENTS.find((a) => a.key === 'Yuzuha')!), seconds: 30, team: ['Yuzuha'], wengineKey: null, refine: 1 })!
     expect(yz.parts.some((p) => p.label.includes('Yuzuha'))).toBe(false)
   })
 
   it('sem dados de energia (ou EX sem custo), ou com rotação 0: sem limite', () => {
-    expect(energyModel({ agentKey: 'Velina', rows: ellenRows(), seconds: 20, team: [], wengineKey: null, refine: 1 })).toBeNull()
+    expect(energyModel({ agentKey: 'Velina', rows: ellenRows(), seconds: 30, team: [], wengineKey: null, refine: 1 })).toBeNull()
     expect(energyProfile('Anton')?.exCost).toBe(40) // o ZSim não tem custo; vale o confirmado (40)
     expect(energyProfile('Piper')?.exCost).toBe(20)
     expect(energyProfile('OrphieMagus')?.exCost).toBe(30)
@@ -75,11 +77,11 @@ describe('energia: no dano', () => {
   }
 
   it('com o limite, o EX sai com a fração sustentada: mais Regen. de Energia dá mais dano, até o dano sem limite', () => {
-    const off = prepOf('Ellen', false)
-    const lim = prepOf('Ellen', true)
+    const off = prepOf('Anby', false)
+    const lim = prepOf('Anby', true)
     const evOff = makeFullEvaluator(off.config)
     const evOn = makeFullEvaluator(lim.config)
-    const { full } = benchmarkReference(off, recommendedFor('Ellen'))
+    const { full } = benchmarkReference(off, recommendedFor('Anby'))
     const low = Float64Array.from(full)
     const high = Float64Array.from(full)
     low[IDX.enerRegen_] = 0

@@ -18,7 +18,7 @@ const DEMO: [string, number][] = [
   ['Burnice', 0.6],
 ]
 
-function demoBuild(agentKey: string, quality: number, seed: number): Disc[] {
+export function demoBuild(agentKey: string, quality: number, seed: number): Disc[] {
   const agent = AGENT_BY_KEY[agentKey]
   const prep = prepareZzz({
     agentKey,

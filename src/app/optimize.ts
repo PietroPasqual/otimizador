@@ -4,14 +4,13 @@ import type { SearchProgress, SearchStats } from '../core/types'
 import { type BuildDetail, compileZzz } from '../games/zzz/calc'
 import { disorderRow } from '../games/zzz/anomaly'
 import { AGENT_BY_KEY } from '../games/zzz/data'
-import { defaultRows } from '../games/zzz/defaults'
 import { ENERGY_ROTATION_DEFAULT, energyModel } from '../games/zzz/energy'
 import { dazePerImpact, type StunModel } from '../games/zzz/stun'
 import type { StatKey } from '../games/zzz/layout'
 import { describeDiscs, prepareZzz, type ZzzOptimizeInput, type ZzzPrepared } from '../games/zzz/problem'
 import { type BuffLine, computeTeammate, equippedDiscs, sumBuffs, teamBuffs, type TeammateInfo, type TeammateKitView } from '../games/zzz/team'
 import { applyRowLines, resolveKit } from '../games/zzz/kit'
-import type { ComboRow, Disc } from '../games/zzz/types'
+import type { Disc } from '../games/zzz/types'
 import type { AppState } from '../state/store'
 
 export const FAST_PER_SLOT = 60
@@ -61,13 +60,13 @@ export function kitFor(state: AppState) {
 }
 
 /** Modelo de atordoamento do cenário: Daze do agente (por Impacto) e dos colegas (com o Impacto deles). */
-export function stunModelFor(state: AppState, team: TeamContext, rows: ComboRow[]): StunModel {
+export function stunModelFor(state: AppState, team: TeamContext): StunModel {
   return {
-    seconds: state.enemy.anomalyRotation || ENERGY_ROTATION_DEFAULT,
+    seconds: ENERGY_ROTATION_DEFAULT,
     bar: state.stunBar,
     window: state.stunWindow,
-    team: team.infos.reduce((a, i) => a + dazePerImpact(i.agent.key, defaultRows(i.agent)) * i.stats.impact, 0),
-    perImpact: dazePerImpact(state.agentKey, rows),
+    team: team.infos.reduce((a, i) => a + dazePerImpact(i.agent.key) * i.stats.impact, 0),
+    perImpact: dazePerImpact(state.agentKey),
   }
 }
 
@@ -85,14 +84,14 @@ export function buildInput(state: AppState, team: TeamContext): ZzzOptimizeInput
     ? energyModel({
         agentKey: state.agentKey,
         rows: comboRows,
-        seconds: state.enemy.anomalyRotation || ENERGY_ROTATION_DEFAULT,
+        seconds: ENERGY_ROTATION_DEFAULT,
         team: team.infos.map((i) => i.agent.key),
         wengineKey: state.wengineKey,
         refine: state.progressByAgent[state.agentKey]?.wenginePhase ?? 1,
       })
     : null
   const limitedRows = energy ? comboRows.map((r) => (r.damageType === 'exSpecial' && (r.kind === 'standard' || r.kind === 'sheer') ? { ...r, energy: { need: energy.need, extra: energy.extra, seconds: energy.seconds } } : r)) : comboRows
-  const stun = state.stunModel ? stunModelFor(state, team, comboRows) : null
+  const stun = state.stunModel ? stunModelFor(state, team) : null
   const finalRows = stun ? limitedRows.map((r) => ({ ...r, stun })) : limitedRows
   const buffs = sumBuffs(team.lines) as Partial<Record<StatKey, number>>
   for (const [k, v] of Object.entries(kit.buffs)) buffs[k as StatKey] = (buffs[k as StatKey] ?? 0) + (v ?? 0)

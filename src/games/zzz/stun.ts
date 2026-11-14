@@ -1,6 +1,7 @@
 import { AGENT_BY_KEY, AGENTS } from './data'
 import energyJson from './data/energy.json'
-import type { ComboRow, Specialty } from './types'
+import { rotationFor, ROTATION_SECONDS } from './rotation'
+import type { Specialty } from './types'
 
 /**
  * Atordoamento: cada golpe soma Daze à barra do inimigo (Daze = multiplicador de Daze do golpe × Impacto do agente).
@@ -12,16 +13,17 @@ import type { ComboRow, Specialty } from './types'
  * dentro da janela.
  */
 
-export const STUN_BAR_DEFAULT = 5543
+/** Chefe de Shiyu Defense / Deadly Assault, definido pelo dono do projeto para a referência do endgame da 3.3. */
+export const STUN_BAR_DEFAULT = 11031
 export const STUN_WINDOW_DEFAULT = 12
 
 /** Chefes de referência (barra de Daze e duração do atordoamento) dos dados do ZSim; o padrão é o chefe mais comum. */
 export const STUN_PRESETS: { label: string; bar: number; window: number }[] = [
-  { label: 'Chefe padrão (5.543 · 12 s)', bar: 5543, window: 12 },
+  { label: 'Chefe de Shiyu/Deadly Assault (11.031 · 12 s)', bar: 11031, window: 12 },
+  { label: 'Chefe comum (5.543 · 12 s)', bar: 5543, window: 12 },
   { label: 'Elite (3.502 · 10 s)', bar: 3502, window: 10 },
   { label: 'Chefe de janela curta (5.253 · 7 s)', bar: 5253, window: 7 },
   { label: 'Chefe alto (7.189 · 12 s)', bar: 7189, window: 12 },
-  { label: 'Chefe de Shiyu/Deadly Assault (11.031 · 12 s)', bar: 11031, window: 12 },
 ]
 
 interface DazeProfile {
@@ -32,13 +34,6 @@ interface DazeProfile {
 }
 const PROFILES = (energyJson as unknown as { agents: Record<string, Partial<DazeProfile>> }).agents
 
-const GROUPS: [ComboRow['damageType'], keyof DazeProfile][] = [
-  ['basic', 'dazeBasic'],
-  ['exSpecial', 'dazeEx'],
-  ['dodgeCounter', 'dazeDodge'],
-  ['assist', 'dazeAssist'],
-]
-
 /** Média da especialidade, para os agentes que o ZSim não cobre. */
 function specialtyAverage(spec: Specialty | undefined): DazeProfile | null {
   const keys = AGENTS.filter((a) => a.specialty === spec).map((a) => a.key)
@@ -48,14 +43,13 @@ function specialtyAverage(spec: Specialty | undefined): DazeProfile | null {
   return { dazeBasic: avg('dazeBasic'), dazeEx: avg('dazeEx'), dazeDodge: avg('dazeDodge'), dazeAssist: avg('dazeAssist') }
 }
 
-/** Daze por ponto de Impacto numa rotação com as linhas do combo. */
-export function dazePerImpact(agentKey: string, rows: ComboRow[]): number {
+/** Daze por ponto de Impacto numa rotação de `seconds` (a rotação por função de rotation.ts, em ciclo de 30 s). */
+export function dazePerImpact(agentKey: string, seconds = ROTATION_SECONDS): number {
   const own = PROFILES[agentKey]
   const p = (own && 'dazeBasic' in own ? (own as DazeProfile) : null) ?? specialtyAverage(AGENT_BY_KEY[agentKey]?.specialty)
   if (!p) return 0
-  let total = 0
-  for (const [type, field] of GROUPS) total += rows.filter((r) => r.damageType === type).reduce((a, r) => a + r.count, 0) * p[field]
-  return total
+  const rot = rotationFor(agentKey)
+  return ((rot.basic * p.dazeBasic + rot.ex * p.dazeEx + rot.dodge * p.dazeDodge + rot.assist * p.dazeAssist) * seconds) / ROTATION_SECONDS
 }
 
 export interface StunModel {
