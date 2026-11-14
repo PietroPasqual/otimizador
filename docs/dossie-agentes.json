@@ -2607,15 +2607,15 @@
   },
   "calibration": {
    "grade": "SS",
-   "norm": 1.0577113899616963,
+   "norm": 1.0577113899616961,
    "er": 0,
    "impact": 95,
    "energy": null,
    "stun": {
-    "uptime": 0.28065331468966187,
-    "loss": 0.31970963791570584,
-    "fill": 30.75737848765209,
-    "gain10": 0.004309085397458112
+    "uptime": 0.3096945357957645,
+    "loss": 0.3068024285352158,
+    "fill": 26.74785833455482,
+    "gain10": 0.003895734107201676
    },
    "m4": "crit_",
    "m6": "hp_"
@@ -3475,21 +3475,21 @@
   },
   "calibration": {
    "grade": "S",
-   "norm": 0.9497024282253246,
+   "norm": 0.9497024282253241,
    "er": 1.2,
    "impact": 91,
    "energy": {
     "factor": 0.8028166666666667,
-    "loss": 0.03267928975747069,
+    "loss": 0.0326792897574707,
     "need": 90,
     "income": 72.2535,
     "erFull": 1.79155
    },
    "stun": {
-    "uptime": 0.2568949518248857,
-    "loss": 0.3302689103000508,
-    "fill": 34.711700306901655,
-    "gain10": 0.003130736115795507
+    "uptime": 0.2878449129582632,
+    "loss": 0.3165133720185497,
+    "fill": 29.68911611698335,
+    "gain10": 0.0028182563180367826
    },
    "m4": "crit_",
    "m6": "atk_"
@@ -3909,15 +3909,15 @@
   },
   "calibration": {
    "grade": "SSS+",
-   "norm": 1.279784141622953,
+   "norm": 1.2797772444026596,
    "er": 1.56,
    "impact": 83,
    "energy": null,
    "stun": {
-    "uptime": 0.1320046617904282,
-    "loss": 0.28933177940319066,
-    "fill": 78.9058804230059,
-    "gain10": 0.002443649834309669
+    "uptime": 0.14161696796733342,
+    "loss": 0.2861276773442222,
+    "fill": 72.73560882032174,
+    "gain10": 0.002379258641147297
    },
    "m4": "anomProf",
    "m6": "anomMas_"
@@ -5595,7 +5595,7 @@
   },
   "calibration": {
    "grade": "S",
-   "norm": 0.9305487727602215,
+   "norm": 0.9305487727602217,
    "er": 1.2,
    "impact": 93,
    "energy": {
@@ -5606,10 +5606,10 @@
     "erFull": 0.6261500000000001
    },
    "stun": {
-    "uptime": 0.3031350960837784,
-    "loss": 0.30971773507387634,
-    "fill": 27.586310377876934,
-    "gain10": 0.003503897600991124
+    "uptime": 0.3304238608164444,
+    "loss": 0.29758939519269134,
+    "fill": 24.316989851608163,
+    "gain10": 0.0031799672268013612
    },
    "m4": "crit_",
    "m6": "atk_"
@@ -5697,6 +5697,14 @@
     "kind": "standard",
     "type": "assist",
     "mult": 754,
+    "count": 1.5,
+    "trigger": false
+   },
+   {
+    "label": "EX: Get Lost! (custo 0)",
+    "kind": "standard",
+    "type": "exSpecial",
+    "mult": 1100,
     "count": 1.5,
     "trigger": false
    }
@@ -5996,7 +6004,7 @@
   },
   "calibration": {
    "grade": "S",
-   "norm": 0.9375376896852414,
+   "norm": 0.9318719683373122,
    "er": 1.2,
    "impact": 209.39999999999998,
    "energy": {
@@ -6007,10 +6015,10 @@
     "erFull": 0.6927166666666665
    },
    "stun": {
-    "uptime": 0.2676109120845849,
-    "loss": 0.3836323793842652,
-    "fill": 32.84122081018547,
-    "gain10": 0.004470975968611679
+    "uptime": 0.29720486646212024,
+    "loss": 0.3681307842341275,
+    "fill": 28.37618947107462,
+    "gain10": 0.005123789996522188
    },
    "m4": "crit_",
    "m6": "impact_"
@@ -8630,7 +8638,7 @@
   },
   "calibration": {
    "grade": "SS",
-   "norm": 1.0361525163511682,
+   "norm": 1.0360248482910677,
    "er": 1.2,
    "impact": 86,
    "energy": {
@@ -8641,10 +8649,10 @@
     "erFull": 0.26815
    },
    "stun": {
-    "uptime": 0.1728632315144043,
-    "loss": 0.2757122561618651,
-    "fill": 57.41904241215153,
-    "gain10": 0.004151826436829875
+    "uptime": 0.18159644174069148,
+    "loss": 0.2728011860864362,
+    "fill": 54.08058993322821,
+    "gain10": 0.004048811366807792
    },
    "m4": "anomProf",
    "m6": "anomMas_"
@@ -8899,25 +8907,25 @@
       },
       {
        "two": "BranchBladeSong",
-       "rel": 0.9964
+       "rel": 0.9966
       },
       {
        "two": "AstralVoice",
-       "rel": 0.9886
+       "rel": 0.9889
       },
       {
        "two": "PufferElectro",
-       "rel": 0.9877
+       "rel": 0.988
       }
      ]
     },
     {
      "four": "HormonePunk",
-     "rel": 0.973,
+     "rel": 0.9733,
      "twos": [
       {
        "two": "WoodpeckerElectro",
-       "rel": 0.973
+       "rel": 0.9733
       },
       {
        "two": "InfernoMetal",
@@ -8925,21 +8933,21 @@
       },
       {
        "two": "BranchBladeSong",
-       "rel": 0.9651
+       "rel": 0.9654
       },
       {
        "two": "PufferElectro",
-       "rel": 0.9601
+       "rel": 0.9603
       }
      ]
     },
     {
      "four": "ThunderMetal",
-     "rel": 0.9511,
+     "rel": 0.9514,
      "twos": [
       {
        "two": "WoodpeckerElectro",
-       "rel": 0.9511
+       "rel": 0.9514
       },
       {
        "two": "InfernoMetal",
@@ -8947,11 +8955,11 @@
       },
       {
        "two": "BranchBladeSong",
-       "rel": 0.9434
+       "rel": 0.9437
       },
       {
        "two": "PufferElectro",
-       "rel": 0.9385
+       "rel": 0.9387
       }
      ]
     }
@@ -8978,11 +8986,11 @@
      },
      {
       "main": "pen_",
-      "rel": 0.9594
+      "rel": 0.9603
      },
      {
       "main": "atk_",
-      "rel": 0.9404
+      "rel": 0.9413
      }
     ],
     "6": [
@@ -8992,7 +9000,7 @@
      },
      {
       "main": "impact_",
-      "rel": 0.8728
+      "rel": 0.8743
      }
     ]
    },
@@ -9023,7 +9031,7 @@
      "rolls": 4.05
     }
    ],
-   "guideVsFree": 0.7655
+   "guideVsFree": 0.7661
   },
   "energy": {
    "profile": null,
@@ -10304,7 +10312,7 @@
   },
   "calibration": {
    "grade": "SS",
-   "norm": 1.024184657273867,
+   "norm": 1.0241846572738673,
    "er": 1.8719999999999999,
    "impact": 83,
    "energy": {
@@ -10315,10 +10323,10 @@
     "erFull": 1.8514583333333334
    },
    "stun": {
-    "uptime": 0.2946198776156855,
-    "loss": 0.3135022766152509,
-    "fill": 28.730449340737636,
-    "gain10": 0.002221329371392411
+    "uptime": 0.32256624508068316,
+    "loss": 0.30108166885302967,
+    "fill": 25.2016606914293,
+    "gain10": 0.0020127811806489593
    },
    "m4": "hp_",
    "m6": "hp_"
@@ -12427,7 +12435,7 @@
    "energy": {
     "factor": 1,
     "loss": 0,
-    "need": 60,
+    "need": 20,
     "income": 98.62299999999999,
     "erFull": 0
    },
@@ -12860,7 +12868,7 @@
   },
   "calibration": {
    "grade": "S",
-   "norm": 0.9415290593458172,
+   "norm": 0.9414968471931366,
    "er": 1.2,
    "impact": 92,
    "energy": {
@@ -12871,10 +12879,10 @@
     "erFull": 0.7275333333333336
    },
    "stun": {
-    "uptime": 0.297429865845599,
-    "loss": 0.3680129274142101,
-    "fill": 28.345645740328607,
-    "gain10": 0.005146240961342752
+    "uptime": 0.3251583959875831,
+    "loss": 0.3534884592445994,
+    "fill": 24.905090405410437,
+    "gain10": 0.004642991265820795
    },
    "m4": "crit_",
    "m6": "atk_"
@@ -13984,20 +13992,42 @@
      "rel": 1,
      "twos": [
       {
-       "two": "InfernoMetal",
+       "two": "ShadowHarmony",
        "rel": 1
       },
       {
        "two": "BranchBladeSong",
-       "rel": 0.9963
+       "rel": 0.9927
       },
       {
        "two": "PufferElectro",
-       "rel": 0.9833
+       "rel": 0.984
       },
       {
        "two": "AstralVoice",
-       "rel": 0.9816
+       "rel": 0.978
+      }
+     ]
+    },
+    {
+     "four": "ShadowHarmony",
+     "rel": 0.9989,
+     "twos": [
+      {
+       "two": "BranchBladeSong",
+       "rel": 0.9989
+      },
+      {
+       "two": "PufferElectro",
+       "rel": 0.9902
+      },
+      {
+       "two": "AstralVoice",
+       "rel": 0.9814
+      },
+      {
+       "two": "HormonePunk",
+       "rel": 0.9814
       }
      ]
     },
@@ -14006,42 +14036,20 @@
      "rel": 0.9719,
      "twos": [
       {
-       "two": "InfernoMetal",
+       "two": "ShadowHarmony",
        "rel": 0.9719
       },
       {
        "two": "BranchBladeSong",
-       "rel": 0.9695
+       "rel": 0.966
       },
       {
        "two": "PufferElectro",
-       "rel": 0.9557
+       "rel": 0.9564
       },
-      {
-       "two": "AstralVoice",
-       "rel": 0.9511
-      }
-     ]
-    },
-    {
-     "four": "HormonePunk",
-     "rel": 0.9694,
-     "twos": [
       {
        "two": "InfernoMetal",
-       "rel": 0.9694
-      },
-      {
-       "two": "BranchBladeSong",
-       "rel": 0.9634
-      },
-      {
-       "two": "PufferElectro",
-       "rel": 0.9532
-      },
-      {
-       "two": "AstralVoice",
-       "rel": 0.95
+       "rel": 0.9549
       }
      ]
     }
@@ -14063,16 +14071,16 @@
     ],
     "5": [
      {
-      "main": "fire_dmg_",
+      "main": "pen_",
       "rel": 1
      },
      {
-      "main": "pen_",
-      "rel": 0.9453
+      "main": "fire_dmg_",
+      "rel": 0.994
      },
      {
       "main": "atk_",
-      "rel": 0.9232
+      "rel": 0.9766
      }
     ],
     "6": [
@@ -14086,7 +14094,7 @@
      },
      {
       "main": "impact_",
-      "rel": 0.8957
+      "rel": 0.8951
      }
     ]
    },
@@ -14108,7 +14116,7 @@
     },
     {
      "key": "pen",
-     "weight": 0.3674,
+     "weight": 0.4176,
      "rolls": 8.1
     },
     {
@@ -14117,7 +14125,7 @@
      "rolls": 2.7
     }
    ],
-   "guideVsFree": 0.9041
+   "guideVsFree": 0.9519
   },
   "energy": {
    "profile": {
@@ -14629,15 +14637,31 @@
     "kind": "standard",
     "type": "exSpecial",
     "mult": 50,
-    "count": 1.125,
+    "count": 3,
     "trigger": false
    },
    {
-    "label": "EX: Dazzling Flare + Falling Sun + Blazing Slash",
+    "label": "EX: Dazzling Flare (40)",
     "kind": "standard",
     "type": "exSpecial",
-    "mult": 2923,
-    "count": 0.375,
+    "mult": 915,
+    "count": 1,
+    "trigger": false
+   },
+   {
+    "label": "EX: Falling Sun (40)",
+    "kind": "standard",
+    "type": "exSpecial",
+    "mult": 1247,
+    "count": 1,
+    "trigger": false
+   },
+   {
+    "label": "EX: Blazing Slash (custo 0)",
+    "kind": "standard",
+    "type": "exSpecial",
+    "mult": 761,
+    "count": 1,
     "trigger": false
    },
    {
@@ -15000,22 +15024,22 @@
    "ult": 0.875
   },
   "calibration": {
-   "grade": "SSS+",
-   "norm": 1.2420033292231343,
+   "grade": "SSS",
+   "norm": 1.138190417766352,
    "er": 1.2,
    "impact": 86,
    "energy": {
     "factor": 1,
     "loss": 0,
-    "need": 60,
+    "need": 80,
     "income": 80.87408333333332,
-    "erFull": 0.5041972222222225
+    "erFull": 1.1708638888888891
    },
    "stun": {
-    "uptime": 0.11945995651356686,
-    "loss": 0.293513347828811,
-    "fill": 88.45207072076224,
-    "gain10": 0.0036546480535406545
+    "uptime": 0.17782583685922523,
+    "loss": 0.2740580543802582,
+    "fill": 55.481757499050765,
+    "gain10": 0.005491389051204276
    },
    "m4": "anomProf",
    "m6": "anomMas_"
@@ -15428,7 +15452,7 @@
   },
   "calibration": {
    "grade": "SS+",
-   "norm": 1.1144553700799738,
+   "norm": 1.1144904656400312,
    "er": 1.56,
    "impact": 86,
    "energy": {
@@ -15439,10 +15463,10 @@
     "erFull": 0
    },
    "stun": {
-    "uptime": 0.19219849605242761,
-    "loss": 0.26926716798252415,
-    "fill": 50.43545213135621,
-    "gain10": 0.004903813705140481
+    "uptime": 0.20053023739446868,
+    "loss": 0.2664899208685104,
+    "fill": 47.84134939407897,
+    "gain10": 0.004785649449351892
    },
    "m4": "anomProf",
    "m6": "anomMas_"
@@ -15504,7 +15528,7 @@
     "kind": "standard",
     "type": "exSpecial",
     "mult": 1025,
-    "count": 1.5,
+    "count": 3.5,
     "trigger": false
    },
    {
@@ -15538,6 +15562,14 @@
     "mult": 500,
     "count": 1,
     "trigger": true
+   },
+   {
+    "label": "EX: Glacial Death (40)",
+    "kind": "standard",
+    "type": "exSpecial",
+    "mult": 160,
+    "count": 1.5,
+    "trigger": false
    }
   ],
   "wengine": {
@@ -15871,7 +15903,7 @@
   },
   "calibration": {
    "grade": "SS+",
-   "norm": 1.1178212358707327,
+   "norm": 1.1220648775316495,
    "er": 1.2,
    "impact": 86,
    "energy": {
@@ -15882,10 +15914,10 @@
     "erFull": 0
    },
    "stun": {
-    "uptime": 0.2585300551592203,
-    "loss": 0.24715664828025996,
-    "fill": 34.41626673776706,
-    "gain10": 0.00361762089875306
+    "uptime": 0.26475911102997907,
+    "loss": 0.24508029632334027,
+    "fill": 33.324219262245606,
+    "gain10": 0.0038575759059826797
    },
    "m4": "anomProf",
    "m6": "anomMas_"
@@ -16198,11 +16230,11 @@
       },
       {
        "two": "BranchBladeSong",
-       "rel": 0.9895
+       "rel": 0.9955
       },
       {
        "two": "PufferElectro",
-       "rel": 0.9791
+       "rel": 0.9851
       }
      ]
     },
@@ -16220,33 +16252,33 @@
       },
       {
        "two": "BranchBladeSong",
-       "rel": 0.9714
+       "rel": 0.9773
       },
       {
        "two": "WoodpeckerElectro",
-       "rel": 0.9706
+       "rel": 0.9765
       }
      ]
     },
     {
-     "four": "FangedMetal",
-     "rel": 0.967,
+     "four": "ThunderMetal",
+     "rel": 0.9592,
      "twos": [
       {
+       "two": "FangedMetal",
+       "rel": 0.9592
+      },
+      {
        "two": "WhiteWaterBallad",
-       "rel": 0.967
+       "rel": 0.9592
       },
       {
        "two": "BranchBladeSong",
-       "rel": 0.966
+       "rel": 0.9493
       },
       {
        "two": "WoodpeckerElectro",
-       "rel": 0.9652
-      },
-      {
-       "two": "PufferElectro",
-       "rel": 0.9615
+       "rel": 0.9486
       }
      ]
     }
@@ -16273,11 +16305,11 @@
      },
      {
       "main": "pen_",
-      "rel": 0.9309
+      "rel": 0.9506
      },
      {
       "main": "atk_",
-      "rel": 0.9263
+      "rel": 0.9459
      }
     ],
     "6": [
@@ -16287,11 +16319,11 @@
      },
      {
       "main": "enerRegen_",
-      "rel": 0.9189
+      "rel": 0.902
      },
      {
       "main": "impact_",
-      "rel": 0.8703
+      "rel": 0.8713
      }
     ]
    },
@@ -16322,7 +16354,7 @@
      "rolls": 4.05
     }
    ],
-   "guideVsFree": 0.7432
+   "guideVsFree": 0.739
   },
   "energy": {
    "profile": {
@@ -16785,7 +16817,7 @@
   },
   "calibration": {
    "grade": "S+",
-   "norm": 0.9915037445886727,
+   "norm": 0.9915037445886725,
    "er": 1,
    "impact": 94,
    "energy": {
@@ -16796,10 +16828,10 @@
     "erFull": 0.334525
    },
    "stun": {
-    "uptime": 0.2760414220601985,
-    "loss": 0.321759367973245,
-    "fill": 31.471736634449982,
-    "gain10": 0.004122905129630983
+    "uptime": 0.3054486048967794,
+    "loss": 0.30868950893476466,
+    "fill": 27.286478339147024,
+    "gain10": 0.0037243344793504995
    },
    "m4": "crit_",
    "m6": "atk_"
@@ -17593,21 +17625,21 @@
   },
   "calibration": {
    "grade": "SSS+",
-   "norm": 1.246935580053406,
+   "norm": 1.2469355800534057,
    "er": 1.2,
    "impact": 83,
    "energy": {
     "factor": 0.6,
-    "loss": 0.004012582083934442,
+    "loss": 0.0040125820839344425,
     "need": 60,
     "income": 36,
     "erFull": 2
    },
    "stun": {
-    "uptime": 0.1512631756081885,
-    "loss": 0.28291227479727044,
-    "fill": 67.33193225483487,
-    "gain10": 0.000515611931009019
+    "uptime": 0.16843293315867536,
+    "loss": 0.2771890222804415,
+    "fill": 59.24497433465211,
+    "gain10": 0.0004910553655894656
    },
    "m4": "anomProf",
    "m6": "atk_"
@@ -18822,7 +18854,7 @@
      },
      {
       "main": "impact_",
-      "rel": 0.8817
+      "rel": 0.8802
      }
     ]
    },
@@ -20438,55 +20470,55 @@
       },
       {
        "two": "ThunderMetal",
-       "rel": 0.9967
+       "rel": 0.9987
       },
       {
-       "two": "BranchBladeSong",
-       "rel": 0.9917
+       "two": "ShadowHarmony",
+       "rel": 0.9962
       }
      ]
     },
     {
      "four": "ThunderMetal",
-     "rel": 0.9884,
+     "rel": 0.9904,
      "twos": [
       {
        "two": "AstralVoice",
-       "rel": 0.9884
+       "rel": 0.9904
       },
       {
        "two": "HormonePunk",
-       "rel": 0.9884
+       "rel": 0.9904
+      },
+      {
+       "two": "ShadowHarmony",
+       "rel": 0.9843
       },
       {
        "two": "BranchBladeSong",
-       "rel": 0.9784
-      },
-      {
-       "two": "PufferElectro",
-       "rel": 0.9768
+       "rel": 0.9804
       }
      ]
     },
     {
      "four": "HormonePunk",
-     "rel": 0.9675,
+     "rel": 0.9688,
      "twos": [
+      {
+       "two": "ThunderMetal",
+       "rel": 0.9688
+      },
       {
        "two": "AstralVoice",
        "rel": 0.9675
       },
       {
-       "two": "ThunderMetal",
-       "rel": 0.9668
+       "two": "ShadowHarmony",
+       "rel": 0.9664
       },
       {
        "two": "BranchBladeSong",
        "rel": 0.9603
-      },
-      {
-       "two": "PufferElectro",
-       "rel": 0.9587
       }
      ]
     }
@@ -20513,11 +20545,11 @@
      },
      {
       "main": "atk_",
-      "rel": 0.9684
+      "rel": 0.9611
      },
      {
       "main": "pen_",
-      "rel": 0.9645
+      "rel": 0.9571
      }
     ],
     "6": [
@@ -20527,11 +20559,11 @@
      },
      {
       "main": "impact_",
-      "rel": 0.8711
+      "rel": 0.8694
      },
      {
       "main": "enerRegen_",
-      "rel": 0.8626
+      "rel": 0.8625
      }
     ]
    },
@@ -20562,7 +20594,7 @@
      "rolls": 2.7
     }
    ],
-   "guideVsFree": 0.9283
+   "guideVsFree": 0.9745
   },
   "energy": {
    "profile": {
@@ -22590,11 +22622,11 @@
        "rel": 0.9941
       },
       {
-       "two": "AstralVoice",
-       "rel": 0.9855
+       "two": "DawnsBloom",
+       "rel": 0.9787
       },
       {
-       "two": "PufferElectro",
+       "two": "ShadowHarmony",
        "rel": 0.9787
       }
      ]
@@ -22609,37 +22641,37 @@
       },
       {
        "two": "BranchBladeSong",
-       "rel": 0.9793
+       "rel": 0.9839
       },
       {
-       "two": "AstralVoice",
-       "rel": 0.976
+       "two": "DawnsBloom",
+       "rel": 0.9762
       },
       {
-       "two": "PufferElectro",
-       "rel": 0.9693
+       "two": "ShadowHarmony",
+       "rel": 0.9762
       }
      ]
     },
     {
      "four": "HormonePunk",
-     "rel": 0.9671,
+     "rel": 0.9682,
      "twos": [
+      {
+       "two": "WoodpeckerElectro",
+       "rel": 0.9682
+      },
       {
        "two": "ThunderMetal",
        "rel": 0.9671
       },
       {
-       "two": "WoodpeckerElectro",
-       "rel": 0.9638
-      },
-      {
        "two": "BranchBladeSong",
-       "rel": 0.9581
+       "rel": 0.9625
       },
       {
-       "two": "PufferElectro",
-       "rel": 0.9434
+       "two": "DawnsBloom",
+       "rel": 0.95
       }
      ]
     }
@@ -22666,11 +22698,11 @@
      },
      {
       "main": "pen_",
-      "rel": 0.9198
+      "rel": 0.9347
      },
      {
       "main": "atk_",
-      "rel": 0.9194
+      "rel": 0.9342
      }
     ],
     "6": [
@@ -22680,11 +22712,11 @@
      },
      {
       "main": "enerRegen_",
-      "rel": 0.9458
+      "rel": 0.9073
      },
      {
       "main": "impact_",
-      "rel": 0.8765
+      "rel": 0.8811
      }
     ]
    },
@@ -22715,7 +22747,7 @@
      "rolls": 4.05
     }
    ],
-   "guideVsFree": 0.7526
+   "guideVsFree": 0.76
   },
   "energy": {
    "profile": {
@@ -22853,6 +22885,14 @@
     "type": "chain",
     "mult": 1601,
     "count": 1,
+    "trigger": false
+   },
+   {
+    "label": "EX: Eye of the Storm (90 Windbloom)",
+    "kind": "standard",
+    "type": "exSpecial",
+    "mult": 433,
+    "count": 1.5,
     "trigger": false
    }
   ],
@@ -23175,7 +23215,7 @@
   },
   "calibration": {
    "grade": "SSS+",
-   "norm": 1.2370352868227292,
+   "norm": 1.236831503376788,
    "er": 1.92,
    "impact": 86,
    "energy": {
@@ -23186,10 +23226,10 @@
     "erFull": 1.4166666666666667
    },
    "stun": {
-    "uptime": 0.182720450600719,
-    "loss": 0.2724265164664269,
-    "fill": 53.67409373470962,
-    "gain10": 0.0012833968522409922
+    "uptime": 0.19865299314367035,
+    "loss": 0.2671156689521098,
+    "fill": 48.40684215274485,
+    "gain10": 0.0016596680167599853
    },
    "m4": "anomProf",
    "m6": "atk_"
@@ -24498,21 +24538,21 @@
   },
   "calibration": {
    "grade": "SS",
-   "norm": 1.0250572848875654,
+   "norm": 1.025088556318953,
    "er": 1.2,
    "impact": 83,
    "energy": {
     "factor": 0.8865816666666666,
-    "loss": 0.0251948464562065,
+    "loss": 0.025207631834136005,
     "need": 90,
     "income": 79.79235,
     "erFull": 1.5402550000000004
    },
    "stun": {
-    "uptime": 0.2695136214949236,
-    "loss": 0.3826357220740877,
-    "fill": 32.52465123446841,
-    "gain10": 0.003383255289674203
+    "uptime": 0.29944255162189437,
+    "loss": 0.3669586634361506,
+    "fill": 28.074464818054253,
+    "gain10": 0.003035320837067035
    },
    "m4": "crit_dmg_",
    "m6": "atk_"
@@ -25344,15 +25384,15 @@
   },
   "calibration": {
    "grade": "SS+",
-   "norm": 1.078026568368288,
+   "norm": 1.0780265683682884,
    "er": 0,
    "impact": 93,
    "energy": null,
    "stun": {
-    "uptime": 0.2946198776156855,
-    "loss": 0.3135022766152509,
-    "fill": 28.730449340737632,
-    "gain10": 0.005128177542000234
+    "uptime": 0.32256624508068316,
+    "loss": 0.30108166885302967,
+    "fill": 25.2016606914293,
+    "gain10": 0.004647893999499386
    },
    "m4": "crit_",
    "m6": "hp_"
@@ -25810,7 +25850,7 @@
   },
   "calibration": {
    "grade": "S",
-   "norm": 0.9100798442097542,
+   "norm": 0.9101635485769166,
    "er": 1.92,
    "impact": 86,
    "energy": {
@@ -25821,10 +25861,10 @@
     "erFull": 1.89945
    },
    "stun": {
-    "uptime": 0.20358779546777275,
-    "loss": 0.2654707348440758,
-    "fill": 46.94262950501647,
-    "gain10": 0.0019357262138626208
+    "uptime": 0.21168743025709866,
+    "loss": 0.2627708565809671,
+    "fill": 44.68735260013199,
+    "gain10": 0.0018897105454842578
    },
    "m4": "atk_",
    "m6": "atk_"
@@ -26637,21 +26677,21 @@
   },
   "calibration": {
    "grade": "S",
-   "norm": 0.9023024409009847,
+   "norm": 0.9023061421250431,
    "er": 1.2,
    "impact": 90,
    "energy": {
     "factor": 0.6600666666666667,
-    "loss": 0.05163568061352107,
+    "loss": 0.05166809399787781,
     "need": 90,
     "income": 59.406,
     "erFull": 2.2197999999999998
    },
    "stun": {
-    "uptime": 0.27382534221713106,
-    "loss": 0.3803772016957885,
-    "fill": 31.823555200689004,
-    "gain10": 0.003471873396263092
+    "uptime": 0.3034091563825795,
+    "loss": 0.36488091808531553,
+    "fill": 27.550553263029315,
+    "gain10": 0.00311752200715798
    },
    "m4": "crit_",
    "m6": "atk_"

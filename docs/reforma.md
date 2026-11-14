@@ -35,8 +35,7 @@ Estado salvo migrado para a versão 6: os combos padrão salvos e a rotação de
 1. Disorder de Vento e Lumiflux (Contamination, Vortex, Refringe).
 2. Aftershock fora de campo (Pulchra, Trigger, Ju Fufu, Soldier 0 - Anby).
 2. Dreno contínuo e bateria (Anton, Roxy, Seed, Norma, Severian, Cissia).
-3. Daze de Cadeia/Ultimate e EX com custo 0 condicional (Dialyn, Nangong Yu, Promeia, Velina, Phoenix, Banyue).
-4. Do Armorer, ainda fora: a regeneração de Sharpness, o Maim e o Gash, e o efeito Moment of Unsealing (dano extra com Taxa Crít. acima de 100%).
+3. Do Armorer, ainda fora: a regeneração de Sharpness, o Maim e o Gash, e o efeito Moment of Unsealing (dano extra com Taxa Crít. acima de 100%).
 
 ## Vento e Lumiflux (adiado, 14/11/2026)
 
@@ -52,3 +51,15 @@ Sem os números públicos do Vortex, não foi modelado. O que já está confirma
 - O dano dos Aftershocks de um **colega** não entra no dano do atacante do "Valor no time" (só o Daze e os buffs). O dano deles aparece na avaliação do próprio dono.
 - Gatilhos e recargas (Hunter's Gait, Purge, Might, Silver Star, 5 s da Orphie) não são simulados: a contagem por 30 s é o ponto médio das faixas informadas (Pulchra 12,5 normais e 2,5 finalizadores; Trigger 17 Harmonizing Shot e 4 Tartarus; Ju Fufu 4; Soldier 0 - Anby 10,5 / 3,5 / 3,5; Orphie 3,5 Corrosive Flash e 1,5 Heat Charge + Fiery Eruption).
 - Fora: os Aftershocks em campo da Orphie que o combo do ZO não tem (Watch Your Step, Overheated Barrel já é a Cadeia), o Daze extra de +30% da Core F da Pulchra, a conversão de Taxa Crít. acima de 40% em Daze de Aftershock do Trigger e os bônus de M6.
+
+## EX de custo 0 sob condição, EX pagos e Daze de Cadeia/Ultimate (feito)
+
+Dados do dono do projeto (`data/exVariants.json`, `scripts/build-ex-variants.py`; Dialyn, Nangong Yu, Promeia, Velina, Phoenix, Banyue):
+- **Dialyn:** Paper! paga 25; Get Lost! (1.099,7% / Daze 504,8%) custa 0, 1,5 por ciclo (1 + 1 por Ultimate a 0,5).
+- **Nangong Yu:** 1 dos casts do EX por ciclo sai grátis depois do Stun de um aliado (`freeCount`): a energia só conta os pagos.
+- **Promeia:** a linha do combo (Merciless Judgment, Daze 183,2%) é o EX de custo 0, 3,5 por ciclo; o EX pago é o Glacial Death (40, 159,6%, 1,5 por ciclo; Daze indisponível, 0).
+- **Velina:** Eye of the Storm (433,4%, Daze 275,8%, custo 0), 1,5 por ciclo, ao lado do EX pago de 45.
+- **Phoenix:** a linha somada do combo (2.923%) vira Dazzling Flare (915,2%, 40) + Falling Sun (1.246,7%, 40) + Blazing Slash (761,1%, custo 0), 1 de cada por ciclo (o dado diz 1 a 2 Blazing Slash por 30 s; usei o mínimo). O Sear (50% do ATK, conta como EX) deixa de ser escalado pela rotação e de gastar energia. **Correção de um erro da etapa anterior:** o Sear (3) dividia a contagem do EX da Phoenix e encolhia o EX principal para 0,38 por ciclo.
+- **Banyue:** EX pago com Adrenalina (sem limite de energia); só os dados dos 6 EX ficam guardados.
+- **Cadeia e Ultimate** dos 6 conferem com o combo do ZO; o Daze deles não soma na barra (acontecem na janela de atordoamento).
+- Efeito na calibração: só a Phoenix muda de faixa (SSS+ 124% → SSS 114%); o tempo atordoado sobe em Dialyn (27% → 30%), Velina (18% → 20%) e Phoenix (12% → 18%).

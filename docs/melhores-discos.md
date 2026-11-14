@@ -37,9 +37,9 @@ Estudo feito pelo próprio motor de dano do projeto em 2026-11-14 (`npm run stud
 | Miyabi | Branch & Blade Song + Puffer Electro | Branch & Blade Song + Woodpecker Electro | Taxa Crít. | PEN Ratio (ou Dano de Gelo −3,8%, ATK% −4,7%) | ATK% | Taxa Crít. 100% > Dano Crít. 88% > ATK% 72% > PEN 39% | 97,0% |
 | Nekomata | White Water Ballad + Puffer Electro / Branch & Blade Song | Woodpecker Electro + Puffer Electro | Dano Crít. (ou ATK% −3,4%, Taxa Crít, −3,6%) | PEN Ratio (ou ATK% −4,0%) | ATK% | Taxa Crít. 100% > Dano Crít. 89% > ATK% 76% > PEN 38% | 98,2% |
 | Orphie & Magus | Woodpecker Electro + Shadow Harmony | Shadow Harmony + Swing Jazz | Dano Crít. (ou Taxa Crít, −3,3%) | PEN Ratio (ou Dano de Fogo −0,6%, ATK% −2,3%) | ATK% | Taxa Crít. 100% > Dano Crít. 97% > ATK% 69% > PEN 42% | 95,2% |
-| Phoenix | Shining Aria + Chaos Jazz / Puffer Electro / Inferno Metal | Feathered Fate + Phaethon's Melody | Proficiência | PEN Ratio (ou Dano de Fogo −0,4%, ATK% −4,5%) | Maestria (ou ATK% −1,7%) | Proficiência 100% > ATK% 77% > PEN 40% > ATK 31% | 92,5% |
+| Phoenix | Shining Aria + Puffer Electro / Chaos Jazz / Inferno Metal | Feathered Fate + Phaethon's Melody | Proficiência | PEN Ratio (ou Dano de Fogo −1,1%) | Maestria (ou ATK% −1,4%) | Proficiência 100% > ATK% 74% > PEN 40% > ATK 30% | 92,3% |
 | Piper | Fanged Metal + Chaos Jazz / Feathered Fate / Puffer Electro | Fanged Metal + Puffer Electro | Proficiência | PEN Ratio (ou Dano Físico −0,8%, ATK% −4,7%) | Maestria (ou ATK% −2,3%) | Proficiência 100% > ATK% 68% > PEN 37% > ATK 31% | 99,7% |
-| Promeia | Hormone Punk + Phaethon's Melody | Notes From the Chained + Phaethon's Melody | Proficiência (ou ATK% −3,4%) | PEN Ratio (ou Dano de Gelo −1,9%, ATK% −2,2%) | Maestria | Proficiência 100% > ATK% 88% > PEN 44% > ATK 35% | 95,1% |
+| Promeia | Hormone Punk + Phaethon's Melody | Notes From the Chained + Phaethon's Melody | Proficiência (ou ATK% −2,9%) | PEN Ratio (ou Dano de Gelo −2,0%, ATK% −2,2%) | Maestria | Proficiência 100% > ATK% 91% > PEN 46% > ATK 37% | 94,8% |
 | Pyrois | Woodpecker Electro + Branch & Blade Song | The Sky Ablaze + Woodpecker Electro | Taxa Crít. | ATK% (ou Dano Etéreo −0,9%, PEN Ratio −1,5%) | ATK% | Taxa Crít. 100% > Dano Crít. 86% > ATK% 74% > PEN 40% | 94,2% |
 | Remielle | Shining Aria + Chaos Jazz / Feathered Fate / Freedom Blues | Feathered Fate + Freedom Blues | Proficiência | PEN Ratio (ou ATK% −3,2%) | ATK% | Proficiência 100% > ATK% 77% > PEN 35% > ATK 31% | 96,8% |
 | Seed | Woodpecker Electro + Thunder Metal / Branch & Blade Song / Astral Voice | Woodpecker Electro + Branch & Blade Song | Taxa Crít. | Dano Elétrico (ou ATK% −3,3%, PEN Ratio −4,7%) | ATK% | Taxa Crít. 100% > Dano Crít. 85% > ATK% 78% > PEN 43% | 100,0% |
@@ -51,7 +51,7 @@ Estudo feito pelo próprio motor de dano do projeto em 2026-11-14 (`npm run stud
 | Velina | Wuthering Salon + Chaos Jazz / Feathered Fate / Freedom Blues | Wuthering Salon + Freedom Blues | Proficiência (ou ATK% −4,4%) | Dano de Vento (ou PEN Ratio −3,6%) | ATK% (ou Regen, Energia −3,9%) | Proficiência 100% > ATK% 79% > PEN 46% > ATK 32% | 100,0% |
 | Vivian | Phaethon's Melody + Chaotic Metal / Shining Aria / The Sky Ablaze | Phaethon's Melody + Chaos Jazz | Proficiência (ou ATK% −4,5%) | Dano Etéreo (ou PEN Ratio −1,2%, ATK% −4,9%) | Maestria | Proficiência 100% > ATK% 81% > PEN 33% > ATK 32% | 100,0% |
 | Yanagi | Thunder Metal + Puffer Electro | Chaos Jazz + Puffer Electro | Proficiência | PEN Ratio | ATK% | Proficiência 100% > ATK% 74% > PEN 52% > ATK 30% | 87,1% |
-| Ye Shunguang | Woodpecker Electro + Puffer Electro | White Water Ballad + Puffer Electro | Taxa Crít. (ou ATK% −4,0%, Dano Crít, −4,2%) | PEN Ratio (ou Dano Físico −3,3%, ATK% −3,5%) | ATK% | Taxa Crít. 100% > Dano Crít. 90% > ATK% 84% > PEN 40% | 99,3% |
+| Ye Shunguang | Woodpecker Electro + Puffer Electro | White Water Ballad + Puffer Electro | Taxa Crít. (ou ATK% −4,0%, Dano Crít, −4,2%) | PEN Ratio (ou Dano Físico −3,3%, ATK% −3,5%) | ATK% | Taxa Crít. 100% > Dano Crít. 89% > ATK% 84% > PEN 40% | 99,3% |
 | Yidhari | Yunkui Tales + Branch & Blade Song | Yunkui Tales + Branch & Blade Song | Taxa Crít. (ou Dano Crít, −3,0%) | Dano de Gelo (ou HP% −0,8%) | HP% | Dano Crít. 100% > Taxa Crít. 98% > HP% 71% > HP 31% | 100,0% |
 | Yixuan | Yunkui Tales + Branch & Blade Song | Yunkui Tales + Woodpecker Electro | Taxa Crít. | Dano Etéreo (ou HP% −0,9%) | HP% | Taxa Crít. 100% > Dano Crít. 78% > HP% 65% > HP 29% | 100,0% |
 | Zhu Yuan | Woodpecker Electro + Puffer Electro | Chaotic Metal + Woodpecker Electro | Taxa Crít. (ou ATK% −4,0%, Dano Crít, −4,2%) | PEN Ratio (ou Dano Etéreo −2,5%, ATK% −3,6%) | ATK% | Dano Crít. 100% > ATK% 94% > Taxa Crít. 84% > PEN 45% | 97,2% |
@@ -62,9 +62,10 @@ Estudo feito pelo próprio motor de dano do projeto em 2026-11-14 (`npm run stud
 - **Yanagi** (87,1%): o motor prefere Thunder Metal + Puffer Electro; a melhor das fontes é Chaos Jazz + Puffer Electro. Confira se o efeito do 4p dos guias (acúmulo de anomalia, Abloom, buffs de time) compensa os 13% de dano por golpe.
 - **Cissia** (87,4%): o motor prefere Thunder Metal + Branch & Blade Song; a melhor das fontes é Thunder Metal + Branch & Blade Song. Confira se o efeito do 4p dos guias (acúmulo de anomalia, Abloom, buffs de time) compensa os 13% de dano por golpe.
 - **Aria** (91,2%): o motor prefere Shining Aria + Puffer Electro; a melhor das fontes é Shining Aria + Freedom Blues. Confira se o efeito do 4p dos guias (acúmulo de anomalia, Abloom, buffs de time) compensa os 9% de dano por golpe.
+- **Phoenix** (92,3%): o motor prefere Shining Aria + Puffer Electro / Chaos Jazz / Inferno Metal; a melhor das fontes é Feathered Fate + Phaethon's Melody. Confira se o efeito do 4p dos guias (acúmulo de anomalia, Abloom, buffs de time) compensa os 8% de dano por golpe.
 - **Corin** (92,4%): o motor prefere Woodpecker Electro + Puffer Electro; a melhor das fontes é Puffer Electro + Woodpecker Electro. Confira se o efeito do 4p dos guias (acúmulo de anomalia, Abloom, buffs de time) compensa os 8% de dano por golpe.
-- **Phoenix** (92,5%): o motor prefere Shining Aria + Chaos Jazz / Puffer Electro / Inferno Metal; a melhor das fontes é Feathered Fate + Phaethon's Melody. Confira se o efeito do 4p dos guias (acúmulo de anomalia, Abloom, buffs de time) compensa os 8% de dano por golpe.
 - **Pyrois** (94,2%): o motor prefere Woodpecker Electro + Branch & Blade Song; a melhor das fontes é The Sky Ablaze + Woodpecker Electro. Confira se o efeito do 4p dos guias (acúmulo de anomalia, Abloom, buffs de time) compensa os 6% de dano por golpe.
+- **Promeia** (94,8%): o motor prefere Hormone Punk + Phaethon's Melody; a melhor das fontes é Notes From the Chained + Phaethon's Melody. Confira se o efeito do 4p dos guias (acúmulo de anomalia, Abloom, buffs de time) compensa os 5% de dano por golpe.
 
 ### Onde os guias acertam (98% ou mais)
 
@@ -79,7 +80,7 @@ Alice, Anton, Banyue, Billy, Ellen, Grace, Hugo, Jane, Manato, Nekomata, Piper, 
 | Ben | Defesa | Inferno Metal + Branch & Blade Song; Dano Crít. / Dano de Fogo / ATK% | 100,0% |
 | Caesar | Defesa | Fanged Metal + Woodpecker Electro; Taxa Crít. / PEN Ratio / ATK% | 71,6% |
 | Claret | Armeiro | Thorned Rose + Puffer Electro; Taxa Crít. / PEN Ratio / DEF% | 100,0% |
-| Dialyn | Atordoamento | Woodpecker Electro + Branch & Blade Song; Taxa Crít. / Dano Físico / ATK% | 79,5% |
+| Dialyn | Atordoamento | Woodpecker Electro + Branch & Blade Song; Taxa Crít. / Dano Físico / ATK% | 79,6% |
 | Ju Fufu | Atordoamento | Woodpecker Electro + Inferno Metal / Branch & Blade Song; Taxa Crít. / Dano de Fogo / ATK% | 76,6% |
 | Koleda | Atordoamento | Woodpecker Electro + Inferno Metal; Taxa Crít. / Dano de Fogo / ATK% | 74,5% |
 | Lighter | Atordoamento | Woodpecker Electro + Puffer Electro / Branch & Blade Song; Taxa Crít. / PEN Ratio / ATK% | 75,2% |
