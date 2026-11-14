@@ -124,7 +124,7 @@ export function buildInput(state: AppState, team: TeamContext): ZzzOptimizeInput
       onlyS: f.onlyS,
       reserved,
       allowEquippedByOthers: f.allowEquippedByOthers,
-      includeNoFour: false,
+      includeNoFour: true,
       constraints: f.constraints,
     },
     topK: f.topK,

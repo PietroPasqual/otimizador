@@ -15,6 +15,7 @@ export interface Prepared {
   suffixMin: Float64Array[]
   bonusDims: Int32Array
   fixedUb: Float64Array | null
+  limitedMask: Uint8Array | null
   newTwo: Float64Array
   newFour: Float64Array
 }
@@ -102,12 +103,22 @@ export function prepare(problem: SolverProblem, order?: number[], filter?: SetFi
     newFour[k] = best24
   }
 
+  let limitedMask: Uint8Array | null = null
+  if (setFilter.limited?.length) {
+    limitedMask = new Uint8Array(setCount)
+    for (const s of setFilter.limited) limitedMask[s] = 1
+  }
+
   let fixedUb: Float64Array | null = null
-  if (setFilter.four !== null) {
+  if (setFilter.four === null && setFilter.need2) {
+    // sem 4 peças e com os sets de 2 peças já escolhidos: o bônus é exato
+    fixedUb = new Float64Array(dims)
+    for (const s of setFilter.need2) for (let k = 0; k < dims; k++) fixedUb[k] += twoBonus[s * dims + k]
+  } else if (setFilter.four !== null) {
     const f = setFilter.four
     fixedUb = new Float64Array(dims)
     const allowed =
-      setFilter.maxOther !== undefined && setFilter.maxOther < 2
+      (setFilter.maxOther !== undefined && setFilter.maxOther < 2) || limitedMask
         ? []
         : setFilter.two.length
           ? setFilter.two.filter((s) => s !== f)
@@ -133,6 +144,7 @@ export function prepare(problem: SolverProblem, order?: number[], filter?: SetFi
     suffixMin,
     bonusDims: Int32Array.from(bonusDimList),
     fixedUb,
+    limitedMask,
     newTwo,
     newFour,
   }
@@ -144,27 +156,60 @@ function slotsWith(problem: SolverProblem, set: number): number {
   return count
 }
 
-function fourVariants(problem: SolverProblem, four: number, twos: number[], allowBroken: boolean): SetFilter[] {
+function liveTwo(problem: SolverProblem): number[] {
+  const { dims, setCount, twoBonus } = problem
+  const live: number[] = []
+  for (let s = 0; s < setCount; s++) {
+    for (let k = 0; k < dims; k++) {
+      if (twoBonus[s * dims + k] !== 0) {
+        live.push(s)
+        break
+      }
+    }
+  }
+  return live
+}
+
+function fourVariants(problem: SolverProblem, four: number, twos: number[], allowBroken: boolean, live: number[]): SetFilter[] {
   const out: SetFilter[] = []
   for (const y of twos) {
     if (y === four || slotsWith(problem, y) < 2) continue
     out.push({ four, two: [y], allowed: [four, y] })
   }
-  if (allowBroken) out.push({ four, two: [], maxOther: 1 })
+  // 4 peças + 2 sem bônus de 2 peças: sets sem efeito para o agente entram livremente nas outras 2 peças
+  if (allowBroken) out.push({ four, two: [], limited: live.filter((s) => s !== four) })
+  return out
+}
+
+/** Builds sem 4 peças: cada uma ativa 0, 1, 2 ou 3 bônus de 2 peças de sets diferentes. */
+function noFourVariants(problem: SolverProblem, live: number[]): SetFilter[] {
+  const usable = live.filter((s) => slotsWith(problem, s) >= 2)
+  const out: SetFilter[] = []
+  const add = (need2: number[]) =>
+    out.push({ four: null, two: [], maxPerSet: 3, need2, limited: live.filter((s) => !need2.includes(s)) })
+  add([])
+  for (let a = 0; a < usable.length; a++) {
+    add([usable[a]])
+    for (let b = a + 1; b < usable.length; b++) {
+      add([usable[a], usable[b]])
+      for (let c = b + 1; c < usable.length; c++) add([usable[a], usable[b], usable[c]])
+    }
+  }
   return out
 }
 
 export function setVariants(problem: SolverProblem): SetFilter[] {
   const f = problem.setFilter
   const everySet = [...Array(problem.setCount).keys()]
+  const live = liveTwo(problem)
   if (f.four !== null) {
     if (slotsWith(problem, f.four) < 4) return []
-    return fourVariants(problem, f.four, f.two.length ? f.two : everySet, !f.two.length)
+    return fourVariants(problem, f.four, f.two.length ? f.two : live, !f.two.length, live)
   }
   if (f.two.length) return [f]
   const variants: SetFilter[] = []
-  for (const s of everySet) if (slotsWith(problem, s) >= 4) variants.push(...fourVariants(problem, s, everySet, true))
-  if (problem.includeNoFour) variants.push({ four: null, two: [], maxPerSet: 3 })
+  for (const s of everySet) if (slotsWith(problem, s) >= 4) variants.push(...fourVariants(problem, s, live, true, live))
+  if (problem.includeNoFour) variants.push(...noFourVariants(problem, live))
   return variants
 }
 
@@ -291,6 +336,15 @@ export class Searcher {
     const counts = this.counts
     if (f.maxPerSet !== undefined && counts[last] > f.maxPerSet) return false
     if (f.maxOther !== undefined && last !== f.four && counts[last] > f.maxOther) return false
+    if (this.p.limitedMask && this.p.limitedMask[last] && counts[last] > 1) return false
+    if (f.need2) {
+      let missing = 0
+      for (let i = 0; i < f.need2.length; i++) {
+        const c = counts[f.need2[i]]
+        if (c < 2) missing += 2 - c
+      }
+      if (missing > remaining) return false
+    }
     let need4 = 0
     if (f.four !== null) {
       need4 = counts[f.four] >= 4 ? 0 : 4 - counts[f.four]

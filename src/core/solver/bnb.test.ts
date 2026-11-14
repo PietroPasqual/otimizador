@@ -93,6 +93,18 @@ describe('branch-and-bound', () => {
     }
   }
 
+  for (const seed of [2, 13, 77, 123]) {
+    it(`sets sem efeito para o agente não mudam o top-K (seed ${seed})`, () => {
+      const base = makeProblem(seed, [5, 5, 4, 5, 4, 5], 3, 7, { four: null, two: [] }, 15)
+      const { dims } = base
+      // sets 3..6 não dão bônus nenhum (como sets sem efeito no dano do agente); 0..2 só dão bônus de 2 peças ou de 4
+      for (const s of [3, 4, 5, 6]) for (let k = 0; k < dims; k++) (base.twoBonus[s * dims + k] = 0), (base.fourBonus[s * dims + k] = 0)
+      for (let k = 0; k < dims; k++) base.fourBonus[2 * dims + k] = 0
+      const ev = monotoneEvaluator(dims)
+      close(searchAll(base, ev).results.map((r) => r.value), brute(base, ev))
+    })
+  }
+
   it('respeita restrições mínimas', () => {
     const problem = makeProblem(5, [4, 4, 4, 4, 4, 4], 3, 4, { four: null, two: [] }, 10)
     const ev = monotoneEvaluator(3, 2.5)
