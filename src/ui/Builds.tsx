@@ -1131,6 +1131,12 @@ export function BuildsPage({ onOptimize }: { onOptimize: () => void }) {
   // de "calculando" na primeira vez. Sem discos não há conta pesada, então sai na hora.
   const [, recalc] = useReducer((x: number) => x + 1, 0)
   const lastShown = useRef(new Map<string, Evaluation>())
+  // inventário novo (outro UID, arquivo ou exemplo): a nota anterior é de outros discos e não serve nem de prévia
+  const shownFor = useRef(discs)
+  if (shownFor.current !== discs) {
+    shownFor.current = discs
+    lastShown.current = new Map()
+  }
   const fresh = peekEvaluation(state, agentKey) ?? (roster.includes(agentKey) ? undefined : evaluateAgentCached(state, agentKey))
   if (fresh) lastShown.current.set(agentKey, fresh)
   const ev = fresh ?? lastShown.current.get(agentKey) ?? pendingEvaluation(state, agentKey)

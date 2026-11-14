@@ -1,5 +1,7 @@
 import { beforeEach, describe, expect, it } from 'vitest'
 import type { EnkaImport } from '../games/zzz/enka'
+import { sampleInventory } from '../games/zzz/sampleBuilds'
+import type { Disc } from '../games/zzz/types'
 import { accountProgress } from '../games/zzz/level'
 import { benchFor, useStore } from './store'
 
@@ -38,6 +40,59 @@ describe('edições do usuário e reimportação do UID', () => {
     useStore.getState().clearUserEdits()
     useStore.getState().importProfile(imp())
     expect(useStore.getState().progressByAgent.Ellen).toEqual(accountProgress(1, 1))
+  })
+})
+
+const disc = (id: string, location: string, slotKey: Disc['slotKey'] = '1'): Disc => ({
+  id,
+  setKey: 'WoodpeckerElectro',
+  slotKey,
+  level: 15,
+  rarity: 'S',
+  mainStatKey: 'hp',
+  substats: [{ key: 'crit_', upgrades: 2 }],
+  location,
+})
+const equipped = () => [...new Set(useStore.getState().discs.map((d) => d.location).filter(Boolean))].sort()
+
+describe('trocar de conta (outro UID)', () => {
+  beforeEach(() => useStore.setState({ discs: [], profile: null, wengineByAgent: {}, progressByAgent: {}, userEdits: { progress: {}, wengine: {} } }))
+
+  it('outro UID substitui a conta anterior: nada do UID antigo fica equipado nem valendo', () => {
+    useStore.getState().importProfile(
+      imp({ uid: '1500000001', discs: [disc('enka_a1', 'Ellen'), disc('enka_a2', 'Miyabi')], agents: ['Ellen', 'Miyabi'], wengineByAgent: { Ellen: 'DeepSeaVisitor', Miyabi: 'HailstormShrine' }, progressByAgent: { Ellen: accountProgress(2, 1), Miyabi: accountProgress(1, 1) } }),
+    )
+    useStore.getState().setProgress('Ellen', accountProgress(6, 5))
+    useStore.getState().importProfile(
+      imp({ uid: '1500000002', discs: [disc('enka_b1', 'Jane'), disc('enka_b2', 'Ellen')], agents: ['Jane', 'Ellen'], wengineByAgent: { Jane: 'FusionCompiler', Ellen: 'SteelCushion' }, progressByAgent: { Jane: accountProgress(0, 1), Ellen: accountProgress(0, 1) } }),
+    )
+    const s = useStore.getState()
+    expect(equipped()).toEqual(['Ellen', 'Jane'])
+    expect(s.discs.map((d) => d.id).sort()).toEqual(['enka_b1', 'enka_b2'])
+    expect(s.wengineByAgent).toEqual({ Jane: 'FusionCompiler', Ellen: 'SteelCushion' })
+    // a edição de mindscape era da conta antiga: a Ellen da conta nova vem do UID novo
+    expect(s.progressByAgent.Ellen).toEqual(accountProgress(0, 1))
+    expect(s.progressByAgent.Miyabi).toBeUndefined()
+    expect(s.userEdits).toEqual({ progress: {}, wengine: {} })
+    expect(s.profile?.uid).toBe('1500000002')
+  })
+
+  it('UID depois do exemplo: os agentes do exemplo somem', () => {
+    const sample = sampleInventory(7)
+    useStore.getState().setDiscs(sample.discs, sample.wengineByAgent, {})
+    useStore.getState().importProfile(imp({ uid: '1500000003', discs: [disc('enka_c1', 'Jane')], agents: ['Jane'] }))
+    expect(equipped()).toEqual(['Jane'])
+    expect(useStore.getState().discs.some((d) => d.id.startsWith('exemplo_'))).toBe(false)
+  })
+
+  it('inventário importado por arquivo + UID da conta: junta os dois (como antes)', () => {
+    useStore.getState().setDiscs([disc('zood_1', 'Lycaon'), disc('zood_2', 'Ellen'), disc('zood_3', '')])
+    useStore.getState().importProfile(imp({ uid: '1500000004', discs: [disc('enka_d1', 'Ellen')], agents: ['Ellen'] }))
+    const s = useStore.getState()
+    expect(s.discs.map((d) => d.id).sort()).toEqual(['enka_d1', 'zood_1', 'zood_2', 'zood_3'])
+    // o disco que o arquivo dizia estar na Ellen sai dela: quem manda nos equipados da vitrine é o UID
+    expect(s.discs.find((d) => d.id === 'zood_2')?.location).toBe('')
+    expect(equipped()).toEqual(['Ellen', 'Lycaon'])
   })
 })
 

@@ -4,7 +4,7 @@ import { sampleInventory } from '../games/zzz/sampleBuilds'
 import { SET_BY_KEY } from '../games/zzz/sets'
 import { EnkaError, fetchEnka, isValidUid } from '../games/zzz/enka'
 import { parseZood, toZood } from '../games/zzz/zood'
-import { useStore } from '../state/store'
+import { isNewAccount, useStore } from '../state/store'
 import { fmtInt } from './format'
 import { toast } from './Toaster'
 
@@ -61,14 +61,17 @@ export function Inventory() {
         })
         return
       }
-      const kept = res.agents.filter((k) => useStore.getState().userEdits.progress[k] || useStore.getState().userEdits.wengine[k])
+      const before = useStore.getState()
+      const newAccount = isNewAccount(before, res.uid)
+      // conta nova começa do zero; na mesma conta, as edições feitas na tela continuam valendo
+      const kept = newAccount ? [] : res.agents.filter((k) => before.userEdits.progress[k] || before.userEdits.wengine[k])
       importProfile(res)
       const who = res.nickname ? `${res.nickname}: ` : ''
       const names = res.agents.map((k) => AGENT_BY_KEY[k]?.name ?? k).join(', ')
       const noDiscs = res.agents.filter((k) => !withDiscs.has(k))
       setMessage({
         kind: 'ok',
-        text: `${who}${res.agents.length} ${res.agents.length === 1 ? 'agente' : 'agentes'} da vitrine (${names}), ${res.discs.length} discos.${
+        text: `${newAccount && before.discs.length ? 'Conta nova: os dados anteriores foram substituídos. ' : ''}${who}${res.agents.length} ${res.agents.length === 1 ? 'agente' : 'agentes'} da vitrine (${names}), ${res.discs.length} discos.${
           noDiscs.length ? ` Sem discos na vitrine: ${noDiscs.map((k) => AGENT_BY_KEY[k]?.name ?? k).join(', ')}.` : ''
         }${kept.length ? ` Mantive as suas edições (mindscape, refino ou W-Engine) de: ${kept.map((k) => AGENT_BY_KEY[k]?.name ?? k).join(', ')}.` : ''}${
           res.warnings.length ? ` Avisos: ${res.warnings.join('; ')}.` : ''

@@ -112,6 +112,18 @@ export interface AppState {
 
 const initialAgent = AGENT_BY_KEY.Ellen ?? AGENTS[0]
 
+/** Disco do inventário de exemplo (botão "Usar exemplo" ou amostra dos testes), não de uma conta. */
+export const isSampleDisc = (d: Disc) => d.id.startsWith('exemplo_') || d.id.startsWith('amostra_')
+
+/**
+ * O UID buscado é de outra conta que a dos dados atuais? Também conta como conta nova quando só há o exemplo (ou nada):
+ * nesses casos a importação substitui tudo, em vez de juntar com o que estava salvo.
+ */
+export function isNewAccount(s: Pick<AppState, 'profile' | 'discs'>, uid: string): boolean {
+  if (s.profile) return s.profile.uid !== uid
+  return s.discs.every(isSampleDisc)
+}
+
 const emptyTeammate = (agentKey: string | null): TeammateConfig => ({
   agentKey,
   wengineKey: agentKey && AGENT_BY_KEY[agentKey] ? defaultWengineFor(AGENT_BY_KEY[agentKey]) : null,
@@ -203,21 +215,41 @@ export const useStore = create<AppState>()(
       clearUserEdits: () => set({ userEdits: { progress: {}, wengine: {} } }),
       importProfile: (data) =>
         set((s) => {
-          // Os discos do UID substituem os que já estavam equipados nesses agentes; os outros discos ficam.
           const ids = new Set(data.discs.map((d) => d.id))
           const owners = new Set(data.discs.map((d) => d.location))
-          const kept = s.discs.filter((d) => !ids.has(d.id)).map((d) => (owners.has(d.location) ? { ...d, location: '' } : d))
-          // o que o usuário alterou na tela (W-Engine, mindscape/refino) vale mais que o que vem do UID
-          const incomingWengine = Object.fromEntries(Object.entries(data.wengineByAgent).filter(([k]) => !s.userEdits.wengine[k]))
-          const incomingProgress = Object.fromEntries(Object.entries(data.progressByAgent).filter(([k]) => !s.userEdits.progress[k]))
-          const wengineByAgent = { ...s.wengineByAgent, ...incomingWengine }
+          const fresh = isNewAccount(s, data.uid)
+          let discs: Disc[]
+          let wengineByAgent: Record<string, string>
+          let progressByAgent: Record<string, AgentProgress>
+          let userEdits = s.userEdits
+          if (fresh) {
+            // Outra conta (ou o UID depois do exemplo): começa do zero. Nada da conta anterior fica equipado, nem
+            // W-Engine, mindscape e refino dela, nem as edições feitas nela.
+            discs = data.discs
+            wengineByAgent = { ...data.wengineByAgent }
+            progressByAgent = { ...data.progressByAgent }
+            userEdits = { progress: {}, wengine: {} }
+          } else {
+            // Mesma conta (ou inventário importado por arquivo, sem UID): os discos do UID substituem os que estavam
+            // equipados nesses agentes; os outros discos ficam. Discos de exemplo saem.
+            const kept = s.discs
+              .filter((d) => !ids.has(d.id) && !isSampleDisc(d))
+              .map((d) => (owners.has(d.location) ? { ...d, location: '' } : d))
+            discs = [...kept, ...data.discs]
+            // o que o usuário alterou na tela (W-Engine, mindscape/refino) vale mais que o que vem do UID
+            const incomingWengine = Object.fromEntries(Object.entries(data.wengineByAgent).filter(([k]) => !s.userEdits.wengine[k]))
+            const incomingProgress = Object.fromEntries(Object.entries(data.progressByAgent).filter(([k]) => !s.userEdits.progress[k]))
+            wengineByAgent = { ...s.wengineByAgent, ...incomingWengine }
+            progressByAgent = { ...s.progressByAgent, ...incomingProgress }
+          }
           const first = data.agents.find((k) => owners.has(k)) ?? data.agents[0]
           const agentKey = first && AGENT_BY_KEY[first] ? first : s.agentKey
           const agent = AGENT_BY_KEY[agentKey]
           return {
-            discs: [...kept, ...data.discs],
+            discs,
             wengineByAgent,
-            progressByAgent: { ...s.progressByAgent, ...incomingProgress },
+            progressByAgent,
+            userEdits,
             profile: { uid: data.uid, nickname: data.nickname, fetchedAt: Date.now(), agents: data.agents },
             agentKey,
             wengineKey: wengineByAgent[agentKey] ?? defaultWengineFor(agent),
