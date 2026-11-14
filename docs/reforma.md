@@ -36,3 +36,12 @@ Estado salvo migrado para a versão 6: os combos padrão salvos e a rotação de
 3. Dreno contínuo e bateria (Anton, Roxy, Seed, Norma, Severian, Cissia).
 4. Daze de Cadeia/Ultimate e EX com custo 0 condicional (Dialyn, Nangong Yu, Promeia, Velina, Phoenix, Banyue).
 5. Do Armorer, ainda fora: a regeneração de Sharpness, o Maim e o Gash, e o efeito Moment of Unsealing (dano extra com Taxa Crít. acima de 100%).
+
+## Vento e Lumiflux (adiado, 14/11/2026)
+
+Sem os números públicos do Vortex, não foi modelado. O que já está confirmado para quando houver os números:
+- **Vortex** usa os stats de quem aplicou a anomalia não-Vento (não da Velina); da Velina entram os bônus de time (+10% de Windswept e Vortex no adicional, Joyau Dore). O bônus do Windbite é aditivo ao multiplicador do Vortex; o valor diverge entre o texto da skill (90%) e a avaliação (150%, também no Icy Veins), provável ajuste do lançamento da 3.0.
+- **Contamination** (uma vez por Windswept) e **Windswept** aumentam o Dano de Vento direto (e o do atributo contaminante) pelo Coeficiente de Tempestade de quem causou a Windswept; o adicional da Roxy soma +8% ao multiplicador de Dano Direto da Contamination.
+- **Refringe** (Remielle): Coeficiente de Refringe = 0,02% por ponto de Proficiência dela (Lv.1 no Prydwen; confirmar se escala até o núcleo F), +10% com 3 agentes de Anomalia no time (+20% no M2); multiplica a anomalia inteira, inclusive Ablooms e Vortex, mas não o Disorder comum. Voidflares: até 3, com a Força do Efeito da anomalia refratada; Luminize soma os Voidflares com 320% (assistência, não consome), 336% (Ultimate, não consome), 160% (Rainbow's End) e 320% (Fleeting Grace) (os dois últimos consomem os 3).
+- **Anti-sinergia com a Velina:** Yanagi (Disorder de Vento prejudica o Polarity Disorder), Alice (perde Blade Etiquette) e Miyabi (perde Fallen Frost e a redução de RES do adicional).
+- **Falta:** multiplicador base do Vortex por atributo e fator de Proficiência, fórmula do Coeficiente de Tempestade e a recarga do Vortex.
