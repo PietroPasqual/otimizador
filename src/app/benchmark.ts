@@ -2,10 +2,10 @@ import { compileConversions, computeFinals, F, FINAL_COUNT } from '../games/zzz/
 import { DISC_SETS } from '../games/zzz/sets'
 import { recommendedFor } from '../games/zzz/kit'
 import type { TeammateStats } from '../games/zzz/kits'
-import { prepareZzz } from '../games/zzz/problem'
+import { describeDiscs, prepareZzz } from '../games/zzz/problem'
 import { benchmarkReference } from '../games/zzz/score'
 import type { TeammateConfig } from '../games/zzz/team'
-import type { EnemyConfig } from '../games/zzz/types'
+import type { Disc, EnemyConfig } from '../games/zzz/types'
 import { accountProgress, type AgentProgress } from '../games/zzz/level'
 import { type AppState, benchFor } from '../state/store'
 import { stateFor } from './evaluate'
@@ -26,6 +26,33 @@ export interface BenchStats {
   stats: TeammateStats
   /** Set 4p com buff de time da build de benchmark, se tiver. */
   fourSet: string | null
+}
+
+const finalStats = (fin: Float64Array): TeammateStats => ({
+  atkInitial: fin[F.atkInitial],
+  atk: fin[F.atk],
+  hpInitial: fin[F.hpInitial],
+  hp: fin[F.hp],
+  def: fin[F.def],
+  crit_: fin[F.crit_],
+  crit_dmg_: fin[F.crit_dmg_],
+  pen_: fin[F.pen_],
+  anomProf: fin[F.anomProf],
+  anomMas: fin[F.anomMas],
+  impact: fin[F.impact],
+})
+
+/**
+ * Stats do agente com os discos da conta, pelo mesmo caminho da build de benchmark (benchStatsFor): inclui as conversões do núcleo
+ * (ex.: Maestria em Impacto da Nangong Yu) e o 4p próprio, fora os buffs de time. Sem isso o jogador ficava abaixo do benchmark só por
+ * a conversão faltar do lado dele.
+ */
+export function playerStatsFor(state: AppState, agentKey: string, wengineKey: string | null, discs: Disc[], progress?: AgentProgress): TeammateStats {
+  const prog = progress ?? state.progressByAgent[agentKey]
+  const solo: AppState = { ...state, mode: 'solo', manualBuffs: [], enemy: benchEnemy(state), progressByAgent: prog ? { ...state.progressByAgent, [agentKey]: prog } : state.progressByAgent }
+  const s = { ...stateFor(solo, agentKey), wengineKey }
+  const prep = prepareZzz({ ...buildInput(s, teamContext(s)), discs: [] })
+  return finalStats(describeDiscs(prep, discs).finals)
 }
 
 const cache = new Map<string, BenchStats>()

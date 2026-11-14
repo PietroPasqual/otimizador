@@ -9,7 +9,7 @@ import { benchTeammate, ruleTeammates } from '../games/zzz/teamRules'
 import type { TeammateStats } from '../games/zzz/kits'
 import type { Disc } from '../games/zzz/types'
 import type { AppState } from '../state/store'
-import { benchmarkScenario, benchSetupFor } from './benchmark'
+import { benchmarkScenario, benchSetupFor, playerStatsFor } from './benchmark'
 import { stateFor } from './evaluate'
 import { buildInput, teamContext } from './optimize'
 
@@ -47,7 +47,7 @@ export interface TeamValue {
 
 const cache = new Map<string, TeamValue | null>()
 
-const discSignature = (discs: Disc[]) => discs.map((d) => `${d.id}:${d.level}:${d.mainStatKey}:${d.substats.map((s) => `${s.key}${s.upgrades}`).join('')}`).join('|')
+const discSignature = (discs: Disc[]) => discs.map((d) => `${d.id}:${d.setKey}:${d.level}:${d.mainStatKey}:${d.substats.map((s) => `${s.key}${s.upgrades}`).join('')}`).join('|')
 
 /** Valor do agente no time com os discos equipados dele; null se o agente não é de suporte, atordoamento ou defesa ou não dá buff relevante. */
 export function teamValue(state: AppState, agentKey: string, discs: Disc[], forced?: { carry: string; other: string | null }): TeamValue | null {
@@ -68,7 +68,7 @@ export function teamValue(state: AppState, agentKey: string, discs: Disc[], forc
   const mindscape = prog?.mindscape ?? 0
   const refine = prog?.wenginePhase ?? 1
   const info = computeTeammate({ agentKey, wengineKey, source: 'equipped', manual: emptyManualStats(), manualFourSet: null }, discs, prog)
-  const playerStats = info?.stats ?? emptyManualStats()
+  const playerStats = info ? playerStatsFor(state, agentKey, wengineKey, discs, prog) : emptyManualStats()
   const teamSet = info?.fourSets.find((k) => SET_BY_KEY[k]?.four.some((e) => e.scope === 'team')) ?? null
   const asMate = (patch: Partial<TeammateConfig>): TeammateConfig => ({ ...benchTeammate(agentKey), wengineKey, mindscape, refine, ...patch })
   const other = otherKey ? [{ ...benchTeammate(otherKey) }] : []

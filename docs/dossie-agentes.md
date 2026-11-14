@@ -367,7 +367,7 @@ Ataque · Físico · S-Rank · facção YunkuiSummit · papel na rotação: **DP
 - **Mains Prydwen:** 4: ATK% > Dano Crít. · 5: PEN Ratio=ATK% · 6: ATK%
 - **Substats Prydwen:** Dano Crít.=Taxa Crít. > ATK% > PEN > ATK
 - **Metas de stat (Prydwen):** ATK: 3000+ · HP: 10000+ · DEF: 600+ · CRIT DMG: 180 - 200%+ · CRIT RATE: max. 50% (in stat screen)
-- **Medido (só dano):** Woodpecker Electro + Puffer Electro; mains 4: Taxa Crít., ATK% · 5: PEN Ratio, Physical (dano) · 6: ATK%, Regen.; substats Taxa Crít. 100% > Dano Crít. 90% > ATK% 84% > PEN 40%; guia/medido 99%
+- **Medido (só dano):** Woodpecker Electro + Puffer Electro; mains 4: Taxa Crít., ATK% · 5: PEN Ratio, Physical (dano) · 6: ATK%, Regen.; substats Taxa Crít. 100% > Dano Crít. 89% > ATK% 84% > PEN 40%; guia/medido 99%
 - **Energia:** EX custa 60 (energy); golpes devolvem básico 12,5 · esquiva 3,2 · assistência 3,0; marcas: special_resource_qingming_sword_force
 - **Daze (× Impacto):** básico 3.73 · EX 5.11 · esquiva 1.77 · assistência 5.10; rotação de 30 s: 3.5 básicos, 1.5 EX, 1 esquivas, 1 assistências
 - **Na calibração (build de exemplo):** nota SS (103%); Regen. 1,2/s, Impacto 83,0; EX sustentados 89%; tempo atordoado 30%; disco 4/6 do benchmark: Dano Crít./ATK%
@@ -433,7 +433,7 @@ Anomalia · Éter · S-Rank · facção AngelsOfDelusion · papel na rotação: 
 - **Medido (só dano):** Shining Aria + Puffer Electro; mains 4: Prof., ATK% · 5: PEN Ratio, Ether (dano) · 6: ATK%, Maestria; substats Prof. 100% > ATK% 87% > PEN 46% > ATK 35%; guia/medido 91%
 - **Energia:** EX custa 40 (energy); golpes devolvem básico 12,8 · esquiva 3,4 · assistência 2,8; marcas: special_resource_fandom_power
 - **Daze (× Impacto):** básico 5.27 · EX 6.05 · esquiva 3.17 · assistência 8.82; rotação de 30 s: 3.5 básicos, 1.5 EX, 1 esquivas, 1 assistências
-- **Na calibração (build de exemplo):** nota SSS (121%); Regen. 1,2/s, Impacto 87,0; EX sustentados 100%; tempo atordoado 28%; disco 4/6 do benchmark: Prof./Maestria
+- **Na calibração (build de exemplo):** nota SSS (121%); Regen. 1,2/s, Impacto 87,0; EX sustentados 100%; tempo atordoado 34%; disco 4/6 do benchmark: Prof./Maestria
 
 ## Burnice
 
@@ -477,7 +477,7 @@ Anomalia · Elétrico · S-Rank · facção BelebogHeavyIndustries · papel na r
 - **Medido (só dano):** Thunder Metal + Chaos Jazz; mains 4: Prof., ATK% · 5: PEN Ratio, Electric (dano) · 6: Maestria, ATK%; substats Prof. 100% > ATK% 86% > PEN 37% > ATK 36%; guia/medido 100%
 - **Energia:** EX custa 40 (energy); golpes devolvem básico 8,3 · esquiva 1,6 · assistência 1,6
 - **Daze (× Impacto):** básico 3.49 · EX 2.01 · esquiva 2.26 · assistência 4.70; rotação de 30 s: 3.5 básicos, 1.5 EX, 1 esquivas, 1 assistências
-- **Na calibração (build de exemplo):** nota SSS+ (121%); Regen. 1,2/s, Impacto 83,0; EX sustentados 100%; tempo atordoado 19%; disco 4/6 do benchmark: Prof./Maestria
+- **Na calibração (build de exemplo):** nota SSS+ (121%); Regen. 1,2/s, Impacto 83,0; EX sustentados 100%; tempo atordoado 27%; disco 4/6 do benchmark: Prof./Maestria
 
 ## Jane
 
@@ -540,7 +540,7 @@ Anomalia · Fogo · S-Rank · facção KrampusComplianceAuthority · papel na ro
 - **Mains Prydwen:** 4: Prof. · 5: Fire (dano) > PEN Ratio > ATK% · 6: Maestria
 - **Substats Prydwen:** Prof. > ATK% > PEN > ATK
 - **Metas de stat (Prydwen):** ATK: 2400 - 2600+ · HP: 9500+ · DEF: 750+ · Anomaly Proficiency: 330 - 420+ · Anomaly Mastery: 255
-- **Medido (só dano):** Shining Aria + Chaos Jazz; mains 4: Prof., ATK% · 5: PEN Ratio, Fire (dano) · 6: Maestria, ATK%; substats Prof. 100% > ATK% 77% > PEN 40% > ATK 31%; guia/medido 92%
+- **Medido (só dano):** Shining Aria + Puffer Electro; mains 4: Prof., ATK% · 5: PEN Ratio, Fire (dano) · 6: Maestria, ATK%; substats Prof. 100% > ATK% 74% > PEN 40% > ATK 30%; guia/medido 92%
 - **Energia:** EX custa 40 (energy); golpes devolvem básico 12,8 · esquiva 3,4 · assistência 2,8; marcas: conditional_0_cost, hp_drain, special_resource_pyre
 - **Daze (× Impacto):** básico 5.94 · EX 4.68 · esquiva 3.28 · assistência 8.78; rotação de 30 s: 3.5 básicos, 1.5 EX, 1 esquivas, 1 assistências
 - **Na calibração (build de exemplo):** nota SSS (114%); Regen. 1,2/s, Impacto 86,0; EX sustentados 100%; tempo atordoado 18%; disco 4/6 do benchmark: Prof./Maestria
@@ -582,10 +582,10 @@ Anomalia · Gelo · S-Rank · facção KrampusComplianceAuthority · papel na ro
 - **Mains Prydwen:** 4: Prof. · 5: Ice (dano)=ATK% > PEN Ratio · 6: Maestria
 - **Substats Prydwen:** Prof. > ATK% > PEN > ATK
 - **Metas de stat (Prydwen):** ATK: 2600 - 2900+ · HP: 9500+ · DEF: 750+ · Anomaly Proficiency: 287 - 350+ (add +90 to values if AP mainstat W-Engine) · Anomaly Mastery: 184 - 248
-- **Medido (só dano):** Hormone Punk + Phaethon's Melody; mains 4: Prof., ATK% · 5: PEN Ratio, Ice (dano) · 6: Maestria, ATK%; substats Prof. 100% > ATK% 88% > PEN 44% > ATK 35%; guia/medido 95%
+- **Medido (só dano):** Hormone Punk + Phaethon's Melody; mains 4: Prof., ATK% · 5: PEN Ratio, Ice (dano) · 6: Maestria, ATK%; substats Prof. 100% > ATK% 91% > PEN 46% > ATK 37%; guia/medido 95%
 - **Energia:** EX custa 40 (energy); golpes devolvem básico 12,8 · esquiva 3,4 · assistência 2,8; marcas: conditional_0_cost, special_resource_corrosive_chill
 - **Daze (× Impacto):** básico 7.88 · EX 1.83 · esquiva 3.09 · assistência 8.00; rotação de 30 s: 3.5 básicos, 1.5 EX, 1 esquivas, 1 assistências
-- **Na calibração (build de exemplo):** nota SS+ (112%); Regen. 1,2/s, Impacto 86,0; EX sustentados 100%; tempo atordoado 26%; disco 4/6 do benchmark: Prof./Maestria
+- **Na calibração (build de exemplo):** nota SS+ (112%); Regen. 1,2/s, Impacto 86,0; EX sustentados 100%; tempo atordoado 33%; disco 4/6 do benchmark: Prof./Maestria
 
 ## Remielle
 
@@ -815,10 +815,10 @@ Atordoamento · Físico · S-Rank · facção KrampusComplianceAuthority · pape
 - **Mains Prydwen:** 4: Taxa Crít. · 5: ATK% > Physical (dano)=PEN Ratio · 6: Regen.
 - **Substats Prydwen:** Taxa Crít. > Dano Crít.=ATK% > PEN > ATK
 - **Metas de stat (Prydwen):** ATK: 2400+ · HP: 9500+ · DEF: 800+ · CRIT RATE: 80% - 100% · CRIT DMG: 100%+
-- **Medido (só dano):** Woodpecker Electro + Branch & Blade Song; mains 4: Taxa Crít., Dano Crít. · 5: Physical (dano), PEN Ratio · 6: ATK%, Impacto; substats Taxa Crít. 100% > Dano Crít. 87% > ATK% 69% > ATK 30%; guia/medido 80%
+- **Medido (só dano):** Woodpecker Electro + Branch & Blade Song; mains 4: Taxa Crít., Dano Crít. · 5: Physical (dano), PEN Ratio · 6: ATK%, Impacto; substats Taxa Crít. 100% > Dano Crít. 86% > ATK% 68% > ATK 29%; guia/medido 80%
 - **Energia:** EX custa 25 (energy); golpes devolvem básico 4,8 · esquiva 3,1 · assistência 3,1; marcas: special_resource_positive_reviews, conditional_0_cost
 - **Daze (× Impacto):** básico 3.37 · EX 3.55 · esquiva 3.46 · assistência 8.99; rotação de 30 s: 2.5 básicos, 1.5 EX, 0 esquivas, 1.5 assistências
-- **Na calibração (build de exemplo):** nota S (93%); Regen. 1,2/s, Impacto 209,4; EX sustentados 100%; tempo atordoado 30%; disco 4/6 do benchmark: Taxa Crít./Impacto
+- **Na calibração (build de exemplo):** nota S+ (98%); Regen. 1,2/s, Impacto 209,4; EX sustentados 100%; tempo atordoado 30%; disco 4/6 do benchmark: Taxa Crít./Impacto
 
 ## Ju Fufu
 
@@ -840,7 +840,7 @@ Atordoamento · Fogo · S-Rank · facção YunkuiSummit · papel na rotação: *
 - **Medido (só dano):** Woodpecker Electro + Inferno Metal; mains 4: Taxa Crít., ATK% · 5: Fire (dano), PEN Ratio · 6: ATK%, Impacto; substats Taxa Crít. 100% > Dano Crít. 97% > ATK% 83% > ATK 36%; guia/medido 77%
 - **Energia:** sem limite (sem dados)
 - **Daze (× Impacto):** básico 4.08 · EX 5.17 · esquiva 2.52 · assistência 6.88; rotação de 30 s: 0 básicos, 1 EX, 0 esquivas, 1.5 assistências
-- **Na calibração (build de exemplo):** nota S+ (96%); Regen. 1,4/s, Impacto 168,0; tempo atordoado 31%; disco 4/6 do benchmark: Taxa Crít./ATK%
+- **Na calibração (build de exemplo):** nota S+ (97%); Regen. 1,4/s, Impacto 168,0; tempo atordoado 31%; disco 4/6 do benchmark: Taxa Crít./ATK%
 
 ## Koleda
 
@@ -862,7 +862,7 @@ Atordoamento · Fogo · S-Rank · facção BelebogHeavyIndustries · papel na ro
 - **Medido (só dano):** Woodpecker Electro + Inferno Metal; mains 4: Taxa Crít., ATK% · 5: Fire (dano), PEN Ratio · 6: ATK%, Regen.; substats Dano Crít. 100% > ATK% 95% > Taxa Crít. 84% > ATK 43%; guia/medido 74%
 - **Energia:** EX custa 60 (energy); golpes devolvem básico 15,5 · esquiva 6,3 · assistência 6,3
 - **Daze (× Impacto):** básico 6.79 · EX 7.42 · esquiva 4.34 · assistência 8.59; rotação de 30 s: 2.5 básicos, 1.5 EX, 0 esquivas, 1.5 assistências
-- **Na calibração (build de exemplo):** nota S+ (97%); Regen. 1,2/s, Impacto 228,3; EX sustentados 93%; tempo atordoado 33%; disco 4/6 do benchmark: Taxa Crít./Impacto
+- **Na calibração (build de exemplo):** nota S+ (99%); Regen. 1,2/s, Impacto 228,3; EX sustentados 93%; tempo atordoado 33%; disco 4/6 do benchmark: Taxa Crít./Impacto
 
 ## Lighter
 
@@ -884,7 +884,7 @@ Atordoamento · Fogo · S-Rank · facção SonsOfCalydon · papel na rotação: 
 - **Medido (só dano):** Woodpecker Electro + Puffer Electro; mains 4: Taxa Crít., ATK% · 5: PEN Ratio, ATK% · 6: ATK%, Impacto; substats Taxa Crít. 100% > Dano Crít. 90% > ATK% 84% > PEN 38%; guia/medido 75%
 - **Energia:** EX custa 40 (energy); golpes devolvem básico 10,5 · esquiva 1,9 · assistência 2,3
 - **Daze (× Impacto):** básico 4.69 · EX 6.06 · esquiva 2.53 · assistência 6.81; rotação de 30 s: 2.5 básicos, 1.5 EX, 0 esquivas, 1.5 assistências
-- **Na calibração (build de exemplo):** nota A (84%); Regen. 1,2/s, Impacto 632,3; EX sustentados 100%; tempo atordoado 48%; disco 4/6 do benchmark: Taxa Crít./Impacto
+- **Na calibração (build de exemplo):** nota S+ (98%); Regen. 1,2/s, Impacto 632,3; EX sustentados 100%; tempo atordoado 48%; disco 4/6 do benchmark: Taxa Crít./Impacto
 
 ## Lycaon
 
@@ -913,7 +913,7 @@ Atordoamento · Gelo · S-Rank · facção VictoriaHousekeepingCo · papel na ro
 Atordoamento · Éter · S-Rank · facção AngelsOfDelusion · papel na rotação: **Atordoador em campo**
 
 - **Stats base (nível 60):** HP 8374 · ATK 672 · DEF 623 · Impacto 120 · Maestria 90 · Prof. 93 · Regen. 1.2; núcleo: ATK 75, Anommas (dano) 36
-- **Kit:** preset à mão (aproximada, buffs de time, golpes extras); resumo do preset: Atordoadora Etérea de time de Anomalia. A passiva central dá Proficiência; os Abloom do Vibrato dependem do time e ficam de fora. Mindscapes do Prydwen: M1 RES de todos os atributos do inimigo -18%, M4 Proficiência +40. Golpe extra no combo dela: o Abloom do M6 (800% da Corrupção + 25% por stack de Vibrato: Modified, com 4 stacks). Fora: o +30% de atordoamento do M2 (o valor base do adicional não está no preset), o Disorder Polarity do M2 e o Abloom do M6 quando é uma anomalia de outro atributo ou de um colega.
+- **Kit:** preset à mão (aproximada, buffs de time, golpes extras); resumo do preset: Atordoadora Etérea de time de Anomalia. A passiva central dá Proficiência; os Abloom do Vibrato dependem do time e ficam de fora. Núcleo: Impacto +1 por ponto de Maestria inicial acima de 110 (sem teto, confirmado em 14/11/2026). Mindscapes do Prydwen: M1 RES de todos os atributos do inimigo -18%, M4 Proficiência +40. Golpe extra no combo dela: o Abloom do M6 (800% da Corrupção + 25% por stack de Vibrato: Modified, com 4 stacks). Fora: o +30% de atordoamento do M2 (o valor base do adicional não está no preset), o Disorder Polarity do M2 e o Abloom do M6 quando é uma anomalia de outro atributo ou de um colega.
 - **Combo padrão (nível 12):** Ultimate ×0.5 (4204%); Chain Attack ×1 (1597%); EX Special Attack ×1.5 (1067%); Basic Attack ×2.5 (1994%); Dodge Counter ×0 (711%); Assist Follow-Up ×1.5 (1073%)
 - **W-Engine:** padrão Neon Fantasies (anomMas_); Prydwen: Neon Fantasies S1 100% · Hellfire Gears S1 99% · The Simmering Pot S5 95% · Precious Fossilized Core S5 102%
 - **Time de referência:** Miyabi + Yuzuha (regra própria); times do guia 3.3: Miyabi + Yuzuha; Aria + Sunna; Promeia + Yuzuha
@@ -926,7 +926,7 @@ Atordoamento · Éter · S-Rank · facção AngelsOfDelusion · papel na rotaç�
 - **Medido (só dano):** Branch & Blade Song + Woodpecker Electro; mains 4: Taxa Crít., Dano Crít. · 5: Ether (dano), PEN Ratio · 6: ATK%, Impacto; substats Taxa Crít. 100% > Dano Crít. 97% > ATK% 68% > PEN 31%; guia/medido 68%
 - **Energia:** EX custa 40 (energy); golpes devolvem básico 13,2 · esquiva 3,1 · assistência 3,1; marcas: special_resource_downbeats, conditional_0_cost
 - **Daze (× Impacto):** básico 5.05 · EX 6.22 · esquiva 3.85 · assistência 10.07; rotação de 30 s: 2.5 básicos, 1.5 EX, 0 esquivas, 1.5 assistências
-- **Na calibração (build de exemplo):** nota SS (103%); Regen. 1,2/s, Impacto 120,0; EX sustentados 100%; tempo atordoado 24%; disco 4/6 do benchmark: Prof./Maestria
+- **Na calibração (build de exemplo):** nota SS (103%); Regen. 1,2/s, Impacto 221,7; EX sustentados 100%; tempo atordoado 31%; disco 4/6 do benchmark: Prof./Maestria
 
 ## Norma
 
@@ -946,7 +946,7 @@ Atordoamento · Fogo · S-Rank · facção RoscaeliferExternalStrategyDepartment
 - **Medido (só dano):** Woodpecker Electro + Branch & Blade Song; mains 4: Taxa Crít., Dano Crít. · 5: Fire (dano), PEN Ratio · 6: ATK%, Impacto; substats Taxa Crít. 100% > Dano Crít. 55% > ATK% 42% > ATK 18%; guia/medido 84%
 - **Energia:** EX custa 40 (energy); golpes devolvem básico 13,2 · esquiva 3,1 · assistência 3,1; marcas: optional_hold_drain, special_resource_preheated_chamber
 - **Daze (× Impacto):** básico 2.47 · EX 2.17 · esquiva 3.45 · assistência 9.07; rotação de 30 s: 2.5 básicos, 1.5 EX, 0 esquivas, 1.5 assistências
-- **Na calibração (build de exemplo):** nota S+ (96%); Regen. 1,2/s, Impacto 155,1; EX sustentados 100%; tempo atordoado 25%; disco 4/6 do benchmark: Taxa Crít./Impacto
+- **Na calibração (build de exemplo):** nota S+ (98%); Regen. 1,2/s, Impacto 155,1; EX sustentados 100%; tempo atordoado 25%; disco 4/6 do benchmark: Taxa Crít./Impacto
 
 ## Pulchra
 
@@ -990,7 +990,7 @@ Atordoamento · Elétrico · S-Rank · facção CriminalInvestigationSpecialResp
 - **Medido (só dano):** Woodpecker Electro + Branch & Blade Song; mains 4: Taxa Crít., Dano Crít. · 5: Electric (dano), PEN Ratio · 6: ATK%, Impacto; substats Dano Crít. 100% > Taxa Crít. 99% > ATK% 70% > PEN 33%; guia/medido 78%
 - **Energia:** sem limite (sem dados)
 - **Daze (× Impacto):** básico 9.80 · EX 0.38 · esquiva 2.86 · assistência 7.93; rotação de 30 s: 2.5 básicos, 1.5 EX, 0 esquivas, 1.5 assistências
-- **Na calibração (build de exemplo):** nota S (95%); Regen. 1,2/s, Impacto 233,7; tempo atordoado 30%; disco 4/6 do benchmark: Taxa Crít./Impacto
+- **Na calibração (build de exemplo):** nota S+ (97%); Regen. 1,2/s, Impacto 233,7; tempo atordoado 30%; disco 4/6 do benchmark: Taxa Crít./Impacto
 
 ## Roxy
 
@@ -1012,7 +1012,7 @@ Atordoamento · Vento · S-Rank · facção RoscaeliferExternalStrategyDepartmen
 - **Medido (só dano):** Woodpecker Electro + Branch & Blade Song; mains 4: Taxa Crít., Dano Crít. · 5: Wind (dano), PEN Ratio · 6: ATK%, Regen.; substats Dano Crít. 100% > Taxa Crít. 98% > ATK% 78% > ATK 34%; guia/medido 85%
 - **Energia:** EX custa 25 (energy); golpes devolvem básico 13,2 · esquiva 3,1 · assistência 3,1; marcas: continuous_drain, special_resource_wind_energy
 - **Daze (× Impacto):** básico 7.18 · EX 7.55 · esquiva 4.21 · assistência 10.96; rotação de 30 s: 2.5 básicos, 1.5 EX, 0 esquivas, 1.5 assistências
-- **Na calibração (build de exemplo):** nota S (92%); Regen. 2,6/s, Impacto 157,6; EX sustentados 100%; tempo atordoado 33%; disco 4/6 do benchmark: Taxa Crít./Regen.
+- **Na calibração (build de exemplo):** nota S+ (98%); Regen. 2,6/s, Impacto 157,6; EX sustentados 100%; tempo atordoado 33%; disco 4/6 do benchmark: Taxa Crít./Regen.
 
 ## Trigger
 
@@ -1034,7 +1034,7 @@ Atordoamento · Elétrico · S-Rank · facção NewEriduDefenseForce · papel na
 - **Medido (só dano):** Thunder Metal + Woodpecker Electro; mains 4: Dano Crít., ATK% · 5: Electric (dano), PEN Ratio · 6: ATK%, Regen.; substats Taxa Crít. 100% > Dano Crít. 87% > ATK% 79% > ATK 34%; guia/medido 76%
 - **Energia:** EX custa 60 (energy); golpes devolvem básico 14,2 · esquiva 2,8 · assistência 2,8
 - **Daze (× Impacto):** básico 4.26 · EX 6.49 · esquiva 2.92 · assistência 8.99; rotação de 30 s: 0 básicos, 1 EX, 0 esquivas, 1.5 assistências
-- **Na calibração (build de exemplo):** nota S+ (96%); Regen. 1,2/s, Impacto 185,5; EX sustentados 67%; tempo atordoado 34%; disco 4/6 do benchmark: Taxa Crít./Impacto
+- **Na calibração (build de exemplo):** nota S+ (98%); Regen. 1,2/s, Impacto 185,5; EX sustentados 67%; tempo atordoado 34%; disco 4/6 do benchmark: Taxa Crít./Impacto
 
 ## Astra Yao
 
@@ -1208,7 +1208,7 @@ Suporte · Físico · S-Rank · facção SpookShack · papel na rotação: **Sup
 - **Medido (só dano):** Branch & Blade Song + Woodpecker Electro; mains 4: Taxa Crít., ATK% · 5: Physical (dano), PEN Ratio · 6: ATK%, Impacto; substats Taxa Crít. 100% > Dano Crít. 97% > ATK% 97% > ATK 42%; guia/medido 89%
 - **Energia:** EX custa 60 (energy); golpes devolvem básico 14,7 · esquiva 4,2 · assistência 2,0
 - **Daze (× Impacto):** básico 6.76 · EX 6.32 · esquiva 3.58 · assistência 8.22; rotação de 30 s: 0 básicos, 1 EX, 0 esquivas, 1.5 assistências
-- **Na calibração (build de exemplo):** nota S (91%); Regen. 1,9/s, Impacto 86,0; EX sustentados 100%; tempo atordoado 21%; disco 4/6 do benchmark: ATK%/ATK%
+- **Na calibração (build de exemplo):** nota S+ (95%); Regen. 1,9/s, Impacto 86,0; EX sustentados 100%; tempo atordoado 29%; disco 4/6 do benchmark: ATK%/ATK%
 
 ## Ben
 
@@ -1252,7 +1252,7 @@ Defesa · Físico · S-Rank · facção SonsOfCalydon · papel na rotação: **S
 - **Medido (só dano):** Fanged Metal + Woodpecker Electro; mains 4: Taxa Crít., Dano Crít. · 5: PEN Ratio, Physical (dano) · 6: ATK%, Impacto; substats Taxa Crít. 100% > Dano Crít. 90% > ATK% 57% > PEN 36%; guia/medido 72%
 - **Energia:** sem limite (sem dados)
 - **Daze (× Impacto):** básico 9.52 · EX 4.34 · esquiva 2.62 · assistência 9.42; rotação de 30 s: 0 básicos, 1 EX, 0 esquivas, 1.5 assistências
-- **Na calibração (build de exemplo):** nota S+ (97%); Regen. 1,2/s, Impacto 209,6; tempo atordoado 23%; disco 4/6 do benchmark: Taxa Crít./Impacto
+- **Na calibração (build de exemplo):** nota S+ (98%); Regen. 1,2/s, Impacto 209,6; tempo atordoado 23%; disco 4/6 do benchmark: Taxa Crít./Impacto
 
 ## Pan Yinhu
 

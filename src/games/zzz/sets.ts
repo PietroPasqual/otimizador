@@ -187,9 +187,9 @@ const RAW: Raw[] = [
   {
     key: 'ProtoPunk',
     two: {},
-    four: [{ stat: 'dmg_', value: 0.15, scope: 'self', control: 'ProtoPunk.assist' }],
-    controls: [toggle('ProtoPunk.assist', 'Assistência defensiva/evasiva (Dano +15%)')],
-    fourSummary: 'Dano +15% após Assistência defensiva ou evasiva.',
+    four: [{ stat: 'dmg_', value: 0.15, scope: 'team', control: 'ProtoPunk.assist' }],
+    controls: [toggle('ProtoPunk.assist', 'Assistência defensiva/evasiva (Dano +15%, time)')],
+    fourSummary: 'Time: Dano +15% por 10 s depois que qualquer membro aciona uma Assistência defensiva ou evasiva (efeitos de mesmo nome não acumulam).',
   },
   {
     key: 'PufferElectro',
