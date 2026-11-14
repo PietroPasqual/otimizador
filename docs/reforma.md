@@ -63,3 +63,15 @@ Dados do dono do projeto (`data/exVariants.json`, `scripts/build-ex-variants.py`
 - **Banyue:** EX pago com Adrenalina (sem limite de energia); só os dados dos 6 EX ficam guardados.
 - **Cadeia e Ultimate** dos 6 conferem com o combo do ZO; o Daze deles não soma na barra (acontecem na janela de atordoamento).
 - Efeito na calibração: só a Phoenix muda de faixa (SSS+ 124% → SSS 114%); o tempo atordoado sobe em Dialyn (27% → 30%), Velina (18% → 20%) e Phoenix (12% → 18%).
+
+## EX segurado: Cissia, Norma e Severian (dados guardados, modelo = tap)
+
+Dados do dono do projeto (nível 12). O padrão de rotação dos guias é **tap (0 hits/segundos extras)**, que é o que o avaliador já modela; segurar só entra como despejo de energia que sobra. Por isso **nenhuma nota muda**.
+
+| Agente | EX base | Ao segurar | Custo extra | Extra (Lv. 12) |
+|---|---|---|---|---|
+| Cissia | Venomous Bite, 65 (devolve 5): 1.339,0% / Daze 544,7% | até 3 golpes | 20 / golpe (máx. +60) | 401,7% / Daze 163,3% por golpe, +1 Venom |
+| Norma | En-Nah Barrage, 40: 411,1% / 216,5% + ogiva | até 2 s | 20 / s (máx. +40) | 261,5% / 141,2% por s (+ogiva/s: 392,8% / 212,4% Armor-Piercing, 433,4% / 169,9% High-Explosive) |
+| Severian | Swiftwind Rupture, 40: 1.132,5% / 554,1% | canaliza (exige ≥ 80) | até +40 | Wind Blade Max 818,4% / 382,5%, +1 Shadowflash |
+
+Uso em 30 s: Cissia 0 golpes fora do Stun (1 a 3 só com energia sobrando no Stun); Norma 0 s; Severian 0 s.
