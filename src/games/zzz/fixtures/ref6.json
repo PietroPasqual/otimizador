@@ -1,0 +1,186 @@
+{
+  "source": "Builds de referência construídas a partir das metas e recomendações do Prydwen (separadas dos UIDs reais)",
+  "purpose": "Validar o eixo de Valor no time (45%), metas de Impacto/ER/Taxa e discos para Stunner, Suporte e Defesa sem alterar o conjunto de 12 builds reais de UID.",
+  "builds": [
+    {
+      "tag": "reference-validation",
+      "agent": "Trigger",
+      "specialty": "Stun",
+      "attribute": "Electric",
+      "level": 60,
+      "core": "F",
+      "mindscape": 0,
+      "wEngine": {
+        "name": "Spectral Gaze",
+        "rank": "S",
+        "level": 60,
+        "phase": 1,
+        "substat": "CRIT Rate 24.0%"
+      },
+      "sets": {
+        "fourPiece": "King of the Summit",
+        "twoPiece": "Woodpecker Electro"
+      },
+      "discs": [
+        { "slot": 1, "main": "HP", "substats": [ { "stat": "CRIT Rate", "value": 4.8, "rolls": 2 }, { "stat": "CRIT DMG", "value": 9.6, "rolls": 2 }, { "stat": "ATK%", "value": 6.0, "rolls": 2 } ] },
+        { "slot": 2, "main": "ATK", "substats": [ { "stat": "CRIT Rate", "value": 4.8, "rolls": 2 }, { "stat": "CRIT DMG", "value": 14.4, "rolls": 3 }, { "stat": "ATK%", "value": 3.0, "rolls": 1 } ] },
+        { "slot": 3, "main": "DEF", "substats": [ { "stat": "CRIT Rate", "value": 4.8, "rolls": 2 }, { "stat": "CRIT DMG", "value": 9.6, "rolls": 2 }, { "stat": "ATK%", "value": 6.0, "rolls": 2 } ] },
+        { "slot": 4, "main": "CRIT Rate 24.0%", "substats": [ { "stat": "CRIT DMG", "value": 9.6, "rolls": 2 }, { "stat": "ATK%", "value": 9.0, "rolls": 3 } ] },
+        { "slot": 5, "main": "ATK 30.0%", "substats": [ { "stat": "CRIT Rate", "value": 2.4, "rolls": 1 }, { "stat": "CRIT DMG", "value": 9.6, "rolls": 2 }, { "stat": "PEN", "value": 18, "rolls": 2 } ] },
+        { "slot": 6, "main": "Impact 18.0%", "substats": [ { "stat": "CRIT Rate", "value": 2.4, "rolls": 1 }, { "stat": "CRIT DMG", "value": 9.6, "rolls": 2 }, { "stat": "ATK%", "value": 6.0, "rolls": 2 } ] }
+      ],
+      "usefulRollsSummary": { "critRate": 8, "critDmg": 13, "atkPct": 10, "pen": 2, "primaryTotal": 31 },
+      "expectedCalibrationRule": "Bate ~90% Taxa CRIT para maximizar +75% Aftershock Daze e King of the Summit; deve pontuar perto do benchmark (~100%) no eixo de Valor no time + Aftershock."
+    },
+    {
+      "tag": "reference-validation",
+      "agent": "Nangong Yu",
+      "specialty": "Stun",
+      "attribute": "Ether",
+      "level": 60,
+      "core": "F",
+      "mindscape": 0,
+      "wEngine": {
+        "name": "Neon Fantasies",
+        "rank": "S",
+        "level": 60,
+        "phase": 1,
+        "substat": "Anomaly Mastery 30.0%"
+      },
+      "sets": {
+        "fourPiece": "Phaethon's Melody",
+        "twoPiece": "Freedom Blues"
+      },
+      "discs": [
+        { "slot": 1, "main": "HP", "substats": [ { "stat": "Anomaly Proficiency", "value": 27, "rolls": 3 }, { "stat": "ATK%", "value": 6.0, "rolls": 2 } ] },
+        { "slot": 2, "main": "ATK", "substats": [ { "stat": "Anomaly Proficiency", "value": 27, "rolls": 3 }, { "stat": "ATK%", "value": 9.0, "rolls": 3 } ] },
+        { "slot": 3, "main": "DEF", "substats": [ { "stat": "Anomaly Proficiency", "value": 18, "rolls": 2 }, { "stat": "ATK%", "value": 9.0, "rolls": 3 }, { "stat": "PEN", "value": 9, "rolls": 1 } ] },
+        { "slot": 4, "main": "Anomaly Proficiency 92", "substats": [ { "stat": "ATK%", "value": 9.0, "rolls": 3 }, { "stat": "PEN", "value": 18, "rolls": 2 } ] },
+        { "slot": 5, "main": "Ether DMG 30.0%", "substats": [ { "stat": "Anomaly Proficiency", "value": 27, "rolls": 3 }, { "stat": "ATK%", "value": 6.0, "rolls": 2 } ] },
+        { "slot": 6, "main": "Anomaly Mastery 30.0%", "substats": [ { "stat": "Anomaly Proficiency", "value": 27, "rolls": 3 }, { "stat": "ATK%", "value": 6.0, "rolls": 2 } ] }
+      ],
+      "usefulRollsSummary": { "anomalyProficiency": 14, "atkPct": 15, "pen": 3, "primaryTotal": 29 },
+      "expectedCalibrationRule": "Stunner híbrida de Anomalia com 29 rolls; valida conversão de Maestria > 110 em Impacto + Valor no time com Polarity Disorder/Abloom."
+    },
+    {
+      "tag": "reference-validation",
+      "agent": "Roxy",
+      "specialty": "Stun",
+      "attribute": "Wind",
+      "level": 60,
+      "core": "F",
+      "mindscape": 0,
+      "wEngine": {
+        "name": "Hellfire Gears",
+        "rank": "S",
+        "level": 60,
+        "phase": 1,
+        "substat": "Impact 18.0%"
+      },
+      "sets": {
+        "fourPiece": "King of the Summit",
+        "twoPiece": "Swing Jazz"
+      },
+      "discs": [
+        { "slot": 1, "main": "HP", "substats": [ { "stat": "CRIT Rate", "value": 7.2, "rolls": 3 }, { "stat": "CRIT DMG", "value": 9.6, "rolls": 2 }, { "stat": "ATK%", "value": 6.0, "rolls": 2 } ] },
+        { "slot": 2, "main": "ATK", "substats": [ { "stat": "CRIT Rate", "value": 7.2, "rolls": 3 }, { "stat": "CRIT DMG", "value": 9.6, "rolls": 2 }, { "stat": "ATK%", "value": 6.0, "rolls": 2 } ] },
+        { "slot": 3, "main": "DEF", "substats": [ { "stat": "CRIT Rate", "value": 7.2, "rolls": 3 }, { "stat": "CRIT DMG", "value": 9.6, "rolls": 2 }, { "stat": "ATK%", "value": 3.0, "rolls": 1 } ] },
+        { "slot": 4, "main": "CRIT Rate 24.0%", "substats": [ { "stat": "CRIT DMG", "value": 9.6, "rolls": 2 }, { "stat": "ATK%", "value": 9.0, "rolls": 3 } ] },
+        { "slot": 5, "main": "Wind DMG 30.0%", "substats": [ { "stat": "CRIT Rate", "value": 7.2, "rolls": 3 }, { "stat": "CRIT DMG", "value": 9.6, "rolls": 2 } ] },
+        { "slot": 6, "main": "Energy Regen 60.0%", "substats": [ { "stat": "CRIT Rate", "value": 7.2, "rolls": 3 }, { "stat": "ATK%", "value": 6.0, "rolls": 2 } ] }
+      ],
+      "usefulRollsSummary": { "critRate": 15, "critDmg": 10, "atkPct": 10, "primaryTotal": 35 },
+      "expectedCalibrationRule": "Valida a meta de ER 2.88+ e Taxa CRIT próxima de 100% para buff de CRIT DMG (+40%) / Laceração (+20% para Armorer)."
+    },
+    {
+      "tag": "reference-validation",
+      "agent": "Sunna",
+      "specialty": "Support",
+      "attribute": "Physical",
+      "level": 60,
+      "core": "F",
+      "mindscape": 0,
+      "wEngine": {
+        "name": "Thoughtbop",
+        "rank": "S",
+        "level": 60,
+        "phase": 1,
+        "substat": "Energy Regen 60.0%"
+      },
+      "sets": {
+        "fourPiece": "Moonlight Lullaby",
+        "twoPiece": "Swing Jazz"
+      },
+      "discs": [
+        { "slot": 1, "main": "HP", "substats": [ { "stat": "ATK%", "value": 9.0, "rolls": 3 }, { "stat": "ATK", "value": 38, "rolls": 2 }, { "stat": "CRIT Rate", "value": 4.8, "rolls": 2 } ] },
+        { "slot": 2, "main": "ATK", "substats": [ { "stat": "ATK%", "value": 9.0, "rolls": 3 }, { "stat": "CRIT Rate", "value": 4.8, "rolls": 2 }, { "stat": "CRIT DMG", "value": 9.6, "rolls": 2 } ] },
+        { "slot": 3, "main": "DEF", "substats": [ { "stat": "ATK%", "value": 9.0, "rolls": 3 }, { "stat": "ATK", "value": 38, "rolls": 2 }, { "stat": "CRIT DMG", "value": 4.8, "rolls": 1 } ] },
+        { "slot": 4, "main": "ATK 30.0%", "substats": [ { "stat": "ATK", "value": 57, "rolls": 3 }, { "stat": "CRIT Rate", "value": 4.8, "rolls": 2 } ] },
+        { "slot": 5, "main": "ATK 30.0%", "substats": [ { "stat": "ATK", "value": 38, "rolls": 2 }, { "stat": "CRIT Rate", "value": 4.8, "rolls": 2 }, { "stat": "CRIT DMG", "value": 9.6, "rolls": 2 } ] },
+        { "slot": 6, "main": "Energy Regen 60.0%", "substats": [ { "stat": "ATK%", "value": 9.0, "rolls": 3 }, { "stat": "ATK", "value": 38, "rolls": 2 } ] }
+      ],
+      "usefulRollsSummary": { "atkPct": 12, "atkFlat": 11, "critRate": 8, "critDmg": 5, "primaryTotal": 23 },
+      "expectedCalibrationRule": "Suporte pura de ATQ% + ER (Thoughtbop + 4p Moonlight Lullaby); deve validar Valor no time com Ye Shunguang/Atacantes."
+    },
+    {
+      "tag": "reference-validation",
+      "agent": "Caesar King",
+      "specialty": "Defense",
+      "attribute": "Physical",
+      "level": 60,
+      "core": "F",
+      "mindscape": 0,
+      "wEngine": {
+        "name": "Tusks of Fury",
+        "rank": "S",
+        "level": 60,
+        "phase": 1,
+        "substat": "Impact 18.0%"
+      },
+      "sets": {
+        "fourPiece": "Proto Punk",
+        "twoPiece": "Shockstar Disco"
+      },
+      "discs": [
+        { "slot": 1, "main": "HP", "substats": [ { "stat": "ATK%", "value": 6.0, "rolls": 2 }, { "stat": "CRIT Rate", "value": 4.8, "rolls": 2 }, { "stat": "CRIT DMG", "value": 9.6, "rolls": 2 } ] },
+        { "slot": 2, "main": "ATK", "substats": [ { "stat": "ATK%", "value": 6.0, "rolls": 2 }, { "stat": "CRIT Rate", "value": 4.8, "rolls": 2 }, { "stat": "CRIT DMG", "value": 9.6, "rolls": 2 } ] },
+        { "slot": 3, "main": "DEF", "substats": [ { "stat": "ATK%", "value": 9.0, "rolls": 3 }, { "stat": "CRIT Rate", "value": 2.4, "rolls": 1 }, { "stat": "CRIT DMG", "value": 9.6, "rolls": 2 } ] },
+        { "slot": 4, "main": "ATK 30.0%", "substats": [ { "stat": "CRIT Rate", "value": 7.2, "rolls": 3 }, { "stat": "CRIT DMG", "value": 4.8, "rolls": 1 } ] },
+        { "slot": 5, "main": "Physical DMG 30.0%", "substats": [ { "stat": "ATK%", "value": 6.0, "rolls": 2 }, { "stat": "CRIT Rate", "value": 4.8, "rolls": 2 } ] },
+        { "slot": 6, "main": "Impact 18.0%", "substats": [ { "stat": "ATK%", "value": 6.0, "rolls": 2 }, { "stat": "CRIT Rate", "value": 4.8, "rolls": 2 }, { "stat": "CRIT DMG", "value": 9.6, "rolls": 2 } ] }
+      ],
+      "usefulRollsSummary": { "atkPct": 11, "critRate": 12, "critDmg": 9, "primaryTotal": 32 },
+      "expectedCalibrationRule": "Defensiva avaliada por Valor no time (D6 Impacto + 4p Proto Punk + Tusks of Fury); valida também ativação de Defensive Assist."
+    },
+    {
+      "tag": "reference-validation",
+      "agent": "Zhao",
+      "specialty": "Defense",
+      "attribute": "Ice",
+      "level": 60,
+      "core": "F",
+      "mindscape": 0,
+      "wEngine": {
+        "name": "Original Transmorpher",
+        "rank": "A",
+        "level": 60,
+        "phase": 5,
+        "substat": "HP 25.0%"
+      },
+      "sets": {
+        "fourPiece": "Bunny in Wonderland",
+        "twoPiece": "Swing Jazz"
+      },
+      "discs": [
+        { "slot": 1, "main": "HP", "substats": [ { "stat": "HP%", "value": 9.0, "rolls": 3 }, { "stat": "HP", "value": 224, "rolls": 2 }, { "stat": "ATK%", "value": 3.0, "rolls": 1 } ] },
+        { "slot": 2, "main": "ATK", "substats": [ { "stat": "HP%", "value": 9.0, "rolls": 3 }, { "stat": "HP", "value": 224, "rolls": 2 }, { "stat": "CRIT Rate", "value": 4.8, "rolls": 2 } ] },
+        { "slot": 3, "main": "DEF", "substats": [ { "stat": "HP%", "value": 9.0, "rolls": 3 }, { "stat": "HP", "value": 112, "rolls": 1 }, { "stat": "CRIT DMG", "value": 9.6, "rolls": 2 } ] },
+        { "slot": 4, "main": "HP 30.0%", "substats": [ { "stat": "HP", "value": 224, "rolls": 2 }, { "stat": "ATK%", "value": 6.0, "rolls": 2 } ] },
+        { "slot": 5, "main": "HP 30.0%", "substats": [ { "stat": "HP", "value": 224, "rolls": 2 }, { "stat": "CRIT Rate", "value": 4.8, "rolls": 2 } ] },
+        { "slot": 6, "main": "Energy Regen 60.0%", "substats": [ { "stat": "HP%", "value": 9.0, "rolls": 3 }, { "stat": "HP", "value": 112, "rolls": 1 } ] }
+      ],
+      "usefulRollsSummary": { "hpPct": 15, "hpFlat": 10, "primaryTotal": 15 },
+      "expectedCalibrationRule": "Defensiva de HP% + ER (4p Bunny in Wonderland) no time Ye Shunguang + Sunna; valida teto de energia (52%) e buff de HP."
+    }
+  ]
+}

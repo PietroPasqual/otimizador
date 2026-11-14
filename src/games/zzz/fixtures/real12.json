@@ -1,0 +1,590 @@
+{
+  "source": "Enka.Network (consultado em 2026-11-14)",
+  "profiles": [
+    "https://enka.network/zzz/1000072827/",
+    "https://enka.network/zzz/1000125532/"
+  ],
+  "notes": [
+    "Nível do núcleo assumido como F (60/60) com base nos stats base exibidos na Enka.",
+    "Os substats listados por disco são os substats ofensivos/úteis extraídos da Enka (eventuais substats defensivos/irrelevantess como DEF/PV planos sem impacto foram omitidos na leitura).",
+    "Conversão de rolls em ZZZ: Taxa CRIT = 2.4%, Dano CRIT = 4.8%, ATQ%/PV% = 3.0%, Prof. Anomalia = 9, PEN plano = 9, ATQ plano = 19, PV plano = 112."
+  ],
+  "builds": [
+    {
+      "uid": "1000072827",
+      "player": "Pietro",
+      "interKnotLevel": 59,
+      "agent": "Ye Shunguang",
+      "specialty": "Attack",
+      "attribute": "Physical",
+      "level": 60,
+      "core": "F",
+      "mindscape": 0,
+      "wEngine": {
+        "name": "The Brimstone",
+        "ptName": "O Enxofre",
+        "rank": "S",
+        "level": 50,
+        "phase": 2,
+        "baseAtk": 570,
+        "substat": "ATK 26.4%"
+      },
+      "sets": {
+        "fourPiece": "Canção das Ondas",
+        "twoPiece": "Branch & Blade Song"
+      },
+      "stats": {
+        "hp": 10670,
+        "atk": 3726,
+        "def": 865,
+        "critRate": 48.2,
+        "critDmg": 157.2,
+        "anomalyProficiency": 102,
+        "anomalyMastery": 94,
+        "penRatio": 0.0,
+        "pen": 36,
+        "impact": 83,
+        "energyRegen": 1.2,
+        "elementalDmgBonus": { "Physical": 10.0 }
+      },
+      "discs": [
+        { "slot": 1, "main": "HP", "substats": [ { "stat": "CRIT Rate", "value": 4.8, "rolls": 2 }, { "stat": "ATK%", "value": 6.0, "rolls": 2 }, { "stat": "CRIT DMG", "value": 14.4, "rolls": 3 }, { "stat": "Anomaly Proficiency", "value": 9, "rolls": 1 } ] },
+        { "slot": 2, "main": "ATK", "substats": [ { "stat": "CRIT Rate", "value": 2.4, "rolls": 1 }, { "stat": "ATK%", "value": 12.0, "rolls": 4 }, { "stat": "CRIT DMG", "value": 9.6, "rolls": 2 } ] },
+        { "slot": 3, "main": "DEF", "substats": [ { "stat": "CRIT Rate", "value": 7.2, "rolls": 3 }, { "stat": "ATK%", "value": 12.0, "rolls": 4 }, { "stat": "CRIT DMG", "value": 4.8, "rolls": 1 }, { "stat": "PEN", "value": 9, "rolls": 1 } ] },
+        { "slot": 4, "main": "CRIT DMG 48.0%", "substats": [ { "stat": "CRIT Rate", "value": 7.2, "rolls": 3 }, { "stat": "ATK%", "value": 6.0, "rolls": 2 } ] },
+        { "slot": 5, "main": "ATK 30.0%", "substats": [ { "stat": "CRIT DMG", "value": 9.6, "rolls": 2 }, { "stat": "ATK", "value": 19, "rolls": 1 }, { "stat": "PEN", "value": 27, "rolls": 3 } ] },
+        { "slot": 6, "main": "ATK 30.0%", "substats": [ { "stat": "CRIT Rate", "value": 7.2, "rolls": 3 }, { "stat": "CRIT DMG", "value": 4.8, "rolls": 1 }, { "stat": "HP%", "value": 6.0, "rolls": 2 } ] }
+      ],
+      "usefulRollsSummary": { "critRate": 12, "critDmg": 9, "atkPct": 12, "pen": 4, "atkFlat": 1, "primaryTotal": 33 },
+      "expectedCalibrationRule": "Deve ficar acima de Jane, Phoenix e Velina (16-17 rolls) na nota de qualidade de discos/dano proporcional ao teto da função."
+    },
+    {
+      "uid": "1000072827",
+      "player": "Pietro",
+      "interKnotLevel": 59,
+      "agent": "Jane Doe",
+      "specialty": "Anomaly",
+      "attribute": "Physical",
+      "level": 60,
+      "core": "F",
+      "mindscape": 1,
+      "wEngine": {
+        "name": "Sharpened Stinger",
+        "ptName": "Espinhaço Afiado",
+        "rank": "S",
+        "level": 60,
+        "phase": 1,
+        "baseAtk": 713,
+        "substat": "Anomaly Proficiency 90"
+      },
+      "sets": {
+        "fourPiece": "Fanged Metal",
+        "twoPiece": "Freedom Blues"
+      },
+      "stats": {
+        "hp": 11269,
+        "atk": 2157,
+        "def": 995,
+        "critRate": 17.0,
+        "critDmg": 74.0,
+        "anomalyProficiency": 434,
+        "anomalyMastery": 192,
+        "penRatio": 0.0,
+        "pen": 36,
+        "impact": 86,
+        "energyRegen": 1.2,
+        "elementalDmgBonus": { "Physical": 40.0 }
+      },
+      "discs": [
+        { "slot": 1, "main": "HP", "substats": [ { "stat": "Anomaly Proficiency", "value": 27, "rolls": 3 }, { "stat": "ATK", "value": 38, "rolls": 2 } ] },
+        { "slot": 2, "main": "ATK", "substats": [ { "stat": "Anomaly Proficiency", "value": 27, "rolls": 3 }, { "stat": "ATK%", "value": 6.0, "rolls": 2 }, { "stat": "CRIT DMG", "value": 9.6, "rolls": 2 }, { "stat": "PEN", "value": 9, "rolls": 1 } ] },
+        { "slot": 3, "main": "DEF", "substats": [ { "stat": "Anomaly Proficiency", "value": 27, "rolls": 3 }, { "stat": "CRIT Rate", "value": 7.2, "rolls": 3 }, { "stat": "ATK", "value": 19, "rolls": 1 } ] },
+        { "slot": 4, "main": "Anomaly Proficiency 92", "substats": [ { "stat": "CRIT DMG", "value": 9.6, "rolls": 2 }, { "stat": "PEN", "value": 27, "rolls": 3 } ] },
+        { "slot": 5, "main": "Physical DMG 30.0%", "substats": [ { "stat": "ATK%", "value": 6.0, "rolls": 2 }, { "stat": "CRIT DMG", "value": 4.8, "rolls": 1 } ] },
+        { "slot": 6, "main": "Anomaly Mastery 30.0%", "substats": [ { "stat": "Anomaly Proficiency", "value": 27, "rolls": 3 }, { "stat": "CRIT Rate", "value": 4.8, "rolls": 2 } ] }
+      ],
+      "usefulRollsSummary": { "anomalyProficiency": 12, "atkPct": 4, "atkFlat": 3, "pen": 4, "primaryTotal": 16 },
+      "expectedCalibrationRule": "Com apenas 16 rolls principais, deve pontuar abaixo de Ye Shunguang (33-35 rolls) e Alice/Evelyn (29 rolls)."
+    },
+    {
+      "uid": "1000072827",
+      "player": "Pietro",
+      "interKnotLevel": 59,
+      "agent": "Hoshimi Miyabi",
+      "specialty": "Anomaly",
+      "attribute": "Frost",
+      "level": 60,
+      "core": "F",
+      "mindscape": 1,
+      "wEngine": {
+        "name": "Hailstorm Shrine",
+        "ptName": "Santuário da Tormenta",
+        "rank": "S",
+        "level": 60,
+        "phase": 1,
+        "baseAtk": 743,
+        "substat": "CRIT Rate 24.0%"
+      },
+      "sets": {
+        "fourPiece": "Branch & Blade Song",
+        "twoPiece": "Woodpecker Electro"
+      },
+      "stats": {
+        "hp": 10670,
+        "atk": 2590,
+        "def": 997,
+        "critRate": 82.6,
+        "critDmg": 109.2,
+        "anomalyProficiency": 292,
+        "anomalyMastery": 116,
+        "penRatio": 0.0,
+        "pen": 36,
+        "impact": 86,
+        "energyRegen": 1.2,
+        "elementalDmgBonus": { "Ice": 30.0 }
+      },
+      "discs": [
+        { "slot": 1, "main": "HP", "substats": [ { "stat": "CRIT Rate", "value": 9.6, "rolls": 4 }, { "stat": "CRIT DMG", "value": 4.8, "rolls": 1 }, { "stat": "PEN", "value": 18, "rolls": 2 } ] },
+        { "slot": 2, "main": "ATK", "substats": [ { "stat": "CRIT Rate", "value": 4.8, "rolls": 2 }, { "stat": "ATK%", "value": 3.0, "rolls": 1 }, { "stat": "Anomaly Proficiency", "value": 18, "rolls": 2 } ] },
+        { "slot": 3, "main": "DEF", "substats": [ { "stat": "CRIT Rate", "value": 7.2, "rolls": 3 }, { "stat": "CRIT DMG", "value": 9.6, "rolls": 2 }, { "stat": "PEN", "value": 9, "rolls": 1 } ] },
+        { "slot": 4, "main": "CRIT Rate 24.0%", "substats": [ { "stat": "CRIT DMG", "value": 9.6, "rolls": 2 }, { "stat": "Anomaly Proficiency", "value": 18, "rolls": 2 } ] },
+        { "slot": 5, "main": "Ice DMG 30.0%", "substats": [ { "stat": "CRIT DMG", "value": 14.4, "rolls": 3 }, { "stat": "ATK%", "value": 6.0, "rolls": 2 }, { "stat": "ATK", "value": 19, "rolls": 1 } ] },
+        { "slot": 6, "main": "ATK 30.0%", "substats": [ { "stat": "CRIT Rate", "value": 4.8, "rolls": 2 }, { "stat": "PEN", "value": 18, "rolls": 2 }, { "stat": "Anomaly Proficiency", "value": 9, "rolls": 1 } ] }
+      ],
+      "usefulRollsSummary": { "critRate": 11, "critDmg": 8, "atkPct": 3, "anomalyProficiency": 5, "pen": 5, "primaryTotal": 22 },
+      "expectedCalibrationRule": "Híbrida CRIT+Anomalia com 22 rolls CRIT+ATQ%; deve ficar abaixo da Miyabi M6 (38 rolls) e de builds de 29-35 rolls."
+    },
+    {
+      "uid": "1000072827",
+      "player": "Pietro",
+      "interKnotLevel": 59,
+      "agent": "Remielle Dan",
+      "specialty": "Anomaly",
+      "attribute": "Lumiflux",
+      "level": 60,
+      "core": "F",
+      "mindscape": 0,
+      "wEngine": {
+        "name": "Ode of Resurrected Wings",
+        "ptName": "Ode à Ressurreição das Asas",
+        "rank": "S",
+        "level": 60,
+        "phase": 1,
+        "baseAtk": 743,
+        "substat": "ATK 36.0%"
+      },
+      "sets": {
+        "fourPiece": "Feathered Fate",
+        "twoPiece": "Freedom Blues"
+      },
+      "stats": {
+        "hp": 10131,
+        "atk": 4233,
+        "def": 930,
+        "critRate": 17.0,
+        "critDmg": 74.0,
+        "anomalyProficiency": 374,
+        "anomalyMastery": 115,
+        "penRatio": 0.0,
+        "pen": 0,
+        "impact": 83,
+        "energyRegen": 1.2,
+        "elementalDmgBonus": {}
+      },
+      "discs": [
+        { "slot": 1, "main": "HP", "substats": [ { "stat": "Anomaly Proficiency", "value": 27, "rolls": 3 }, { "stat": "ATK%", "value": 6.0, "rolls": 2 }, { "stat": "ATK", "value": 19, "rolls": 1 }, { "stat": "CRIT Rate", "value": 4.8, "rolls": 2 } ] },
+        { "slot": 2, "main": "ATK", "substats": [ { "stat": "Anomaly Proficiency", "value": 18, "rolls": 2 }, { "stat": "ATK%", "value": 6.0, "rolls": 2 }, { "stat": "CRIT Rate", "value": 4.8, "rolls": 2 }, { "stat": "CRIT DMG", "value": 9.6, "rolls": 2 } ] },
+        { "slot": 3, "main": "DEF", "substats": [ { "stat": "Anomaly Proficiency", "value": 27, "rolls": 3 }, { "stat": "ATK", "value": 57, "rolls": 3 }, { "stat": "CRIT Rate", "value": 2.4, "rolls": 1 }, { "stat": "CRIT DMG", "value": 4.8, "rolls": 1 } ] },
+        { "slot": 4, "main": "ATK 30.0%", "substats": [ { "stat": "Anomaly Proficiency", "value": 27, "rolls": 3 } ] },
+        { "slot": 5, "main": "ATK 30.0%", "substats": [ { "stat": "Anomaly Proficiency", "value": 18, "rolls": 2 }, { "stat": "ATK", "value": 57, "rolls": 3 }, { "stat": "CRIT DMG", "value": 9.6, "rolls": 2 } ] },
+        { "slot": 6, "main": "ATK 30.0%", "substats": [ { "stat": "Anomaly Proficiency", "value": 27, "rolls": 3 }, { "stat": "ATK", "value": 57, "rolls": 3 } ] }
+      ],
+      "usefulRollsSummary": { "anomalyProficiency": 16, "atkPct": 4, "atkFlat": 10, "primaryTotal": 20 },
+      "expectedCalibrationRule": "20 rolls principais (+10 ATQ plano); referência intermediária de Anomalia (acima de 16 rolls, abaixo de Alice 29 rolls)."
+    },
+    {
+      "uid": "1000072827",
+      "player": "Pietro",
+      "interKnotLevel": 59,
+      "agent": "Velina Airgid",
+      "specialty": "Anomaly",
+      "attribute": "Wind",
+      "level": 60,
+      "core": "F",
+      "mindscape": 0,
+      "wEngine": {
+        "name": "Boisterous Echoes",
+        "ptName": "Eco Rítmico",
+        "rank": "A",
+        "level": 60,
+        "phase": 5,
+        "baseAtk": 594,
+        "substat": "Anomaly Proficiency 75"
+      },
+      "sets": {
+        "fourPiece": "Wuthering Salon",
+        "twoPiece": "Swing Jazz"
+      },
+      "stats": {
+        "hp": 10894,
+        "atk": 2241,
+        "def": 913,
+        "critRate": 17.0,
+        "critDmg": 69.2,
+        "anomalyProficiency": 404,
+        "anomalyMastery": 112,
+        "penRatio": 0.0,
+        "pen": 63,
+        "impact": 86,
+        "energyRegen": 2.16,
+        "elementalDmgBonus": { "Wind": 40.0 }
+      },
+      "discs": [
+        { "slot": 1, "main": "HP", "substats": [ { "stat": "ATK%", "value": 6.0, "rolls": 2 }, { "stat": "Anomaly Proficiency", "value": 9, "rolls": 1 }, { "stat": "PEN", "value": 18, "rolls": 2 } ] },
+        { "slot": 2, "main": "ATK", "substats": [ { "stat": "Anomaly Proficiency", "value": 27, "rolls": 3 }, { "stat": "CRIT Rate", "value": 7.2, "rolls": 3 }, { "stat": "CRIT DMG", "value": 4.8, "rolls": 1 }, { "stat": "ATK%", "value": 3.0, "rolls": 1 } ] },
+        { "slot": 3, "main": "DEF", "substats": [ { "stat": "ATK%", "value": 12.0, "rolls": 4 }, { "stat": "ATK", "value": 38, "rolls": 2 }, { "stat": "Anomaly Proficiency", "value": 18, "rolls": 2 }, { "stat": "PEN", "value": 9, "rolls": 1 } ] },
+        { "slot": 4, "main": "Anomaly Proficiency 92", "substats": [ { "stat": "Anomaly Proficiency", "value": 18, "rolls": 2 }, { "stat": "ATK", "value": 57, "rolls": 3 }, { "stat": "CRIT Rate", "value": 4.8, "rolls": 2 } ] },
+        { "slot": 5, "main": "Wind DMG 30.0%", "substats": [ { "stat": "CRIT DMG", "value": 9.6, "rolls": 2 }, { "stat": "ATK", "value": 38, "rolls": 2 }, { "stat": "PEN", "value": 18, "rolls": 2 } ] },
+        { "slot": 6, "main": "Energy Regen 60.0%", "substats": [ { "stat": "Anomaly Proficiency", "value": 18, "rolls": 2 }, { "stat": "CRIT DMG", "value": 4.8, "rolls": 1 }, { "stat": "ATK", "value": 19, "rolls": 1 } ] }
+      ],
+      "usefulRollsSummary": { "anomalyProficiency": 10, "atkPct": 7, "atkFlat": 8, "pen": 5, "primaryTotal": 17 },
+      "expectedCalibrationRule": "Com 17 rolls principais e ER 2.16 (abaixo da meta 2.88), deve pontuar abaixo de Ye Shunguang (33-35 rolls)."
+    },
+    {
+      "uid": "1000072827",
+      "player": "Pietro",
+      "interKnotLevel": 59,
+      "agent": "Phoenix Reffaella",
+      "specialty": "Anomaly",
+      "attribute": "Fire",
+      "level": 60,
+      "core": "F",
+      "mindscape": 0,
+      "wEngine": {
+        "name": "Electro-Lip Gloss",
+        "ptName": "Batom Elétrico",
+        "rank": "A",
+        "level": 60,
+        "phase": 2,
+        "baseAtk": 594,
+        "substat": "Anomaly Proficiency 75"
+      },
+      "sets": {
+        "fourPiece": "Freedom Blues",
+        "twoPiece": "Phaethon's Melody"
+      },
+      "stats": {
+        "hp": 10209,
+        "atk": 2154,
+        "def": 1091,
+        "critRate": 26.6,
+        "critDmg": 59.6,
+        "anomalyProficiency": 405,
+        "anomalyMastery": 209,
+        "penRatio": 0.0,
+        "pen": 9,
+        "impact": 86,
+        "energyRegen": 1.2,
+        "elementalDmgBonus": { "Fire": 30.0 }
+      },
+      "discs": [
+        { "slot": 1, "main": "HP", "substats": [ { "stat": "Anomaly Proficiency", "value": 36, "rolls": 4 }, { "stat": "CRIT Rate", "value": 2.4, "rolls": 1 } ] },
+        { "slot": 2, "main": "ATK", "substats": [ { "stat": "ATK%", "value": 9.0, "rolls": 3 }, { "stat": "Anomaly Proficiency", "value": 18, "rolls": 2 }, { "stat": "CRIT Rate", "value": 4.8, "rolls": 2 }, { "stat": "CRIT DMG", "value": 9.6, "rolls": 2 } ] },
+        { "slot": 3, "main": "DEF", "substats": [ { "stat": "Anomaly Proficiency", "value": 18, "rolls": 2 }, { "stat": "CRIT Rate", "value": 4.8, "rolls": 2 }, { "stat": "PEN", "value": 9, "rolls": 1 } ] },
+        { "slot": 4, "main": "Anomaly Proficiency 92", "substats": [ { "stat": "ATK%", "value": 6.0, "rolls": 2 }, { "stat": "ATK", "value": 38, "rolls": 2 }, { "stat": "CRIT Rate", "value": 2.4, "rolls": 1 } ] },
+        { "slot": 5, "main": "Fire DMG 30.0%", "substats": [ { "stat": "ATK%", "value": 6.0, "rolls": 2 }, { "stat": "CRIT Rate", "value": 4.8, "rolls": 2 } ] },
+        { "slot": 6, "main": "Anomaly Mastery 30.0%", "substats": [ { "stat": "Anomaly Proficiency", "value": 18, "rolls": 2 }, { "stat": "ATK", "value": 57, "rolls": 3 }, { "stat": "CRIT Rate", "value": 2.4, "rolls": 1 } ] }
+      ],
+      "usefulRollsSummary": { "anomalyProficiency": 10, "atkPct": 7, "atkFlat": 5, "pen": 1, "primaryTotal": 17 },
+      "expectedCalibrationRule": "Com 17 rolls principais, deve pontuar abaixo de Ye Shunguang (33-35 rolls) e Alice/Evelyn (29 rolls)."
+    },
+    {
+      "uid": "1000125532",
+      "player": "Lordbr299",
+      "interKnotLevel": 60,
+      "agent": "Hoshimi Miyabi",
+      "specialty": "Anomaly",
+      "attribute": "Frost",
+      "level": 60,
+      "core": "F",
+      "mindscape": 6,
+      "wEngine": {
+        "name": "Hailstorm Shrine",
+        "ptName": "Santuário da Tormenta",
+        "rank": "S",
+        "level": 60,
+        "phase": 1,
+        "baseAtk": 743,
+        "substat": "CRIT Rate 24.0%"
+      },
+      "sets": {
+        "fourPiece": "Branch & Blade Song",
+        "twoPiece": "Woodpecker Electro"
+      },
+      "stats": {
+        "hp": 10433,
+        "atk": 3010,
+        "def": 820,
+        "critRate": 68.2,
+        "critDmg": 176.4,
+        "anomalyProficiency": 274,
+        "anomalyMastery": 116,
+        "penRatio": 24.0,
+        "pen": 18,
+        "impact": 86,
+        "energyRegen": 1.2,
+        "elementalDmgBonus": { "Ice": 0.0 }
+      },
+      "discs": [
+        { "slot": 1, "main": "HP", "substats": [ { "stat": "CRIT DMG", "value": 14.4, "rolls": 3 }, { "stat": "ATK%", "value": 9.0, "rolls": 3 }, { "stat": "CRIT Rate", "value": 2.4, "rolls": 1 }, { "stat": "Anomaly Proficiency", "value": 18, "rolls": 2 } ] },
+        { "slot": 2, "main": "ATK", "substats": [ { "stat": "ATK%", "value": 12.0, "rolls": 4 }, { "stat": "CRIT DMG", "value": 9.6, "rolls": 2 }, { "stat": "CRIT Rate", "value": 2.4, "rolls": 1 }, { "stat": "Anomaly Proficiency", "value": 9, "rolls": 1 } ] },
+        { "slot": 3, "main": "DEF", "substats": [ { "stat": "CRIT Rate", "value": 7.2, "rolls": 3 }, { "stat": "ATK%", "value": 9.0, "rolls": 3 }, { "stat": "CRIT DMG", "value": 4.8, "rolls": 1 } ] },
+        { "slot": 4, "main": "CRIT DMG 48.0%", "substats": [ { "stat": "CRIT Rate", "value": 7.2, "rolls": 3 }, { "stat": "ATK%", "value": 6.0, "rolls": 2 }, { "stat": "Anomaly Proficiency", "value": 9, "rolls": 1 } ] },
+        { "slot": 5, "main": "PEN Ratio 24.0%", "substats": [ { "stat": "CRIT DMG", "value": 14.4, "rolls": 3 }, { "stat": "CRIT Rate", "value": 7.2, "rolls": 3 }, { "stat": "PEN", "value": 9, "rolls": 1 } ] },
+        { "slot": 6, "main": "ATK 30.0%", "substats": [ { "stat": "CRIT DMG", "value": 19.2, "rolls": 4 }, { "stat": "CRIT Rate", "value": 4.8, "rolls": 2 }, { "stat": "PEN", "value": 9, "rolls": 1 } ] }
+      ],
+      "usefulRollsSummary": { "critRate": 13, "critDmg": 16, "atkPct": 12, "anomalyProficiency": 4, "pen": 2, "primaryTotal": 41 },
+      "expectedCalibrationRule": "Build endgame altíssima (41 rolls CRIT+ATQ% + 4 AP); deve ser a nota mais alta ou empatar no topo da amostra."
+    },
+    {
+      "uid": "1000125532",
+      "player": "Lordbr299",
+      "interKnotLevel": 60,
+      "agent": "Yixuan",
+      "specialty": "Rupture",
+      "attribute": "Auric Ink",
+      "level": 60,
+      "core": "F",
+      "mindscape": 0,
+      "wEngine": {
+        "name": "Qingming Birdcage",
+        "ptName": "Abrigo de Qingming",
+        "rank": "S",
+        "level": 60,
+        "phase": 1,
+        "baseAtk": 743,
+        "substat": "HP 30.0%"
+      },
+      "sets": {
+        "fourPiece": "Yunkui Tales",
+        "twoPiece": "Woodpecker Electro"
+      },
+      "stats": {
+        "hp": 19422,
+        "atk": 2221,
+        "def": 760,
+        "critRate": 49.0,
+        "critDmg": 146.0,
+        "anomalyProficiency": 117,
+        "anomalyMastery": 92,
+        "sheerForce": 2608,
+        "penRatio": 0.0,
+        "pen": 9,
+        "impact": 93,
+        "elementalDmgBonus": { "Ether": 30.0 }
+      },
+      "discs": [
+        { "slot": 1, "main": "HP", "substats": [ { "stat": "CRIT Rate", "value": 7.2, "rolls": 3 }, { "stat": "CRIT DMG", "value": 9.6, "rolls": 2 }, { "stat": "Anomaly Proficiency", "value": 9, "rolls": 1 } ] },
+        { "slot": 2, "main": "ATK", "substats": [ { "stat": "CRIT DMG", "value": 14.4, "rolls": 3 }, { "stat": "HP%", "value": 9.0, "rolls": 3 }, { "stat": "ATK%", "value": 6.0, "rolls": 2 }, { "stat": "CRIT Rate", "value": 2.4, "rolls": 1 } ] },
+        { "slot": 3, "main": "DEF", "substats": [ { "stat": "CRIT DMG", "value": 14.4, "rolls": 3 }, { "stat": "HP%", "value": 6.0, "rolls": 2 }, { "stat": "CRIT Rate", "value": 4.8, "rolls": 2 }, { "stat": "PEN", "value": 9, "rolls": 1 } ] },
+        { "slot": 4, "main": "CRIT DMG 48.0%", "substats": [ { "stat": "HP%", "value": 9.0, "rolls": 3 }, { "stat": "ATK%", "value": 6.0, "rolls": 2 } ] },
+        { "slot": 5, "main": "Ether DMG 30.0%", "substats": [ { "stat": "HP%", "value": 9.0, "rolls": 3 }, { "stat": "ATK%", "value": 6.0, "rolls": 2 }, { "stat": "CRIT Rate", "value": 2.4, "rolls": 1 }, { "stat": "Anomaly Proficiency", "value": 18, "rolls": 2 } ] },
+        { "slot": 6, "main": "HP 30.0%", "substats": [ { "stat": "CRIT DMG", "value": 9.6, "rolls": 2 }, { "stat": "CRIT Rate", "value": 4.8, "rolls": 2 }, { "stat": "HP", "value": 112, "rolls": 1 } ] }
+      ],
+      "usefulRollsSummary": { "critRate": 9, "critDmg": 10, "hpPct": 11, "atkPct": 6, "hpFlat": 1, "primaryTotal": 30 },
+      "expectedCalibrationRule": "30 rolls principais (+6 ATQ% que soma menos em Sheer Force); referência de Rupture equivalente a ~30 rolls."
+    },
+    {
+      "uid": "1000125532",
+      "player": "Lordbr299",
+      "interKnotLevel": 60,
+      "agent": "Ye Shunguang",
+      "specialty": "Attack",
+      "attribute": "Physical",
+      "level": 60,
+      "core": "F",
+      "mindscape": 0,
+      "wEngine": {
+        "name": "The Brimstone",
+        "ptName": "O Enxofre",
+        "rank": "S",
+        "level": 60,
+        "phase": 1,
+        "baseAtk": 684,
+        "substat": "ATK 30.0%"
+      },
+      "sets": {
+        "fourPiece": "Canção das Ondas",
+        "twoPiece": "Branch & Blade Song"
+      },
+      "stats": {
+        "hp": 11018,
+        "atk": 3922,
+        "def": 877,
+        "critRate": 50.6,
+        "critDmg": 123.6,
+        "anomalyProficiency": 120,
+        "anomalyMastery": 94,
+        "penRatio": 0.0,
+        "pen": 0,
+        "impact": 83,
+        "energyRegen": 1.2,
+        "elementalDmgBonus": { "Physical": 40.0 }
+      },
+      "discs": [
+        { "slot": 1, "main": "HP", "substats": [ { "stat": "CRIT Rate", "value": 4.8, "rolls": 2 }, { "stat": "CRIT DMG", "value": 9.6, "rolls": 2 }, { "stat": "ATK%", "value": 9.0, "rolls": 3 } ] },
+        { "slot": 2, "main": "ATK", "substats": [ { "stat": "CRIT Rate", "value": 7.2, "rolls": 3 }, { "stat": "CRIT DMG", "value": 9.6, "rolls": 2 }, { "stat": "ATK%", "value": 6.0, "rolls": 2 } ] },
+        { "slot": 3, "main": "DEF", "substats": [ { "stat": "ATK%", "value": 12.0, "rolls": 4 }, { "stat": "ATK", "value": 38, "rolls": 2 }, { "stat": "CRIT Rate", "value": 2.4, "rolls": 1 }, { "stat": "CRIT DMG", "value": 4.8, "rolls": 1 } ] },
+        { "slot": 4, "main": "ATK 30.0%", "substats": [ { "stat": "CRIT Rate", "value": 7.2, "rolls": 3 }, { "stat": "CRIT DMG", "value": 9.6, "rolls": 2 } ] },
+        { "slot": 5, "main": "Physical DMG 30.0%", "substats": [ { "stat": "CRIT Rate", "value": 7.2, "rolls": 3 }, { "stat": "CRIT DMG", "value": 4.8, "rolls": 1 }, { "stat": "ATK%", "value": 3.0, "rolls": 1 }, { "stat": "Anomaly Proficiency", "value": 27, "rolls": 3 } ] },
+        { "slot": 6, "main": "ATK 30.0%", "substats": [ { "stat": "CRIT DMG", "value": 19.2, "rolls": 4 }, { "stat": "CRIT Rate", "value": 2.4, "rolls": 1 } ] }
+      ],
+      "usefulRollsSummary": { "critRate": 13, "critDmg": 12, "atkPct": 10, "atkFlat": 2, "primaryTotal": 35 },
+      "expectedCalibrationRule": "35 rolls principais; deve pontuar claramente acima de Jane, Phoenix e Velina (16-17 rolls)."
+    },
+    {
+      "uid": "1000125532",
+      "player": "Lordbr299",
+      "interKnotLevel": 60,
+      "agent": "Evelyn Chevalier",
+      "specialty": "Attack",
+      "attribute": "Fire",
+      "level": 60,
+      "core": "F",
+      "mindscape": 0,
+      "wEngine": {
+        "name": "Heartstring Nocturne",
+        "ptName": "Soar do Coração Noturno",
+        "rank": "S",
+        "level": 60,
+        "phase": 1,
+        "baseAtk": 713,
+        "substat": "CRIT Rate 24.0%"
+      },
+      "sets": {
+        "fourPiece": "Woodpecker Electro",
+        "twoPiece": "Branch & Blade Song"
+      },
+      "stats": {
+        "hp": 11147,
+        "atk": 2753,
+        "def": 913,
+        "critRate": 77.8,
+        "critDmg": 176.4,
+        "anomalyProficiency": 108,
+        "anomalyMastery": 92,
+        "penRatio": 0.0,
+        "pen": 54,
+        "impact": 93,
+        "energyRegen": 1.2,
+        "elementalDmgBonus": { "Fire": 30.0 }
+      },
+      "discs": [
+        { "slot": 1, "main": "HP", "substats": [ { "stat": "CRIT DMG", "value": 9.6, "rolls": 2 }, { "stat": "CRIT Rate", "value": 4.8, "rolls": 2 }, { "stat": "ATK%", "value": 3.0, "rolls": 1 }, { "stat": "ATK", "value": 57, "rolls": 3 } ] },
+        { "slot": 2, "main": "ATK", "substats": [ { "stat": "CRIT DMG", "value": 14.4, "rolls": 3 }, { "stat": "CRIT Rate", "value": 4.8, "rolls": 2 }, { "stat": "ATK%", "value": 3.0, "rolls": 1 }, { "stat": "PEN", "value": 18, "rolls": 2 } ] },
+        { "slot": 3, "main": "DEF", "substats": [ { "stat": "CRIT DMG", "value": 14.4, "rolls": 3 }, { "stat": "ATK%", "value": 9.0, "rolls": 3 }, { "stat": "CRIT Rate", "value": 2.4, "rolls": 1 } ] },
+        { "slot": 4, "main": "CRIT DMG 48.0%", "substats": [ { "stat": "CRIT Rate", "value": 9.6, "rolls": 4 }, { "stat": "PEN", "value": 18, "rolls": 2 } ] },
+        { "slot": 5, "main": "Fire DMG 30.0%", "substats": [ { "stat": "CRIT DMG", "value": 14.4, "rolls": 3 } ] },
+        { "slot": 6, "main": "ATK 30.0%", "substats": [ { "stat": "CRIT DMG", "value": 9.6, "rolls": 2 }, { "stat": "CRIT Rate", "value": 4.8, "rolls": 2 }, { "stat": "PEN", "value": 18, "rolls": 2 }, { "stat": "Anomaly Proficiency", "value": 18, "rolls": 2 } ] }
+      ],
+      "usefulRollsSummary": { "critRate": 11, "critDmg": 13, "atkPct": 5, "atkFlat": 3, "pen": 6, "primaryTotal": 29 },
+      "expectedCalibrationRule": "PAR-ÂNCORA com Alice (ambas M0, assinatura Nv.60 P1, 29 rolls principais): devem cair na mesma faixa de nota."
+    },
+    {
+      "uid": "1000125532",
+      "player": "Lordbr299",
+      "interKnotLevel": 60,
+      "agent": "Alice Thymefield",
+      "specialty": "Anomaly",
+      "attribute": "Physical",
+      "level": 60,
+      "core": "F",
+      "mindscape": 0,
+      "wEngine": {
+        "name": "Sharpened Stinger",
+        "ptName": "Espinhaço Afiado",
+        "rank": "S",
+        "level": 60,
+        "phase": 1,
+        "baseAtk": 713,
+        "substat": "Anomaly Proficiency 90"
+      },
+      "sets": {
+        "fourPiece": "Fanged Metal",
+        "twoPiece": "Phaethon's Melody"
+      },
+      "stats": {
+        "hp": 10334,
+        "atk": 2682,
+        "def": 849,
+        "critRate": 14.6,
+        "critDmg": 64.4,
+        "anomalyProficiency": 426,
+        "anomalyMastery": 195,
+        "penRatio": 0.0,
+        "pen": 45,
+        "impact": 86,
+        "energyRegen": 1.2,
+        "elementalDmgBonus": { "Physical": 40.0 }
+      },
+      "discs": [
+        { "slot": 1, "main": "HP", "substats": [ { "stat": "Anomaly Proficiency", "value": 27, "rolls": 3 }, { "stat": "CRIT Rate", "value": 4.8, "rolls": 2 }, { "stat": "ATK%", "value": 3.0, "rolls": 1 } ] },
+        { "slot": 2, "main": "ATK", "substats": [ { "stat": "ATK%", "value": 12.0, "rolls": 4 }, { "stat": "Anomaly Proficiency", "value": 18, "rolls": 2 }, { "stat": "PEN", "value": 18, "rolls": 2 } ] },
+        { "slot": 3, "main": "DEF", "substats": [ { "stat": "Anomaly Proficiency", "value": 27, "rolls": 3 }, { "stat": "ATK%", "value": 6.0, "rolls": 2 }, { "stat": "CRIT Rate", "value": 2.4, "rolls": 1 } ] },
+        { "slot": 4, "main": "Anomaly Proficiency 92", "substats": [ { "stat": "ATK%", "value": 9.0, "rolls": 3 }, { "stat": "ATK", "value": 38, "rolls": 2 }, { "stat": "CRIT DMG", "value": 9.6, "rolls": 2 }, { "stat": "PEN", "value": 9, "rolls": 1 } ] },
+        { "slot": 5, "main": "Physical DMG 30.0%", "substats": [ { "stat": "ATK%", "value": 9.0, "rolls": 3 }, { "stat": "Anomaly Proficiency", "value": 18, "rolls": 2 }, { "stat": "CRIT Rate", "value": 2.4, "rolls": 1 }, { "stat": "PEN", "value": 18, "rolls": 2 } ] },
+        { "slot": 6, "main": "Anomaly Mastery 30.0%", "substats": [ { "stat": "Anomaly Proficiency", "value": 36, "rolls": 4 }, { "stat": "ATK%", "value": 6.0, "rolls": 2 }, { "stat": "ATK", "value": 19, "rolls": 1 }, { "stat": "CRIT DMG", "value": 4.8, "rolls": 1 } ] }
+      ],
+      "usefulRollsSummary": { "anomalyProficiency": 14, "atkPct": 15, "atkFlat": 3, "pen": 5, "primaryTotal": 29 },
+      "expectedCalibrationRule": "PAR-ÂNCORA com Evelyn (ambas M0, arma S Nv.60 P1, 29 rolls principais): devem cair na mesma faixa de nota."
+    },
+    {
+      "uid": "1000125532",
+      "player": "Lordbr299",
+      "interKnotLevel": 60,
+      "agent": "Astra Yao",
+      "specialty": "Support",
+      "attribute": "Ether",
+      "level": 60,
+      "core": "F",
+      "mindscape": 0,
+      "wEngine": {
+        "name": "Bashful Demon",
+        "ptName": "Demônio Bisonho",
+        "rank": "A",
+        "level": 60,
+        "phase": 5,
+        "baseAtk": 624,
+        "substat": "ATK 25.0%"
+      },
+      "sets": {
+        "fourPiece": "Astral Voice",
+        "twoPiece": "Swing Jazz"
+      },
+      "stats": {
+        "hp": 11955,
+        "atk": 3499,
+        "def": 886,
+        "critRate": 26.6,
+        "critDmg": 83.6,
+        "anomalyProficiency": 137,
+        "anomalyMastery": 93,
+        "penRatio": 0.0,
+        "pen": 0,
+        "impact": 83,
+        "energyRegen": 2.8,
+        "elementalDmgBonus": { "Ether": 0.0 }
+      },
+      "discs": [
+        { "slot": 1, "main": "HP", "substats": [ { "stat": "ATK%", "value": 6.0, "rolls": 2 }, { "stat": "ATK", "value": 76, "rolls": 4 }, { "stat": "CRIT Rate", "value": 4.8, "rolls": 2 }, { "stat": "CRIT DMG", "value": 4.8, "rolls": 1 } ] },
+        { "slot": 2, "main": "ATK", "substats": [ { "stat": "ATK%", "value": 9.0, "rolls": 3 }, { "stat": "CRIT Rate", "value": 4.8, "rolls": 2 }, { "stat": "CRIT DMG", "value": 9.6, "rolls": 2 } ] },
+        { "slot": 3, "main": "DEF", "substats": [ { "stat": "ATK%", "value": 9.0, "rolls": 3 }, { "stat": "CRIT Rate", "value": 2.4, "rolls": 1 }, { "stat": "Anomaly Proficiency", "value": 18, "rolls": 2 } ] },
+        { "slot": 4, "main": "ATK 30.0%", "substats": [ { "stat": "CRIT DMG", "value": 19.2, "rolls": 4 } ] },
+        { "slot": 5, "main": "ATK 30.0%", "substats": [ { "stat": "ATK", "value": 38, "rolls": 2 }, { "stat": "CRIT Rate", "value": 9.6, "rolls": 4 }, { "stat": "Anomaly Proficiency", "value": 9, "rolls": 1 } ] },
+        { "slot": 6, "main": "Energy Regen 60.0%", "substats": [ { "stat": "ATK%", "value": 6.0, "rolls": 2 }, { "stat": "ATK", "value": 57, "rolls": 3 }, { "stat": "Anomaly Proficiency", "value": 18, "rolls": 2 } ] }
+      ],
+      "usefulRollsSummary": { "atkPct": 10, "atkFlat": 9, "primaryTotal": 10 },
+      "expectedCalibrationRule": "Support avaliada pelo eixo de Valor no time (ATQ 3.499 / ER 2.80 com Demônio Bisonho P5)."
+    }
+  ]
+}

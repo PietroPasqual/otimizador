@@ -368,14 +368,14 @@ const PRESETS: AgentPreset[] = [
     agentKey: 'NangongYu',
     confidence: 'aproximada',
     summary:
-      'Atordoadora Etérea de time de Anomalia. A passiva central dá Proficiência; os Abloom do Vibrato dependem do time e ficam de fora. Mindscapes do Prydwen: M1 RES de todos os atributos do inimigo -18%, M4 Proficiência +40. Golpe extra no combo dela: o Abloom do M6 (800% da Corrupção + 25% por stack de Vibrato: Modified, com 4 stacks). Fora: o +30% de atordoamento do M2 (o valor base do adicional não está no preset), o Disorder Polarity do M2 e o Abloom do M6 quando é uma anomalia de outro atributo ou de um colega.',
+      'Atordoadora Etérea de time de Anomalia. A passiva central dá Proficiência; os Abloom do Vibrato dependem do time e ficam de fora. Núcleo: Impacto +1 por ponto de Maestria inicial acima de 110 (sem teto, confirmado em 14/11/2026). Mindscapes do Prydwen: M1 RES de todos os atributos do inimigo -18%, M4 Proficiência +40. Golpe extra no combo dela: o Abloom do M6 (800% da Corrupção + 25% por stack de Vibrato: Modified, com 4 stacks). Fora: o +30% de atordoamento do M2 (o valor base do adicional não está no preset), o Disorder Polarity do M2 e o Abloom do M6 quando é uma anomalia de outro atributo ou de um colega.',
     effects: ({ core, mindscape }) => ({
       buffs: [
         buff('k.ap', 'Núcleo: Proficiência de Anomalia', 'anomProf', byCore([60, 70, 80, 90, 100, 110, 120], core)),
         ...ifM(mindscape, 1, [buff('k.m1', 'M1: RES de todos os atributos do inimigo -18%', 'resRed_', 0.18)]),
         ...ifM(mindscape, 4, [buff('k.m4', 'M4: Proficiência de Anomalia +40', 'anomProf', 40)]),
       ],
-      conversions: [],
+      conversions: [conv({ id: 'k.am_impact', label: 'Núcleo (Prodigious Idol): Impacto +1 por ponto de Maestria inicial acima de 110', ...linearConv('initial.anomMas', 110, 1, 1e9, 'c_impact') })],
     }),
     team: (ctx) => [...ifM(ctx.mindscape, 1, [buff('t.m1', 'Nangong Yu M1: RES de todos os atributos do inimigo -18%', 'resRed_', 0.18)])],
     extraRows: (ctx, who) => {
