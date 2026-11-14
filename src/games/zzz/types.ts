@@ -112,6 +112,8 @@ export interface ComboRow {
   stunScale?: number
   /** Limite de energia do EX Special (ver energy.ts): o dano da linha é multiplicado pela fração de EX que a energia da rotação sustenta. */
   energy?: { need: number; extra: number; seconds: number }
+  /** Atordoamento pelo Daze (ver stun.ts): o multiplicador de atordoamento vale só na fração do tempo em que o inimigo está atordoado. */
+  stun?: { seconds: number; bar: number; window: number; team: number; perImpact: number }
 }
 
 export type CritMode = 'avg' | 'crit'

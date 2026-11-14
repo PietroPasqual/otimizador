@@ -61,6 +61,7 @@ function pendingEvaluation(state: AppState, agentKey: string): Evaluation {
     initial: null,
     anomaly: null,
     energy: null,
+    stun: null,
     teamValue: null,
     score: null,
     composite: null,
@@ -919,6 +920,69 @@ function DisorderBlock({ ev }: { ev: Evaluation }) {
   )
 }
 
+/** Atordoamento: o Daze (Impacto) enche a barra do inimigo; atordoado, o time causa mais dano. */
+function StunPanel({ ev }: { ev: Evaluation }) {
+  const s = ev.stun!
+  const on = useStore((st) => st.stunModel)
+  const setOn = useStore((st) => st.setStunModel)
+  const bar = useStore((st) => st.stunBar)
+  const setBar = useStore((st) => st.setStunBar)
+  const win = useStore((st) => st.stunWindow)
+  const setWin = useStore((st) => st.setStunWindow)
+  const r = s.report
+  return (
+    <section className="sc-anomaly" aria-label="Atordoamento">
+      <h3>Atordoamento (Daze)</h3>
+      <p className="hint" style={{ marginTop: 0 }}>
+        Cada golpe soma Daze à barra do inimigo: multiplicador de Daze do golpe × <b>Impacto</b> do agente. Com a barra cheia o inimigo fica atordoado por um tempo e recebe o multiplicador de
+        atordoamento. Quanto mais Impacto no time, mais cedo a barra enche e mais tempo o time passa com o bônus. Os multiplicadores de Daze vêm do ZSim (agentes sem dados usam a média da
+        especialidade); o Daze da Cadeia e da Ultimate não conta, porque elas acontecem dentro da janela. A barra e a janela abaixo são suposições do cenário.
+      </p>
+      <label className="check" style={{ display: 'block', marginBottom: 8 }}>
+        <input type="checkbox" checked={on} onChange={(e) => setOn(e.target.checked)} /> Atordoar pelo Daze no dano (experimental; desligado, o inimigo fica sempre atordoado e o Impacto não rende dano)
+      </label>
+      <div style={{ display: 'flex', gap: 12, flexWrap: 'wrap', maxWidth: 480, marginBottom: 8 }}>
+        <NumberField label="Barra de Daze do inimigo" value={bar} onChange={setBar} />
+        <NumberField label="Duração do atordoamento (s)" value={win} onChange={setWin} />
+      </div>
+      <dl className="sc-facts compact">
+        <div>
+          <dt>Impacto da build ({fmtOne(r.impact)})</dt>
+          <dd>{fmtInt(r.own)} de Daze por rotação</dd>
+        </div>
+        <div>
+          <dt>Daze dos colegas do time de referência</dt>
+          <dd>{fmtInt(r.team)} por rotação</dd>
+        </div>
+        <div>
+          <dt>Tempo para encher a barra de {fmtInt(s.model.bar)}</dt>
+          <dd>{Number.isFinite(r.fill) ? `${r.fill.toFixed(1)} s` : '—'}</dd>
+        </div>
+        <div>
+          <dt>Tempo atordoado</dt>
+          <dd>
+            <b>{fmtPct(r.uptime)}</b> ({r.windows.toFixed(1)} atordoamentos de {s.model.window} s por rotação de {s.model.seconds} s)
+          </dd>
+        </div>
+        <div>
+          <dt>Multiplicador de atordoamento médio</dt>
+          <dd>
+            × {s.avgMult.toFixed(2)} de × {s.fullMult.toFixed(2)}
+          </dd>
+        </div>
+        <div>
+          <dt>Dano que o tempo sem atordoamento tira (frente a sempre atordoado)</dt>
+          <dd>{fmtPct(s.loss)}</dd>
+        </div>
+        <div>
+          <dt>+10 de Impacto</dt>
+          <dd>+{fmtPct(s.gainPer10)} de dano do time</dd>
+        </div>
+      </dl>
+    </section>
+  )
+}
+
 /** Energia do EX Special: de onde vem, quanto falta e o que o Regen. de Energia e os colegas (Yuzuha, W-Engines) mudam. */
 function EnergyPanel({ ev }: { ev: Evaluation }) {
   const e = ev.energy!
@@ -1144,7 +1208,7 @@ function Explainer() {
   )
 }
 
-type TabId = 'ganho' | 'rolls' | 'sobra' | 'anomalia' | 'energia' | 'time' | 'kit' | 'nota'
+type TabId = 'ganho' | 'rolls' | 'sobra' | 'anomalia' | 'energia' | 'atordoamento' | 'time' | 'kit' | 'nota'
 
 /** Análises abaixo dos discos, em abas, para a página não virar um rolo comprido. */
 function AnalysisTabs({ ev, tab, onTab }: { ev: Evaluation; tab: TabId; onTab: (t: TabId) => void }) {
@@ -1156,6 +1220,7 @@ function AnalysisTabs({ ev, tab, onTab }: { ev: Evaluation; tab: TabId; onTab: (
     { id: 'sobra', label: 'Sobras', badge: wasted >= 0.05 ? fmtOne(wasted) : undefined },
     ...(ev.anomaly ? [{ id: 'anomalia' as const, label: 'Anomalia' }] : []),
     ...(ev.energy ? [{ id: 'energia' as const, label: 'Energia' }] : []),
+    ...(ev.stun ? [{ id: 'atordoamento' as const, label: 'Atordoamento' }] : []),
     ...(ev.teamValue ? [{ id: 'time' as const, label: 'Valor no time' }] : []),
     { id: 'kit', label: 'Kit' },
     { id: 'nota', label: 'Como funciona' },
@@ -1195,6 +1260,7 @@ function AnalysisTabs({ ev, tab, onTab }: { ev: Evaluation; tab: TabId; onTab: (
         {current === 'sobra' && <WastePanel ev={ev} />}
         {current === 'anomalia' && ev.anomaly && <AnomalyPanel ev={ev} />}
         {current === 'energia' && ev.energy && <EnergyPanel ev={ev} />}
+        {current === 'atordoamento' && ev.stun && <StunPanel ev={ev} />}
         {current === 'time' && ev.teamValue && <TeamValuePanel ev={ev} />}
         {current === 'kit' && <KitPanel agentKey={ev.agentKey} wengineKey={ev.wengineKey} kit={ev.kit} />}
         {current === 'nota' && <Explainer />}

@@ -132,6 +132,7 @@ function relevantKeys(rows: ResolvedRow[], constraints: MinConstraint[], rupture
   for (const r of rows) {
     add('dmg_', attrDmgKey(r.attribute), 'resIgn_', 'resRed_', 'dmgInc_', 'stunBonus_')
     if (r.energy) add('enerRegen', 'enerRegen_', 'c_enerRegen_')
+    if (r.stun) add('impact', 'impact_', 'c_impact', 'c_impact_')
     const t = typeDmgKey(r.damageType)
     if (t) add(t)
     if (r.kind === 'standard') {

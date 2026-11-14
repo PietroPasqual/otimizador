@@ -9,11 +9,13 @@ import { type BuildScore, isVerified, scoreBuild } from '../games/zzz/score'
 import { equippedDiscs } from '../games/zzz/team'
 import type { Disc } from '../games/zzz/types'
 import type { AppState } from '../state/store'
-import { buildInput, kitFor, teamContext } from './optimize'
+import { buildInput, kitFor, stunModelFor, teamContext } from './optimize'
 import { benchmarkScenario } from './benchmark'
 import { type TeamValue, teamValue } from './teamValue'
 import { type AnomalyInfo, anomalyInfo } from '../games/zzz/anomaly'
 import { F } from '../games/zzz/calc'
+import { IDX } from '../games/zzz/layout'
+import { type StunModel, type StunReport, stunReport, stunUptime } from '../games/zzz/stun'
 import { ENERGY_ROTATION_DEFAULT, type EnergyModel, type EnergyReport, energyFactor, energyModel, energyReport } from '../games/zzz/energy'
 
 export interface EnergyView {
@@ -48,6 +50,19 @@ function energyView(input: ReturnType<typeof buildInput>, detail: BuildDetail, a
   }
 }
 
+export interface StunView {
+  model: StunModel
+  report: StunReport
+  limited: boolean
+  /** Multiplicador de atordoamento médio (1 = nunca atordoado) e o de quando está atordoado. */
+  avgMult: number
+  fullMult: number
+  /** Dano que o tempo sem atordoamento tira, em relação a "sempre atordoado" (o cenário padrão). */
+  loss: number
+  /** Quanto o dano sobe com +10 de Impacto (fração do dano atual). */
+  gainPer10: number
+}
+
 export interface Evaluation {
   agentKey: string
   wengineKey: string | null
@@ -57,6 +72,8 @@ export interface Evaluation {
   initial: InitialStats | null
   /** Acúmulo de anomalia da rotação padrão (agentes de Anomalia). */
   anomaly: AnomalyInfo | null
+  /** Atordoamento pelo Daze: tempo atordoado e o que o Impacto muda. */
+  stun: StunView | null
   /** Energia do EX Special na rotação (agentes com dados do ZSim). */
   energy: EnergyView | null
   /** Valor no time (suporte, atordoamento, defesa): dano de um atacante de referência com o agente. */
@@ -90,6 +107,26 @@ export function stateFor(state: AppState, agentKey: string): AppState {
   }
 }
 
+/** Atordoamento: tempo atordoado, perda frente a "sempre atordoado" e o ganho de +10 de Impacto. */
+function stunView(s: AppState, team: ReturnType<typeof teamContext>, input: ReturnType<typeof buildInput>, detail: BuildDetail): StunView | null {
+  const model = stunModelFor(s, team, input.rows)
+  if (model.perImpact <= 0 && model.team <= 0) return null
+  const impact = detail.finals[F.impact]
+  const report = stunReport(model, impact)
+  const fullMult = s.enemy.stunMultiplier / 100 + detail.full[IDX.stunBonus_]
+  const mult = (u: number) => 1 + u * (fullMult - 1)
+  const avgMult = mult(report.uptime)
+  return {
+    model,
+    report,
+    limited: input.rows.some((r) => r.stun),
+    avgMult,
+    fullMult,
+    loss: s.enemy.stunned ? 1 - avgMult / fullMult : 0,
+    gainPer10: mult(stunUptime(model, impact + 10)) / avgMult - 1,
+  }
+}
+
 export function evaluateAgent(state: AppState, agentKey: string): Evaluation {
   const s = benchmarkScenario(stateFor(state, agentKey), agentKey)
   const discs = equippedDiscs(agentKey, state.discs)
@@ -102,7 +139,7 @@ export function evaluateAgent(state: AppState, agentKey: string): Evaluation {
     progress: state.progressByAgent[agentKey] ?? null,
     kit: kitFor(s),
   }
-  if (!discs.length) return { ...base, detail: null, initial: null, anomaly: null, energy: null, teamValue: null, score: null, composite: null, error: null }
+  if (!discs.length) return { ...base, detail: null, initial: null, anomaly: null, energy: null, stun: null, teamValue: null, score: null, composite: null, error: null }
   try {
     const input = buildInput(s, teamContext(s))
     const prep = prepareZzz({ ...input, discs: [] })
@@ -112,12 +149,13 @@ export function evaluateAgent(state: AppState, agentKey: string): Evaluation {
     const team = teamContext(s)
     const anomaly = agent?.specialty === 'anomaly' ? anomalyInfo(agent, detail.finals[F.anomMas], [...base.kit.lines, ...team.views.flatMap((v) => v.lines)], state.kitDisabled, s.enemy.anomalyRotation ?? 0, team.infos.map((i) => ({ agent: i.agent, anomMas: i.stats.anomMas })), input.rows.some((r) => r.trigger)) : null
     const initial = initialStats(detail.full, prep.config.base)
+    const stun = stunView(s, team, input, detail)
     const energy = energyView(input, detail, agentKey, team.infos.map((i) => i.agent.key), s.wengineKey, state.progressByAgent[agentKey]?.wenginePhase ?? 1, s.enemy.anomalyRotation || ENERGY_ROTATION_DEFAULT)
     const score = scoreBuild(prep, discs, undefined, rec, { verified: isVerified(discs) })
     const composite = compositeScore(score, scoreTargets(agentKey, initial), scoreRecommended(agentKey, discs, s.wengineKey, mainVerdicts(score)))
-    return { ...base, detail, initial, anomaly, energy, teamValue: teamValue(state, agentKey, discs), score, composite, error: null }
+    return { ...base, detail, initial, anomaly, energy, stun, teamValue: teamValue(state, agentKey, discs), score, composite, error: null }
   } catch (e) {
-    return { ...base, detail: null, initial: null, anomaly: null, energy: null, teamValue: null, score: null, composite: null, error: e instanceof Error ? e.message : String(e) }
+    return { ...base, detail: null, initial: null, anomaly: null, energy: null, stun: null, teamValue: null, score: null, composite: null, error: e instanceof Error ? e.message : String(e) }
   }
 }
 
@@ -163,6 +201,9 @@ export function evaluationKey(state: AppState, agentKey: string): string {
     state.benchByAgent[agentKey] ?? null,
     state.anomalyRotation,
     state.energyLimit,
+    state.stunModel,
+    state.stunBar,
+    state.stunWindow,
     state.critMode,
     refId(state.kitDisabled),
     refId(state.condValues),

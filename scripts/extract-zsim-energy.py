@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
-"""Custo de energia do EX Special e energia que os golpes devolvem, por agente, a partir dos dados do ZSim.
+"""Custo de energia do EX Special, energia que os golpes devolvem e Daze (atordoamento) por golpe, por agente, a partir do ZSim.
 
 Uso: python3 scripts/extract-zsim-energy.py <clone do ZSim>    (padrão: /home/user/zsim-dev/zsim)
-Lê zsim/data/skill.csv (sp_consume, sp_threshold e sp_recovery por habilidade) e grava src/games/zzz/data/energy.json.
+Lê zsim/data/skill.csv (sp_consume, sp_threshold, sp_recovery e stun_ratio/S_LEVEL12 por habilidade) e grava src/games/zzz/data/energy.json.
 O ZSim cobre 38 dos 62 agentes (os lançados até o Yixuan/Yuzuha/Seed); os outros ficam sem entrada."""
 import csv, json, os, re, subprocess, sys
 from collections import defaultdict
@@ -19,14 +19,14 @@ for x in rows:
 EX = '强化特殊技'  # EX Special
 
 
-def string(cid, L, prefix):
+def string(cid, L, prefix, col='sp_recovery'):
     """Energia de uma sequência de golpes (NA_1, NA_2, ...): a maior variante de cada posição."""
     best = {}
     for x in L:
         m = re.match(rf'^{cid}_{prefix}_(\d+)', x['skill_tag'])
         if m:
             n = int(m.group(1))
-            best[n] = max(best.get(n, 0), f(x['sp_recovery']))
+            best[n] = max(best.get(n, 0), f(x[col]))
     return sum(best.values())
 
 
@@ -42,6 +42,11 @@ for cid, L in by.items():
         # energia que uma sequência de ataque básico, o contra-ataque de esquiva e a assistência devolvem
         'basic': round(max(string(cid, L, 'NA'), string(cid, L, 'SNA')), 3),
         'dodge': round(max([f(x['sp_recovery']) for x in L if x['skill_tag'].endswith('_CA')] or [0]), 3),
+        # Daze (multiplicador de atordoamento no nível 12; o Daze do golpe = multiplicador × Impacto) das mesmas sequências
+        'dazeBasic': round(max(string(cid, L, 'NA', 'S_LEVEL12'), string(cid, L, 'SNA', 'S_LEVEL12')), 3),
+        'dazeEx': round(max([f(x['S_LEVEL12']) for x in L if x['CN_TriggerLevel'] == EX] or [0]), 3),
+        'dazeDodge': round(max([f(x['S_LEVEL12']) for x in L if x['skill_tag'].endswith('_CA')] or [0]), 3),
+        'dazeAssist': round(max([f(x['S_LEVEL12']) for x in L if '_Aid' in x['skill_tag'] and 'Assault' not in x['skill_tag']] or [0]), 3),
         'assist': round(max([f(x['sp_recovery']) for x in L if '_Aid' in x['skill_tag'] and 'Assault' not in x['skill_tag']] or [0]), 3),
     }
 commit = subprocess.run(['git', '-C', ZSIM, 'rev-parse', 'HEAD'], capture_output=True, text=True).stdout.strip()

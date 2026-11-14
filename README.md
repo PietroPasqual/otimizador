@@ -97,6 +97,13 @@ Genshin e Star Rail podem entrar como novos pacotes sem mexer no solver.
     pela energia no dano" faz o EX sair só na fração que a energia sustenta (o Regen. de Energia passa a render dano e a main de Regen. no
     disco 6 passa a competir com ATK%; Anby, Koleda e Rina escolhem Regen., como os guias). O combo padrão é curto, então a falta é uma
     estimativa, não a rotação real; por isso fica fora da nota até ser calibrado.
+  - **Atordoamento** (aba "Atordoamento"; `src/games/zzz/stun.ts`): cada golpe soma Daze à barra do inimigo (multiplicador de Daze do golpe
+    × Impacto do agente; multiplicadores do ZSim em `data/energy.json`, média da especialidade para os agentes sem dados). Com a barra
+    cheia o inimigo fica atordoado por uma janela e depois a barra recomeça, então o tempo atordoado = janela ÷ (tempo para encher + janela).
+    Barra e janela são do cenário (padrão 5.543 e 12 s, valores comuns dos chefes nos dados do ZSim) e editáveis. Opcional, desligado por
+    padrão: "Atordoar pelo Daze no dano" faz o multiplicador de atordoamento valer só nesse tempo, para o time inteiro, então o Impacto dos
+    atordoadores passa a render dano no "Valor no time". Com o cenário padrão o time de referência fica atordoado 45% a 70% do tempo.
+    O Daze da Cadeia e da Ultimate não conta (elas acontecem dentro da janela).
   - **Build recomendada:** os sets 4p/2p e as mains de cada slot que definem as builds de referência do dano vêm do
     Prydwen (`data/prydwenBuilds.json`) e da lista antiga curada, juntas (o Prydwen vem primeiro na ordem; 39 agentes não
     têm 4p na página dele). O eixo "Build recomendada" da nota composta usa as mesmas listas, então os dois eixos concordam.

@@ -9,6 +9,7 @@ import { AGENT_PRESETS } from '../games/zzz/kit'
 import { defaultSetControls } from '../games/zzz/sets'
 import { emptyManualStats, type TeammateConfig } from '../games/zzz/team'
 import { ruleTeam } from '../games/zzz/teamRules'
+import { STUN_BAR_DEFAULT, STUN_WINDOW_DEFAULT } from '../games/zzz/stun'
 
 /** Duração padrão da rotação do cenário de referência (s): suposição do projeto, ajustável no painel de anomalia. */
 export const DEFAULT_ANOMALY_ROTATION = 20
@@ -81,6 +82,10 @@ export interface AppState {
   anomalyRotation: number
   /** Limita os EX Specials pela energia da rotação (energy.ts); desligado, o Regen. de Energia não entra no dano. */
   energyLimit: boolean
+  /** Atordoamento pelo Daze (stun.ts): o multiplicador de atordoamento vale só na fração do tempo atordoado. */
+  stunModel: boolean
+  stunBar: number
+  stunWindow: number
   manualBuffs: ManualBuff[]
   enemy: EnemyConfig
   critMode: CritMode
@@ -104,6 +109,9 @@ export interface AppState {
   clearTeammatePresets: () => void
   setAnomalyRotation: (seconds: number) => void
   setEnergyLimit: (on: boolean) => void
+  setStunModel: (on: boolean) => void
+  setStunBar: (bar: number) => void
+  setStunWindow: (seconds: number) => void
   setBenchBangboo: (agentKey: string, patch: Partial<BenchSetup['bangboo']>) => void
   setManualBuffs: (buffs: ManualBuff[]) => void
   setEnemy: (patch: Partial<EnemyConfig>) => void
@@ -187,6 +195,9 @@ export const useStore = create<AppState>()(
       teammatePresets: {},
       anomalyRotation: DEFAULT_ANOMALY_ROTATION,
       energyLimit: false,
+      stunModel: false,
+      stunBar: STUN_BAR_DEFAULT,
+      stunWindow: STUN_WINDOW_DEFAULT,
       manualBuffs: [],
       enemy: { def: 953, res: 0, stunned: false, stunMultiplier: 150 },
       critMode: 'avg',
@@ -303,6 +314,9 @@ export const useStore = create<AppState>()(
           return { benchByAgent: rest }
         }),
       setEnergyLimit: (energyLimit) => set({ energyLimit }),
+      setStunModel: (stunModel) => set({ stunModel }),
+      setStunBar: (stunBar) => set({ stunBar: Math.max(100, Math.min(30000, stunBar || STUN_BAR_DEFAULT)) }),
+      setStunWindow: (stunWindow) => set({ stunWindow: Math.max(1, Math.min(30, stunWindow || STUN_WINDOW_DEFAULT)) }),
       setAnomalyRotation: (anomalyRotation) => set({ anomalyRotation: Math.max(0, Math.min(60, anomalyRotation || 0)) }),
       setBenchBangboo: (agentKey, patch) =>
         set((s) => {
