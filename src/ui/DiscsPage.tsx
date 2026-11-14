@@ -11,6 +11,7 @@ import { AgentPicker } from './AgentPicker'
 import { fmtInt, fmtPct } from './format'
 import { Inventory } from './Inventory'
 import { ResultDisc } from './Results'
+import { equipWithUndo } from './equip'
 
 type SortKey = 'now' | 'max' | 'level' | 'set' | 'slot' | 'main' | 'owner' | DiscSubKey
 type Owner = 'all' | 'free' | 'equipped'
@@ -492,6 +493,11 @@ function DiscInsight({ disc, agentKey, candidates, onClose, onOpen }: { disc: Di
         </button>
       </div>
       <ResultDisc d={disc} agentKey={agentKey} weights={w?.weights} />
+      {disc.location !== agentKey && (
+        <button type="button" className="btn primary small dequip" onClick={() => equipWithUndo(agentKey, [disc.id], 'disco')}>
+          Equipar em {AGENT_BY_KEY[agentKey]?.name ?? agentKey}
+        </button>
+      )}
       <p className="hint">
         Main {MAIN_LABELS[disc.mainStatKey]} {fmtVal(disc.mainStatKey, mainStatValue(disc.rarity, disc.mainStatKey, disc.level))}. Substats em verde-limão contam para{' '}
         {AGENT_BY_KEY[agentKey]?.name ?? agentKey}.

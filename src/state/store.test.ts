@@ -127,3 +127,19 @@ describe('ajustes salvos por colega do time de referência', () => {
     expect(benchFor({}, 'Hugo', st.teammatePresets).team.find((t) => t.agentKey === 'Lighter')?.mindscape ?? 0).toBe(0)
   })
 })
+
+describe('equipar discos no site', () => {
+  it('troca como no jogo: quem cedeu o disco recebe o antigo do slot; disco livre deixa o antigo livre', async () => {
+    const { equipDiscs } = await import('./store')
+    const discs = [disc('a1', 'Ellen', '1'), disc('a4', 'Ellen', '4'), disc('b1', 'Jane', '1'), disc('f4', '', '4'), disc('a2', 'Ellen', '2')]
+    const out = equipDiscs(discs, 'Ellen', ['b1', 'f4', 'a2'])
+    const at = (id: string) => out.find((d) => d.id === id)!.location
+    expect(at('b1')).toBe('Ellen')
+    expect(at('a1')).toBe('Jane')
+    expect(at('f4')).toBe('Ellen')
+    expect(at('a4')).toBe('')
+    expect(at('a2')).toBe('Ellen')
+    // disco que já estava no agente não muda nada: mesma referência
+    expect(out.find((d) => d.id === 'a2')).toBe(discs[4])
+  })
+})

@@ -6924,3 +6924,141 @@ body {
 .chart > * {
   flex-shrink: 0;
 }
+
+/* Aviso com botão (Desfazer) e botão de fechar */
+.toast {
+  grid-template-columns: 38px minmax(0, 1fr) auto;
+  cursor: default;
+}
+
+.toast .toast-actions {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 6px;
+  margin: 6px 8px 6px 0;
+  -webkit-line-clamp: unset;
+  overflow: visible;
+}
+
+.toast-x {
+  width: 22px;
+  height: 22px;
+  border: 0;
+  border-radius: 50%;
+  background: none;
+  color: var(--ink-3);
+  font-size: 11px;
+  cursor: pointer;
+}
+
+.toast-x:hover {
+  color: var(--ink);
+  background: #24242b;
+}
+
+.toast-act {
+  padding: 3px 10px;
+  border-radius: 999px;
+  border: 2px solid #000;
+  background: var(--label);
+  color: var(--label-ink);
+  font: italic 800 13px/1.2 var(--display);
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+  box-shadow: 0 2px 0 #000;
+  cursor: pointer;
+}
+
+.toast-act:active {
+  transform: translateY(1px);
+  box-shadow: none;
+}
+
+/* Tamanho da busca antes de rodar */
+.ssize {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px 12px;
+  padding: 8px 10px;
+  border-radius: 12px;
+  border: 1.5px solid var(--line);
+  background: #0e0e11;
+  font-size: 12.5px;
+  color: var(--ink-2);
+}
+
+.ssize ul {
+  list-style: none;
+  display: flex;
+  gap: 4px;
+  margin: 0;
+  padding: 0;
+}
+
+.ssize li {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 1px 7px 1px 2px;
+  border-radius: 6px;
+  background: #17171c;
+  color: var(--ink);
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+}
+
+.ssize li i {
+  display: grid;
+  place-items: center;
+  width: 17px;
+  height: 17px;
+  border-radius: 4px;
+  background: #050506;
+  color: var(--label);
+  font: italic 900 12px/1 var(--display);
+}
+
+.ssize li.zero {
+  background: rgb(255 91 91 / 0.15);
+  color: var(--danger);
+}
+
+.ssize li.zero i {
+  color: var(--danger);
+}
+
+.ssize p {
+  margin: 0;
+}
+
+.ssize b {
+  color: var(--label);
+  font: italic 900 16px/1 var(--display);
+}
+
+.ssize.empty {
+  border-color: rgb(255 91 91 / 0.5);
+}
+
+.ssize.empty p {
+  color: var(--danger);
+}
+
+/* Equipar build / disco */
+.rdetail-head .btn.small.primary {
+  min-height: 30px;
+  font-size: 14px;
+}
+
+.dequip {
+  align-self: flex-start;
+}
+
+.rdetail-head .btn.confirm {
+  background: var(--danger);
+  border-color: #000;
+  color: #000;
+}

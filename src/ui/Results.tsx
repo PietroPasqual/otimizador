@@ -1,4 +1,4 @@
-import { useEffect, useReducer, useRef, useState } from 'react'
+import { useEffect, useMemo, useReducer, useRef, useState } from 'react'
 import type { OptimizeOutcome, ResultRow } from '../app/optimize'
 import { F } from '../games/zzz/calc'
 import { AGENT_BY_KEY } from '../games/zzz/data'
@@ -11,6 +11,8 @@ import { skillIcon } from '../games/zzz/assets'
 import type { ResolvedRow } from '../games/zzz/calc'
 import { ElementIcon, GradeBadge, SetIcon, StatIcon } from './Art'
 import { rollPips, weightClass } from './Builds'
+import { equipWithUndo } from './equip'
+import { useStore } from '../state/store'
 import { fmtCompact, fmtDuration, fmtInt, fmtOne, fmtPct, SET_ABBR } from './format'
 
 function setSummary(discs: Disc[]): string {
@@ -94,6 +96,34 @@ export function ResultDisc({ d, agentKey, weights }: { d: Disc; agentKey: string
   )
 }
 
+/** Equipa a build no site. Se ela dá menos dano que a atual (busca interrompida, por exemplo), pede confirmação. */
+function EquipButton({ row, current, agentKey }: { row: ResultRow; current: ResultRow | null; agentKey: string }) {
+  const [confirm, setConfirm] = useState(false)
+  const loss = current && current.value > 0 && row.value < current.value ? row.value / current.value - 1 : null
+  const equip = () =>
+    equipWithUndo(
+      agentKey,
+      row.discs.map((d) => d.id),
+      'build',
+    )
+  return (
+    <button
+      type="button"
+      className={`btn small${loss === null ? ' primary' : confirm ? ' confirm' : ''}`}
+      title="Coloca estes discos no agente aqui no site (como no jogo, quem cedeu um disco recebe o antigo do slot)"
+      onBlur={() => setConfirm(false)}
+      onClick={(e) => {
+        e.stopPropagation()
+        if (loss !== null && !confirm) return setConfirm(true)
+        setConfirm(false)
+        equip()
+      }}
+    >
+      {loss === null ? 'Equipar esta build' : confirm ? `Equipar mesmo assim? (${signedPct(loss)} de dano)` : `Equipar (${signedPct(loss)} vs. atual)`}
+    </button>
+  )
+}
+
 function Detail({
   id,
   row,
@@ -149,6 +179,7 @@ function Detail({
   const byId = new Map(config.map((r) => [r.id, r]))
   const total = row.detail.total || 1
   const swaps = swapsOf(row.discs, agentKey)
+
   return (
     <div className="detail rdetail" id={id}>
       <div>
@@ -159,6 +190,7 @@ function Detail({
               ? 'Todos já estão equipados neste agente.'
               : `${swaps.length} ${swaps.length === 1 ? 'troca' : 'trocas'} para montar: ${swaps.length === 1 ? 'disco' : 'discos'} ${listPt(swaps.map((d) => d.slotKey))}.`}
           </p>
+          {swaps.length > 0 && <EquipButton row={row} current={current} agentKey={agentKey} />}
         </div>
         <div className="rdiscs">
           {row.discs.map((d) => (
@@ -426,8 +458,15 @@ export function Results({ outcome }: { outcome: OptimizeOutcome }) {
   const best = results[0]?.value ?? 0
   const rupture = outcome.prep.config.rupture
   const anomaly = outcome.prep.config.rows.some((r) => r.kind === 'anomaly' || r.kind === 'disorder')
-  const rows: (ResultRow & { label: string })[] = results.map((r, i) => ({ ...r, label: String(i + 1) }))
-  const all = current ? [...rows, { ...current, label: 'Atual' }] : rows
+  // onde cada disco está agora: a build pode ter sido equipada no site depois da busca (as trocas e etiquetas acompanham)
+  const live = useStore((s) => s.discs)
+  const liveLoc = useMemo(() => new Map(live.map((d) => [d.id, d.location])), [live])
+  const relocate = (r: ResultRow): ResultRow => {
+    if (r.discs.every((d) => (liveLoc.get(d.id) ?? d.location) === d.location)) return r
+    return { ...r, discs: r.discs.map((d) => (liveLoc.has(d.id) && liveLoc.get(d.id) !== d.location ? { ...d, location: liveLoc.get(d.id)! } : d)) }
+  }
+  const rows: (ResultRow & { label: string })[] = results.map((r, i) => ({ ...relocate(r), label: String(i + 1) }))
+  const all = current ? [...rows, { ...relocate(current), label: 'Atual' }] : rows
   const scores = useProgressiveScores(outcome, all, selected)
   const [mode, setModeState] = useState<'list' | 'table'>(() => {
     try {

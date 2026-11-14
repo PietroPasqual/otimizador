@@ -5,7 +5,7 @@ import { type BuildDetail, compileZzz } from '../games/zzz/calc'
 import { disorderRow } from '../games/zzz/anomaly'
 import { AGENT_BY_KEY } from '../games/zzz/data'
 import type { StatKey } from '../games/zzz/layout'
-import { describeDiscs, prepareZzz, type ZzzOptimizeInput, type ZzzPrepared } from '../games/zzz/problem'
+import { describeDiscs, discAllowed, prepareZzz, type ZzzOptimizeInput, type ZzzPrepared } from '../games/zzz/problem'
 import { type BuffLine, computeTeammate, equippedDiscs, sumBuffs, teamBuffs, type TeammateInfo, type TeammateKitView } from '../games/zzz/team'
 import { applyRowLines, resolveKit } from '../games/zzz/kit'
 import type { Disc } from '../games/zzz/types'
@@ -57,6 +57,34 @@ export function kitFor(state: AppState) {
   })
 }
 
+/** Filtros da busca como o otimizador usa (os discos dos colegas com "discos equipados" ficam reservados para eles). */
+export function searchFilters(state: AppState): ZzzOptimizeInput['filters'] {
+  const f = state.filters
+  const reserved = state.mode === 'team' ? state.teammates.filter((t) => t.agentKey && t.source === 'equipped').map((t) => t.agentKey!) : []
+  return {
+    setFour: f.setFour,
+    setTwo: f.setTwo,
+    mains: f.mains,
+    minLevel: f.minLevel,
+    onlyS: f.onlyS,
+    reserved,
+    allowEquippedByOthers: f.allowEquippedByOthers,
+    includeNoFour: false,
+    constraints: f.constraints,
+  }
+}
+
+/**
+ * Quantos discos de cada slot passam nos filtros e quantas combinações isso dá, sem preparar a busca (como o painel
+ * de permutações do Fribbels). É a mesma conta que aparece depois em "combinações possíveis".
+ */
+export function searchSize(state: AppState): { perSlot: Record<string, number>; total: number } {
+  const input = { agentKey: state.agentKey, filters: searchFilters(state) } as ZzzOptimizeInput
+  const perSlot: Record<string, number> = { '1': 0, '2': 0, '3': 0, '4': 0, '5': 0, '6': 0 }
+  for (const d of state.discs) if (discAllowed(d, input)) perSlot[d.slotKey]++
+  return { perSlot, total: Object.values(perSlot).reduce((a, n) => a * n, 1) }
+}
+
 export function buildInput(state: AppState, team: TeamContext): ZzzOptimizeInput {
   const kit = kitFor(state)
   const comboRows = applyRowLines(state.rowsByAgent[state.agentKey] ?? [], [...kit.rowLines, ...team.lines.filter((l) => l.row).map((l) => ({ row: l.row, on: true }))])
@@ -68,8 +96,6 @@ export function buildInput(state: AppState, team: TeamContext): ZzzOptimizeInput
       : null
   const buffs = sumBuffs(team.lines) as Partial<Record<StatKey, number>>
   for (const [k, v] of Object.entries(kit.buffs)) buffs[k as StatKey] = (buffs[k as StatKey] ?? 0) + (v ?? 0)
-  const reserved = state.mode === 'team' ? state.teammates.filter((t) => t.agentKey && t.source === 'equipped').map((t) => t.agentKey!) : []
-  const f = state.filters
   return {
     agentKey: state.agentKey,
     wengineKey: state.wengineKey,
@@ -84,18 +110,8 @@ export function buildInput(state: AppState, team: TeamContext): ZzzOptimizeInput
     buffs,
     setControls: state.setControls,
     teamProvidedSets: team.providedSets,
-    filters: {
-      setFour: f.setFour,
-      setTwo: f.setTwo,
-      mains: f.mains,
-      minLevel: f.minLevel,
-      onlyS: f.onlyS,
-      reserved,
-      allowEquippedByOthers: f.allowEquippedByOthers,
-      includeNoFour: false,
-      constraints: f.constraints,
-    },
-    topK: f.topK,
+    filters: searchFilters(state),
+    topK: state.filters.topK,
     progress: state.progressByAgent[state.agentKey],
     conversions: kit.conversions,
   }

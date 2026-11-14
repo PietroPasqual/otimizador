@@ -162,6 +162,11 @@ Genshin e Star Rail podem entrar como novos pacotes sem mexer no solver.
   (cada um vale o peso do substat para o agente, medido na build de benchmark dele) sobre os de um disco perfeito com a
   mesma main, e o teto com os upgrades que faltam. Clicar num disco mostra **quem aproveita** ele entre os agentes com
   discos (`src/app/discPotential.ts`).
+- **Equipar no site**: a build escolhida no ranking (ou um disco na aba Discos) pode ser equipada no agente, com a troca
+  do jogo (quem cedeu um disco recebe o antigo do slot) e botão de desfazer; a nota nova aparece na hora em Avaliar
+  builds. Se a build dá menos dano que a atual, o botão pede confirmação.
+- **Tamanho da busca antes de rodar** (como o painel de permutações do Fribbels): discos por slot que passam nos
+  filtros e o total de combinações, atualizando a cada filtro.
 
 ## Como a busca funciona
 

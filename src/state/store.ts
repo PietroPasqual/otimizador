@@ -87,6 +87,11 @@ export interface AppState {
   kitControls: Record<string, number>
   setView: (view: View) => void
   setDiscs: (discs: Disc[], wengineByAgent?: Record<string, string>, progressByAgent?: Record<string, AgentProgress>) => void
+  /**
+   * Equipa estes discos no agente, como no jogo: se o disco estava em outro agente, esse agente recebe o disco que o
+   * agente tinha naquele slot (troca); se estava livre, o disco antigo fica livre.
+   */
+  equipDiscs: (agentKey: string, discIds: string[]) => void
   importProfile: (data: EnkaImport) => void
   setProgress: (agentKey: string, progress: AgentProgress | null) => void
   toggleKit: (key: string) => void
@@ -111,6 +116,21 @@ export interface AppState {
 }
 
 const initialAgent = AGENT_BY_KEY.Ellen ?? AGENTS[0]
+
+/** Equipa os discos no agente com a troca do jogo (ver AppState.equipDiscs); devolve uma lista nova. */
+export function equipDiscs(discs: Disc[], agentKey: string, discIds: string[]): Disc[] {
+  const byId = new Map(discs.map((d) => [d.id, d]))
+  const loc = new Map(discs.map((d) => [d.id, d.location]))
+  for (const id of discIds) {
+    const d = byId.get(id)
+    if (!d || loc.get(id) === agentKey) continue
+    const from = loc.get(id) ?? ''
+    // o disco que o agente tinha nesse slot vai para quem cedeu o novo (ou fica livre)
+    for (const o of discs) if (o.slotKey === d.slotKey && loc.get(o.id) === agentKey) loc.set(o.id, from)
+    loc.set(id, agentKey)
+  }
+  return discs.map((d) => (loc.get(d.id) === d.location ? d : { ...d, location: loc.get(d.id)! }))
+}
 
 /** Disco do inventário de exemplo (botão "Usar exemplo" ou amostra dos testes), não de uma conta. */
 export const isSampleDisc = (d: Disc) => d.id.startsWith('exemplo_') || d.id.startsWith('amostra_')
@@ -202,6 +222,8 @@ export const useStore = create<AppState>()(
       setControls: defaultSetControls(),
       kitControls: {},
       setView: (view) => set({ view }),
+      equipDiscs: (agentKey, discIds) =>
+        set((s) => ({ discs: equipDiscs(s.discs, agentKey, discIds) })),
       setDiscs: (discs, wengineByAgent, progressByAgent) =>
         set((s) => {
           const map = wengineByAgent ?? s.wengineByAgent

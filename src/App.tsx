@@ -1,6 +1,6 @@
 import { type ReactNode, useEffect, useMemo, useRef, useState } from 'react'
 import { equippedAgents } from './app/evaluate'
-import { optimize, type OptimizeOutcome } from './app/optimize'
+import { optimize, type OptimizeOutcome, searchSize } from './app/optimize'
 import type { SearchProgress } from './core/types'
 import { AGENT_BY_KEY, DATA_META } from './games/zzz/data'
 import { SET_BY_KEY } from './games/zzz/sets'
@@ -34,6 +34,7 @@ const smooth = (): ScrollBehavior => (window.matchMedia('(prefers-reduced-motion
 
 export function App() {
   const discs = useStore((s) => s.discs)
+  const emptySearch = useStore((s) => s.view === 'optimizer' && s.discs.length > 0 && searchSize(s).total === 0)
   const discCount = discs.length
   const agentCount = useMemo(() => equippedAgents(discs).length, [discs])
   const view = useStore((s) => s.view)
@@ -253,9 +254,12 @@ export function App() {
                     Parar busca
                   </button>
                 ) : (
-                  <button className="btn primary" onClick={run} disabled={!discCount} title="Ctrl+Enter">
-                    {discCount ? 'Otimizar build' : 'Importe discos para otimizar'}
-                  </button>
+                  <>
+                    {discCount > 0 && <SearchSize />}
+                    <button className="btn primary" onClick={run} disabled={!discCount || emptySearch} title="Ctrl+Enter">
+                      {!discCount ? 'Importe discos para otimizar' : emptySearch ? 'Nenhuma combinação nos filtros' : 'Otimizar build'}
+                    </button>
+                  </>
                 )}
                 {running && (
                   <>
@@ -391,6 +395,39 @@ function EmptyState({ discCount, running, onRun, pct, progressText }: { discCoun
           </li>
         ))}
       </ol>
+    </div>
+  )
+}
+
+/** Discos por slot que passam nos filtros e o total de combinações, antes de rodar (o painel de permutações do Fribbels). */
+function SearchSize() {
+  const discs = useStore((s) => s.discs)
+  const filters = useStore((s) => s.filters)
+  const agentKey = useStore((s) => s.agentKey)
+  const mode = useStore((s) => s.mode)
+  const teammates = useStore((s) => s.teammates)
+  const size = useMemo(() => searchSize(useStore.getState()), [discs, filters, agentKey, mode, teammates])
+  const empty = Object.entries(size.perSlot).filter(([, n]) => n === 0).map(([k]) => k)
+  return (
+    <div className={`ssize${empty.length ? ' empty' : ''}`}>
+      <ul aria-label="Discos por slot que passam nos filtros">
+        {Object.entries(size.perSlot).map(([slot, n]) => (
+          <li key={slot} className={n === 0 ? 'zero' : undefined} title={`Slot ${slot}: ${fmtInt(n)} discos`}>
+            <i>{slot}</i>
+            {fmtInt(n)}
+          </li>
+        ))}
+      </ul>
+      <p>
+        {empty.length ? (
+          <>Nenhum disco do slot {empty.join(', ')} passa nos filtros: afrouxe as mains ou os sets.</>
+        ) : (
+          <>
+            <b>{fmtCompact(size.total)}</b> combinações
+            {size.total > 1e13 ? ' · busca grande: filtrar as mains 4/5/6 deixa bem mais rápido' : ''}
+          </>
+        )}
+      </p>
     </div>
   )
 }
