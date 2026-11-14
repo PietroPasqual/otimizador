@@ -2,6 +2,7 @@ import { type ReactNode, useEffect, useMemo, useRef, useState } from 'react'
 import { BENCH_ENEMY, benchmarkScenario, benchSetupFor, benchStatsFor, teammateProgress } from '../app/benchmark'
 import { teamContext } from '../app/optimize'
 import { AGENT_BY_KEY, defaultWengineFor, WENGINE_BY_KEY } from '../games/zzz/data'
+import { zenlesslabTeams } from '../games/zzz/kit'
 import { STAT_LABELS } from '../games/zzz/layout'
 import type { BuffLine, TeammateConfig } from '../games/zzz/team'
 import { teamRuleText } from '../games/zzz/teamRules'
@@ -175,10 +176,14 @@ export function TeamRow() {
   const state = useStore()
   const reset = useStore((s) => s.resetBenchTeam)
   const clearPresets = useStore((s) => s.clearTeammatePresets)
+  const updateBench = useStore((s) => s.updateBenchTeammate)
   const hasPresets = useStore((s) => Object.keys(s.teammatePresets).length > 0)
   const [editing, setEditing] = useState<number | null>(null)
   const setup = benchSetupFor(state, state.agentKey)
   const members = setup.team.map((t, i) => ({ t, i })).filter(({ t }) => t.agentKey && t.agentKey !== state.agentKey)
+  const zlTeams = zenlesslabTeams(state.agentKey)
+  // coloca os colegas do time do Zenlesslab nas vagas de colega do time de referência (a edição fica salva por agente, como as outras)
+  const applyZl = (mates: string[]) => members.forEach(({ i }, n) => mates[n] && updateBench(state.agentKey, i, { agentKey: mates[n] }))
   return (
     <div className="team-row">
       <p className="team-row-title">Time de referência</p>
@@ -201,6 +206,22 @@ export function TeamRow() {
         <button className="linkish" onClick={() => reset(state.agentKey)}>
           Restaurar a regra
         </button>
+        {zlTeams.length > 0 && (
+          <>
+            {' '}
+            Times do Zenlesslab:{' '}
+            {zlTeams.map((z) => (
+              <button
+                className="linkish"
+                key={z.label}
+                title={z.bangboo.length ? `Bangboo sugerido: ${z.bangboo.join(', ')}` : undefined}
+                onClick={() => applyZl(z.mates)}
+              >
+                {z.label} ({z.mates.map((k) => AGENT_BY_KEY[k]?.name ?? k).join(' + ')})
+              </button>
+            ))}
+          </>
+        )}
         {hasPresets && (
           <>
             {' '}

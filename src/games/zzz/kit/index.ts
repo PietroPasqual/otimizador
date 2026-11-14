@@ -87,6 +87,7 @@ export interface RecommendedBuild extends Recommended {
 }
 
 import prydwenJson from '../data/prydwenBuilds.json'
+import zenlesslabJson from '../data/zenlesslabBuilds.json'
 
 const RECOMMENDED = recommendedJson as unknown as Record<string, RecommendedBuild>
 
@@ -99,6 +100,22 @@ const PRYDWEN = (prydwenJson as unknown as { agents: Record<string, PrydwenRecEn
 
 const uniq = <T,>(xs: T[]) => [...new Set(xs)]
 
+/** Aba Build e Time do Zenlesslab (data/zenlesslabBuilds.json, scripts/extract-zenlesslab-builds.py). Só 17 agentes têm discos. */
+export interface ZenlesslabEntry {
+  url: string
+  discs: { label: string; four: string[]; two: string[]; mains: Partial<Record<'4' | '5' | '6', string[]>>; subs: string[] }[]
+  teams: { label: string; members: { agent: string; role: string }[]; bangboo: string[] }[]
+}
+const ZENLESSLAB = zenlesslabJson as unknown as Record<string, ZenlesslabEntry>
+export const zenlesslabFor = (agentKey: string): ZenlesslabEntry | null => ZENLESSLAB[agentKey] ?? null
+
+/** Colegas de cada time do Zenlesslab para o agente (sem ele, no máximo 2, só agentes que existem no projeto). */
+export function zenlesslabTeams(agentKey: string) {
+  return (ZENLESSLAB[agentKey]?.teams ?? [])
+    .map((t) => ({ label: t.label, bangboo: t.bangboo, mates: t.members.map((m) => m.agent).filter((k) => k !== agentKey && AGENT_BY_KEY[k]).slice(0, 2) }))
+    .filter((t) => t.mates.length > 0)
+}
+
 /**
  * Build recomendada: a união das listas do Prydwen (aba Build, data/prydwenBuilds.json; todas as posições da lista) e da
  * lista antiga, curada à mão no preset ou em data/recommended.json. Vários agentes têm mais de uma main válida no mesmo
@@ -106,6 +123,25 @@ const uniq = <T,>(xs: T[]) => [...new Set(xs)]
  * mede cada alternativa pela build inteira (score.ts) e o Prydwen vem primeiro na ordem.
  */
 export function recommendedFor(agentKey: string): RecommendedBuild | null {
+  const base = prydwenRecommended(agentKey)
+  const z = ZENLESSLAB[agentKey]
+  if (!z?.discs.length) return base
+  // o Zenlesslab entra por último: só acrescenta alternativas, não muda a ordem das fontes anteriores
+  const mains = { '4': [], '5': [], '6': [] } as unknown as RecommendedBuild['mains']
+  for (const slot of ['4', '5', '6'] as const) {
+    mains[slot] = uniq([...(base?.mains[slot] ?? []), ...z.discs.flatMap((d) => d.mains[slot] ?? [])]) as RecommendedBuild['mains']['4']
+  }
+  return {
+    four: uniq([...(base?.four ?? []), ...z.discs.flatMap((d) => d.four)]),
+    two: uniq([...(base?.two ?? []), ...z.discs.flatMap((d) => d.two)]),
+    mains,
+    subs: base?.subs ?? [],
+    note: base?.note,
+    sources: [...(base?.sources ?? []), { label: `Zenlesslab: ${agentKey}`, url: z.url }],
+  }
+}
+
+function prydwenRecommended(agentKey: string): RecommendedBuild | null {
   const preset = AGENT_PRESETS[agentKey]
   const old: RecommendedBuild | null = preset?.recommended ? { ...preset.recommended, sources: preset.sources } : (RECOMMENDED[agentKey] ?? null)
   const p = PRYDWEN[agentKey]

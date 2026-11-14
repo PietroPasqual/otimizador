@@ -78,6 +78,12 @@ Genshin e Star Rail podem entrar como novos pacotes sem mexer no solver.
     dano, limite superior da busca nunca abaixo do real, combos sem linha inválida (rupturas em Sheer, Claret em DEF) e
     nota com referências em ordem. O oráculo prova que a implementação segue a fórmula; que a fórmula é a do jogo é o que as
     âncoras e as fontes sustentam (sem os tetos de redução de DEF e de RES, cujos valores não achei).
+  - **Zenlesslab (segunda fonte de discos e times):** a aba Build/Time de [zenlesslab.com](https://zenlesslab.com) (lida em 14/11/2026,
+    `scripts/extract-zenlesslab-builds.py` → `data/zenlesslabBuilds.json`) cobre 17 agentes com discos (Burnice, Caesar, Jane,
+    Qingyi, Seth e Yanagi têm página resumida, sem discos; a da Lucy é cópia da do Koleda e fica de fora; a tabela de mains do
+    Koleda tem erro no site e vale a explicação dela). Os sets e mains dele entram na lista de "build recomendada" por último, só
+    acrescentando alternativas (a nota de sets vale 0,9 para um 4p que só ele lista). Os times dele aparecem como botões abaixo
+    do time de referência de cada agente: a regra padrão continua a do Game8/Prydwen, e o clique só troca os colegas daquele agente.
   - **Build recomendada:** os sets 4p/2p e as mains de cada slot que definem as builds de referência do dano vêm do
     Prydwen (`data/prydwenBuilds.json`) e da lista antiga curada, juntas (o Prydwen vem primeiro na ordem; 39 agentes não
     têm 4p na página dele). O eixo "Build recomendada" da nota composta usa as mesmas listas, então os dois eixos concordam.

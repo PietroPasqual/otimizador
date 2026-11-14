@@ -1,6 +1,6 @@
 import type { InitialStats } from './calc'
 import { WENGINE_BY_KEY } from './data'
-import { recommendedFor } from './kit'
+import { recommendedFor, zenlesslabFor } from './kit'
 import raw from './data/prydwenBuilds.json'
 import { BENCH_USEFUL_ROLLS, BUILD_GRADES, type BuildScore, type Grade, gradeOf, setsOf } from './score'
 import type { Disc, DiscMainKey } from './types'
@@ -147,11 +147,15 @@ export function scoreRecommended(agentKey: string, discs: Disc[], wengineKey: st
   const listedFour = new Map(e.sets.filter((s) => s.key).map((s) => [s.key!, s.perf]))
   if (listedFour.size === 0) for (const k of old?.four ?? []) listedFour.set(k, 100)
   const twoKeys = new Set(e.twoPc.length ? e.twoPc.map((t) => t.key) : (old?.two ?? []))
-  const inAny = (k: string) => listedFour.has(k) || twoKeys.has(k)
+  // sets que só o Zenlesslab lista (nem na lista de 4p nem na de 2p do Prydwen): segunda fonte, valem como o 4p da lista de 2p
+  const zl = zenlesslabFor(agentKey)
+  const zlFour = new Set(zl?.discs.flatMap((d) => d.four) ?? [])
+  const zlTwo = new Set(zl?.discs.flatMap((d) => d.two) ?? [])
+  const inAny = (k: string) => listedFour.has(k) || twoKeys.has(k) || zlFour.has(k) || zlTwo.has(k)
   let setScore: number
   let listed: boolean
   if (own.four) {
-    const four = listedFour.has(own.four) ? Math.min(1, (listedFour.get(own.four) ?? 100) / 100) : twoKeys.has(own.four) ? 0.9 : 0.4
+    const four = listedFour.has(own.four) ? Math.min(1, (listedFour.get(own.four) ?? 100) / 100) : twoKeys.has(own.four) || zlFour.has(own.four) || zlTwo.has(own.four) ? 0.9 : 0.4
     const rest = own.two.length ? own.two.filter(inAny).length / own.two.length : 1
     setScore = own.two.length ? 0.8 * four + 0.2 * (0.6 + 0.4 * rest) : four
     listed = inAny(own.four)
