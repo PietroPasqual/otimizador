@@ -1,6 +1,7 @@
 import type { Evaluator } from '../../core/types'
 import { ANOMALY_LEVEL_MULT, DEF_LEVEL_FACTOR } from './data'
 import { disorderEvents, type TriggerModel, triggerFactor } from './anomalyMath'
+import { stunUptime } from './stun'
 import { attrDmgKey, FULL_DIMS, IDX, typeDmgKey } from './layout'
 import type { Attribute, CritMode, DamageType, EnemyConfig, FinalStat, HitKind, MinConstraint, Scaling } from './types'
 
@@ -44,6 +45,10 @@ export interface ResolvedRow {
   fixedTriggers?: number
   /** Disorder: gatilhos por rotação dos colegas de outro atributo (ver ComboRow.disorderTeam). */
   disorderTeam?: number
+  /** Limite de energia do EX Special (ver ComboRow.energy). */
+  energy?: { need: number; extra: number; seconds: number }
+  /** Atordoamento pelo Daze (ver ComboRow.stun). */
+  stun?: { seconds: number; bar: number; window: number; team: number; perImpact: number }
 }
 
 /**
@@ -384,6 +389,9 @@ export interface CompiledRow {
   fixedTrig: number
   /** Disorder: gatilhos de outro atributo dos colegas por rotação, ou -1 se a linha não é de Disorder. */
   disTeam: number
+  /** Limite de energia do EX Special, ou null. */
+  energy: { need: number; extra: number; seconds: number } | null
+  stun: { seconds: number; bar: number; window: number; team: number; perImpact: number } | null
 }
 
 const KIND_CODE: Record<HitKind, 0 | 1 | 2 | 3> = { standard: 0, sheer: 1, anomaly: 2, disorder: 3 }
@@ -412,6 +420,8 @@ export function compileRow(row: ResolvedRow): CompiledRow {
     trig: kind === 2 || (kind === 3 && row.disorderTeam !== undefined) ? (row.trig ?? null) : null,
     fixedTrig: kind === 2 ? (row.fixedTriggers ?? 1) : 1,
     disTeam: kind === 3 && row.disorderTeam !== undefined ? row.disorderTeam : -1,
+    energy: kind <= 1 && row.energy && row.energy.need > 0 ? row.energy : null,
+    stun: row.stun ?? null,
   }
 }
 
@@ -428,7 +438,10 @@ export function rowDamage(
   if (r.typeIdx >= 0) dmgBonus += v[r.typeIdx]
   if (r.kindDmgIdx >= 0) dmgBonus += v[r.kindDmgIdx]
   const resMult = 1 - enemy.res + v[I.resRed_] + v[I.resIgn_] + r.resIgn
-  let other = (1 + v[I.dmgInc_]) * (enemy.stunned ? enemy.stunMultiplier / 100 + v[I.stunBonus_] : 1)
+  // atordoamento: com o modelo de Daze, o multiplicador vale só na fração do tempo atordoado (1 como teto = sempre atordoado)
+  const stunM = enemy.stunned ? enemy.stunMultiplier / 100 + v[I.stunBonus_] : 1
+  const stunF = r.stun && enemy.stunned ? 1 + stunUptime(r.stun, f[F.impact]) * (stunM - 1) : stunM
+  let other = (1 + v[I.dmgInc_]) * stunF
   let base: number
   let crit: number
   let defMult = 1
@@ -466,6 +479,8 @@ export function rowDamage(
     // Disorder: explosões das anomalias do agente (gatilhos dele, gatilhos de outro atributo do time e janelas de 10 s da rotação)
     if (r.disTeam >= 0) triggers = disorderEvents(triggers, r.disTeam, enemy.anomalyRotation)
   } else if (r.disTeam >= 0) triggers = 0
+  // EX Special: só sai a fração que a energia da rotação sustenta (cresce com o Regen. de Energia; vale 1 como teto no limite da busca)
+  if (r.energy) triggers *= Math.max(0, Math.min(1, (r.energy.extra + f[F.enerRegen] * r.energy.seconds) / r.energy.need))
   if (detail) {
     detail.id = r.row.id
     detail.label = r.row.label

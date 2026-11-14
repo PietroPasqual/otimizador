@@ -5,7 +5,7 @@ import { DISC_SETS } from '../games/zzz/sets'
 import { benchTeammate, ROLE_OVERRIDES, ruleTeam, ruleTeammates, teamRuleText } from '../games/zzz/teamRules'
 import { useStore } from '../state/store'
 import { BENCH_ENEMY, benchmarkScenario, benchStatsFor } from './benchmark'
-import { DEFAULT_KIT_OPTIONS, GENERATED_AGENTS, resolveKit } from '../games/zzz/kit'
+import { assistOf, DEFAULT_KIT_OPTIONS, GENERATED_AGENTS, resolveKit } from '../games/zzz/kit'
 import { evaluateAgent, stateFor } from './evaluate'
 import { MAX_PROGRESS } from '../games/zzz/level'
 import { buildInput, kitFor, teamContext } from './optimize'
@@ -86,7 +86,7 @@ describe('cenário de referência da avaliação de builds', () => {
       expect(mates, k).toHaveLength(2)
       const need = conds(GENERATED_AGENTS[k]?.buffs)
       if (need.length === 0) continue
-      const met = need.filter(([t, v]) => mates.some((m) => (AGENT_BY_KEY[m] as unknown as Record<string, string>)[t] === v))
+      const met = need.filter(([t, v]) => mates.some((m) => (t === 'assist' ? assistOf(m) : (AGENT_BY_KEY[m] as unknown as Record<string, string>)[t]) === v))
       expect(met.length, `${k}: ${mates.join(' + ')}`).toBeGreaterThan(0)
     }
   })

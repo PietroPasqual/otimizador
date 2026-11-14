@@ -83,10 +83,13 @@ export interface ResolvedKit {
 }
 
 export interface RecommendedBuild extends Recommended {
+  /** 4p da referência quando difere da lista (ver REFERENCE_FOUR). */
+  referenceFour?: string[]
   sources: { label: string; url: string }[]
 }
 
 import prydwenJson from '../data/prydwenBuilds.json'
+import guiaJson from '../data/guiaV33.json'
 
 const RECOMMENDED = recommendedJson as unknown as Record<string, RecommendedBuild>
 
@@ -99,13 +102,100 @@ const PRYDWEN = (prydwenJson as unknown as { agents: Record<string, PrydwenRecEn
 
 const uniq = <T,>(xs: T[]) => [...new Set(xs)]
 
+/** Guia da versão 3.3 (data/guiaV33.json, scripts/build-guia-v33.py): 1º e 2º sets, mains dos espaços 4/5/6 e times de todos os agentes. */
+interface GuiaEntry {
+  four: string[]
+  two: string[]
+  mains: Record<'4' | '5' | '6', string[]>
+  teams: string[][]
+}
+const GUIA = (guiaJson as unknown as { agents: Record<string, GuiaEntry> }).agents
+export const guiaFor = (agentKey: string): GuiaEntry | null => GUIA[agentKey] ?? null
+
+/** Sets que o guia 3.3 lista, para a nota de sets. */
+export function secondarySets(agentKey: string): { four: Set<string>; two: Set<string> } {
+  const g = GUIA[agentKey]
+  return { four: new Set(g?.four ?? []), two: new Set(g?.two ?? []) }
+}
+
+/** Times do guia 3.3 para o agente (só agentes que existem no projeto). */
+export const guideTeams = (agentKey: string) =>
+  (GUIA[agentKey]?.teams ?? []).map((t) => ({ label: 'Guia 3.3', bangboo: [] as string[], mates: t.filter((k) => k !== agentKey && AGENT_BY_KEY[k]).slice(0, 2) })).filter((t) => t.mates.length > 0)
+
 /**
  * Build recomendada: a união das listas do Prydwen (aba Build, data/prydwenBuilds.json; todas as posições da lista) e da
  * lista antiga, curada à mão no preset ou em data/recommended.json. Vários agentes têm mais de uma main válida no mesmo
  * slot conforme a build (Jane: ATK% ou Maestria no disco 6), então nenhuma das fontes sozinha é "a" resposta: a nota
  * mede cada alternativa pela build inteira (score.ts) e o Prydwen vem primeiro na ordem.
  */
+/**
+ * Mains que a referência fixa por escolha de jogo, não por dano: o motor só mede dano, e Impacto (atordoamento) não rende dano.
+ * Anby é atordoadora: o disco 6 de referência é Impacto (e não Regen. de Energia ou ATK%).
+ */
+const PINNED_MAINS: Record<string, Partial<Record<'4' | '5' | '6', string>>> = { Anby: { '6': 'impact_' } }
+
+/**
+ * Set de 4 peças da referência (a build de benchmark e a build perfeita), confirmado pelo dono do projeto contra o guia 3.3 e o
+ * Prydwen em 14/11/2026. O motor só mede dano e ignora buffs de time, então nos casos abaixo vale o guia, na ordem dada.
+ * Ellen e Corin: Puffer Electro só passa na frente com a Dialyn no time (ela gera Ultimates extras); o time de referência da
+ * Ellen não tem Dialyn, o da Corin tem.
+ */
+const REFERENCE_FOUR: Record<string, string[]> = {
+  Anby: ['KingOfTheSummit', 'AstralVoice'],
+  Lycaon: ['KingOfTheSummit', 'AstralVoice'],
+  Qingyi: ['KingOfTheSummit', 'AstralVoice'],
+  Roxy: ['KingOfTheSummit', 'AstralVoice'],
+  Trigger: ['KingOfTheSummit', 'AstralVoice'],
+  Lucy: ['MoonlightLullaby', 'AstralVoice'],
+  Nicole: ['MoonlightLullaby', 'AstralVoice'],
+  Ben: ['InfernoMetal', 'WoodpeckerElectro'],
+  Burnice: ['FreedomBlues', 'ChaosJazz'],
+  Caesar: ['AstralVoice', 'ProtoPunk'],
+  Seth: ['AstralVoice', 'SwingJazz'],
+  Corin: ['PufferElectro', 'HormonePunk'],
+  Nekomata: ['WoodpeckerElectro', 'PufferElectro'],
+  Ellen: ['WoodpeckerElectro', 'PufferElectro'],
+  Evelyn: ['HormonePunk', 'PufferElectro'],
+  Hugo: ['HormonePunk', 'PufferElectro'],
+  Piper: ['FangedMetal'],
+  Sigrid: ['HormonePunk', 'PufferElectro', 'DawnsBloom'],
+  Yanagi: ['ChaosJazz', 'FeatheredFate', 'FreedomBlues'],
+}
+
 export function recommendedFor(agentKey: string): RecommendedBuild | null {
+  const merged = withGuide(agentKey, mergedRecommended(agentKey))
+  const rec = merged && REFERENCE_FOUR[agentKey] ? { ...merged, referenceFour: REFERENCE_FOUR[agentKey] } : merged
+  const pin = PINNED_MAINS[agentKey]
+  if (!rec || !pin) return rec
+  const mains = { ...rec.mains }
+  for (const slot of ['4', '5', '6'] as const) {
+    const m = pin[slot]
+    if (m && (rec.mains[slot] as string[]).includes(m)) mains[slot] = [m] as RecommendedBuild['mains']['4']
+  }
+  return { ...rec, mains }
+}
+
+/** O guia 3.3 entra por último, só acrescentando alternativas. */
+function withGuide(agentKey: string, base: RecommendedBuild | null): RecommendedBuild | null {
+  const g = GUIA[agentKey]
+  if (!g) return base
+  const mains = { '4': [], '5': [], '6': [] } as unknown as RecommendedBuild['mains']
+  for (const slot of ['4', '5', '6'] as const) mains[slot] = uniq([...(base?.mains[slot] ?? []), ...g.mains[slot]]) as RecommendedBuild['mains']['4']
+  return {
+    four: uniq([...(base?.four ?? []), ...g.four]),
+    two: uniq([...(base?.two ?? []), ...g.two]),
+    mains,
+    subs: base?.subs ?? [],
+    note: base?.note,
+    sources: [...(base?.sources ?? []), { label: `Guia 3.3: ${agentKey}`, url: 'https://www.prydwen.gg/zenless/characters' }],
+  }
+}
+
+function mergedRecommended(agentKey: string): RecommendedBuild | null {
+  return prydwenRecommended(agentKey)
+}
+
+function prydwenRecommended(agentKey: string): RecommendedBuild | null {
   const preset = AGENT_PRESETS[agentKey]
   const old: RecommendedBuild | null = preset?.recommended ? { ...preset.recommended, sources: preset.sources } : (RECOMMENDED[agentKey] ?? null)
   const p = PRYDWEN[agentKey]
@@ -252,11 +342,19 @@ function envFor(run: SheetRun): ExprEnv {
     specMatch: !wengine || wengine.type === holder.specialty,
     teamCount: (kind, value) => {
       if (!team) return 3
-      return team.filter((a) => (kind === 'specialty' ? a.specialty : kind === 'faction' ? a.faction : a.attribute) === value).length
+      return team.filter((a) => (kind === 'specialty' ? a.specialty : kind === 'faction' ? a.faction : kind === 'assist' ? assistOf(a.key) : a.attribute) === value).length
     },
     stat: run.giverStat,
   }
 }
+
+/**
+ * Assistência que o agente tem ao ser trocado em campo: 56 agentes têm Defensive Assist e 6 têm Evasive Assist (wiki do ZZZ, conferido
+ * pelo dono do projeto em 14/11/2026). Os 6: Astra Yao, Billy, Grace, Pulchra, Rina e Zhu Yuan (Billy e Pulchra continuam ativando o adicional da
+ * Caesar pela facção Sons of Calydon).
+ */
+const EVASIVE_ASSIST = new Set(['AstraYao', 'Billy', 'Grace', 'Pulchra', 'Rina', 'ZhuYuan'])
+export const assistOf = (key: string) => (EVASIVE_ASSIST.has(key) ? 'evasive' : 'defensive')
 
 function condKey(run: SheetRun, name: string) {
   return `${run.holder.key}|${run.sheetKey}|${name}`

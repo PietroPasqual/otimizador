@@ -1,0 +1,89 @@
+import { AGENT_BY_KEY, AGENTS } from './data'
+import energyJson from './data/energy.json'
+import { rotationFor, ROTATION_SECONDS } from './rotation'
+import type { Specialty } from './types'
+
+/**
+ * Atordoamento: cada golpe soma Daze à barra do inimigo (Daze = multiplicador de Daze do golpe × Impacto do agente).
+ * Com a barra cheia o inimigo fica atordoado por um tempo (recebe o multiplicador de atordoamento) e depois a barra
+ * recomeça. No regime estável, a fração do tempo atordoado = janela ÷ (tempo para encher + janela). Os multiplicadores
+ * de Daze por golpe vêm do ZSim (data/energy.json, 38 dos 62 agentes); agente sem dados usa a média da especialidade.
+ * A barra e a janela são do cenário (padrão: chefe de 5.543 de barra e 12 s de atordoamento, valores comuns dos chefes
+ * nos dados do ZSim). Só os golpes de ataque, esquiva, EX e assistência somam Daze aqui; a Cadeia e a Ultimate acontecem
+ * dentro da janela.
+ */
+
+/** Chefe de Shiyu Defense / Deadly Assault, definido pelo dono do projeto para a referência do endgame da 3.3. */
+export const STUN_BAR_DEFAULT = 11031
+export const STUN_WINDOW_DEFAULT = 12
+
+/** Chefes de referência (barra de Daze e duração do atordoamento) dos dados do ZSim; o padrão é o chefe mais comum. */
+export const STUN_PRESETS: { label: string; bar: number; window: number }[] = [
+  { label: 'Chefe de Shiyu/Deadly Assault (11.031 · 12 s)', bar: 11031, window: 12 },
+  { label: 'Chefe comum (5.543 · 12 s)', bar: 5543, window: 12 },
+  { label: 'Elite (3.502 · 10 s)', bar: 3502, window: 10 },
+  { label: 'Chefe de janela curta (5.253 · 7 s)', bar: 5253, window: 7 },
+  { label: 'Chefe alto (7.189 · 12 s)', bar: 7189, window: 12 },
+]
+
+interface DazeProfile {
+  dazeBasic: number
+  dazeEx: number
+  dazeDodge: number
+  dazeAssist: number
+}
+const PROFILES = (energyJson as unknown as { agents: Record<string, Partial<DazeProfile>> }).agents
+
+/** Média da especialidade, para os agentes que o ZSim não cobre. */
+function specialtyAverage(spec: Specialty | undefined): DazeProfile | null {
+  const keys = AGENTS.filter((a) => a.specialty === spec).map((a) => a.key)
+  const known = keys.map((k) => PROFILES[k]).filter((p): p is DazeProfile => !!p && 'dazeBasic' in p)
+  if (!known.length) return null
+  const avg = (f: keyof DazeProfile) => known.reduce((a, p) => a + (p[f] ?? 0), 0) / known.length
+  return { dazeBasic: avg('dazeBasic'), dazeEx: avg('dazeEx'), dazeDodge: avg('dazeDodge'), dazeAssist: avg('dazeAssist') }
+}
+
+/** Daze por ponto de Impacto numa rotação de `seconds` (a rotação por função de rotation.ts, em ciclo de 30 s). */
+export function dazePerImpact(agentKey: string, seconds = ROTATION_SECONDS): number {
+  const own = PROFILES[agentKey]
+  const p = (own && 'dazeBasic' in own ? (own as DazeProfile) : null) ?? specialtyAverage(AGENT_BY_KEY[agentKey]?.specialty)
+  if (!p) return 0
+  const rot = rotationFor(agentKey)
+  return ((rot.basic * p.dazeBasic + rot.ex * p.dazeEx + rot.dodge * p.dazeDodge + rot.assist * p.dazeAssist) * seconds) / ROTATION_SECONDS
+}
+
+export interface StunModel {
+  seconds: number
+  bar: number
+  window: number
+  /** Daze por rotação dos colegas do time (já com o Impacto deles). */
+  team: number
+  /** Daze por ponto de Impacto do agente na rotação. */
+  perImpact: number
+}
+
+/** Fração do tempo em que o inimigo fica atordoado com esse Impacto (0 a 1). */
+export function stunUptime(m: Pick<StunModel, 'seconds' | 'bar' | 'window' | 'team' | 'perImpact'>, impact: number): number {
+  const rate = (m.team + m.perImpact * Math.max(0, impact)) / m.seconds
+  if (!(rate > 0) || !(m.bar > 0)) return 0
+  const fill = m.bar / rate
+  return m.window / (fill + m.window)
+}
+
+export interface StunReport {
+  impact: number
+  own: number
+  team: number
+  /** Segundos para encher a barra. */
+  fill: number
+  uptime: number
+  /** Atordoamentos por rotação. */
+  windows: number
+}
+
+export function stunReport(m: StunModel, impact: number): StunReport {
+  const own = m.perImpact * impact
+  const rate = (m.team + own) / m.seconds
+  const fill = rate > 0 ? m.bar / rate : Infinity
+  return { impact, own, team: m.team, fill, uptime: stunUptime(m, impact), windows: Number.isFinite(fill) ? m.seconds / (fill + m.window) : 0 }
+}

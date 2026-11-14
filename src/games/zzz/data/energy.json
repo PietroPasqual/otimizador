@@ -1,0 +1,389 @@
+{
+ "meta": {
+  "source": "ZSim zsim/data/skill.csv",
+  "commit": "e248e9f149a6b889290579d8e673e132be9bde31",
+  "sp_limit": 120
+ },
+ "agents": {
+  "Alice": {
+   "exCost": 40.0,
+   "basic": 17.882,
+   "dodge": 4.38,
+   "dazeBasic": 7.394,
+   "dazeEx": 6.088,
+   "dazeDodge": 3.295,
+   "dazeAssist": 4.637,
+   "assist": 2.671
+  },
+  "Anby": {
+   "exCost": 60.0,
+   "basic": 11.565,
+   "dodge": 2.219,
+   "dazeBasic": 4.852,
+   "dazeEx": 7.227,
+   "dazeDodge": 2.431,
+   "dazeAssist": 4.679,
+   "assist": 2.219
+  },
+  "Anton": {
+   "exCost": 0.0,
+   "basic": 13.816,
+   "dodge": 0,
+   "dazeBasic": 12.078,
+   "dazeEx": 2.93,
+   "dazeDodge": 0,
+   "dazeAssist": 4.679,
+   "assist": 0.0
+  },
+  "AstraYao": {
+   "exCost": 25.0,
+   "basic": 5.188,
+   "dodge": 1.267,
+   "dazeBasic": 4.766,
+   "dazeEx": 0.0,
+   "dazeDodge": 1.452,
+   "dazeAssist": 0.726,
+   "assist": 0.634
+  },
+  "Ben": {
+   "exCost": 30.0,
+   "basic": 16.703,
+   "dodge": 3.481,
+   "dazeBasic": 6.984,
+   "dazeEx": 5.524,
+   "dazeDodge": 2.957,
+   "dazeAssist": 4.026,
+   "assist": 3.481
+  },
+  "Billy": {
+   "exCost": 60.0,
+   "basic": 8.437,
+   "dodge": 3.362,
+   "dazeBasic": 2.717,
+   "dazeEx": 6.595,
+   "dazeDodge": 2.902,
+   "dazeAssist": 1.407,
+   "assist": 3.362
+  },
+  "Burnice": {
+   "exCost": 0,
+   "basic": 5.87,
+   "dodge": 1.38,
+   "dazeBasic": 4.142,
+   "dazeEx": 8.794,
+   "dazeDodge": 2.923,
+   "dazeAssist": 5.144,
+   "assist": 1.38
+  },
+  "Caesar": {
+   "exCost": 0,
+   "basic": 22.997,
+   "dodge": 2.101,
+   "dazeBasic": 9.517,
+   "dazeEx": 4.336,
+   "dazeDodge": 2.622,
+   "dazeAssist": 5.18,
+   "assist": 2.101
+  },
+  "Corin": {
+   "exCost": 40.0,
+   "basic": 27.477,
+   "dodge": 2.37,
+   "dazeBasic": 11.473,
+   "dazeEx": 9.292,
+   "dazeDodge": 0.989,
+   "dazeAssist": 4.679,
+   "assist": 4.739
+  },
+  "Ellen": {
+   "exCost": 40.0,
+   "basic": 10.295,
+   "dodge": 3.842,
+   "dazeBasic": 5.781,
+   "dazeEx": 6.086,
+   "dazeDodge": 3.418,
+   "dazeAssist": 5.144,
+   "assist": 3.962
+  },
+  "Evelyn": {
+   "exCost": 0,
+   "basic": 15.141,
+   "dodge": 2.522,
+   "dazeBasic": 6.971,
+   "dazeEx": 6.56,
+   "dazeDodge": 2.817,
+   "dazeAssist": 5.144,
+   "assist": 2.522
+  },
+  "Grace": {
+   "exCost": 40.0,
+   "basic": 8.339,
+   "dodge": 1.56,
+   "dazeBasic": 3.492,
+   "dazeEx": 2.013,
+   "dazeDodge": 2.264,
+   "dazeAssist": 4.701,
+   "assist": 1.56
+  },
+  "Harumasa": {
+   "exCost": 60.0,
+   "basic": 11.188,
+   "dodge": 2.759,
+   "dazeBasic": 5.168,
+   "dazeEx": 6.745,
+   "dazeDodge": 2.922,
+   "dazeAssist": 4.437,
+   "assist": 2.759
+  },
+  "Hugo": {
+   "exCost": 40.0,
+   "basic": 9.596,
+   "dodge": 3.42,
+   "dazeBasic": 4.418,
+   "dazeEx": 6.491,
+   "dazeDodge": 3.223,
+   "dazeAssist": 5.144,
+   "assist": 2.67
+  },
+  "Jane": {
+   "exCost": 60.0,
+   "basic": 16.273,
+   "dodge": 4.499,
+   "dazeBasic": 7.494,
+   "dazeEx": 7.024,
+   "dazeDodge": 3.718,
+   "dazeAssist": 5.144,
+   "assist": 4.499
+  },
+  "JuFufu": {
+   "exCost": 0,
+   "basic": 8.834,
+   "dodge": 0,
+   "dazeBasic": 4.075,
+   "dazeEx": 5.168,
+   "dazeDodge": 0,
+   "dazeAssist": 4.092,
+   "assist": 1.231
+  },
+  "Koleda": {
+   "exCost": 60.0,
+   "basic": 15.457,
+   "dodge": 6.299,
+   "dazeBasic": 6.786,
+   "dazeEx": 7.415,
+   "dazeDodge": 4.34,
+   "dazeAssist": 4.912,
+   "assist": 6.299
+  },
+  "Lighter": {
+   "exCost": 40.0,
+   "basic": 10.495,
+   "dodge": 1.921,
+   "dazeBasic": 4.689,
+   "dazeEx": 6.059,
+   "dazeDodge": 2.534,
+   "dazeAssist": 5.144,
+   "assist": 2.28
+  },
+  "Lucy": {
+   "exCost": 60.0,
+   "basic": 16.689,
+   "dodge": 5.759,
+   "dazeBasic": 6.968,
+   "dazeEx": 5.854,
+   "dazeDodge": 3.909,
+   "dazeAssist": 3.449,
+   "assist": 5.759
+  },
+  "Lycaon": {
+   "exCost": 40.0,
+   "basic": 14.102,
+   "dodge": 2.162,
+   "dazeBasic": 6.193,
+   "dazeEx": 0.358,
+   "dazeDodge": 2.528,
+   "dazeAssist": 4.912,
+   "assist": 2.162
+  },
+  "Miyabi": {
+   "exCost": 20.0,
+   "basic": 9.807,
+   "dodge": 3.42,
+   "dazeBasic": 7.273,
+   "dazeEx": 3.651,
+   "dazeDodge": 3.223,
+   "dazeAssist": 5.144,
+   "assist": 3.42
+  },
+  "Nekomata": {
+   "exCost": 40.0,
+   "basic": 9.056,
+   "dodge": 3.239,
+   "dazeBasic": 3.997,
+   "dazeEx": 6.831,
+   "dazeDodge": 2.996,
+   "dazeAssist": 4.912,
+   "assist": 3.239
+  },
+  "Nicole": {
+   "exCost": 60.0,
+   "basic": 8.549,
+   "dodge": 0,
+   "dazeBasic": 4.628,
+   "dazeEx": 4.864,
+   "dazeDodge": 0,
+   "dazeAssist": 4.679,
+   "assist": 1.14
+  },
+  "PanYinhu": {
+   "exCost": 0,
+   "basic": 11.631,
+   "dodge": 3.3,
+   "dazeBasic": 4.871,
+   "dazeEx": 3.86,
+   "dazeDodge": 2.885,
+   "dazeAssist": 4.026,
+   "assist": 1.65
+  },
+  "Piper": {
+   "exCost": 0,
+   "basic": 16.847,
+   "dodge": 4.679,
+   "dazeBasic": 7.046,
+   "dazeEx": 5.959,
+   "dazeDodge": 3.455,
+   "dazeAssist": 4.679,
+   "assist": 4.679
+  },
+  "Qingyi": {
+   "exCost": 0,
+   "basic": 18.872,
+   "dodge": 4.381,
+   "dazeBasic": 9.799,
+   "dazeEx": 0.38,
+   "dazeDodge": 2.861,
+   "dazeAssist": 4.572,
+   "assist": 4.381
+  },
+  "Rina": {
+   "exCost": 60.0,
+   "basic": 12.767,
+   "dodge": 4.202,
+   "dazeBasic": 5.367,
+   "dazeEx": 6.678,
+   "dazeDodge": 3.42,
+   "dazeAssist": 4.554,
+   "assist": 4.202
+  },
+  "Seed": {
+   "exCost": 10.0,
+   "basic": 8.711,
+   "dodge": 3.293,
+   "dazeBasic": 5.77,
+   "dazeEx": 0.88,
+   "dazeDodge": 3.825,
+   "dazeAssist": 5.144,
+   "assist": 1.75
+  },
+  "Seth": {
+   "exCost": 0,
+   "basic": 10.616,
+   "dodge": 3.6,
+   "dazeBasic": 4.623,
+   "dazeEx": 12.736,
+   "dazeDodge": 3.001,
+   "dazeAssist": 4.679,
+   "assist": 3.6
+  },
+  "Soldier0Anby": {
+   "exCost": 60.0,
+   "basic": 13.835,
+   "dodge": 3.539,
+   "dazeBasic": 6.363,
+   "dazeEx": 6.885,
+   "dazeDodge": 3.282,
+   "dazeAssist": 5.144,
+   "assist": 1.77
+  },
+  "Soldier11": {
+   "exCost": 80.0,
+   "basic": 10.922,
+   "dodge": 4.14,
+   "dazeBasic": 4.816,
+   "dazeEx": 8.163,
+   "dazeDodge": 3.391,
+   "dazeAssist": 4.912,
+   "assist": 4.14
+  },
+  "Soukaku": {
+   "exCost": 30.0,
+   "basic": 15.939,
+   "dodge": 4.079,
+   "dazeBasic": 6.661,
+   "dazeEx": 4.137,
+   "dazeDodge": 3.201,
+   "dazeAssist": 4.679,
+   "assist": 4.079
+  },
+  "Trigger": {
+   "exCost": 60.0,
+   "basic": 14.195,
+   "dodge": 2.76,
+   "dazeBasic": 4.265,
+   "dazeEx": 6.494,
+   "dazeDodge": 2.923,
+   "dazeAssist": 5.144,
+   "assist": 2.76
+  },
+  "Vivian": {
+   "exCost": 60.0,
+   "basic": 9.142,
+   "dodge": 3.182,
+   "dazeBasic": 4.214,
+   "dazeEx": 7.279,
+   "dazeDodge": 3.118,
+   "dazeAssist": 5.144,
+   "assist": 1.591
+  },
+  "Yanagi": {
+   "exCost": 10.0,
+   "basic": 15.484,
+   "dodge": 3.062,
+   "dazeBasic": 6.427,
+   "dazeEx": 1.909,
+   "dazeDodge": 2.756,
+   "dazeAssist": 4.637,
+   "assist": 3.062
+  },
+  "Yixuan": {
+   "exCost": 0,
+   "basic": 0,
+   "dodge": 0.0,
+   "dazeBasic": 6.032,
+   "dazeEx": 7.209,
+   "dazeDodge": 3.553,
+   "dazeAssist": 5.144,
+   "assist": 0.0
+  },
+  "Yuzuha": {
+   "exCost": 60.0,
+   "basic": 14.699,
+   "dodge": 4.202,
+   "dazeBasic": 6.76,
+   "dazeEx": 6.322,
+   "dazeDodge": 3.583,
+   "dazeAssist": 5.144,
+   "assist": 2.011
+  },
+  "ZhuYuan": {
+   "exCost": 60.0,
+   "basic": 15.604,
+   "dodge": 1.682,
+   "dazeBasic": 7.191,
+   "dazeEx": 7.209,
+   "dazeDodge": 2.428,
+   "dazeAssist": 0.778,
+   "assist": 1.682
+  }
+ }
+}

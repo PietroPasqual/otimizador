@@ -530,21 +530,21 @@ export function setsOf(discs: Disc[]): SetCombo {
 /** Sets e mains aceitos na build perfeita (os recomendados pelos guias, quando o agente tem preset). */
 export interface AllowedSets {
   four: string[]
+  /** 4p da referência, em ordem de preferência: o 1º substitui `four` na escolha da build de benchmark e da perfeita. */
+  referenceFour?: string[]
   two: string[]
   mains?: Partial<Record<'4' | '5' | '6', DiscMainKey[]>>
 }
 
-/** Melhor build teórica: testa todo 4p + 2p, refina as mais promissoras com todas as combinações de main. */
-export function perfectBuild(prep: ZzzPrepared, evaluate: EvalFn, allowed?: AllowedSets | null): IdealBuild {
+const refFour = (allowed: AllowedSets | null | undefined, keys: string[]) => {
+  // referenceFour vem em ordem de preferência: só o 1º vale como referência (os outros continuam válidos pela lista `four`)
+  const list = allowed?.referenceFour?.length ? allowed.referenceFour.slice(0, 1) : allowed?.four
+  return list?.length ? list.filter((k) => keys.includes(k)) : keys
+}
+
+/** Todo 4p + 2p dos conjuntos dados (vazio = todos os sets) no vetor `probe`, do melhor para o pior dano. */
+function rankSetCombos(prep: ZzzPrepared, evaluate: EvalFn, probe: Float64Array, fours: string[], twos: string[]): { sets: SetCombo; v: number }[] {
   const keys = DISC_SETS.map((s) => s.key)
-  const fours = allowed?.four.length ? allowed.four.filter((k) => keys.includes(k)) : keys
-  const twos = allowed?.two.length ? allowed.two.filter((k) => keys.includes(k)) : keys
-  const mains = allowed?.mains
-  const rough = idealFor(prep, evaluate, { four: null, two: [] }, false, undefined, mains)
-  const mainsHint = [rough.mains['4'], rough.mains['5'], rough.mains['6']]
-  const probe = Float64Array.from(prep.config.constants)
-  for (const m of [...Object.values(FIXED_MAINS), ...mainsHint]) probe[mainIdx(m)] += mainS15(m)
-  for (const [k, n] of Object.entries(rough.rolls)) probe[IDX[DISC_STAT_TO_KEY[k]]] += n! * SUB_ROLL[k as DiscSubKey].S
   const ranked: { sets: SetCombo; v: number }[] = []
   for (const f of fours.length ? fours : keys) {
     // se o único 2p listado é o próprio 4p, qualquer outro set pode ser o 2p
@@ -557,7 +557,21 @@ export function perfectBuild(prep: ZzzPrepared, evaluate: EvalFn, allowed?: Allo
       ranked.push({ sets, v: evaluate(full) })
     }
   }
-  ranked.sort((a, b) => b.v - a.v)
+  return ranked.sort((a, b) => b.v - a.v)
+}
+
+/** Melhor build teórica: testa todo 4p + 2p, refina as mais promissoras com todas as combinações de main. */
+export function perfectBuild(prep: ZzzPrepared, evaluate: EvalFn, allowed?: AllowedSets | null): IdealBuild {
+  const keys = DISC_SETS.map((s) => s.key)
+  const fours = refFour(allowed, keys)
+  const twos = allowed?.two.length ? allowed.two.filter((k) => keys.includes(k)) : keys
+  const mains = allowed?.mains
+  const rough = idealFor(prep, evaluate, { four: null, two: [] }, false, undefined, mains)
+  const mainsHint = [rough.mains['4'], rough.mains['5'], rough.mains['6']]
+  const probe = Float64Array.from(prep.config.constants)
+  for (const m of [...Object.values(FIXED_MAINS), ...mainsHint]) probe[mainIdx(m)] += mainS15(m)
+  for (const [k, n] of Object.entries(rough.rolls)) probe[IDX[DISC_STAT_TO_KEY[k]]] += n! * SUB_ROLL[k as DiscSubKey].S
+  const ranked = rankSetCombos(prep, evaluate, probe, fours, twos)
   const refined = ranked.slice(0, 10).map((r) => idealFor(prep, evaluate, r.sets, false, mainsHint, mains))
   refined.sort((a, b) => b.value - a.value)
   const finalists = refined.slice(0, 3).map((r) => idealFor(prep, evaluate, r.sets, true, undefined, mains))
@@ -937,4 +951,60 @@ export function scoreBuild(
     discs: discScores,
     missingSlots: DISC_SLOTS.filter((s) => !present.has(s)),
   }
+}
+
+
+// ------------------------------------------------------------------------------------------------ estudo de discos
+
+export interface DiscStudy {
+  /** Melhor build medida pelas regras do benchmark (sets, mains e rolls esperados). */
+  best: IdealBuild
+  /** Melhores 4p pela build inteira (cada um com o melhor 2p e mais alguns), `rel` = dano ÷ dano da melhor combinação. */
+  sets: { four: string | null; rel: number; twos: { two: string | null; rel: number }[] }[]
+  /** Por slot, cada main útil com o dano relativo à melhor (o resto da build reotimizado). */
+  mains: Record<'4' | '5' | '6', { main: DiscMainKey; rel: number }[]>
+  /** Peso de 1 roll de cada substat na build (1 = o melhor). */
+  subs: { key: DiscSubKey; weight: number; rolls: number }[]
+}
+
+/**
+ * Estudo dos melhores discos de um agente sem olhar guias: todos os sets e mains possíveis, medidos pelo dano da build
+ * inteira (substats reotimizados em valor esperado, como a build de benchmark). Só mede dano por golpe e anomalia:
+ * efeitos de acúmulo, atordoamento, energia e buffs de time que o motor não calcula ficam de fora.
+ */
+export function studyDiscs(prep: ZzzPrepared, allowed?: AllowedSets | null, topFours = 6, twosPerFour = 4): DiscStudy {
+  const evaluate = makeFullEvaluator(prep.config)
+  const keys = DISC_SETS.map((s) => s.key)
+  const fours = refFour(allowed, keys)
+  const twos = allowed?.two.length ? allowed.two.filter((k) => keys.includes(k)) : keys
+  const rough = idealFor(prep, evaluate, { four: null, two: [] }, false, undefined, allowed?.mains)
+  const probe = Float64Array.from(prep.config.constants)
+  for (const m of [...Object.values(FIXED_MAINS), rough.mains['4'], rough.mains['5'], rough.mains['6']]) probe[mainIdx(m)] += mainS15(m)
+  for (const [k, n] of Object.entries(rough.rolls)) probe[IDX[DISC_STAT_TO_KEY[k]]] += n! * SUB_ROLL[k as DiscSubKey].S
+  const ranked = rankSetCombos(prep, evaluate, probe, fours, twos)
+  // os melhores 4p (pela melhor combinação de cada um) e, para cada um, os melhores 2p
+  const byFour = new Map<string | null, SetCombo[]>()
+  for (const r of ranked) {
+    const list = byFour.get(r.sets.four) ?? []
+    if (list.length < twosPerFour) list.push(r.sets)
+    byFour.set(r.sets.four, list)
+  }
+  const groups = [...byFour.values()].slice(0, topFours).map((list) => list.map((c) => idealFor(prep, evaluate, c, true, undefined, allowed?.mains, BENCHMARK_RULES)).sort((x, y) => y.value - x.value))
+  groups.sort((x, y) => y[0].value - x[0].value)
+  const best = groups[0][0]
+  const sets = groups.map((g) => ({ four: g[0].sets.four, rel: g[0].value / best.value, twos: g.map((b) => ({ two: b.sets.two[0] ?? null, rel: b.value / best.value })) }))
+  // mains: cada alternativa útil do slot, forçada, com o resto da build reotimizado
+  const base = Float64Array.from(prep.config.constants)
+  addSets(base, prep, best.sets)
+  for (const m of Object.values(FIXED_MAINS)) base[mainIdx(m)] += mainS15(m)
+  const mains = { '4': [], '5': [], '6': [] } as unknown as DiscStudy['mains']
+  for (const slot of ['4', '5', '6'] as const) {
+    const options = mainOptions(evaluate, base, slot, allowed?.mains?.[slot])
+    mains[slot] = options
+      .map((main) => ({ main, rel: idealFor(prep, evaluate, best.sets, true, undefined, { ...allowed?.mains, [slot]: [main] }, BENCHMARK_RULES).value / best.value }))
+      .sort((a, b) => b.rel - a.rel)
+  }
+  const w = subWeights(evaluate, idealVector(prep, best))
+  const subs = SUBS.map((key) => ({ key, weight: w[key], rolls: best.rolls[key] ?? 0 })).sort((a, b) => b.weight - a.weight)
+  return { best, sets, mains, subs }
 }

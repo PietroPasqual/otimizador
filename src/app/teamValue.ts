@@ -50,16 +50,16 @@ const cache = new Map<string, TeamValue | null>()
 const discSignature = (discs: Disc[]) => discs.map((d) => `${d.id}:${d.level}:${d.mainStatKey}:${d.substats.map((s) => `${s.key}${s.upgrades}`).join('')}`).join('|')
 
 /** Valor do agente no time com os discos equipados dele; null se o agente não é de suporte, atordoamento ou defesa ou não dá buff relevante. */
-export function teamValue(state: AppState, agentKey: string, discs: Disc[]): TeamValue | null {
+export function teamValue(state: AppState, agentKey: string, discs: Disc[], forced?: { carry: string; other: string | null }): TeamValue | null {
   const agent = AGENT_BY_KEY[agentKey]
   if (!agent || !TEAM_VALUE_SPECIALTIES.includes(agent.specialty) || !discs.length) return null
-  const carryKey = ruleTeammates(agentKey).find((k) => ['attack', 'anomaly', 'rupture'].includes(AGENT_BY_KEY[k].specialty))
-  if (!carryKey) return null
-  const otherKey = ruleTeammates(carryKey).find((k) => k !== agentKey && k !== carryKey) ?? null
+  const carryKey = forced?.carry ?? ruleTeammates(agentKey).find((k) => ['attack', 'anomaly', 'rupture'].includes(AGENT_BY_KEY[k].specialty))
+  if (!carryKey || !AGENT_BY_KEY[carryKey]) return null
+  const otherKey = forced ? forced.other : (ruleTeammates(carryKey).find((k) => k !== agentKey && k !== carryKey) ?? null)
 
   const prog = state.progressByAgent[agentKey]
   const wengineKey = state.wengineByAgent[agentKey] ?? defaultWengineFor(agent)
-  const key = JSON.stringify([agentKey, carryKey, otherKey, discSignature(discs), prog?.mindscape ?? 0, prog?.wenginePhase ?? 1, wengineKey, state.anomalyRotation])
+  const key = JSON.stringify([agentKey, carryKey, otherKey, discSignature(discs), prog?.mindscape ?? 0, prog?.wenginePhase ?? 1, wengineKey, state.anomalyRotation, state.energyLimit, state.stunModel, state.stunBar, state.stunWindow, forced ? 'f' : ''])
   if (cache.has(key)) return cache.get(key)!
 
   const mindscape = prog?.mindscape ?? 0
@@ -111,3 +111,21 @@ export function teamValue(state: AppState, agentKey: string, discs: Disc[]): Tea
   return out
 }
 
+
+/**
+ * Valor do agente para cada atacante dos times do guia 3.3 (além do atacante da regra): o mesmo cálculo, trocando o atacante e o
+ * outro colega pelos do time do guia. Ordenado do maior para o menor ganho com a build de benchmark.
+ */
+export function teamValueByCarry(state: AppState, agentKey: string, discs: Disc[], teams: string[][]): TeamValue[] {
+  const seen = new Set<string>()
+  const out: TeamValue[] = []
+  for (const t of teams) {
+    const mates = t.filter((k) => k !== agentKey && AGENT_BY_KEY[k])
+    const carry = mates.find((k) => ['attack', 'anomaly', 'rupture'].includes(AGENT_BY_KEY[k].specialty))
+    if (!carry || seen.has(carry)) continue
+    seen.add(carry)
+    const tv = teamValue(state, agentKey, discs, { carry, other: mates.find((k) => k !== carry) ?? null })
+    if (tv) out.push(tv)
+  }
+  return out.sort((a, b) => b.gainBench - a.gainBench)
+}

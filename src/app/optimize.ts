@@ -4,6 +4,8 @@ import type { SearchProgress, SearchStats } from '../core/types'
 import { type BuildDetail, compileZzz } from '../games/zzz/calc'
 import { disorderRow } from '../games/zzz/anomaly'
 import { AGENT_BY_KEY } from '../games/zzz/data'
+import { ENERGY_ROTATION_DEFAULT, energyModel } from '../games/zzz/energy'
+import { dazePerImpact, type StunModel } from '../games/zzz/stun'
 import type { StatKey } from '../games/zzz/layout'
 import { describeDiscs, prepareZzz, type ZzzOptimizeInput, type ZzzPrepared } from '../games/zzz/problem'
 import { type BuffLine, computeTeammate, equippedDiscs, sumBuffs, teamBuffs, type TeammateInfo, type TeammateKitView } from '../games/zzz/team'
@@ -57,6 +59,17 @@ export function kitFor(state: AppState) {
   })
 }
 
+/** Modelo de atordoamento do cenário: Daze do agente (por Impacto) e dos colegas (com o Impacto deles). */
+export function stunModelFor(state: AppState, team: TeamContext): StunModel {
+  return {
+    seconds: ENERGY_ROTATION_DEFAULT,
+    bar: state.stunBar,
+    window: state.stunWindow,
+    team: team.infos.reduce((a, i) => a + dazePerImpact(i.agent.key) * i.stats.impact, 0),
+    perImpact: dazePerImpact(state.agentKey),
+  }
+}
+
 export function buildInput(state: AppState, team: TeamContext): ZzzOptimizeInput {
   const kit = kitFor(state)
   const comboRows = applyRowLines(state.rowsByAgent[state.agentKey] ?? [], [...kit.rowLines, ...team.lines.filter((l) => l.row).map((l) => ({ row: l.row, on: true }))])
@@ -66,6 +79,20 @@ export function buildInput(state: AppState, team: TeamContext): ZzzOptimizeInput
     state.enemy.anomalyRotation && agent && comboRows.some((r) => r.trigger)
       ? disorderRow(agent, team.infos.map((i) => ({ agent: i.agent, anomMas: i.stats.anomMas })))
       : null
+  // limite de energia dos EX Specials (opcional): o Regen. de Energia passa a render dano quando a rotação gasta mais do que entra
+  const energy = state.energyLimit
+    ? energyModel({
+        agentKey: state.agentKey,
+        rows: comboRows,
+        seconds: ENERGY_ROTATION_DEFAULT,
+        team: team.infos.map((i) => i.agent.key),
+        wengineKey: state.wengineKey,
+        refine: state.progressByAgent[state.agentKey]?.wenginePhase ?? 1,
+      })
+    : null
+  const limitedRows = energy ? comboRows.map((r) => (r.damageType === 'exSpecial' && (r.kind === 'standard' || r.kind === 'sheer') ? { ...r, energy: { need: energy.need, extra: energy.extra, seconds: energy.seconds } } : r)) : comboRows
+  const stun = state.stunModel ? stunModelFor(state, team) : null
+  const finalRows = stun ? limitedRows.map((r) => ({ ...r, stun })) : limitedRows
   const buffs = sumBuffs(team.lines) as Partial<Record<StatKey, number>>
   for (const [k, v] of Object.entries(kit.buffs)) buffs[k as StatKey] = (buffs[k as StatKey] ?? 0) + (v ?? 0)
   const reserved = state.mode === 'team' ? state.teammates.filter((t) => t.agentKey && t.source === 'equipped').map((t) => t.agentKey!) : []
@@ -75,7 +102,7 @@ export function buildInput(state: AppState, team: TeamContext): ZzzOptimizeInput
     wengineKey: state.wengineKey,
     discs: state.discs,
     rows: [
-      ...comboRows,
+      ...finalRows,
       ...(dis ? [{ ...dis, id: 'disorder' }] : []),
       ...[...kit.lines.filter((l) => l.on && l.extraRow), ...team.lines.filter((l) => l.extraRow)].map((l, i) => ({ ...l.extraRow!, id: `extra-${i}` })),
     ],

@@ -55,3 +55,4 @@ As fontes em `src/fonts/` são a Archivo (Omnibus-Type) e a Barlow Condensed (Je
 Google Fonts (https://fonts.google.com/specimen/Archivo e https://fonts.google.com/specimen/Barlow+Condensed), sob a
 SIL Open Font License 1.1 (https://openfontlicense.org). Ficam no próprio site para a primeira tela não depender de
 servidores externos.
+
