@@ -80,7 +80,7 @@ Alice, Anton, Banyue, Billy, Ellen, Grace, Hugo, Jane, Manato, Nekomata, Piper, 
 | Astra Yao | Suporte | Woodpecker Electro + Chaotic Metal / Shining Aria / The Sky Ablaze; Taxa Crít. / Dano Etéreo / ATK% | 77,1% |
 | Ben | Defesa | Inferno Metal + Branch & Blade Song; Dano Crít. / Dano de Fogo / ATK% | 100,0% |
 | Caesar | Defesa | Fanged Metal + Woodpecker Electro; Taxa Crít. / PEN Ratio / ATK% | 71,6% |
-| Claret | Armeiro | Chaotic Metal + Puffer Electro; DEF% / PEN Ratio / DEF% | 92,5% |
+| Claret | Armeiro | Thorned Rose + Puffer Electro; Taxa Crít. / PEN Ratio / DEF% | 100,0% |
 | Dialyn | Atordoamento | Woodpecker Electro + Branch & Blade Song; Taxa Crít. / Dano Físico / ATK% | 79,5% |
 | Ju Fufu | Atordoamento | Woodpecker Electro + Inferno Metal / Branch & Blade Song; Taxa Crít. / Dano de Fogo / ATK% | 76,5% |
 | Koleda | Atordoamento | Woodpecker Electro + Inferno Metal; Taxa Crít. / Dano de Fogo / ATK% | 74,5% |

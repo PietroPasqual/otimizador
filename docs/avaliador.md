@@ -75,7 +75,7 @@ Cada linha do combo (`ComboRow`) tem tipo de acerto (`standard`, `sheer`, `anoma
 5. **Efeitos fora da conta:** acúmulo de Daze da Cadeia/Ultimate, Aftershock fora de campo (Pulchra, Trigger, Ju Fufu, Soldier 0 - Anby), Abloom de agentes sem preset, buffs de HP (Lucia, Zhao), escudos, cura, Decibéis, dreno contínuo (Anton, Roxy, Remielle, Seed), EX segurado (Cissia, Norma, Severian), EX com custo 0 sob condição, bateria da Seed.
 6. **Impacto** só rende no time (Valor no time); o dano próprio do atordoador mal sobe com ele.
 7. **Vento e Lumiflux:** sem fórmula de Disorder (Vortex e Contamination não modelados).
-8. **Armorer (Claret):** sem Sharp DMG nem Laceration; o "Valor no time" não usa Armorer como atacante de referência.
+8. **Armorer (Claret):** resolvido na etapa 1 da reforma (Dano Afiado e Laceração em `calc.ts`; ver `docs/reforma.md`); ficam fora Sharpness, Maim, Gash e o Moment of Unsealing.
 9. **Mindscape/refino da conta vêm do UID**, mas núcleo, nível e habilidades são fixos (a avaliação ignora o progresso real da conta).
 10. **Notas por função:** suportes e atordoadores são avaliados pelo dano próprio, que não é a função deles; o eixo de dano deles pesa 45% mesmo assim.
 11. **Duas escalas de "tempo":** `anomalyRotation` (20 s, acúmulo de anomalia) e `ROTATION_SECONDS` (30 s, energia e Daze) coexistem.

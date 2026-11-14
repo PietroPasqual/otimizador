@@ -47,6 +47,8 @@ export interface ResolvedRow {
   disorderTeam?: number
   /** Limite de energia do EX Special (ver ComboRow.energy). */
   energy?: { need: number; extra: number; seconds: number }
+  /** Dano Afiado (Armorer): o crítico usa o Dano de Laceração no lugar do Dano Crítico, com uma segunda checagem acima de 100% de Taxa Crít. */
+  sharp?: boolean
   /** Atordoamento pelo Daze (ver ComboRow.stun). */
   stun?: { seconds: number; bar: number; window: number; team: number; perImpact: number }
 }
@@ -365,6 +367,18 @@ export interface RowBreakdown {
 
 const clamp01 = (x: number) => (x < 0 ? 0 : x > 1 ? 1 : x)
 
+/** Dano de Laceração base do Armorer (fixo em 150%; os bônus de Laceração do kit e do time somam). */
+export const LACERATION_BASE = 1.5
+
+/**
+ * Multiplicador crítico do Dano Afiado: não usa Dano Crítico. A 1ª checagem (Taxa de 0 a 100%) aplica o Dano de Laceração e a 2ª (de 100% a
+ * 200%) aplica de novo, multiplicando. Em média: (1 + min(Taxa, 1) × L) × (1 + max(0, Taxa − 1) × L); 200% é o teto.
+ */
+export function sharpCrit(rate: number, lac: number, avg: boolean): number {
+  const r = rate < 0 ? 0 : rate > 2 ? 2 : rate
+  return avg ? (1 + Math.min(r, 1) * lac) * (1 + Math.max(0, r - 1) * lac) : (1 + lac) * (r > 1 ? 1 + lac : 1)
+}
+
 export interface CompiledRow {
   row: ResolvedRow
   kind: 0 | 1 | 2 | 3
@@ -391,6 +405,7 @@ export interface CompiledRow {
   disTeam: number
   /** Limite de energia do EX Special, ou null. */
   energy: { need: number; extra: number; seconds: number } | null
+  sharp: boolean
   stun: { seconds: number; bar: number; window: number; team: number; perImpact: number } | null
 }
 
@@ -422,6 +437,7 @@ export function compileRow(row: ResolvedRow): CompiledRow {
     disTeam: kind === 3 && row.disorderTeam !== undefined ? row.disorderTeam : -1,
     energy: kind <= 1 && row.energy && row.energy.need > 0 ? row.energy : null,
     stun: row.stun ?? null,
+    sharp: kind === 0 && !!row.sharp,
   }
 }
 
@@ -451,9 +467,13 @@ export function rowDamage(
     defMult = DEF_LEVEL_FACTOR / (DEF_LEVEL_FACTOR + effDef)
   }
   if (kind <= 1) {
-    const cr = clamp01(f[F.crit_] + r.crit)
-    const cdr = f[F.crit_dmg_] + r.critDmg
-    crit = critMode === 'avg' ? 1 + cr * cdr : 1 + cdr
+    if (r.sharp) {
+      crit = sharpCrit(f[F.crit_] + r.crit, LACERATION_BASE + v[I.laceration_dmg_], critMode === 'avg')
+    } else {
+      const cr = clamp01(f[F.crit_] + r.crit)
+      const cdr = f[F.crit_dmg_] + r.critDmg
+      crit = critMode === 'avg' ? 1 + cr * cdr : 1 + cdr
+    }
     other *= 1 + v[I.direct_dmg_]
     if (kind === 1) {
       base = r.mult * f[F.sheerForce]
@@ -634,7 +654,11 @@ function makeLinearBound(config: ZzzEvalConfig, act: Int32Array, kAct: Float64Ar
           b += Math.log(critMode === 'avg' ? 1 + ac * acd : 1 + acd)
         }
       }
-      if (kind <= 1) {
+      if (kind <= 1 && r.sharp) {
+        // Dano Afiado: o crítico só cresce com Taxa Crít. e Laceração, que no canto máximo dão um teto constante
+        b += Math.log(sharpCrit(fHi[F.crit_] + r.crit, LACERATION_BASE + hi[I.laceration_dmg_], critMode === 'avg'))
+        addLog(1, [I.direct_dmg_, 1])
+      } else if (kind <= 1) {
         const thrCR = fHi[F.crit_] + r.crit - (hi[I.crit_] + hi[I.c_crit_])
         const thrCD = fHi[F.crit_dmg_] + r.critDmg - (hi[I.crit_dmg_] + hi[I.c_crit_dmg_])
         if (critMode === 'crit') {

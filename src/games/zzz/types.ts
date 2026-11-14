@@ -110,6 +110,8 @@ export interface ComboRow {
   scalePer?: number
   /** Aumento do multiplicador com o alvo atordoado (ex.: +50% = 0,5). */
   stunScale?: number
+  /** Dano Afiado (Armorer): ver ResolvedRow.sharp. */
+  sharp?: boolean
   /** Limite de energia do EX Special (ver energy.ts): o dano da linha é multiplicado pela fração de EX que a energia da rotação sustenta. */
   energy?: { need: number; extra: number; seconds: number }
   /** Atordoamento pelo Daze (ver stun.ts): o multiplicador de atordoamento vale só na fração do tempo em que o inimigo está atordoado. */

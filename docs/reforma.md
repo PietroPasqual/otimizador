@@ -12,6 +12,7 @@ Base: `Especificacao_Reforma_Zzz-1.md` (decisões fechadas, dicas de precisão e
 | **Progresso da conta** | A nota segue com nível 60, núcleo F, habilidades 12 e W-Engine 60. O nível, o núcleo e o nível do W-Engine reais do UID aparecem como aviso no cartão do agente | `enka.ts`, `store.ts`, `Builds.tsx` |
 | **+1 roll por substat** | Na aba "Onde melhorar": ganho de dano e de nota de +1 roll em cada substat útil | `score.ts` (`rollGains`), `Builds.tsx` |
 | **Limpeza** | Zeros ausentes do ZSim (Anton, Ju Fufu, Nicole, Astra Yao, Yixuan) viram a média da especialidade; Pulchra com os dados; times de referência de Zhao e Dialyn: Ye Shunguang + Sunna (guia 3.3) | `energy.ts`, `stun.ts`, `teamRules.ts` |
+| **Armorer (Claret)** | Dano Afiado: os golpes do Armorer escalam com DEF e o crítico usa o Dano de Laceração (150% base + bônus do kit e do time) no lugar do Dano Crítico, com a 1ª checagem até 100% de Taxa Crít. e a 2ª de 100% a 200% (multiplicando; teto em 200%). O Dano Crít. só vale pela conversão do núcleo em Taxa Crít. Os bônus de Laceração do time (adicional da Claret, core da Roxy, potencial do Koleda) passam a entrar. O Armorer vira atacante possível no "Valor no time". O benchmark da Claret bate com o guia (Thorned Rose, Taxa Crít., PEN Ratio, DEF%) | `calc.ts` (`sharpCrit`), `problem.ts`, `kit/generated.ts`, `teamValue.ts` |
 | **W-Engine e Mindscape da conta no benchmark** | Já era assim: o benchmark do agente avaliado usa o W-Engine e o mindscape/refino equipados na conta (padrão: o de assinatura só quando nada foi escolhido) | `evaluate.ts`, `benchmark.ts` |
 
 Estado salvo migrado para a versão 6: os combos padrão salvos e a rotação de anomalia (20 s) são refeitos; combos que o usuário editou à mão se perdem.
@@ -24,13 +25,14 @@ Estado salvo migrado para a versão 6: os combos padrão salvos e a rotação de
 
 ## Divergência para confirmar
 
-- **Lighter, Impacto:** o guia 3.3 diz teto de 270 e o Prydwen 170 a 195+. Mantive só a do Prydwen.
-- **Cadeias e Ultimates por ciclo:** só o DPS (1 Cadeia, 0,75 a 1 Ultimate) e o de explosão (1 a 2 Cadeias) estavam especificados. Os outros papéis (sub-DPS, atordoador, suporte) ficaram com 1 Cadeia e 0,5 Ultimate, e o DPS usa 0,875 Ultimate. Suposição a confirmar.
+- ~~Lighter, Impacto~~ confirmado: 170 a 195 é a meta fora de combate (tela de status) e 270 o teto em combate; a meta do Prydwen fica.
+- ~~Cadeias e Ultimates por ciclo~~ confirmado: 1 Cadeia e 0,5 Ultimate para sub-DPS, atordoador e suporte; 0,875 Ultimate para o DPS.
+- **Armorer:** o Dano de Laceração base de 150% e a regra das duas checagens vêm de guias (Icy Veins, Prydwen, ztunner) que divergem no detalhe da 2ª checagem; usei a mais explícita (2ª checagem de 100% a 200%, multiplicando).
 
 ## Ainda não feito (backlog da especificação, por ordem)
 
-1. Armorer: Sharpness, Sharp DMG e Laceration (a Claret está em 72% na calibração; antes 53%, em outra escala).
-2. Disorder de Vento e Lumiflux (Contamination, Vortex, Refringe).
-3. Aftershock fora de campo (Pulchra, Trigger, Ju Fufu, Soldier 0 - Anby).
-4. Dreno contínuo e bateria (Anton, Roxy, Seed, Norma, Severian, Cissia).
-5. Daze de Cadeia/Ultimate e EX com custo 0 condicional (Dialyn, Nangong Yu, Promeia, Velina, Phoenix, Banyue).
+1. Disorder de Vento e Lumiflux (Contamination, Vortex, Refringe).
+2. Aftershock fora de campo (Pulchra, Trigger, Ju Fufu, Soldier 0 - Anby).
+3. Dreno contínuo e bateria (Anton, Roxy, Seed, Norma, Severian, Cissia).
+4. Daze de Cadeia/Ultimate e EX com custo 0 condicional (Dialyn, Nangong Yu, Promeia, Velina, Phoenix, Banyue).
+5. Do Armorer, ainda fora: a regeneração de Sharpness, o Maim e o Gash, e o efeito Moment of Unsealing (dano extra com Taxa Crít. acima de 100%).

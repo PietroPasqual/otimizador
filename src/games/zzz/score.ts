@@ -914,7 +914,9 @@ export function scoreBuild(
   const fin = new Float64Array(FINAL_COUNT)
   computeFinals(cur, prep.config.base, prep.config.rupture, fin, compileConversions(prep.config.conversions))
   const critRows = prep.config.rows.some((r) => r.kind === 'standard' || r.kind === 'sheer')
-  const waste = findWaste(evaluate, cur, value, discs, weights, critRows && fin[F.crit_] > 1)
+  // o crítico para em 100% (Armorer: 200%, com a segunda checagem de Laceração)
+  const critCap = prep.config.rows.some((r) => r.sharp) ? 2 : 1
+  const waste = findWaste(evaluate, cur, value, discs, weights, critRows && fin[F.crit_] > critCap)
   const uselessGain = uselessMoveGain(evaluate, cur, value, waste)
 
   let critValue = 0

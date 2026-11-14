@@ -54,7 +54,7 @@ export function teamValue(state: AppState, agentKey: string, discs: Disc[], forc
   const agent = AGENT_BY_KEY[agentKey]
   if (!agent || !TEAM_VALUE_SPECIALTIES.includes(agent.specialty) || !discs.length) return null
   // o time que está na tela (o editado ou o da regra do agente): o atacante dele é o carry do valor no time
-  const isCarry = (k: string) => ['attack', 'anomaly', 'rupture'].includes(AGENT_BY_KEY[k]?.specialty ?? '')
+  const isCarry = (k: string) => ['attack', 'anomaly', 'rupture', 'armorer'].includes(AGENT_BY_KEY[k]?.specialty ?? '')
   const selected = benchSetupFor(state, agentKey).team.map((t) => t.agentKey).filter((k): k is string => !!k && k !== agentKey && !!AGENT_BY_KEY[k])
   const carryKey = forced?.carry ?? selected.find(isCarry) ?? ruleTeammates(agentKey).find(isCarry)
   if (!carryKey || !AGENT_BY_KEY[carryKey]) return null
@@ -124,7 +124,7 @@ export function teamValueByCarry(state: AppState, agentKey: string, discs: Disc[
   const out: TeamValue[] = []
   for (const t of teams) {
     const mates = t.filter((k) => k !== agentKey && AGENT_BY_KEY[k])
-    const carry = mates.find((k) => ['attack', 'anomaly', 'rupture'].includes(AGENT_BY_KEY[k].specialty))
+    const carry = mates.find((k) => ['attack', 'anomaly', 'rupture', 'armorer'].includes(AGENT_BY_KEY[k].specialty))
     if (!carry || seen.has(carry)) continue
     seen.add(carry)
     const tv = teamValue(state, agentKey, discs, { carry, other: mates.find((k) => k !== carry) ?? null })

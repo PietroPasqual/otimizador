@@ -31,7 +31,7 @@ Ataque · Elétrico · A-Rank · facção BelebogHeavyIndustries · papel na rot
 - **Mains Prydwen:** 4: Taxa Crít. > Dano Crít. · 5: Electric (dano) · 6: ATK%
 - **Substats Prydwen:** Taxa Crít.=Dano Crít. > ATK% > PEN=ATK
 - **Metas de stat (Prydwen):** ATK: 2300-2800+ · HP: 9000+ · DEF: 800+ · CRIT RATE: 70-100% · CRIT DMG: 120-160%+
-- **Medido (só dano):** Thunder Metal + Puffer Electro; mains 4: ATK%, Taxa Crít. · 5: PEN Ratio, Electric (dano) · 6: ATK%, Impacto; substats Taxa Crít. 100% > ATK% 94% > Dano Crít. 87% > PEN 53%; guia/medido 99%
+- **Medido (só dano):** Thunder Metal + Puffer Electro; mains 4: ATK%, Taxa Crít. · 5: PEN Ratio, ATK% · 6: ATK%, Impacto; substats Taxa Crít. 100% > ATK% 94% > Dano Crít. 87% > PEN 53%; guia/medido 99%
 - **Energia:** EX custa 40 (energy); golpes devolvem básico 13,8 · esquiva 3,2 · assistência 3,0
 - **Daze (× Impacto):** básico 12.08 · EX 2.93 · esquiva 2.68 · assistência 7.96; rotação de 30 s: 3.5 básicos, 1 EX, 1 esquivas, 1 assistências
 - **Na calibração (build de exemplo):** nota S+ (99%); Regen. 1,8/s, Impacto 95,0; EX sustentados 100%; tempo atordoado 23%; disco 4/6 do benchmark: Dano Crít./ATK%
@@ -115,7 +115,7 @@ Ataque · Gelo · S-Rank · facção VictoriaHousekeepingCo · papel na rotaçã
 - **Mains Prydwen:** 4: Dano Crít. · 5: PEN Ratio > Ice (dano) · 6: ATK%
 - **Substats Prydwen:** Dano Crít. > Taxa Crít. > ATK% > PEN=ATK
 - **Metas de stat (Prydwen):** ATK: 2600 - 3000+ · HP: 9500+ · DEF: 780+ · CRIT RATE: 90 - 100% · CRIT DMG: 120% - 180%+
-- **Medido (só dano):** Woodpecker Electro + Puffer Electro; mains 4: Dano Crít., ATK% · 5: PEN Ratio, ATK% · 6: ATK%, Impacto; substats Taxa Crít. 100% > ATK% 70% > Dano Crít. 70% > PEN 36%; guia/medido 100%
+- **Medido (só dano):** Woodpecker Electro + Puffer Electro; mains 4: Dano Crít., ATK% · 5: PEN Ratio, ATK% · 6: ATK%, Impacto; substats Taxa Crít. 100% > ATK% 70% > Dano Crít. 69% > PEN 35%; guia/medido 100%
 - **Energia:** EX custa 40 (energy); golpes devolvem básico 10,3 · esquiva 3,8 · assistência 4,0
 - **Daze (× Impacto):** básico 5.78 · EX 6.09 · esquiva 3.42 · assistência 9.85; rotação de 30 s: 3.5 básicos, 1.5 EX, 1 esquivas, 1 assistências
 - **Na calibração (build de exemplo):** nota S (93%); Regen. 1,2/s, Impacto 93,0; EX sustentados 100%; tempo atordoado 47%; disco 4/6 do benchmark: Dano Crít./ATK%
@@ -157,7 +157,7 @@ Ataque · Elétrico · S-Rank · facção HollowSpecialOoperationsSection6 · pa
 - **Mains Prydwen:** 4: ATK% > Dano Crít.=Taxa Crít. · 5: ATK% > Electric (dano) · 6: ATK%
 - **Substats Prydwen:** Taxa Crít. > ATK% > Dano Crít. > PEN > ATK
 - **Metas de stat (Prydwen):** ATK: 2600 - 3400+ · HP: 10000+ · DEF: 800+ · CRIT RATE: 75% (Not more) · CRIT DMG: 150-190%
-- **Medido (só dano):** Thunder Metal + Puffer Electro; mains 4: Taxa Crít., Dano Crít. · 5: PEN Ratio, Electric (dano) · 6: ATK%, Regen.; substats Dano Crít. 100% > ATK% 88% > Taxa Crít. 60% > PEN 45%; guia/medido 97%
+- **Medido (só dano):** Thunder Metal + Puffer Electro; mains 4: Taxa Crít., Dano Crít. · 5: PEN Ratio, Electric (dano) · 6: ATK%, Regen.; substats Dano Crít. 100% > ATK% 89% > Taxa Crít. 51% > PEN 45%; guia/medido 97%
 - **Energia:** EX custa 60 (energy); golpes devolvem básico 11,2 · esquiva 2,8 · assistência 2,8
 - **Daze (× Impacto):** básico 5.17 · EX 6.75 · esquiva 2.92 · assistência 7.67; rotação de 30 s: 1.5 básicos, 1.5 EX, 0 esquivas, 0 assistências
 - **Na calibração (build de exemplo):** nota SS+ (108%); Regen. 1,2/s, Impacto 90,0; EX sustentados 59%; tempo atordoado 28%; disco 4/6 do benchmark: Taxa Crít./ATK%
@@ -263,7 +263,7 @@ Ataque · Elétrico · S-Rank · facção NewEriduDefenseForce · papel na rota�
 - **Mains Prydwen:** 4: Dano Crít. > Taxa Crít. · 5: PEN Ratio > ATK%=Electric (dano) · 6: ATK%
 - **Substats Prydwen:** Dano Crít.=Taxa Crít. > ATK% > PEN > ATK
 - **Metas de stat (Prydwen):** ATK: 2700 - 3000+ · HP: 10000+ · DEF: 800+ · CRIT DMG: 110 - 140%+ · CRIT RATE: 75% - 90%+
-- **Medido (só dano):** Woodpecker Electro + Thunder Metal; mains 4: Taxa Crít., ATK% · 5: Electric (dano), ATK% · 6: ATK%, Impacto; substats Taxa Crít. 100% > Dano Crít. 85% > ATK% 78% > PEN 42%; guia/medido 100%
+- **Medido (só dano):** Woodpecker Electro + Thunder Metal; mains 4: Taxa Crít., ATK% · 5: Electric (dano), ATK% · 6: ATK%, Impacto; substats Taxa Crít. 100% > Dano Crít. 85% > ATK% 78% > PEN 43%; guia/medido 100%
 - **Energia:** EX custa 10 (energy); golpes devolvem básico 8,7 · esquiva 3,3 · assistência 1,8
 - **Daze (× Impacto):** básico 5.77 · EX 0.88 · esquiva 3.83 · assistência 10.11; rotação de 30 s: 3.5 básicos, 1.5 EX, 1 esquivas, 1 assistências
 - **Na calibração (build de exemplo):** nota SS (103%); Regen. 1,2/s, Impacto 93,0; EX sustentados 100%; tempo atordoado 28%; disco 4/6 do benchmark: Taxa Crít./ATK%
@@ -347,7 +347,7 @@ Ataque · Fogo · S-Rank · facção NewEriduDefenseForce · papel na rotação:
 - **Mains Prydwen:** 4: Taxa Crít. > ATK% > Dano Crít. · 5: PEN Ratio > ATK% > Fire (dano) · 6: ATK%
 - **Substats Prydwen:** Taxa Crít.=Dano Crít. > ATK% > Prof. > PEN > ATK
 - **Metas de stat (Prydwen):** ATK: 2800 - 3000+ · HP: 9500+ · DEF: 800+ · CRIT RATE: 80%+ · CRIT DMG: 140%+
-- **Medido (só dano):** Inferno Metal + Branch & Blade Song; mains 4: Dano Crít., Taxa Crít. · 5: PEN Ratio, Fire (dano) · 6: ATK%, Impacto; substats Taxa Crít. 100% > Dano Crít. 91% > ATK% 73% > PEN 35%; guia/medido 96%
+- **Medido (só dano):** Inferno Metal + Branch & Blade Song; mains 4: Dano Crít., Taxa Crít. · 5: PEN Ratio, Fire (dano) · 6: ATK%, Impacto; substats Taxa Crít. 100% > Dano Crít. 91% > ATK% 73% > PEN 35%; guia/medido 97%
 - **Energia:** EX custa 80 (energy); golpes devolvem básico 10,9 · esquiva 4,1 · assistência 4,1
 - **Daze (× Impacto):** básico 4.82 · EX 8.16 · esquiva 3.39 · assistência 8.93; rotação de 30 s: 3.5 básicos, 1 EX, 1 esquivas, 1 assistências
 - **Na calibração (build de exemplo):** nota A+ (86%); Regen. 1,2/s, Impacto 93,0; EX sustentados 100%; tempo atordoado 24%; disco 4/6 do benchmark: Dano Crít./ATK%
@@ -367,7 +367,7 @@ Ataque · Físico · S-Rank · facção YunkuiSummit · papel na rotação: **DP
 - **Mains Prydwen:** 4: ATK% > Dano Crít. · 5: PEN Ratio=ATK% · 6: ATK%
 - **Substats Prydwen:** Dano Crít.=Taxa Crít. > ATK% > PEN > ATK
 - **Metas de stat (Prydwen):** ATK: 3000+ · HP: 10000+ · DEF: 600+ · CRIT DMG: 180 - 200%+ · CRIT RATE: max. 50% (in stat screen)
-- **Medido (só dano):** Woodpecker Electro + Puffer Electro; mains 4: Taxa Crít., ATK% · 5: PEN Ratio, Physical (dano) · 6: ATK%, Impacto; substats Taxa Crít. 100% > Dano Crít. 89% > ATK% 83% > PEN 40%; guia/medido 99%
+- **Medido (só dano):** Woodpecker Electro + Puffer Electro; mains 4: Taxa Crít., ATK% · 5: PEN Ratio, Physical (dano) · 6: ATK%, Regen.; substats Taxa Crít. 100% > Dano Crít. 90% > ATK% 84% > PEN 40%; guia/medido 99%
 - **Energia:** EX custa 60 (energy); golpes devolvem básico 12,5 · esquiva 3,2 · assistência 3,0; marcas: special_resource_qingming_sword_force
 - **Daze (× Impacto):** básico 3.73 · EX 5.11 · esquiva 1.77 · assistência 5.10; rotação de 30 s: 3.5 básicos, 1.5 EX, 1 esquivas, 1 assistências
 - **Na calibração (build de exemplo):** nota SS (103%); Regen. 1,2/s, Impacto 83,0; EX sustentados 89%; tempo atordoado 27%; disco 4/6 do benchmark: Dano Crít./ATK%
@@ -388,7 +388,7 @@ Ataque · Éter · S-Rank · facção CriminalInvestigationSpecialResponseTeam �
 - **Mains Prydwen:** 4: Dano Crít.=Taxa Crít. · 5: ATK% > Ether (dano)=PEN Ratio · 6: ATK%
 - **Substats Prydwen:** Taxa Crít.=Dano Crít.=ATK% > PEN > ATK
 - **Metas de stat (Prydwen):** ATK: 3000+ · HP: 9500+ · DEF: 800+ · CRIT RATE: 60% - 70% (90% - 100% with Add Ability; Max 55% with Nicole M6) · CRIT DMG: 160% - 180%+ (Without Chaotic Metal Buff)
-- **Medido (só dano):** Woodpecker Electro + Puffer Electro; mains 4: Taxa Crít., ATK% · 5: PEN Ratio, Ether (dano) · 6: ATK%, Regen.; substats Dano Crít. 100% > ATK% 94% > Taxa Crít. 85% > PEN 45%; guia/medido 97%
+- **Medido (só dano):** Woodpecker Electro + Puffer Electro; mains 4: Taxa Crít., ATK% · 5: PEN Ratio, Ether (dano) · 6: ATK%, Regen.; substats Dano Crít. 100% > ATK% 94% > Taxa Crít. 84% > PEN 45%; guia/medido 97%
 - **Energia:** EX custa 60 (energy); golpes devolvem básico 15,6 · esquiva 1,7 · assistência 1,7
 - **Daze (× Impacto):** básico 7.19 · EX 7.21 · esquiva 2.43 · assistência 0.78; rotação de 30 s: 1.5 básicos, 1.5 EX, 0 esquivas, 0 assistências
 - **Na calibração (build de exemplo):** nota S (90%); Regen. 1,2/s, Impacto 90,0; EX sustentados 66%; tempo atordoado 27%; disco 4/6 do benchmark: Taxa Crít./ATK%
@@ -410,7 +410,7 @@ Anomalia · Físico · S-Rank · facção SpookShack · papel na rotação: **DP
 - **Mains Prydwen:** 4: Prof. > ATK% · 5: PEN Ratio > Physical (dano) > ATK% · 6: Maestria
 - **Substats Prydwen:** Prof. > ATK% > PEN > ATK
 - **Metas de stat (Prydwen):** ATK: 2600 - 2900+ · HP: 9500+ · DEF: 750+ · AP: 330 - 420+ · AM: 184+ (60 Higher in combat with Sig)
-- **Medido (só dano):** Fanged Metal + Puffer Electro; mains 4: Prof., ATK% · 5: PEN Ratio, Physical (dano) · 6: Maestria, ATK%; substats Prof. 100% > ATK% 93% > PEN 53% > ATK 37%; guia/medido 99%
+- **Medido (só dano):** Fanged Metal + Puffer Electro; mains 4: Prof., ATK% · 5: PEN Ratio, Physical (dano) · 6: Maestria, ATK%; substats Prof. 100% > ATK% 96% > PEN 55% > ATK 38%; guia/medido 99%
 - **Energia:** EX custa 40 (energy); golpes devolvem básico 17,9 · esquiva 4,4 · assistência 2,7
 - **Daze (× Impacto):** básico 7.39 · EX 6.09 · esquiva 3.29 · assistência 7.54; rotação de 30 s: 3.5 básicos, 1.5 EX, 1 esquivas, 1 assistências
 - **Na calibração (build de exemplo):** nota S+ (97%); Regen. 1,2/s, Impacto 86,0; EX sustentados 100%; tempo atordoado 21%; disco 4/6 do benchmark: Prof./Maestria
@@ -430,7 +430,7 @@ Anomalia · Éter · S-Rank · facção AngelsOfDelusion · papel na rotação: 
 - **Mains Prydwen:** 4: Prof. · 5: Ether (dano)=ATK% > PEN Ratio · 6: Maestria
 - **Substats Prydwen:** Prof. > ATK% > PEN > ATK
 - **Metas de stat (Prydwen):** ATK: 2600 - 2900+ · HP: 9500+ · DEF: 750+ · Anomaly Proficiency: 330 - 420+ · Anomaly Mastery: 184 - 244
-- **Medido (só dano):** Shining Aria + Puffer Electro; mains 4: Prof., ATK% · 5: PEN Ratio, Ether (dano) · 6: ATK%, Maestria; substats Prof. 100% > ATK% 91% > PEN 48% > ATK 37%; guia/medido 92%
+- **Medido (só dano):** Shining Aria + Puffer Electro; mains 4: Prof., ATK% · 5: PEN Ratio, Ether (dano) · 6: ATK%, Maestria; substats Prof. 100% > ATK% 87% > PEN 46% > ATK 35%; guia/medido 91%
 - **Energia:** EX custa 40 (energy); golpes devolvem básico 12,8 · esquiva 3,4 · assistência 2,8; marcas: special_resource_fandom_power
 - **Daze (× Impacto):** básico 5.27 · EX 6.05 · esquiva 3.17 · assistência 8.82; rotação de 30 s: 3.5 básicos, 1.5 EX, 1 esquivas, 1 assistências
 - **Na calibração (build de exemplo):** nota SSS (121%); Regen. 1,2/s, Impacto 87,0; EX sustentados 100%; tempo atordoado 28%; disco 4/6 do benchmark: Prof./Maestria
@@ -452,7 +452,7 @@ Anomalia · Fogo · S-Rank · facção SonsOfCalydon · papel na rotação: **Su
 - **Mains Prydwen:** 4: Prof. · 5: PEN Ratio > Fire (dano) · 6: Maestria
 - **Substats Prydwen:** Prof. > ATK% > PEN > ATK
 - **Metas de stat (Prydwen):** ATK: 2500 - 3200+ (Depends on the W-engine and Drive main stats) · HP: 9500 - 10000+ · DEF: 800+ · Anomaly Proficiency: 350 - 400+ · Anomaly Mastery: 153+
-- **Medido (só dano):** Hormone Punk + Chaos Jazz; mains 4: Prof., ATK% · 5: PEN Ratio, Fire (dano) · 6: ATK%, Impacto; substats Prof. 100% > ATK% 65% > PEN 38% > ATK 26%; guia/medido 77%
+- **Medido (só dano):** Hormone Punk + Chaos Jazz; mains 4: Prof., ATK% · 5: PEN Ratio, Fire (dano) · 6: Maestria, ATK%; substats Prof. 100% > ATK% 60% > PEN 32% > ATK 24%; guia/medido 86%
 - **Energia:** sem limite (sem dados)
 - **Daze (× Impacto):** básico 4.14 · EX 8.79 · esquiva 2.92 · assistência 8.32; rotação de 30 s: 0.5 básicos, 1 EX, 0 esquivas, 1 assistências
 - **Na calibração (build de exemplo):** nota SSS+ (128%); Regen. 1,6/s, Impacto 83,0; tempo atordoado 13%; disco 4/6 do benchmark: Prof./Maestria
@@ -474,7 +474,7 @@ Anomalia · Elétrico · S-Rank · facção BelebogHeavyIndustries · papel na r
 - **Mains Prydwen:** 4: Prof. > ATK% · 5: PEN Ratio > Electric (dano) > ATK% · 6: Maestria
 - **Substats Prydwen:** Prof. > ATK% > PEN > ATK
 - **Metas de stat (Prydwen):** ATK: 2300 - 3000+ · HP: 9500+ · DEF: 800+ · Anomaly Mastery: 150 - 190+ · Anomaly Proficiency: 350 - 450+
-- **Medido (só dano):** Thunder Metal + Chaos Jazz; mains 4: Prof., ATK% · 5: PEN Ratio, Electric (dano) · 6: Maestria, ATK%; substats Prof. 100% > ATK% 87% > PEN 38% > ATK 36%; guia/medido 100%
+- **Medido (só dano):** Thunder Metal + Chaos Jazz; mains 4: Prof., ATK% · 5: PEN Ratio, Electric (dano) · 6: Maestria, ATK%; substats Prof. 100% > ATK% 86% > PEN 37% > ATK 36%; guia/medido 100%
 - **Energia:** EX custa 40 (energy); golpes devolvem básico 8,3 · esquiva 1,6 · assistência 1,6
 - **Daze (× Impacto):** básico 3.49 · EX 2.01 · esquiva 2.26 · assistência 4.70; rotação de 30 s: 3.5 básicos, 1.5 EX, 1 esquivas, 1 assistências
 - **Na calibração (build de exemplo):** nota SSS+ (121%); Regen. 1,2/s, Impacto 83,0; EX sustentados 100%; tempo atordoado 19%; disco 4/6 do benchmark: Prof./Maestria
@@ -496,7 +496,7 @@ Anomalia · Físico · S-Rank · facção CriminalInvestigationSpecialResponseTe
 - **Mains Prydwen:** 4: Prof. · 5: PEN Ratio > Physical (dano) > ATK% · 6: Maestria
 - **Substats Prydwen:** Prof. > ATK% > PEN > ATK
 - **Metas de stat (Prydwen):** ATK: 2300 - 2800+ · HP: 9000 - 10000+ · DEF: 800+ · Anomaly Proficiency: 375 - 420+ (IN COMBAT; 420 Required for cap of 600 Flat Combat Attack in Passion State) · Anomaly Mastery: 192+
-- **Medido (só dano):** Fanged Metal + Chaos Jazz; mains 4: Prof., ATK% · 5: PEN Ratio, Physical (dano) · 6: Maestria, ATK%; substats Prof. 100% > ATK% 65% > PEN 36% > ATK 26%; guia/medido 100%
+- **Medido (só dano):** Fanged Metal + Chaos Jazz; mains 4: Prof., ATK% · 5: PEN Ratio, Physical (dano) · 6: Maestria, ATK%; substats Prof. 100% > ATK% 66% > PEN 36% > ATK 26%; guia/medido 100%
 - **Energia:** EX custa 60 (energy); golpes devolvem básico 16,3 · esquiva 4,5 · assistência 4,5
 - **Daze (× Impacto):** básico 7.49 · EX 7.02 · esquiva 3.72 · assistência 8.56; rotação de 30 s: 3.5 básicos, 1.5 EX, 1 esquivas, 1 assistências
 - **Na calibração (build de exemplo):** nota SS (104%); Regen. 1,2/s, Impacto 86,0; EX sustentados 100%; tempo atordoado 17%; disco 4/6 do benchmark: Prof./Maestria
@@ -518,7 +518,7 @@ Anomalia · Gelo · S-Rank · facção HollowSpecialOoperationsSection6 · papel
 - **Mains Prydwen:** 4: Taxa Crít. > ATK% · 5: Ice (dano)=ATK% · 6: ATK%
 - **Substats Prydwen:** Taxa Crít. > Dano Crít.=ATK% > Prof.=ATK=PEN
 - **Metas de stat (Prydwen):** ATK: 2500 - 3600+ (Depending on Disc Drive main stat choice) · HP: 10000+ · DEF: 800+ · Anomaly Mastery: 116+ · Anomaly Proficiency: 240+ · CRIT RATE: 75-95% · CRIT DMG: 150-190%
-- **Medido (só dano):** Branch & Blade Song + Puffer Electro; mains 4: Taxa Crít., Dano Crít. · 5: PEN Ratio, Ice (dano) · 6: ATK%, Impacto; substats Taxa Crít. 100% > Dano Crít. 88% > ATK% 73% > PEN 40%; guia/medido 97%
+- **Medido (só dano):** Branch & Blade Song + Puffer Electro; mains 4: Taxa Crít., Dano Crít. · 5: PEN Ratio, Ice (dano) · 6: ATK%, Impacto; substats Taxa Crít. 100% > Dano Crít. 88% > ATK% 72% > PEN 39%; guia/medido 97%
 - **Energia:** EX custa 20 (energy); golpes devolvem básico 9,8 · esquiva 3,4 · assistência 3,4
 - **Daze (× Impacto):** básico 7.27 · EX 3.65 · esquiva 3.22 · assistência 8.46; rotação de 30 s: 3.5 básicos, 1.5 EX, 1 esquivas, 1 assistências
 - **Na calibração (build de exemplo):** nota S+ (96%); Regen. 1,2/s, Impacto 86,0; EX sustentados 100%; tempo atordoado 21%; disco 4/6 do benchmark: Taxa Crít./ATK%
@@ -540,7 +540,7 @@ Anomalia · Fogo · S-Rank · facção KrampusComplianceAuthority · papel na ro
 - **Mains Prydwen:** 4: Prof. · 5: Fire (dano) > PEN Ratio > ATK% · 6: Maestria
 - **Substats Prydwen:** Prof. > ATK% > PEN > ATK
 - **Metas de stat (Prydwen):** ATK: 2400 - 2600+ · HP: 9500+ · DEF: 750+ · Anomaly Proficiency: 330 - 420+ · Anomaly Mastery: 255
-- **Medido (só dano):** Hormone Punk + Chaos Jazz; mains 4: Prof., ATK% · 5: Fire (dano), PEN Ratio · 6: ATK%, Maestria; substats Prof. 100% > ATK% 72% > PEN 34% > ATK 29%; guia/medido 89%
+- **Medido (só dano):** Shining Aria + Chaos Jazz; mains 4: Prof., ATK% · 5: PEN Ratio, Fire (dano) · 6: Maestria, ATK%; substats Prof. 100% > ATK% 77% > PEN 40% > ATK 31%; guia/medido 92%
 - **Energia:** EX custa 40 (energy); golpes devolvem básico 12,8 · esquiva 3,4 · assistência 2,8; marcas: conditional_0_cost, hp_drain, special_resource_pyre
 - **Daze (× Impacto):** básico 5.94 · EX 4.68 · esquiva 3.28 · assistência 8.78; rotação de 30 s: 3.5 básicos, 1.5 EX, 1 esquivas, 1 assistências
 - **Na calibração (build de exemplo):** nota SSS+ (124%); Regen. 1,2/s, Impacto 86,0; EX sustentados 100%; tempo atordoado 12%; disco 4/6 do benchmark: Prof./Maestria
@@ -562,7 +562,7 @@ Anomalia · Físico · A-Rank · facção SonsOfCalydon · papel na rotação: *
 - **Mains Prydwen:** 4: Prof. · 5: PEN Ratio=ATK%=Physical (dano) · 6: Maestria
 - **Substats Prydwen:** Prof. > ATK% > PEN=ATK
 - **Metas de stat (Prydwen):** ATK: 2500-2800+ · HP: 9000+ · DEF: 800+ · Anomaly Mastery: 150+ · Anomaly Proficiency: 350 - 450+
-- **Medido (só dano):** Fanged Metal + Chaos Jazz; mains 4: Prof., ATK% · 5: PEN Ratio, Physical (dano) · 6: Maestria, ATK%; substats Prof. 100% > ATK% 69% > PEN 38% > ATK 32%; guia/medido 100%
+- **Medido (só dano):** Fanged Metal + Chaos Jazz; mains 4: Prof., ATK% · 5: PEN Ratio, Physical (dano) · 6: Maestria, ATK%; substats Prof. 100% > ATK% 68% > PEN 37% > ATK 31%; guia/medido 100%
 - **Energia:** EX custa 20 (energy); golpes devolvem básico 16,8 · esquiva 4,7 · assistência 4,7
 - **Daze (× Impacto):** básico 7.05 · EX 5.96 · esquiva 3.46 · assistência 8.99; rotação de 30 s: 3.5 básicos, 1.5 EX, 1 esquivas, 1 assistências
 - **Na calibração (build de exemplo):** nota SS+ (111%); Regen. 1,6/s, Impacto 86,0; EX sustentados 100%; tempo atordoado 19%; disco 4/6 do benchmark: Prof./Maestria
@@ -582,7 +582,7 @@ Anomalia · Gelo · S-Rank · facção KrampusComplianceAuthority · papel na ro
 - **Mains Prydwen:** 4: Prof. · 5: Ice (dano)=ATK% > PEN Ratio · 6: Maestria
 - **Substats Prydwen:** Prof. > ATK% > PEN > ATK
 - **Metas de stat (Prydwen):** ATK: 2600 - 2900+ · HP: 9500+ · DEF: 750+ · Anomaly Proficiency: 287 - 350+ (add +90 to values if AP mainstat W-Engine) · Anomaly Mastery: 184 - 248
-- **Medido (só dano):** Hormone Punk + Phaethon's Melody; mains 4: Prof., ATK% · 5: PEN Ratio, Ice (dano) · 6: Maestria, ATK%; substats Prof. 100% > ATK% 90% > PEN 46% > ATK 36%; guia/medido 95%
+- **Medido (só dano):** Hormone Punk + Phaethon's Melody; mains 4: Prof., ATK% · 5: PEN Ratio, Ice (dano) · 6: Maestria, ATK%; substats Prof. 100% > ATK% 88% > PEN 44% > ATK 35%; guia/medido 95%
 - **Energia:** EX custa 40 (energy); golpes devolvem básico 12,8 · esquiva 3,4 · assistência 2,8; marcas: conditional_0_cost, special_resource_corrosive_chill
 - **Daze (× Impacto):** básico 7.88 · EX 1.83 · esquiva 3.09 · assistência 8.00; rotação de 30 s: 3.5 básicos, 1.5 EX, 1 esquivas, 1 assistências
 - **Na calibração (build de exemplo):** nota SS+ (112%); Regen. 1,2/s, Impacto 86,0; EX sustentados 100%; tempo atordoado 26%; disco 4/6 do benchmark: Prof./Maestria
@@ -602,7 +602,7 @@ Anomalia · Lumiflux · S-Rank · facção CovenantOfDayat · papel na rotação
 - **Mains Prydwen:** 4: Prof. · 5: ATK% · 6: ATK%
 - **Substats Prydwen:** ATK% > Prof. > PEN
 - **Metas de stat (Prydwen):** ATK: 4000 (going above this does not add meaningful damage) · HP: 9500+ · DEF: 750+ · Anomaly Proficiency: 370 - 460+ (may have a big range depending on AP D4 and 2-piece)
-- **Medido (só dano):** Shining Aria + Chaos Jazz; mains 4: Prof., ATK% · 5: PEN Ratio, ATK% · 6: ATK%, Impacto; substats Prof. 100% > ATK% 78% > PEN 35% > ATK 31%; guia/medido 97%
+- **Medido (só dano):** Shining Aria + Chaos Jazz; mains 4: Prof., ATK% · 5: PEN Ratio, ATK% · 6: ATK%, Regen.; substats Prof. 100% > ATK% 77% > PEN 35% > ATK 31%; guia/medido 97%
 - **Energia:** EX custa 60 (energy); golpes devolvem básico 7,6 · esquiva 3,4 · assistência 2,8; marcas: special_resource_floating_radiance, continuous_drain_special_resource
 - **Daze (× Impacto):** básico 3.26 · EX 4.25 · esquiva 2.48 · assistência 8.25; rotação de 30 s: 0.5 básicos, 1 EX, 0 esquivas, 1 assistências
 - **Na calibração (build de exemplo):** nota SSS+ (125%); Regen. 1,2/s, Impacto 83,0; EX sustentados 60%; tempo atordoado 15%; disco 4/6 do benchmark: Prof./ATK%
@@ -644,7 +644,7 @@ Anomalia · Éter · S-Rank · facção Mockingbird · papel na rotação: **Sub
 - **Mains Prydwen:** 4: Prof. · 5: Ether (dano) > PEN Ratio=ATK% · 6: Maestria
 - **Substats Prydwen:** Prof. > ATK% > ATK=PEN
 - **Metas de stat (Prydwen):** ATK: 2000 - 2400+ · HP: 10000 · DEF: 800 · Anomaly Mastery: 198+ · Anomaly Proficiency: 380 - 450+ (Before Combat)
-- **Medido (só dano):** Phaethon's Melody + Chaotic Metal; mains 4: Prof., ATK% · 5: Ether (dano), PEN Ratio · 6: ATK%, Impacto; substats Prof. 100% > ATK% 77% > PEN 35% > ATK 31%; guia/medido 90%
+- **Medido (só dano):** Phaethon's Melody + Chaotic Metal; mains 4: Prof., ATK% · 5: Ether (dano), PEN Ratio · 6: Maestria, ATK%; substats Prof. 100% > ATK% 81% > PEN 33% > ATK 32%; guia/medido 100%
 - **Energia:** EX custa 60 (energy); golpes devolvem básico 9,1 · esquiva 3,2 · assistência 1,6
 - **Daze (× Impacto):** básico 4.21 · EX 7.28 · esquiva 3.12 · assistência 8.96; rotação de 30 s: 0.5 básicos, 1 EX, 0 esquivas, 1 assistências
 - **Na calibração (build de exemplo):** nota SSS+ (125%); Regen. 1,2/s, Impacto 86,0; EX sustentados 100%; tempo atordoado 21%; disco 4/6 do benchmark: Prof./Maestria
@@ -666,7 +666,7 @@ Anomalia · Elétrico · S-Rank · facção HollowSpecialOoperationsSection6 · 
 - **Mains Prydwen:** 4: Prof. · 5: PEN Ratio > Electric (dano) > ATK% · 6: Maestria > ATK%
 - **Substats Prydwen:** Prof. > ATK% > PEN=ATK
 - **Metas de stat (Prydwen):** ATK: 2600 - 3400+ (Depending on W-Engine choice) · HP: 10000+ · DEF: 800+ · Anomaly Mastery: 148 - 190+ · Anomaly Proficiency: 350 - 450+
-- **Medido (só dano):** Thunder Metal + Puffer Electro; mains 4: Prof., ATK% · 5: PEN Ratio, Electric (dano) · 6: ATK%, Impacto; substats Prof. 100% > ATK% 86% > PEN 61% > ATK 34%; guia/medido 86%
+- **Medido (só dano):** Thunder Metal + Puffer Electro; mains 4: Prof., ATK% · 5: PEN Ratio, Electric (dano) · 6: ATK%, Maestria; substats Prof. 100% > ATK% 74% > PEN 52% > ATK 30%; guia/medido 87%
 - **Energia:** EX custa 10 (energy); golpes devolvem básico 15,5 · esquiva 3,1 · assistência 3,1
 - **Daze (× Impacto):** básico 6.43 · EX 1.91 · esquiva 2.76 · assistência 8.47; rotação de 30 s: 3.5 básicos, 1.5 EX, 1 esquivas, 1 assistências
 - **Na calibração (build de exemplo):** nota SS+ (110%); Regen. 1,2/s, Impacto 86,0; EX sustentados 100%; tempo atordoado 14%; disco 4/6 do benchmark: Prof./ATK%
@@ -709,7 +709,7 @@ Ruptura · Fogo · A-Rank · facção SpookShack · papel na rotação: **DPS em
 - **Mains Prydwen:** 4: Taxa Crít.=Dano Crít. · 5: Fire (dano) > HP% · 6: HP%
 - **Substats Prydwen:** Taxa Crít.=Dano Crít. > HP% > HP > ATK% > ATK
 - **Metas de stat (Prydwen):** ATK: 1800+ · HP: 18000+ · DEF: 600+ · CRIT RATE: 44% - 66%+ (90 - 100% in-combat) · CRIT DMG: 120% - 150%+ (before combat)
-- **Medido (só dano):** Inferno Metal + Branch & Blade Song; mains 4: Dano Crít., Taxa Crít. · 5: Fire (dano), HP% · 6: HP%, ATK%; substats Taxa Crít. 100% > Dano Crít. 83% > HP% 56% > HP 27%; guia/medido 98%
+- **Medido (só dano):** Yunkui Tales + Branch & Blade Song; mains 4: Taxa Crít., Dano Crít. · 5: Fire (dano), HP% · 6: HP%, ATK%; substats Dano Crít. 100% > Taxa Crít. 93% > HP% 57% > HP 28%; guia/medido 100%
 - **Energia:** sem limite (adrenaline); marcas: adrenaline_not_energy, continuous_drain_special_resource
 - **Daze (× Impacto):** básico 3.62 · EX 9.93 · esquiva 3.20 · assistência 7.78; rotação de 30 s: 3.5 básicos, 1.5 EX, 1 esquivas, 1 assistências
 - **Na calibração (build de exemplo):** nota S (95%); Regen. 0,0/s, Impacto 95,0; tempo atordoado 20%; disco 4/6 do benchmark: Taxa Crít./HP%
@@ -815,7 +815,7 @@ Atordoamento · Físico · S-Rank · facção KrampusComplianceAuthority · pape
 - **Mains Prydwen:** 4: Taxa Crít. · 5: ATK% > Physical (dano)=PEN Ratio · 6: Regen.
 - **Substats Prydwen:** Taxa Crít. > Dano Crít.=ATK% > PEN > ATK
 - **Metas de stat (Prydwen):** ATK: 2400+ · HP: 9500+ · DEF: 800+ · CRIT RATE: 80% - 100% · CRIT DMG: 100%+
-- **Medido (só dano):** Woodpecker Electro + Fanged Metal; mains 4: Taxa Crít., ATK% · 5: Physical (dano), PEN Ratio · 6: ATK%, Impacto; substats Taxa Crít. 100% > Dano Crít. 99% > ATK% 95% > ATK 41%; guia/medido 70%
+- **Medido (só dano):** Woodpecker Electro + Branch & Blade Song; mains 4: Taxa Crít., Dano Crít. · 5: Physical (dano), PEN Ratio · 6: ATK%, Impacto; substats Taxa Crít. 100% > Dano Crít. 87% > ATK% 69% > ATK 30%; guia/medido 80%
 - **Energia:** EX custa 25 (energy); golpes devolvem básico 4,8 · esquiva 3,1 · assistência 3,1; marcas: special_resource_positive_reviews, conditional_0_cost
 - **Daze (× Impacto):** básico 3.37 · EX 3.55 · esquiva 3.46 · assistência 8.99; rotação de 30 s: 2.5 básicos, 1.5 EX, 0 esquivas, 1.5 assistências
 - **Na calibração (build de exemplo):** nota S (94%); Regen. 1,2/s, Impacto 209,4; EX sustentados 100%; tempo atordoado 27%; disco 4/6 do benchmark: Taxa Crít./Impacto
@@ -862,7 +862,7 @@ Atordoamento · Fogo · S-Rank · facção BelebogHeavyIndustries · papel na ro
 - **Medido (só dano):** Woodpecker Electro + Inferno Metal; mains 4: Taxa Crít., ATK% · 5: Fire (dano), PEN Ratio · 6: ATK%, Regen.; substats Dano Crít. 100% > ATK% 95% > Taxa Crít. 84% > ATK 43%; guia/medido 74%
 - **Energia:** EX custa 60 (energy); golpes devolvem básico 15,5 · esquiva 6,3 · assistência 6,3
 - **Daze (× Impacto):** básico 6.79 · EX 7.42 · esquiva 4.34 · assistência 8.59; rotação de 30 s: 2.5 básicos, 1.5 EX, 0 esquivas, 1.5 assistências
-- **Na calibração (build de exemplo):** nota SS+ (109%); Regen. 1,2/s, Impacto 228,3; EX sustentados 93%; tempo atordoado 33%; disco 4/6 do benchmark: Taxa Crít./Impacto
+- **Na calibração (build de exemplo):** nota S+ (97%); Regen. 1,2/s, Impacto 228,3; EX sustentados 93%; tempo atordoado 33%; disco 4/6 do benchmark: Taxa Crít./Impacto
 
 ## Lighter
 
@@ -965,7 +965,7 @@ Atordoamento · Físico · A-Rank · facção SonsOfCalydon · papel na rotaçã
 - **Mains Prydwen:** 4: Prof. · 5: ATK%=Physical (dano) · 6: Impacto / 4: Taxa Crít. > Dano Crít. · 5: ATK%=Physical (dano) · 6: Impacto
 - **Substats Prydwen:** Prof. > ATK% > PEN > ATK
 - **Metas de stat (Prydwen):** ATK: 1800 - 2200+ (Optional) · HP: 10000+ · DEF: 850+ · IMPACT: 169 - 189+ (Most Important Stat) · Anomaly Proficiency: 250 - 300+ (Optional) · Anomaly Mastery: 92+ (Optional) · CRIT RATE: 50 - 60%+ (for King of the Summit) · CRIT DMG: 100 - 120%+ (Optional)
-- **Medido (só dano):** Woodpecker Electro + Fanged Metal; mains 4: Taxa Crít., ATK% · 5: Physical (dano), PEN Ratio · 6: ATK%, Impacto; substats Dano Crít. 100% > ATK% 94% > Taxa Crít. 84% > ATK 46%; guia/medido 74%
+- **Medido (só dano):** Woodpecker Electro + Fanged Metal; mains 4: Taxa Crít., ATK% · 5: Physical (dano), PEN Ratio · 6: ATK%, Regen.; substats Dano Crít. 100% > ATK% 94% > Taxa Crít. 84% > ATK 46%; guia/medido 74%
 - **Energia:** EX custa 60 (energy); golpes devolvem básico 13,2 · esquiva 3,1 · assistência 3,1; marcas: evasive_assist_no_daze, offfield_aftershock
 - **Daze (× Impacto):** básico 3.58 · EX 3.18 · esquiva 2.69 · assistência 3.98; rotação de 30 s: 0 básicos, 1 EX, 0 esquivas, 1.5 assistências
 - **Na calibração (build de exemplo):** nota S+ (100%); Regen. 1,2/s, Impacto 189,0; EX sustentados 68%; tempo atordoado 26%; disco 4/6 do benchmark: Taxa Crít./Impacto
@@ -1075,7 +1075,7 @@ Suporte · Éter · S-Rank · facção SpookShack · papel na rotação: **Supor
 - **Mains Prydwen:** 4: HP% · 5: HP% · 6: HP%
 - **Substats Prydwen:** HP% > HP > Taxa Crít. > Dano Crít.
 - **Metas de stat (Prydwen):** ATK: 1800+ · HP: 22000 - 24000+ (Focus on hitting 24000!) · DEF: 800+
-- **Medido (só dano):** Woodpecker Electro + Chaotic Metal; mains 4: Taxa Crít., ATK% · 5: PEN Ratio, Ether (dano) · 6: ATK%, Impacto; substats Taxa Crít. 100% > ATK% 76% > Dano Crít. 59% > ATK 33%; guia/medido 44%
+- **Medido (só dano):** Woodpecker Electro + Chaotic Metal; mains 4: Taxa Crít., ATK% · 5: PEN Ratio, Ether (dano) · 6: ATK%, Regen.; substats Taxa Crít. 100% > ATK% 76% > Dano Crít. 59% > ATK 33%; guia/medido 46%
 - **Energia:** EX custa 60 (energy); golpes devolvem básico 12,3 · esquiva 3,3 · assistência 3,0; marcas: special_resource_dream_points
 - **Daze (× Impacto):** básico 7.97 · EX 6.63 · esquiva 3.25 · assistência 8.32; rotação de 30 s: 0 básicos, 1 EX, 0 esquivas, 1.5 assistências
 - **Na calibração (build de exemplo):** nota SS (102%); Regen. 1,9/s, Impacto 83,0; EX sustentados 100%; tempo atordoado 29%; disco 4/6 do benchmark: HP%/HP%
@@ -1183,7 +1183,7 @@ Suporte · Físico · S-Rank · facção AngelsOfDelusion · papel na rotação:
 - **Mains Prydwen:** 4: ATK% · 5: ATK% · 6: Regen. / 4: ATK% · 5: ATK% · 6: Regen.
 - **Substats Prydwen:** ATK% > ATK > Prof. > PEN
 - **Metas de stat (Prydwen):** ATK: 3500+
-- **Medido (só dano):** Fanged Metal + Woodpecker Electro; mains 4: Taxa Crít., ATK% · 5: PEN Ratio, Physical (dano) · 6: ATK%, Impacto; substats Taxa Crít. 100% > Dano Crít. 90% > ATK% 71% > PEN 36%; guia/medido 75%
+- **Medido (só dano):** Fanged Metal + Woodpecker Electro; mains 4: Taxa Crít., ATK% · 5: PEN Ratio, Physical (dano) · 6: ATK%, Regen.; substats Taxa Crít. 100% > Dano Crít. 90% > ATK% 71% > PEN 36%; guia/medido 76%
 - **Energia:** EX custa 70 (energy); golpes devolvem básico 12,3 · esquiva 3,3 · assistência 3,0; marcas: special_resource_claw_sharpeners
 - **Daze (× Impacto):** básico 7.67 · EX 9.22 · esquiva 4.14 · assistência 11.89; rotação de 30 s: 0 básicos, 1 EX, 0 esquivas, 1.5 assistências
 - **Na calibração (build de exemplo):** nota S+ (99%); Regen. 1,8/s, Impacto 98,0; EX sustentados 84%; tempo atordoado 25%; disco 4/6 do benchmark: ATK%/ATK%
@@ -1315,7 +1315,7 @@ Defesa · Gelo · S-Rank · facção KrampusComplianceAuthority · papel na rota
 - **Mains Prydwen:** 4: HP% · 5: HP% · 6: Regen.
 - **Substats Prydwen:** HP% > HP > Taxa Crít.=Dano Crít.
 - **Metas de stat (Prydwen):** ATK: 1900+ · HP: 25000+ · DEF: 800+ · Crit Rate: 30%+ · Crit DMG: 50%+
-- **Medido (só dano):** Woodpecker Electro + Notes From the Chained; mains 4: Taxa Crít., Dano Crít. · 5: Ice (dano), PEN Ratio · 6: ATK%, HP%; substats Dano Crít. 100% > Taxa Crít. 76% > ATK% 69% > HP% 35%; guia/medido 78%
+- **Medido (só dano):** Woodpecker Electro + Branch & Blade Song; mains 4: Taxa Crít., Dano Crít. · 5: Ice (dano), PEN Ratio · 6: ATK%, Regen.; substats Dano Crít. 100% > Taxa Crít. 86% > ATK% 62% > HP% 33%; guia/medido 85%
 - **Energia:** EX custa 80 (energy); golpes devolvem básico 16,7 · esquiva 3,5 · assistência 3,5; marcas: special_resource_frostbite_points
 - **Daze (× Impacto):** básico 9.59 · EX 12.16 · esquiva 4.29 · assistência 9.92; rotação de 30 s: 0 básicos, 1 EX, 0 esquivas, 1.5 assistências
 - **Na calibração (build de exemplo):** nota S+ (99%); Regen. 1,2/s, Impacto 93,0; EX sustentados 52%; tempo atordoado 20%; disco 4/6 do benchmark: Dano Crít./Regen.
@@ -1337,7 +1337,7 @@ Armorer · Elétrico · S-Rank · facção RoscaeliferExternalStrategyDepartment
 - **Mains Prydwen:** 4: Taxa Crít. · 5: PEN Ratio · 6: DEF%
 - **Substats Prydwen:** Taxa Crít. > DEF% > Dano Crít. > PEN > DEF
 - **Metas de stat (Prydwen):** DEF: 2300- 2600+ · HP: 9500+ · CRIT RATE: 128,9% (with Signature)
-- **Medido (só dano):** Fanged Metal + Puffer Electro; mains 4: Dano Crít., DEF% · 5: PEN Ratio, DEF% · 6: DEF%; substats Dano Crít. 100% > DEF% 100% > PEN 45% > DEF 36%; guia/medido 93%
+- **Medido (só dano):** Chaotic Metal + Puffer Electro; mains 4: DEF%, Dano Crít. · 5: PEN Ratio, Electric (dano) · 6: DEF%, Impacto; substats Dano Crít. 100% > DEF% 90% > PEN 47% > DEF 32%; guia/medido 93%
 - **Energia:** sem limite (sharpness); marcas: sharpness_not_energy
 - **Daze (× Impacto):** básico 4.78 · EX 3.88 · esquiva 2.95 · assistência 8.82; rotação de 30 s: 3.5 básicos, 1.5 EX, 1 esquivas, 1 assistências
-- **Na calibração (build de exemplo):** nota B (72%); Regen. 0,0/s, Impacto 93,0; tempo atordoado 30%; disco 4/6 do benchmark: DEF%/DEF%
+- **Na calibração (build de exemplo):** nota SSS (115%); Regen. 0,0/s, Impacto 93,0; tempo atordoado 30%; disco 4/6 do benchmark: Taxa Crít./DEF%

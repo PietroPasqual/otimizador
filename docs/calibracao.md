@@ -11,7 +11,7 @@ Parâmetros (definidos pelo dono do projeto em 14/11/2026, versão 3.3):
 
 ## Resumo
 
-- Nota média: -0.28 pontos percentuais; maior queda -4.6 pontos, maior alta +2.3; 10 agentes caem mais de meio ponto e 3 sobem mais de meio ponto.
+- Nota média: -0.32 pontos percentuais; maior queda -4.6 pontos, maior alta +2.3; 11 agentes caem mais de meio ponto e 3 sobem mais de meio ponto.
 - Faixa de nota muda em **5** dos 62 agentes: Billy (S+ → S), Dialyn (S+ → S), Lighter (A+ → A), Qingyi (S+ → S), Roxy (S+ → S).
 - Energia limita o EX em **15** agentes com os parâmetros novos (os que têm EX caro e rotação com poucos golpes): Anby (76% dos EX), Billy (80% dos EX), Harumasa (59% dos EX), Hugo (84% dos EX), Koleda (93% dos EX), Pulchra (68% dos EX), Remielle (60% dos EX), Rina (83% dos EX), Sigrid (96% dos EX), Soldier 0 - Anby (100% dos EX), Sunna (84% dos EX), Trigger (67% dos EX), Ye Shunguang (89% dos EX), Zhao (52% dos EX), Zhu Yuan (66% dos EX). Nos outros, os golpes e o Regen. base já bastam.
 - Tempo atordoado do time de referência: de 12% a 49% (mediana 25%) com a barra de 11.031; a barra de 5.543 daria o dobro. Impacto passa a valer, mas pouco para o dano próprio: o ganho está no time.
@@ -32,7 +32,7 @@ Parâmetros (definidos pelo dono do projeto em 14/11/2026, versão 3.3):
 | Burnice | Sub-DPS fora de campo | 1,6 | — | — | 83,0 | 13% | SSS+ (128%) | SSS+ (128%) | Maestria |
 | Caesar | Suporte/Defesa | 1,2 | — | — | 209,6 | 23% | S+ (98%) | S+ (97%) | Impacto |
 | Cissia | DPS em campo | 3,4 | 152,9 ÷ 97,5 | 100% | 93,0 | 26% | SS (106%) | SS (106%) | Regen. |
-| Claret | DPS em campo | 0,0 | — | — | 93,0 | 30% | B (72%) | B (72%) | DEF% |
+| Claret | DPS em campo | 0,0 | — | — | 93,0 | 30% | SSS (115%) | SSS (115%) | DEF% |
 | Corin | DPS de explosão | 1,2 | 77,2 ÷ 60,0 | 100% | 93,0 | 30% | S (93%) | S (93%) | ATK% |
 | Dialyn | Atordoador em campo | 1,2 | 52,7 ÷ 37,5 | 100% | 209,4 | 27% | S+ (98%) | S (94%) | Impacto |
 | Ellen | DPS em campo | 1,2 | 79,8 ÷ 60,0 | 100% | 93,0 | 47% | S (93%) | S (93%) | ATK% |
@@ -42,7 +42,7 @@ Parâmetros (definidos pelo dono do projeto em 14/11/2026, versão 3.3):
 | Hugo | DPS de explosão | 1,2 | 50,4 ÷ 60,0 | 84% | 95,0 | 49% | SS (103%) | SS (103%) | ATK% |
 | Jane | DPS em campo | 1,2 | 118,0 ÷ 90,0 | 100% | 86,0 | 17% | SS (103%) | SS (104%) | Maestria |
 | Ju Fufu | Atordoador fora de campo | 1,4 | — | — | 168,0 | 27% | S+ (97%) | S+ (96%) | ATK% |
-| Koleda | Atordoador em campo | 1,2 | 84,1 ÷ 90,0 | 93% | 228,3 | 33% | SS+ (109%) | SS+ (109%) | Impacto |
+| Koleda | Atordoador em campo | 1,2 | 84,1 ÷ 90,0 | 93% | 228,3 | 33% | S+ (99%) | S+ (97%) | Impacto |
 | Lighter | Atordoador em campo | 1,2 | 65,7 ÷ 60,0 | 100% | 632,3 | 48% | A+ (88%) | A (84%) | Impacto |
 | Lucia | Suporte/Defesa | 1,9 | 60,6 ÷ 60,0 | 100% | 83,0 | 29% | SS (102%) | SS (102%) | HP% |
 | Lucy | Suporte/Defesa | 2,7 | 88,2 ÷ 60,0 | 100% | 86,0 | 48% | S+ (97%) | S+ (97%) | ATK% |
