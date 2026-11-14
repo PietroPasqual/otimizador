@@ -1,6 +1,6 @@
-import { runSolver } from '../core/solver/pool'
+import { runSolver, type RunOutput } from '../core/solver/pool'
 import { countBuilds, pruneDominated, sortCandidates, topPerSlot } from '../core/solver/reduce'
-import type { SearchProgress, SearchStats } from '../core/types'
+import type { BuildResult, SearchProgress, SearchStats, SolverProblem } from '../core/types'
 import { type BuildDetail, compileZzz } from '../games/zzz/calc'
 import { disorderRow } from '../games/zzz/anomaly'
 import { AGENT_BY_KEY } from '../games/zzz/data'
@@ -15,6 +15,8 @@ import type { ComboRow, Disc } from '../games/zzz/types'
 import type { AppState } from '../state/store'
 
 export const FAST_PER_SLOT = 60
+/** Acima disso, uma busca rápida antes da exata dá um piso de poda (o top-K da rápida já é alcançável). */
+export const SEED_MIN_COMBINATIONS = 2_000_000
 
 export interface TeamContext {
   infos: TeammateInfo[]
@@ -161,7 +163,18 @@ export async function optimize(state: AppState, onProgress: (p: SearchProgress) 
   const evaluator = compileZzz(prep.config)
   let problem = pruneDominated(sortCandidates(prep.problem, evaluator)).problem
   if (state.filters.fast) problem = topPerSlot(problem, FAST_PER_SLOT)
-  const out = await runSolver({ gameId: 'zzz', config: prep.config, problem, onProgress, signal })
+  let seed: BuildResult[] | undefined
+  if (!state.filters.fast && countBuilds(problem) >= SEED_MIN_COMBINATIONS) {
+    // topPerSlot só corta o fim das listas ordenadas, então os índices da busca rápida valem no problema completo
+    const quick = await runSolver({ gameId: 'zzz', config: prep.config, problem: topPerSlot(problem, FAST_PER_SLOT), onProgress, signal })
+    if (quick.cancelled) return outcome(state, prep, problem, quick, countBuilds(prep.problem))
+    seed = quick.results
+  }
+  const out = await runSolver({ gameId: 'zzz', config: prep.config, problem, onProgress, signal, seed })
+  return outcome(state, prep, problem, out, countBuilds(prep.problem))
+}
+
+function outcome(state: AppState, prep: ZzzPrepared, problem: SolverProblem, out: RunOutput, combinations: number): OptimizeOutcome {
   const results = out.results.map((r) => {
     const discs = r.picks.map((i, s) => prep.discById.get(problem.slots[s].ids[i])!)
     const detail = describeDiscs(prep, discs)
@@ -175,7 +188,7 @@ export async function optimize(state: AppState, onProgress: (p: SearchProgress) 
     stats: out.stats,
     elapsedMs: out.elapsedMs,
     cancelled: out.cancelled,
-    combinations: countBuilds(prep.problem),
+    combinations,
     candidates: problem.slots.map((s) => s.ids.length),
     fast: state.filters.fast,
   }
