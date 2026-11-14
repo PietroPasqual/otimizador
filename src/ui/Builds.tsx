@@ -62,6 +62,7 @@ function pendingEvaluation(state: AppState, agentKey: string): Evaluation {
     anomaly: null,
     energy: null,
     stun: null,
+    teamValues: [],
     teamValue: null,
     score: null,
     composite: null,
@@ -859,6 +860,19 @@ function TeamValuePanel({ ev }: { ev: Evaluation }) {
           </dd>
         </div>
       </dl>
+      {ev.teamValues.length > 0 && (
+        <details className="disclosure" open>
+          <summary>Valor para cada atacante dos times do guia 3.3 ({ev.teamValues.length})</summary>
+          <ul className="waste-list" aria-label="Valor por atacante">
+            {ev.teamValues.map((v) => (
+              <li key={v.carryKey} className="waste-info">
+                <b>{v.carryName}</b>: com {agent.name} na build de benchmark <b>+{fmtPct(v.gainBench)}</b> de dano; na sua build +{fmtPct(v.gainPlayer)} ({fmtPct(v.ofBench)} do benchmark).
+              </li>
+            ))}
+          </ul>
+          <p className="hint">Cada atacante usa a sua build de benchmark e o outro colega do time do guia. O ganho varia porque cada atacante aproveita os buffs de um jeito (ATK, DEF Shred, Crit, atordoamento).</p>
+        </details>
+      )}
       {!matters && <p className="hint">Os buffs de {agent.name} não dependem da build (valores fixos): qualquer build dá o mesmo ganho ao time.</p>}
       {t.buffs.length > 0 && (
         <ul className="waste-list" aria-label="Buffs dados ao time">

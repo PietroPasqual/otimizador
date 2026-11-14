@@ -11,7 +11,8 @@ import type { Disc } from '../games/zzz/types'
 import type { AppState } from '../state/store'
 import { buildInput, kitFor, stunModelFor, teamContext } from './optimize'
 import { benchmarkScenario } from './benchmark'
-import { type TeamValue, teamValue } from './teamValue'
+import { type TeamValue, teamValue, teamValueByCarry } from './teamValue'
+import { guiaFor } from '../games/zzz/kit'
 import { type AnomalyInfo, anomalyInfo } from '../games/zzz/anomaly'
 import { F } from '../games/zzz/calc'
 import { IDX } from '../games/zzz/layout'
@@ -78,6 +79,8 @@ export interface Evaluation {
   energy: EnergyView | null
   /** Valor no time (suporte, atordoamento, defesa): dano de um atacante de referência com o agente. */
   teamValue: TeamValue | null
+  /** O mesmo valor para cada atacante dos times do guia 3.3. */
+  teamValues: TeamValue[]
   score: BuildScore | null
   /** Nota composta: dano, discos, metas de stat e build recomendada do Prydwen. */
   composite: Composite | null
@@ -139,7 +142,7 @@ export function evaluateAgent(state: AppState, agentKey: string): Evaluation {
     progress: state.progressByAgent[agentKey] ?? null,
     kit: kitFor(s),
   }
-  if (!discs.length) return { ...base, detail: null, initial: null, anomaly: null, energy: null, stun: null, teamValue: null, score: null, composite: null, error: null }
+  if (!discs.length) return { ...base, detail: null, initial: null, anomaly: null, energy: null, stun: null, teamValue: null, teamValues: [], score: null, composite: null, error: null }
   try {
     const input = buildInput(s, teamContext(s))
     const prep = prepareZzz({ ...input, discs: [] })
@@ -153,9 +156,9 @@ export function evaluateAgent(state: AppState, agentKey: string): Evaluation {
     const energy = energyView(input, detail, agentKey, team.infos.map((i) => i.agent.key), s.wengineKey, state.progressByAgent[agentKey]?.wenginePhase ?? 1, s.enemy.anomalyRotation || ENERGY_ROTATION_DEFAULT)
     const score = scoreBuild(prep, discs, undefined, rec, { verified: isVerified(discs) })
     const composite = compositeScore(score, scoreTargets(agentKey, initial), scoreRecommended(agentKey, discs, s.wengineKey, mainVerdicts(score)))
-    return { ...base, detail, initial, anomaly, energy, stun, teamValue: teamValue(state, agentKey, discs), score, composite, error: null }
+    return { ...base, detail, initial, anomaly, energy, stun, teamValue: teamValue(state, agentKey, discs), teamValues: teamValueByCarry(state, agentKey, discs, guiaFor(agentKey)?.teams ?? []), score, composite, error: null }
   } catch (e) {
-    return { ...base, detail: null, initial: null, anomaly: null, energy: null, stun: null, teamValue: null, score: null, composite: null, error: e instanceof Error ? e.message : String(e) }
+    return { ...base, detail: null, initial: null, anomaly: null, energy: null, stun: null, teamValue: null, teamValues: [], score: null, composite: null, error: e instanceof Error ? e.message : String(e) }
   }
 }
 

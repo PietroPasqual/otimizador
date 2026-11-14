@@ -108,6 +108,11 @@ Genshin e Star Rail podem entrar como novos pacotes sem mexer no solver.
     `data/guiaV33.json`): 1º e 2º set 4p/2p, mains dos espaços 4/5/6 e até 3 times de cada um dos 62 agentes. Entra por último na lista de
     build recomendada (só acrescenta alternativas; a nota de sets vale 0,9 para um set que só as fontes secundárias listam) e os times viram
     botões na linha do time de referência, junto com os do Zenlesslab. O time padrão continua o do Game8/Prydwen.
+  - **Informações para confirmar** (`docs/inconsistencias.md`, gerado por `scripts/build-inconsistencies.py`): onde Prydwen, GenshinBuilds,
+    Zenlesslab, o guia 3.3, os dados do ZSim e o motor divergem (função e atributo, 4p, mains, times de referência, custos de energia, barra de
+    Daze), para o dono do projeto confirmar.
+  - **Valor no time por atacante:** na aba "Valor no time" de suportes, atordoadores e defensores, o ganho também é calculado para cada
+    atacante dos times do guia 3.3 (com o outro colega do time), além do atacante da regra.
   - **Build recomendada:** os sets 4p/2p e as mains de cada slot que definem as builds de referência do dano vêm do
     Prydwen (`data/prydwenBuilds.json`) e da lista antiga curada, juntas (o Prydwen vem primeiro na ordem; 39 agentes não
     têm 4p na página dele). O eixo "Build recomendada" da nota composta usa as mesmas listas, então os dois eixos concordam.

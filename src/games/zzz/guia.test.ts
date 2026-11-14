@@ -1,4 +1,7 @@
 import { describe, expect, it } from 'vitest'
+import { teamValueByCarry } from '../../app/teamValue'
+import { useStore } from '../../state/store'
+import { sampleDiscs } from './sample'
 import { AGENTS, AGENT_BY_KEY } from './data'
 import discSetNames from './data/discSetNames.json'
 import guia from './data/guiaV33.json'
@@ -31,5 +34,14 @@ describe('guia da versão 3.3: dados', () => {
     const t = guideTeams('Ellen')
     expect(t[0].mates).toEqual(['Dialyn', 'AstraYao'])
     expect(t.every((x) => x.mates.length > 0 && !x.mates.includes('Ellen'))).toBe(true)
+  })
+
+  it('valor no time por atacante dos times do guia: um por atacante, sem repetir, do maior ganho para o menor', () => {
+    const discs = sampleDiscs(60, 7).slice(0, 6).map((d) => ({ ...d, location: 'Lycaon' }))
+    const list = teamValueByCarry({ ...useStore.getState(), discs }, 'Lycaon', discs, (guia as unknown as { agents: Record<string, Entry> }).agents.Lycaon.teams)
+    expect(list.length).toBeGreaterThanOrEqual(1)
+    expect(new Set(list.map((v) => v.carryKey)).size).toBe(list.length)
+    for (let i = 1; i < list.length; i++) expect(list[i].gainBench).toBeLessThanOrEqual(list[i - 1].gainBench)
+    for (const v of list) expect(v.gainBench).toBeGreaterThan(0)
   })
 })
