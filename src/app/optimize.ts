@@ -16,6 +16,8 @@ import type { AppState } from '../state/store'
 
 export const FAST_PER_SLOT = 60
 /** Acima disso, uma busca rápida antes da exata dá um piso de poda (o top-K da rápida já é alcançável). */
+/** Candidatos por slot na passada-semente: barata (~0,1–0,4 s no bench) e já dá um piso próximo do ótimo. */
+export const SEED_PER_SLOT = 30
 export const SEED_MIN_COMBINATIONS = 2_000_000
 
 export interface TeamContext {
@@ -166,7 +168,7 @@ export async function optimize(state: AppState, onProgress: (p: SearchProgress) 
   let seed: BuildResult[] | undefined
   if (!state.filters.fast && countBuilds(problem) >= SEED_MIN_COMBINATIONS) {
     // topPerSlot só corta o fim das listas ordenadas, então os índices da busca rápida valem no problema completo
-    const quick = await runSolver({ gameId: 'zzz', config: prep.config, problem: topPerSlot(problem, FAST_PER_SLOT), onProgress, signal })
+    const quick = await runSolver({ gameId: 'zzz', config: prep.config, problem: topPerSlot(problem, SEED_PER_SLOT), onProgress, signal })
     if (quick.cancelled) return outcome(state, prep, problem, quick, countBuilds(prep.problem))
     seed = quick.results
   }
