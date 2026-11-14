@@ -4,6 +4,7 @@ import type { SearchProgress, SearchStats } from '../core/types'
 import { type BuildDetail, compileZzz } from '../games/zzz/calc'
 import { disorderRow } from '../games/zzz/anomaly'
 import { AGENT_BY_KEY } from '../games/zzz/data'
+import { ENERGY_ROTATION_DEFAULT, energyModel } from '../games/zzz/energy'
 import type { StatKey } from '../games/zzz/layout'
 import { describeDiscs, prepareZzz, type ZzzOptimizeInput, type ZzzPrepared } from '../games/zzz/problem'
 import { type BuffLine, computeTeammate, equippedDiscs, sumBuffs, teamBuffs, type TeammateInfo, type TeammateKitView } from '../games/zzz/team'
@@ -66,6 +67,18 @@ export function buildInput(state: AppState, team: TeamContext): ZzzOptimizeInput
     state.enemy.anomalyRotation && agent && comboRows.some((r) => r.trigger)
       ? disorderRow(agent, team.infos.map((i) => ({ agent: i.agent, anomMas: i.stats.anomMas })))
       : null
+  // limite de energia dos EX Specials (opcional): o Regen. de Energia passa a render dano quando a rotação gasta mais do que entra
+  const energy = state.energyLimit
+    ? energyModel({
+        agentKey: state.agentKey,
+        rows: comboRows,
+        seconds: state.enemy.anomalyRotation || ENERGY_ROTATION_DEFAULT,
+        team: team.infos.map((i) => i.agent.key),
+        wengineKey: state.wengineKey,
+        refine: state.progressByAgent[state.agentKey]?.wenginePhase ?? 1,
+      })
+    : null
+  const limitedRows = energy ? comboRows.map((r) => (r.damageType === 'exSpecial' && (r.kind === 'standard' || r.kind === 'sheer') ? { ...r, energy: { need: energy.need, extra: energy.extra, seconds: energy.seconds } } : r)) : comboRows
   const buffs = sumBuffs(team.lines) as Partial<Record<StatKey, number>>
   for (const [k, v] of Object.entries(kit.buffs)) buffs[k as StatKey] = (buffs[k as StatKey] ?? 0) + (v ?? 0)
   const reserved = state.mode === 'team' ? state.teammates.filter((t) => t.agentKey && t.source === 'equipped').map((t) => t.agentKey!) : []
@@ -75,7 +88,7 @@ export function buildInput(state: AppState, team: TeamContext): ZzzOptimizeInput
     wengineKey: state.wengineKey,
     discs: state.discs,
     rows: [
-      ...comboRows,
+      ...limitedRows,
       ...(dis ? [{ ...dis, id: 'disorder' }] : []),
       ...[...kit.lines.filter((l) => l.on && l.extraRow), ...team.lines.filter((l) => l.extraRow)].map((l, i) => ({ ...l.extraRow!, id: `extra-${i}` })),
     ],

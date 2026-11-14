@@ -59,7 +59,7 @@ export function teamValue(state: AppState, agentKey: string, discs: Disc[]): Tea
 
   const prog = state.progressByAgent[agentKey]
   const wengineKey = state.wengineByAgent[agentKey] ?? defaultWengineFor(agent)
-  const key = JSON.stringify([agentKey, carryKey, otherKey, discSignature(discs), prog?.mindscape ?? 0, prog?.wenginePhase ?? 1, wengineKey, state.anomalyRotation])
+  const key = JSON.stringify([agentKey, carryKey, otherKey, discSignature(discs), prog?.mindscape ?? 0, prog?.wenginePhase ?? 1, wengineKey, state.anomalyRotation, state.energyLimit])
   if (cache.has(key)) return cache.get(key)!
 
   const mindscape = prog?.mindscape ?? 0

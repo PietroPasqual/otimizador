@@ -88,6 +88,15 @@ Genshin e Star Rail podem entrar como novos pacotes sem mexer no solver.
     [`docs/melhores-discos.md`](docs/melhores-discos.md), gerado por `scripts/build-disc-report.py`): para os 62 agentes, todos os sets
     4p/2p e todas as mains medidos pelo dano da build inteira no cenário de referência (substats em valor esperado), sem olhar guia, e
     a comparação com a melhor build que usa só os sets e mains das fontes. Só mede dano; suportes e atordoadores seguem o guia.
+  - **Energia** (aba "Energia" da avaliação; `src/games/zzz/energy.ts`, dados em `data/energy.json` de `scripts/extract-zsim-energy.py`):
+    o EX Special gasta energia (custo por agente) e a energia entra por três vias: Regen. de Energia por segundo, golpes (ataque básico,
+    contra-ataque de esquiva, assistência; o Regen. não os multiplica) e efeitos de colegas e de W-Engines (Ultimate da Yuzuha: 25 para cada
+    colega; Elegant Vanity). A aba mostra a conta da rotação, quantos EX a energia sustenta, o Regen. que fecha a rotação, o dano que a falta
+    de energia tira e quanto rende +0,1 de Regen. A Astra Yao não dá energia ao time: o Elegant Vanity é dela e o Tremolo gasta 25. Custos e
+    energia dos golpes vêm do ZSim e só existem para 38 dos 62 agentes (28 com custo no EX). Opcional, desligado por padrão: "Limitar os EX
+    pela energia no dano" faz o EX sair só na fração que a energia sustenta (o Regen. de Energia passa a render dano e a main de Regen. no
+    disco 6 passa a competir com ATK%; Anby, Koleda e Rina escolhem Regen., como os guias). O combo padrão é curto, então a falta é uma
+    estimativa, não a rotação real; por isso fica fora da nota até ser calibrado.
   - **Build recomendada:** os sets 4p/2p e as mains de cada slot que definem as builds de referência do dano vêm do
     Prydwen (`data/prydwenBuilds.json`) e da lista antiga curada, juntas (o Prydwen vem primeiro na ordem; 39 agentes não
     têm 4p na página dele). O eixo "Build recomendada" da nota composta usa as mesmas listas, então os dois eixos concordam.

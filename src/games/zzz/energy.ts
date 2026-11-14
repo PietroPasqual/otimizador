@@ -1,0 +1,117 @@
+import type { ComboRow } from './types'
+import energyJson from './data/energy.json'
+
+/**
+ * Energia: o EX Special gasta energia (barra de até 120) e a energia vem de três fontes: o Regen. de Energia (por segundo,
+ * sempre que se está em combate), os golpes (cada ataque básico, contra-ataque e assistência devolve uma quantidade fixa,
+ * que o Regen. de Energia não multiplica) e efeitos de colegas e de W-Engines. Se a rotação precisa de mais energia do que
+ * entra, os EX que faltam não saem, e é aí que o Regen. de Energia vira dano.
+ *
+ * Custo do EX e energia dos golpes vêm do ZSim (data/energy.json, 38 dos 62 agentes). Agente sem entrada, ou com EX que não
+ * gasta energia nos dados, não tem limite de energia no cálculo.
+ */
+
+export const ENERGY_ROTATION_DEFAULT = 20
+export const ENERGY_LIMIT = 120
+
+interface EnergyProfile {
+  exCost: number
+  basic: number
+  dodge: number
+  assist: number
+}
+const PROFILES = (energyJson as unknown as { agents: Record<string, EnergyProfile> }).agents
+
+export const energyProfile = (agentKey: string): EnergyProfile | null => {
+  const p = PROFILES[agentKey]
+  return p && p.exCost > 0 ? p : null
+}
+
+/** Energia que a Yuzuha dá a cada colega ao usar a Ultimate (uma vez por rotação). Dos dados do ZSim. */
+const YUZUHA_GIFT = 25
+/** Elegant Vanity (Astra Yao): energia por refino quando um colega entra por assistência ou cadeia, no máximo uma vez a cada 5 s. */
+const ELEGANT_VANITY = [5, 5.5, 6, 6.5, 7]
+const ELEGANT_VANITY_COOLDOWN = 5
+
+/** Rótulos curtos das fontes de energia por rotação. */
+export interface EnergyPart {
+  label: string
+  value: number
+}
+
+/** O que cabe na linha do combo: o que falta de energia limita os EX Specials (damageType 'exSpecial', golpes de dano direto). */
+export interface EnergyModel {
+  /** Duração da rotação (s). */
+  seconds: number
+  /** Energia que os EX do combo gastam na rotação. */
+  need: number
+  /** Energia da rotação que não depende do Regen. de Energia (golpes, colegas, W-Engine). */
+  extra: number
+  exCost: number
+  exCasts: number
+  parts: EnergyPart[]
+}
+
+export interface EnergyInputs {
+  agentKey: string
+  rows: ComboRow[]
+  seconds: number
+  /** Chaves dos colegas do time (sem o próprio agente). */
+  team: string[]
+  wengineKey: string | null
+  refine: number
+}
+
+const count = (rows: ComboRow[], type: ComboRow['damageType']) => rows.filter((r) => r.damageType === type).reduce((a, r) => a + r.count, 0)
+
+export function energyModel(inp: EnergyInputs): EnergyModel | null {
+  const p = energyProfile(inp.agentKey)
+  if (!p || inp.seconds <= 0) return null
+  const exCasts = inp.rows.filter((r) => r.damageType === 'exSpecial' && (r.kind === 'standard' || r.kind === 'sheer')).reduce((a, r) => a + r.count, 0)
+  if (exCasts <= 0) return null
+  const parts: EnergyPart[] = []
+  const add = (label: string, value: number) => value > 0 && parts.push({ label, value })
+  add('Ataques básicos', count(inp.rows, 'basic') * p.basic)
+  add('Contra-ataque de esquiva', count(inp.rows, 'dodgeCounter') * p.dodge)
+  add('Assistência', count(inp.rows, 'assist') * p.assist)
+  if (inp.team.includes('Yuzuha') && inp.agentKey !== 'Yuzuha') add('Ultimate da Yuzuha (time)', YUZUHA_GIFT)
+  if (inp.wengineKey === 'ElegantVanity') {
+    const v = ELEGANT_VANITY[Math.min(4, Math.max(0, Math.round(inp.refine) - 1))]
+    add(`W-Engine Elegant Vanity (${Math.floor(inp.seconds / ELEGANT_VANITY_COOLDOWN)} gatilhos de ${v})`, v * Math.floor(inp.seconds / ELEGANT_VANITY_COOLDOWN))
+  }
+  return { seconds: inp.seconds, need: exCasts * p.exCost, extra: parts.reduce((a, x) => a + x.value, 0), exCost: p.exCost, exCasts, parts }
+}
+
+/** Fração dos EX do combo que a energia da rotação sustenta com esse Regen. de Energia (0 a 1). */
+export const energyFactor = (m: Pick<EnergyModel, 'need' | 'extra' | 'seconds'>, er: number) => Math.max(0, Math.min(1, (m.extra + er * m.seconds) / m.need))
+
+export interface EnergyReport {
+  er: number
+  passive: number
+  income: number
+  factor: number
+  /** EX que a energia sustenta na rotação. */
+  casts: number
+  /** Segundos para juntar a energia de um EX só com o Regen. de Energia passivo. */
+  secondsPerEx: number
+  /** Regen. de Energia que sustenta todos os EX do combo (0 se os golpes já bastam). */
+  erForFull: number
+  /** Quanto os EX rendem a mais com +0,1 de Regen. de Energia (fração do dano dos EX). */
+  per01: number
+}
+
+export function energyReport(m: EnergyModel, er: number): EnergyReport {
+  const passive = er * m.seconds
+  const factor = energyFactor(m, er)
+  const per01 = factor >= 1 ? 0 : Math.min(1 - factor, (0.1 * m.seconds) / m.need) / Math.max(factor, 1e-9)
+  return {
+    er,
+    passive,
+    income: m.extra + passive,
+    factor,
+    casts: factor * m.exCasts,
+    secondsPerEx: er > 0 ? m.exCost / er : Infinity,
+    erForFull: Math.max(0, (m.need - m.extra) / m.seconds),
+    per01,
+  }
+}

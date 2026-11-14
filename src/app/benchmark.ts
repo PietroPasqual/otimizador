@@ -39,7 +39,7 @@ export function benchStatsFor(
   sets?: { four?: string | null; two?: string | null },
 ): BenchStats {
   const prog = progress ?? state.progressByAgent[agentKey]
-  const key = `${agentKey}|${wengineKey}|${prog?.mindscape ?? 0}|${prog?.wenginePhase ?? 1}|${sets?.four ?? ''}|${sets?.two ?? ''}|${state.anomalyRotation}`
+  const key = `${agentKey}|${wengineKey}|${prog?.mindscape ?? 0}|${prog?.wenginePhase ?? 1}|${sets?.four ?? ''}|${sets?.two ?? ''}|${state.anomalyRotation}|${state.energyLimit}`
   const hit = cache.get(key)
   if (hit) return hit
   const solo: AppState = { ...state, mode: 'solo', manualBuffs: [], enemy: benchEnemy(state), progressByAgent: prog ? { ...state.progressByAgent, [agentKey]: prog } : state.progressByAgent }

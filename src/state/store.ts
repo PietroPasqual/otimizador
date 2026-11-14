@@ -79,6 +79,8 @@ export interface AppState {
   teammatePresets: Record<string, TeammatePreset>
   /** Duração da rotação (s) do cenário de referência para a frequência de gatilhos de anomalia entrar no dano; 0 desliga. */
   anomalyRotation: number
+  /** Limita os EX Specials pela energia da rotação (energy.ts); desligado, o Regen. de Energia não entra no dano. */
+  energyLimit: boolean
   manualBuffs: ManualBuff[]
   enemy: EnemyConfig
   critMode: CritMode
@@ -101,6 +103,7 @@ export interface AppState {
   /** Esquece os ajustes salvos dos colegas (W-Engine, M, R e sets); os times voltam ao padrão da regra. */
   clearTeammatePresets: () => void
   setAnomalyRotation: (seconds: number) => void
+  setEnergyLimit: (on: boolean) => void
   setBenchBangboo: (agentKey: string, patch: Partial<BenchSetup['bangboo']>) => void
   setManualBuffs: (buffs: ManualBuff[]) => void
   setEnemy: (patch: Partial<EnemyConfig>) => void
@@ -183,6 +186,7 @@ export const useStore = create<AppState>()(
       benchByAgent: {},
       teammatePresets: {},
       anomalyRotation: DEFAULT_ANOMALY_ROTATION,
+      energyLimit: false,
       manualBuffs: [],
       enemy: { def: 953, res: 0, stunned: false, stunMultiplier: 150 },
       critMode: 'avg',
@@ -298,6 +302,7 @@ export const useStore = create<AppState>()(
           void _drop
           return { benchByAgent: rest }
         }),
+      setEnergyLimit: (energyLimit) => set({ energyLimit }),
       setAnomalyRotation: (anomalyRotation) => set({ anomalyRotation: Math.max(0, Math.min(60, anomalyRotation || 0)) }),
       setBenchBangboo: (agentKey, patch) =>
         set((s) => {

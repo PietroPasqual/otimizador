@@ -14,6 +14,39 @@ import { benchmarkScenario } from './benchmark'
 import { type TeamValue, teamValue } from './teamValue'
 import { type AnomalyInfo, anomalyInfo } from '../games/zzz/anomaly'
 import { F } from '../games/zzz/calc'
+import { ENERGY_ROTATION_DEFAULT, type EnergyModel, type EnergyReport, energyFactor, energyModel, energyReport } from '../games/zzz/energy'
+
+export interface EnergyView {
+  model: EnergyModel
+  report: EnergyReport
+  /** O limite de energia já está no dano desta avaliação. */
+  limited: boolean
+  /** Dano que a falta de energia tira do combo (fração do dano sem limite). */
+  loss: number
+  /** Quanto o dano sobe com +0,1 de Regen. de Energia (fração do dano atual). */
+  gainPer01: number
+}
+
+/** Energia dos EX Specials: o que entra, o que falta e quanto isso custa em dano, com o Regen. de Energia da build. */
+function energyView(input: ReturnType<typeof buildInput>, detail: BuildDetail, agentKey: string, team: string[], wengineKey: string | null, refine: number, seconds: number): EnergyView | null {
+  const model = energyModel({ agentKey, rows: input.rows, seconds, team, wengineKey, refine })
+  if (!model) return null
+  const report = energyReport(model, detail.finals[F.enerRegen])
+  const limited = input.rows.some((r) => r.energy)
+  const exIds = new Set(input.rows.filter((r) => r.damageType === 'exSpecial' && (r.kind === 'standard' || r.kind === 'sheer')).map((r) => r.id))
+  const ex = detail.rows.filter((r) => exIds.has(r.id)).reduce((a, r) => a + r.total, 0)
+  const exFull = limited ? ex / Math.max(report.factor, 1e-9) : ex
+  const totalFull = detail.total - ex + exFull
+  const f2 = energyFactor(model, report.er + 0.1)
+  const now = totalFull - exFull * (1 - report.factor)
+  return {
+    model,
+    report,
+    limited,
+    loss: totalFull > 0 ? (exFull * (1 - report.factor)) / totalFull : 0,
+    gainPer01: now > 0 ? (exFull * (f2 - report.factor)) / now : 0,
+  }
+}
 
 export interface Evaluation {
   agentKey: string
@@ -24,6 +57,8 @@ export interface Evaluation {
   initial: InitialStats | null
   /** Acúmulo de anomalia da rotação padrão (agentes de Anomalia). */
   anomaly: AnomalyInfo | null
+  /** Energia do EX Special na rotação (agentes com dados do ZSim). */
+  energy: EnergyView | null
   /** Valor no time (suporte, atordoamento, defesa): dano de um atacante de referência com o agente. */
   teamValue: TeamValue | null
   score: BuildScore | null
@@ -67,7 +102,7 @@ export function evaluateAgent(state: AppState, agentKey: string): Evaluation {
     progress: state.progressByAgent[agentKey] ?? null,
     kit: kitFor(s),
   }
-  if (!discs.length) return { ...base, detail: null, initial: null, anomaly: null, teamValue: null, score: null, composite: null, error: null }
+  if (!discs.length) return { ...base, detail: null, initial: null, anomaly: null, energy: null, teamValue: null, score: null, composite: null, error: null }
   try {
     const input = buildInput(s, teamContext(s))
     const prep = prepareZzz({ ...input, discs: [] })
@@ -77,11 +112,12 @@ export function evaluateAgent(state: AppState, agentKey: string): Evaluation {
     const team = teamContext(s)
     const anomaly = agent?.specialty === 'anomaly' ? anomalyInfo(agent, detail.finals[F.anomMas], [...base.kit.lines, ...team.views.flatMap((v) => v.lines)], state.kitDisabled, s.enemy.anomalyRotation ?? 0, team.infos.map((i) => ({ agent: i.agent, anomMas: i.stats.anomMas })), input.rows.some((r) => r.trigger)) : null
     const initial = initialStats(detail.full, prep.config.base)
+    const energy = energyView(input, detail, agentKey, team.infos.map((i) => i.agent.key), s.wengineKey, state.progressByAgent[agentKey]?.wenginePhase ?? 1, s.enemy.anomalyRotation || ENERGY_ROTATION_DEFAULT)
     const score = scoreBuild(prep, discs, undefined, rec, { verified: isVerified(discs) })
     const composite = compositeScore(score, scoreTargets(agentKey, initial), scoreRecommended(agentKey, discs, s.wengineKey, mainVerdicts(score)))
-    return { ...base, detail, initial, anomaly, teamValue: teamValue(state, agentKey, discs), score, composite, error: null }
+    return { ...base, detail, initial, anomaly, energy, teamValue: teamValue(state, agentKey, discs), score, composite, error: null }
   } catch (e) {
-    return { ...base, detail: null, initial: null, anomaly: null, teamValue: null, score: null, composite: null, error: e instanceof Error ? e.message : String(e) }
+    return { ...base, detail: null, initial: null, anomaly: null, energy: null, teamValue: null, score: null, composite: null, error: e instanceof Error ? e.message : String(e) }
   }
 }
 
@@ -126,6 +162,7 @@ export function evaluationKey(state: AppState, agentKey: string): string {
     equippedDiscs(agentKey, state.discs),
     state.benchByAgent[agentKey] ?? null,
     state.anomalyRotation,
+    state.energyLimit,
     state.critMode,
     refId(state.kitDisabled),
     refId(state.condValues),

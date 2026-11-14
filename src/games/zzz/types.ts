@@ -110,6 +110,8 @@ export interface ComboRow {
   scalePer?: number
   /** Aumento do multiplicador com o alvo atordoado (ex.: +50% = 0,5). */
   stunScale?: number
+  /** Limite de energia do EX Special (ver energy.ts): o dano da linha é multiplicado pela fração de EX que a energia da rotação sustenta. */
+  energy?: { need: number; extra: number; seconds: number }
 }
 
 export type CritMode = 'avg' | 'crit'

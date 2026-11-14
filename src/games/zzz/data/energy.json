@@ -1,0 +1,237 @@
+{
+ "meta": {
+  "source": "ZSim zsim/data/skill.csv",
+  "commit": "e248e9f149a6b889290579d8e673e132be9bde31",
+  "sp_limit": 120
+ },
+ "agents": {
+  "Alice": {
+   "exCost": 40.0,
+   "basic": 17.882,
+   "dodge": 4.38,
+   "assist": 2.671
+  },
+  "Anby": {
+   "exCost": 60.0,
+   "basic": 11.565,
+   "dodge": 2.219,
+   "assist": 2.219
+  },
+  "Anton": {
+   "exCost": 0.0,
+   "basic": 13.816,
+   "dodge": 0,
+   "assist": 0.0
+  },
+  "AstraYao": {
+   "exCost": 25.0,
+   "basic": 5.188,
+   "dodge": 1.267,
+   "assist": 0.634
+  },
+  "Ben": {
+   "exCost": 30.0,
+   "basic": 16.703,
+   "dodge": 3.481,
+   "assist": 3.481
+  },
+  "Billy": {
+   "exCost": 60.0,
+   "basic": 8.437,
+   "dodge": 3.362,
+   "assist": 3.362
+  },
+  "Burnice": {
+   "exCost": 0,
+   "basic": 5.87,
+   "dodge": 1.38,
+   "assist": 1.38
+  },
+  "Caesar": {
+   "exCost": 0,
+   "basic": 22.997,
+   "dodge": 2.101,
+   "assist": 2.101
+  },
+  "Corin": {
+   "exCost": 40.0,
+   "basic": 27.477,
+   "dodge": 2.37,
+   "assist": 4.739
+  },
+  "Ellen": {
+   "exCost": 40.0,
+   "basic": 10.295,
+   "dodge": 3.842,
+   "assist": 3.962
+  },
+  "Evelyn": {
+   "exCost": 0,
+   "basic": 15.141,
+   "dodge": 2.522,
+   "assist": 2.522
+  },
+  "Grace": {
+   "exCost": 40.0,
+   "basic": 8.339,
+   "dodge": 1.56,
+   "assist": 1.56
+  },
+  "Harumasa": {
+   "exCost": 60.0,
+   "basic": 11.188,
+   "dodge": 2.759,
+   "assist": 2.759
+  },
+  "Hugo": {
+   "exCost": 40.0,
+   "basic": 9.596,
+   "dodge": 3.42,
+   "assist": 2.67
+  },
+  "Jane": {
+   "exCost": 60.0,
+   "basic": 16.273,
+   "dodge": 4.499,
+   "assist": 4.499
+  },
+  "JuFufu": {
+   "exCost": 0,
+   "basic": 8.834,
+   "dodge": 0,
+   "assist": 1.231
+  },
+  "Koleda": {
+   "exCost": 60.0,
+   "basic": 15.457,
+   "dodge": 6.299,
+   "assist": 6.299
+  },
+  "Lighter": {
+   "exCost": 40.0,
+   "basic": 10.495,
+   "dodge": 1.921,
+   "assist": 2.28
+  },
+  "Lucy": {
+   "exCost": 60.0,
+   "basic": 16.689,
+   "dodge": 5.759,
+   "assist": 5.759
+  },
+  "Lycaon": {
+   "exCost": 40.0,
+   "basic": 14.102,
+   "dodge": 2.162,
+   "assist": 2.162
+  },
+  "Miyabi": {
+   "exCost": 20.0,
+   "basic": 9.807,
+   "dodge": 3.42,
+   "assist": 3.42
+  },
+  "Nekomata": {
+   "exCost": 40.0,
+   "basic": 9.056,
+   "dodge": 3.239,
+   "assist": 3.239
+  },
+  "Nicole": {
+   "exCost": 60.0,
+   "basic": 8.549,
+   "dodge": 0,
+   "assist": 1.14
+  },
+  "PanYinhu": {
+   "exCost": 0,
+   "basic": 11.631,
+   "dodge": 3.3,
+   "assist": 1.65
+  },
+  "Piper": {
+   "exCost": 0,
+   "basic": 16.847,
+   "dodge": 4.679,
+   "assist": 4.679
+  },
+  "Qingyi": {
+   "exCost": 0,
+   "basic": 18.872,
+   "dodge": 4.381,
+   "assist": 4.381
+  },
+  "Rina": {
+   "exCost": 60.0,
+   "basic": 12.767,
+   "dodge": 4.202,
+   "assist": 4.202
+  },
+  "Seed": {
+   "exCost": 10.0,
+   "basic": 8.711,
+   "dodge": 3.293,
+   "assist": 1.75
+  },
+  "Seth": {
+   "exCost": 0,
+   "basic": 10.616,
+   "dodge": 3.6,
+   "assist": 3.6
+  },
+  "Soldier0Anby": {
+   "exCost": 60.0,
+   "basic": 13.835,
+   "dodge": 3.539,
+   "assist": 1.77
+  },
+  "Soldier11": {
+   "exCost": 80.0,
+   "basic": 10.922,
+   "dodge": 4.14,
+   "assist": 4.14
+  },
+  "Soukaku": {
+   "exCost": 30.0,
+   "basic": 15.939,
+   "dodge": 4.079,
+   "assist": 4.079
+  },
+  "Trigger": {
+   "exCost": 60.0,
+   "basic": 14.195,
+   "dodge": 2.76,
+   "assist": 2.76
+  },
+  "Vivian": {
+   "exCost": 60.0,
+   "basic": 9.142,
+   "dodge": 3.182,
+   "assist": 1.591
+  },
+  "Yanagi": {
+   "exCost": 10.0,
+   "basic": 15.484,
+   "dodge": 3.062,
+   "assist": 3.062
+  },
+  "Yixuan": {
+   "exCost": 0,
+   "basic": 0,
+   "dodge": 0.0,
+   "assist": 0.0
+  },
+  "Yuzuha": {
+   "exCost": 60.0,
+   "basic": 14.699,
+   "dodge": 4.202,
+   "assist": 2.011
+  },
+  "ZhuYuan": {
+   "exCost": 60.0,
+   "basic": 15.604,
+   "dodge": 1.682,
+   "assist": 1.682
+  }
+ }
+}

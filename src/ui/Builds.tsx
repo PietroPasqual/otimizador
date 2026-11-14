@@ -60,6 +60,7 @@ function pendingEvaluation(state: AppState, agentKey: string): Evaluation {
     detail: null,
     initial: null,
     anomaly: null,
+    energy: null,
     teamValue: null,
     score: null,
     composite: null,
@@ -918,6 +919,84 @@ function DisorderBlock({ ev }: { ev: Evaluation }) {
   )
 }
 
+/** Energia do EX Special: de onde vem, quanto falta e o que o Regen. de Energia e os colegas (Yuzuha, W-Engines) mudam. */
+function EnergyPanel({ ev }: { ev: Evaluation }) {
+  const e = ev.energy!
+  const limit = useStore((s) => s.energyLimit)
+  const setLimit = useStore((s) => s.setEnergyLimit)
+  const m = e.model
+  const r = e.report
+  const agent = AGENT_BY_KEY[ev.agentKey]
+  return (
+    <section className="sc-anomaly" aria-label="Energia">
+      <h3>Energia dos EX Specials</h3>
+      <p className="hint" style={{ marginTop: 0 }}>
+        O EX Special gasta energia. A energia vem do <b>Regen. de Energia</b> (por segundo, em combate), dos golpes (cada ataque básico, contra-ataque e assistência devolve uma quantidade fixa,
+        que o Regen. não multiplica) e de efeitos de colegas e de W-Engines. Se a rotação gasta mais do que entra, os EX que faltam não saem. Os números de custo e de energia dos golpes vêm do ZSim; o combo
+        padrão é curto, então a falta aqui é uma estimativa, não a rotação real.
+      </p>
+      <label className="check" style={{ display: 'block', marginBottom: 8 }}>
+        <input type="checkbox" checked={limit} onChange={(ev2) => setLimit(ev2.target.checked)} /> Limitar os EX pela energia no dano (experimental; desligado, o Regen. de Energia não entra na nota)
+      </label>
+      <dl className="sc-facts compact">
+        <div>
+          <dt>EX do combo × custo</dt>
+          <dd>
+            {m.exCasts} × {fmtInt(m.exCost)} = {fmtInt(m.need)} de energia
+          </dd>
+        </div>
+        <div>
+          <dt>Regen. de Energia da build ({r.er.toFixed(2)}/s × {m.seconds} s)</dt>
+          <dd>{fmtOne(r.passive)}</dd>
+        </div>
+        {m.parts.map((p) => (
+          <div key={p.label}>
+            <dt>{p.label}</dt>
+            <dd>{fmtOne(p.value)}</dd>
+          </div>
+        ))}
+        <div>
+          <dt>Energia que entra na rotação</dt>
+          <dd>
+            <b>{fmtOne(r.income)}</b> de {fmtInt(m.need)}
+          </dd>
+        </div>
+        <div>
+          <dt>EX que a energia sustenta</dt>
+          <dd>
+            <b>{r.casts.toFixed(1)}</b> de {m.exCasts}
+          </dd>
+        </div>
+        <div>
+          <dt>Só pelo Regen. passivo, um EX leva</dt>
+          <dd>{Number.isFinite(r.secondsPerEx) ? `${r.secondsPerEx.toFixed(1)} s` : '—'}</dd>
+        </div>
+        <div>
+          <dt>Regen. de Energia que fecha a rotação</dt>
+          <dd>{r.erForFull > 0 ? `${r.erForFull.toFixed(2)}/s` : 'os golpes já bastam'}</dd>
+        </div>
+        <div>
+          <dt>Dano que a falta de energia tira do combo</dt>
+          <dd>{fmtPct(e.loss)}</dd>
+        </div>
+        <div>
+          <dt>+0,1 de Regen. de Energia</dt>
+          <dd>+{fmtPct(e.gainPer01)} de dano</dd>
+        </div>
+      </dl>
+      <ul className="waste-list" aria-label="Como a energia entra no time">
+        <li className="waste-info">
+          Colegas que dão energia (nos dados): a <b>Yuzuha</b> devolve 25 a cada colega na Ultimate. A <b>Astra Yao</b> não dá energia ao time: o Elegant Vanity (5 a 7 de energia ao entrar um colega,
+          1 vez a cada 5 s) é dela mesma, e ela gasta 25 por Tremolo, então para ela o Regen. de Energia é gasto, não presente.
+        </li>
+        <li className="waste-info">
+          {agent.name}: {m.exCost > 0 ? `o EX gasta ${fmtInt(m.exCost)}.` : ''} O Regen. de Energia vem da W-Engine, do disco 6 (principal) e de sets de 2 peças (Swing Jazz, Moonlight Lullaby).
+        </li>
+      </ul>
+    </section>
+  )
+}
+
 /** Acúmulo de anomalia da rotação padrão: quantos gatilhos a barra do inimigo encheria e o que o time acrescenta. */
 function AnomalyPanel({ ev }: { ev: Evaluation }) {
   const a = ev.anomaly!
@@ -1065,7 +1144,7 @@ function Explainer() {
   )
 }
 
-type TabId = 'ganho' | 'rolls' | 'sobra' | 'anomalia' | 'time' | 'kit' | 'nota'
+type TabId = 'ganho' | 'rolls' | 'sobra' | 'anomalia' | 'energia' | 'time' | 'kit' | 'nota'
 
 /** Análises abaixo dos discos, em abas, para a página não virar um rolo comprido. */
 function AnalysisTabs({ ev, tab, onTab }: { ev: Evaluation; tab: TabId; onTab: (t: TabId) => void }) {
@@ -1076,6 +1155,7 @@ function AnalysisTabs({ ev, tab, onTab }: { ev: Evaluation; tab: TabId; onTab: (
     { id: 'rolls', label: 'Rolls' },
     { id: 'sobra', label: 'Sobras', badge: wasted >= 0.05 ? fmtOne(wasted) : undefined },
     ...(ev.anomaly ? [{ id: 'anomalia' as const, label: 'Anomalia' }] : []),
+    ...(ev.energy ? [{ id: 'energia' as const, label: 'Energia' }] : []),
     ...(ev.teamValue ? [{ id: 'time' as const, label: 'Valor no time' }] : []),
     { id: 'kit', label: 'Kit' },
     { id: 'nota', label: 'Como funciona' },
@@ -1114,6 +1194,7 @@ function AnalysisTabs({ ev, tab, onTab }: { ev: Evaluation; tab: TabId; onTab: (
         {current === 'rolls' && <RollsCompare ev={ev} />}
         {current === 'sobra' && <WastePanel ev={ev} />}
         {current === 'anomalia' && ev.anomaly && <AnomalyPanel ev={ev} />}
+        {current === 'energia' && ev.energy && <EnergyPanel ev={ev} />}
         {current === 'time' && ev.teamValue && <TeamValuePanel ev={ev} />}
         {current === 'kit' && <KitPanel agentKey={ev.agentKey} wengineKey={ev.wengineKey} kit={ev.kit} />}
         {current === 'nota' && <Explainer />}
