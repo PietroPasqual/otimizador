@@ -2,6 +2,7 @@ import { AGENT_BY_KEY } from './data'
 import { rotationFor, ROTATION_SECONDS } from './rotation'
 import type { ComboRow } from './types'
 import energyJson from './data/energy.json'
+import energyExtraJson from './data/energyExtra.json'
 
 /**
  * Energia: o EX Special gasta energia (barra de até 120) e a energia vem de três fontes: o Regen. de Energia (por segundo,
@@ -24,29 +25,48 @@ interface EnergyProfile {
 }
 const PROFILES = (energyJson as unknown as { agents: Record<string, EnergyProfile> }).agents
 
+/** Agentes que o ZSim não cobre (data/energyExtra.json, fornecidos pelo dono do projeto): custo de EX e Daze; energia dos golpes quase sempre indisponível. */
+export interface ExtraProfile {
+  exCost: number
+  /** Com o que o EX é pago: só 'energy' entra no limite de energia (Ruptura usa Adrenalina; Armorer, Sharpness). */
+  resource: 'energy' | 'adrenaline' | 'sharpness'
+  basic?: number
+  dodge?: number
+  assist?: number
+  dazeBasic?: number
+  dazeEx?: number
+  dazeDodge?: number
+  dazeAssist?: number
+}
+export const EXTRA = (energyExtraJson as unknown as { agents: Record<string, ExtraProfile> }).agents
+
 /**
  * Correções dos dados do ZSim, confirmadas pelo dono do projeto em 14/11/2026 (guia 3.3, Prydwen e wiki): o ZSim não tem custo de EX
  * para Piper (20, o EX gasta energia continuamente e ativa Really Heavy com 20) e Anton (40 para entrar no Burst Mode, que depois
- * drena a cada acerto; o dreno não entra), tem o Dodge Counter antigo da Anby (7,2 no kit atual) e não tem a Orphie & Magus (30).
+ * drena a cada acerto; o dreno não entra) e tem o Dodge Counter antigo da Anby (7,2 no kit atual).
  * Soldier 11 (80) e Seed (2 por segundo ao Vanguard) conferem com o ZSim.
  */
 const OVERRIDES: Record<string, Partial<EnergyProfile>> = {
   Piper: { exCost: 20 },
   Anton: { exCost: 40 },
   Anby: { dodge: 7.2 },
-  OrphieMagus: { exCost: 30 },
 }
 
-/** Energia dos golpes de um agente que o ZSim não cobre: média dos atacantes que ele cobre. */
-function attackAverage(): EnergyProfile {
-  const known = Object.entries(PROFILES).filter(([k, p]) => p.exCost > 0 && AGENT_BY_KEY[k]?.specialty === 'attack').map(([, p]) => p)
+/** Energia dos golpes de um agente sem esses dados: média dos agentes da mesma especialidade que o ZSim cobre (ou dos atacantes). */
+function hitAverage(agentKey: string): Omit<EnergyProfile, 'exCost'> {
+  const spec = AGENT_BY_KEY[agentKey]?.specialty
+  const pick = (s: string | undefined) => Object.entries(PROFILES).filter(([k, p]) => p.exCost > 0 && AGENT_BY_KEY[k]?.specialty === s).map(([, p]) => p)
+  const known = pick(spec).length ? pick(spec) : pick('attack')
   const avg = (f: keyof EnergyProfile) => known.reduce((a, p) => a + p[f], 0) / Math.max(1, known.length)
-  return { exCost: 0, basic: avg('basic'), dodge: avg('dodge'), assist: avg('assist') }
+  return { basic: avg('basic'), dodge: avg('dodge'), assist: avg('assist') }
 }
 
 export const energyProfile = (agentKey: string): EnergyProfile | null => {
   const o = OVERRIDES[agentKey]
-  const base = PROFILES[agentKey] ?? (o ? attackAverage() : null)
+  const x = EXTRA[agentKey]
+  // sem dados do ZSim: os do dono do projeto; o EX pago com Adrenalina ou Sharpness não usa energia
+  const extra: EnergyProfile | null = x && x.resource === 'energy' ? { exCost: x.exCost, ...hitAverage(agentKey), ...(x.basic !== undefined ? { basic: x.basic } : {}) } : null
+  const base = PROFILES[agentKey] ?? extra ?? (o ? { exCost: 0, ...hitAverage(agentKey) } : null)
   if (!base) return null
   const p = { ...base, ...o }
   return p.exCost > 0 ? p : null

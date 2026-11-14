@@ -26,3 +26,11 @@ Respostas à lista de informações incongruentes e o que mudou no projeto por c
 
 - Rotação de **30 s** por função, chefe de **Shiyu/Deadly Assault** (11.031 de barra, 12 s) e benchmark recalibrado a 100% (por construção, com o mesmo modelo). Energia e atordoamento passam a vir **ligados por padrão**. Detalhes e a tabela dos 62 agentes em `docs/calibracao.md`.
 - Billy é dos Cunning Hares (os dados do projeto já estavam certos; o resumo anterior dizia errado). Só a Pulchra ativa o adicional da Caesar pela facção.
+
+## Dados dos 24 agentes fora do ZSim (14/11/2026)
+
+- Importados: 23 agentes com custo de EX e Daze (`data/energyExtra.json`). **Falta a Pulchra**; a Seed já está no ZSim e confere (custo 10, básico 8,711, Daze).
+- Definição do Daze da assistência (a do dono do projeto): Defensive Assist leve + Follow-Up. Os dados do ZSim usavam só a maior assistência e foram refeitos com essa definição (Seed 10,106 = 407,7% + 602,9%).
+- Adrenalina e Sharpness: Yidhari, Manato, Banyue, Billy - Starlight e Claret pagam o EX com Adrenalina ou Sharpness, então ficam sem limite de energia (o Daze vale).
+- Energia dos golpes (básico, esquiva, assistência): indisponível para quase todos (o Honey Hunter World encerrou); usa a média da especialidade. Só Dialyn (básico 4,801) e Remielle (7,622) têm.
+- Fora do modelo por enquanto: dreno contínuo (Anton, Roxy, Remielle, Orphie & Magus, Seed), EX segurado (Cissia, Norma, Severian), EX que custa 0 sob condição (Dialyn, Nangong Yu, Promeia, Velina, Phoenix, Banyue), a bateria da Seed (2 de energia por segundo ao Vanguard) e a divergência do Shattered Jade da Sigrid (60 na Wiki, 50 no Prydwen; usei 60).

@@ -1,0 +1,300 @@
+{
+ "meta": {
+  "source": "dados do dono do projeto, 14/11/2026 (Wiki do ZZZ, Prydwen, zzz-build, Honey Hunter World)",
+  "missing": [
+   "Pulchra"
+  ],
+  "seed": "Seed já está no ZSim e confere (custo 10, básico 8,711, Daze); bateria de 2 energia/s ao Vanguard ainda fora do modelo"
+ },
+ "agents": {
+  "OrphieMagus": {
+   "exCost": 30,
+   "resource": "energy",
+   "flags": [
+    "continuous_drain_special_resource",
+    "auto_offfield_ex"
+   ],
+   "note": "Watch Your Step e Crimson Vortex (fora de campo com 60+) custam 30; o laser Heat Charge drena Bottled Heat.",
+   "dazeBasic": 5.209,
+   "dazeEx": 4.217,
+   "dazeDodge": 3.359,
+   "dazeAssist": 8.783
+  },
+  "Lucia": {
+   "exCost": 60,
+   "resource": "energy",
+   "flags": [
+    "special_resource_dream_points"
+   ],
+   "note": "Dream Points (100 ativa o estado Dream).",
+   "dazeBasic": 7.973,
+   "dazeEx": 6.63,
+   "dazeDodge": 3.253,
+   "dazeAssist": 8.32
+  },
+  "Yidhari": {
+   "exCost": 60,
+   "resource": "adrenaline",
+   "flags": [
+    "adrenaline_not_energy",
+    "hp_drain"
+   ],
+   "note": "Rupture: o EX gasta 60 de Adrenalina, não de energia; M1 reduz o custo em 10.",
+   "dazeBasic": 4.767,
+   "dazeEx": 10.527,
+   "dazeDodge": 3.059,
+   "dazeAssist": 9.212
+  },
+  "Manato": {
+   "exCost": 80,
+   "resource": "adrenaline",
+   "flags": [
+    "adrenaline_not_energy",
+    "continuous_drain_special_resource"
+   ],
+   "note": "Rupture: 80 de Adrenalina; Molten Edge drena 3,3/s.",
+   "dazeBasic": 3.616,
+   "dazeEx": 9.933,
+   "dazeDodge": 3.201,
+   "dazeAssist": 7.783
+  },
+  "Dialyn": {
+   "exCost": 25,
+   "resource": "energy",
+   "flags": [
+    "special_resource_positive_reviews",
+    "conditional_0_cost"
+   ],
+   "note": "Rock/Scissors/Paper custam 25 cada (combo = 75); Get Lost! custa 0 e gera 2,881. basic 4,801 (Happy to Be of Service).",
+   "dazeBasic": 3.373,
+   "dazeEx": 3.548,
+   "dazeDodge": 3.465,
+   "dazeAssist": 8.993,
+   "basic": 4.801
+  },
+  "Banyue": {
+   "exCost": 20,
+   "resource": "adrenaline",
+   "flags": [
+    "adrenaline_not_energy",
+    "conditional_0_cost"
+   ],
+   "note": "Rupture: 20 de Adrenalina (40 nos EX Wrath; 0 em Visage of Wrath). Assist sem Daze do Defensive Assist.",
+   "dazeBasic": 5.08,
+   "dazeEx": 3.719,
+   "dazeDodge": 3.195
+  },
+  "YeShunguang": {
+   "exCost": 60,
+   "resource": "energy",
+   "flags": [
+    "special_resource_qingming_sword_force"
+   ],
+   "note": "EX normal custa 60; em Enlightened Mind consome Qingming Sword Force.",
+   "dazeBasic": 3.732,
+   "dazeEx": 5.106,
+   "dazeDodge": 1.768,
+   "dazeAssist": 5.1
+  },
+  "Zhao": {
+   "exCost": 80,
+   "resource": "energy",
+   "flags": [
+    "special_resource_frostbite_points"
+   ],
+   "note": "Frostflow Tundra custa 80 e gera 20 Frostbite Points.",
+   "dazeBasic": 9.587,
+   "dazeEx": 12.159,
+   "dazeDodge": 4.29,
+   "dazeAssist": 9.92
+  },
+  "Sunna": {
+   "exCost": 70,
+   "resource": "energy",
+   "flags": [
+    "special_resource_claw_sharpeners"
+   ],
+   "note": "Bubblegum Barrage custa 70; passiva dá +15 de energia ao entrar (CD 180 s).",
+   "dazeBasic": 7.666,
+   "dazeEx": 9.218,
+   "dazeDodge": 4.139,
+   "dazeAssist": 11.895
+  },
+  "Aria": {
+   "exCost": 40,
+   "resource": "energy",
+   "flags": [
+    "special_resource_fandom_power"
+   ],
+   "note": "Fall Into Delusion (40) encadeia Instantly Hooked (40): combo = 80.",
+   "dazeBasic": 5.274,
+   "dazeEx": 6.051,
+   "dazeDodge": 3.165,
+   "dazeAssist": 8.818
+  },
+  "NangongYu": {
+   "exCost": 40,
+   "resource": "energy",
+   "flags": [
+    "special_resource_downbeats",
+    "conditional_0_cost"
+   ],
+   "note": "O EX custa 0 depois que um aliado atordoa o inimigo (CD 15 s).",
+   "dazeBasic": 5.051,
+   "dazeEx": 6.222,
+   "dazeDodge": 3.854,
+   "dazeAssist": 10.071
+  },
+  "Cissia": {
+   "exCost": 65,
+   "resource": "energy",
+   "flags": [
+    "optional_hold_drain",
+    "self_energy_refund",
+    "special_resource_venom"
+   ],
+   "note": "Venomous Bite custa 65 e devolve 5; segurar gasta até +60.",
+   "dazeBasic": 6.098,
+   "dazeEx": 5.28,
+   "dazeDodge": 3.554,
+   "dazeAssist": 9.885
+  },
+  "Claret": {
+   "exCost": 60,
+   "resource": "sharpness",
+   "flags": [
+    "sharpness_not_energy"
+   ],
+   "note": "Armorer: usa Sharpness (1,5/s passivo, +60 ao entrar), não energia.",
+   "dazeBasic": 4.779,
+   "dazeEx": 3.883,
+   "dazeDodge": 2.952,
+   "dazeAssist": 8.819
+  },
+  "StarlightBilly": {
+   "exCost": 60,
+   "resource": "adrenaline",
+   "flags": [
+    "adrenaline_not_energy",
+    "special_resource_determination"
+   ],
+   "note": "Rupture: 60 de Adrenalina; Cool Wheelie encadeia a 0.",
+   "dazeBasic": 4.644,
+   "dazeEx": 11.936,
+   "dazeDodge": 1.468,
+   "dazeAssist": 7.137
+  },
+  "Pyrois": {
+   "exCost": 40,
+   "resource": "energy",
+   "flags": [
+    "special_resource_solar_prominence"
+   ],
+   "note": "Solar Prominence (máx. 60; +30 ao entrar, +0,5/s).",
+   "dazeBasic": 3.789,
+   "dazeEx": 6.514,
+   "dazeDodge": 2.623,
+   "dazeAssist": 7.74
+  },
+  "Roxy": {
+   "exCost": 25,
+   "resource": "energy",
+   "flags": [
+    "continuous_drain",
+    "special_resource_wind_energy"
+   ],
+   "note": "Exige 25 para ativar; no Whirlwind drena 30 de energia por segundo (até 240 em 8 s). O dreno não entra no modelo.",
+   "dazeBasic": 7.185,
+   "dazeEx": 7.546,
+   "dazeDodge": 4.213,
+   "dazeAssist": 10.963
+  },
+  "Sigrid": {
+   "exCost": 60,
+   "resource": "energy",
+   "flags": [
+    "conditional_ex_cost"
+   ],
+   "note": "Scattered Jade custa 60; Shattered Jade custa 60 na Wiki e 50 no Prydwen (divergência a confirmar).",
+   "dazeBasic": 4.945,
+   "dazeEx": 5.441,
+   "dazeDodge": 2.592,
+   "dazeAssist": 9.386
+  },
+  "Remielle": {
+   "exCost": 60,
+   "resource": "energy",
+   "flags": [
+    "special_resource_floating_radiance",
+    "continuous_drain_special_resource"
+   ],
+   "note": "Energia de básico 7,622 (0,698+1,088+1,578+4,258).",
+   "dazeBasic": 3.263,
+   "dazeEx": 4.252,
+   "dazeDodge": 2.475,
+   "dazeAssist": 8.25,
+   "basic": 7.622
+  },
+  "Promeia": {
+   "exCost": 40,
+   "resource": "energy",
+   "flags": [
+    "conditional_0_cost",
+    "special_resource_corrosive_chill"
+   ],
+   "note": "Glacial Death e Shrouded in Shadow custam 40; Merciless Judgment custa 0.",
+   "dazeBasic": 7.885,
+   "dazeEx": 1.832
+  },
+  "Norma": {
+   "exCost": 40,
+   "resource": "energy",
+   "flags": [
+    "optional_hold_drain",
+    "special_resource_preheated_chamber"
+   ],
+   "note": "Segurar o EX: 40 + 20 de energia por segundo por até 2 s (máx. 80).",
+   "dazeBasic": 2.467,
+   "dazeEx": 2.165,
+   "dazeDodge": 3.447,
+   "dazeAssist": 9.073
+  },
+  "Velina": {
+   "exCost": 45,
+   "resource": "energy",
+   "flags": [
+    "conditional_0_cost",
+    "special_resource_windbloom"
+   ],
+   "note": "Purifying Rise (45) + Triple Deathblow (45) = 90 no combo duplo; Eye of the Storm custa 0.",
+   "dazeBasic": 4.572,
+   "dazeEx": 7.737
+  },
+  "Phoenix": {
+   "exCost": 40,
+   "resource": "energy",
+   "flags": [
+    "conditional_0_cost",
+    "hp_drain",
+    "special_resource_pyre"
+   ],
+   "note": "Dazzling Flare e Falling Sun custam 40 cada; Blazing Slash custa 0. Daze do básico só no Nv.1.",
+   "dazeEx": 4.681,
+   "dazeDodge": 3.282,
+   "dazeAssist": 8.783
+  },
+  "Severian": {
+   "exCost": 40,
+   "resource": "energy",
+   "flags": [
+    "optional_hold_drain",
+    "special_resource_flow"
+   ],
+   "note": "Segurar o EX gasta até +40 de energia (Wind Blade).",
+   "dazeBasic": 4.434,
+   "dazeEx": 5.541,
+   "dazeDodge": 3.165,
+   "dazeAssist": 7.752
+  }
+ }
+}

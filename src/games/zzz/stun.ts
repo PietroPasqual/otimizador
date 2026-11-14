@@ -1,5 +1,6 @@
 import { AGENT_BY_KEY, AGENTS } from './data'
 import energyJson from './data/energy.json'
+import { EXTRA } from './energy'
 import { rotationFor, ROTATION_SECONDS } from './rotation'
 import type { Specialty } from './types'
 
@@ -43,10 +44,20 @@ function specialtyAverage(spec: Specialty | undefined): DazeProfile | null {
   return { dazeBasic: avg('dazeBasic'), dazeEx: avg('dazeEx'), dazeDodge: avg('dazeDodge'), dazeAssist: avg('dazeAssist') }
 }
 
+/** Daze do agente: do ZSim, dos dados do dono do projeto (campo a campo) ou, no que faltar, a média da especialidade. */
+export function dazeProfile(agentKey: string): DazeProfile | null {
+  const own = PROFILES[agentKey]
+  if (own && 'dazeBasic' in own) return own as DazeProfile
+  const avg = specialtyAverage(AGENT_BY_KEY[agentKey]?.specialty)
+  const x = EXTRA[agentKey]
+  if (!x) return avg
+  const f = (k: keyof DazeProfile) => x[k] ?? avg?.[k] ?? 0
+  return { dazeBasic: f('dazeBasic'), dazeEx: f('dazeEx'), dazeDodge: f('dazeDodge'), dazeAssist: f('dazeAssist') }
+}
+
 /** Daze por ponto de Impacto numa rotação de `seconds` (a rotação por função de rotation.ts, em ciclo de 30 s). */
 export function dazePerImpact(agentKey: string, seconds = ROTATION_SECONDS): number {
-  const own = PROFILES[agentKey]
-  const p = (own && 'dazeBasic' in own ? (own as DazeProfile) : null) ?? specialtyAverage(AGENT_BY_KEY[agentKey]?.specialty)
+  const p = dazeProfile(agentKey)
   if (!p) return 0
   const rot = rotationFor(agentKey)
   return ((rot.basic * p.dazeBasic + rot.ex * p.dazeEx + rot.dodge * p.dazeDodge + rot.assist * p.dazeAssist) * seconds) / ROTATION_SECONDS

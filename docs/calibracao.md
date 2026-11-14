@@ -11,77 +11,77 @@ Parâmetros (definidos pelo dono do projeto em 14/11/2026, versão 3.3):
 
 ## Resumo
 
-- Nota média: +0.03 pontos percentuais; maior queda -2.9 pontos, maior alta +3.3; 4 agentes caem mais de meio ponto e 4 sobem mais de meio ponto.
+- Nota média: +0.03 pontos percentuais; maior queda -2.8 pontos, maior alta +3.3; 4 agentes caem mais de meio ponto e 4 sobem mais de meio ponto.
 - Faixa de nota muda em **1** dos 62 agentes: Alice (SS → S+).
-- Energia limita o EX em **9** agentes com os parâmetros novos (os que têm EX caro e rotação com poucos golpes): Anby (76% dos EX), Billy (80% dos EX), Harumasa (59% dos EX), Hugo (84% dos EX), Koleda (93% dos EX), Rina (83% dos EX), Soldier 0 - Anby (100% dos EX), Trigger (67% dos EX), Zhu Yuan (66% dos EX). Nos outros, os golpes e o Regen. base já bastam.
-- Tempo atordoado do time de referência: de 14% a 47% (mediana 23%) com a barra de 11.031; a barra de 5.543 daria o dobro. Impacto passa a valer, mas pouco para o dano próprio: o ganho está no time.
+- Energia limita o EX em **14** agentes com os parâmetros novos (os que têm EX caro e rotação com poucos golpes): Anby (76% dos EX), Billy (80% dos EX), Harumasa (59% dos EX), Hugo (84% dos EX), Koleda (93% dos EX), Remielle (71% dos EX), Rina (83% dos EX), Sigrid (96% dos EX), Soldier 0 - Anby (100% dos EX), Sunna (84% dos EX), Trigger (67% dos EX), Ye Shunguang (96% dos EX), Zhao (52% dos EX), Zhu Yuan (66% dos EX). Nos outros, os golpes e o Regen. base já bastam.
+- Tempo atordoado do time de referência: de 16% a 49% (mediana 26%) com a barra de 11.031; a barra de 5.543 daria o dobro. Impacto passa a valer, mas pouco para o dano próprio: o ganho está no time.
 - Disco 6 do benchmark muda em **0** agentes: nenhum.
 
 ## Os 62 agentes, antes e depois
 
 | Agente | Função da rotação | Regen. (/s) | Energia: entra ÷ gasta | EX sustentados | Impacto | Tempo atordoado | Nota antes | Nota depois | Disco 6 do benchmark |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| Alice | DPS em campo | 1,2 | 130,6 ÷ 60,0 | 100% | 86,0 | 18% | SS (101%) | S+ (98%) | Maestria |
-| Anby | Atordoador em campo | 1,2 | 68,2 ÷ 90,0 | 76% | 189,0 | 29% | SSS+ (125%) | SSS+ (125%) | Impacto |
-| Anton | DPS em campo | 1,8 | 102,4 ÷ 40,0 | 100% | 95,0 | 22% | SS+ (108%) | SS+ (108%) | ATK% |
-| Aria | DPS em campo | 1,2 | — | — | 87,0 | 22% | WTF+ (146%) | WTF+ (146%) | Maestria |
-| Astra Yao | Suporte/Defesa | 1,6 | 77,8 ÷ 25,0 | 100% | 83,0 | 24% | SS (101%) | SS (101%) | ATK% |
+| Alice | DPS em campo | 1,2 | 130,6 ÷ 60,0 | 100% | 86,0 | 21% | SS (101%) | S+ (98%) | Maestria |
+| Anby | Atordoador em campo | 1,2 | 68,2 ÷ 90,0 | 76% | 189,0 | 32% | SSS+ (125%) | SSS+ (125%) | Impacto |
+| Anton | DPS em campo | 1,8 | 102,4 ÷ 40,0 | 100% | 95,0 | 23% | SS+ (108%) | SS+ (108%) | ATK% |
+| Aria | DPS em campo | 1,2 | 87,0 ÷ 60,0 | 100% | 87,0 | 28% | WTF+ (146%) | WTF+ (146%) | Maestria |
+| Astra Yao | Suporte/Defesa | 1,6 | 77,8 ÷ 25,0 | 100% | 83,0 | 26% | SS (101%) | SS (101%) | ATK% |
 | Banyue | DPS em campo | 0,0 | — | — | 95,0 | 28% | SSS (121%) | SSS (121%) | HP% |
-| Ben | Suporte/Defesa | 1,6 | 52,0 ÷ 30,0 | 100% | 95,0 | 34% | D+ (60%) | D+ (60%) | ATK% |
-| Billy | DPS em campo | 1,2 | 72,3 ÷ 90,0 | 80% | 91,0 | 25% | S+ (97%) | S+ (97%) | ATK% |
-| Burnice | Sub-DPS fora de campo | 1,6 | — | — | 83,0 | 17% | WTF+ (141%) | WTF+ (140%) | Maestria |
-| Caesar | Suporte/Defesa | 1,2 | — | — | 209,6 | 20% | SS (104%) | SS (104%) | Impacto |
-| Cissia | DPS em campo | 3,4 | — | — | 93,0 | 21% | SSS (118%) | SSS (118%) | Regen. |
-| Claret | DPS em campo | 0,0 | — | — | 93,0 | 18% | D (53%) | D (53%) | DEF% |
+| Ben | Suporte/Defesa | 1,6 | 52,0 ÷ 30,0 | 100% | 95,0 | 37% | D+ (60%) | D+ (60%) | ATK% |
+| Billy | DPS em campo | 1,2 | 72,3 ÷ 90,0 | 80% | 91,0 | 26% | S+ (97%) | S+ (97%) | ATK% |
+| Burnice | Sub-DPS fora de campo | 1,6 | — | — | 83,0 | 19% | WTF+ (141%) | WTF+ (140%) | Maestria |
+| Caesar | Suporte/Defesa | 1,2 | — | — | 209,6 | 24% | SS (104%) | SS (104%) | Impacto |
+| Cissia | DPS em campo | 3,4 | 152,9 ÷ 97,5 | 100% | 93,0 | 26% | SSS (118%) | SSS (118%) | Regen. |
+| Claret | DPS em campo | 0,0 | — | — | 93,0 | 30% | D (53%) | D (53%) | DEF% |
 | Corin | DPS de explosão | 1,2 | 77,2 ÷ 60,0 | 100% | 93,0 | 30% | S (92%) | S (92%) | ATK% |
-| Dialyn | Atordoador em campo | 1,2 | — | — | 209,4 | 32% | WTF (132%) | WTF (135%) | Impacto |
-| Ellen | DPS em campo | 1,2 | 79,8 ÷ 60,0 | 100% | 93,0 | 44% | A+ (89%) | A+ (89%) | ATK% |
-| Evelyn | DPS em campo | 1,2 | — | — | 93,0 | 24% | A+ (88%) | A+ (88%) | ATK% |
-| Grace | DPS em campo | 1,2 | 68,3 ÷ 60,0 | 100% | 83,0 | 19% | WTF (139%) | WTF (139%) | Maestria |
-| Harumasa | DPS de explosão | 1,2 | 52,8 ÷ 90,0 | 59% | 90,0 | 25% | SSS (119%) | SSS (119%) | ATK% |
-| Hugo | DPS de explosão | 1,2 | 50,4 ÷ 60,0 | 84% | 95,0 | 47% | SS+ (113%) | SS+ (113%) | ATK% |
-| Jane | DPS em campo | 1,2 | 127,0 ÷ 90,0 | 100% | 86,0 | 23% | SS (102%) | SS (104%) | Maestria |
-| Ju Fufu | Atordoador fora de campo | 1,4 | — | — | 168,0 | 24% | S+ (97%) | S+ (97%) | ATK% |
-| Koleda | Atordoador em campo | 1,2 | 84,1 ÷ 90,0 | 93% | 228,3 | 25% | SSS+ (123%) | SSS+ (123%) | Impacto |
-| Lighter | Atordoador em campo | 1,2 | 65,7 ÷ 60,0 | 100% | 632,3 | 45% | S+ (97%) | S+ (97%) | Impacto |
-| Lucia | Suporte/Defesa | 1,9 | — | — | 83,0 | 28% | SSS+ (129%) | SSS+ (129%) | HP% |
-| Lucy | Suporte/Defesa | 2,7 | 88,2 ÷ 60,0 | 100% | 86,0 | 45% | S (91%) | S (91%) | ATK% |
-| Lycaon | Atordoador em campo | 1,2 | 74,5 ÷ 60,0 | 100% | 194,5 | 25% | SSS (118%) | SSS (118%) | Impacto |
-| Manato | DPS em campo | 0,0 | — | — | 95,0 | 17% | S (95%) | S (95%) | HP% |
-| Miyabi | DPS em campo | 1,2 | 102,2 ÷ 30,0 | 100% | 86,0 | 21% | SS (100%) | SS (100%) | ATK% |
-| Nangong Yu | Atordoador em campo | 1,2 | — | — | 120,0 | 23% | SSS+ (127%) | SSS+ (127%) | Maestria |
-| Nekomata | DPS em campo | 1,2 | 74,2 ÷ 60,0 | 100% | 92,0 | 27% | S+ (95%) | S+ (95%) | ATK% |
-| Nicole | Suporte/Defesa | 2,7 | 81,3 ÷ 60,0 | 100% | 88,0 | 14% | SS (105%) | SS (105%) | ATK% |
-| Norma | Atordoador em campo | 1,2 | — | — | 155,1 | 25% | SS+ (110%) | SS+ (110%) | Impacto |
-| Orphie & Magus | Sub-DPS fora de campo | 2,8 | 118,5 ÷ 60,0 | 100% | 93,0 | 17% | S (95%) | S (95%) | ATK% |
-| Pan Yinhu | Suporte/Defesa | 1,6 | — | — | 94,0 | 17% | S+ (100%) | S+ (100%) | ATK% |
-| Phoenix | DPS em campo | 1,2 | — | — | 86,0 | 21% | SSS+ (127%) | SSS+ (127%) | Maestria |
-| Piper | DPS em campo | 1,6 | 140,1 ÷ 30,0 | 100% | 86,0 | 22% | SSS+ (128%) | SSS+ (127%) | Maestria |
-| Promeia | DPS em campo | 1,2 | — | — | 86,0 | 22% | SSS+ (126%) | SSS+ (124%) | Maestria |
-| Pulchra | Atordoador fora de campo | 1,2 | — | — | 189,0 | 26% | SSS (119%) | SSS (119%) | Impacto |
-| Pyrois | DPS em campo | 1,0 | — | — | 94,0 | 28% | SS (102%) | SS (102%) | ATK% |
-| Qingyi | Atordoador em campo | 1,2 | — | — | 233,7 | 27% | SS (104%) | SS (104%) | Impacto |
-| Remielle | Sub-DPS fora de campo | 1,2 | — | — | 83,0 | 21% | WTF+ (146%) | WTF+ (146%) | ATK% |
-| Rina | Suporte/Defesa | 1,4 | 49,5 ÷ 60,0 | 83% | 83,0 | 17% | SSS+ (123%) | SSS+ (126%) | Maestria |
-| Roxy | Atordoador em campo | 2,6 | — | — | 157,6 | 23% | SS+ (108%) | SS+ (108%) | Regen. |
-| Seed | DPS em campo | 1,2 | 71,5 ÷ 15,0 | 100% | 93,0 | 25% | SS+ (108%) | SS+ (108%) | ATK% |
-| Seth | Suporte/Defesa | 1,6 | — | — | 94,0 | 24% | SSS+ (123%) | SSS+ (123%) | Maestria |
-| Severian | DPS em campo | 1,2 | — | — | 94,0 | 23% | S (91%) | S (91%) | ATK% |
-| Sigrid | DPS em campo | 1,2 | — | — | 93,0 | 23% | SS+ (112%) | SS+ (112%) | ATK% |
-| Soldier 0 - Anby | DPS em campo | 1,2 | 89,7 ÷ 90,0 | 100% | 93,0 | 23% | SSS (114%) | SSS (114%) | ATK% |
+| Dialyn | Atordoador em campo | 1,2 | 52,7 ÷ 37,5 | 100% | 209,4 | 31% | WTF (132%) | WTF (135%) | Impacto |
+| Ellen | DPS em campo | 1,2 | 79,8 ÷ 60,0 | 100% | 93,0 | 46% | A+ (89%) | A+ (89%) | ATK% |
+| Evelyn | DPS em campo | 1,2 | — | — | 93,0 | 22% | A+ (88%) | A+ (88%) | ATK% |
+| Grace | DPS em campo | 1,2 | 68,3 ÷ 60,0 | 100% | 83,0 | 21% | WTF (139%) | WTF (139%) | Maestria |
+| Harumasa | DPS de explosão | 1,2 | 52,8 ÷ 90,0 | 59% | 90,0 | 27% | SSS (119%) | SSS (119%) | ATK% |
+| Hugo | DPS de explosão | 1,2 | 50,4 ÷ 60,0 | 84% | 95,0 | 49% | SS+ (113%) | SS+ (113%) | ATK% |
+| Jane | DPS em campo | 1,2 | 127,0 ÷ 90,0 | 100% | 86,0 | 25% | SS (102%) | SS (104%) | Maestria |
+| Ju Fufu | Atordoador fora de campo | 1,4 | — | — | 168,0 | 27% | S+ (97%) | S+ (97%) | ATK% |
+| Koleda | Atordoador em campo | 1,2 | 84,1 ÷ 90,0 | 93% | 228,3 | 33% | SSS+ (123%) | SSS+ (123%) | Impacto |
+| Lighter | Atordoador em campo | 1,2 | 65,7 ÷ 60,0 | 100% | 632,3 | 48% | S+ (97%) | S+ (97%) | Impacto |
+| Lucia | Suporte/Defesa | 1,9 | 60,6 ÷ 60,0 | 100% | 83,0 | 29% | SSS+ (129%) | SSS+ (129%) | HP% |
+| Lucy | Suporte/Defesa | 2,7 | 88,2 ÷ 60,0 | 100% | 86,0 | 48% | S (91%) | S (91%) | ATK% |
+| Lycaon | Atordoador em campo | 1,2 | 74,5 ÷ 60,0 | 100% | 194,5 | 27% | SSS (118%) | SSS (118%) | Impacto |
+| Manato | DPS em campo | 0,0 | — | — | 95,0 | 20% | S (95%) | S (95%) | HP% |
+| Miyabi | DPS em campo | 1,2 | 102,2 ÷ 30,0 | 100% | 86,0 | 23% | SS (100%) | SS (100%) | ATK% |
+| Nangong Yu | Atordoador em campo | 1,2 | 98,6 ÷ 60,0 | 100% | 120,0 | 26% | SSS+ (127%) | SSS+ (127%) | Maestria |
+| Nekomata | DPS em campo | 1,2 | 74,2 ÷ 60,0 | 100% | 92,0 | 30% | S+ (95%) | S+ (95%) | ATK% |
+| Nicole | Suporte/Defesa | 2,7 | 81,3 ÷ 60,0 | 100% | 88,0 | 16% | SS (105%) | SS (105%) | ATK% |
+| Norma | Atordoador em campo | 1,2 | 73,6 ÷ 60,0 | 100% | 155,1 | 25% | SS+ (110%) | SS+ (110%) | Impacto |
+| Orphie & Magus | Sub-DPS fora de campo | 2,8 | 118,5 ÷ 60,0 | 100% | 93,0 | 21% | S (95%) | S (95%) | ATK% |
+| Pan Yinhu | Suporte/Defesa | 1,6 | — | — | 94,0 | 21% | S+ (100%) | S+ (100%) | ATK% |
+| Phoenix | DPS em campo | 1,2 | 87,0 ÷ 60,0 | 100% | 86,0 | 22% | SSS+ (127%) | SSS+ (127%) | Maestria |
+| Piper | DPS em campo | 1,6 | 140,1 ÷ 30,0 | 100% | 86,0 | 24% | SSS+ (128%) | SSS+ (127%) | Maestria |
+| Promeia | DPS em campo | 1,2 | 112,0 ÷ 60,0 | 100% | 86,0 | 26% | SSS+ (126%) | SSS+ (124%) | Maestria |
+| Pulchra | Atordoador fora de campo | 1,2 | — | — | 189,0 | 28% | SSS (119%) | SSS (119%) | Impacto |
+| Pyrois | DPS em campo | 1,0 | 80,0 ÷ 60,0 | 100% | 94,0 | 28% | SS (102%) | SS (102%) | ATK% |
+| Qingyi | Atordoador em campo | 1,2 | — | — | 233,7 | 30% | SS (104%) | SS (104%) | Impacto |
+| Remielle | Sub-DPS fora de campo | 1,2 | 42,6 ÷ 60,0 | 71% | 83,0 | 23% | WTF+ (146%) | WTF+ (146%) | ATK% |
+| Rina | Suporte/Defesa | 1,4 | 49,5 ÷ 60,0 | 83% | 83,0 | 18% | SSS+ (123%) | SSS+ (126%) | Maestria |
+| Roxy | Atordoador em campo | 2,6 | 116,8 ÷ 37,5 | 100% | 157,6 | 33% | SS+ (108%) | SS+ (108%) | Regen. |
+| Seed | DPS em campo | 1,2 | 71,5 ÷ 15,0 | 100% | 93,0 | 28% | SS+ (108%) | SS+ (108%) | ATK% |
+| Seth | Suporte/Defesa | 1,6 | — | — | 94,0 | 26% | SSS+ (123%) | SSS+ (123%) | Maestria |
+| Severian | DPS em campo | 1,2 | 86,0 ÷ 60,0 | 100% | 94,0 | 20% | S (91%) | S (91%) | ATK% |
+| Sigrid | DPS em campo | 1,2 | 86,0 ÷ 90,0 | 96% | 93,0 | 21% | SS+ (112%) | SS+ (112%) | ATK% |
+| Soldier 0 - Anby | DPS em campo | 1,2 | 89,7 ÷ 90,0 | 100% | 93,0 | 26% | SSS (114%) | SSS (114%) | ATK% |
 | Soldier 11 | DPS em campo | 1,2 | 82,5 ÷ 80,0 | 100% | 93,0 | 24% | A+ (88%) | A+ (88%) | ATK% |
-| Soukaku | Suporte/Defesa | 1,9 | 62,3 ÷ 30,0 | 100% | 86,0 | 22% | S (94%) | S (94%) | ATK% |
+| Soukaku | Suporte/Defesa | 1,9 | 62,3 ÷ 30,0 | 100% | 86,0 | 24% | S (94%) | S (94%) | ATK% |
 | Starlight - Billy | DPS em campo | 0,0 | — | — | 95,0 | 25% | SSS+ (122%) | SSS+ (122%) | HP% |
-| Sunna | Suporte/Defesa | 1,8 | — | — | 98,0 | 17% | SS (101%) | SS (101%) | ATK% |
-| Trigger | Atordoador fora de campo | 1,2 | 40,1 ÷ 60,0 | 67% | 185,5 | 21% | SS+ (109%) | SS+ (109%) | Impacto |
-| Velina | DPS em campo | 1,9 | — | — | 86,0 | 21% | WTF+ (148%) | WTF+ (148%) | ATK% |
-| Vivian | Sub-DPS fora de campo | 1,2 | 67,2 ÷ 60,0 | 100% | 86,0 | 18% | WTF (130%) | WTF (130%) | Maestria |
-| Yanagi | DPS em campo | 1,2 | 96,3 ÷ 15,0 | 100% | 86,0 | 15% | SS+ (112%) | SS+ (112%) | ATK% |
-| Ye Shunguang | DPS em campo | 1,2 | — | — | 83,0 | 27% | SS+ (108%) | SS+ (108%) | ATK% |
-| Yidhari | DPS em campo | 0,0 | — | — | 95,0 | 25% | SSS (113%) | SSS (113%) | HP% |
-| Yixuan | DPS em campo | 0,0 | — | — | 93,0 | 28% | SSS+ (124%) | SSS+ (124%) | HP% |
-| Yuzuha | Suporte/Defesa | 1,9 | 60,6 ÷ 60,0 | 100% | 86,0 | 22% | SS (102%) | SS (102%) | ATK% |
-| Zhao | Suporte/Defesa | 1,2 | — | — | 93,0 | 21% | SSS (114%) | SSS (114%) | HP% |
-| Zhu Yuan | DPS de explosão | 1,2 | 59,4 ÷ 90,0 | 66% | 90,0 | 25% | A+ (89%) | A+ (89%) | ATK% |
+| Sunna | Suporte/Defesa | 1,8 | 58,5 ÷ 70,0 | 84% | 98,0 | 25% | SS (101%) | SS (101%) | ATK% |
+| Trigger | Atordoador fora de campo | 1,2 | 40,1 ÷ 60,0 | 67% | 185,5 | 25% | SS+ (109%) | SS+ (109%) | Impacto |
+| Velina | DPS em campo | 1,9 | 133,6 ÷ 67,5 | 100% | 86,0 | 24% | WTF+ (148%) | WTF+ (148%) | ATK% |
+| Vivian | Sub-DPS fora de campo | 1,2 | 67,2 ÷ 60,0 | 100% | 86,0 | 21% | WTF (130%) | WTF (130%) | Maestria |
+| Yanagi | DPS em campo | 1,2 | 96,3 ÷ 15,0 | 100% | 86,0 | 16% | SS+ (112%) | SS+ (112%) | ATK% |
+| Ye Shunguang | DPS em campo | 1,2 | 86,0 ÷ 90,0 | 96% | 83,0 | 28% | SS+ (108%) | SS+ (108%) | ATK% |
+| Yidhari | DPS em campo | 0,0 | — | — | 95,0 | 29% | SSS (113%) | SSS (113%) | HP% |
+| Yixuan | DPS em campo | 0,0 | — | — | 93,0 | 29% | SSS+ (124%) | SSS+ (124%) | HP% |
+| Yuzuha | Suporte/Defesa | 1,9 | 60,6 ÷ 60,0 | 100% | 86,0 | 25% | SS (102%) | SS (102%) | ATK% |
+| Zhao | Suporte/Defesa | 1,2 | 41,2 ÷ 80,0 | 52% | 93,0 | 22% | SSS (114%) | SSS (114%) | HP% |
+| Zhu Yuan | DPS de explosão | 1,2 | 59,4 ÷ 90,0 | 66% | 90,0 | 27% | A+ (89%) | A+ (89%) | ATK% |
 
 "—" em energia = o agente não tem custo de EX nos dados (sem limite de energia); em tempo atordoado = sem dados de Daze nem para a média da especialidade.

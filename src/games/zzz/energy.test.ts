@@ -59,13 +59,22 @@ describe('energia: modelo', () => {
   })
 
   it('sem dados de energia (ou EX sem custo), ou com rotação 0: sem limite', () => {
-    expect(energyModel({ agentKey: 'Velina', rows: ellenRows(), seconds: 30, team: [], wengineKey: null, refine: 1 })).toBeNull()
+    expect(energyModel({ agentKey: 'Pulchra', rows: ellenRows(), seconds: 30, team: [], wengineKey: null, refine: 1 })).toBeNull()
     expect(energyProfile('Anton')?.exCost).toBe(40) // o ZSim não tem custo; vale o confirmado (40)
     expect(energyProfile('Piper')?.exCost).toBe(20)
     expect(energyProfile('OrphieMagus')?.exCost).toBe(30)
     expect(energyProfile('Anby')?.dodge).toBe(7.2)
     expect(energyProfile('Soldier11')?.exCost).toBe(80)
     expect(energyProfile('Seed')?.exCost).toBe(10)
+    // agentes que o ZSim não cobre, com os dados do dono do projeto
+    expect(energyProfile('Zhao')?.exCost).toBe(80)
+    expect(energyProfile('Sigrid')?.exCost).toBe(60)
+    expect(energyProfile('Dialyn')?.basic).toBe(4.801)
+    expect(energyProfile('Remielle')?.basic).toBe(7.622)
+    // o EX pago com Adrenalina (Ruptura) ou Sharpness (Armorer) não usa energia: sem limite
+    for (const k of ['Yidhari', 'Manato', 'Banyue', 'StarlightBilly', 'Claret']) expect(energyProfile(k), k).toBeNull()
+    // sem a energia dos golpes (indisponível): a média da especialidade, nunca zero
+    expect(energyProfile('Zhao')!.basic).toBeGreaterThan(0)
     expect(model({ seconds: 0 })).toBeNull()
   })
 })

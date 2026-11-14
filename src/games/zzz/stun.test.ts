@@ -10,16 +10,19 @@ import { prepareZzz } from './problem'
 import { recommendedFor } from './kit'
 import { sampleDiscs } from './sample'
 import { benchmarkReference, makeFullEvaluator } from './score'
-import { dazePerImpact, stunReport, stunUptime, STUN_BAR_DEFAULT, STUN_WINDOW_DEFAULT } from './stun'
+import { dazePerImpact, dazeProfile, stunReport, stunUptime, STUN_BAR_DEFAULT, STUN_WINDOW_DEFAULT } from './stun'
 
 const model = (over = {}) => ({ seconds: 30, bar: STUN_BAR_DEFAULT, window: STUN_WINDOW_DEFAULT, team: 0, perImpact: 30, ...over })
 
 describe('atordoamento: modelo', () => {
   it('Daze por Impacto: Ellen (dados do ZSim) soma a rotação de DPS em campo de 30 s', () => {
-    // DPS em campo: 3,5 básicos, 1,5 EX, 1 esquiva e 1 assistência
-    expect(dazePerImpact('Ellen')).toBeCloseTo(3.5 * 5.781 + 1.5 * 6.086 + 3.418 + 5.144, 3)
-    // agente sem dados usa a média da especialidade (nunca zero)
-    expect(dazePerImpact('Velina')).toBeGreaterThan(0)
+    // DPS em campo: 3,5 básicos, 1,5 EX, 1 esquiva e 1 assistência (Defensive Assist leve + Follow-Up)
+    expect(dazePerImpact('Ellen')).toBeCloseTo(3.5 * 5.781 + 1.5 * 6.086 + 3.418 + 9.85, 3)
+    // agentes que o ZSim não cobre: dados do dono do projeto (Zhao: básico 958,7%, EX 1215,9%) e, no que falta, a média da especialidade
+    expect(dazeProfile('Zhao')).toMatchObject({ dazeBasic: 9.587, dazeEx: 12.159, dazeDodge: 4.29, dazeAssist: 9.92 })
+    expect(dazeProfile('Velina')!.dazeDodge).toBeGreaterThan(0) // sem dado de esquiva: média
+    expect(dazeProfile('Velina')!.dazeEx).toBeCloseTo(7.737, 9)
+    expect(dazePerImpact('Pulchra')).toBeGreaterThan(0) // sem nenhum dado: média da especialidade (nunca zero)
     // numa rotação mais curta o Daze escala
     expect(dazePerImpact('Ellen', 15)).toBeCloseTo(dazePerImpact('Ellen') / 2, 9)
   })
