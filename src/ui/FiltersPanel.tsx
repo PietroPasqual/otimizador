@@ -97,7 +97,7 @@ export function FiltersPanel() {
           <p className="hint">Testa todo set com 4 peças combinado com cada 2p possível (ou sem 2p). Builds 2+2+2 só entram se você marcar a opção abaixo.</p>
           <label className="check" style={{ marginTop: 8 }}>
             <input type="checkbox" checked={f.includeNoFour} onChange={(e) => setFilters({ includeNoFour: e.target.checked })} />
-            <span>Permitir 2+2+2 (sem set de 4 peças): três pares de sets diferentes</span>
+            <span>Permitir 2+2+2 (sem set de 4 peças): três pares de sets diferentes (a busca fica bem mais lenta: 30x num inventário de 290 discos)</span>
           </label>
           <details className="disclosure" style={{ marginTop: 8 }}>
             <summary>Condições dos efeitos de 4 peças</summary>

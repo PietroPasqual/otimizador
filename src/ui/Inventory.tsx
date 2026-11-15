@@ -1,7 +1,8 @@
-import { type FormEvent, useState } from 'react'
+import { type ChangeEvent, type FormEvent, useRef, useState } from 'react'
 import { AGENT_BY_KEY } from '../games/zzz/data'
 import { SET_BY_KEY } from '../games/zzz/sets'
 import { EnkaError, fetchEnka, isValidUid } from '../games/zzz/enka'
+import { dedupeSlots, exportInventory, mergeDiscs, parseInventory } from '../games/zzz/inventoryFile'
 import { isNewAccount, useStore } from '../state/store'
 import { fmtInt } from './format'
 import { toast } from './Toaster'
@@ -66,6 +67,33 @@ export function Inventory() {
     }
   }
 
+  const fileRef = useRef<HTMLInputElement>(null)
+  const [fileMode, setFileMode] = useState<'merge' | 'replace'>('merge')
+
+  const exportFile = () => {
+    const url = URL.createObjectURL(new Blob([exportInventory(useStore.getState().discs)], { type: 'application/json' }))
+    const a = document.createElement('a')
+    a.href = url
+    a.download = `zzz-inventario-${new Date().toISOString().slice(0, 10)}.json`
+    a.click()
+    URL.revokeObjectURL(url)
+  }
+
+  const importFile = async (e: ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0]
+    e.target.value = ''
+    if (!file) return
+    if (file.size > 20 * 1024 * 1024) return setMessage({ kind: 'error', text: 'Arquivo grande demais (máximo 20 MB).' })
+    const parsed = parseInventory(await file.text())
+    if (!parsed.discs.length) return setMessage({ kind: 'error', text: `Nenhum disco válido no arquivo. ${parsed.errors.join(' ')}` })
+    const before = useStore.getState().discs
+    const incoming = dedupeSlots(parsed.discs)
+    setDiscs(fileMode === 'merge' ? mergeDiscs(before, incoming) : incoming)
+    const skipped = parsed.skipped ? ` ${parsed.skipped} ${parsed.skipped === 1 ? 'disco recusado' : 'discos recusados'}: ${parsed.errors.join('; ')}.` : ''
+    toast('ok', `${fileMode === 'merge' ? 'Mesclei' : 'Substituí o inventário por'} ${fmtInt(incoming.length)} ${incoming.length === 1 ? 'disco' : 'discos'} do arquivo.${skipped}`, { label: 'Desfazer', run: () => setDiscs(before) })
+    setMessageState({ kind: 'ok', text: `Arquivo: ${fmtInt(incoming.length)} ${incoming.length === 1 ? 'disco' : 'discos'} ${fileMode === 'merge' ? 'mesclados' : 'no lugar do inventário'}.${skipped}` })
+  }
+
   const equippedBy = new Map<string, number>()
   for (const d of discs) if (d.location) equippedBy.set(d.location, (equippedBy.get(d.location) ?? 0) + 1)
   const setCounts = new Map<string, number>()
@@ -108,6 +136,21 @@ export function Inventory() {
           </>
         )}
       </p>
+      <div className="inv-actions">
+        <button type="button" className="btn ghost small" onClick={() => fileRef.current?.click()} title="Importa um JSON de inventário (discos soltos da mochila também)">
+          Importar JSON
+        </button>
+        <select aria-label="Ao importar o arquivo" value={fileMode} onChange={(e) => setFileMode(e.target.value as 'merge' | 'replace')}>
+          <option value="merge">mesclar</option>
+          <option value="replace">substituir</option>
+        </select>
+        <input ref={fileRef} type="file" accept=".json,application/json" hidden onChange={importFile} />
+        {discs.length > 0 && (
+          <button type="button" className="btn ghost small" onClick={exportFile} title="Baixa todos os discos em JSON (backup ou edição à mão)">
+            Exportar JSON
+          </button>
+        )}
+      </div>
       {discs.length > 0 && (
         <div className="inv-actions">
           <button
