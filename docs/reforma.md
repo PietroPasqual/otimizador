@@ -95,3 +95,15 @@ Duas etapas (`optimizeTeam` em `src/app/optimize.ts`):
 Medido (inventário de teste, topo do objetivo novo contra o melhor do objetivo de dano, ambos em Valor no time): Nangong Yu +1,6%, Sunna +11%, Roxy +10%; 3 a 6 s por busca.
 
 Limites: o substituto não inclui Regen. de Energia nem o que o agente precisa para soltar o próprio Ultimate (o Valor no time também não); use "Mínimos de stat final" se precisar. Se o melhor está fora dos finalistas da etapa 1, ele não aparece (a build atual sempre aparece).
+
+## Aftershock fora de campo no Valor no time (Trigger, Pulchra, Ju Fufu)
+
+`teamValue` soma o dano de Aftershock do **próprio agente avaliado** (linhas do `aftershock.json`, `aftershockRowsOf`; nunca o combo on-field) nas duas pontas: `player = dano do atacante com o agente + Aftershock dele na sua build` e `bench = ... + Aftershock dele na build de benchmark`; sem o agente (`none`) é zero. Os stats são os dele em solo, sem buffs de time, iguais nas duas pontas; a build de benchmark é a do combo completo (a mesma de `benchStatsFor`), não uma otimizada só para o Aftershock. Campo novo `TeamValue.offField` (null sem Aftershock: suportes puros e Nangong Yu, Astra Yao etc. não mudam).
+
+Só entram agentes de suporte, atordoamento e defesa: dos cinco com dados, **Trigger, Pulchra e Ju Fufu** (stun). **Orphie & Magus e Soldier 0 - Anby são Atacantes**: o Aftershock deles já está no combo da própria avaliação e eles não têm Valor no time.
+
+Efeito (build de teste ATK/Crít. contra sem substats, Valor no time = `ofBench`): antes as duas davam o mesmo número em Trigger (0,707) e Pulchra (0,127), ou seja, o investimento ofensivo era invisível; agora Trigger 0,771 / 0,678, Pulchra 0,220 / 0,155, Ju Fufu 0,786 / 0,586. A Trigger de referência fica igual (nota 101,0 → 101,1; ofBench 1,000 → 1,001).
+
+Limites: o dano de Aftershock de um colega no time continua fora do dano do atacante (só o do próprio agente avaliado entra); os pesos do objetivo substituto da busca por Valor no time não incluem o Aftershock (a etapa 2, exata, inclui).
+
+Calibração (`npm run calibration`, build de exemplo de qualidade 0,6, 62 agentes): só os três agentes com Aftershock mudam; os outros 59, inclusive todos os suportes puros, ficam idênticos. Trigger 97,8% → 98,3% (S+), Ju Fufu 97,4% → 97,3% (S+), Pulchra 99,9% → 100,4% (S+ → **SS**, e 99,9% → 100,3% no "depois"). Eixo "Valor no time" da Pulchra e da Trigger sobe um pouco porque a build de exemplo (montada pelo dano) tem ATK e Crít. que agora contam. `calibracao.md` e `dossie-agentes.*` regerados.

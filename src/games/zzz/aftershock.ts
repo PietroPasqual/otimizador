@@ -16,11 +16,9 @@ interface Raw {
 }
 const DATA = aftershockJson as unknown as { rows: Record<string, Raw[]>; flags: Record<string, ComboRow['damageType'][]> }
 
-/** Linhas extras de Aftershock do agente (já na rotação de 30 s) e a marca dos golpes do combo que também são Aftershock. */
-export function withAftershock<T extends Omit<ComboRow, 'id'>>(agentKey: string, rows: T[], newId: () => string): (T | ComboRow)[] {
-  const flags = DATA.flags[agentKey] ?? []
-  const marked = rows.map((r) => (flags.includes(r.damageType) && (r.kind === 'standard' || r.kind === 'sheer') ? { ...r, aftershock: true } : r))
-  const extra: ComboRow[] = (DATA.rows[agentKey] ?? []).map((x) => ({
+/** Só as linhas extras de Aftershock do agente (o golpe fora de campo do aftershock.json), sem os golpes do combo que apenas ganham a marca. */
+export function aftershockRowsOf(agentKey: string, newId: () => string): ComboRow[] {
+  return (DATA.rows[agentKey] ?? []).map((x) => ({
     id: newId(),
     label: `Aftershock: ${x.label}`,
     kind: 'standard',
@@ -33,7 +31,13 @@ export function withAftershock<T extends Omit<ComboRow, 'id'>>(agentKey: string,
     daze: x.daze,
     ...(x.noEnergy ? { noEnergy: true } : {}),
   }))
-  return [...marked, ...extra]
+}
+
+/** Linhas extras de Aftershock do agente (já na rotação de 30 s) e a marca dos golpes do combo que também são Aftershock. */
+export function withAftershock<T extends Omit<ComboRow, 'id'>>(agentKey: string, rows: T[], newId: () => string): (T | ComboRow)[] {
+  const flags = DATA.flags[agentKey] ?? []
+  const marked = rows.map((r) => (flags.includes(r.damageType) && (r.kind === 'standard' || r.kind === 'sheer') ? { ...r, aftershock: true } : r))
+  return [...marked, ...aftershockRowsOf(agentKey, newId)]
 }
 
 export const hasAftershock = (agentKey: string) => !!DATA.rows[agentKey]?.length || !!DATA.flags[agentKey]?.length

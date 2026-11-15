@@ -912,6 +912,12 @@ function TeamValuePanel({ ev }: { ev: Evaluation }) {
           </dd>
         </div>
       </dl>
+      {t.offField && (
+        <p className="hint">
+          Os números acima incluem o Aftershock do próprio {agent.name}, fora de campo (stats dele, sem buffs de time): {fmtDmg(t.offField.player)} na sua build e {fmtDmg(t.offField.bench)} na de
+          benchmark. Por isso ATK e Crítico dele também contam aqui.
+        </p>
+      )}
       {ev.teamValues.length > 0 && (
         <details className="disclosure" open>
           <summary>Valor para cada atacante dos times do guia 3.3 ({ev.teamValues.length})</summary>

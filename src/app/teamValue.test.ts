@@ -1,4 +1,5 @@
 import { describe, expect, it } from 'vitest'
+import { aftershockRowsOf } from '../games/zzz/aftershock'
 import { AGENT_BY_KEY } from '../games/zzz/data'
 import { sampleDiscs } from '../games/zzz/sample'
 import { useStore } from '../state/store'
@@ -62,5 +63,47 @@ describe('valor no time (suporte, atordoamento e defesa)', () => {
     expect(evaluateAgent({ ...base(), discs }, 'Soukaku').teamValue).toBeTruthy()
     const jane = discsOf('Jane')
     expect(evaluateAgent({ ...base(), discs: jane }, 'Jane').teamValue).toBeNull()
+  })
+
+  describe('Aftershock fora de campo (Trigger, Pulchra, Ju Fufu)', () => {
+    const subs = (agent: string, withSubs: boolean) =>
+      discsOf(agent, (d) => ({ ...d, substats: withSubs ? [{ key: 'atk_', upgrades: 4 }, { key: 'crit_', upgrades: 3 }, { key: 'crit_dmg_', upgrades: 3 }] : [] }))
+    const tvOf = (agent: string, withSubs: boolean) => {
+      const discs = subs(agent, withSubs)
+      return teamValue({ ...base(), discs }, agent, discs)!
+    }
+
+    it('só as linhas de Aftershock do aftershock.json entram (o combo on-field não se repete)', () => {
+      for (const a of ['Trigger', 'Pulchra', 'JuFufu']) {
+        const rows = aftershockRowsOf(a, () => 'x')
+        expect(rows.length, a).toBeGreaterThan(0)
+        expect(rows.every((r) => r.aftershock && r.label.startsWith('Aftershock:')), a).toBe(true)
+      }
+      expect(aftershockRowsOf('AstraYao', () => 'x')).toEqual([])
+    })
+
+    it('soma o dano de Aftershock do agente nas duas pontas: player e bench incluem o offField', () => {
+      for (const a of ['Trigger', 'Pulchra', 'JuFufu']) {
+        const t = tvOf(a, true)
+        expect(t.offField, a).toBeTruthy()
+        expect(t.player, a).toBeGreaterThan(t.none + t.offField!.player)
+        expect(t.bench, a).toBeGreaterThan(t.none + t.offField!.bench)
+        expect(t.ofBench, a).toBeCloseTo((t.player - t.none) / (t.bench - t.none), 9)
+      }
+    })
+
+    it('a build muda o Aftershock do agente (ATK e Crít. contam) e o benchmark é o mesmo para qualquer build', () => {
+      for (const a of ['Trigger', 'Pulchra', 'JuFufu']) {
+        const strong = tvOf(a, true)
+        const bare = tvOf(a, false)
+        expect(strong.offField!.player, a).toBeGreaterThan(bare.offField!.player * 1.5)
+        expect(strong.offField!.bench, a).toBeCloseTo(bare.offField!.bench, 6)
+        expect(strong.ofBench, a).toBeGreaterThan(bare.ofBench)
+      }
+    })
+
+    it('suporte puro e agente sem Aftershock ficam como antes: offField nulo', () => {
+      for (const a of ['AstraYao', 'Soukaku', 'NangongYu']) expect(tvOf(a, true).offField, a).toBeNull()
+    })
   })
 })

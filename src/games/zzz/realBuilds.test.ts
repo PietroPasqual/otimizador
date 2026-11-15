@@ -56,6 +56,18 @@ describe('builds de referência de Stunner, Suporte e Defesa', () => {
     }
   })
 
+  it('Trigger (Aftershock fora de campo no Valor no time): a build de referência segue em ~100% e o Aftershock entra dos dois lados', () => {
+    const ev = evaluateReal(find(REF, 'Trigger'))
+    const tv = ev.teamValue!
+    expect(tv.offField).toBeTruthy()
+    expect(tv.offField!.player / tv.offField!.bench).toBeGreaterThan(0.95)
+    expect(tv.offField!.player / tv.offField!.bench).toBeLessThan(1.05)
+    expect(tv.ofBench).toBeGreaterThan(0.97)
+    expect(tv.ofBench).toBeLessThan(1.03)
+    expect(100 * ev.composite!.overall).toBeGreaterThan(99)
+    expect(100 * ev.composite!.overall).toBeLessThan(103)
+  })
+
   it('Caesar com 4p Proto Punk (buff de time) fica perto da mesma build com Astral Voice', () => {
     const st = useStore.getState()
     const b = find(REF, 'Caesar King')

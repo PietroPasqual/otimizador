@@ -58,7 +58,7 @@ Parâmetros (definidos pelo dono do projeto em 14/11/2026, versão 3.3):
 | Phoenix | DPS em campo | 1,2 | 80,9 ÷ 80,0 | 100% | 86,0 | 18% | SSS (114%) | SSS (114%) | Maestria |
 | Piper | DPS em campo | 1,6 | 140,1 ÷ 30,0 | 100% | 86,0 | 20% | SS+ (112%) | SS+ (111%) | Maestria |
 | Promeia | DPS em campo | 1,2 | 112,0 ÷ 60,0 | 100% | 86,0 | 33% | SSS (113%) | SS+ (112%) | Maestria |
-| Pulchra | Atordoador fora de campo | 1,2 | 40,7 ÷ 60,0 | 68% | 189,0 | 29% | S+ (100%) | S+ (100%) | Impacto |
+| Pulchra | Atordoador fora de campo | 1,2 | 40,7 ÷ 60,0 | 68% | 189,0 | 29% | SS (100%) | SS (100%) | Impacto |
 | Pyrois | DPS em campo | 1,0 | 80,0 ÷ 60,0 | 100% | 94,0 | 31% | S+ (99%) | S+ (99%) | ATK% |
 | Qingyi | Atordoador em campo | 1,2 | — | — | 233,7 | 30% | S+ (97%) | S+ (97%) | Impacto |
 | Remielle | Sub-DPS fora de campo | 1,2 | 36,0 ÷ 60,0 | 60% | 83,0 | 17% | SSS+ (125%) | SSS+ (125%) | ATK% |

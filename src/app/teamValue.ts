@@ -1,8 +1,9 @@
+import { aftershockRowsOf } from '../games/zzz/aftershock'
 import { F } from '../games/zzz/calc'
 import { AGENT_BY_KEY, defaultWengineFor } from '../games/zzz/data'
 import { recommendedFor } from '../games/zzz/kit'
 import type { StatKey } from '../games/zzz/layout'
-import { prepareZzz } from '../games/zzz/problem'
+import { describeDiscs, prepareZzz } from '../games/zzz/problem'
 import { benchmarkReference, makeFullEvaluator } from '../games/zzz/score'
 import { SET_BY_KEY } from '../games/zzz/sets'
 import { computeTeammate, emptyManualStats, type TeammateConfig } from '../games/zzz/team'
@@ -10,7 +11,7 @@ import { benchTeammate, ruleTeammates } from '../games/zzz/teamRules'
 import type { TeammateStats } from '../games/zzz/kits'
 import type { Disc, FinalStat } from '../games/zzz/types'
 import type { AppState } from '../state/store'
-import { benchmarkScenario, benchSetupFor, benchStatsFor, playerStatsFor } from './benchmark'
+import { benchEnemy, benchmarkScenario, benchSetupFor, benchStatsFor, playerStatsFor } from './benchmark'
 import { stateFor } from './evaluate'
 import { buildInput, teamContext } from './optimize'
 
@@ -44,6 +45,11 @@ export interface TeamValue {
   ofBench: number
   buffs: TeamValueBuff[]
   playerStats: TeammateStats
+  /**
+   * Dano de Aftershock do próprio agente fora de campo (Trigger, Pulchra, Ju Fufu), já somado em `player` e `bench`: não é buff, é dano
+   * dele. Com os stats dele (solo, sem buffs de time), nas linhas do aftershock.json, nas duas pontas da comparação. null sem Aftershock.
+   */
+  offField: { player: number; bench: number } | null
 }
 
 const cache = new Map<string, TeamValue | null>()
@@ -94,6 +100,28 @@ function scenarioFor(state: AppState, agentKey: string, carryKey: string, otherK
   }
 }
 
+let rowId = 0
+
+/**
+ * Dano de Aftershock fora de campo do agente na sua build e na de benchmark, pelos stats dele (as linhas do aftershock.json, nunca o combo
+ * on-field, que é dano do próprio agente e não entra no Valor no time). Solo e sem buffs de time, igual nas duas pontas, então só a build muda.
+ */
+function offFieldDamage(state: AppState, agentKey: string, wengineKey: string, discs: Disc[], progress?: AppState['progressByAgent'][string]): { player: number; bench: number } | null {
+  const rows = aftershockRowsOf(agentKey, () => `off-${rowId++}`)
+  if (!rows.length) return null
+  const solo: AppState = { ...state, mode: 'solo', manualBuffs: [], enemy: benchEnemy(state), progressByAgent: progress ? { ...state.progressByAgent, [agentKey]: progress } : state.progressByAgent }
+  const base = { ...stateFor(solo, agentKey), wengineKey }
+  const s = { ...base, rowsByAgent: { ...base.rowsByAgent, [agentKey]: rows } }
+  const prep = prepareZzz({ ...buildInput(s, teamContext(s)), discs: [] })
+  const player = describeDiscs(prep, discs).total
+  // a build de benchmark é a do combo completo (a mesma de benchStatsFor e do resto do Valor no time), não uma otimizada só para o Aftershock
+  const whole = prepareZzz({ ...buildInput(base, teamContext(base)), discs: [] })
+  const { full } = benchmarkReference(whole, recommendedFor(agentKey))
+  const evalOff = makeFullEvaluator(prep.config)
+  const bench = evalOff(Float64Array.from(prep.config.constants, (c, i) => c + (full[i] - whole.config.constants[i])))
+  return player > 0 || bench > 0 ? { player, bench } : null
+}
+
 /** Valor do agente no time com os discos equipados dele; null se o agente não é de suporte, atordoamento ou defesa ou não dá buff relevante. */
 export function teamValue(state: AppState, agentKey: string, discs: Disc[], forced?: { carry: string; other: string | null }): TeamValue | null {
   const agent = AGENT_BY_KEY[agentKey]
@@ -113,8 +141,10 @@ export function teamValue(state: AppState, agentKey: string, discs: Disc[], forc
   const sc = scenarioFor(state, agentKey, carryKey, otherKey)
   const vNone = sc.vNone
   const playerSide = sc.withStats(playerStats, teamSet)
-  const vPlayer = playerSide.v
-  const vBench = sc.withBench()
+  // o Aftershock do próprio agente (dano fora de campo) soma dos dois lados: na sua build e na de benchmark; sem o agente (vNone) é zero
+  const off = offFieldDamage(state, agentKey, wengineKey, discs, prog)
+  const vPlayer = playerSide.v + (off?.player ?? 0)
+  const vBench = sc.withBench() + (off?.bench ?? 0)
 
   const buffs: TeamValueBuff[] = playerSide.ctx.lines
     .filter((l) => l.source === agent.name && l.value)
@@ -132,6 +162,7 @@ export function teamValue(state: AppState, agentKey: string, discs: Disc[], forc
           ofBench: (vPlayer - vNone) / (vBench - vNone),
           buffs,
           playerStats,
+          offField: off,
         }
       : null
   if (cache.size > 600) cache.clear()
