@@ -78,7 +78,7 @@ export function ChannelNav({ channels, status, variant = 'bar' }: { channels: Ch
         {panels.map((ch, i) => (
           <li key={ch.id}>
             <button type="button" aria-current={active === ch.id ? 'true' : undefined} onClick={() => goToChannel(ch.id)}>
-              <b aria-hidden>{i + 1}</b>
+              <b aria-hidden>CH {String(i + 1).padStart(2, '0')}</b>
               {ch.label}
             </button>
           </li>

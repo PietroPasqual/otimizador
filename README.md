@@ -178,7 +178,8 @@ Genshin e Star Rail podem entrar como novos pacotes sem mexer no solver.
     mains (efeitos de acúmulo de anomalia, como Freedom Blues 4p, não aparecem num cálculo por golpe); se os sets do
     jogador renderem mais no cálculo, a tela avisa quanto os sets dele rendem a mais.
 - **Imagens** de agentes, W-Engines e sets (WebP em `public/zzz/`, cerca de 4,6 MB).
-- **Layout no estilo do Fribbels, com as cores ZZZ**: menu lateral fixo com as três páginas (e os painéis do otimizador
+- **Visual ZZZ** (faixa de aviso, letreiro de dicas, adesivos com sombra dura, títulos condensados em itálico, canais
+  CH 01..., varredura de TV antiga e a TV da busca) sobre o **layout no estilo do Fribbels**: menu lateral fixo com as três páginas (e os painéis do otimizador
   como subitens), cabeçalho de página, painéis planos e densos e o ranking em tabela como padrão. No celular, barra fina
   em cima e navegação embaixo. O menu lateral fecha (só ícones) e abre no botão ao lado da marca ou com Ctrl+B, e a
   escolha fica salva. Em Avaliar builds, o agente aparece numa faixa com retrato, W-Engine, mindscape/refino e a nota;

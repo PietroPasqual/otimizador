@@ -16,7 +16,9 @@ import { fmtCompact, fmtDuration, fmtInt } from './ui/format'
 import { Inventory } from './ui/Inventory'
 import { Results } from './ui/Results'
 import { TeamPanel } from './ui/TeamPanel'
+import { Ticker } from './ui/Ticker'
 import { Toaster } from './ui/Toaster'
+import { TvScreen } from './ui/TvScreen'
 
 const CHANNELS: Channel[] = [
   { id: 'inventory', label: 'Inventário' },
@@ -341,6 +343,7 @@ export function App() {
       </header>
 
       <div className="main">
+        <Ticker />
         <div className="pagehead">
           <h1>{PAGE_TITLES[view][0]}</h1>
           <p>{PAGE_TITLES[view][1]}</p>
@@ -476,15 +479,11 @@ function EmptyState({ discCount, running, onRun, pct, progressText }: { discCoun
   return (
     <div className="empty">
       <div className="es-top">
-        <div className={`es-meter${running ? ' running' : ''}`} aria-hidden>
-          <b>{running ? `${pct}%` : discCount ? fmtInt(discCount) : '0'}</b>
-          <span>{running ? 'da busca' : 'discos no inventário'}</span>
-          {running && (
-            <span className="progress">
-              <div style={{ width: `${pct}%` }} />
-            </span>
-          )}
-        </div>
+        <TvScreen
+          state={running ? 'searching' : discCount ? 'ready' : 'nosignal'}
+          pct={pct}
+          caption={running ? 'Buscando' : discCount ? `${fmtInt(discCount)} discos na fita` : 'Puxe o seu UID'}
+        />
         <div className="es-intro">
           <h2>{title}</h2>
           {running ? (
