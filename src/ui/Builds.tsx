@@ -22,6 +22,7 @@ import { ATTRIBUTE_COLOR, fmtDmg, fmtInt, fmtOne, fmtPct, fmtStat } from './form
 import { progressText } from './progress'
 import { STUN_PRESETS } from '../games/zzz/stun'
 import { Inventory } from './Inventory'
+import { openDiscsFor } from './DiscsPage'
 import { KitPanel } from './KitPanel'
 
 /** A barra vai até 200% (perfeição), com marca no benchmark (100%). */
@@ -615,6 +616,16 @@ function DiscCard({ ds, weights, capped, top }: { ds: DiscScore; weights: Record
           </span>
         ) : (
           ds.upside > 0.005 && <span className="muted">perfeito: +{fmtPct(ds.upside)}</span>
+        )}
+        {d.location && (
+          <button
+            type="button"
+            className="linkish dfind"
+            onClick={() => openDiscsFor(d.location, d.slotKey)}
+            title={`Abre a aba Discos com os discos do slot ${d.slotKey}, ordenados pelo potencial para ${AGENT_BY_KEY[d.location]?.name ?? d.location}`}
+          >
+            Achar substituto ›
+          </button>
         )}
       </footer>
     </article>

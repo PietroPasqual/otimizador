@@ -1,4 +1,4 @@
-import { type ReactNode, useEffect, useMemo, useRef, useState } from 'react'
+import { type ReactNode, useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { equippedAgents } from './app/evaluate'
 import { optimize, type OptimizeOutcome, searchSize } from './app/optimize'
 import type { SearchProgress } from './core/types'
@@ -17,6 +17,8 @@ import { Inventory } from './ui/Inventory'
 import { Results } from './ui/Results'
 import { TeamPanel } from './ui/TeamPanel'
 import { Ticker } from './ui/Ticker'
+import { Shortcuts, useShortcutsKey } from './ui/Shortcuts'
+import { pathOf, viewFromHash } from './ui/routes'
 import { Toaster } from './ui/Toaster'
 import { TvScreen } from './ui/TvScreen'
 
@@ -102,6 +104,37 @@ export function App() {
   const agentCount = useMemo(() => equippedAgents(discs).length, [discs])
   const view = useStore((s) => s.view)
   const setView = useStore((s) => s.setView)
+  const [showKeys, setShowKeys] = useState(false)
+  const openKeys = useCallback(() => setShowKeys(true), [])
+  useShortcutsKey(openKeys)
+
+  // A página fica no endereço (#/avaliar, #/otimizar, #/discos): o Voltar do navegador funciona e o link abre na página certa.
+  useEffect(() => {
+    // a página inicial já veio do endereço (main.tsx); sem endereço, ele passa a mostrar a página salva
+    if (!viewFromHash(window.location.hash)) history.replaceState(null, '', pathOf(useStore.getState().view))
+    const onPop = () => {
+      const v = viewFromHash(window.location.hash)
+      if (v) setView(v)
+    }
+    window.addEventListener('popstate', onPop)
+    return () => window.removeEventListener('popstate', onPop)
+  }, [setView])
+  useEffect(() => {
+    if (viewFromHash(window.location.hash) !== view) history.pushState(null, '', pathOf(view))
+  }, [view])
+
+  // Alt+1/2/3 trocam de página
+  useEffect(() => {
+    const onKey = (e: KeyboardEvent) => {
+      if (!e.altKey || e.ctrlKey || e.metaKey) return
+      const v = ({ '1': 'builds', '2': 'optimizer', '3': 'discs' } as const)[e.key as '1' | '2' | '3']
+      if (!v) return
+      e.preventDefault()
+      setView(v)
+    }
+    window.addEventListener('keydown', onKey)
+    return () => window.removeEventListener('keydown', onKey)
+  }, [setView])
   const [running, setRunning] = useState(false)
   const [progress, setProgress] = useState<SearchProgress | null>(null)
   const [outcome, setOutcome] = useState<OptimizeOutcome | null>(null)
@@ -320,7 +353,12 @@ export function App() {
           </span>
         </button>
         <p className="sidenav-foot">
-          Dados do commit <code>{DATA_META.commit.slice(0, 7)}</code>
+          <button type="button" className="linkish" onClick={openKeys} title="Atalhos de teclado (?)">
+            Atalhos <kbd>?</kbd>
+          </button>
+          <span>
+            Dados do commit <code>{DATA_META.commit.slice(0, 7)}</code>
+          </span>
         </p>
       </aside>
 
@@ -443,6 +481,7 @@ export function App() {
         ))}
       </nav>
       <Toaster />
+      <Shortcuts open={showKeys} onClose={() => setShowKeys(false)} />
     </div>
   )
 }

@@ -55,6 +55,21 @@ const loadPrefs = (): Partial<Prefs> => {
   }
 }
 
+/**
+ * Abre a aba Discos procurando um substituto: o agente e o slot já filtrados, ordenados pelo potencial para ele.
+ * Os outros filtros voltam ao padrão para nada ficar escondido sem a pessoa saber.
+ */
+export function openDiscsFor(agentKey: string, slot: string) {
+  const next: Partial<Prefs> = { ...loadPrefs(), agent: agentKey, slot, main: '', set: '', owner: 'all', maxed: false, sort: 'now', desc: true }
+  try {
+    localStorage.setItem(PREFS_KEY, JSON.stringify(next))
+  } catch {
+    /* sem armazenamento: abre com os filtros que estiverem */
+  }
+  useStore.getState().setView('discs')
+  window.scrollTo(0, 0)
+}
+
 /** Pesos do agente: do cache na hora; se ainda não existem, calculados logo depois de pintar. */
 function useWeights(agentKey: string | null): AgentWeights | undefined {
   const state = useStore()
@@ -93,6 +108,8 @@ export function DiscsPage() {
   const [prefs, setPrefs] = useState<Prefs>(() => ({ agent: null, set: '', slot: '', main: '', owner: 'all', maxed: false, guide: true, sort: 'now', desc: true, ...loadPrefs() }))
   const [page, setPage] = useState(0)
   const [selected, setSelected] = useState<string | null>(null)
+  // no celular os filtros além de agente e slot ficam recolhidos
+  const [moreFilters, setMoreFilters] = useState(false)
   // Esc fecha o disco escolhido (no celular e no tablet ele cobre parte da tabela)
   useEffect(() => {
     if (!selected) return
@@ -165,12 +182,17 @@ export function DiscsPage() {
   }, [discs, prefs, pots])
 
   const hiddenByGuide = useMemo(() => (prefs.guide ? discs.filter((d) => pots.get(d.id)?.mainOk === false).length : 0), [discs, pots, prefs.guide])
+  const activeFilters = [prefs.set, prefs.main, prefs.owner !== 'all', prefs.maxed].filter(Boolean).length
   const pages = Math.max(1, Math.ceil(rows.length / PAGE))
   const cur = Math.min(page, pages - 1)
   const shown = rows.slice(cur * PAGE, cur * PAGE + PAGE)
   const sel = selected ? discs.find((d) => d.id === selected) : undefined
   const mainChoices = prefs.slot ? SLOT_MAIN_KEYS[prefs.slot as keyof typeof SLOT_MAIN_KEYS] : ([...new Set(Object.values(SLOT_MAIN_KEYS).flat())] as DiscMainKey[])
   const strong = weights ? discs.filter((d) => (pots.get(d.id)?.now ?? 0) >= 0.7).length : 0
+  // com um slot escolhido, o disco que o agente usa nele vira a referência: cada disco mostra quanto ganha ou perde
+  const baseline = prefs.slot ? discs.find((d) => d.location === agentKey && d.slotKey === prefs.slot) : undefined
+  const basePot = baseline ? pots.get(baseline.id) : undefined
+  const better = basePot ? rows.filter((d) => d.id !== baseline!.id && (pots.get(d.id)?.now ?? 0) > basePot.now + 0.005).length : 0
   const agentName = AGENT_BY_KEY[agentKey]?.name ?? agentKey
 
   if (!discs.length) {
@@ -196,12 +218,15 @@ export function DiscsPage() {
 
   return (
     <div className="dpage">
-      <section className="dfilters" aria-label="Filtros dos discos">
+      <section className={`dfilters${moreFilters ? ' more' : ''}`} aria-label="Filtros dos discos">
         <div className="dfilters-agent">
           <AgentIcon agentKey={agentKey} size={40} decorative />
           <AgentPicker label="Potencial para" value={agentKey} onChange={(k) => k && update({ agent: k })} highlight={new Set(roster)} />
         </div>
-        <label className="field">
+        <button type="button" className="btn small dmore" aria-expanded={moreFilters} onClick={() => setMoreFilters((v) => !v)}>
+          {moreFilters ? 'Menos filtros' : `Mais filtros${activeFilters ? ` (${activeFilters})` : ''}`}
+        </button>
+        <label className="field dsec">
           <span>Set</span>
           <select value={prefs.set} onChange={(e) => update({ set: e.target.value })}>
             <option value="">Todos os sets</option>
@@ -225,7 +250,7 @@ export function DiscsPage() {
             ))}
           </div>
         </div>
-        <label className="field">
+        <label className="field dsec">
           <span>Main</span>
           <select value={prefs.main} onChange={(e) => update({ main: e.target.value })}>
             <option value="">Qualquer main</option>
@@ -236,7 +261,7 @@ export function DiscsPage() {
             ))}
           </select>
         </label>
-        <div className="field">
+        <div className="field dsec">
           <span>Onde está</span>
           <div className="segmented" role="group" aria-label="Onde está">
             {(
@@ -252,7 +277,7 @@ export function DiscsPage() {
             ))}
           </div>
         </div>
-        <div className="dfilters-checks">
+        <div className="dfilters-checks dsec">
           <label className="check" title="Esconde discos 4, 5 e 6 com main fora das recomendadas para o agente">
             <input type="checkbox" checked={prefs.guide} onChange={(e) => update({ guide: e.target.checked })} />
             <span>Só mains do guia</span>
@@ -262,7 +287,7 @@ export function DiscsPage() {
             <span>Só nível máximo</span>
           </label>
         </div>
-        <label className="field dsort-mobile">
+        <label className="field dsort-mobile dsec">
           <span>Ordenar por</span>
           <select
             value={`${prefs.sort}|${prefs.desc ? 'd' : 'a'}`}
@@ -286,6 +311,31 @@ export function DiscsPage() {
         </label>
       </section>
 
+      {baseline && basePot && (
+        <div className="dbaseline">
+          <span className="dbaseline-tag">Atual de {agentName}</span>
+          <SetIcon setKey={baseline.setKey} size={28} decorative />
+          <span className="dbaseline-name">
+            <b>{SET_BY_KEY[baseline.setKey]?.name ?? baseline.setKey}</b>
+            <small>
+              Slot {baseline.slotKey} · {MAIN_LABELS[baseline.mainStatKey]} · {baseline.rarity} +{baseline.level}
+            </small>
+          </span>
+          <PotBar p={basePot.now} max={basePot.max} />
+          <span className="dbaseline-sum">
+            {better ? (
+              <>
+                <b>{fmtInt(better)}</b> {better === 1 ? 'disco tem' : 'discos têm'} potencial maior nos filtros
+              </>
+            ) : (
+              'Nenhum disco nos filtros tem potencial maior'
+            )}
+          </span>
+          <button type="button" className="btn small" onClick={() => setSelected(baseline.id)}>
+            Ver quem aproveita
+          </button>
+        </div>
+      )}
       <div className="dsummary" aria-live="polite">
         <span>
           <b>{fmtInt(rows.length)}</b> de {fmtInt(discs.length)} discos
@@ -321,6 +371,8 @@ export function DiscsPage() {
                 {th('set', 'Disco', 'c-disc')}
                 {th('level', 'Nível', 'c-lvl')}
                 {th('main', 'Main', 'c-main')}
+                {th('now', 'Potencial', 'c-pot', 'Substats atuais em relação ao melhor disco possível com a mesma main')}
+                {th('max', 'Máx.', 'c-pot', 'Com os upgrades que faltam caindo no substat mais útil')}
                 <th scope="col" className="c-subs">
                   Substats
                 </th>
@@ -338,8 +390,6 @@ export function DiscsPage() {
                     </button>
                   </th>
                 ))}
-                {th('now', 'Potencial', 'c-pot', 'Substats atuais em relação ao melhor disco possível com a mesma main')}
-                {th('max', 'Máx.', 'c-pot', 'Com os upgrades que faltam caindo no substat mais útil')}
               </tr>
             </thead>
             <tbody>
@@ -399,6 +449,29 @@ export function DiscsPage() {
                         </span>
                       </span>
                     </td>
+                    <td className="c-pot">
+                      {p ? (
+                        <span className="pot-cell">
+                          <PotBar p={p.now} max={p.max} />
+                          {basePot && d.id !== baseline!.id && Math.abs(p.now - basePot.now) >= 0.005 && (
+                            <small className={p.now > basePot.now ? 'pd-up' : 'pd-down'} title={`Em relação ao disco atual de ${agentName} no slot ${prefs.slot}`}>
+                              {p.now > basePot.now ? '+' : '−'}
+                              {Math.round(Math.abs(p.now - basePot.now) * 100)}
+                            </small>
+                          )}
+                          {d.id === baseline?.id && <small className="pd-cur">atual</small>}
+                        </span>
+                      ) : (
+                        <span className="muted">…</span>
+                      )}
+                    </td>
+                    <td className="c-pot c-max">
+                      {p ? (
+                        <span className="dmax">
+                          {Math.round(p.max * 100)}%{p.remaining > 0 && <small>+{p.remaining}</small>}
+                        </span>
+                      ) : null}
+                    </td>
                     <td className="c-subs">
                       {d.substats.map((s) => (
                         <span key={s.key} className={weights && weights.weights[s.key] > 0.02 ? 'useful' : 'dead'}>
@@ -420,14 +493,6 @@ export function DiscsPage() {
                         </td>
                       )
                     })}
-                    <td className="c-pot">{p ? <PotBar p={p.now} max={p.max} /> : <span className="muted">…</span>}</td>
-                    <td className="c-pot c-max">
-                      {p ? (
-                        <span className="dmax">
-                          {Math.round(p.max * 100)}%{p.remaining > 0 && <small>+{p.remaining}</small>}
-                        </span>
-                      ) : null}
-                    </td>
                   </tr>
                 )
               })}
