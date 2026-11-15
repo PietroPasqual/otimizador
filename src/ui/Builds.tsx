@@ -1,4 +1,5 @@
 import { type KeyboardEvent, useEffect, useMemo, useReducer, useRef, useState } from 'react'
+import { evaluateWengine, wengineOptions, wengineRow, type WengineRow } from '../app/wengineCompare'
 import { equippedAgents, type Evaluation, evaluateAgentCached, peekEvaluation, stateFor } from '../app/evaluate'
 import { kitFor } from '../app/optimize'
 import { agentAccent, agentPortrait } from '../games/zzz/assets'
@@ -17,7 +18,7 @@ import { AgentPicker } from './AgentPicker'
 import { NumberField } from './NumberField'
 import { TeamRow } from './Scenario'
 import { WenginePicker } from './WenginePicker'
-import { AgentIcon, AgentTags, ElementIcon, GradeBadge, SetIcon, SpecialtyIcon, StatIcon, WengineIcon } from './Art'
+import { AgentIcon, AgentTags, ElementIcon, GradeBadge, RankIcon, SetIcon, SpecialtyIcon, StatIcon, WengineIcon } from './Art'
 import { ATTRIBUTE_COLOR, fmtDmg, fmtInt, fmtOne, fmtPct, fmtStat } from './format'
 import { progressText } from './progress'
 import { STUN_PRESETS } from '../games/zzz/stun'
@@ -876,6 +877,95 @@ function WastePanel({ ev }: { ev: Evaluation }) {
   )
 }
 
+const KIND_LABEL: Record<WengineRow['kind'], string> = { equipped: 'equipado', signature: 'assinatura', s: 'S-Rank', a: 'A-Rank', b: 'B-Rank' }
+const signedPct = (x: number) => `${x > 0.00005 ? '+' : ''}${fmtPct(x)}`
+
+/**
+ * Compara o W-Engine equipado (base, 0%) com a assinatura no R1, os outros S-Rank da especialidade no R1 e os A/B-Rank no R5, com os mesmos
+ * discos, time e cenário. As linhas chegam uma a uma (cada avaliação custa dezenas de milissegundos) e ficam ordenadas pelo dano.
+ */
+function WengineComparePanel({ ev }: { ev: Evaluation }) {
+  const discs = useStore((s) => s.discs)
+  const agent = AGENT_BY_KEY[ev.agentKey]
+  const refine = ev.progress?.wenginePhase ?? 1
+  const options = useMemo(() => wengineOptions(ev.agentKey, ev.wengineKey, refine), [ev.agentKey, ev.wengineKey, refine])
+  const [rows, setRows] = useState<WengineRow[]>([])
+  const [state, setState] = useState<'loading' | 'done' | 'none'>('loading')
+  useEffect(() => {
+    let cancelled = false
+    setRows([])
+    setState('loading')
+    const app = useStore.getState()
+    const run = async () => {
+      const base = options[0] && evaluateWengine(app, ev.agentKey, options[0])
+      if (!base || !(base.value > 0)) return setState('none')
+      const acc: WengineRow[] = [wengineRow(options[0], base, base)]
+      setRows(acc.slice())
+      for (const o of options.slice(1)) {
+        await new Promise((r) => setTimeout(r, 0))
+        if (cancelled) return
+        const r = evaluateWengine(app, ev.agentKey, o)
+        if (r) {
+          acc.push(wengineRow(o, r, base))
+          setRows(acc.slice())
+        }
+      }
+      setState('done')
+    }
+    void run()
+    return () => {
+      cancelled = true
+    }
+  }, [ev.agentKey, options, discs])
+  const team = !!ev.teamValue
+  const sorted = [...rows].sort((a, b) => b.value - a.value)
+  if (state === 'none') return <p className="hint">Equipe os discos do agente para comparar W-Engines.</p>
+  return (
+    <section className="sc-wengines" aria-label="Comparar W-Engines">
+      <p className="hint" style={{ marginTop: 0 }}>
+        Os mesmos discos, time e cenário, trocando só o W-Engine de {agent?.name}. A base é o equipado, no refino em uso (R{refine}); as outras opções vão no R1 (S-Rank) e no R5 (A e B-Rank).{' '}
+        {team ? <>A coluna de dano é o <b>Valor no time</b>: o dano de {ev.teamValue!.carryName} com os buffs dele.</> : 'A coluna de dano é o dano do combo do agente.'}
+      </p>
+      <p className="hint">
+        Não há coluna de nota de propósito: ela é relativa ao benchmark de cada W-Engine e pode subir mesmo quando o dano cai. Para escolher a arma vale o {team ? 'Valor no time' : 'dano'} e a diferença para o equipado.
+      </p>
+      <div className="rtable-wrap">
+        <table className="rtable wcmp">
+          <thead>
+            <tr>
+              <th scope="col" style={{ textAlign: 'left' }}>W-Engine</th>
+              <th scope="col">Refino</th>
+              <th scope="col">{team ? 'Valor no time' : 'Dano'}</th>
+              <th scope="col">vs. equipado</th>
+            </tr>
+          </thead>
+          <tbody>
+            {sorted.map((r) => {
+              const w = WENGINE_BY_KEY[r.key]
+              return (
+                <tr key={`${r.key}:${r.refine}`} className={r.kind === 'equipped' ? 'current' : undefined}>
+                  <td style={{ textAlign: 'left' }}>
+                    <span className="wcmp-name">
+                      <WengineIcon wengineKey={r.key} size={30} />
+                      <b>{w?.name ?? r.key}</b>
+                      {w && <RankIcon rank={w.rarity} size={16} />}
+                      <small>{KIND_LABEL[r.kind]}</small>
+                    </span>
+                  </td>
+                  <td>R{r.refine}</td>
+                  <td>{fmtDmg(r.value)}</td>
+                  <td className={r.diff > 0.0005 ? 'up' : r.diff < -0.0005 ? 'down' : undefined}>{r.kind === 'equipped' ? 'base' : signedPct(r.diff)}</td>
+                </tr>
+              )
+            })}
+          </tbody>
+        </table>
+      </div>
+      {state === 'loading' && <p className="hint">Calculando as outras opções… ({rows.length} de {options.length})</p>}
+    </section>
+  )
+}
+
 /** Valor no time de agentes de suporte, atordoamento e defesa: o dano de um atacante de referência com e sem o agente. */
 function TeamValuePanel({ ev }: { ev: Evaluation }) {
   const t = ev.teamValue!
@@ -1300,7 +1390,7 @@ function Explainer() {
   )
 }
 
-type TabId = 'ganho' | 'rolls' | 'sobra' | 'anomalia' | 'energia' | 'atordoamento' | 'time' | 'kit' | 'nota'
+type TabId = 'ganho' | 'rolls' | 'sobra' | 'anomalia' | 'energia' | 'atordoamento' | 'time' | 'wengine' | 'kit' | 'nota'
 
 /** Análises abaixo dos discos, em abas, para a página não virar um rolo comprido. */
 function AnalysisTabs({ ev, tab, onTab }: { ev: Evaluation; tab: TabId; onTab: (t: TabId) => void }) {
@@ -1314,6 +1404,7 @@ function AnalysisTabs({ ev, tab, onTab }: { ev: Evaluation; tab: TabId; onTab: (
     ...(ev.energy ? [{ id: 'energia' as const, label: 'Energia' }] : []),
     ...(ev.stun ? [{ id: 'atordoamento' as const, label: 'Atordoamento' }] : []),
     ...(ev.teamValue ? [{ id: 'time' as const, label: 'Valor no time' }] : []),
+    { id: 'wengine', label: 'W-Engines' },
     { id: 'kit', label: 'Kit' },
     { id: 'nota', label: 'Como funciona' },
   ]
@@ -1354,6 +1445,7 @@ function AnalysisTabs({ ev, tab, onTab }: { ev: Evaluation; tab: TabId; onTab: (
         {current === 'energia' && ev.energy && <EnergyPanel ev={ev} />}
         {current === 'atordoamento' && ev.stun && <StunPanel ev={ev} />}
         {current === 'time' && ev.teamValue && <TeamValuePanel ev={ev} />}
+        {current === 'wengine' && <WengineComparePanel ev={ev} />}
         {current === 'kit' && <KitPanel agentKey={ev.agentKey} wengineKey={ev.wengineKey} kit={ev.kit} />}
         {current === 'nota' && <Explainer />}
       </div>
