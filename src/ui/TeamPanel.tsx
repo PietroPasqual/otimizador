@@ -4,7 +4,7 @@ import { AGENT_BY_KEY } from '../games/zzz/data'
 import { kitFor, type TeammateStats } from '../games/zzz/kits'
 import { BUFFABLE_KEYS, PERCENT_KEYS, STAT_LABELS, type StatKey } from '../games/zzz/layout'
 import { DISC_SETS, SET_BY_KEY } from '../games/zzz/sets'
-import { computeTeammate, kitControlValue, type TeammateConfig, type TeammateKitView } from '../games/zzz/team'
+import { computeTeammate, duplicateTeamSets, equippedDiscs, kitControlValue, type TeammateConfig, type TeammateKitView } from '../games/zzz/team'
 import { type ManualBuff, useStore } from '../state/store'
 import { AgentPicker } from './AgentPicker'
 import { equippedAgents } from '../app/evaluate'
@@ -140,6 +140,29 @@ function Teammate({ index, config, view }: { index: number; config: TeammateConf
   )
 }
 
+/** Quem do time usa o mesmo 4p de equipe: o agente em edição (discos equipados no site) e os colegas (a build que o painel usa). */
+function useDuplicateTeamSets() {
+  const state = useStore()
+  return useMemo(() => {
+    if (state.mode !== 'team') return []
+    const main = AGENT_BY_KEY[state.agentKey]
+    const members: Parameters<typeof duplicateTeamSets>[0] = []
+    const count = (agentKey: string) => {
+      const c = new Map<string, number>()
+      for (const d of equippedDiscs(agentKey, state.discs)) c.set(d.setKey, (c.get(d.setKey) ?? 0) + 1)
+      return [...c].filter(([, n]) => n >= 4).map(([k]) => k)
+    }
+    // o agente em edição: o 4p fixado nos filtros da busca ou, sem filtro, o que ele já usa
+    if (main) members.push({ name: main.name, agent: main, fourSets: state.filters.setFour ? [state.filters.setFour] : count(main.key) })
+    for (const t of state.teammates) {
+      if (!t.agentKey || t.agentKey === state.agentKey) continue
+      const info = computeTeammate(t, state.discs, state.progressByAgent[t.agentKey])
+      if (info) members.push({ name: info.agent.name, agent: info.agent, fourSets: info.fourSets })
+    }
+    return duplicateTeamSets(members)
+  }, [state.mode, state.agentKey, state.filters.setFour, state.teammates, state.discs, state.progressByAgent])
+}
+
 export function TeamPanel() {
   const mode = useStore((s) => s.mode)
   const setMode = useStore((s) => s.setMode)
@@ -147,6 +170,7 @@ export function TeamPanel() {
   const state = useStore()
   const ctx = useMemo(() => teamContext(state), [state])
   const lines = ctx.lines.filter((l) => l.source !== 'Manual')
+  const dups = useDuplicateTeamSets()
 
   return (
     <section className="section" aria-labelledby="team-title">
@@ -167,6 +191,12 @@ export function TeamPanel() {
         <>
           {teammates.map((t, i) => (
             <Teammate key={i} index={i} config={t} view={ctx.views.find((v) => v.agentKey === t.agentKey)} />
+          ))}
+          {dups.map((d) => (
+            <p key={d.setKey} className="warn" role="alert">
+              {d.members.slice(0, -1).join(', ')} e {d.members[d.members.length - 1]} usam o 4p {d.setName}, que dá bônus à equipe: o efeito não acumula, então o 4p de um deles não rende. Troque o set de um
+              deles (ou use outro 4p).
+            </p>
           ))}
           {lines.length > 0 && (
             <>

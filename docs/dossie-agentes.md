@@ -118,7 +118,7 @@ Ataque · Gelo · S-Rank · facção VictoriaHousekeepingCo · papel na rotaçã
 - **Medido (só dano):** Woodpecker Electro + Puffer Electro; mains 4: Dano Crít., ATK% · 5: PEN Ratio, ATK% · 6: ATK%, Impacto; substats Taxa Crít. 100% > ATK% 70% > Dano Crít. 69% > PEN 35%; guia/medido 100%
 - **Energia:** EX custa 40 (energy); golpes devolvem básico 10,3 · esquiva 3,8 · assistência 4,0
 - **Daze (× Impacto):** básico 5.78 · EX 6.09 · esquiva 3.42 · assistência 9.85; rotação de 30 s: 3.5 básicos, 1.5 EX, 1 esquivas, 1 assistências
-- **Na calibração (build de exemplo):** nota S (93%); Regen. 1,2/s, Impacto 93,0; EX sustentados 100%; tempo atordoado 47%; disco 4/6 do benchmark: Dano Crít./ATK%
+- **Na calibração (build de exemplo):** nota S (94%); Regen. 1,2/s, Impacto 93,0; EX sustentados 100%; tempo atordoado 47%; disco 4/6 do benchmark: Dano Crít./ATK%
 
 ## Evelyn
 
@@ -139,7 +139,7 @@ Ataque · Fogo · S-Rank · facção StarsOfLyra · papel na rotação: **DPS em
 - **Medido (só dano):** Woodpecker Electro + Puffer Electro; mains 4: Dano Crít., ATK% · 5: PEN Ratio, Fire (dano) · 6: ATK%, Impacto; substats Taxa Crít. 100% > Dano Crít. 93% > ATK% 79% > PEN 40%; guia/medido 96%
 - **Energia:** sem limite (sem dados)
 - **Daze (× Impacto):** básico 6.97 · EX 6.56 · esquiva 2.82 · assistência 7.82; rotação de 30 s: 3.5 básicos, 1.5 EX, 1 esquivas, 1 assistências
-- **Na calibração (build de exemplo):** nota S (91%); Regen. 1,2/s, Impacto 93,0; tempo atordoado 23%; disco 4/6 do benchmark: Dano Crít./ATK%
+- **Na calibração (build de exemplo):** nota S (92%); Regen. 1,2/s, Impacto 93,0; tempo atordoado 23%; disco 4/6 do benchmark: Dano Crít./ATK%
 
 ## Harumasa
 
@@ -287,7 +287,7 @@ Ataque · Vento · S-Rank · facção CriminalInvestigationSpecialResponseTeam �
 - **Medido (só dano):** Woodpecker Electro + Puffer Electro; mains 4: Taxa Crít., Dano Crít. · 5: PEN Ratio, Wind (dano) · 6: ATK%, Impacto; substats Taxa Crít. 100% > Dano Crít. 79% > ATK% 58% > PEN 33%; guia/medido 100%
 - **Energia:** EX custa 40 (energy); golpes devolvem básico 12,5 · esquiva 3,2 · assistência 3,0; marcas: optional_hold_drain, special_resource_flow
 - **Daze (× Impacto):** básico 4.43 · EX 5.54 · esquiva 3.17 · assistência 7.75; rotação de 30 s: 3.5 básicos, 1.5 EX, 1 esquivas, 1 assistências
-- **Na calibração (build de exemplo):** nota S (94%); Regen. 1,2/s, Impacto 94,0; EX sustentados 100%; tempo atordoado 21%; disco 4/6 do benchmark: Taxa Crít./ATK%
+- **Na calibração (build de exemplo):** nota S+ (96%); Regen. 1,2/s, Impacto 94,0; EX sustentados 100%; tempo atordoado 21%; disco 4/6 do benchmark: Taxa Crít./ATK%
 
 ## Sigrid
 
