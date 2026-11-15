@@ -968,7 +968,7 @@ Atordoamento · Físico · A-Rank · facção SonsOfCalydon · papel na rotaçã
 - **Medido (só dano):** Woodpecker Electro + Fanged Metal; mains 4: Taxa Crít., ATK% · 5: Physical (dano), PEN Ratio · 6: ATK%, Regen.; substats Dano Crít. 100% > ATK% 94% > Taxa Crít. 84% > ATK 46%; guia/medido 74%
 - **Energia:** EX custa 60 (energy); golpes devolvem básico 13,2 · esquiva 3,1 · assistência 3,1; marcas: evasive_assist_no_daze, offfield_aftershock
 - **Daze (× Impacto):** básico 3.58 · EX 3.18 · esquiva 2.69 · assistência 3.98; rotação de 30 s: 0 básicos, 1 EX, 0 esquivas, 1.5 assistências
-- **Na calibração (build de exemplo):** nota S+ (100%); Regen. 1,2/s, Impacto 189,0; EX sustentados 68%; tempo atordoado 29%; disco 4/6 do benchmark: Taxa Crít./Impacto
+- **Na calibração (build de exemplo):** nota SS (100%); Regen. 1,2/s, Impacto 189,0; EX sustentados 68%; tempo atordoado 29%; disco 4/6 do benchmark: Taxa Crít./Impacto
 
 ## Qingyi
 
