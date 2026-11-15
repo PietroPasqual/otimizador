@@ -107,6 +107,36 @@ export function App() {
   const abortRef = useRef<AbortController | null>(null)
   const topbarRef = useRef<HTMLElement>(null)
 
+  // menu lateral aberto ou só com ícones, como no Fribbels; a escolha fica salva no navegador
+  const [navCollapsed, setNavCollapsed] = useState(() => {
+    try {
+      return localStorage.getItem('nav:collapsed') === '1'
+    } catch {
+      return false
+    }
+  })
+  const toggleNav = () =>
+    setNavCollapsed((c) => {
+      try {
+        localStorage.setItem('nav:collapsed', c ? '0' : '1')
+      } catch {
+        /* sem armazenamento: só não lembra */
+      }
+      return !c
+    })
+  const toggleNavRef = useRef(toggleNav)
+  toggleNavRef.current = toggleNav
+  useEffect(() => {
+    const onKey = (e: KeyboardEvent) => {
+      if ((e.ctrlKey || e.metaKey) && !e.shiftKey && !e.altKey && e.key.toLowerCase() === 'b') {
+        e.preventDefault()
+        toggleNavRef.current()
+      }
+    }
+    window.addEventListener('keydown', onKey)
+    return () => window.removeEventListener('keydown', onKey)
+  }, [])
+
   // a altura da barra de topo vira variável de CSS: o que fica preso logo abaixo dela (canais, resultados) usa esse valor
   useEffect(() => {
     const el = topbarRef.current
@@ -224,8 +254,20 @@ export function App() {
   const pct = progress && progress.tasksTotal ? Math.round((progress.tasksDone / progress.tasksTotal) * 100) : 0
 
   return (
-    <div className="shell">
+    <div className={`shell${navCollapsed ? ' nav-collapsed' : ''}`}>
       <aside className="sidenav" aria-label="Navegação">
+        <button
+          type="button"
+          className="snav-toggle"
+          onClick={toggleNav}
+          aria-expanded={!navCollapsed}
+          aria-label={navCollapsed ? 'Abrir o menu' : 'Fechar o menu'}
+          title={`${navCollapsed ? 'Abrir' : 'Fechar'} o menu (Ctrl+B)`}
+        >
+          <svg viewBox="0 0 24 24" aria-hidden>
+            <path d="M15 5l-7 7 7 7" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round" />
+          </svg>
+        </button>
         <div className="brand">
           <BrandMark />
           <p className="wordmark" aria-label="ZZZ Optimizer">
@@ -240,15 +282,23 @@ export function App() {
         <nav className="snav" aria-label="Seções">
           {NAV.map((n) => (
             <div key={n.id} className="snav-group">
-              <button type="button" className="snav-item" aria-current={view === n.id ? 'page' : undefined} onClick={() => setView(n.id)}>
+              <button type="button" className="snav-item" aria-current={view === n.id ? 'page' : undefined} onClick={() => setView(n.id)} title={navCollapsed ? n.label : undefined}>
                 {n.icon}
                 <span>{n.label}</span>
               </button>
-              {n.id === 'optimizer' && view === 'optimizer' && <ChannelNav variant="side" channels={CHANNELS} />}
+              {n.id === 'optimizer' && view === 'optimizer' && !navCollapsed && <ChannelNav variant="side" channels={CHANNELS} />}
             </div>
           ))}
         </nav>
-        <button type="button" className={`account${discCount ? '' : ' is-empty'}`} onClick={goToInventory} title="Ir para o inventário">
+        <button
+          type="button"
+          className={`account${discCount ? '' : ' is-empty'}`}
+          onClick={goToInventory}
+          title={navCollapsed ? `${profile?.nickname ?? 'Conta'} · ${fmtInt(discCount)} discos` : 'Ir para o inventário'}
+        >
+          <span className="account-dot" aria-hidden>
+            {(profile?.nickname || 'P').slice(0, 1).toUpperCase()}
+          </span>
           <span className="account-label">Conta</span>
           {profile ? (
             <b>

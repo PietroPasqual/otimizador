@@ -142,7 +142,7 @@ function Roster({ evals, selected, onSelect }: { evals: RosterEntry[]; selected:
   )
 }
 
-function Portrait({ ev, onPrev, onNext }: { ev: Evaluation; onPrev?: () => void; onNext?: () => void }) {
+function Portrait({ ev, onPrev, onNext, roster }: { ev: Evaluation; onPrev?: () => void; onNext?: () => void; roster?: string[] }) {
   const agent = AGENT_BY_KEY[ev.agentKey]
   const setWengine = useStore((s) => s.setWengine)
   const wengine = ev.wengineKey ? WENGINE_BY_KEY[ev.wengineKey] : null
@@ -185,6 +185,11 @@ function Portrait({ ev, onPrev, onNext }: { ev: Evaluation; onPrev?: () => void;
         </p>
         <h2 className="sc-name">{agent.name}</h2>
         <p className="sc-level">{prog.agent}</p>
+        {roster && roster.length > 1 && (
+          <p className="sc-pos" aria-hidden data-pos={`${Math.max(0, roster.indexOf(ev.agentKey)) + 1} de ${roster.length} · deslize o retrato`}>
+            {Math.max(0, roster.indexOf(ev.agentKey)) + 1}/{roster.length} · ← → troca de agente
+          </p>
+        )}
         <div className="sc-wengine">
           {wengine ? (
             <WengineIcon wengineKey={wengine.key} size={52} />
@@ -196,6 +201,44 @@ function Portrait({ ev, onPrev, onNext }: { ev: Evaluation; onPrev?: () => void;
             <ProgressPicker agentKey={ev.agentKey} compact />
           </div>
         </div>
+      </div>
+      <HeroGrade ev={ev} />
+    </div>
+  )
+}
+
+/** Nota da build no cabeçalho do agente: selo, porcentagem e a régua até 200% (o detalhe fica no painel da nota). */
+function HeroGrade({ ev }: { ev: Evaluation }) {
+  const s = ev.score
+  if (!s) return null
+  const overall = ev.composite?.overall ?? s.normalized
+  const grade = ev.composite?.grade ?? s.grade
+  return (
+    <div className="sc-hero-grade">
+      <GradeBadge grade={grade} size="l" />
+      <div className="sc-hero-pct">
+        <p className="sc-grade-title">Nota da build</p>
+        <p className="sc-grade-pct">{fmtPct(overall)}</p>
+        <div
+          className={`meter${overall >= 1 ? ' over' : ''}`}
+          role="img"
+          aria-label={`Nota ${grade}: ${fmtPct(overall)}, onde 100% é a build forte de referência e 200% a perfeita`}
+        >
+          <div style={{ width: `${Math.min(100, (overall / METER_MAX) * 100)}%` }} />
+          {BUILD_GRADES.filter(([t]) => t <= METER_MAX).map(([t, g]) => (
+            <i key={g} className={t === 1 ? 'ref' : undefined} style={{ left: `${(t / METER_MAX) * 100}%` }} />
+          ))}
+        </div>
+        <div className="meter-scale" aria-hidden>
+          <span>0%</span>
+          <span>100% forte</span>
+          <span>200% perfeita</span>
+        </div>
+        {!s.verified && (
+          <p className="sc-unverified" title="Discos fora do UID: a faixa máxima, PHAETHON, só vale para discos trazidos do jogo pelo UID.">
+            discos não verificados
+          </p>
+        )}
       </div>
     </div>
   )
@@ -234,7 +277,12 @@ function StatsPanel({ ev }: { ev: Evaluation }) {
   const up = (comb: number, init: number) => comb > init + 1e-6 * Math.max(1, Math.abs(init))
   return (
     <div className="sc-stats">
-      <h3>Stats</h3>
+      <h3>
+        Stats{' '}
+        <span className="info" title="Ficha: nível 60, núcleo F, discos e W-Engine. Combate (↑): com passivas, mindscape, refino, sets e o time de referência.">
+          ?
+        </span>
+      </h3>
       <table className="stat-table">
         <thead>
           <tr>
@@ -276,7 +324,6 @@ function StatsPanel({ ev }: { ev: Evaluation }) {
           ))}
         </tbody>
       </table>
-      <p className="hint">Ficha: nível 60, núcleo F, discos e W-Engine. Combate (↑): com passivas, mindscape, refino, sets e o time de referência.</p>
       {ev.score && (
         <div className="sc-sets">
           <span className="muted">Sets</span>
@@ -401,35 +448,9 @@ function ScorePanel({ ev, onEdit }: { ev: Evaluation; onEdit: () => void }) {
   const s = ev.score
   if (!s) return null
   const c = ev.composite
-  const overall = c?.overall ?? s.normalized
-  const grade = c?.grade ?? s.grade
   return (
     <div className="sc-score">
-      <div className="sc-grade">
-        <GradeBadge grade={grade} size="l" />
-        <div>
-          <p className="sc-grade-title">Nota da build</p>
-          <p className="sc-grade-pct">{fmtPct(overall)}</p>
-          <p className="hint" style={{ margin: 0 }}>
-            100% = forte e realista · 200% = perfeita
-          </p>
-        </div>
-      </div>
-      <div
-        className={`meter${overall >= 1 ? ' over' : ''}`}
-        role="img"
-        aria-label={`Nota ${grade}: ${fmtPct(overall)}, onde 100% é a build forte de referência e 200% a perfeita`}
-      >
-        <div style={{ width: `${Math.min(100, (overall / METER_MAX) * 100)}%` }} />
-        {BUILD_GRADES.filter(([t]) => t <= METER_MAX).map(([t, g]) => (
-          <i key={g} className={t === 1 ? 'ref' : undefined} style={{ left: `${(t / METER_MAX) * 100}%` }} />
-        ))}
-      </div>
-      <div className="meter-scale" aria-hidden>
-        <span>0%</span>
-        <span>100% · forte</span>
-        <span>200% · perfeita</span>
-      </div>
+      <h3>Como a nota se forma</h3>
       {c && <AxesPanel ev={ev} />}
       {ev.teamValue && (
         <p className="hint">
@@ -466,9 +487,6 @@ function ScorePanel({ ev, onEdit }: { ev: Evaluation; onEdit: () => void }) {
           <dd>{fmtOne(s.critValue * 100)}</dd>
         </div>
       </dl>
-      {!s.verified && (
-        <p className="hint">Discos não verificados (fora do UID): a faixa máxima, PHAETHON, só vale para discos importados do jogo pelo UID.</p>
-      )}
       {s.missingSlots.length > 0 && <p className="warn">Faltam discos nos slots {s.missingSlots.join(', ')}: a nota conta esses slots como vazios.</p>}
       <p className="hint">
         Combo de {ev.rowCount} {ev.rowCount === 1 ? 'golpe' : 'golpes'}
@@ -1188,7 +1206,7 @@ export function BuildsPage({ onOptimize }: { onOptimize: () => void }) {
       </aside>
       <main className={`showcase${pending ? ' stale' : ''}`} style={{ ['--accent' as string]: accent }} aria-live="polite" aria-busy={pending}>
         <div className="sc-top">
-          <Portrait ev={ev} onPrev={roster.length > 1 ? () => step(-1) : undefined} onNext={roster.length > 1 ? () => step(1) : undefined} />
+          <Portrait ev={ev} roster={roster} onPrev={roster.length > 1 ? () => step(-1) : undefined} onNext={roster.length > 1 ? () => step(1) : undefined} />
           {ev.detail ? (
             <>
               <StatsPanel ev={ev} />

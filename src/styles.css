@@ -1224,16 +1224,6 @@ details.disclosure > summary {
   margin: 0;
 }
 
-.sc-grade {
-  display: flex;
-  align-items: center;
-  gap: 16px;
-}
-
-.sc-grade p {
-  margin: 0;
-}
-
 .sc-grade-title {
   color: var(--ink-2);
   font-size: 13px;
@@ -7442,4 +7432,479 @@ textarea {
 
 .es-steps li {
   border-width: 1px;
+}
+
+/* ==========================================================================
+   Menu lateral que fecha (só ícones) e abre, como no Fribbels
+   ========================================================================== */
+.shell {
+  transition: grid-template-columns 0.18s ease;
+}
+
+.shell.nav-collapsed {
+  --side-w: 64px;
+}
+
+.sidenav {
+  position: sticky;
+}
+
+.snav-toggle {
+  position: absolute;
+  top: 22px;
+  right: -1px;
+  z-index: 2;
+  display: grid;
+  place-items: center;
+  width: 22px;
+  height: 26px;
+  padding: 0;
+  border: 1px solid var(--line-2);
+  border-right: 0;
+  border-radius: 7px 0 0 7px;
+  background: var(--panel-2);
+  color: var(--ink-3);
+  cursor: pointer;
+}
+
+.snav-toggle svg {
+  width: 13px;
+  height: 13px;
+  transition: transform 0.18s ease;
+}
+
+.snav-toggle:hover {
+  color: var(--label);
+}
+
+.nav-collapsed .snav-toggle {
+  position: static;
+  align-self: center;
+  width: 32px;
+  height: 28px;
+  border: 1px solid var(--line-2);
+  border-radius: 7px;
+  order: -1;
+}
+
+.nav-collapsed .snav-toggle svg {
+  transform: rotate(180deg);
+}
+
+.account-dot {
+  display: none;
+}
+
+.nav-collapsed .sidenav {
+  padding: 14px 8px;
+  align-items: center;
+  overflow-x: hidden;
+}
+
+.nav-collapsed .brand {
+  padding: 0;
+  justify-content: center;
+}
+
+.nav-collapsed .sidenav .wordmark,
+.nav-collapsed .snav-item span,
+.nav-collapsed .account-label,
+.nav-collapsed .account b,
+.nav-collapsed .account-stats,
+.nav-collapsed .sidenav-foot {
+  display: none;
+}
+
+.nav-collapsed .snav {
+  width: 100%;
+}
+
+.nav-collapsed .snav-item {
+  justify-content: center;
+  padding: 10px 0;
+}
+
+.nav-collapsed .snav-item svg {
+  width: 19px;
+  height: 19px;
+}
+
+.nav-collapsed .snav-item[aria-current='page']::before {
+  left: -8px;
+}
+
+.nav-collapsed .account {
+  width: 40px;
+  height: 40px;
+  padding: 0;
+  display: grid;
+  place-items: center;
+  border-radius: 50%;
+}
+
+.nav-collapsed .account-dot {
+  display: block;
+  color: var(--label);
+  font: italic 900 18px/1 var(--display);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .shell,
+  .snav-toggle svg {
+    transition: none;
+  }
+}
+
+/* ==========================================================================
+   Avaliar builds compacto: cabeçalho do agente em faixa (retrato, nome, W-Engine e nota),
+   stats e detalhe da nota lado a lado, discos numa fileira só em telas largas.
+   ========================================================================== */
+.showcase {
+  container: showcase / inline-size;
+}
+
+.builds {
+  gap: 14px;
+}
+
+@media (min-width: 981px) {
+  .builds {
+    grid-template-columns: minmax(0, 250px) minmax(0, 1fr);
+  }
+}
+
+/* lista de agentes mais densa */
+.roster {
+  gap: 4px;
+}
+
+.roster-item {
+  padding: 3px 8px 3px 3px;
+  min-height: 0;
+}
+
+.roster-item .art-agent {
+  width: 36px !important;
+  height: 36px !important;
+}
+
+.roster-avatar .roster-el {
+  transform: scale(0.85);
+}
+
+.sc-top,
+.showcase .sc-top {
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1.2fr);
+  gap: 12px;
+}
+
+/* faixa do agente */
+.sc-portrait {
+  grid-column: 1 / -1;
+  grid-row: auto !important;
+  min-height: 0 !important;
+  height: auto;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: stretch;
+  padding: 0;
+  overflow: hidden;
+}
+
+.sc-portrait-img {
+  inset: 0 0 0 auto !important;
+  left: auto !important;
+  width: min(46%, 420px) !important;
+  height: 100% !important;
+  object-fit: cover;
+  object-position: 50% 14% !important;
+  mask-image: linear-gradient(90deg, transparent, #000 35%, #000 75%, transparent);
+  -webkit-mask-image: linear-gradient(90deg, transparent, #000 35%, #000 75%, transparent);
+  right: 220px !important;
+}
+
+.sc-portrait::before {
+  content: none;
+}
+
+.sc-portrait-info {
+  padding: 14px 16px !important;
+  background: none !important;
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  grid-template-areas:
+    'tags tags'
+    'name name'
+    'level pos'
+    'we we';
+  align-content: center;
+  gap: 4px 12px;
+  max-width: 560px;
+}
+
+.sc-tags {
+  grid-area: tags;
+  margin: 0 !important;
+}
+
+.sc-name {
+  grid-area: name;
+  margin: 0;
+  font-size: clamp(32px, 4.2vw, 48px) !important;
+  line-height: 0.95 !important;
+}
+
+.sc-level {
+  grid-area: level;
+  justify-self: start;
+  margin: 2px 0 0 !important;
+}
+
+.sc-pos {
+  grid-area: pos;
+  align-self: center;
+  margin: 2px 0 0;
+  color: var(--ink-3);
+  font-size: 11.5px;
+}
+
+.sc-wengine {
+  grid-area: we;
+  margin-top: 8px !important;
+  display: grid;
+  grid-template-columns: 44px minmax(0, 1fr);
+  align-items: end;
+  gap: 10px;
+}
+
+.sc-wengine .art-wengine {
+  width: 44px !important;
+  height: 44px !important;
+}
+
+.sc-wengine-pick {
+  display: grid;
+  grid-template-columns: minmax(0, 1.6fr) minmax(0, 1fr);
+  gap: 8px;
+  align-items: end;
+}
+
+.sc-wengine-pick .progress-pick {
+  margin: 0;
+}
+
+.sc-nav {
+  position: absolute;
+  top: auto !important;
+  left: auto !important;
+  bottom: 12px;
+  right: 232px;
+}
+
+/* nota no lado direito da faixa */
+.sc-hero-grade {
+  position: relative;
+  z-index: 3;
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  width: 220px;
+  padding: 14px 16px;
+  border-left: 1px solid var(--line);
+  background: color-mix(in srgb, var(--panel) 92%, transparent);
+}
+
+.sc-hero-grade .grade-l {
+  flex: none;
+  width: 64px;
+  height: 64px;
+  font-size: 26px;
+}
+
+.sc-hero-pct {
+  min-width: 0;
+  flex: 1;
+}
+
+.sc-hero-pct .sc-grade-title {
+  margin: 0;
+  color: var(--ink-3);
+  font-size: 11.5px;
+}
+
+.sc-hero-pct .sc-grade-pct {
+  margin: 0 0 6px;
+  font: italic 900 30px/1 var(--display);
+}
+
+.sc-hero-pct .meter {
+  height: 6px;
+  margin: 0;
+}
+
+.sc-hero-pct .meter-scale {
+  margin: 3px 0 0;
+  font-size: 9.5px;
+  letter-spacing: 0.02em;
+}
+
+.sc-unverified {
+  margin: 4px 0 0;
+  color: var(--ink-3);
+  font-size: 11px;
+  cursor: help;
+  text-decoration: underline dotted;
+}
+
+/* stats e nota: mais densos */
+.sc-stats,
+.sc-score {
+  padding: 12px 14px;
+}
+
+.sc-stats h3,
+.sc-score h3 {
+  margin: 0 0 8px;
+}
+
+.info {
+  display: inline-grid;
+  place-items: center;
+  width: 16px;
+  height: 16px;
+  border-radius: 50%;
+  border: 1px solid var(--line-2);
+  color: var(--ink-3);
+  font-size: 10.5px;
+  font-weight: 700;
+  vertical-align: 2px;
+  cursor: help;
+}
+
+.stat-table th,
+.stat-table td {
+  padding-top: 3px !important;
+  padding-bottom: 3px !important;
+  font-size: 13px;
+}
+
+.stat-table thead th {
+  font-size: 10.5px;
+}
+
+.sc-sets {
+  margin-top: 10px !important;
+  padding-top: 10px !important;
+}
+
+.sc-kpis {
+  grid-template-columns: repeat(3, minmax(0, 1fr)) !important;
+  gap: 6px !important;
+}
+
+.sc-kpis > div {
+  padding: 6px 8px !important;
+}
+
+.sc-kpis dd {
+  font-size: 17px !important;
+}
+
+.axis-list {
+  gap: 6px !important;
+}
+
+/* discos: 6 numa fileira quando cabem */
+.sc-discs {
+  gap: 10px;
+}
+
+@container showcase (min-width: 1180px) {
+  .sc-discs {
+    grid-template-columns: repeat(6, minmax(0, 1fr));
+  }
+
+  .sc-discs .dcard {
+    padding: 10px;
+  }
+
+  .sc-discs .dcard footer {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 2px;
+  }
+}
+
+@container showcase (max-width: 760px) {
+  .sc-top,
+  .showcase .sc-top {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .sc-portrait {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .sc-portrait-img {
+    right: 0 !important;
+    width: 62% !important;
+  }
+
+  .sc-portrait-info {
+    padding-top: 56px !important;
+  }
+
+  .sc-nav {
+    top: 12px !important;
+    left: 12px !important;
+    right: auto;
+    bottom: auto;
+  }
+
+  .sc-hero-grade {
+    width: auto;
+    border-left: 0;
+    border-top: 1px solid var(--line);
+  }
+
+  .sc-wengine-pick {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+.main {
+  max-width: 1760px;
+}
+
+/* texto e seletores do cabeçalho do agente sobre um fundo escuro, sem disputar com a arte */
+.sc-portrait-info {
+  position: relative;
+  z-index: 3;
+  background: linear-gradient(90deg, var(--panel) 0, color-mix(in srgb, var(--panel) 92%, transparent) 70%, transparent) !important;
+  max-width: 600px;
+  padding-right: 40px !important;
+}
+
+.sc-hero-pct .meter-scale {
+  display: none;
+}
+
+@container showcase (max-width: 760px) {
+  .sc-portrait-info {
+    max-width: none;
+    padding-right: 16px !important;
+    background: linear-gradient(180deg, transparent 0, color-mix(in srgb, var(--panel) 85%, transparent) 40%, var(--panel)) !important;
+  }
+}
+
+/* sem teclado (celular), a dica das setas não serve: fica só a posição na lista */
+@media (hover: none) {
+  .sc-pos {
+    font-size: 0;
+  }
+
+  .sc-pos::before {
+    content: attr(data-pos);
+    font-size: 11.5px;
+  }
 }

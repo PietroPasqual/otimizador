@@ -143,7 +143,9 @@ Genshin e Star Rail podem entrar como novos pacotes sem mexer no solver.
 - **Imagens** de agentes, W-Engines e sets (WebP em `public/zzz/`, cerca de 4,6 MB).
 - **Layout no estilo do Fribbels, com as cores ZZZ**: menu lateral fixo com as três páginas (e os painéis do otimizador
   como subitens), cabeçalho de página, painéis planos e densos e o ranking em tabela como padrão. No celular, barra fina
-  em cima e navegação embaixo.
+  em cima e navegação embaixo. O menu lateral fecha (só ícones) e abre no botão ao lado da marca ou com Ctrl+B, e a
+  escolha fica salva. Em Avaliar builds, o agente aparece numa faixa com retrato, W-Engine, mindscape/refino e a nota;
+  stats e o detalhe da nota ficam lado a lado e, em telas largas, os seis discos numa fileira só.
 - **Discos só pelo UID**: a busca por UID é a única forma de trazer discos (sem arquivo, colar JSON ou inventário de
   exemplo na tela; o gerador de exemplo em `src/games/zzz/sampleBuilds.ts` fica só para os testes).
 - **Agente + W-Engine** no nível 60 com núcleo F, a partir dos dados do jogo (62 agentes, 103 W-Engines, 30 sets).
