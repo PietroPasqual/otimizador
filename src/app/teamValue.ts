@@ -2,7 +2,7 @@ import { aftershockRowsOf } from '../games/zzz/aftershock'
 import { F } from '../games/zzz/calc'
 import { AGENT_BY_KEY, defaultWengineFor } from '../games/zzz/data'
 import { recommendedFor } from '../games/zzz/kit'
-import type { StatKey } from '../games/zzz/layout'
+import { IDX, type StatKey } from '../games/zzz/layout'
 import { describeDiscs, prepareZzz } from '../games/zzz/problem'
 import { benchmarkReference, makeFullEvaluator } from '../games/zzz/score'
 import { SET_BY_KEY } from '../games/zzz/sets'
@@ -100,27 +100,71 @@ function scenarioFor(state: AppState, agentKey: string, carryKey: string, otherK
   }
 }
 
-let rowId = 0
 
 /**
- * Dano de Aftershock fora de campo do agente na sua build e na de benchmark, pelos stats dele (as linhas do aftershock.json, nunca o combo
- * on-field, que é dano do próprio agente e não entra no Valor no time). Solo e sem buffs de time, igual nas duas pontas, então só a build muda.
+ * O cenário do Aftershock fora de campo do agente: as linhas do aftershock.json (nunca o combo on-field, que é dano do próprio agente) com os
+ * stats dele em solo e sem buffs de time, iguais para a build avaliada e a de benchmark. A build de benchmark é a do combo completo (a mesma de
+ * `benchStatsFor` e do resto do Valor no time), não uma otimizada só para o Aftershock. null se o agente não tem Aftershock.
  */
-function offFieldDamage(state: AppState, agentKey: string, wengineKey: string, discs: Disc[], progress?: AppState['progressByAgent'][string]): { player: number; bench: number } | null {
+function offFieldScenario(state: AppState, agentKey: string, wengineKey: string, progress?: AppState['progressByAgent'][string]) {
   const rows = aftershockRowsOf(agentKey, () => `off-${rowId++}`)
   if (!rows.length) return null
   const solo: AppState = { ...state, mode: 'solo', manualBuffs: [], enemy: benchEnemy(state), progressByAgent: progress ? { ...state.progressByAgent, [agentKey]: progress } : state.progressByAgent }
   const base = { ...stateFor(solo, agentKey), wengineKey }
   const s = { ...base, rowsByAgent: { ...base.rowsByAgent, [agentKey]: rows } }
   const prep = prepareZzz({ ...buildInput(s, teamContext(s)), discs: [] })
-  const player = describeDiscs(prep, discs).total
-  // a build de benchmark é a do combo completo (a mesma de benchStatsFor e do resto do Valor no time), não uma otimizada só para o Aftershock
   const whole = prepareZzz({ ...buildInput(base, teamContext(base)), discs: [] })
   const { full } = benchmarkReference(whole, recommendedFor(agentKey))
   const evalOff = makeFullEvaluator(prep.config)
-  const bench = evalOff(Float64Array.from(prep.config.constants, (c, i) => c + (full[i] - whole.config.constants[i])))
+  /** Vetor de stats em `f` (0 a 1) do caminho entre os stats base e a build de benchmark. */
+  const at = (f: number) => Float64Array.from(prep.config.constants, (c, i) => c + f * (full[i] - whole.config.constants[i]))
+  return { prep, evalOff, at }
+}
+
+/** Dano de Aftershock fora de campo do agente na sua build e na de benchmark (os dois lados da comparação do Valor no time). */
+function offFieldDamage(state: AppState, agentKey: string, wengineKey: string, discs: Disc[], progress?: AppState['progressByAgent'][string]): { player: number; bench: number } | null {
+  const sc = offFieldScenario(state, agentKey, wengineKey, progress)
+  if (!sc) return null
+  const player = describeDiscs(sc.prep, discs).total
+  const bench = sc.evalOff(sc.at(1))
   return player > 0 || bench > 0 ? { player, bench } : null
 }
+
+/** Stat final do agente, o stat em combate (fixo) que o move sem passar por conversões e o tamanho do passo da diferença finita. */
+const OFF_STEPS: { f: number; stat: FinalStat; raw: StatKey; step: number }[] = [
+  { f: F.atk, stat: 'atk', raw: 'c_atk', step: 100 },
+  { f: F.hp, stat: 'hp', raw: 'c_hp', step: 500 },
+  { f: F.def, stat: 'def', raw: 'c_def', step: 50 },
+  { f: F.crit_, stat: 'crit_', raw: 'c_crit_', step: 0.02 },
+  { f: F.crit_dmg_, stat: 'crit_dmg_', raw: 'c_crit_dmg_', step: 0.04 },
+  { f: F.pen_, stat: 'pen_', raw: 'c_pen_', step: 0.02 },
+  { f: F.anomProf, stat: 'anomProf', raw: 'c_anomProf', step: 20 },
+  { f: F.anomMas, stat: 'anomMas', raw: 'c_anomMas', step: 20 },
+  { f: F.impact, stat: 'impact', raw: 'c_impact', step: 10 },
+]
+
+/**
+ * Quanto cada stat final do agente rende de dano de Aftershock fora de campo (diferenças finitas a 60%, 85% e 100% da build de benchmark, como
+ * os pesos do dano ao atacante, para não parar num teto como o de 100% de Taxa Crít.). Mesma unidade (dano na rotação) que os pesos do atacante,
+ * então os dois somam, como `player` soma os dois danos.
+ */
+function offFieldWeights(state: AppState, agentKey: string, wengineKey: string, progress?: AppState['progressByAgent'][string]): Map<number, { stat: FinalStat; w: number }> {
+  const out = new Map<number, { stat: FinalStat; w: number }>()
+  const sc = offFieldScenario(state, agentKey, wengineKey, progress)
+  if (!sc) return out
+  for (const f of [0.6, 0.85, 1]) {
+    const v0 = sc.evalOff(sc.at(f))
+    for (const o of OFF_STEPS) {
+      const v = sc.at(f)
+      v[IDX[o.raw]] += o.step
+      const g = Math.max(0, (sc.evalOff(v) - v0) / o.step) / 3
+      if (g > 0) out.set(o.f, { stat: o.stat, w: (out.get(o.f)?.w ?? 0) + g })
+    }
+  }
+  return out
+}
+
+let rowId = 0
 
 /** Valor do agente no time com os discos equipados dele; null se o agente não é de suporte, atordoamento ou defesa ou não dá buff relevante. */
 export function teamValue(state: AppState, agentKey: string, discs: Disc[], forced?: { carry: string; other: string | null }): TeamValue | null {
@@ -175,14 +219,14 @@ export function teamValue(state: AppState, agentKey: string, discs: Disc[], forc
  * diferenças finitas em torno da build de benchmark (a 60%, 85% e 100% dos stats dela, para não parar num teto do kit, como o ATK
  * que a Astra Yao dá até 1.200). Pesos negativos viram 0. Não vê o 4p de time (Astral Voice etc.): quem trata disso é a busca.
  */
-export function teamValueWeights(state: AppState, agentKey: string): { carryKey: string; weights: { f: number; stat: FinalStat; w: number }[] } | null {
+export function teamValueWeights(state: AppState, agentKey: string, opts: { offField?: boolean } = {}): { carryKey: string; weights: { f: number; stat: FinalStat; w: number }[] } | null {
   const agent = AGENT_BY_KEY[agentKey]
   if (!agent || !TEAM_VALUE_SPECIALTIES.includes(agent.specialty)) return null
   const mates = carryAndOther(state, agentKey)
   if (!mates) return null
   const prog = state.progressByAgent[agentKey]
   const wengineKey = state.wengineByAgent[agentKey] ?? defaultWengineFor(agent)
-  const key = JSON.stringify(['w', agentKey, mates, prog?.mindscape ?? 0, prog?.wenginePhase ?? 1, wengineKey, state.anomalyRotation, state.stunModel, state.stunBar, state.stunWindow])
+  const key = JSON.stringify(['w', opts.offField !== false, agentKey, mates, prog?.mindscape ?? 0, prog?.wenginePhase ?? 1, wengineKey, state.anomalyRotation, state.stunModel, state.stunBar, state.stunWindow])
   if (weightsCache.has(key)) return weightsCache.get(key)!
   const sc = scenarioFor(state, agentKey, mates.carryKey, mates.otherKey)
   const bench = benchStatsFor(state, agentKey, wengineKey, prog)
@@ -210,7 +254,11 @@ export function teamValueWeights(state: AppState, agentKey: string): { carryKey:
     anomMas: { f: F.anomMas, stat: 'anomMas' },
     impact: { f: F.impact, stat: 'impact' },
   }
-  const weights = keys.flatMap((k) => (map[k] && acc[k] > 0 ? [{ ...map[k]!, w: acc[k] }] : []))
+  // + o Aftershock do próprio agente (Trigger, Pulchra, Ju Fufu): a etapa 2 já o soma em `player`, e sem ele aqui a etapa 1 nem acharia builds ofensivas
+  const merged = new Map<number, { stat: FinalStat; w: number }>()
+  for (const k of keys) if (map[k] && acc[k] > 0) merged.set(map[k]!.f, { stat: map[k]!.stat, w: (merged.get(map[k]!.f)?.w ?? 0) + acc[k] })
+  for (const [f, x] of opts.offField === false ? [] : offFieldWeights(state, agentKey, wengineKey, prog)) merged.set(f, { stat: x.stat, w: (merged.get(f)?.w ?? 0) + x.w })
+  const weights = [...merged].map(([f, x]) => ({ f, stat: x.stat, w: x.w }))
   const out = weights.length ? { carryKey: mates.carryKey, weights } : null
   weightsCache.set(key, out)
   return out

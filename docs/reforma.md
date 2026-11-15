@@ -104,6 +104,12 @@ Só entram agentes de suporte, atordoamento e defesa: dos cinco com dados, **Tri
 
 Efeito (build de teste ATK/Crít. contra sem substats, Valor no time = `ofBench`): antes as duas davam o mesmo número em Trigger (0,707) e Pulchra (0,127), ou seja, o investimento ofensivo era invisível; agora Trigger 0,771 / 0,678, Pulchra 0,220 / 0,155, Ju Fufu 0,786 / 0,586. A Trigger de referência fica igual (nota 101,0 → 101,1; ofBench 1,000 → 1,001).
 
-Limites: o dano de Aftershock de um colega no time continua fora do dano do atacante (só o do próprio agente avaliado entra); os pesos do objetivo substituto da busca por Valor no time não incluem o Aftershock (a etapa 2, exata, inclui).
+Limites: o dano de Aftershock de um colega no time continua fora do dano do atacante (só o do próprio agente avaliado entra); os pesos do objetivo substituto da busca por Valor no time passaram a incluir o Aftershock do próprio agente (próxima seção).
 
 Calibração (`npm run calibration`, build de exemplo de qualidade 0,6, 62 agentes): só os três agentes com Aftershock mudam; os outros 59, inclusive todos os suportes puros, ficam idênticos. Trigger 97,8% → 98,3% (S+), Ju Fufu 97,4% → 97,3% (S+), Pulchra 99,9% → 100,4% (S+ → **SS**, e 99,9% → 100,3% no "depois"). Eixo "Valor no time" da Pulchra e da Trigger sobe um pouco porque a build de exemplo (montada pelo dano) tem ATK e Crít. que agora contam. `calibracao.md` e `dossie-agentes.*` regerados.
+
+## Aftershock nos pesos da etapa 1 da busca por Valor no time
+
+Os pesos do objetivo substituto (`teamValueWeights`) somam ao peso do dano ao atacante o peso do dano de Aftershock do próprio agente (`offFieldWeights`: diferença finita das linhas do `aftershock.json` por stat final, a 60%, 85% e 100% da build de benchmark, movendo o stat em combate fixo correspondente). Mesma unidade (dano na rotação) dos pesos do atacante, como `player` soma os dois danos. Sem isso a etapa 1 podia nem trazer builds ofensivas de Trigger, Pulchra e Ju Fufu para a etapa 2.
+
+Medido (correlação entre Σ peso·stat e o Valor no time exato em 40 builds de amostra): Pulchra 0,45 → 0,90, Trigger 0,74 → 0,77, Ju Fufu 0,71 → 0,70 (ruído); agentes sem Aftershock idênticos. A nota do avaliador não muda (`npm run calibration` sem diferença nos docs): só a busca usa os pesos.
