@@ -41,6 +41,9 @@ export type View = 'builds' | 'optimizer' | 'discs'
 export interface ImportedProfile {
   uid: string
   nickname: string
+  /** Foto de perfil e nível do Inter-Knot (vêm do UID). */
+  profileId?: string | null
+  level?: number | null
   fetchedAt: number
   agents: string[]
   /** Progresso real da conta por agente (aviso na tela; não entra na nota). */
@@ -290,7 +293,7 @@ export const useStore = create<AppState>()(
             wengineByAgent,
             progressByAgent,
             userEdits,
-            profile: { uid: data.uid, nickname: data.nickname, fetchedAt: Date.now(), agents: data.agents, real: { ...(fresh ? {} : s.profile?.real), ...data.realByAgent } },
+            profile: { uid: data.uid, nickname: data.nickname, profileId: data.profileId, level: data.level, fetchedAt: Date.now(), agents: data.agents, real: { ...(fresh ? {} : s.profile?.real), ...data.realByAgent } },
             agentKey,
             wengineKey: wengineByAgent[agentKey] ?? defaultWengineFor(agent),
             rowsByAgent: s.rowsByAgent[agentKey] ? s.rowsByAgent : { ...s.rowsByAgent, [agentKey]: defaultRows(agent) },

@@ -2,6 +2,7 @@ import { type ReactNode, useCallback, useEffect, useMemo, useRef, useState } fro
 import { equippedAgents } from './app/evaluate'
 import { optimize, type OptimizeOutcome, searchSize } from './app/optimize'
 import type { SearchProgress } from './core/types'
+import { profilePicture } from './games/zzz/assets'
 import { AGENT_BY_KEY, DATA_META } from './games/zzz/data'
 import { SET_BY_KEY } from './games/zzz/sets'
 import { useRows, useStore, type View } from './state/store'
@@ -99,6 +100,7 @@ const smooth = (): ScrollBehavior => (window.matchMedia('(prefers-reduced-motion
 export function App() {
   const discs = useStore((s) => s.discs)
   const profile = useStore((s) => s.profile)
+  const pfp = profilePicture(profile?.profileId)
   const emptySearch = useStore((s) => s.view === 'optimizer' && s.discs.length > 0 && searchSize(s).total === 0)
   const discCount = discs.length
   const agentCount = useMemo(() => equippedAgents(discs).length, [discs])
@@ -327,29 +329,34 @@ export function App() {
         </nav>
         <button
           type="button"
-          className={`account${discCount ? '' : ' is-empty'}`}
+          className={`account${discCount ? '' : ' is-empty'}${pfp ? ' has-pfp' : ''}`}
           onClick={goToInventory}
           title={navCollapsed ? `${profile?.nickname ?? 'Conta'} · ${fmtInt(discCount)} discos` : 'Ir para o inventário'}
         >
-          <span className="account-dot" aria-hidden>
-            {(profile?.nickname || 'P').slice(0, 1).toUpperCase()}
+          <span className="account-avatar" aria-hidden>
+            {pfp ? <img src={pfp} alt="" width={40} height={40} decoding="async" /> : (profile?.nickname || 'P').slice(0, 1).toUpperCase()}
           </span>
-          <span className="account-label">Conta</span>
-          {profile ? (
-            <b>
-              {profile.nickname || 'Perfil'} <small>UID {profile.uid}</small>
-            </b>
-          ) : (
-            <b>{discCount ? 'Inventário salvo' : 'Nenhuma conta'}</b>
-          )}
-          <span className="account-stats">
-            {discCount ? (
+          <span className="account-text">
+            <span className="account-label">
+              Conta{profile?.level ? <i> · Inter-Knot {profile.level}</i> : null}
+            </span>
+            {profile ? (
               <>
-                {fmtInt(discCount)} discos · {agentCount} {agentCount === 1 ? 'agente' : 'agentes'}
+                <b>{profile.nickname || 'Perfil'}</b>
+                <small className="account-uid">UID {profile.uid}</small>
               </>
             ) : (
-              'Puxe pelo UID para começar'
+              <b>{discCount ? 'Inventário salvo' : 'Nenhuma conta'}</b>
             )}
+            <span className="account-stats">
+              {discCount ? (
+                <>
+                  {fmtInt(discCount)} discos · {agentCount} {agentCount === 1 ? 'agente' : 'agentes'}
+                </>
+              ) : (
+                'Puxe pelo UID para começar'
+              )}
+            </span>
           </span>
         </button>
         <p className="sidenav-foot">
@@ -375,7 +382,7 @@ export function App() {
           </p>
         </div>
         <button type="button" className={`status-chip${discCount ? '' : ' is-empty'}`} onClick={goToInventory} title="Ir para o inventário">
-          <span className="status-led" aria-hidden />
+          {pfp ? <img className="status-pfp" src={pfp} alt="" width={22} height={22} decoding="async" /> : <span className="status-led" aria-hidden />}
           {discCount ? <span>{fmtInt(discCount)} discos</span> : <span>Puxar UID</span>}
         </button>
       </header>

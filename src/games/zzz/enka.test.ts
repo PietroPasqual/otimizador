@@ -11,7 +11,7 @@ const fixture = {
   uid: '1300000000',
   ttl: 60,
   PlayerInfo: {
-    SocialDetail: { ProfileDetail: { Nickname: 'Proxy', Uid: 1300000000, Level: 60 } },
+    SocialDetail: { ProfileDetail: { Nickname: 'Proxy', Uid: 1300000000, Level: 60, ProfileId: 3200005 } },
     ShowcaseDetail: {
       AvatarList: [
         {
@@ -64,6 +64,8 @@ describe('importação pelo UID (Enka)', () => {
   it('converte agentes, W-Engine, nível e discos', () => {
     const r = parseEnka(fixture)
     expect(r.nickname).toBe('Proxy')
+    expect(r.profileId).toBe('3200005')
+    expect(r.level).toBe(60)
     expect(r.agents).toEqual(['Ellen', 'Soukaku'])
     expect(r.wengineByAgent).toEqual({ Ellen: 'DeepSeaVisitor' })
     // nível, núcleo e nível do W-Engine da conta são ignorados (tratados como no máximo); mindscape e refino ficam
@@ -136,5 +138,14 @@ describe('nível real do agente', () => {
     expect(wengineStatsAt(w, { ...MAX_PROGRESS, wengineLevel: 50, wengineBreak: 4 }).base).toBeLessThan(w.baseValue)
     const b = agentBase(ellen, w, { ...MAX_PROGRESS, level: 50, promotion: 5, core: 4 })
     expect(b.constants[IDX.crit_]).toBeLessThan(agentBase(ellen, w).constants[IDX.crit_])
+  })
+})
+
+describe('foto de perfil do UID', () => {
+  it('sem ProfileId não há foto; com um id que o site guarda, o caminho da imagem', async () => {
+    const { profilePicture } = await import('./assets')
+    expect(profilePicture(null)).toBeNull()
+    expect(profilePicture('999')).toBeNull()
+    expect(profilePicture('3200005')).toMatch(/zzz\/pfps\/3200005\.webp$/)
   })
 })
