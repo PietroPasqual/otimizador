@@ -165,6 +165,7 @@ export function teamBuffs(
   const lines: BuffLine[] = []
   const views: TeammateKitView[] = []
   const providedSets = new Set<string>()
+  const setLine = new Map<string, number>()
   const team = [main, ...infos.map((i) => i.agent)]
   for (const info of infos) {
     const src = info.agent.name
@@ -177,11 +178,19 @@ export function teamBuffs(
         const m = effectMultiplier(e, set, ctx)
         if (!m) continue
         providedSets.add(setKey)
-        if (e.special === 'kots') {
-          lines.push({ source: src, label: `${set.name} 4p`, stat: 'c_crit_dmg_', value: info.stats.crit_ >= 0.5 ? 0.3 : 0.15 })
-        } else if (e.stat) {
-          lines.push({ source: src, label: `${set.name} 4p`, stat: e.stat, value: (e.value ?? 0) * m })
-        }
+        const line: BuffLine | null = e.special === 'kots'
+          ? { source: src, label: `${set.name} 4p`, stat: 'c_crit_dmg_', value: info.stats.crit_ >= 0.5 ? 0.3 : 0.15 }
+          : e.stat
+            ? { source: src, label: `${set.name} 4p`, stat: e.stat, value: (e.value ?? 0) * m }
+            : null
+        if (!line) continue
+        // efeitos de mesmo nome não acumulam: dois colegas com o mesmo 4p de equipe dão o bônus uma vez só (o maior, como no Rei do Cume)
+        const key = `${setKey}|${e.special ?? e.stat}`
+        const seen = setLine.get(key)
+        if (seen === undefined) {
+          setLine.set(key, lines.length)
+          lines.push(line)
+        } else if (line.value > lines[seen].value) lines[seen] = line
       }
     }
     const opts: KitOptions = {
@@ -218,6 +227,24 @@ export function teamBuffs(
     }
   }
   return { lines, providedSets: [...providedSets], views }
+}
+
+/** Sets de 4 peças cujo efeito de equipe vale para este agente (`scope: 'team'` e, quando o set tem, a função certa). */
+export function teamFourSetsOf(agent: AgentData, fourSets: string[]): string[] {
+  return fourSets.filter((k) => SET_BY_KEY[k]?.four.some((e) => e.scope === 'team' && (!e.gateSpecialty || e.gateSpecialty === agent.specialty)))
+}
+
+export interface DuplicateTeamSet {
+  setKey: string
+  setName: string
+  members: string[]
+}
+
+/** Sets de 4 peças de equipe em uso por 2 ou mais membros do time: o efeito não acumula, então o bônus de 4 peças de um deles se perde. */
+export function duplicateTeamSets(members: { name: string; agent: AgentData; fourSets: string[] }[]): DuplicateTeamSet[] {
+  const by = new Map<string, string[]>()
+  for (const m of members) for (const k of teamFourSetsOf(m.agent, m.fourSets)) by.set(k, [...(by.get(k) ?? []), m.name])
+  return [...by].filter(([, names]) => names.length >= 2).map(([setKey, names]) => ({ setKey, setName: SET_BY_KEY[setKey]?.name ?? setKey, members: names }))
 }
 
 export { applyRowLines }

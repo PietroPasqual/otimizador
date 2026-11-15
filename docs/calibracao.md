@@ -35,8 +35,8 @@ Parâmetros (definidos pelo dono do projeto em 14/11/2026, versão 3.3):
 | Claret | DPS em campo | 0,0 | — | — | 93,0 | 30% | SSS (115%) | SSS (115%) | DEF% |
 | Corin | DPS de explosão | 1,2 | 77,2 ÷ 60,0 | 100% | 93,0 | 33% | S (93%) | S (93%) | ATK% |
 | Dialyn | Atordoador em campo | 1,2 | 52,7 ÷ 37,5 | 100% | 209,4 | 30% | S+ (98%) | S+ (98%) | Impacto |
-| Ellen | DPS em campo | 1,2 | 79,8 ÷ 60,0 | 100% | 93,0 | 47% | S (93%) | S (93%) | ATK% |
-| Evelyn | DPS em campo | 1,2 | — | — | 93,0 | 23% | S (91%) | S (91%) | ATK% |
+| Ellen | DPS em campo | 1,2 | 79,8 ÷ 60,0 | 100% | 93,0 | 47% | S (94%) | S (94%) | ATK% |
+| Evelyn | DPS em campo | 1,2 | — | — | 93,0 | 23% | S (92%) | S (92%) | ATK% |
 | Grace | DPS em campo | 1,2 | 68,3 ÷ 60,0 | 100% | 83,0 | 27% | SSS+ (121%) | SSS+ (121%) | Maestria |
 | Harumasa | DPS de explosão | 1,2 | 52,8 ÷ 90,0 | 59% | 90,0 | 28% | SS+ (107%) | SS+ (108%) | ATK% |
 | Hugo | DPS de explosão | 1,2 | 50,4 ÷ 60,0 | 84% | 95,0 | 49% | SS (103%) | SS (103%) | ATK% |
@@ -66,7 +66,7 @@ Parâmetros (definidos pelo dono do projeto em 14/11/2026, versão 3.3):
 | Roxy | Atordoador em campo | 2,6 | 116,8 ÷ 37,5 | 100% | 157,6 | 33% | S+ (98%) | S+ (98%) | Regen. |
 | Seed | DPS em campo | 1,2 | 71,5 ÷ 15,0 | 100% | 93,0 | 36% | SS (103%) | SS (103%) | ATK% |
 | Seth | Suporte/Defesa | 1,6 | — | — | 94,0 | 24% | S+ (99%) | S+ (99%) | Maestria |
-| Severian | DPS em campo | 1,2 | 86,0 ÷ 60,0 | 100% | 94,0 | 21% | S (94%) | S (94%) | ATK% |
+| Severian | DPS em campo | 1,2 | 86,0 ÷ 60,0 | 100% | 94,0 | 21% | S+ (96%) | S+ (96%) | ATK% |
 | Sigrid | DPS em campo | 1,2 | 86,0 ÷ 90,0 | 96% | 93,0 | 21% | SS (104%) | SS (104%) | ATK% |
 | Soldier 0 - Anby | DPS em campo | 1,2 | 89,7 ÷ 90,0 | 100% | 93,0 | 35% | SS (106%) | SS (106%) | ATK% |
 | Soldier 11 | DPS em campo | 1,2 | 82,5 ÷ 80,0 | 100% | 93,0 | 24% | A+ (86%) | A+ (86%) | ATK% |

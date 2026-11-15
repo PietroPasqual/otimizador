@@ -26,10 +26,11 @@ describe('builds reais dos UIDs (calibração Anomalia vs. Atacante)', () => {
   it('par-âncora Alice x Evelyn (29 rolls): mesma faixa, com a diferença explicada pelas mains', () => {
     const alice = nota(find(REAL, 'Alice Thymefield'))
     const evelyn = nota(find(REAL, 'Evelyn Chevalier'))
-    // medido em 14/11/2026: 125,1 x 112,3 (12,8 pontos). A Evelyn usa Dano de Fogo na main 5 (o benchmark usa PEN Ratio) e passa de 100% de Taxa Crít. no cenário.
+    // medido em 14/11/2026: 125,1 x 112,3 (12,8 pontos), com o 4p Astral Voice de dois colegas do time de referência somado em dobro. Sem a dupla contagem
+    // (efeitos de mesmo nome não acumulam): 125,1 x 116,5 (8,6 pontos), e a main PEN Ratio (116,0) deixa de render mais que Dano de Fogo na main 5.
     expect(Math.abs(alice - evelyn)).toBeLessThanOrEqual(15)
     const evelynBenchMain = nota(find(REAL, 'Evelyn Chevalier'), { main: { 5: 'PEN Ratio 24.0%' } })
-    expect(evelynBenchMain).toBeGreaterThan(evelyn)
+    expect(Math.abs(evelynBenchMain - evelyn)).toBeLessThan(1.5)
     expect(Math.abs(alice - evelynBenchMain)).toBeLessThanOrEqual(10)
   })
 
@@ -76,7 +77,10 @@ describe('builds de referência de Stunner, Suporte e Defesa', () => {
     const av = teamValue(state, 'Caesar', discsOf({ ...b, sets: { fourPiece: 'Astral Voice', twoPiece: b.sets.twoPiece } }))!
     expect(pp.ofBench).toBeGreaterThan(0.9)
     expect(av.ofBench).toBeGreaterThan(0.9)
-    expect(Math.abs(pp.ofBench - av.ofBench)).toBeLessThan(0.15)
+    // o time de referência já tem Astral Voice (Astra Yao) e o efeito de mesmo nome não acumula: com Astral Voice o 4p da Caesar não rende e o do benchmark
+    // também não (1,00); com Proto Punk o bônus soma, então ela passa do benchmark (medido 1,156; antes da correção, com o Astral Voice em dobro, 0,925)
+    expect(pp.ofBench).toBeGreaterThan(av.ofBench)
+    expect(pp.ofBench).toBeLessThan(1.3)
   })
 
   it('Nangong Yu: cada ponto de Maestria inicial acima de 110 dá +1 de Impacto', () => {
