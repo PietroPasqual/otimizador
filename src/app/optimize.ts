@@ -1,7 +1,8 @@
 import { runSolver } from '../core/solver/pool'
+import type { SolverProblem } from '../core/types'
 import { countBuilds, pruneDominated, sortCandidates, topPerSlot } from '../core/solver/reduce'
 import type { SearchProgress, SearchStats } from '../core/types'
-import { type BuildDetail, compileZzz } from '../games/zzz/calc'
+import { type BuildDetail, compileZzz, surrogatePoint } from '../games/zzz/calc'
 import { disorderRow } from '../games/zzz/anomaly'
 import { AGENT_BY_KEY } from '../games/zzz/data'
 import { defaultRows } from '../games/zzz/defaults'
@@ -12,7 +13,9 @@ import { describeDiscs, discAllowed, prepareZzz, type ZzzOptimizeInput, type Zzz
 import { type BuffLine, computeTeammate, equippedDiscs, sumBuffs, teamBuffs, type TeammateInfo, type TeammateKitView } from '../games/zzz/team'
 import { applyRowLines, resolveKit } from '../games/zzz/kit'
 import type { ComboRow, Disc } from '../games/zzz/types'
+import { DISC_SETS } from '../games/zzz/sets'
 import type { AppState } from '../state/store'
+import { TEAM_VALUE_SPECIALTIES, teamValue, teamValueWeights } from './teamValue'
 
 export const FAST_PER_SLOT = 60
 
@@ -72,7 +75,7 @@ export function searchFilters(state: AppState): ZzzOptimizeInput['filters'] {
     onlyS: f.onlyS,
     reserved,
     allowEquippedByOthers: f.allowEquippedByOthers,
-    includeNoFour: false,
+    includeNoFour: f.includeNoFour && !f.setFour,
     constraints: f.constraints,
   }
 }
@@ -162,6 +165,8 @@ export interface OptimizeOutcome {
   combinations: number
   candidates: number[]
   fast: boolean
+  /** O que o ranking mede: o dano do combo do agente ou o dano do atacante do time com os buffs dele (Valor no time). */
+  objective: { kind: 'self' } | { kind: 'team'; carryName: string; finalists: number }
 }
 
 export function currentBuild(prep: ZzzPrepared, state: AppState): ResultRow | null {
@@ -171,7 +176,36 @@ export function currentBuild(prep: ZzzPrepared, state: AppState): ResultRow | nu
   return { value: detail.total, discs, detail }
 }
 
+/** Finalistas da etapa 1 (busca com objetivo substituto) que a etapa 2 reordena pelo Valor no time exato. */
+export const TEAM_FINALISTS = 80
+/** Finalistas extras de cada set de 4 peças de time (o objetivo substituto não vê o buff de time do set). */
+export const TEAM_SET_FINALISTS = 30
+
+/** O objetivo efetivo da busca: o escolhido nos filtros ou, no automático, o Valor no time para suporte, atordoamento e defesa. */
+export function wantsTeamObjective(state: AppState): boolean {
+  const o = state.filters.objective ?? 'auto'
+  if (o === 'self') return false
+  const agent = AGENT_BY_KEY[state.agentKey]
+  return !!agent && TEAM_VALUE_SPECIALTIES.includes(agent.specialty)
+}
+
+/** Sets de 4 peças cujo efeito vai para o time e que o agente pode usar (o `gateSpecialty` do set, quando há, é a função dele). */
+function teamFourSets(agentKey: string): string[] {
+  const spec = AGENT_BY_KEY[agentKey]?.specialty
+  return DISC_SETS.filter((st) => st.four.some((e) => e.scope === 'team' && (!e.gateSpecialty || e.gateSpecialty === spec))).map((st) => st.key)
+}
+
+const tick = () => new Promise<void>((r) => setTimeout(r, 0))
+
 export async function optimize(state: AppState, onProgress: (p: SearchProgress) => void, signal: AbortSignal): Promise<OptimizeOutcome> {
+  if (wantsTeamObjective(state)) {
+    const w = teamValueWeights(state, state.agentKey)
+    if (w) return optimizeTeam(state, w, onProgress, signal)
+  }
+  return optimizeSelf(state, onProgress, signal)
+}
+
+async function optimizeSelf(state: AppState, onProgress: (p: SearchProgress) => void, signal: AbortSignal): Promise<OptimizeOutcome> {
   const team = teamContext(state)
   const prep = prepareZzz(buildInput(state, team))
   const evaluator = compileZzz(prep.config)
@@ -194,5 +228,100 @@ export async function optimize(state: AppState, onProgress: (p: SearchProgress) 
     combinations: countBuilds(prep.problem),
     candidates: problem.slots.map((s) => s.ids.length),
     fast: state.filters.fast,
+    objective: { kind: 'self' },
+  }
+}
+
+/**
+ * Busca por Valor no time em duas etapas. Etapa 1: o solver exato maximiza um objetivo substituto (soma dos stats finais do agente
+ * ponderada pelo quanto cada um rende de dano ao atacante) e guarda os melhores candidatos; para cada set de 4p de time, uma busca
+ * própria com aquele set fixo, porque o buff de time do set o objetivo substituto não enxerga. Etapa 2: o Valor no time exato
+ * (`teamValue`, o mesmo da nota do avaliador) só nesses finalistas define a ordem final.
+ */
+async function optimizeTeam(
+  state: AppState,
+  tw: NonNullable<ReturnType<typeof teamValueWeights>>,
+  onProgress: (p: SearchProgress) => void,
+  signal: AbortSignal,
+): Promise<OptimizeOutcome> {
+  const start = performance.now()
+  const team = teamContext(state)
+  const input = { ...buildInput(state, team), surrogate: tw.weights }
+  // etapa 1: a busca do usuário e, com o 4p livre, uma por set de 4p de time
+  const runs: { input: ZzzOptimizeInput; topK: number }[] = [{ input: { ...input, topK: TEAM_FINALISTS }, topK: TEAM_FINALISTS }]
+  if (!state.filters.setFour) {
+    for (const key of teamFourSets(state.agentKey)) runs.push({ input: { ...input, filters: { ...input.filters, setFour: key }, topK: TEAM_SET_FINALISTS }, topK: TEAM_SET_FINALISTS })
+  }
+  const STAGE1 = 60 // % do progresso para a etapa 1
+  const stats = { nodes: 0, leaves: 0, pruned: 0 }
+  const finalists = new Map<string, Disc[]>()
+  let main: { prep: ZzzPrepared; problem: SolverProblem } | null = null
+  let cancelled = false
+  for (let r = 0; r < runs.length && !cancelled; r++) {
+    const prep = prepareZzz(runs[r].input)
+    // linearizado numa build típica, o objetivo substituto ganha o limite linear do solver (sem ele a busca quase não poda)
+    prep.config = { ...prep.config, surrogate: { terms: prep.config.surrogate!.terms, at: surrogatePoint(prep.config, prep.problem.slots, prep.problem.dims) } }
+    const evaluator = compileZzz(prep.config)
+    let problem = pruneDominated(sortCandidates(prep.problem, evaluator)).problem
+    if (state.filters.fast) problem = topPerSlot(problem, FAST_PER_SLOT)
+    const out = await runSolver({
+      gameId: 'zzz',
+      config: prep.config,
+      problem,
+      signal,
+      onProgress: (p) => {
+        const frac = p.tasksTotal ? p.tasksDone / p.tasksTotal : 0
+        onProgress({ ...p, tasksDone: Math.round(((r + frac) / runs.length) * STAGE1), tasksTotal: 100, leaves: stats.leaves + p.leaves })
+      },
+    })
+    stats.nodes += out.stats.nodes
+    stats.leaves += out.stats.leaves
+    stats.pruned += out.stats.pruned
+    cancelled = out.cancelled
+    for (const res of out.results) {
+      const discs = res.picks.map((i, s) => prep.discById.get(problem.slots[s].ids[i])!)
+      finalists.set(discs.map((d) => d.id).sort().join('|'), discs)
+    }
+    if (r === 0) main = { prep, problem }
+  }
+  if (!main) throw new Error('Busca sem resultado.')
+
+  // etapa 2: o Valor no time exato dos finalistas (o atacante do time que está na tela)
+  // o preparo completo (com os stats do combo) é o dos detalhes de cada build; o da etapa 1 só tem os stats do objetivo substituto
+  const prep = prepareZzz(buildInput(state, team))
+  const scored: ResultRow[] = []
+  // a build atual sempre entra: o resultado nunca fica abaixo dela só porque a etapa 1 não a viu
+  const cur = currentBuild(prep, state)
+  if (cur) finalists.set(cur.discs.map((d) => d.id).sort().join('|'), cur.discs)
+  const list = [...finalists.values()]
+  let carryName = AGENT_BY_KEY[tw.carryKey]?.name ?? tw.carryKey
+  for (let i = 0; i < list.length && !signal.aborted; i++) {
+    const tv = teamValue(state, state.agentKey, list[i])
+    if (tv) {
+      carryName = tv.carryName
+      scored.push({ value: tv.player, discs: list[i], detail: describeDiscs(prep, list[i]) })
+    }
+    if (i % 6 === 5) {
+      onProgress({ ...stats, tasksDone: STAGE1 + Math.round(((i + 1) / list.length) * (100 - STAGE1)), tasksTotal: 100, elapsedMs: performance.now() - start, best: scored.reduce((a, x) => Math.max(a, x.value), 0), threshold: 0 })
+      await tick()
+    }
+  }
+  cancelled = cancelled || signal.aborted
+  if (!scored.length) return optimizeSelf(state, onProgress, signal)
+  scored.sort((a, b) => b.value - a.value)
+  // a build atual no mesmo objetivo, para a comparação do ranking ser justa
+  const curTv = cur ? teamValue(state, state.agentKey, cur.discs) : null
+  return {
+    agentKey: state.agentKey,
+    prep,
+    results: scored.slice(0, state.filters.topK),
+    current: cur && curTv ? { ...cur, value: curTv.player } : null,
+    stats,
+    elapsedMs: performance.now() - start,
+    cancelled,
+    combinations: countBuilds(main.prep.problem),
+    candidates: main.problem.slots.map((s) => s.ids.length),
+    fast: state.filters.fast,
+    objective: { kind: 'team', carryName, finalists: list.length },
   }
 }

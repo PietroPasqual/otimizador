@@ -15,6 +15,7 @@ import {
   type Disc,
   type DiscMainKey,
   type EnemyConfig,
+  type FinalStat,
   type MinConstraint,
   type WengineData,
 } from './types'
@@ -47,6 +48,8 @@ export interface ZzzOptimizeInput {
   progress?: AgentProgress
   /** Efeitos do kit que dependem de stats do próprio agente (ver kit/). */
   conversions?: Conversion[]
+  /** Objetivo substituto por stat final (ver `ZzzEvalConfig.surrogate`); os stats dele entram na busca mesmo que o combo não os use. */
+  surrogate?: { f: number; stat: FinalStat; w: number }[]
 }
 
 export interface ZzzPrepared {
@@ -240,7 +243,8 @@ export function prepareZzz(input: ZzzOptimizeInput): ZzzPrepared {
   const rows = resolveRows(input.rows, agent, !!input.enemy.anomalyRotation)
   if (!rows.length) throw new Error('Adicione pelo menos um golpe ao combo.')
   const rupture = agent.specialty === 'rupture'
-  const relevant = relevantKeys(rows, input.filters.constraints, rupture, input.conversions)
+  // com objetivo substituto só os stats dele contam (o combo não entra): menos dimensões, mais discos dominados e busca bem mais rápida
+  const relevant = relevantKeys(input.surrogate?.length ? [] : rows, [...input.filters.constraints, ...(input.surrogate ?? []).map((x) => ({ stat: x.stat, min: 0 }))], rupture, input.conversions)
 
   const ctx: EffectContext = {
     specialty: agent.specialty,
@@ -300,6 +304,7 @@ export function prepareZzz(input: ZzzOptimizeInput): ZzzPrepared {
     enemy: input.enemy,
     constraints: input.filters.constraints.filter((c) => c.min > 0),
     conversions: input.conversions?.length ? input.conversions : undefined,
+    ...(input.surrogate?.length ? { surrogate: { terms: input.surrogate.map((x) => ({ f: x.f, w: x.w })) } } : {}),
   }
 
   const problem: SolverProblem = {

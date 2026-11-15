@@ -3,6 +3,7 @@ import { AGENT_BY_KEY, ATTRIBUTE_LABELS } from '../games/zzz/data'
 import { DISC_SETS, SET_BY_KEY, type SetControl } from '../games/zzz/sets'
 import { FINAL_STATS, type DiscMainKey, type FinalStat } from '../games/zzz/types'
 import { useStore } from '../state/store'
+import { TEAM_VALUE_SPECIALTIES } from '../app/teamValue'
 import { NumberField } from './NumberField'
 
 export const FINAL_LABELS: Record<FinalStat, string> = {
@@ -67,6 +68,21 @@ export function FiltersPanel() {
     <section className="section" aria-labelledby="filters-title">
       <h2 id="filters-title">Sets e filtros</h2>
       <label className="field">
+        <span>Objetivo da busca</span>
+        <select value={f.objective ?? 'auto'} onChange={(e) => setFilters({ objective: e.target.value as 'auto' | 'self' | 'team' })}>
+          <option value="auto">Automático (pela função do agente)</option>
+          <option value="self">Dano do próprio agente</option>
+          <option value="team">Valor no time (dano do atacante com os buffs dele)</option>
+        </select>
+      </label>
+      <p className="hint">
+        {(f.objective ?? 'auto') === 'self'
+          ? 'Maximiza o dano do combo do agente.'
+          : TEAM_VALUE_SPECIALTIES.includes(agent?.specialty ?? '')
+            ? 'Maximiza o dano do atacante do time com os buffs que este agente dá (o mesmo número do Valor no time da avaliação). A busca fica um pouco mais longa: depois de achar os candidatos, calcula o valor exato de cada um.'
+            : 'O Valor no time só existe para suporte, atordoamento e defesa: para este agente a busca maximiza o dano do próprio combo.'}
+      </p>
+      <label className="field">
         <span>Set de 4 peças</span>
         <select value={f.setFour ?? ''} onChange={(e) => setFilters({ setFour: e.target.value || null, setTwo: [] })}>
           <option value="">Testar todos os 4p (mais lento)</option>
@@ -94,7 +110,11 @@ export function FiltersPanel() {
         </>
       ) : (
         <>
-          <p className="hint">Testa todo set com 4 peças combinado com cada 2p possível (ou sem 2p). Builds 2+2+2 ficam de fora.</p>
+          <p className="hint">Testa todo set com 4 peças combinado com cada 2p possível (ou sem 2p). Builds 2+2+2 só entram se você marcar a opção abaixo.</p>
+          <label className="check" style={{ marginTop: 8 }}>
+            <input type="checkbox" checked={f.includeNoFour} onChange={(e) => setFilters({ includeNoFour: e.target.checked })} />
+            <span>Permitir 2+2+2 (sem set de 4 peças): três pares de sets diferentes (a busca fica bem mais lenta: 30x num inventário de 290 discos)</span>
+          </label>
           <details className="disclosure" style={{ marginTop: 8 }}>
             <summary>Condições dos efeitos de 4 peças</summary>
             {DISC_SETS.filter((s) => s.controls.length).map((s) => (

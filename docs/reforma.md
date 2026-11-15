@@ -83,3 +83,15 @@ Uso em 30 s: Cissia 0 golpes fora do Stun (1 a 3 só com energia sobrando no Stu
 - **Proto Punk 4p corrigido para buff de time:** "quando qualquer membro aciona uma Assistência defensiva ou evasiva, todos causam +15% de Dano por 10 s" (efeitos de mesmo nome não acumulam). A Caesar com Proto Punk passa de 78,8% para 92,5% do benchmark no eixo de time (nota 88,4 → 94,6).
 - **Nangong Yu (Prodigious Idol):** Impacto +1 por ponto de Maestria inicial acima de 110, sem teto, em todos os níveis do núcleo. Com ~212 de Maestria o Impacto dela vai de 120 a 222; o tempo atordoado dos times com ela sobe (Aria 28% → 34%, Grace 19% → 27%, Promeia 26% → 33%, Yuzuha 21% → 29%).
 - **Correção do valor no time:** os stats do jogador no `teamValue` eram calculados sem as conversões e o 4p próprio, enquanto o benchmark os incluía; agora os dois usam o mesmo caminho (`playerStatsFor`). Efeito: as builds de teste de Atordoamento/Suporte deixaram de ficar 3 a 6 pontos abaixo do benchmark (Roxy 92 → 98, Qingyi 95 → 97, Dialyn 93 → 98 na calibração). A chave do cache do `teamValue` passa a incluir o set do disco.
+
+## Objetivo da busca por função (Suporte, Atordoador e Defesa)
+
+A aba Otimizar tem o seletor **Objetivo da busca** (Filtros): automático, dano do próprio agente ou Valor no time. No automático, suporte, atordoamento e defesa maximizam o **Valor no time** (dano do atacante do time na tela com os buffs do agente, o mesmo número da avaliação); os demais continuam no dano do próprio combo.
+
+Duas etapas (`optimizeTeam` em `src/app/optimize.ts`):
+1. **Solver exato com objetivo substituto.** Soma dos stats finais do agente ponderada pelo quanto cada um rende de dano ao atacante (`teamValueWeights`: diferenças finitas do `teamValue` em torno da build de benchmark, a 60%, 85% e 100%, para não parar num teto do kit). O objetivo é linearizado numa build típica (`surrogatePoint`), o que dá ao `bnb.ts` um limite linear quase exato; só os stats do substituto entram na busca. Resultado numa conta de 292 discos: etapa 1 de ~25 s (sem o limite) para ~1 s. Guarda 80 candidatos e, com o 4p livre, mais 30 por set de 4p de time (Astral Voice, Swing Jazz, Proto Punk, Moonlight Lullaby, King of the Summit, Yunkui Tales...), porque o substituto não enxerga o buff de time do set.
+2. **Re-ranking exato.** `teamValue` nos finalistas (e na build atual, que sempre entra) define a ordem; o #1 bate com o número do avaliador.
+
+Medido (inventário de teste, topo do objetivo novo contra o melhor do objetivo de dano, ambos em Valor no time): Nangong Yu +1,6%, Sunna +11%, Roxy +10%; 3 a 6 s por busca.
+
+Limites: o substituto não inclui Regen. de Energia nem o que o agente precisa para soltar o próprio Ultimate (o Valor no time também não); use "Mínimos de stat final" se precisar. Se o melhor está fora dos finalistas da etapa 1, ele não aparece (a build atual sempre aparece).
