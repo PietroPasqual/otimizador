@@ -72,7 +72,7 @@ export function searchFilters(state: AppState): ZzzOptimizeInput['filters'] {
     onlyS: f.onlyS,
     reserved,
     allowEquippedByOthers: f.allowEquippedByOthers,
-    includeNoFour: false,
+    includeNoFour: f.includeNoFour && !f.setFour,
     constraints: f.constraints,
   }
 }

@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest'
 import type { Evaluator, SetFilter, SolverProblem } from '../types'
 import { searchAll } from './bnb'
-import { pruneDominated, sortCandidates } from './reduce'
+import { pruneDominated, SET_QUOTA, sortCandidates, topPerSlot } from './reduce'
 
 function rng(seed: number) {
   let s = seed >>> 0 || 1
@@ -124,5 +124,21 @@ describe('branch-and-bound', () => {
     const ev = monotoneEvaluator(4)
     const { stats } = searchAll(sortCandidates(problem, ev), ev)
     expect(stats.leaves).toBeLessThan(12 ** 6 / 10)
+  })
+})
+
+describe('topPerSlot (busca rápida)', () => {
+  it('guarda peças de cada set além do corte e não mexe em slots pequenos', () => {
+    // slot de 20 discos ordenados: os 5 primeiros são do set 0; os demais, 5 de cada um dos sets 1, 2 e 3
+    const sets = Uint8Array.from({ length: 20 }, (_, i) => (i < 5 ? 0 : 1 + Math.floor((i - 5) / 5)))
+    const slot = { ids: [...Array(20).keys()].map((i) => `d${i}`), sets, stats: new Float64Array(20) }
+    const small = { ids: ['a', 'b'], sets: Uint8Array.from([0, 1]), stats: new Float64Array(2) }
+    const base = makeProblem(1, [1], 1, 4, { four: null, two: [] }, 5)
+    const out = topPerSlot({ ...base, slots: [slot, small] }, 5)
+    expect(out.slots[1].ids).toEqual(['a', 'b'])
+    const kept = [...out.slots[0].sets]
+    expect(kept.filter((x) => x === 0).length).toBe(5)
+    for (const set of [1, 2, 3]) expect(kept.filter((x) => x === set).length).toBe(SET_QUOTA)
+    expect(out.slots[0].ids.length).toBe(5 + 3 * SET_QUOTA)
   })
 })

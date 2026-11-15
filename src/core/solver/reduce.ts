@@ -101,12 +101,26 @@ export function countBuilds(problem: SolverProblem): number {
   return problem.slots.reduce((acc, s) => acc * s.sets.length, 1)
 }
 
+/** Peças de cada set que a busca rápida guarda além do corte, para não eliminar um set (4p/2p) inteiro só porque suas peças pontuam menos isoladas. */
+export const SET_QUOTA = 3
+
+/** Assume cada slot já ordenado (`sortCandidates`): fica com os `perSlot` primeiros e completa até `SET_QUOTA` peças de cada set. */
 export function topPerSlot(problem: SolverProblem, perSlot: number): SolverProblem {
   const { dims } = problem
   const slots = problem.slots.map((slot) => {
     const n = slot.sets.length
     if (n <= perSlot) return slot
-    return pick(slot, dims, [...Array(perSlot).keys()])
+    const keep = [...Array(perSlot).keys()]
+    const count = new Map<number, number>()
+    for (const i of keep) count.set(slot.sets[i], (count.get(slot.sets[i]) ?? 0) + 1)
+    for (let i = perSlot; i < n; i++) {
+      const c = count.get(slot.sets[i]) ?? 0
+      if (c < SET_QUOTA) {
+        keep.push(i)
+        count.set(slot.sets[i], c + 1)
+      }
+    }
+    return pick(slot, dims, keep)
   })
   return { ...problem, slots }
 }
