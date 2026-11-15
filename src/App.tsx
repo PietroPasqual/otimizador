@@ -569,6 +569,8 @@ function SearchSize() {
   const agentKey = useStore((s) => s.agentKey)
   const mode = useStore((s) => s.mode)
   const teammates = useStore((s) => s.teammates)
+  const fast = useStore((s) => s.filters.fast)
+  const setFilters = useStore((s) => s.setFilters)
   const size = useMemo(() => searchSize(useStore.getState()), [discs, filters, agentKey, mode, teammates])
   const empty = Object.entries(size.perSlot).filter(([, n]) => n === 0).map(([k]) => k)
   return (
@@ -589,6 +591,11 @@ function SearchSize() {
             <b>{fmtCompact(size.total)}</b> combinações
             {size.total > 1e13 ? ' · busca grande: filtrar as mains 4/5/6 deixa bem mais rápido' : ''}
           </>
+        )}
+        {!empty.length && size.total > 1e13 && (
+          <button type="button" className="linkish" aria-pressed={fast} onClick={() => setFilters({ fast: !fast })} title="Considera só os 60 melhores discos de cada slot (aproximada)">
+            {fast ? 'Busca rápida ligada (desligar)' : 'Ligar a busca rápida'}
+          </button>
         )}
       </p>
     </div>

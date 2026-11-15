@@ -557,7 +557,7 @@ export function Results({ outcome }: { outcome: OptimizeOutcome }) {
             Tabela
           </button>
         </div>
-        <span className="muted">{mode === 'table' ? 'Clique num título para ordenar e numa linha para abrir a build.' : 'Clique numa build para ver discos, trocas e stats.'}</span>
+        <span className="muted">{mode === 'table' ? 'Clique num título para ordenar e numa linha para abrir a build. Nota: 100% = build de benchmark.' : 'Clique numa build para ver discos, trocas e stats.'}</span>
       </div>
       {mode === 'table' ? (
         <>
