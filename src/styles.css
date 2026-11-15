@@ -5923,7 +5923,7 @@ body {
 }
 
 /* sem espaço para as 10 colunas de substat: uma coluna só com os substats do disco */
-@container dtable (max-width: 1060px) {
+@container dtable (max-width: 1240px) {
   .dtable .c-sub {
     display: none;
   }
@@ -8093,4 +8093,97 @@ kbd {
 
 .tm-tag {
   font-size: 10.5px !important;
+}
+
+/* Aba Discos: o disco atual do agente no slot como referência */
+.dbaseline {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 14px;
+  padding: 10px 14px;
+  border-radius: var(--radius-m);
+  border: 1.5px solid color-mix(in srgb, var(--label) 40%, var(--line));
+  background: #0e0e11;
+  box-shadow: 0 4px 0 #000;
+}
+
+.dbaseline-tag {
+  padding: 1px 8px;
+  border-radius: 5px;
+  background: var(--label);
+  color: var(--label-ink);
+  font: italic 900 12.5px/1.5 var(--display);
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+}
+
+.dbaseline-name {
+  display: flex;
+  flex-direction: column;
+  line-height: 1.2;
+}
+
+.dbaseline-name small {
+  color: var(--ink-3);
+  font-size: 12px;
+}
+
+.dbaseline-sum {
+  color: var(--ink-2);
+  font-size: 13px;
+}
+
+.dbaseline-sum b {
+  color: var(--label);
+  font: italic 900 17px/1 var(--display);
+}
+
+.dbaseline .btn {
+  margin-left: auto;
+}
+
+.pot-cell {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.pot-cell small {
+  min-width: 30px;
+  font-size: 12px;
+  font-weight: 700;
+  text-align: right;
+}
+
+.pd-up {
+  color: var(--ok);
+}
+
+.pd-down {
+  color: var(--danger);
+}
+
+.pd-cur {
+  color: var(--label);
+  font-style: italic;
+}
+
+.dmore {
+  display: none;
+}
+
+@media (max-width: 640px) {
+  .dmore {
+    display: inline-flex;
+    align-self: flex-start;
+  }
+
+  .dfilters:not(.more) .dsec {
+    display: none !important;
+  }
+
+  .dbaseline .btn {
+    margin-left: 0;
+  }
 }
