@@ -34,6 +34,8 @@ export interface FilterState {
   constraints: MinConstraint[]
   topK: number
   fast: boolean
+  /** O que a busca maximiza: automático (Valor no time para suporte, atordoamento e defesa; dano próprio para os outros), sempre o dano do agente ou sempre o Valor no time. */
+  objective: 'auto' | 'self' | 'team'
 }
 
 export type View = 'builds' | 'optimizer' | 'discs'
@@ -208,6 +210,7 @@ export const defaultFilters = (): FilterState => ({
   constraints: [],
   topK: 10,
   fast: false,
+  objective: 'auto',
 })
 
 export const useStore = create<AppState>()(

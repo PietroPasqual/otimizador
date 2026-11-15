@@ -295,6 +295,7 @@ function ResultsTable({
   current,
   agentKey,
   anomaly,
+  team,
   config,
   selected,
   onSelect,
@@ -304,6 +305,7 @@ function ResultsTable({
   current: ResultRow | null
   agentKey: string
   anomaly: boolean
+  team: Extract<OptimizeOutcome['objective'], { kind: 'team' }> | null
   config: ResolvedRow[]
   selected: number
   onSelect: (i: number) => void
@@ -344,7 +346,7 @@ function ResultsTable({
         heat: true,
       }
     }),
-    { id: 'total', label: 'Total', title: 'Dano total do combo', value: (r) => r.value, fmt: fmtInt, heat: true },
+    { id: 'total', label: team ? 'Atacante' : 'Total', title: team ? `Dano do combo de ${team.carryName} com os buffs deste agente (Valor no time)` : 'Dano total do combo', value: (r) => r.value, fmt: fmtInt, heat: true },
     {
       id: 'vs',
       label: 'vs. atual',
@@ -548,6 +550,12 @@ export function Results({ outcome }: { outcome: OptimizeOutcome }) {
           )}
         </div>
       )}
+      {outcome.objective.kind === 'team' && (
+        <p className="hint" role="note">
+          Objetivo: Valor no time. O ranking mede o dano de <b>{outcome.objective.carryName}</b> com os buffs deste agente, nos {outcome.objective.finalists} melhores candidatos da busca (o mesmo
+          número do Valor no time da avaliação).
+        </p>
+      )}
       <div className="results-mode">
         <div className="segmented" role="group" aria-label="Ver resultados como">
           <button aria-pressed={mode === 'list'} onClick={() => setMode('list')}>
@@ -567,6 +575,7 @@ export function Results({ outcome }: { outcome: OptimizeOutcome }) {
             current={current}
             agentKey={agentKey}
             anomaly={anomaly}
+            team={outcome.objective.kind === 'team' ? outcome.objective : null}
             config={outcome.prep.config.rows}
             selected={selected}
             onSelect={(i) => setSelected(i === selected ? -1 : i)}

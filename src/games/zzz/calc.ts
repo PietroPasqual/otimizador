@@ -123,6 +123,11 @@ export interface ZzzEvalConfig {
   enemy: EnemyConfig
   constraints: MinConstraint[]
   conversions?: Conversion[]
+  /**
+   * Objetivo substituto (soma ponderada dos stats finais, índices de `F`) no lugar do dano do combo: usado na etapa 1 da busca por
+   * Valor no time, que depois reordena os finalistas pelo valor exato. Pesos não negativos, então o objetivo cresce com os stats.
+   */
+  surrogate?: { terms: { f: number; w: number }[]; /** Soma dos stats dos discos de uma build típica: o ponto onde o objetivo é linearizado (permite o limite linear da busca). */ at?: number[] }
 }
 
 export const F = {
@@ -522,6 +527,40 @@ export function rowDamage(
   return perHit * r.count * triggers
 }
 
+/**
+ * Ponto de linearização do objetivo substituto: a soma, slot a slot, da média dos 25% melhores discos (pelo próprio objetivo, medido
+ * a partir da média de todos os discos). Perto de uma build boa, onde as conversões e tetos do kit estão no regime em que a build vai ficar.
+ */
+export function surrogatePoint(config: ZzzEvalConfig, slots: { stats: Float64Array }[], dims: number): number[] {
+  const mean = new Float64Array(dims)
+  const per = slots.map((sl) => {
+    const m = new Float64Array(dims)
+    const n = sl.stats.length / dims
+    for (let i = 0; i < n; i++) for (let k = 0; k < dims; k++) m[k] += sl.stats[i * dims + k] / n
+    for (let k = 0; k < dims; k++) mean[k] += m[k]
+    return n
+  })
+  void per
+  const ev = compileZzz({ ...config, surrogate: { terms: config.surrogate!.terms, at: Array.from(mean) } })
+  const at = new Float64Array(dims)
+  const probe = new Float64Array(dims)
+  for (const sl of slots) {
+    const n = sl.stats.length / dims
+    if (!n) continue
+    // nota de cada disco: o objetivo na média de todos, trocando só o slot dele (a média do slot sai, o disco entra)
+    const slotMean = new Float64Array(dims)
+    for (let i = 0; i < n; i++) for (let k = 0; k < dims; k++) slotMean[k] += sl.stats[i * dims + k] / n
+    const scores: number[] = []
+    for (let i = 0; i < n; i++) {
+      for (let k = 0; k < dims; k++) probe[k] = mean[k] - slotMean[k] + sl.stats[i * dims + k]
+      scores.push(ev.evaluate(probe))
+    }
+    const order = [...scores.keys()].sort((a, b) => scores[b] - scores[a]).slice(0, Math.max(1, Math.ceil(n / 4)))
+    for (const i of order) for (let k = 0; k < dims; k++) at[k] += sl.stats[i * dims + k] / order.length
+  }
+  return Array.from(at)
+}
+
 export function compileZzz(config: ZzzEvalConfig): Evaluator {
   const full = Float64Array.from(config.constants)
   const act = Int32Array.from(config.active)
@@ -531,6 +570,58 @@ export function compileZzz(config: ZzzEvalConfig): Evaluator {
   const cons = config.constraints.map((c) => [FINAL_INDEX[c.stat], c.min] as const)
   const { base, rupture, enemy, critMode } = config
   const conv = compileConversions(config.conversions)
+  const sur = config.surrogate
+  if (sur?.terms.length) {
+    const value = (s: Float64Array): number => {
+      for (let j = 0; j < act.length; j++) full[act[j]] = kAct[j] + s[j]
+      computeFinals(full, base, rupture, fin, conv)
+      let total = 0
+      for (let i = 0; i < sur.terms.length; i++) total += sur.terms[i].w * fin[sur.terms[i].f]
+      return total
+    }
+    const violated = (): boolean => {
+      for (let c = 0; c < cons.length; c++) if (fin[cons[c][0]] < cons[c][1]) return true
+      return false
+    }
+    if (!sur.at) {
+      return { evaluate: (s) => { const v = value(s); return violated() ? -Infinity : v } }
+    }
+    // linearizado em `at`: F(s) = c + g·s, g ≥ 0 (os stats finais crescem com os stats dos discos). Linear, então o limite da busca é quase exato.
+    const dims = act.length
+    const at = Float64Array.from(sur.at)
+    const f0 = value(at)
+    const g = new Float64Array(dims)
+    const probe = Float64Array.from(at)
+    for (let j = 0; j < dims; j++) {
+      const h = Math.max(Math.abs(at[j]) * 0.01, 1e-3)
+      probe[j] = at[j] + h
+      g[j] = Math.max(0, (value(probe) - f0) / h)
+      probe[j] = at[j]
+    }
+    let c0 = f0
+    for (let j = 0; j < dims; j++) c0 -= g[j] * at[j]
+    return {
+      evaluate(s: Float64Array): number {
+        let v = c0
+        for (let j = 0; j < dims; j++) v += g[j] * s[j]
+        if (cons.length) {
+          value(s) // atualiza `fin` para a checagem dos mínimos
+          if (violated()) return -Infinity
+        }
+        return v
+      },
+      // F ≤ F0·exp(F/F0 − 1) para qualquer F0 > 0 (a tangente do log); com F0 = F(hi) o limite é quase exato
+      linearBound(_lo: Float64Array, hi: Float64Array, a: Float64Array, b: Float64Array): number {
+        let f = c0
+        for (let j = 0; j < dims; j++) f += g[j] * hi[j]
+        if (!(f > 0)) return 0
+        for (let j = 0; j < dims; j++) a[j] = g[j] / f
+        b[0] = Math.log(f) - 1 + c0 / f
+        return 1
+      },
+      maxTerms: 1,
+    }
+  }
   return {
     evaluate(s: Float64Array): number {
       for (let j = 0; j < act.length; j++) full[act[j]] = kAct[j] + s[j]
