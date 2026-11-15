@@ -1,13 +1,14 @@
 import { type ReactNode, useEffect, useMemo, useRef, useState } from 'react'
 import { equippedAgents } from './app/evaluate'
-import { optimize, type OptimizeOutcome } from './app/optimize'
+import { optimize, type OptimizeOutcome, searchSize } from './app/optimize'
 import type { SearchProgress } from './core/types'
 import { AGENT_BY_KEY, DATA_META } from './games/zzz/data'
 import { SET_BY_KEY } from './games/zzz/sets'
-import { useRows, useStore } from './state/store'
+import { useRows, useStore, type View } from './state/store'
 import { AgentIcon, AgentTags } from './ui/Art'
 import { AgentPanel } from './ui/AgentPanel'
 import { BuildsPage } from './ui/Builds'
+import { DiscsPage } from './ui/DiscsPage'
 import { type Channel, ChannelNav, goToChannel } from './ui/ChannelNav'
 import { ComboPanel, EnemyPanel } from './ui/ComboPanel'
 import { FiltersPanel } from './ui/FiltersPanel'
@@ -15,9 +16,7 @@ import { fmtCompact, fmtDuration, fmtInt } from './ui/format'
 import { Inventory } from './ui/Inventory'
 import { Results } from './ui/Results'
 import { TeamPanel } from './ui/TeamPanel'
-import { Ticker } from './ui/Ticker'
 import { Toaster } from './ui/Toaster'
-import { TvScreen } from './ui/TvScreen'
 
 const CHANNELS: Channel[] = [
   { id: 'inventory', label: 'Inventário' },
@@ -29,10 +28,74 @@ const CHANNELS: Channel[] = [
   { id: 'results', label: 'Resultado', narrowOnly: true },
 ]
 
+const NAV: { id: View; label: string; short: string; icon: ReactNode }[] = [
+  {
+    id: 'builds',
+    label: 'Avaliar builds',
+    short: 'Avaliar',
+    icon: (
+      <svg viewBox="0 0 24 24" aria-hidden>
+        <path d="M12 2l2.9 6.2 6.8.8-5 4.7 1.3 6.7L12 17.1 6 20.4l1.3-6.7-5-4.7 6.8-.8z" fill="currentColor" />
+      </svg>
+    ),
+  },
+  {
+    id: 'optimizer',
+    label: 'Otimizar',
+    short: 'Otimizar',
+    icon: (
+      <svg viewBox="0 0 24 24" aria-hidden>
+        <circle cx="12" cy="12" r="9.5" fill="none" stroke="currentColor" strokeWidth="2.5" />
+        <circle cx="12" cy="12" r="4.5" fill="currentColor" />
+      </svg>
+    ),
+  },
+  {
+    id: 'discs',
+    label: 'Discos',
+    short: 'Discos',
+    icon: (
+      <svg viewBox="0 0 24 24" aria-hidden>
+        <path d="M12 2.5 20.2 7.25v9.5L12 21.5 3.8 16.75v-9.5z" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinejoin="round" />
+        <circle cx="12" cy="12" r="3.2" fill="currentColor" />
+      </svg>
+    ),
+  },
+]
+
+const PAGE_TITLES: Record<View, [string, string]> = {
+  builds: ['Avaliar builds', 'Nota de cada agente com os discos equipados e onde está o maior ganho.'],
+  optimizer: ['Otimizar', 'Testa todas as combinações do inventário e ranqueia as que dão mais dano no combo.'],
+  discs: ['Discos', 'O inventário inteiro, com o potencial de cada disco para o agente que você escolher.'],
+}
+
+/** Vinil da marca: o disco gira como camada própria (a GPU gira a camada pronta); o brilho fica parado por cima. */
+function BrandMark() {
+  return (
+    <span className="brand-mark" aria-hidden>
+      <svg className="vinyl-spin" viewBox="0 0 48 48">
+        <circle cx="24" cy="24" r="23" fill="#0b0b0d" stroke="#000" strokeWidth="2" />
+        <circle cx="24" cy="24" r="19.5" fill="none" stroke="#26262c" strokeWidth="1" />
+        <circle cx="24" cy="24" r="16.5" fill="none" stroke="#26262c" strokeWidth="1" />
+        <circle cx="24" cy="24" r="13.5" fill="none" stroke="#26262c" strokeWidth="1" />
+        <circle cx="24" cy="24" r="9.5" fill="currentColor" />
+        <path d="M24 14.5a9.5 9.5 0 0 1 9.5 9.5H24z" fill="#0b0b0d" opacity="0.85" />
+        <circle cx="24" cy="24" r="1.8" fill="#0b0b0d" />
+      </svg>
+      <svg className="vinyl-glint" viewBox="0 0 48 48">
+        <path d="M9 12a20 20 0 0 1 12-8" fill="none" stroke="rgb(255 255 255 / 0.4)" strokeWidth="2.2" strokeLinecap="round" />
+        <path d="M39 36a20 20 0 0 1-8 7" fill="none" stroke="rgb(255 255 255 / 0.18)" strokeWidth="2" strokeLinecap="round" />
+      </svg>
+    </span>
+  )
+}
+
 const smooth = (): ScrollBehavior => (window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth')
 
 export function App() {
   const discs = useStore((s) => s.discs)
+  const profile = useStore((s) => s.profile)
+  const emptySearch = useStore((s) => s.view === 'optimizer' && s.discs.length > 0 && searchSize(s).total === 0)
   const discCount = discs.length
   const agentCount = useMemo(() => equippedAgents(discs).length, [discs])
   const view = useStore((s) => s.view)
@@ -43,6 +106,36 @@ export function App() {
   const [error, setError] = useState<string | null>(null)
   const abortRef = useRef<AbortController | null>(null)
   const topbarRef = useRef<HTMLElement>(null)
+
+  // menu lateral aberto ou só com ícones, como no Fribbels; a escolha fica salva no navegador
+  const [navCollapsed, setNavCollapsed] = useState(() => {
+    try {
+      return localStorage.getItem('nav:collapsed') === '1'
+    } catch {
+      return false
+    }
+  })
+  const toggleNav = () =>
+    setNavCollapsed((c) => {
+      try {
+        localStorage.setItem('nav:collapsed', c ? '0' : '1')
+      } catch {
+        /* sem armazenamento: só não lembra */
+      }
+      return !c
+    })
+  const toggleNavRef = useRef(toggleNav)
+  toggleNavRef.current = toggleNav
+  useEffect(() => {
+    const onKey = (e: KeyboardEvent) => {
+      if ((e.ctrlKey || e.metaKey) && !e.shiftKey && !e.altKey && e.key.toLowerCase() === 'b') {
+        e.preventDefault()
+        toggleNavRef.current()
+      }
+    }
+    window.addEventListener('keydown', onKey)
+    return () => window.removeEventListener('keydown', onKey)
+  }, [])
 
   // a altura da barra de topo vira variável de CSS: o que fica preso logo abaixo dela (canais, resultados) usa esse valor
   useEffect(() => {
@@ -63,8 +156,10 @@ export function App() {
   }, [view])
 
   const goToInventory = () => {
-    if (useStore.getState().view === 'optimizer') goToChannel('inventory')
-    else document.querySelector('.builds-inv')?.scrollIntoView({ behavior: smooth(), block: 'center' })
+    const v = useStore.getState().view
+    if (v === 'optimizer') goToChannel('inventory')
+    else if (v === 'discs' && discCount) window.scrollTo({ top: 0, behavior: smooth() })
+    else document.querySelector('.builds-inv, .discs-empty .section')?.scrollIntoView({ behavior: smooth(), block: 'center' })
     // deixa o campo do UID pronto para digitar quando ainda não há discos
     if (!discCount) document.querySelector<HTMLInputElement>('.uid-form input')?.focus({ preventScroll: true })
   }
@@ -159,77 +254,108 @@ export function App() {
   const pct = progress && progress.tasksTotal ? Math.round((progress.tasksDone / progress.tasksTotal) * 100) : 0
 
   return (
-    <div className="app">
-      <header className="topbar" ref={topbarRef}>
+    <div className={`shell${navCollapsed ? ' nav-collapsed' : ''}`}>
+      <aside className="sidenav" aria-label="Navegação">
+        <button
+          type="button"
+          className="snav-toggle"
+          onClick={toggleNav}
+          aria-expanded={!navCollapsed}
+          aria-label={navCollapsed ? 'Abrir o menu' : 'Fechar o menu'}
+          title={`${navCollapsed ? 'Abrir' : 'Fechar'} o menu (Ctrl+B)`}
+        >
+          <svg viewBox="0 0 24 24" aria-hidden>
+            <path d="M15 5l-7 7 7 7" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round" />
+          </svg>
+        </button>
         <div className="brand">
-          {/* o disco gira como um elemento à parte (a GPU gira a camada pronta); o brilho fica parado por cima */}
-          <span className="brand-mark" aria-hidden>
-            <svg className="vinyl-spin" viewBox="0 0 48 48">
-              <circle cx="24" cy="24" r="23" fill="#0b0b0d" stroke="#000" strokeWidth="2" />
-              <circle cx="24" cy="24" r="19.5" fill="none" stroke="#26262c" strokeWidth="1" />
-              <circle cx="24" cy="24" r="16.5" fill="none" stroke="#26262c" strokeWidth="1" />
-              <circle cx="24" cy="24" r="13.5" fill="none" stroke="#26262c" strokeWidth="1" />
-              <circle cx="24" cy="24" r="9.5" fill="currentColor" />
-              <path d="M24 14.5a9.5 9.5 0 0 1 9.5 9.5H24z" fill="#0b0b0d" opacity="0.85" />
-              <circle cx="24" cy="24" r="1.8" fill="#0b0b0d" />
-            </svg>
-            <svg className="vinyl-glint" viewBox="0 0 48 48">
-              <path d="M9 12a20 20 0 0 1 12-8" fill="none" stroke="rgb(255 255 255 / 0.4)" strokeWidth="2.2" strokeLinecap="round" />
-              <path d="M39 36a20 20 0 0 1-8 7" fill="none" stroke="rgb(255 255 255 / 0.18)" strokeWidth="2" strokeLinecap="round" />
-            </svg>
-          </span>
-          <div>
-            <p className="kicker">New Eridu · ferramenta de Proxy</p>
-            <h1 className="wordmark" aria-label="ZZZ Optimizer">
-              <span className="wm-zzz" aria-hidden>
-                ZZZ
-              </span>
-              <span className="wm-opt" aria-hidden>
-                Optimizer
-              </span>
-            </h1>
-          </div>
-        </div>
-        <nav className="tabs" aria-label="Seções">
-          <button aria-pressed={view === 'builds'} onClick={() => setView('builds')}>
-            <svg viewBox="0 0 24 24" aria-hidden>
-              <path d="M12 2l2.9 6.2 6.8.8-5 4.7 1.3 6.7L12 17.1 6 20.4l1.3-6.7-5-4.7 6.8-.8z" fill="currentColor" />
-            </svg>
-            <span>
-              Avaliar<span className="tab-extra"> builds</span>
+          <BrandMark />
+          <p className="wordmark" aria-label="ZZZ Optimizer">
+            <span className="wm-zzz" aria-hidden>
+              ZZZ
             </span>
-          </button>
-          <button aria-pressed={view === 'optimizer'} onClick={() => setView('optimizer')}>
-            <svg viewBox="0 0 24 24" aria-hidden>
-              <circle cx="12" cy="12" r="9.5" fill="none" stroke="currentColor" strokeWidth="2.5" />
-              <circle cx="12" cy="12" r="4.5" fill="currentColor" />
-            </svg>
-            Otimizar
-          </button>
+            <span className="wm-opt" aria-hidden>
+              Optimizer
+            </span>
+          </p>
+        </div>
+        <nav className="snav" aria-label="Seções">
+          {NAV.map((n) => (
+            <div key={n.id} className="snav-group">
+              <button type="button" className="snav-item" aria-current={view === n.id ? 'page' : undefined} onClick={() => setView(n.id)} title={navCollapsed ? n.label : undefined}>
+                {n.icon}
+                <span>{n.label}</span>
+              </button>
+              {n.id === 'optimizer' && view === 'optimizer' && !navCollapsed && <ChannelNav variant="side" channels={CHANNELS} />}
+            </div>
+          ))}
         </nav>
+        <button
+          type="button"
+          className={`account${discCount ? '' : ' is-empty'}`}
+          onClick={goToInventory}
+          title={navCollapsed ? `${profile?.nickname ?? 'Conta'} · ${fmtInt(discCount)} discos` : 'Ir para o inventário'}
+        >
+          <span className="account-dot" aria-hidden>
+            {(profile?.nickname || 'P').slice(0, 1).toUpperCase()}
+          </span>
+          <span className="account-label">Conta</span>
+          {profile ? (
+            <b>
+              {profile.nickname || 'Perfil'} <small>UID {profile.uid}</small>
+            </b>
+          ) : (
+            <b>{discCount ? 'Inventário salvo' : 'Nenhuma conta'}</b>
+          )}
+          <span className="account-stats">
+            {discCount ? (
+              <>
+                {fmtInt(discCount)} discos · {agentCount} {agentCount === 1 ? 'agente' : 'agentes'}
+              </>
+            ) : (
+              'Puxe pelo UID para começar'
+            )}
+          </span>
+        </button>
+        <p className="sidenav-foot">
+          Dados do commit <code>{DATA_META.commit.slice(0, 7)}</code>
+        </p>
+      </aside>
+
+      <header className="mobilebar" ref={topbarRef}>
+        <div className="brand">
+          <BrandMark />
+          <p className="wordmark" aria-label="ZZZ Optimizer">
+            <span className="wm-zzz" aria-hidden>
+              ZZZ
+            </span>
+            <span className="wm-opt" aria-hidden>
+              Optimizer
+            </span>
+          </p>
+        </div>
         <button type="button" className={`status-chip${discCount ? '' : ' is-empty'}`} onClick={goToInventory} title="Ir para o inventário">
           <span className="status-led" aria-hidden />
-          {discCount ? (
-            <span>
-              <b>{fmtInt(discCount)}</b> discos
-              <i aria-hidden> · </i>
-              <b>{agentCount}</b> {agentCount === 1 ? 'agente' : 'agentes'}
-            </span>
-          ) : (
-            <span>Sem discos · importar</span>
-          )}
+          {discCount ? <span>{fmtInt(discCount)} discos</span> : <span>Puxar UID</span>}
         </button>
       </header>
-      <Ticker />
-      {!discCount && <p className="lede">Avalie as builds dos seus agentes e encontre a combinação de Drive Discs que dá mais dano, sozinho ou com os buffs do time.</p>}
 
+      <div className="main">
+        <div className="pagehead">
+          <h1>{PAGE_TITLES[view][0]}</h1>
+          <p>{PAGE_TITLES[view][1]}</p>
+        </div>
       {view === 'builds' ? (
         <div className="view" key="builds">
           <BuildsPage onOptimize={() => setView('optimizer')} />
         </div>
+      ) : view === 'discs' ? (
+        <div className="view" key="discs">
+          <DiscsPage />
+        </div>
       ) : (
         <div className="view" key="optimizer">
-          <ChannelNav channels={CHANNELS} status={running ? `${pct}%` : outcome ? String(outcome.results.length) : undefined} />
+          <ChannelNav variant="bar" channels={CHANNELS} status={running ? `${pct}%` : outcome ? String(outcome.results.length) : undefined} />
           <div className="workspace">
             <div className="config">
               {panels}
@@ -239,9 +365,12 @@ export function App() {
                     Parar busca
                   </button>
                 ) : (
-                  <button className="btn primary" onClick={run} disabled={!discCount} title="Ctrl+Enter">
-                    {discCount ? 'Otimizar build' : 'Importe discos para otimizar'}
-                  </button>
+                  <>
+                    {discCount > 0 && <SearchSize />}
+                    <button className="btn primary" onClick={run} disabled={!discCount || emptySearch} title="Ctrl+Enter">
+                      {!discCount ? 'Importe discos para otimizar' : emptySearch ? 'Nenhuma combinação nos filtros' : 'Otimizar build'}
+                    </button>
+                  </>
                 )}
                 {running && (
                   <>
@@ -289,7 +418,6 @@ export function App() {
         </div>
       )}
 
-      <Toaster />
       <footer className="footnote">
         Projeto de fã, sem relação com a HoYoverse. Imagens via Enka.Network; ícones de atributo, especialidade e stat via Zenless Optimizer. Números de agentes, W-Engines e discos extraídos do{' '}
         <a href="https://github.com/frzyc/genshin-optimizer" target="_blank" rel="noreferrer">
@@ -299,8 +427,19 @@ export function App() {
         <a href="https://github.com/fribbels/hsr-optimizer" target="_blank" rel="noreferrer">
           Fribbels HSR Optimizer
         </a>
-        . Dados do commit <code>{DATA_META.commit.slice(0, 7)}</code>.
+        .
       </footer>
+      </div>
+
+      <nav className="bottomnav" aria-label="Seções">
+        {NAV.map((n) => (
+          <button key={n.id} type="button" aria-current={view === n.id ? 'page' : undefined} onClick={() => setView(n.id)}>
+            {n.icon}
+            <span>{n.short}</span>
+          </button>
+        ))}
+      </nav>
+      <Toaster />
     </div>
   )
 }
@@ -315,7 +454,7 @@ function EmptyState({ discCount, running, onRun, pct, progressText }: { discCoun
     {
       done: discCount > 0,
       title: 'Inventário',
-      detail: discCount ? `${fmtInt(discCount)} discos` : 'Puxe pelo UID, importe o export ZOOD do Zenless Optimizer ou use o exemplo. Os discos ficam salvos só neste navegador.',
+      detail: discCount ? `${fmtInt(discCount)} discos` : 'Puxe a sua conta pelo UID: vêm os agentes da vitrine do perfil com os discos. Ficam salvos só neste navegador.',
     },
     {
       done: !!agent,
@@ -337,11 +476,15 @@ function EmptyState({ discCount, running, onRun, pct, progressText }: { discCoun
   return (
     <div className="empty">
       <div className="es-top">
-        <TvScreen
-          state={running ? 'searching' : discCount ? 'ready' : 'nosignal'}
-          pct={pct}
-          caption={running ? 'Buscando' : discCount ? `${fmtInt(discCount)} discos na fita` : 'Importe os discos'}
-        />
+        <div className={`es-meter${running ? ' running' : ''}`} aria-hidden>
+          <b>{running ? `${pct}%` : discCount ? fmtInt(discCount) : '0'}</b>
+          <span>{running ? 'da busca' : 'discos no inventário'}</span>
+          {running && (
+            <span className="progress">
+              <div style={{ width: `${pct}%` }} />
+            </span>
+          )}
+        </div>
         <div className="es-intro">
           <h2>{title}</h2>
           {running ? (
@@ -377,6 +520,39 @@ function EmptyState({ discCount, running, onRun, pct, progressText }: { discCoun
           </li>
         ))}
       </ol>
+    </div>
+  )
+}
+
+/** Discos por slot que passam nos filtros e o total de combinações, antes de rodar (o painel de permutações do Fribbels). */
+function SearchSize() {
+  const discs = useStore((s) => s.discs)
+  const filters = useStore((s) => s.filters)
+  const agentKey = useStore((s) => s.agentKey)
+  const mode = useStore((s) => s.mode)
+  const teammates = useStore((s) => s.teammates)
+  const size = useMemo(() => searchSize(useStore.getState()), [discs, filters, agentKey, mode, teammates])
+  const empty = Object.entries(size.perSlot).filter(([, n]) => n === 0).map(([k]) => k)
+  return (
+    <div className={`ssize${empty.length ? ' empty' : ''}`}>
+      <ul aria-label="Discos por slot que passam nos filtros">
+        {Object.entries(size.perSlot).map(([slot, n]) => (
+          <li key={slot} className={n === 0 ? 'zero' : undefined} title={`Slot ${slot}: ${fmtInt(n)} discos`}>
+            <i>{slot}</i>
+            {fmtInt(n)}
+          </li>
+        ))}
+      </ul>
+      <p>
+        {empty.length ? (
+          <>Nenhum disco do slot {empty.join(', ')} passa nos filtros: afrouxe as mains ou os sets.</>
+        ) : (
+          <>
+            <b>{fmtCompact(size.total)}</b> combinações
+            {size.total > 1e13 ? ' · busca grande: filtrar as mains 4/5/6 deixa bem mais rápido' : ''}
+          </>
+        )}
+      </p>
     </div>
   )
 }

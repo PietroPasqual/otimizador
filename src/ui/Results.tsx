@@ -1,4 +1,4 @@
-import { useEffect, useReducer, useRef, useState } from 'react'
+import { useEffect, useMemo, useReducer, useRef, useState } from 'react'
 import type { OptimizeOutcome, ResultRow } from '../app/optimize'
 import { F } from '../games/zzz/calc'
 import { AGENT_BY_KEY } from '../games/zzz/data'
@@ -6,11 +6,13 @@ import { MAIN_LABELS, mainStatValue, SUB_LABELS, subStatValue } from '../games/z
 import { SET_BY_KEY } from '../games/zzz/sets'
 import type { Disc, DiscSubKey } from '../games/zzz/types'
 import { recommendedFor } from '../games/zzz/kit'
-import { isVerified, newScoreCache, scoreBuild } from '../games/zzz/score'
+import { isVerified, newScoreCache, scoreBuild, setsOf } from '../games/zzz/score'
 import { skillIcon } from '../games/zzz/assets'
 import type { ResolvedRow } from '../games/zzz/calc'
 import { ElementIcon, GradeBadge, SetIcon, StatIcon } from './Art'
 import { rollPips, weightClass } from './Builds'
+import { equipWithUndo } from './equip'
+import { useStore } from '../state/store'
 import { fmtCompact, fmtDuration, fmtInt, fmtOne, fmtPct, SET_ABBR } from './format'
 
 function setSummary(discs: Disc[]): string {
@@ -51,7 +53,7 @@ const pctMain = (k: string) => k.endsWith('_')
 const fmtVal = (k: string, v: number) => (pctMain(k) ? fmtPct(v) : fmtInt(v))
 
 /** Um disco da build escolhida, no mesmo cartão da página de builds, com a etiqueta de onde ele está hoje. */
-function ResultDisc({ d, agentKey, weights }: { d: Disc; agentKey: string; weights?: Record<DiscSubKey, number> }) {
+export function ResultDisc({ d, agentKey, weights }: { d: Disc; agentKey: string; weights?: Record<DiscSubKey, number> }) {
   const setName = SET_BY_KEY[d.setKey]?.name ?? d.setKey
   const owner = d.location && AGENT_BY_KEY[d.location] ? AGENT_BY_KEY[d.location].name : null
   const equipped = d.location === agentKey
@@ -91,6 +93,34 @@ function ResultDisc({ d, agentKey, weights }: { d: Disc; agentKey: string; weigh
         ))}
       </ul>
     </article>
+  )
+}
+
+/** Equipa a build no site. Se ela dá menos dano que a atual (busca interrompida, por exemplo), pede confirmação. */
+function EquipButton({ row, current, agentKey }: { row: ResultRow; current: ResultRow | null; agentKey: string }) {
+  const [confirm, setConfirm] = useState(false)
+  const loss = current && current.value > 0 && row.value < current.value ? row.value / current.value - 1 : null
+  const equip = () =>
+    equipWithUndo(
+      agentKey,
+      row.discs.map((d) => d.id),
+      'build',
+    )
+  return (
+    <button
+      type="button"
+      className={`btn small${loss === null ? ' primary' : confirm ? ' confirm' : ''}`}
+      title="Coloca estes discos no agente aqui no site (como no jogo, quem cedeu um disco recebe o antigo do slot)"
+      onBlur={() => setConfirm(false)}
+      onClick={(e) => {
+        e.stopPropagation()
+        if (loss !== null && !confirm) return setConfirm(true)
+        setConfirm(false)
+        equip()
+      }}
+    >
+      {loss === null ? 'Equipar esta build' : confirm ? `Equipar mesmo assim? (${signedPct(loss)} de dano)` : `Equipar (${signedPct(loss)} vs. atual)`}
+    </button>
   )
 }
 
@@ -149,6 +179,7 @@ function Detail({
   const byId = new Map(config.map((r) => [r.id, r]))
   const total = row.detail.total || 1
   const swaps = swapsOf(row.discs, agentKey)
+
   return (
     <div className="detail rdetail" id={id}>
       <div>
@@ -159,6 +190,7 @@ function Detail({
               ? 'Todos já estão equipados neste agente.'
               : `${swaps.length} ${swaps.length === 1 ? 'troca' : 'trocas'} para montar: ${swaps.length === 1 ? 'disco' : 'discos'} ${listPt(swaps.map((d) => d.slotKey))}.`}
           </p>
+          {swaps.length > 0 && <EquipButton row={row} current={current} agentKey={agentKey} />}
         </div>
         <div className="rdiscs">
           {row.discs.map((d) => (
@@ -242,6 +274,183 @@ function useProgressiveScores(outcome: OptimizeOutcome, rows: ResultRow[], prior
   return st.scores
 }
 
+type Col = {
+  id: string
+  label: string
+  title: string
+  icon?: React.ReactNode
+  /** número da coluna (para ordenar e pintar o mapa de calor); null = sem valor */
+  value: (r: ResultRow, i: number) => number | null
+  fmt: (v: number) => string
+  heat?: boolean
+}
+
+/**
+ * Ranking em tabela, como a grade de resultados do Fribbels: uma coluna por stat e por golpe, ordenável, com o mapa
+ * de calor de cada coluna (mais verde-limão = melhor valor entre as builds da lista).
+ */
+function ResultsTable({
+  rows,
+  scores,
+  current,
+  agentKey,
+  anomaly,
+  config,
+  selected,
+  onSelect,
+}: {
+  rows: (ResultRow & { label: string })[]
+  scores: (Score | undefined)[]
+  current: ResultRow | null
+  agentKey: string
+  anomaly: boolean
+  config: ResolvedRow[]
+  selected: number
+  onSelect: (i: number) => void
+}) {
+  const [sort, setSort] = useState<{ id: string; desc: boolean }>({ id: 'total', desc: true })
+  const byId = new Map(config.map((r) => [r.id, r]))
+  const fin = (k: number) => (r: ResultRow) => r.detail.finals[k]
+  const stat = (id: string, label: string, title: string, k: number, icon: string, pct: boolean): Col => ({
+    id,
+    label,
+    title,
+    icon: <StatIcon stat={icon} size={12} />,
+    value: fin(k),
+    fmt: pct ? fmtPct : fmtInt,
+    heat: true,
+  })
+  const hitIds = rows[0]?.detail.rows.map((h) => h.id) ?? []
+  const cols: Col[] = [
+    { id: 'score', label: 'Nota', title: 'Nota da build (100% = benchmark)', value: (_, i) => scores[i]?.normalized ?? null, fmt: fmtPct, heat: true },
+    stat('atk', 'ATK', 'ATK em combate', F.atk, 'atk', false),
+    stat('hp', 'HP', 'HP em combate', F.hp, 'hp', false),
+    stat('def', 'DEF', 'DEF em combate', F.def, 'def', false),
+    stat('cr', 'Tx. Crít.', 'Taxa Crít. em combate', F.crit_, 'crit_', true),
+    stat('cd', 'D. Crít.', 'Dano Crít. em combate', F.crit_dmg_, 'crit_dmg_', true),
+    stat('penr', 'PEN%', 'PEN Ratio', F.pen_, 'pen_', true),
+    stat('pen', 'PEN', 'PEN', F.pen, 'pen', false),
+    ...(anomaly ? [stat('ap', 'Prof. An.', 'Proficiência de Anomalia', F.anomProf, 'anomProf', false), stat('am', 'Maestria', 'Maestria de Anomalia', F.anomMas, 'anomMas', false)] : []),
+    ...hitIds.map((id, j): Col => {
+      const cfg = byId.get(id)
+      const elemental = cfg && (cfg.kind === 'anomaly' || cfg.kind === 'disorder')
+      return {
+        id: `hit-${id}`,
+        label: rows[0].detail.rows[j].label,
+        title: `Dano de ${rows[0].detail.rows[j].label}`,
+        icon: cfg ? elemental ? <ElementIcon attr={cfg.attribute} size={14} /> : <img src={skillIcon(cfg.damageType)} alt="" width={15} height={15} className="ico" /> : undefined,
+        value: (r) => r.detail.rows.find((h) => h.id === id)?.total ?? null,
+        fmt: fmtInt,
+        heat: true,
+      }
+    }),
+    { id: 'total', label: 'Total', title: 'Dano total do combo', value: (r) => r.value, fmt: fmtInt, heat: true },
+    {
+      id: 'vs',
+      label: 'vs. atual',
+      title: 'Dano em relação à build equipada hoje',
+      value: (r) => (current && current.value > 0 ? r.value / current.value - 1 : null),
+      fmt: signedPct,
+    },
+    { id: 'swaps', label: 'Trocas', title: 'Discos que o agente ainda não tem equipados', value: (r) => swapsOf(r.discs, agentKey).length, fmt: (v) => String(v) },
+  ]
+  // faixa de cada coluna para o mapa de calor
+  const range = new Map<string, [number, number]>()
+  for (const c of cols) {
+    if (!c.heat) continue
+    const vs = rows.map((r, i) => c.value(r, i)).filter((v): v is number => v !== null && Number.isFinite(v))
+    if (vs.length) range.set(c.id, [Math.min(...vs), Math.max(...vs)])
+  }
+  const sortCol = cols.find((c) => c.id === sort.id) ?? cols[cols.length - 3]
+  const order = rows
+    .map((r, i) => ({ r, i, v: sortCol.value(r, i) }))
+    .sort((a, b) => {
+      const av = a.v ?? -Infinity
+      const bv = b.v ?? -Infinity
+      return (sort.desc ? bv - av : av - bv) || a.i - b.i
+    })
+
+  return (
+    <div className="rtable-wrap">
+      <table className="rtable">
+        <thead>
+          <tr>
+            <th scope="col" className="c-rank">
+              #
+            </th>
+            <th scope="col" className="c-sets">
+              Sets
+            </th>
+            {cols.map((c) => (
+              <th key={c.id} scope="col" aria-sort={sort.id === c.id ? (sort.desc ? 'descending' : 'ascending') : undefined}>
+                <button type="button" title={c.title} onClick={() => setSort(sort.id === c.id ? { id: c.id, desc: !sort.desc } : { id: c.id, desc: c.id !== 'swaps' })}>
+                  {c.icon}
+                  <span>{c.label}</span>
+                  <i aria-hidden>{sort.id === c.id ? (sort.desc ? '▼' : '▲') : ''}</i>
+                </button>
+              </th>
+            ))}
+          </tr>
+        </thead>
+        <tbody>
+          {order.map(({ r, i }) => {
+            const sets = setsOf(r.discs)
+            const isCurrent = r.label === 'Atual'
+            return (
+              <tr
+                key={r.label}
+                className={`${i === selected ? 'sel' : ''}${isCurrent ? ' current' : ''}`}
+                tabIndex={0}
+                aria-selected={i === selected}
+                onClick={() => onSelect(i)}
+                onKeyDown={(e) => {
+                  if (e.key === 'Enter' || e.key === ' ') {
+                    e.preventDefault()
+                    onSelect(i)
+                  }
+                }}
+              >
+                <td className="c-rank">{r.label}</td>
+                <td className="c-sets" title={setSummary(r.discs)}>
+                  <span className="rsets">
+                    {sets.four && (
+                      <span className="rset">
+                        <SetIcon setKey={sets.four} size={22} decorative />
+                        <small>4</small>
+                      </span>
+                    )}
+                    {sets.two.map((k) => (
+                      <span key={k} className="rset">
+                        <SetIcon setKey={k} size={22} decorative />
+                        <small>2</small>
+                      </span>
+                    ))}
+                  </span>
+                </td>
+                {cols.map((c) => {
+                  const v = c.value(r, i)
+                  const rg = range.get(c.id)
+                  const t = v !== null && rg && rg[1] > rg[0] ? (v - rg[0]) / (rg[1] - rg[0]) : null
+                  return (
+                    <td
+                      key={c.id}
+                      className={`${c.id === 'total' ? 'c-total' : ''}${c.id === 'vs' && v !== null ? (v > 0.0005 ? ' up' : v < -0.0005 ? ' down' : '') : ''}`}
+                      style={t !== null ? { ['--t' as string]: t } : undefined}
+                      data-heat={t !== null ? '' : undefined}
+                    >
+                      {v === null ? (c.id === 'score' ? <span className="grade grade-s grade-pending" aria-hidden /> : '—') : c.fmt(v)}
+                    </td>
+                  )
+                })}
+              </tr>
+            )
+          })}
+        </tbody>
+      </table>
+    </div>
+  )
+}
+
 export function Results({ outcome }: { outcome: OptimizeOutcome }) {
   // a build aberta mostra os discos, os stats e o dano por golpe logo abaixo da linha; -1 fecha todas
   const [selected, setSelected] = useState(0)
@@ -249,9 +458,32 @@ export function Results({ outcome }: { outcome: OptimizeOutcome }) {
   const best = results[0]?.value ?? 0
   const rupture = outcome.prep.config.rupture
   const anomaly = outcome.prep.config.rows.some((r) => r.kind === 'anomaly' || r.kind === 'disorder')
-  const rows: (ResultRow & { label: string })[] = results.map((r, i) => ({ ...r, label: String(i + 1) }))
-  const all = current ? [...rows, { ...current, label: 'Atual' }] : rows
+  // onde cada disco está agora: a build pode ter sido equipada no site depois da busca (as trocas e etiquetas acompanham)
+  const live = useStore((s) => s.discs)
+  const liveLoc = useMemo(() => new Map(live.map((d) => [d.id, d.location])), [live])
+  const relocate = (r: ResultRow): ResultRow => {
+    if (r.discs.every((d) => (liveLoc.get(d.id) ?? d.location) === d.location)) return r
+    return { ...r, discs: r.discs.map((d) => (liveLoc.has(d.id) && liveLoc.get(d.id) !== d.location ? { ...d, location: liveLoc.get(d.id)! } : d)) }
+  }
+  const rows: (ResultRow & { label: string })[] = results.map((r, i) => ({ ...relocate(r), label: String(i + 1) }))
+  const all = current ? [...rows, { ...relocate(current), label: 'Atual' }] : rows
   const scores = useProgressiveScores(outcome, all, selected)
+  const [mode, setModeState] = useState<'list' | 'table'>(() => {
+    try {
+      // como no Fribbels, a tabela é o padrão; a lista fica para quem escolheu ela
+      return localStorage.getItem('results:mode') === 'list' ? 'list' : 'table'
+    } catch {
+      return 'table'
+    }
+  })
+  const setMode = (m: 'list' | 'table') => {
+    setModeState(m)
+    try {
+      localStorage.setItem('results:mode', m)
+    } catch {
+      /* sem armazenamento: só não lembra */
+    }
+  }
 
   if (!results.length && outcome.cancelled) {
     return (
@@ -316,6 +548,44 @@ export function Results({ outcome }: { outcome: OptimizeOutcome }) {
           )}
         </div>
       )}
+      <div className="results-mode">
+        <div className="segmented" role="group" aria-label="Ver resultados como">
+          <button aria-pressed={mode === 'list'} onClick={() => setMode('list')}>
+            Lista
+          </button>
+          <button aria-pressed={mode === 'table'} onClick={() => setMode('table')}>
+            Tabela
+          </button>
+        </div>
+        <span className="muted">{mode === 'table' ? 'Clique num título para ordenar e numa linha para abrir a build.' : 'Clique numa build para ver discos, trocas e stats.'}</span>
+      </div>
+      {mode === 'table' ? (
+        <>
+          <ResultsTable
+            rows={all}
+            scores={scores}
+            current={current}
+            agentKey={agentKey}
+            anomaly={anomaly}
+            config={outcome.prep.config.rows}
+            selected={selected}
+            onSelect={(i) => setSelected(i === selected ? -1 : i)}
+          />
+          {all[selected] && (
+            <Detail
+              id={`build-${all[selected].label}`}
+              row={all[selected]}
+              best={best}
+              current={current}
+              agentKey={agentKey}
+              rupture={rupture}
+              anomaly={anomaly}
+              config={outcome.prep.config.rows}
+              weights={scores[selected]?.weights}
+            />
+          )}
+        </>
+      ) : (
       <ol className="tracks" aria-label="Builds encontradas">
         {all.map((r, i) => {
           const open = i === selected
@@ -414,6 +684,7 @@ export function Results({ outcome }: { outcome: OptimizeOutcome }) {
           )
         })}
       </ol>
+      )}
     </>
   )
 }

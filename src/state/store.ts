@@ -36,7 +36,7 @@ export interface FilterState {
   fast: boolean
 }
 
-export type View = 'builds' | 'optimizer'
+export type View = 'builds' | 'optimizer' | 'discs'
 
 export interface ImportedProfile {
   uid: string
@@ -97,6 +97,11 @@ export interface AppState {
   kitControls: Record<string, number>
   setView: (view: View) => void
   setDiscs: (discs: Disc[], wengineByAgent?: Record<string, string>, progressByAgent?: Record<string, AgentProgress>) => void
+  /**
+   * Equipa estes discos no agente, como no jogo: se o disco estava em outro agente, esse agente recebe o disco que o
+   * agente tinha naquele slot (troca); se estava livre, o disco antigo fica livre.
+   */
+  equipDiscs: (agentKey: string, discIds: string[]) => void
   importProfile: (data: EnkaImport) => void
   setProgress: (agentKey: string, progress: AgentProgress | null) => void
   toggleKit: (key: string) => void
@@ -126,7 +131,22 @@ export interface AppState {
 
 const initialAgent = AGENT_BY_KEY.Ellen ?? AGENTS[0]
 
-/** Disco do inventário de exemplo (botão "Usar exemplo" ou amostra dos testes), não de uma conta. */
+/** Equipa os discos no agente com a troca do jogo (ver AppState.equipDiscs); devolve uma lista nova. */
+export function equipDiscs(discs: Disc[], agentKey: string, discIds: string[]): Disc[] {
+  const byId = new Map(discs.map((d) => [d.id, d]))
+  const loc = new Map(discs.map((d) => [d.id, d.location]))
+  for (const id of discIds) {
+    const d = byId.get(id)
+    if (!d || loc.get(id) === agentKey) continue
+    const from = loc.get(id) ?? ''
+    // o disco que o agente tinha nesse slot vai para quem cedeu o novo (ou fica livre)
+    for (const o of discs) if (o.slotKey === d.slotKey && loc.get(o.id) === agentKey) loc.set(o.id, from)
+    loc.set(id, agentKey)
+  }
+  return discs.map((d) => (loc.get(d.id) === d.location ? d : { ...d, location: loc.get(d.id)! }))
+}
+
+/** Disco do inventário de exemplo (o antigo botão "Usar exemplo" ou a amostra dos testes), não de uma conta. */
 export const isSampleDisc = (d: Disc) => d.id.startsWith('exemplo_') || d.id.startsWith('amostra_')
 
 /**
@@ -220,6 +240,8 @@ export const useStore = create<AppState>()(
       setControls: defaultSetControls(),
       kitControls: {},
       setView: (view) => set({ view }),
+      equipDiscs: (agentKey, discIds) =>
+        set((s) => ({ discs: equipDiscs(s.discs, agentKey, discIds) })),
       setDiscs: (discs, wengineByAgent, progressByAgent) =>
         set((s) => {
           const map = wengineByAgent ?? s.wengineByAgent
@@ -403,9 +425,18 @@ export const useStore = create<AppState>()(
       storage: createJSONStorage(() => localStorage),
       merge: (persisted, current) => {
         const p = (persisted ?? {}) as Partial<AppState>
+        // o inventário de exemplo saiu do site (só a busca por UID traz discos): o que ficou salvo dele é descartado
+        const discs = (p.discs ?? current.discs).filter((d) => !isSampleDisc(d))
+        // o agente selecionado sempre tem combo (um estado salvo sem combo dele deixava a avaliação sem golpes)
+        const agentKey = p.agentKey ?? current.agentKey
+        const rows = p.rowsByAgent ?? current.rowsByAgent
+        const sel = AGENT_BY_KEY[agentKey]
+        const rowsByAgent = rows[agentKey]?.length || !sel ? rows : { ...rows, [agentKey]: defaultRows(sel) }
         return {
           ...current,
           ...p,
+          discs,
+          rowsByAgent,
           userEdits: { progress: {}, wengine: {}, ...(p.userEdits ?? {}) },
           teammatePresets: p.teammatePresets ?? {},
           filters: { ...defaultFilters(), ...(p.filters ?? {}) },

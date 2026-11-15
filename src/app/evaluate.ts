@@ -204,7 +204,8 @@ export function evaluationKey(state: AppState, agentKey: string): string {
     agent ? rowsSignature(state, agentKey) : '',
     state.progressByAgent[agentKey] ?? null,
     equippedDiscs(agentKey, state.discs),
-    state.benchByAgent[agentKey] ?? null,
+    // o valor no time também usa o time de referência dos atacantes, então entra o mapa inteiro (muda pouco)
+    refId(state.benchByAgent),
     state.anomalyRotation,
     state.energyLimit,
     state.stunModel,

@@ -178,8 +178,13 @@ Genshin e Star Rail podem entrar como novos pacotes sem mexer no solver.
     mains (efeitos de acúmulo de anomalia, como Freedom Blues 4p, não aparecem num cálculo por golpe); se os sets do
     jogador renderem mais no cálculo, a tela avisa quanto os sets dele rendem a mais.
 - **Imagens** de agentes, W-Engines e sets (WebP em `public/zzz/`, cerca de 4,6 MB).
-- **Importa discos** no formato ZOOD (export do [Zenless Optimizer](https://frzyc.github.io/zenless-optimizer/), que tem
-  scanner por screenshot). Também gera um inventário de exemplo, com builds já equipadas em seis agentes.
+- **Layout no estilo do Fribbels, com as cores ZZZ**: menu lateral fixo com as três páginas (e os painéis do otimizador
+  como subitens), cabeçalho de página, painéis planos e densos e o ranking em tabela como padrão. No celular, barra fina
+  em cima e navegação embaixo. O menu lateral fecha (só ícones) e abre no botão ao lado da marca ou com Ctrl+B, e a
+  escolha fica salva. Em Avaliar builds, o agente aparece numa faixa com retrato, W-Engine, mindscape/refino e a nota;
+  stats e o detalhe da nota ficam lado a lado e, em telas largas, os seis discos numa fileira só.
+- **Discos só pelo UID**: a busca por UID é a única forma de trazer discos (sem arquivo, colar JSON ou inventário de
+  exemplo na tela; o gerador de exemplo em `src/games/zzz/sampleBuilds.ts` fica só para os testes).
 - **Agente + W-Engine** no nível 60 com núcleo F, a partir dos dados do jogo (62 agentes, 103 W-Engines, 30 sets).
   O W-Engine padrão de cada agente é o de assinatura, e o seletor só mostra os W-Engines da especialidade do agente.
 - **Modo solo ou com time.** Com time, cada teammate usa os discos equipados nele no inventário (ou stats digitados), e os
@@ -192,6 +197,18 @@ Genshin e Star Rail podem entrar como novos pacotes sem mexer no solver.
 - **Filtros**: set 4p + opções de 2p, main stats por slot, mínimos de stat final, nível e raridade.
 - **Busca exata** com resultados ranqueados, nota de cada build, comparação com a build equipada atual e detalhamento de
   stats e dano.
+- **Ranking em tabela** (como a grade de resultados do Fribbels): além da lista, uma tabela com uma coluna por stat e por
+  golpe, ordenável, com mapa de calor por coluna; a build clicada abre embaixo com os discos e as trocas.
+- **Aba Discos** (como a aba de relíquias do Fribbels): o inventário inteiro em tabela, com filtros (set, slot, main,
+  livres/equipados, nível, só mains do guia) e o **potencial** de cada disco para um agente: rolls úteis dos substats
+  (cada um vale o peso do substat para o agente, medido na build de benchmark dele) sobre os de um disco perfeito com a
+  mesma main, e o teto com os upgrades que faltam. Clicar num disco mostra **quem aproveita** ele entre os agentes com
+  discos (`src/app/discPotential.ts`).
+- **Equipar no site**: a build escolhida no ranking (ou um disco na aba Discos) pode ser equipada no agente, com a troca
+  do jogo (quem cedeu um disco recebe o antigo do slot) e botão de desfazer; a nota nova aparece na hora em Avaliar
+  builds. Se a build dá menos dano que a atual, o botão pede confirmação.
+- **Tamanho da busca antes de rodar** (como o painel de permutações do Fribbels): discos por slot que passam nos
+  filtros e o total de combinações, atualizando a cada filtro.
 
 ## Como a busca funciona
 
@@ -267,7 +284,7 @@ Efeitos de 4 peças e kits de suporte são transcritos à mão em `src/games/zzz
 src/
   core/            solver genérico (tipos, branch-and-bound, poda, workers)
   games/registry   liga o id do jogo ao compilador do avaliador (usado pelos workers)
-  games/zzz/       dados, fórmulas, sets, kits, time, import ZOOD
+  games/zzz/       dados, fórmulas, sets, kits, time, busca por UID (Enka)
   app/             monta a otimização a partir do estado da tela
   state/           estado persistido (Zustand + localStorage)
   ui/              componentes

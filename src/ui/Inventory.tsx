@@ -1,9 +1,7 @@
-import { type FormEvent, useRef, useState } from 'react'
+import { type FormEvent, useState } from 'react'
 import { AGENT_BY_KEY } from '../games/zzz/data'
-import { sampleInventory } from '../games/zzz/sampleBuilds'
 import { SET_BY_KEY } from '../games/zzz/sets'
 import { EnkaError, fetchEnka, isValidUid } from '../games/zzz/enka'
-import { parseZood, toZood } from '../games/zzz/zood'
 import { isNewAccount, useStore } from '../state/store'
 import { fmtInt } from './format'
 import { toast } from './Toaster'
@@ -18,28 +16,12 @@ export function Inventory() {
   const hasEdits = Object.keys(userEdits.progress).length + Object.keys(userEdits.wengine).length > 0
   const [uid, setUid] = useState(profile?.uid ?? '')
   const [loadingUid, setLoadingUid] = useState(false)
-  const fileRef = useRef<HTMLInputElement>(null)
-  const [paste, setPaste] = useState('')
-  const [showPaste, setShowPaste] = useState(false)
   const [confirmClear, setConfirmClear] = useState(false)
   const [message, setMessageState] = useState<{ kind: 'ok' | 'error'; text: string } | null>(null)
   // a mensagem fica no painel e também vira um aviso na tela (o painel pode estar recolhido ou fora de vista)
   const setMessage = (m: { kind: 'ok' | 'error'; text: string } | null) => {
     setMessageState(m)
     if (m) toast(m.kind, m.text)
-  }
-
-  const load = (text: string) => {
-    try {
-      const res = parseZood(text)
-      setDiscs(res.discs, res.wengineByAgent)
-      const extra = [res.skipped ? `${res.skipped} ignorados` : '', ...res.warnings].filter(Boolean).join('. ')
-      setMessage({ kind: 'ok', text: `${fmtInt(res.discs.length)} discos importados.${extra ? ` ${extra}.` : ''}` })
-      setShowPaste(false)
-      setPaste('')
-    } catch (e) {
-      setMessage({ kind: 'error', text: e instanceof Error ? e.message : String(e) })
-    }
   }
 
   const pullUid = async (e: FormEvent) => {
@@ -84,20 +66,6 @@ export function Inventory() {
     }
   }
 
-  const onFile = async (file: File | undefined) => {
-    if (file) load(await file.text())
-  }
-
-  const exportFile = () => {
-    const blob = new Blob([toZood(discs)], { type: 'application/json' })
-    const url = URL.createObjectURL(blob)
-    const a = document.createElement('a')
-    a.href = url
-    a.download = 'discos-zood.json'
-    a.click()
-    URL.revokeObjectURL(url)
-  }
-
   const equippedBy = new Map<string, number>()
   for (const d of discs) if (d.location) equippedBy.set(d.location, (equippedBy.get(d.location) ?? 0) + 1)
   const setCounts = new Map<string, number>()
@@ -140,62 +108,21 @@ export function Inventory() {
           </>
         )}
       </p>
-      <p className="hint" style={{ margin: '12px 0 6px' }}>
-        Ou o inventário completo:
-      </p>
-      <div className="inv-actions">
-        <button className="btn" onClick={() => fileRef.current?.click()}>
-          Importar arquivo
-        </button>
-        <button className="btn" onClick={() => setShowPaste((v) => !v)} aria-expanded={showPaste}>
-          Colar JSON
-        </button>
-        <button
-          className="btn ghost"
-          onClick={() => {
-            const sample = sampleInventory(Date.now() % 100000)
-            setDiscs(sample.discs, sample.wengineByAgent, {})
-            setMessage({
-              kind: 'ok',
-              text: `${fmtInt(sample.discs.length)} discos de exemplo, com builds equipadas em ${Object.keys(sample.wengineByAgent).length} agentes.`,
-            })
-          }}
-        >
-          Usar exemplo
-        </button>
-        {discs.length > 0 && (
-          <>
-            <button className="btn ghost" onClick={exportFile}>
-              Exportar
-            </button>
-            <button
-              className={`btn ghost danger${confirmClear ? ' confirm' : ''}`}
-              onBlur={() => setConfirmClear(false)}
-              onClick={() => {
-                if (!confirmClear) return setConfirmClear(true)
-                setConfirmClear(false)
-                setDiscs([], {}, {})
-                setMessage(null)
-              }}
-              title="Apaga todos os discos deste navegador"
-            >
-              {confirmClear ? 'Apagar tudo?' : 'Limpar'}
-            </button>
-          </>
-        )}
-        <input ref={fileRef} type="file" accept=".json,application/json" hidden onChange={(e) => onFile(e.target.files?.[0])} />
-      </div>
-      {showPaste && (
-        <div style={{ marginTop: 10 }}>
-          <label className="field">
-            <span>Cole o JSON no formato ZOOD</span>
-            <textarea value={paste} onChange={(e) => setPaste(e.target.value)} placeholder='{"format":"ZOOD","discs":[...]}' />
-          </label>
-          <div className="row" style={{ marginTop: 8 }}>
-            <button className="btn primary" disabled={!paste.trim()} onClick={() => load(paste)}>
-              Importar texto
-            </button>
-          </div>
+      {discs.length > 0 && (
+        <div className="inv-actions">
+          <button
+            className={`btn ghost danger${confirmClear ? ' confirm' : ''}`}
+            onBlur={() => setConfirmClear(false)}
+            onClick={() => {
+              if (!confirmClear) return setConfirmClear(true)
+              setConfirmClear(false)
+              setDiscs([], {}, {})
+              setMessage(null)
+            }}
+            title="Apaga todos os discos deste navegador"
+          >
+            {confirmClear ? 'Apagar tudo?' : 'Limpar'}
+          </button>
         </div>
       )}
       {message && (
@@ -214,13 +141,8 @@ export function Inventory() {
         </p>
       ) : (
         <p className="hint">
-          Exporte seus discos do{' '}
-          <a href="https://frzyc.github.io/zenless-optimizer/" target="_blank" rel="noreferrer">
-            Zenless Optimizer
-          </a>{' '}
-          (que tem scanner por screenshot) no formato ZOOD e importe aqui, ou use o exemplo para testar.
-        </p>
-      )}
+          No jogo, coloque até 6 agentes na vitrine do perfil e deixe os detalhes visíveis; os discos deles chegam aqui pelo UID.
+        </p>      )}
     </section>
   )
 }

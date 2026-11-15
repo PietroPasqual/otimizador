@@ -52,5 +52,10 @@ describe('cache da avaliação de agentes', () => {
     const rows = s.rowsByAgent[a]
     const changedRows = { ...s, rowsByAgent: { ...s.rowsByAgent, [a]: [...(rows ?? []), { id: 'x', label: 'Extra', kind: 'standard' as const, damageType: 'basic' as const, attribute: 'agent' as const, scaling: 'atk' as const, multiplier: 900, count: 3 }] } }
     expect(evaluationKey(changedRows, a)).not.toBe(keyA)
+
+    // opções do cenário que mudam a nota de todos
+    for (const patch of [{ energyLimit: !s.energyLimit }, { stunModel: !s.stunModel }, { stunBar: s.stunBar + 1 }, { stunWindow: s.stunWindow + 1 }]) {
+      expect(evaluationKey({ ...s, ...patch }, a)).not.toBe(keyA)
+    }
   })
 })

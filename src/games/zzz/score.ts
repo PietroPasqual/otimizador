@@ -592,7 +592,7 @@ export function subWeights(evaluate: EvalFn, full: Float64Array): Record<DiscSub
   return Object.fromEntries(SUBS.map((k, i) => [k, max > 0 ? gains[i] / max : 0])) as Record<DiscSubKey, number>
 }
 
-function maxUseful(weights: Record<DiscSubKey, number>, main: DiscMainKey): number {
+export function maxUseful(weights: Record<DiscSubKey, number>, main: DiscMainKey): number {
   const w = SUBS.filter((k) => k !== (main as string))
     .map((k) => weights[k])
     .sort((a, b) => b - a)
