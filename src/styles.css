@@ -8012,3 +8012,85 @@ body::before {
   text-transform: uppercase;
   letter-spacing: 0.03em;
 }
+
+/* ==========================================================================
+   Atalhos, achar substituto e ajustes de leitura
+   ========================================================================== */
+kbd {
+  display: inline-block;
+  min-width: 20px;
+  padding: 1px 6px;
+  border-radius: 5px;
+  border: 1px solid var(--line-2);
+  border-bottom-width: 2px;
+  background: #0d0d10;
+  color: var(--ink);
+  font: 700 11.5px/1.5 var(--font);
+  text-align: center;
+}
+
+.kbd-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.kbd-list li {
+  display: grid;
+  grid-template-columns: 120px minmax(0, 1fr);
+  align-items: center;
+  gap: 12px;
+  color: var(--ink-2);
+  font-size: 13.5px;
+}
+
+.kbd-list li > span {
+  display: inline-flex;
+  gap: 4px;
+}
+
+.shortcuts {
+  width: min(460px, calc(100vw - 32px));
+}
+
+.sidenav-foot {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.sidenav-foot .linkish {
+  align-self: flex-start;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  color: var(--ink-2);
+  font-size: 12px;
+  text-decoration: none;
+}
+
+.sidenav-foot .linkish:hover {
+  color: var(--label);
+}
+
+.nav-collapsed .sidenav-foot {
+  display: none;
+}
+
+.dcard footer .dfind {
+  margin-left: auto;
+  font-size: 12px;
+  white-space: nowrap;
+}
+
+/* textos que estavam pequenos demais para ler */
+.dtable td.c-sub sup {
+  font-size: 10.5px;
+}
+
+.tm-tag {
+  font-size: 10.5px !important;
+}

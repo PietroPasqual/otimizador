@@ -184,6 +184,10 @@ Genshin e Star Rail podem entrar como novos pacotes sem mexer no solver.
   em cima e navegação embaixo. O menu lateral fecha (só ícones) e abre no botão ao lado da marca ou com Ctrl+B, e a
   escolha fica salva. Em Avaliar builds, o agente aparece numa faixa com retrato, W-Engine, mindscape/refino e a nota;
   stats e o detalhe da nota ficam lado a lado e, em telas largas, os seis discos numa fileira só.
+- **Endereço por página** (`#/avaliar`, `#/otimizar`, `#/discos`): o Voltar do navegador funciona e um link abre direto
+  na página. Atalhos: `?` lista todos, Ctrl+B fecha o menu, Ctrl+Enter roda a busca, Alt+1/2/3 trocam de página.
+- **Achar substituto**: cada disco em Avaliar builds leva para a aba Discos já filtrada no slot dele e ordenada pelo
+  potencial para o agente.
 - **Discos só pelo UID**: a busca por UID é a única forma de trazer discos (sem arquivo, colar JSON ou inventário de
   exemplo na tela; o gerador de exemplo em `src/games/zzz/sampleBuilds.ts` fica só para os testes).
 - **Agente + W-Engine** no nível 60 com núcleo F, a partir dos dados do jogo (62 agentes, 103 W-Engines, 30 sets).

@@ -55,6 +55,21 @@ const loadPrefs = (): Partial<Prefs> => {
   }
 }
 
+/**
+ * Abre a aba Discos procurando um substituto: o agente e o slot já filtrados, ordenados pelo potencial para ele.
+ * Os outros filtros voltam ao padrão para nada ficar escondido sem a pessoa saber.
+ */
+export function openDiscsFor(agentKey: string, slot: string) {
+  const next: Partial<Prefs> = { ...loadPrefs(), agent: agentKey, slot, main: '', set: '', owner: 'all', maxed: false, sort: 'now', desc: true }
+  try {
+    localStorage.setItem(PREFS_KEY, JSON.stringify(next))
+  } catch {
+    /* sem armazenamento: abre com os filtros que estiverem */
+  }
+  useStore.getState().setView('discs')
+  window.scrollTo(0, 0)
+}
+
 /** Pesos do agente: do cache na hora; se ainda não existem, calculados logo depois de pintar. */
 function useWeights(agentKey: string | null): AgentWeights | undefined {
   const state = useStore()
