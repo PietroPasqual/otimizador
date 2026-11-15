@@ -923,7 +923,7 @@ function WengineComparePanel({ ev }: { ev: Evaluation }) {
   return (
     <section className="sc-wengines" aria-label="Comparar W-Engines">
       <p className="hint" style={{ marginTop: 0 }}>
-        Os mesmos discos, time e cenário, trocando só o W-Engine de {agent?.name}. A base (0%) é o equipado, no refino em uso (R{refine}); as outras opções vão no R1 (S-Rank) e no R5 (A e B-Rank).{' '}
+        Os mesmos discos, time e cenário, trocando só o W-Engine de {agent?.name}. A base é o equipado, no refino em uso (R{refine}); as outras opções vão no R1 (S-Rank) e no R5 (A e B-Rank).{' '}
         {team ? <>A coluna de dano é o <b>Valor no time</b>: o dano de {ev.teamValue!.carryName} com os buffs dele.</> : 'A coluna de dano é o dano do combo do agente.'}
       </p>
       <p className="hint">
@@ -954,7 +954,7 @@ function WengineComparePanel({ ev }: { ev: Evaluation }) {
                   </td>
                   <td>R{r.refine}</td>
                   <td>{fmtDmg(r.value)}</td>
-                  <td className={r.diff > 0.0005 ? 'up' : r.diff < -0.0005 ? 'down' : undefined}>{r.kind === 'equipped' ? 'base 100%' : signedPct(r.diff)}</td>
+                  <td className={r.diff > 0.0005 ? 'up' : r.diff < -0.0005 ? 'down' : undefined}>{r.kind === 'equipped' ? 'base' : signedPct(r.diff)}</td>
                 </tr>
               )
             })}
