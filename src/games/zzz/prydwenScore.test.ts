@@ -8,6 +8,7 @@ import type { InitialStats } from './calc'
 import { AGENTS, WENGINES } from './data'
 import { SLOT_MAIN_KEYS } from './discs'
 import { AXIS_WEIGHTS, compositeScore, prydwenEntry, scoreRecommended, scoreTargets } from './prydwenScore'
+import { sampleDiscs } from './sample'
 import { sampleInventory } from './sampleBuilds'
 import { BUILD_GRADES, gradeOf, makeFullEvaluator, perfectBuild } from './score'
 import { SET_BY_KEY } from './sets'
@@ -164,13 +165,37 @@ describe('nota composta', () => {
     const c = ev.composite!
     expect(c.axes.map((a) => a.key)).toEqual(['damage', 'discs', 'targets', 'recommended'])
     const w = c.axes.reduce((s, a) => s + a.weight, 0)
-    expect(w).toBeCloseTo(Object.values(AXIS_WEIGHTS).reduce((s, x) => s + x, 0), 9)
+    expect(w).toBeCloseTo(AXIS_WEIGHTS.damage + AXIS_WEIGHTS.discs + AXIS_WEIGHTS.targets + AXIS_WEIGHTS.recommended, 9)
     expect(c.overall).toBeCloseTo(c.axes.reduce((s, a) => s + a.weight * a.value, 0) / w, 9)
     expect(c.grade).toBe(gradeOf(c.overall, BUILD_GRADES, ev.score!.verified))
     expect(c.axes[0].value).toBeCloseTo(ev.score!.normalized, 9)
     const noPrydwen = compositeScore(ev.score, null, null)!
     expect(noPrydwen.axes.map((a) => a.key)).toEqual(['damage', 'discs'])
     expect(noPrydwen.overall).toBeCloseTo((AXIS_WEIGHTS.damage * ev.score!.normalized + AXIS_WEIGHTS.discs * noPrydwen.axes[1].value) / (AXIS_WEIGHTS.damage + AXIS_WEIGHTS.discs), 9)
+  })
+
+  it('nota por função: suporte, atordoador e defesa trocam o dano próprio pelo valor no time', () => {
+    const discs = sampleDiscs(60, 7).slice(0, 6).map((d) => ({ ...d, location: 'Lycaon' }))
+    const ev = evaluateAgent({ ...useStore.getState(), discs }, 'Lycaon')
+    expect(ev.teamValue).toBeTruthy()
+    const c = ev.composite!
+    expect(c.axes[0].key).toBe('team')
+    expect(c.axes.some((a) => a.key === 'damage')).toBe(false)
+    expect(c.axes[0].weight).toBe(AXIS_WEIGHTS.team)
+    expect(c.axes[0].value).toBeCloseTo(Math.max(0, Math.min(1.5, ev.teamValue!.ofBench)), 9)
+    // atacantes continuam com o eixo de dano
+    const atk = sampleDiscs(60, 7).slice(0, 6).map((d) => ({ ...d, location: 'Ellen' }))
+    expect(evaluateAgent({ ...useStore.getState(), discs: atk }, 'Ellen').composite!.axes[0].key).toBe('damage')
+  })
+
+  it('metas funcionais de Regen. de Energia (Roxy, Velina) somam às do Prydwen', () => {
+    const stats = { atk: 2600, hp: 9500, def: 800, crit_: 0.5, crit_dmg_: 1, pen_: 0, pen: 0, anomProf: 400, anomMas: 90, impact: 90, enerRegen: 1.44 }
+    const roxy = scoreTargets('Roxy', stats)!.items.find((i) => i.target.stat === 'enerRegen')!
+    expect(roxy.target.min).toBe(2.88)
+    expect(roxy.progress).toBeCloseTo(0.5, 9)
+    expect(scoreTargets('Velina', { ...stats, enerRegen: 2.88 })!.items.find((i) => i.target.stat === 'enerRegen')!.met).toBe(true)
+    // as metas do Prydwen continuam lá
+    expect(scoreTargets('Velina', stats)!.items.some((i) => i.target.stat === 'anomProf')).toBe(true)
   })
 
   it('sem discos equipados não há nota', () => {

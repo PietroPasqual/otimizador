@@ -10,6 +10,10 @@
     "test": "vitest run",
     "typecheck": "tsc --noEmit",
     "bench": "vitest run -c vitest.bench.config.ts",
+    "study:discs": "vitest run -c vitest.study.config.ts",
+    "calibration": "vitest run -c vitest.calibration.config.ts",
+    "dossier": "vitest run -c vitest.dossier.config.ts",
+    "real12": "vitest run -c vitest.real12.config.ts",
     "data:zzz": "node scripts/extract-zzz-data.mjs"
   },
   "dependencies": {

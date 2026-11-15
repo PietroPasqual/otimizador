@@ -20,6 +20,7 @@ import { WenginePicker } from './WenginePicker'
 import { AgentIcon, AgentTags, ElementIcon, GradeBadge, SetIcon, SpecialtyIcon, StatIcon, WengineIcon } from './Art'
 import { ATTRIBUTE_COLOR, fmtDmg, fmtInt, fmtOne, fmtPct, fmtStat } from './format'
 import { progressText } from './progress'
+import { STUN_PRESETS } from '../games/zzz/stun'
 import { Inventory } from './Inventory'
 import { KitPanel } from './KitPanel'
 
@@ -58,6 +59,9 @@ function pendingEvaluation(state: AppState, agentKey: string): Evaluation {
     detail: null,
     initial: null,
     anomaly: null,
+    energy: null,
+    stun: null,
+    teamValues: [],
     teamValue: null,
     score: null,
     composite: null,
@@ -148,6 +152,8 @@ function Portrait({ ev, onPrev, onNext, roster }: { ev: Evaluation; onPrev?: () 
   const wengine = ev.wengineKey ? WENGINE_BY_KEY[ev.wengineKey] : null
   const src = agentPortrait(ev.agentKey)
   const prog = progressText(ev.progress)
+  const real = useStore((s) => s.profile?.real?.[ev.agentKey])
+  const notMax = real && (real.level < 60 || real.core < 6 || (real.wengineLevel !== null && real.wengineLevel < 60))
   const swipe = useRef<{ x: number; y: number } | null>(null)
   return (
     <div
@@ -199,6 +205,11 @@ function Portrait({ ev, onPrev, onNext, roster }: { ev: Evaluation; onPrev?: () 
           <div className="sc-wengine-pick">
             <WenginePicker label="W-Engine (nível 60, mod. 5)" agent={agent} value={ev.wengineKey} onChange={setWengine} />
             <ProgressPicker agentKey={ev.agentKey} compact />
+            {notMax && (
+              <p className="hint" style={{ margin: '4px 0 0' }} title="A nota avalia a qualidade dos discos: agente nível 60, núcleo F, habilidades no 12 e W-Engine 60/60 para todos.">
+                Na conta: nível {real.level}, núcleo {real.core >= 1 ? 'ABCDEF'[Math.min(5, real.core - 1)] : '—'}{real.wengineLevel !== null ? `, W-Engine nível ${real.wengineLevel}` : ''}. A nota usa o máximo.
+              </p>
+            )}
           </div>
         </div>
       </div>
@@ -702,6 +713,23 @@ function Upgrades({ ev }: { ev: Evaluation }) {
           <p className="hint">Nenhum disco de benchmark rende mais que os seus.</p>
         )}
       </div>
+      {s.rollGains.length > 0 && (
+        <div>
+          <h3>+1 roll de cada substat</h3>
+          <p className="hint" style={{ marginTop: 0 }}>
+            O ganho de dano e de nota de mais um roll (disco S) em cada substat útil, na sua build atual.
+          </p>
+          <ol className="tips">
+            {s.rollGains.slice(0, 6).map((r) => (
+              <li key={r.key}>
+                <span>
+                  <b>{SUB_LABELS[r.key]}</b>: <b>+{fmtPct(r.gain)}</b> de dano, nota {fmtPct(s.normalized)} → <b>{fmtPct(s.normalized + r.noteDelta)}</b>
+                </span>
+              </li>
+            ))}
+          </ol>
+        </div>
+      )}
       <div>
         <h3>Build perfeita (200%)</h3>
         <dl className="sc-facts compact">
@@ -873,6 +901,19 @@ function TeamValuePanel({ ev }: { ev: Evaluation }) {
           </dd>
         </div>
       </dl>
+      {ev.teamValues.length > 0 && (
+        <details className="disclosure" open>
+          <summary>Valor para cada atacante dos times do guia 3.3 ({ev.teamValues.length})</summary>
+          <ul className="waste-list" aria-label="Valor por atacante">
+            {ev.teamValues.map((v) => (
+              <li key={v.carryKey} className="waste-info">
+                <b>{v.carryName}</b>: com {agent.name} na build de benchmark <b>+{fmtPct(v.gainBench)}</b> de dano; na sua build +{fmtPct(v.gainPlayer)} ({fmtPct(v.ofBench)} do benchmark).
+              </li>
+            ))}
+          </ul>
+          <p className="hint">Cada atacante usa a sua build de benchmark e o outro colega do time do guia. O ganho varia porque cada atacante aproveita os buffs de um jeito (ATK, DEF Shred, Crit, atordoamento).</p>
+        </details>
+      )}
       {!matters && <p className="hint">Os buffs de {agent.name} não dependem da build (valores fixos): qualquer build dá o mesmo ganho ao time.</p>}
       {t.buffs.length > 0 && (
         <ul className="waste-list" aria-label="Buffs dados ao time">
@@ -931,6 +972,167 @@ function DisorderBlock({ ev }: { ev: Evaluation }) {
         )}
       </dl>
     </div>
+  )
+}
+
+/** Atordoamento: o Daze (Impacto) enche a barra do inimigo; atordoado, o time causa mais dano. */
+function StunPanel({ ev }: { ev: Evaluation }) {
+  const s = ev.stun!
+  const on = useStore((st) => st.stunModel)
+  const setOn = useStore((st) => st.setStunModel)
+  const bar = useStore((st) => st.stunBar)
+  const setBar = useStore((st) => st.setStunBar)
+  const win = useStore((st) => st.stunWindow)
+  const setWin = useStore((st) => st.setStunWindow)
+  const r = s.report
+  return (
+    <section className="sc-anomaly" aria-label="Atordoamento">
+      <h3>Atordoamento (Daze)</h3>
+      <p className="hint" style={{ marginTop: 0 }}>
+        Cada golpe soma Daze à barra do inimigo: multiplicador de Daze do golpe × <b>Impacto</b> do agente. Com a barra cheia o inimigo fica atordoado por um tempo e recebe o multiplicador de
+        atordoamento. Quanto mais Impacto no time, mais cedo a barra enche e mais tempo o time passa com o bônus. Os multiplicadores de Daze vêm do ZSim (agentes sem dados usam a média da
+        especialidade); o Daze da Cadeia e da Ultimate não conta, porque elas acontecem dentro da janela. A barra e a janela abaixo são suposições do cenário.
+      </p>
+      <label className="check" style={{ display: 'block', marginBottom: 8 }}>
+        <input type="checkbox" checked={on} onChange={(e) => setOn(e.target.checked)} /> Atordoar pelo Daze no dano (experimental; desligado, o inimigo fica sempre atordoado e o Impacto não rende dano)
+      </label>
+      <label className="field" style={{ display: 'block', maxWidth: 360, marginBottom: 8 }}>
+        <span className="hint">Chefe de referência</span>
+        <select
+          value={STUN_PRESETS.findIndex((p) => p.bar === bar && p.window === win)}
+          onChange={(e) => {
+            const p = STUN_PRESETS[Number(e.target.value)]
+            if (p) {
+              setBar(p.bar)
+              setWin(p.window)
+            }
+          }}
+        >
+          {STUN_PRESETS.findIndex((p) => p.bar === bar && p.window === win) < 0 && <option value={-1}>Personalizado</option>}
+          {STUN_PRESETS.map((p, i) => (
+            <option key={p.label} value={i}>
+              {p.label}
+            </option>
+          ))}
+        </select>
+      </label>
+      <div style={{ display: 'flex', gap: 12, flexWrap: 'wrap', maxWidth: 480, marginBottom: 8 }}>
+        <NumberField label="Barra de Daze do inimigo" value={bar} onChange={setBar} />
+        <NumberField label="Duração do atordoamento (s)" value={win} onChange={setWin} />
+      </div>
+      <dl className="sc-facts compact">
+        <div>
+          <dt>Impacto da build ({fmtOne(r.impact)})</dt>
+          <dd>{fmtInt(r.own)} de Daze por rotação</dd>
+        </div>
+        <div>
+          <dt>Daze dos colegas do time de referência</dt>
+          <dd>{fmtInt(r.team)} por rotação</dd>
+        </div>
+        <div>
+          <dt>Tempo para encher a barra de {fmtInt(s.model.bar)}</dt>
+          <dd>{Number.isFinite(r.fill) ? `${r.fill.toFixed(1)} s` : '—'}</dd>
+        </div>
+        <div>
+          <dt>Tempo atordoado</dt>
+          <dd>
+            <b>{fmtPct(r.uptime)}</b> ({r.windows.toFixed(1)} atordoamentos de {s.model.window} s por rotação de {s.model.seconds} s)
+          </dd>
+        </div>
+        <div>
+          <dt>Multiplicador de atordoamento médio</dt>
+          <dd>
+            × {s.avgMult.toFixed(2)} de × {s.fullMult.toFixed(2)}
+          </dd>
+        </div>
+        <div>
+          <dt>Dano que o tempo sem atordoamento tira (frente a sempre atordoado)</dt>
+          <dd>{fmtPct(s.loss)}</dd>
+        </div>
+        <div>
+          <dt>+10 de Impacto</dt>
+          <dd>+{fmtPct(s.gainPer10)} de dano do time</dd>
+        </div>
+      </dl>
+    </section>
+  )
+}
+
+/** Energia do EX Special: de onde vem, quanto falta e o que o Regen. de Energia e os colegas (Yuzuha, W-Engines) mudam. */
+function EnergyPanel({ ev }: { ev: Evaluation }) {
+  const e = ev.energy!
+  const limit = useStore((s) => s.energyLimit)
+  const setLimit = useStore((s) => s.setEnergyLimit)
+  const m = e.model
+  const r = e.report
+  const agent = AGENT_BY_KEY[ev.agentKey]
+  return (
+    <section className="sc-anomaly" aria-label="Energia">
+      <h3>Energia dos EX Specials</h3>
+      <p className="hint" style={{ marginTop: 0 }}>
+        O EX Special gasta energia. A energia vem do <b>Regen. de Energia</b> (por segundo, em combate), dos golpes (cada ataque básico, contra-ataque e assistência devolve uma quantidade fixa,
+        que o Regen. não multiplica) e de efeitos de colegas e de W-Engines. Se a rotação gasta mais do que entra, os EX que faltam não saem. Os números de custo e de energia dos golpes vêm do ZSim; o combo
+        padrão é curto, então a falta aqui é uma estimativa, não a rotação real.
+      </p>
+      <label className="check" style={{ display: 'block', marginBottom: 8 }}>
+        <input type="checkbox" checked={limit} onChange={(ev2) => setLimit(ev2.target.checked)} /> Limitar os EX pela energia no dano (experimental; desligado, o Regen. de Energia não entra na nota)
+      </label>
+      <dl className="sc-facts compact">
+        <div>
+          <dt>EX do combo × custo</dt>
+          <dd>
+            {m.exCasts} × {fmtInt(m.exCost)} = {fmtInt(m.need)} de energia
+          </dd>
+        </div>
+        <div>
+          <dt>Regen. de Energia da build ({r.er.toFixed(2)}/s × {m.seconds} s)</dt>
+          <dd>{fmtOne(r.passive)}</dd>
+        </div>
+        {m.parts.map((p) => (
+          <div key={p.label}>
+            <dt>{p.label}</dt>
+            <dd>{fmtOne(p.value)}</dd>
+          </div>
+        ))}
+        <div>
+          <dt>Energia que entra na rotação</dt>
+          <dd>
+            <b>{fmtOne(r.income)}</b> de {fmtInt(m.need)}
+          </dd>
+        </div>
+        <div>
+          <dt>EX que a energia sustenta</dt>
+          <dd>
+            <b>{r.casts.toFixed(1)}</b> de {m.exCasts}
+          </dd>
+        </div>
+        <div>
+          <dt>Só pelo Regen. passivo, um EX leva</dt>
+          <dd>{Number.isFinite(r.secondsPerEx) ? `${r.secondsPerEx.toFixed(1)} s` : '—'}</dd>
+        </div>
+        <div>
+          <dt>Regen. de Energia que fecha a rotação</dt>
+          <dd>{r.erForFull > 0 ? `${r.erForFull.toFixed(2)}/s` : 'os golpes já bastam'}</dd>
+        </div>
+        <div>
+          <dt>Dano que a falta de energia tira do combo</dt>
+          <dd>{fmtPct(e.loss)}</dd>
+        </div>
+        <div>
+          <dt>+0,1 de Regen. de Energia</dt>
+          <dd>+{fmtPct(e.gainPer01)} de dano</dd>
+        </div>
+      </dl>
+      <ul className="waste-list" aria-label="Como a energia entra no time">
+        <li className="waste-info">
+          Colegas que dão energia (nos dados): a <b>Yuzuha</b> devolve 25 a cada colega na Ultimate. A <b>Astra Yao</b> não dá energia ao time: o Elegant Vanity (5 a 7 de energia ao entrar um colega,
+          1 vez a cada 5 s) é dela mesma, e ela gasta 25 por Tremolo, então para ela o Regen. de Energia é gasto, não presente.
+        </li>
+        <li className="waste-info">
+          {agent.name}: {m.exCost > 0 ? `o EX gasta ${fmtInt(m.exCost)}.` : ''} O Regen. de Energia vem da W-Engine, do disco 6 (principal) e de sets de 2 peças (Swing Jazz, Moonlight Lullaby).
+        </li>
+      </ul>
+    </section>
   )
 }
 
@@ -1081,7 +1283,7 @@ function Explainer() {
   )
 }
 
-type TabId = 'ganho' | 'rolls' | 'sobra' | 'anomalia' | 'time' | 'kit' | 'nota'
+type TabId = 'ganho' | 'rolls' | 'sobra' | 'anomalia' | 'energia' | 'atordoamento' | 'time' | 'kit' | 'nota'
 
 /** Análises abaixo dos discos, em abas, para a página não virar um rolo comprido. */
 function AnalysisTabs({ ev, tab, onTab }: { ev: Evaluation; tab: TabId; onTab: (t: TabId) => void }) {
@@ -1092,6 +1294,8 @@ function AnalysisTabs({ ev, tab, onTab }: { ev: Evaluation; tab: TabId; onTab: (
     { id: 'rolls', label: 'Rolls' },
     { id: 'sobra', label: 'Sobras', badge: wasted >= 0.05 ? fmtOne(wasted) : undefined },
     ...(ev.anomaly ? [{ id: 'anomalia' as const, label: 'Anomalia' }] : []),
+    ...(ev.energy ? [{ id: 'energia' as const, label: 'Energia' }] : []),
+    ...(ev.stun ? [{ id: 'atordoamento' as const, label: 'Atordoamento' }] : []),
     ...(ev.teamValue ? [{ id: 'time' as const, label: 'Valor no time' }] : []),
     { id: 'kit', label: 'Kit' },
     { id: 'nota', label: 'Como funciona' },
@@ -1130,6 +1334,8 @@ function AnalysisTabs({ ev, tab, onTab }: { ev: Evaluation; tab: TabId; onTab: (
         {current === 'rolls' && <RollsCompare ev={ev} />}
         {current === 'sobra' && <WastePanel ev={ev} />}
         {current === 'anomalia' && ev.anomaly && <AnomalyPanel ev={ev} />}
+        {current === 'energia' && ev.energy && <EnergyPanel ev={ev} />}
+        {current === 'atordoamento' && ev.stun && <StunPanel ev={ev} />}
         {current === 'time' && ev.teamValue && <TeamValuePanel ev={ev} />}
         {current === 'kit' && <KitPanel agentKey={ev.agentKey} wengineKey={ev.wengineKey} kit={ev.kit} />}
         {current === 'nota' && <Explainer />}

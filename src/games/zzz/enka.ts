@@ -13,6 +13,8 @@ export interface EnkaImport {
   discs: Disc[]
   wengineByAgent: Record<string, string>
   progressByAgent: Record<string, AgentProgress>
+  /** Nível, núcleo e nível do W-Engine reais da conta, só para avisar na tela (a nota usa nível 60, núcleo F e W-Engine 60). */
+  realByAgent: Record<string, { level: number; core: number; wengineLevel: number | null }>
   /** Agentes da vitrine, na ordem do jogo. */
   agents: string[]
   warnings: string[]
@@ -163,6 +165,7 @@ export function parseEnka(data: unknown, uid = ''): EnkaImport {
   const discs: Disc[] = []
   const wengineByAgent: Record<string, string> = {}
   const progressByAgent: Record<string, AgentProgress> = {}
+  const realByAgent: Record<string, { level: number; core: number; wengineLevel: number | null }> = {}
   const agents: string[] = []
 
   for (const a of list(showcase.AvatarList)) {
@@ -179,6 +182,7 @@ export function parseEnka(data: unknown, uid = ''): EnkaImport {
     else if (w) warnings.add(`W-Engine desconhecido (id ${num(w.Id)})`)
     // Da conta só valem mindscape e refino do W-Engine; nível, núcleo e nível do W-Engine são tratados como no máximo.
     progressByAgent[agentKey] = accountProgress(num(a.TalentLevel), w ? num(w.UpgradeLevel, 1) : 1)
+    realByAgent[agentKey] = { level: num(a.Level, 60), core: num(a.CoreSkillEnhancement, 6), wengineLevel: w ? num(w.Level, 60) : null }
     for (const raw of list(a.EquippedList)) {
       const d = parseDisc(raw, agentKey, warnings)
       if (d) discs.push(d)
@@ -192,6 +196,7 @@ export function parseEnka(data: unknown, uid = ''): EnkaImport {
     discs,
     wengineByAgent,
     progressByAgent,
+    realByAgent,
     agents,
     warnings: [...warnings],
   }

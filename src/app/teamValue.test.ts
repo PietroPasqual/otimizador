@@ -42,10 +42,13 @@ describe('valor no time (suporte, atordoamento e defesa)', () => {
   })
 
   it('buffs fixos (Lycaon): a build não muda o valor no time', () => {
+    // mesma peça de set, com e sem substats: os buffs fixos do kit dão o mesmo valor (o 4p de time do benchmark, como o Astral Voice, é outra coisa)
     const discs = discsOf('Lycaon')
+    const bare = discsOf('Lycaon', (d) => ({ ...d, substats: [] }))
     const tv = teamValue({ ...base(), discs }, 'Lycaon', discs)!
+    const tvBare = teamValue({ ...base(), discs: bare }, 'Lycaon', bare)!
     expect(tv).toBeTruthy()
-    expect(Math.abs(tv.player - tv.bench) / tv.bench).toBeLessThan(0.005)
+    expect(Math.abs(tv.player - tvBare.player) / tvBare.player).toBeLessThan(0.005)
   })
 
   it('só agentes de suporte, atordoamento e defesa, e só com discos equipados', () => {

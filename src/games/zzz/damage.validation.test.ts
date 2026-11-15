@@ -252,7 +252,7 @@ describe('varredura dos 62 agentes no cenário de referência', () => {
       expect(rows.length, a.key).toBeGreaterThan(0)
       for (const r of rows) {
         expect(Number.isFinite(r.multiplier) && r.multiplier > 0, `${a.key}: ${r.label}`).toBe(true)
-        expect(Number.isInteger(r.count) && r.count > 0, `${a.key}: ${r.label} contagem`).toBe(true)
+        expect(Number.isFinite(r.count) && r.count >= 0, `${a.key}: ${r.label} contagem`).toBe(true) // fracionária: rotação de 30 s
         if (r.trigger) expect(r.kind, `${a.key}: ${r.label}`).toBe('anomaly')
       }
       if (a.specialty === 'rupture') expect(rows.every((r) => r.kind === 'sheer'), a.key).toBe(true)

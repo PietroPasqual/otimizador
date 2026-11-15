@@ -1,6 +1,6 @@
 import type { InitialStats } from './calc'
 import { WENGINE_BY_KEY } from './data'
-import { recommendedFor } from './kit'
+import { recommendedFor, secondarySets } from './kit'
 import raw from './data/prydwenBuilds.json'
 import { BENCH_USEFUL_ROLLS, BUILD_GRADES, type BuildScore, type Grade, gradeOf, setsOf } from './score'
 import type { Disc, DiscMainKey } from './types'
@@ -15,7 +15,7 @@ import type { Disc, DiscMainKey } from './types'
  * Dados de https://www.prydwen.gg/zenless/characters/<agente>, lidos em 12/11/2026 (scripts/extract-prydwen-builds.py).
  */
 
-export type TargetStat = 'atk' | 'hp' | 'def' | 'impact' | 'anomProf' | 'anomMas' | 'crit_' | 'crit_dmg_' | 'pen_'
+export type TargetStat = 'atk' | 'hp' | 'def' | 'impact' | 'enerRegen' | 'anomProf' | 'anomMas' | 'crit_' | 'crit_dmg_' | 'pen_'
 
 export interface PrydwenTarget {
   stat: TargetStat
@@ -80,12 +80,23 @@ function progressOf(t: PrydwenTarget, v: number): number {
   return Math.max(0, Math.min(1, v / t.min))
 }
 
+/**
+ * Metas funcionais de Regen. de Energia (o Prydwen não as pontua), do guia 3.3: Roxy precisa de 2,88 (3,12 para o Impacto máximo dela) e
+ * Velina de 2,88. Somam às metas do Prydwen. A do Impacto da Lighter fica de fora: o guia 3.3 diz 270 e o Prydwen 170 a 195, e o Prydwen
+ * já está nas metas (divergência a confirmar).
+ */
+const FUNCTIONAL_TARGETS: Record<string, PrydwenTarget[]> = {
+  Roxy: [{ stat: 'enerRegen', min: 2.88, max: 3.12, optional: false, cap: false, text: 'Regen. de Energia: 2,88 (3,12 no máximo; guia 3.3)' }],
+  Velina: [{ stat: 'enerRegen', min: 2.88, max: null, optional: false, cap: false, text: 'Regen. de Energia: 2,88 (guia 3.3)' }],
+}
+
 export function scoreTargets(agentKey: string, stats: InitialStats): TargetsReport | null {
   const e = prydwenEntry(agentKey)
-  if (!e || e.targets.length === 0) return null
-  const alts = e.alternatives ?? []
+  const targets = [...(e?.targets ?? []), ...(FUNCTIONAL_TARGETS[agentKey] ?? [])]
+  if (targets.length === 0) return null
+  const alts = e?.alternatives ?? []
   const altOf = (s: TargetStat) => alts.findIndex((g) => g.includes(s))
-  const items: TargetItem[] = e.targets.map((t) => {
+  const items: TargetItem[] = targets.map((t) => {
     const current = stats[t.stat]
     const progress = progressOf(t, current)
     return { target: t, current, progress, met: progress >= 0.999, over: t.cap && current > t.min * (1 + CAP_TOLERANCE), weight: itemWeight(t), alt: altOf(t.stat) >= 0 ? altOf(t.stat) : null }
@@ -147,11 +158,13 @@ export function scoreRecommended(agentKey: string, discs: Disc[], wengineKey: st
   const listedFour = new Map(e.sets.filter((s) => s.key).map((s) => [s.key!, s.perf]))
   if (listedFour.size === 0) for (const k of old?.four ?? []) listedFour.set(k, 100)
   const twoKeys = new Set(e.twoPc.length ? e.twoPc.map((t) => t.key) : (old?.two ?? []))
-  const inAny = (k: string) => listedFour.has(k) || twoKeys.has(k)
+  // sets que só o Zenlesslab lista (nem na lista de 4p nem na de 2p do Prydwen): segunda fonte, valem como o 4p da lista de 2p
+  const { four: zlFour, two: zlTwo } = secondarySets(agentKey)
+  const inAny = (k: string) => listedFour.has(k) || twoKeys.has(k) || zlFour.has(k) || zlTwo.has(k)
   let setScore: number
   let listed: boolean
   if (own.four) {
-    const four = listedFour.has(own.four) ? Math.min(1, (listedFour.get(own.four) ?? 100) / 100) : twoKeys.has(own.four) ? 0.9 : 0.4
+    const four = listedFour.has(own.four) ? Math.min(1, (listedFour.get(own.four) ?? 100) / 100) : twoKeys.has(own.four) || zlFour.has(own.four) || zlTwo.has(own.four) ? 0.9 : 0.4
     const rest = own.two.length ? own.two.filter(inAny).length / own.two.length : 1
     setScore = own.two.length ? 0.8 * four + 0.2 * (0.6 + 0.4 * rest) : four
     listed = inAny(own.four)
@@ -206,7 +219,7 @@ export function scoreRecommended(agentKey: string, discs: Disc[], wengineKey: st
 
 // ------------------------------------------------------------------------------------------------ nota composta
 
-export type AxisKey = 'damage' | 'discs' | 'targets' | 'recommended'
+export type AxisKey = 'damage' | 'team' | 'discs' | 'targets' | 'recommended'
 
 export interface CompositeAxis {
   key: AxisKey
@@ -227,13 +240,23 @@ export interface Composite {
 }
 
 /** Pesos dos eixos; um eixo sem dados (agente fora do Prydwen, sem discos) sai e os outros são renormalizados. */
-export const AXIS_WEIGHTS: Record<AxisKey, number> = { damage: 0.45, discs: 0.1, targets: 0.25, recommended: 0.2 }
+export const AXIS_WEIGHTS: Record<AxisKey, number> = { damage: 0.45, team: 0.45, discs: 0.1, targets: 0.25, recommended: 0.2 }
 
-export function compositeScore(score: BuildScore | null, targets: TargetsReport | null, recommended: RecommendedReport | null): Composite | null {
+/**
+ * Nota por função: para suporte, atordoador e defesa o dano próprio não é a função, então o eixo de dano (45%) dá lugar ao "Valor no
+ * time" (`team`): o quanto a sua build entrega do ganho que a build de benchmark dá ao atacante do time.
+ */
+export interface TeamAxis {
+  value: number
+  detail: string
+}
+
+export function compositeScore(score: BuildScore | null, targets: TargetsReport | null, recommended: RecommendedReport | null, team: TeamAxis | null = null): Composite | null {
   if (!score) return null
   const axes: CompositeAxis[] = []
   const add = (key: AxisKey, label: string, value: number, detail: string) => axes.push({ key, label, value, weight: AXIS_WEIGHTS[key], grade: gradeOf(value, BUILD_GRADES, score.verified), detail })
-  add('damage', 'Dano', score.normalized, `${Math.round(score.ofBenchmark * 100)}% do benchmark, ${Math.round(score.ofPerfect * 100)}% da perfeita`)
+  if (team) add('team', 'Valor no time', team.value, team.detail)
+  else add('damage', 'Dano', score.normalized, `${Math.round(score.ofBenchmark * 100)}% do benchmark, ${Math.round(score.ofPerfect * 100)}% da perfeita`)
   if (score.discs.length) {
     // média da nota das peças na escala da meta realista (100% = peça de benchmark), como a nota da build
     const v = Math.min(1.5, score.discs.reduce((a, d) => a + d.normalized, 0) / score.discs.length)

@@ -34,6 +34,8 @@ export const DEFAULT_ROLES: Record<Specialty, TeamRole[]> = {
 /**
  * Regras próprias de um agente: funções (TeamRole) ou agentes específicos.
  *
+ * Caesar, Dialyn, Koleda, Lucia, Nekomata, Nicole, Zhao e Zhu Yuan seguem o guia 3.3 (confirmado em 14/11/2026: os times antigos eram do lançamento; a Lucia
+ * precisa de 1 carry de Ruptura e 1 atordoador, não de dois de Ruptura).
  * Os 32 agentes que aparecem em "Best Team Comps" do Game8 (capturas de 13/11/2026) usam o time recomendado de lá: os dois colegas do trio
  * (a seção própria do agente, quando há). Os outros seguem a aba "Teams & Synergy" de cada agente no Prydwen (https://www.prydwen.gg/zenless/characters/<agente>,
  * lida em 12/11/2026): entre os parceiros recomendados, os dois que cumprem mais condições de composição do kit
@@ -53,11 +55,11 @@ export const ROLE_OVERRIDES: Record<string, (TeamRole | string)[]> = {
   Ben: ['Anton', 'Koleda'],
   Billy: ['Dialyn', 'Nicole'],
   Burnice: ['Velina', 'Yuzuha'],
-  Caesar: ['Soldier0Anby', 'Lucy'],
+  Caesar: ['YeShunguang', 'Zhao'],
   Cissia: ['Sunna', 'Seed'],
   Claret: ['Roxy', 'Rina'],
   Corin: ['Dialyn', 'Seed'],
-  Dialyn: ['YeShunguang', 'Yixuan'],
+  Dialyn: ['YeShunguang', 'Sunna'],
   Ellen: ['Lighter', 'AstraYao'],
   Evelyn: ['Norma', 'AstraYao'],
   Grace: ['Remielle', 'NangongYu'],
@@ -65,16 +67,16 @@ export const ROLE_OVERRIDES: Record<string, (TeamRole | string)[]> = {
   Hugo: ['Lycaon', 'Lighter'],
   Jane: ['Yuzuha', 'Velina'],
   JuFufu: ['Yixuan', 'Soldier11'],
-  Koleda: ['Anton', 'Ben'],
+  Koleda: ['Claret', 'Rina'],
   Lighter: ['Ellen', 'Lucy'],
-  Lucia: ['Manato', 'Banyue'],
+  Lucia: ['Yixuan', 'Dialyn'],
   Lucy: ['Evelyn', 'Lighter'],
   Lycaon: ['Rina', 'Miyabi'],
   Manato: ['PanYinhu', 'Lucia'],
   Miyabi: ['Yanagi', 'Yuzuha'],
   NangongYu: ['Miyabi', 'Yuzuha'],
-  Nekomata: ['Anby', 'Nicole'],
-  Nicole: ['Anton', 'Anby'],
+  Nekomata: ['Dialyn', 'Sunna'],
+  Nicole: ['Miyabi', 'AstraYao'],
   Norma: ['Sunna', 'Pyrois'],
   OrphieMagus: ['Trigger', 'Yuzuha'],
   PanYinhu: ['Yidhari', 'Lucia'],
@@ -103,8 +105,8 @@ export const ROLE_OVERRIDES: Record<string, (TeamRole | string)[]> = {
   Yidhari: ['Lycaon', 'Lucia'],
   Yixuan: ['Dialyn', 'Lucia'],
   Yuzuha: ['Velina', 'NangongYu'],
-  Zhao: ['YeShunguang', 'Yanagi'],
-  ZhuYuan: ['Qingyi', 'AstraYao'],
+  Zhao: ['YeShunguang', 'Sunna'],
+  ZhuYuan: ['Dialyn', 'Sunna'],
 }
 
 const ROLE_LABEL: Record<TeamRole, string> = {

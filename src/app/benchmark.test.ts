@@ -5,7 +5,7 @@ import { DISC_SETS } from '../games/zzz/sets'
 import { benchTeammate, ROLE_OVERRIDES, ruleTeam, ruleTeammates, teamRuleText } from '../games/zzz/teamRules'
 import { useStore } from '../state/store'
 import { BENCH_ENEMY, benchmarkScenario, benchStatsFor } from './benchmark'
-import { DEFAULT_KIT_OPTIONS, GENERATED_AGENTS, resolveKit } from '../games/zzz/kit'
+import { assistOf, DEFAULT_KIT_OPTIONS, GENERATED_AGENTS, resolveKit } from '../games/zzz/kit'
 import { evaluateAgent, stateFor } from './evaluate'
 import { MAX_PROGRESS } from '../games/zzz/level'
 import { buildInput, kitFor, teamContext } from './optimize'
@@ -16,7 +16,7 @@ describe('cenário de referência da avaliação de builds', () => {
   it('o inimigo é fixo (DEF 953, sem resistência, atordoado), não o do otimizador', () => {
     const s = { ...base(), enemy: { def: 0, res: 0.5, stunned: false, stunMultiplier: 100 } }
     const sc = benchmarkScenario(s, 'Ellen')
-    expect(sc.enemy).toEqual({ ...BENCH_ENEMY, anomalyRotation: 20 })
+    expect(sc.enemy).toEqual({ ...BENCH_ENEMY, anomalyRotation: 30 })
     expect(sc.enemy).toMatchObject({ def: 953, res: 0, stunned: true, stunMultiplier: 150 })
     // duração 0 desliga a frequência de gatilhos de anomalia
     expect(benchmarkScenario({ ...base(), anomalyRotation: 0 }, 'Ellen').enemy).toEqual(BENCH_ENEMY)
@@ -53,7 +53,7 @@ describe('cenário de referência da avaliação de builds', () => {
   it('times recomendados: Claret, Severian (Game8) e Dialyn (Prydwen) recebem os colegas certos', () => {
     expect(ruleTeammates('Claret')).toEqual(['Roxy', 'Rina'])
     expect(ruleTeammates('Severian')).toEqual(['Norma', 'AstraYao'])
-    expect(ruleTeammates('Dialyn')).toEqual(['YeShunguang', 'Yixuan'])
+    expect(ruleTeammates('Dialyn')).toEqual(['YeShunguang', 'Sunna']) // guia 3.3 (confirmado em 14/11/2026)
     expect(ruleTeammates('Jane')).toEqual(['Yuzuha', 'Velina'])
     // times do Game8 (13/11/2026)
     expect(ruleTeammates('Ellen')).toEqual(['Lighter', 'AstraYao'])
@@ -86,7 +86,7 @@ describe('cenário de referência da avaliação de builds', () => {
       expect(mates, k).toHaveLength(2)
       const need = conds(GENERATED_AGENTS[k]?.buffs)
       if (need.length === 0) continue
-      const met = need.filter(([t, v]) => mates.some((m) => (AGENT_BY_KEY[m] as unknown as Record<string, string>)[t] === v))
+      const met = need.filter(([t, v]) => mates.some((m) => (t === 'assist' ? assistOf(m) : (AGENT_BY_KEY[m] as unknown as Record<string, string>)[t]) === v))
       expect(met.length, `${k}: ${mates.join(' + ')}`).toBeGreaterThan(0)
     }
   })

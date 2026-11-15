@@ -1,0 +1,6108 @@
+{
+ "Alice": {
+  "name": "Alice",
+  "specialty": "anomaly",
+  "role": "dps",
+  "rotation": {
+   "basic": 3.5,
+   "ex": 1.5,
+   "dodge": 1,
+   "assist": 1,
+   "chain": 1,
+   "ult": 0.875
+  },
+  "before": {
+   "grade": "S+",
+   "norm": 0.9868288638538352,
+   "damageNorm": 1.0457973917688903,
+   "axes": [
+    {
+     "key": "damage",
+     "value": 1.0457973917688903
+    },
+    {
+     "key": "discs",
+     "value": 1.0925791634571338
+    },
+    {
+     "key": "targets",
+     "value": 0.8598484848484849
+    },
+    {
+     "key": "recommended",
+     "value": 0.96
+    }
+   ],
+   "bench": 4376752.658397351,
+   "perfect": 5679026.625824333,
+   "base": 3320842.9146876964,
+   "total": 4436393.409474032,
+   "m6": "anomMas_",
+   "m4": "anomProf",
+   "er": 1.2,
+   "impact": 86,
+   "energy": {
+    "factor": 1,
+    "loss": 0,
+    "need": 60,
+    "income": 130.638,
+    "erFull": 0
+   },
+   "stun": {
+    "uptime": 0.20530118501545136,
+    "loss": 0.26489960499484955,
+    "fill": 46.45070986364183,
+    "gain10": 0.00469927055695929
+   }
+  },
+  "after": {
+   "grade": "S+",
+   "norm": 0.9737092718728462,
+   "damageNorm": 1.0203263303877246,
+   "axes": [
+    {
+     "key": "damage",
+     "value": 1.0203263303877246
+    },
+    {
+     "key": "discs",
+     "value": 1.0760030198624877
+    },
+    {
+     "key": "targets",
+     "value": 0.8598484848484849
+    },
+    {
+     "key": "recommended",
+     "value": 0.96
+    }
+   ],
+   "bench": 3416024.3054723493,
+   "perfect": 4450241.744481359,
+   "base": 2587063.631983792,
+   "total": 3437046.1508303927,
+   "m6": "anomMas_",
+   "m4": "anomProf",
+   "er": 1.2,
+   "impact": 86,
+   "energy": {
+    "factor": 1,
+    "loss": 0,
+    "need": 60,
+    "income": 130.638,
+    "erFull": 0
+   },
+   "stun": {
+    "uptime": 0.20530118501545136,
+    "loss": 0.26489960499484955,
+    "fill": 46.45070986364183,
+    "gain10": 0.00469927055695929
+   }
+  }
+ },
+ "Anby": {
+  "name": "Anby",
+  "specialty": "stun",
+  "role": "stunOn",
+  "rotation": {
+   "basic": 2.5,
+   "ex": 1.5,
+   "dodge": 0,
+   "assist": 1.5,
+   "chain": 1,
+   "ult": 0.5
+  },
+  "before": {
+   "grade": "S+",
+   "norm": 0.9801021234958873,
+   "damageNorm": 1.24579387527863,
+   "axes": [
+    {
+     "key": "team",
+     "value": 1
+    },
+    {
+     "key": "discs",
+     "value": 1.2411133097756875
+    },
+    {
+     "key": "targets",
+     "value": 0.8565
+    },
+    {
+     "key": "recommended",
+     "value": 0.9593289625915928
+    }
+   ],
+   "bench": 371098.9772677969,
+   "perfect": 622558.5063629198,
+   "base": 222812.48846165263,
+   "total": 432906.1893998265,
+   "m6": "impact_",
+   "m4": "crit_dmg_",
+   "er": 1.2,
+   "impact": 189.04,
+   "energy": {
+    "factor": 0.7582333333333333,
+    "loss": 0.05677018708590379,
+    "need": 90,
+    "income": 68.241,
+    "erFull": 1.9253
+   },
+   "stun": {
+    "uptime": 0.32886697033837975,
+    "loss": 0.2237110098872067,
+    "fill": 24.488918262764088,
+    "gain10": 0.00244086093303153
+   }
+  },
+  "after": {
+   "grade": "S+",
+   "norm": 0.9851981372397683,
+   "damageNorm": 1.2457938752786297,
+   "axes": [
+    {
+     "key": "team",
+     "value": 1.0113244749864023
+    },
+    {
+     "key": "discs",
+     "value": 1.2411133097756868
+    },
+    {
+     "key": "targets",
+     "value": 0.8565
+    },
+    {
+     "key": "recommended",
+     "value": 0.9593289625915928
+    }
+   ],
+   "bench": 271725.6919441386,
+   "perfect": 455849.1164881299,
+   "base": 163147.5194213418,
+   "total": 316982.1019923786,
+   "m6": "impact_",
+   "m4": "crit_dmg_",
+   "er": 1.2,
+   "impact": 189.04,
+   "energy": {
+    "factor": 0.7582333333333333,
+    "loss": 0.05677018708590379,
+    "need": 90,
+    "income": 68.241,
+    "erFull": 1.9253
+   },
+   "stun": {
+    "uptime": 0.32886697033837975,
+    "loss": 0.2237110098872067,
+    "fill": 24.488918262764088,
+    "gain10": 0.00244086093303153
+   }
+  }
+ },
+ "Anton": {
+  "name": "Anton",
+  "specialty": "attack",
+  "role": "dps",
+  "rotation": {
+   "basic": 3.5,
+   "ex": 1,
+   "dodge": 1,
+   "assist": 1,
+   "chain": 1,
+   "ult": 0.875
+  },
+  "before": {
+   "grade": "S+",
+   "norm": 0.9917154285090337,
+   "damageNorm": 1.0541499042104951,
+   "axes": [
+    {
+     "key": "damage",
+     "value": 1.0541499042104951
+    },
+    {
+     "key": "discs",
+     "value": 1.1312848937697149
+    },
+    {
+     "key": "targets",
+     "value": 0.8620238095238095
+    },
+    {
+     "key": "recommended",
+     "value": 0.943567649281935
+    }
+   ],
+   "bench": 1647378.1786361707,
+   "perfect": 2441276.65467417,
+   "base": 1055408.9251941189,
+   "total": 1690367.7050664865,
+   "m6": "atk_",
+   "m4": "crit_dmg_",
+   "er": 1.7999999999999998,
+   "impact": 95,
+   "energy": {
+    "factor": 1,
+    "loss": 0,
+    "need": 40,
+    "income": 108.52789999999999,
+    "erFull": 0
+   },
+   "stun": {
+    "uptime": 0.23068560042554914,
+    "loss": 0.2564381331914837,
+    "fill": 40.01885153587143,
+    "gain10": 0.005290055863173437
+   }
+  },
+  "after": {
+   "grade": "S+",
+   "norm": 0.9917154285090339,
+   "damageNorm": 1.0541499042104956,
+   "axes": [
+    {
+     "key": "damage",
+     "value": 1.0541499042104956
+    },
+    {
+     "key": "discs",
+     "value": 1.1312848937697149
+    },
+    {
+     "key": "targets",
+     "value": 0.8620238095238095
+    },
+    {
+     "key": "recommended",
+     "value": 0.943567649281935
+    }
+   ],
+   "bench": 1224927.5938463244,
+   "perfect": 1815240.2267455754,
+   "base": 784761.8306637089,
+   "total": 1256892.9663720643,
+   "m6": "atk_",
+   "m4": "crit_dmg_",
+   "er": 1.7999999999999998,
+   "impact": 95,
+   "energy": {
+    "factor": 1,
+    "loss": 0,
+    "need": 40,
+    "income": 108.52789999999999,
+    "erFull": 0
+   },
+   "stun": {
+    "uptime": 0.23068560042554914,
+    "loss": 0.2564381331914837,
+    "fill": 40.01885153587143,
+    "gain10": 0.005290055863173437
+   }
+  }
+ },
+ "Aria": {
+  "name": "Aria",
+  "specialty": "anomaly",
+  "role": "dps",
+  "rotation": {
+   "basic": 3.5,
+   "ex": 1.5,
+   "dodge": 1,
+   "assist": 1,
+   "chain": 1,
+   "ult": 0.875
+  },
+  "before": {
+   "grade": "SSS",
+   "norm": 1.2055611123311094,
+   "damageNorm": 1.376416896127902,
+   "axes": [
+    {
+     "key": "damage",
+     "value": 1.376416896127902
+    },
+    {
+     "key": "discs",
+     "value": 1.361735090735535
+    },
+    {
+     "key": "targets",
+     "value": 1
+    },
+    {
+     "key": "recommended",
+     "value": 1
+    }
+   ],
+   "bench": 6205208.511916699,
+   "perfect": 8553301.522083998,
+   "base": 4518798.645304197,
+   "total": 7089070.394623496,
+   "m6": "anomMas_",
+   "m4": "anomProf",
+   "er": 1.2,
+   "impact": 87,
+   "energy": {
+    "factor": 1,
+    "loss": 0,
+    "need": 60,
+    "income": 87.02508333333333,
+    "erFull": 0.29916388888888906
+   },
+   "stun": {
+    "uptime": 0.3415830108696884,
+    "loss": 0.29262977294680514,
+    "fill": 23.130552803101548,
+    "gain10": 0.0038666950108685594
+   }
+  },
+  "after": {
+   "grade": "SSS",
+   "norm": 1.20568324073216,
+   "damageNorm": 1.3766633569010753,
+   "axes": [
+    {
+     "key": "damage",
+     "value": 1.3766633569010753
+    },
+    {
+     "key": "discs",
+     "value": 1.3618473012667625
+    },
+    {
+     "key": "targets",
+     "value": 1
+    },
+    {
+     "key": "recommended",
+     "value": 1
+    }
+   ],
+   "bench": 4531395.298078426,
+   "perfect": 6250971.49916934,
+   "base": 3298950.352862862,
+   "total": 5179096.6424285285,
+   "m6": "anomMas_",
+   "m4": "anomProf",
+   "er": 1.2,
+   "impact": 87,
+   "energy": {
+    "factor": 1,
+    "loss": 0,
+    "need": 60,
+    "income": 87.02508333333333,
+    "erFull": 0.29916388888888906
+   },
+   "stun": {
+    "uptime": 0.3415830108696884,
+    "loss": 0.29262977294680514,
+    "fill": 23.130552803101548,
+    "gain10": 0.0038666950108685594
+   }
+  }
+ },
+ "AstraYao": {
+  "name": "Astra Yao",
+  "specialty": "support",
+  "role": "buffer",
+  "rotation": {
+   "basic": 0,
+   "ex": 1,
+   "dodge": 0,
+   "assist": 1.5,
+   "chain": 1,
+   "ult": 0.5
+  },
+  "before": {
+   "grade": "S+",
+   "norm": 0.989835534235286,
+   "damageNorm": 1.0117562086273453,
+   "axes": [
+    {
+     "key": "team",
+     "value": 1
+    },
+    {
+     "key": "discs",
+     "value": 0.8983553423528599
+    },
+    {
+     "key": "targets",
+     "value": 1
+    },
+    {
+     "key": "recommended",
+     "value": 1
+    }
+   ],
+   "bench": 451798.78002055234,
+   "perfect": 716275.6992769334,
+   "base": 327465.1881515101,
+   "total": 454908.0258604479,
+   "m6": "atk_",
+   "m4": "atk_",
+   "er": 1.56,
+   "impact": 83,
+   "energy": {
+    "factor": 1,
+    "loss": 0,
+    "need": 25,
+    "income": 77.751,
+    "erFull": 0
+   },
+   "stun": {
+    "uptime": 0.26578701134090127,
+    "loss": 0.24473766288636634,
+    "fill": 33.14893312302861,
+    "gain10": 0.0004937149154757847
+   }
+  },
+  "after": {
+   "grade": "S+",
+   "norm": 0.989835534235286,
+   "damageNorm": 1.0117562086273453,
+   "axes": [
+    {
+     "key": "team",
+     "value": 1
+    },
+    {
+     "key": "discs",
+     "value": 0.8983553423528591
+    },
+    {
+     "key": "targets",
+     "value": 1
+    },
+    {
+     "key": "recommended",
+     "value": 1
+    }
+   ],
+   "bench": 341226.60250341083,
+   "perfect": 540976.0586535991,
+   "base": 247322.12332666529,
+   "total": 343574.8987831112,
+   "m6": "atk_",
+   "m4": "atk_",
+   "er": 1.56,
+   "impact": 83,
+   "energy": {
+    "factor": 1,
+    "loss": 0,
+    "need": 25,
+    "income": 77.751,
+    "erFull": 0
+   },
+   "stun": {
+    "uptime": 0.26578701134090127,
+    "loss": 0.24473766288636634,
+    "fill": 33.14893312302861,
+    "gain10": 0.0004937149154757847
+   }
+  }
+ },
+ "Banyue": {
+  "name": "Banyue",
+  "specialty": "rupture",
+  "role": "dps",
+  "rotation": {
+   "basic": 3.5,
+   "ex": 1.5,
+   "dodge": 1,
+   "assist": 1,
+   "chain": 1,
+   "ult": 0.875
+  },
+  "before": {
+   "grade": "SS",
+   "norm": 1.0577113899616966,
+   "damageNorm": 1.2056064916725726,
+   "axes": [
+    {
+     "key": "damage",
+     "value": 1.2056064916725726
+    },
+    {
+     "key": "discs",
+     "value": 1.1217457982015013
+    },
+    {
+     "key": "targets",
+     "value": 0.8280555555555555
+    },
+    {
+     "key": "recommended",
+     "value": 0.98
+    }
+   ],
+   "bench": 13327383.210614977,
+   "perfect": 17774232.04523966,
+   "base": 9234748.478214398,
+   "total": 14241684.198500426,
+   "m6": "hp_",
+   "m4": "crit_",
+   "er": 0,
+   "impact": 95,
+   "energy": null,
+   "stun": {
+    "uptime": 0.3096945357957645,
+    "loss": 0.3068024285352158,
+    "fill": 26.74785833455482,
+    "gain10": 0.003895734107201676
+   }
+  },
+  "after": {
+   "grade": "SS",
+   "norm": 1.0577113899616961,
+   "damageNorm": 1.2056064916725722,
+   "axes": [
+    {
+     "key": "damage",
+     "value": 1.2056064916725722
+    },
+    {
+     "key": "discs",
+     "value": 1.1217457982014987
+    },
+    {
+     "key": "targets",
+     "value": 0.8280555555555555
+    },
+    {
+     "key": "recommended",
+     "value": 0.98
+    }
+   ],
+   "bench": 9238509.67557884,
+   "perfect": 12321054.488411676,
+   "base": 6401505.218186331,
+   "total": 9872300.899968885,
+   "m6": "hp_",
+   "m4": "crit_",
+   "er": 0,
+   "impact": 95,
+   "energy": null,
+   "stun": {
+    "uptime": 0.3096945357957645,
+    "loss": 0.3068024285352158,
+    "fill": 26.74785833455482,
+    "gain10": 0.003895734107201676
+   }
+  }
+ },
+ "Ben": {
+  "name": "Ben",
+  "specialty": "defense",
+  "role": "buffer",
+  "rotation": {
+   "basic": 0,
+   "ex": 1,
+   "dodge": 0,
+   "assist": 1.5,
+   "chain": 1,
+   "ult": 0.5
+  },
+  "before": {
+   "grade": "S",
+   "norm": 0.9211627562039206,
+   "damageNorm": 0.597462165914575,
+   "axes": [
+    {
+     "key": "team",
+     "value": 1
+    },
+    {
+     "key": "discs",
+     "value": 0.7481447886463483
+    },
+    {
+     "key": "targets",
+     "value": 0.8653931093571429
+    },
+    {
+     "key": "recommended",
+     "value": 0.9
+    }
+   ],
+   "bench": 640904.0436391551,
+   "perfect": 931208.9467592107,
+   "base": 423106.2587512536,
+   "total": 553232.1950417759,
+   "m6": "atk_",
+   "m4": "crit_dmg_",
+   "er": 1.56,
+   "impact": 95,
+   "energy": {
+    "factor": 1,
+    "loss": 0,
+    "need": 30,
+    "income": 52.0215,
+    "erFull": 0.8259500000000001
+   },
+   "stun": {
+    "uptime": 0.371087118277112,
+    "loss": 0.2096376272409627,
+    "fill": 20.337419999146704,
+    "gain10": 0.0010225761615274553
+   }
+  },
+  "after": {
+   "grade": "S",
+   "norm": 0.9211627562039206,
+   "damageNorm": 0.5974621659145749,
+   "axes": [
+    {
+     "key": "team",
+     "value": 1
+    },
+    {
+     "key": "discs",
+     "value": 0.7481447886463485
+    },
+    {
+     "key": "targets",
+     "value": 0.8653931093571429
+    },
+    {
+     "key": "recommended",
+     "value": 0.9
+    }
+   ],
+   "bench": 506546.44064150425,
+   "perfect": 735992.5126950538,
+   "base": 334407.26659584,
+   "total": 437253.91035990854,
+   "m6": "atk_",
+   "m4": "crit_dmg_",
+   "er": 1.56,
+   "impact": 95,
+   "energy": {
+    "factor": 1,
+    "loss": 0,
+    "need": 30,
+    "income": 52.0215,
+    "erFull": 0.8259500000000001
+   },
+   "stun": {
+    "uptime": 0.371087118277112,
+    "loss": 0.2096376272409627,
+    "fill": 20.337419999146704,
+    "gain10": 0.0010225761615274553
+   }
+  }
+ },
+ "Billy": {
+  "name": "Billy",
+  "specialty": "attack",
+  "role": "dps",
+  "rotation": {
+   "basic": 3.5,
+   "ex": 1.5,
+   "dodge": 1,
+   "assist": 1,
+   "chain": 1,
+   "ult": 0.875
+  },
+  "before": {
+   "grade": "S+",
+   "norm": 0.9504690532121265,
+   "damageNorm": 0.9652966634582643,
+   "axes": [
+    {
+     "key": "damage",
+     "value": 0.9652966634582643
+    },
+    {
+     "key": "discs",
+     "value": 1.1008729083092377
+    },
+    {
+     "key": "targets",
+     "value": 0.8785714285714286
+    },
+    {
+     "key": "recommended",
+     "value": 0.931777033410633
+    }
+   ],
+   "bench": 2250677.803646195,
+   "perfect": 3295068.302632313,
+   "base": 1503147.9974822623,
+   "total": 2224736.0252079098,
+   "m6": "atk_",
+   "m4": "crit_",
+   "er": 1.2,
+   "impact": 91,
+   "energy": {
+    "factor": 0.8028166666666667,
+    "loss": 0.03267928975747069,
+    "need": 90,
+    "income": 72.2535,
+    "erFull": 1.79155
+   },
+   "stun": {
+    "uptime": 0.2878449129582632,
+    "loss": 0.3165133720185497,
+    "fill": 29.68911611698335,
+    "gain10": 0.0028182563180367826
+   }
+  },
+  "after": {
+   "grade": "S",
+   "norm": 0.9497024282253241,
+   "damageNorm": 0.9635930523764815,
+   "axes": [
+    {
+     "key": "damage",
+     "value": 0.9635930523764815
+    },
+    {
+     "key": "discs",
+     "value": 1.1008729083092372
+    },
+    {
+     "key": "targets",
+     "value": 0.8785714285714286
+    },
+    {
+     "key": "recommended",
+     "value": 0.931777033410633
+    }
+   ],
+   "bench": 1488889.6452129749,
+   "perfect": 2179784.7155691604,
+   "base": 994376.665130952,
+   "total": 1470885.9370479786,
+   "m6": "atk_",
+   "m4": "crit_",
+   "er": 1.2,
+   "impact": 91,
+   "energy": {
+    "factor": 0.8028166666666667,
+    "loss": 0.0326792897574707,
+    "need": 90,
+    "income": 72.2535,
+    "erFull": 1.79155
+   },
+   "stun": {
+    "uptime": 0.2878449129582632,
+    "loss": 0.3165133720185497,
+    "fill": 29.68911611698335,
+    "gain10": 0.0028182563180367826
+   }
+  }
+ },
+ "Burnice": {
+  "name": "Burnice",
+  "specialty": "anomaly",
+  "role": "sub",
+  "rotation": {
+   "basic": 0.5,
+   "ex": 1,
+   "dodge": 0,
+   "assist": 1,
+   "chain": 1,
+   "ult": 0.5
+  },
+  "before": {
+   "grade": "SSS+",
+   "norm": 1.2792611965684932,
+   "damageNorm": 1.5183582145966514,
+   "axes": [
+    {
+     "key": "damage",
+     "value": 1.5183582145966514
+    },
+    {
+     "key": "discs",
+     "value": 1.5
+    },
+    {
+     "key": "targets",
+     "value": 1
+    },
+    {
+     "key": "recommended",
+     "value": 0.98
+    }
+   ],
+   "bench": 4634904.762214137,
+   "perfect": 6808413.220436456,
+   "base": 3363976.27304445,
+   "total": 5761560.726028979,
+   "m6": "anomMas_",
+   "m4": "anomProf",
+   "er": 1.56,
+   "impact": 83,
+   "energy": null,
+   "stun": {
+    "uptime": 0.14161696796733342,
+    "loss": 0.2861276773442222,
+    "fill": 72.73560882032174,
+    "gain10": 0.002379258641147297
+   }
+  },
+  "after": {
+   "grade": "SSS+",
+   "norm": 1.2797772444026596,
+   "damageNorm": 1.519504987561466,
+   "axes": [
+    {
+     "key": "damage",
+     "value": 1.519504987561466
+    },
+    {
+     "key": "discs",
+     "value": 1.5
+    },
+    {
+     "key": "targets",
+     "value": 1
+    },
+    {
+     "key": "recommended",
+     "value": 0.98
+    }
+   ],
+   "bench": 3826312.979911498,
+   "perfect": 5651273.612845942,
+   "base": 2771376.2206043936,
+   "total": 4774389.130824272,
+   "m6": "anomMas_",
+   "m4": "anomProf",
+   "er": 1.56,
+   "impact": 83,
+   "energy": null,
+   "stun": {
+    "uptime": 0.14161696796733342,
+    "loss": 0.2861276773442222,
+    "fill": 72.73560882032174,
+    "gain10": 0.002379258641147297
+   }
+  }
+ },
+ "Caesar": {
+  "name": "Caesar",
+  "specialty": "defense",
+  "role": "buffer",
+  "rotation": {
+   "basic": 0,
+   "ex": 1,
+   "dodge": 0,
+   "assist": 1.5,
+   "chain": 1,
+   "ult": 0.5
+  },
+  "before": {
+   "grade": "S+",
+   "norm": 0.9805195946560681,
+   "damageNorm": 1.0448557566248429,
+   "axes": [
+    {
+     "key": "team",
+     "value": 1
+    },
+    {
+     "key": "discs",
+     "value": 0.9951959465606798
+    },
+    {
+     "key": "targets",
+     "value": 0.924
+    },
+    {
+     "key": "recommended",
+     "value": 1
+    }
+   ],
+   "bench": 755434.397822135,
+   "perfect": 1138762.7733127496,
+   "base": 527157.4270510799,
+   "total": 772628.8821405384,
+   "m6": "impact_",
+   "m4": "crit_",
+   "er": 1.2,
+   "impact": 209.59199999999998,
+   "energy": null,
+   "stun": {
+    "uptime": 0.22715135398673952,
+    "loss": 0.2576162153377535,
+    "fill": 40.82821250847806,
+    "gain10": 0.0017868397469344988
+   }
+  },
+  "after": {
+   "grade": "S+",
+   "norm": 0.9805195946560679,
+   "damageNorm": 1.0448557566248429,
+   "axes": [
+    {
+     "key": "team",
+     "value": 1
+    },
+    {
+     "key": "discs",
+     "value": 0.9951959465606778
+    },
+    {
+     "key": "targets",
+     "value": 0.924
+    },
+    {
+     "key": "recommended",
+     "value": 1
+    }
+   ],
+   "bench": 544511.9904791694,
+   "perfect": 820812.4837414384,
+   "base": 379971.498156541,
+   "total": 556905.6581602658,
+   "m6": "impact_",
+   "m4": "crit_",
+   "er": 1.2,
+   "impact": 209.59199999999998,
+   "energy": null,
+   "stun": {
+    "uptime": 0.22715135398673952,
+    "loss": 0.2576162153377535,
+    "fill": 40.82821250847806,
+    "gain10": 0.0017868397469344988
+   }
+  }
+ },
+ "Cissia": {
+  "name": "Cissia",
+  "specialty": "attack",
+  "role": "dps",
+  "rotation": {
+   "basic": 3.5,
+   "ex": 1.5,
+   "dodge": 1,
+   "assist": 1,
+   "chain": 1,
+   "ult": 0.875
+  },
+  "before": {
+   "grade": "SS",
+   "norm": 1.0579594037063074,
+   "damageNorm": 1.1814866558405805,
+   "axes": [
+    {
+     "key": "damage",
+     "value": 1.1814866558405805
+    },
+    {
+     "key": "discs",
+     "value": 1.1289240857804603
+    },
+    {
+     "key": "targets",
+     "value": 0.871
+    },
+    {
+     "key": "recommended",
+     "value": 0.97824
+    }
+   ],
+   "bench": 1936695.1908380105,
+   "perfect": 2973913.526293965,
+   "base": 1208829.8763070668,
+   "total": 2124936.477916445,
+   "m6": "enerRegen_",
+   "m4": "crit_dmg_",
+   "er": 3.4320000000000004,
+   "impact": 93,
+   "energy": {
+    "factor": 1,
+    "loss": 0,
+    "need": 97.5,
+    "income": 152.92425,
+    "erFull": 1.584525
+   },
+   "stun": {
+    "uptime": 0.2645449487378962,
+    "loss": 0.3268689116720461,
+    "fill": 33.36091147175623,
+    "gain10": 0.0054677117028589795
+   }
+  },
+  "after": {
+   "grade": "SS",
+   "norm": 1.059005521969544,
+   "damageNorm": 1.1833417080596178,
+   "axes": [
+    {
+     "key": "damage",
+     "value": 1.1833417080596178
+    },
+    {
+     "key": "discs",
+     "value": 1.1310375334271607
+    },
+    {
+     "key": "targets",
+     "value": 0.871
+    },
+    {
+     "key": "recommended",
+     "value": 0.97824
+    }
+   ],
+   "bench": 1319220.2915632667,
+   "perfect": 2018315.9065411927,
+   "base": 825375.1329312797,
+   "total": 1447393.6757103086,
+   "m6": "enerRegen_",
+   "m4": "crit_dmg_",
+   "er": 3.4320000000000004,
+   "impact": 93,
+   "energy": {
+    "factor": 1,
+    "loss": 0,
+    "need": 97.5,
+    "income": 152.92425,
+    "erFull": 1.584525
+   },
+   "stun": {
+    "uptime": 0.2645449487378962,
+    "loss": 0.3268689116720461,
+    "fill": 33.36091147175623,
+    "gain10": 0.0054677117028589795
+   }
+  }
+ },
+ "Claret": {
+  "name": "Claret",
+  "specialty": "armorer",
+  "role": "dps",
+  "rotation": {
+   "basic": 3.5,
+   "ex": 1.5,
+   "dodge": 1,
+   "assist": 1,
+   "chain": 1,
+   "ult": 0.875
+  },
+  "before": {
+   "grade": "SSS",
+   "norm": 1.1487826953634928,
+   "damageNorm": 1.3863751934898567,
+   "axes": [
+    {
+     "key": "damage",
+     "value": 1.3863751934898567
+    },
+    {
+     "key": "discs",
+     "value": 1.2259385030424503
+    },
+    {
+     "key": "targets",
+     "value": 0.8252800319552488
+    },
+    {
+     "key": "recommended",
+     "value": 0.98
+    }
+   ],
+   "bench": 7456361.0400473345,
+   "perfect": 9853115.481402345,
+   "base": 4776366.239843584,
+   "total": 8382407.50107355,
+   "m6": "def_",
+   "m4": "crit_",
+   "er": 0,
+   "impact": 93,
+   "energy": null,
+   "stun": {
+    "uptime": 0.30247258047599773,
+    "loss": 0.3100121864551121,
+    "fill": 27.673017571099287,
+    "gain10": 0.0038668952173133153
+   }
+  },
+  "after": {
+   "grade": "SSS",
+   "norm": 1.1487826953634925,
+   "damageNorm": 1.3863751934898563,
+   "axes": [
+    {
+     "key": "damage",
+     "value": 1.3863751934898563
+    },
+    {
+     "key": "discs",
+     "value": 1.225938503042448
+    },
+    {
+     "key": "targets",
+     "value": 0.8252800319552488
+    },
+    {
+     "key": "recommended",
+     "value": 0.98
+    }
+   ],
+   "bench": 5144798.251023548,
+   "perfect": 6798529.607618089,
+   "base": 3295634.498519292,
+   "total": 5783759.023908006,
+   "m6": "def_",
+   "m4": "crit_",
+   "er": 0,
+   "impact": 93,
+   "energy": null,
+   "stun": {
+    "uptime": 0.30247258047599773,
+    "loss": 0.3100121864551121,
+    "fill": 27.673017571099287,
+    "gain10": 0.0038668952173133153
+   }
+  }
+ },
+ "Corin": {
+  "name": "Corin",
+  "specialty": "attack",
+  "role": "burst",
+  "rotation": {
+   "basic": 1.5,
+   "ex": 1.5,
+   "dodge": 0,
+   "assist": 0,
+   "chain": 1.5,
+   "ult": 0.875
+  },
+  "before": {
+   "grade": "S",
+   "norm": 0.9305487727602215,
+   "damageNorm": 0.921272683434437,
+   "axes": [
+    {
+     "key": "damage",
+     "value": 0.921272683434437
+    },
+    {
+     "key": "discs",
+     "value": 1.149101311487908
+    },
+    {
+     "key": "targets",
+     "value": 0.8671428571428571
+    },
+    {
+     "key": "recommended",
+     "value": 0.9214010989010989
+    }
+   ],
+   "bench": 2429958.4758236734,
+   "perfect": 3694986.806856832,
+   "base": 1299005.7116824596,
+   "total": 2340921.5995404297,
+   "m6": "atk_",
+   "m4": "crit_",
+   "er": 1.2,
+   "impact": 93,
+   "energy": {
+    "factor": 1,
+    "loss": 0,
+    "need": 60,
+    "income": 77.21549999999999,
+    "erFull": 0.6261500000000001
+   },
+   "stun": {
+    "uptime": 0.3304238608164444,
+    "loss": 0.29758939519269134,
+    "fill": 24.316989851608163,
+    "gain10": 0.0031799672268013612
+   }
+  },
+  "after": {
+   "grade": "S",
+   "norm": 0.9305487727602217,
+   "damageNorm": 0.9212726834344374,
+   "axes": [
+    {
+     "key": "damage",
+     "value": 0.9212726834344374
+    },
+    {
+     "key": "discs",
+     "value": 1.1491013114879085
+    },
+    {
+     "key": "targets",
+     "value": 0.8671428571428571
+    },
+    {
+     "key": "recommended",
+     "value": 0.9214010989010989
+    }
+   ],
+   "bench": 1706828.6026599521,
+   "perfect": 2595397.9177593333,
+   "base": 912435.3875910247,
+   "total": 1644288.1565396856,
+   "m6": "atk_",
+   "m4": "crit_",
+   "er": 1.2,
+   "impact": 93,
+   "energy": {
+    "factor": 1,
+    "loss": 0,
+    "need": 60,
+    "income": 77.21549999999999,
+    "erFull": 0.6261500000000001
+   },
+   "stun": {
+    "uptime": 0.3304238608164444,
+    "loss": 0.29758939519269134,
+    "fill": 24.316989851608163,
+    "gain10": 0.0031799672268013612
+   }
+  }
+ },
+ "Dialyn": {
+  "name": "Dialyn",
+  "specialty": "stun",
+  "role": "stunOn",
+  "rotation": {
+   "basic": 2.5,
+   "ex": 1.5,
+   "dodge": 0,
+   "assist": 1.5,
+   "chain": 1,
+   "ult": 0.5
+  },
+  "before": {
+   "grade": "S+",
+   "norm": 0.9832850758539544,
+   "damageNorm": 1.2163619529718563,
+   "axes": [
+    {
+     "key": "team",
+     "value": 1
+    },
+    {
+     "key": "discs",
+     "value": 1.1553507585395442
+    },
+    {
+     "key": "targets",
+     "value": 0.911
+    },
+    {
+     "key": "recommended",
+     "value": 0.95
+    }
+   ],
+   "bench": 2022255.8738369031,
+   "perfect": 2749637.0128318677,
+   "base": 1324568.7052025704,
+   "total": 2179633.477624747,
+   "m6": "impact_",
+   "m4": "crit_",
+   "er": 1.2,
+   "impact": 209.39999999999998,
+   "energy": {
+    "factor": 1,
+    "loss": 0,
+    "need": 37.5,
+    "income": 52.718500000000006,
+    "erFull": 0.6927166666666665
+   },
+   "stun": {
+    "uptime": 0.29720486646212024,
+    "loss": 0.3681307842341275,
+    "fill": 28.37618947107462,
+    "gain10": 0.005123789996522188
+   }
+  },
+  "after": {
+   "grade": "S+",
+   "norm": 0.9789463183318066,
+   "damageNorm": 1.2039914393207911,
+   "axes": [
+    {
+     "key": "team",
+     "value": 0.995617048255945
+    },
+    {
+     "key": "discs",
+     "value": 1.1316864661663122
+    },
+    {
+     "key": "targets",
+     "value": 0.911
+    },
+    {
+     "key": "recommended",
+     "value": 0.95
+    }
+   ],
+   "bench": 1280171.5612478084,
+   "perfect": 1756033.3681902525,
+   "base": 824167.3350583125,
+   "total": 1377243.29616379,
+   "m6": "impact_",
+   "m4": "crit_",
+   "er": 1.2,
+   "impact": 209.39999999999998,
+   "energy": {
+    "factor": 1,
+    "loss": 0,
+    "need": 37.5,
+    "income": 52.718500000000006,
+    "erFull": 0.6927166666666665
+   },
+   "stun": {
+    "uptime": 0.29720486646212024,
+    "loss": 0.3681307842341275,
+    "fill": 28.37618947107462,
+    "gain10": 0.005123789996522188
+   }
+  }
+ },
+ "Ellen": {
+  "name": "Ellen",
+  "specialty": "attack",
+  "role": "dps",
+  "rotation": {
+   "basic": 3.5,
+   "ex": 1.5,
+   "dodge": 1,
+   "assist": 1,
+   "chain": 1,
+   "ult": 0.875
+  },
+  "before": {
+   "grade": "S",
+   "norm": 0.9266516740724355,
+   "damageNorm": 0.8930470140969313,
+   "axes": [
+    {
+     "key": "damage",
+     "value": 0.8930470140969313
+    },
+    {
+     "key": "discs",
+     "value": 1.1146040661770529
+    },
+    {
+     "key": "targets",
+     "value": 0.8869444444444444
+    },
+    {
+     "key": "recommended",
+     "value": 0.9579200000000001
+    }
+   ],
+   "bench": 6719994.408600053,
+   "perfect": 8818960.353677183,
+   "base": 4652824.918103124,
+   "total": 6498904.459223681,
+   "m6": "atk_",
+   "m4": "crit_dmg_",
+   "er": 1.2,
+   "impact": 93,
+   "energy": {
+    "factor": 1,
+    "loss": 0,
+    "need": 60,
+    "income": 79.8365,
+    "erFull": 0.5387833333333333
+   },
+   "stun": {
+    "uptime": 0.4659356903720796,
+    "loss": 0.17802143654264013,
+    "fill": 13.754627189896587,
+    "gain10": 0.001773373320129945
+   }
+  },
+  "after": {
+   "grade": "S",
+   "norm": 0.926651674072436,
+   "damageNorm": 0.893047014096932,
+   "axes": [
+    {
+     "key": "damage",
+     "value": 0.893047014096932
+    },
+    {
+     "key": "discs",
+     "value": 1.1146040661770549
+    },
+    {
+     "key": "targets",
+     "value": 0.8869444444444444
+    },
+    {
+     "key": "recommended",
+     "value": 0.9579200000000001
+    }
+   ],
+   "bench": 5523691.350422561,
+   "perfect": 7248996.362702981,
+   "base": 3824522.342201014,
+   "total": 5341960.151439312,
+   "m6": "atk_",
+   "m4": "crit_dmg_",
+   "er": 1.2,
+   "impact": 93,
+   "energy": {
+    "factor": 1,
+    "loss": 0,
+    "need": 60,
+    "income": 79.8365,
+    "erFull": 0.5387833333333333
+   },
+   "stun": {
+    "uptime": 0.4659356903720796,
+    "loss": 0.17802143654264013,
+    "fill": 13.754627189896587,
+    "gain10": 0.001773373320129945
+   }
+  }
+ },
+ "Evelyn": {
+  "name": "Evelyn",
+  "specialty": "attack",
+  "role": "dps",
+  "rotation": {
+   "basic": 3.5,
+   "ex": 1.5,
+   "dodge": 1,
+   "assist": 1,
+   "chain": 1,
+   "ult": 0.875
+  },
+  "before": {
+   "grade": "S",
+   "norm": 0.9089934944217479,
+   "damageNorm": 0.8835522294476297,
+   "axes": [
+    {
+     "key": "damage",
+     "value": 0.8835522294476297
+    },
+    {
+     "key": "discs",
+     "value": 1.0533249117031456
+    },
+    {
+     "key": "targets",
+     "value": 0.8562500000000001
+    },
+    {
+     "key": "recommended",
+     "value": 0.96
+    }
+   ],
+   "bench": 4673913.135552789,
+   "perfect": 6354319.202240804,
+   "base": 3128346.8705093567,
+   "total": 4493935.389747527,
+   "m6": "atk_",
+   "m4": "crit_dmg_",
+   "er": 1.2,
+   "impact": 93,
+   "energy": null,
+   "stun": {
+    "uptime": 0.22962214301268785,
+    "loss": 0.3423901586610276,
+    "fill": 40.25976834184034,
+    "gain10": 0.00644629627819282
+   }
+  },
+  "after": {
+   "grade": "S",
+   "norm": 0.9089934944217479,
+   "damageNorm": 0.8835522294476292,
+   "axes": [
+    {
+     "key": "damage",
+     "value": 0.8835522294476292
+    },
+    {
+     "key": "discs",
+     "value": 1.0533249117031467
+    },
+    {
+     "key": "targets",
+     "value": 0.8562500000000001
+    },
+    {
+     "key": "recommended",
+     "value": 0.96
+    }
+   ],
+   "bench": 3073611.2755030096,
+   "perfect": 4178662.8424027613,
+   "base": 2057231.6891689287,
+   "total": 2955256.138639465,
+   "m6": "atk_",
+   "m4": "crit_dmg_",
+   "er": 1.2,
+   "impact": 93,
+   "energy": null,
+   "stun": {
+    "uptime": 0.22962214301268785,
+    "loss": 0.3423901586610276,
+    "fill": 40.25976834184034,
+    "gain10": 0.00644629627819282
+   }
+  }
+ },
+ "Grace": {
+  "name": "Grace",
+  "specialty": "anomaly",
+  "role": "dps",
+  "rotation": {
+   "basic": 3.5,
+   "ex": 1.5,
+   "dodge": 1,
+   "assist": 1,
+   "chain": 1,
+   "ult": 0.875
+  },
+  "before": {
+   "grade": "SSS+",
+   "norm": 1.2139721428834445,
+   "damageNorm": 1.38655746875755,
+   "axes": [
+    {
+     "key": "damage",
+     "value": 1.38655746875755
+    },
+    {
+     "key": "discs",
+     "value": 1.4784260943909648
+    },
+    {
+     "key": "targets",
+     "value": 0.9885714285714285
+    },
+    {
+     "key": "recommended",
+     "value": 0.9751790768029668
+    }
+   ],
+   "bench": 2865553.9236247763,
+   "perfect": 4355736.257568351,
+   "base": 1868510.9845626082,
+   "total": 3441595.0346212224,
+   "m6": "anomMas_",
+   "m4": "anomProf",
+   "er": 1.2,
+   "impact": 83,
+   "energy": {
+    "factor": 1,
+    "loss": 0,
+    "need": 60,
+    "income": 68.3065,
+    "erFull": 0.9231166666666667
+   },
+   "stun": {
+    "uptime": 0.2740961399564816,
+    "loss": 0.2419679533478395,
+    "fill": 31.780259006585233,
+    "gain10": 0.0018549979539066452
+   }
+  },
+  "after": {
+   "grade": "SSS+",
+   "norm": 1.2148507311574321,
+   "damageNorm": 1.3892544503397128,
+   "axes": [
+    {
+     "key": "damage",
+     "value": 1.3892544503397128
+    },
+    {
+     "key": "discs",
+     "value": 1.4750755600111083
+    },
+    {
+     "key": "targets",
+     "value": 0.9885714285714285
+    },
+    {
+     "key": "recommended",
+     "value": 0.9751790768029668
+    }
+   ],
+   "bench": 2381025.12267621,
+   "perfect": 3640615.2859636396,
+   "base": 1547732.9239029158,
+   "total": 2871326.1993399677,
+   "m6": "anomMas_",
+   "m4": "anomProf",
+   "er": 1.2,
+   "impact": 83,
+   "energy": {
+    "factor": 1,
+    "loss": 0,
+    "need": 60,
+    "income": 68.3065,
+    "erFull": 0.9231166666666667
+   },
+   "stun": {
+    "uptime": 0.2740961399564816,
+    "loss": 0.2419679533478395,
+    "fill": 31.780259006585233,
+    "gain10": 0.0018549979539066452
+   }
+  }
+ },
+ "Harumasa": {
+  "name": "Harumasa",
+  "specialty": "attack",
+  "role": "burst",
+  "rotation": {
+   "basic": 1.5,
+   "ex": 1.5,
+   "dodge": 0,
+   "assist": 0,
+   "chain": 1.5,
+   "ult": 0.875
+  },
+  "before": {
+   "grade": "SS+",
+   "norm": 1.0722432156792174,
+   "damageNorm": 1.2014930349759885,
+   "axes": [
+    {
+     "key": "damage",
+     "value": 1.2014930349759885
+    },
+    {
+     "key": "discs",
+     "value": 1.1605213769200697
+    },
+    {
+     "key": "targets",
+     "value": 0.8946666666666667
+    },
+    {
+     "key": "recommended",
+     "value": 0.959262727906745
+    }
+   ],
+   "bench": 3208384.4833482904,
+   "perfect": 4285480.509301972,
+   "base": 2029869.221728511,
+   "total": 3425411.8305782736,
+   "m6": "atk_",
+   "m4": "crit_",
+   "er": 1.2,
+   "impact": 90,
+   "energy": {
+    "factor": 0.5864666666666666,
+    "loss": 0.06810226105078424,
+    "need": 90,
+    "income": 52.782,
+    "erFull": 2.4406000000000003
+   },
+   "stun": {
+    "uptime": 0.2799625487696338,
+    "loss": 0.40697768982585913,
+    "fill": 30.862875955148407,
+    "gain10": 0.0031870627003014462
+   }
+  },
+  "after": {
+   "grade": "SS+",
+   "norm": 1.0754429214811727,
+   "damageNorm": 1.2083397836875343,
+   "axes": [
+    {
+     "key": "damage",
+     "value": 1.2083397836875343
+    },
+    {
+     "key": "discs",
+     "value": 1.1617080657376657
+    },
+    {
+     "key": "targets",
+     "value": 0.8946666666666667
+    },
+    {
+     "key": "recommended",
+     "value": 0.959262727906745
+    }
+   ],
+   "bench": 1770166.5911118626,
+   "perfect": 2359779.4481540807,
+   "base": 1122969.345958974,
+   "total": 1893006.4062074274,
+   "m6": "atk_",
+   "m4": "crit_",
+   "er": 1.2,
+   "impact": 90,
+   "energy": {
+    "factor": 0.5864666666666666,
+    "loss": 0.06810226105078424,
+    "need": 90,
+    "income": 52.782,
+    "erFull": 2.4406000000000003
+   },
+   "stun": {
+    "uptime": 0.2799625487696338,
+    "loss": 0.40697768982585913,
+    "fill": 30.862875955148407,
+    "gain10": 0.0031870627003014462
+   }
+  }
+ },
+ "Hugo": {
+  "name": "Hugo",
+  "specialty": "attack",
+  "role": "burst",
+  "rotation": {
+   "basic": 1.5,
+   "ex": 1.5,
+   "dodge": 0,
+   "assist": 0,
+   "chain": 1.5,
+   "ult": 0.875
+  },
+  "before": {
+   "grade": "SS",
+   "norm": 1.026399590671354,
+   "damageNorm": 1.129749538331801,
+   "axes": [
+    {
+     "key": "damage",
+     "value": 1.129749538331801
+    },
+    {
+     "key": "discs",
+     "value": 1.0748104842204353
+    },
+    {
+     "key": "targets",
+     "value": 0.858125
+    },
+    {
+     "key": "recommended",
+     "value": 0.98
+    }
+   ],
+   "bench": 74507543.96193108,
+   "perfect": 100282902.85893121,
+   "base": 49815842.44636487,
+   "total": 77851884.87915333,
+   "m6": "atk_",
+   "m4": "crit_",
+   "er": 1.2,
+   "impact": 95,
+   "energy": {
+    "factor": 0.8399,
+    "loss": 0.04599439971571515,
+    "need": 60,
+    "income": 50.394,
+    "erFull": 1.5202
+   },
+   "stun": {
+    "uptime": 0.4901092849352014,
+    "loss": 0.23427411232706974,
+    "fill": 12.484335165342872,
+    "gain10": 0.0009228633609834613
+   }
+  },
+  "after": {
+   "grade": "SS",
+   "norm": 1.026399590671354,
+   "damageNorm": 1.129749538331801,
+   "axes": [
+    {
+     "key": "damage",
+     "value": 1.129749538331801
+    },
+    {
+     "key": "discs",
+     "value": 1.0748104842204353
+    },
+    {
+     "key": "targets",
+     "value": 0.858125
+    },
+    {
+     "key": "recommended",
+     "value": 0.98
+    }
+   ],
+   "bench": 54428266.40701335,
+   "perfect": 73257340.97024293,
+   "base": 36390810.91366949,
+   "total": 56871330.138807446,
+   "m6": "atk_",
+   "m4": "crit_",
+   "er": 1.2,
+   "impact": 95,
+   "energy": {
+    "factor": 0.8399,
+    "loss": 0.045994399715715145,
+    "need": 60,
+    "income": 50.394,
+    "erFull": 1.5202
+   },
+   "stun": {
+    "uptime": 0.4901092849352014,
+    "loss": 0.23427411232706974,
+    "fill": 12.484335165342872,
+    "gain10": 0.0009228633609834613
+   }
+  }
+ },
+ "Jane": {
+  "name": "Jane",
+  "specialty": "anomaly",
+  "role": "dps",
+  "rotation": {
+   "basic": 3.5,
+   "ex": 1.5,
+   "dodge": 1,
+   "assist": 1,
+   "chain": 1,
+   "ult": 0.875
+  },
+  "before": {
+   "grade": "SS",
+   "norm": 1.0268669175237615,
+   "damageNorm": 1.043959163616351,
+   "axes": [
+    {
+     "key": "damage",
+     "value": 1.043959163616351
+    },
+    {
+     "key": "discs",
+     "value": 1.2940821056307004
+    },
+    {
+     "key": "targets",
+     "value": 0.9427083333333334
+    },
+    {
+     "key": "recommended",
+     "value": 0.96
+    }
+   ],
+   "bench": 5584392.58044144,
+   "perfect": 8035264.075959616,
+   "base": 3899766.0926503367,
+   "total": 5692130.841515575,
+   "m6": "anomMas_",
+   "m4": "anomProf",
+   "er": 1.2,
+   "impact": 86,
+   "energy": {
+    "factor": 1,
+    "loss": 0,
+    "need": 90,
+    "income": 117.9555,
+    "erFull": 0.26815
+   },
+   "stun": {
+    "uptime": 0.18159644174069148,
+    "loss": 0.2728011860864362,
+    "fill": 54.08058993322821,
+    "gain10": 0.004048811366807792
+   }
+  },
+  "after": {
+   "grade": "SS",
+   "norm": 1.0360248482910677,
+   "damageNorm": 1.064478759303151,
+   "axes": [
+    {
+     "key": "damage",
+     "value": 1.064478759303151
+    },
+    {
+     "key": "discs",
+     "value": 1.2933232327131627
+    },
+    {
+     "key": "targets",
+     "value": 0.9427083333333334
+    },
+    {
+     "key": "recommended",
+     "value": 0.96
+    }
+   ],
+   "bench": 4253357.304143124,
+   "perfect": 6135857.856795522,
+   "base": 2968381.8833013824,
+   "total": 4374738.604165647,
+   "m6": "anomMas_",
+   "m4": "anomProf",
+   "er": 1.2,
+   "impact": 86,
+   "energy": {
+    "factor": 1,
+    "loss": 0,
+    "need": 90,
+    "income": 117.9555,
+    "erFull": 0.26815
+   },
+   "stun": {
+    "uptime": 0.18159644174069148,
+    "loss": 0.2728011860864362,
+    "fill": 54.08058993322821,
+    "gain10": 0.004048811366807792
+   }
+  }
+ },
+ "JuFufu": {
+  "name": "Ju Fufu",
+  "specialty": "stun",
+  "role": "stunOff",
+  "rotation": {
+   "basic": 0,
+   "ex": 1,
+   "dodge": 0,
+   "assist": 1.5,
+   "chain": 1,
+   "ult": 0.5
+  },
+  "before": {
+   "grade": "S+",
+   "norm": 0.9736071434251908,
+   "damageNorm": 0.9739044437189154,
+   "axes": [
+    {
+     "key": "team",
+     "value": 1
+    },
+    {
+     "key": "discs",
+     "value": 0.8944958946835632
+    },
+    {
+     "key": "targets",
+     "value": 0.9622302158273381
+    },
+    {
+     "key": "recommended",
+     "value": 0.968
+    }
+   ],
+   "bench": 591953.3333716709,
+   "perfect": 867670.1353659556,
+   "base": 383438.3107155931,
+   "total": 586512.0178624976,
+   "m6": "atk_",
+   "m4": "crit_",
+   "er": 1.44,
+   "impact": 168,
+   "energy": null,
+   "stun": {
+    "uptime": 0.3108305094002756,
+    "loss": 0.22972316353324151,
+    "fill": 26.606248862613608,
+    "gain10": 0.0021302710525987756
+   }
+  },
+  "after": {
+   "grade": "S+",
+   "norm": 0.9736071434251906,
+   "damageNorm": 0.9739044437189144,
+   "axes": [
+    {
+     "key": "team",
+     "value": 1
+    },
+    {
+     "key": "discs",
+     "value": 0.8944958946835607
+    },
+    {
+     "key": "targets",
+     "value": 0.9622302158273381
+    },
+    {
+     "key": "recommended",
+     "value": 0.968
+    }
+   ],
+   "bench": 455967.9409654832,
+   "perfect": 668346.2069663724,
+   "base": 295353.6489581651,
+   "total": 451776.6216688595,
+   "m6": "atk_",
+   "m4": "crit_",
+   "er": 1.44,
+   "impact": 168,
+   "energy": null,
+   "stun": {
+    "uptime": 0.3108305094002756,
+    "loss": 0.22972316353324151,
+    "fill": 26.606248862613608,
+    "gain10": 0.0021302710525987756
+   }
+  }
+ },
+ "Koleda": {
+  "name": "Koleda",
+  "specialty": "stun",
+  "role": "stunOn",
+  "rotation": {
+   "basic": 2.5,
+   "ex": 1.5,
+   "dodge": 0,
+   "assist": 1.5,
+   "chain": 1,
+   "ult": 0.5
+  },
+  "before": {
+   "grade": "S+",
+   "norm": 0.9883029506700605,
+   "damageNorm": 1.2334939931897162,
+   "axes": [
+    {
+     "key": "team",
+     "value": 1
+    },
+    {
+     "key": "discs",
+     "value": 1.2926486034863836
+    },
+    {
+     "key": "targets",
+     "value": 0.8685
+    },
+    {
+     "key": "recommended",
+     "value": 0.9595654516071108
+    }
+   ],
+   "bench": 874595.6616888316,
+   "perfect": 1269682.6038229149,
+   "base": 514086.73211717536,
+   "total": 966846.089464833,
+   "m6": "impact_",
+   "m4": "crit_",
+   "er": 1.2,
+   "impact": 228.33599999999998,
+   "energy": {
+    "factor": 0.9343444444444445,
+    "loss": 0.015042217139855514,
+    "need": 90,
+    "income": 84.09100000000001,
+    "erFull": 1.3969666666666667
+   },
+   "stun": {
+    "uptime": 0.3313816822992628,
+    "loss": 0.2228727725669124,
+    "fill": 24.212019676944877,
+    "gain10": 0.0028206963266947938
+   }
+  },
+  "after": {
+   "grade": "S+",
+   "norm": 0.9883029506700607,
+   "damageNorm": 1.2334939931897162,
+   "axes": [
+    {
+     "key": "team",
+     "value": 1
+    },
+    {
+     "key": "discs",
+     "value": 1.292648603486386
+    },
+    {
+     "key": "targets",
+     "value": 0.8685
+    },
+    {
+     "key": "recommended",
+     "value": 0.9595654516071108
+    }
+   ],
+   "bench": 669448.3263556766,
+   "perfect": 971862.6919448188,
+   "base": 393501.26863531966,
+   "total": 740060.2641750202,
+   "m6": "impact_",
+   "m4": "crit_",
+   "er": 1.2,
+   "impact": 228.33599999999998,
+   "energy": {
+    "factor": 0.9343444444444445,
+    "loss": 0.015042217139855511,
+    "need": 90,
+    "income": 84.09100000000001,
+    "erFull": 1.3969666666666667
+   },
+   "stun": {
+    "uptime": 0.3313816822992628,
+    "loss": 0.2228727725669124,
+    "fill": 24.212019676944877,
+    "gain10": 0.0028206963266947938
+   }
+  }
+ },
+ "Lighter": {
+  "name": "Lighter",
+  "specialty": "stun",
+  "role": "stunOn",
+  "rotation": {
+   "basic": 2.5,
+   "ex": 1.5,
+   "dodge": 0,
+   "assist": 1.5,
+   "chain": 1,
+   "ult": 0.5
+  },
+  "before": {
+   "grade": "S+",
+   "norm": 0.9809754039914607,
+   "damageNorm": 0.9685406772136186,
+   "axes": [
+    {
+     "key": "team",
+     "value": 1
+    },
+    {
+     "key": "discs",
+     "value": 1.1785040399146072
+    },
+    {
+     "key": "targets",
+     "value": 0.8685
+    },
+    {
+     "key": "recommended",
+     "value": 0.98
+    }
+   ],
+   "bench": 2196715.655248159,
+   "perfect": 3254186.220026871,
+   "base": 1250515.7357963885,
+   "total": 2166948.8465616778,
+   "m6": "impact_",
+   "m4": "crit_",
+   "er": 1.2,
+   "impact": 632.255,
+   "energy": {
+    "factor": 1,
+    "loss": 0,
+    "need": 60,
+    "income": 65.6575,
+    "erFull": 1.0114166666666666
+   },
+   "stun": {
+    "uptime": 0.4762833933139057,
+    "loss": 0.17457220222869818,
+    "fill": 13.195083785109258,
+    "gain10": 0.001239009043171535
+   }
+  },
+  "after": {
+   "grade": "S+",
+   "norm": 0.9809754039914607,
+   "damageNorm": 0.9685406772136181,
+   "axes": [
+    {
+     "key": "team",
+     "value": 1
+    },
+    {
+     "key": "discs",
+     "value": 1.1785040399146063
+    },
+    {
+     "key": "targets",
+     "value": 0.8685
+    },
+    {
+     "key": "recommended",
+     "value": 0.98
+    }
+   ],
+   "bench": 1813230.1656412305,
+   "perfect": 2686095.7651344975,
+   "base": 1032210.449876772,
+   "total": 1788659.8143004682,
+   "m6": "impact_",
+   "m4": "crit_",
+   "er": 1.2,
+   "impact": 632.255,
+   "energy": {
+    "factor": 1,
+    "loss": 0,
+    "need": 60,
+    "income": 65.6575,
+    "erFull": 1.0114166666666666
+   },
+   "stun": {
+    "uptime": 0.4762833933139057,
+    "loss": 0.17457220222869818,
+    "fill": 13.195083785109258,
+    "gain10": 0.001239009043171535
+   }
+  }
+ },
+ "Lucia": {
+  "name": "Lucia",
+  "specialty": "support",
+  "role": "buffer",
+  "rotation": {
+   "basic": 0,
+   "ex": 1,
+   "dodge": 0,
+   "assist": 1.5,
+   "chain": 1,
+   "ult": 0.5
+  },
+  "before": {
+   "grade": "SS",
+   "norm": 1.0241846572738673,
+   "damageNorm": 1.2937630859930922,
+   "axes": [
+    {
+     "key": "team",
+     "value": 1
+    },
+    {
+     "key": "discs",
+     "value": 1.241846572738672
+    },
+    {
+     "key": "targets",
+     "value": 1
+    },
+    {
+     "key": "recommended",
+     "value": 1
+    }
+   ],
+   "bench": 300061.9473032369,
+   "perfect": 506220.8050792883,
+   "base": 174437.12230189197,
+   "total": 360623.8095683408,
+   "m6": "hp_",
+   "m4": "hp_",
+   "er": 1.8719999999999999,
+   "impact": 83,
+   "energy": {
+    "factor": 1,
+    "loss": 0,
+    "need": 60,
+    "income": 60.616249999999994,
+    "erFull": 1.8514583333333334
+   },
+   "stun": {
+    "uptime": 0.32256624508068316,
+    "loss": 0.30108166885302967,
+    "fill": 25.2016606914293,
+    "gain10": 0.0020127811806489593
+   }
+  },
+  "after": {
+   "grade": "SS",
+   "norm": 1.0241846572738673,
+   "damageNorm": 1.2937630859930922,
+   "axes": [
+    {
+     "key": "team",
+     "value": 1
+    },
+    {
+     "key": "discs",
+     "value": 1.2418465727386723
+    },
+    {
+     "key": "targets",
+     "value": 1
+    },
+    {
+     "key": "recommended",
+     "value": 1
+    }
+   ],
+   "bench": 209718.7954498885,
+   "perfect": 353807.00027789193,
+   "base": 121917.30240931825,
+   "total": 252046.59115536755,
+   "m6": "hp_",
+   "m4": "hp_",
+   "er": 1.8719999999999999,
+   "impact": 83,
+   "energy": {
+    "factor": 1,
+    "loss": 0,
+    "need": 60,
+    "income": 60.616249999999994,
+    "erFull": 1.8514583333333334
+   },
+   "stun": {
+    "uptime": 0.32256624508068316,
+    "loss": 0.30108166885302967,
+    "fill": 25.2016606914293,
+    "gain10": 0.0020127811806489593
+   }
+  }
+ },
+ "Lucy": {
+  "name": "Lucy",
+  "specialty": "support",
+  "role": "buffer",
+  "rotation": {
+   "basic": 0,
+   "ex": 1,
+   "dodge": 0,
+   "assist": 1.5,
+   "chain": 1,
+   "ult": 0.5
+  },
+  "before": {
+   "grade": "S+",
+   "norm": 0.9735864335058093,
+   "damageNorm": 0.9052216002937244,
+   "axes": [
+    {
+     "key": "team",
+     "value": 1
+    },
+    {
+     "key": "discs",
+     "value": 1.045239335058093
+    },
+    {
+     "key": "targets",
+     "value": 0.89625
+    },
+    {
+     "key": "recommended",
+     "value": 0.975
+    }
+   ],
+   "bench": 584411.9896582807,
+   "perfect": 882427.9408004393,
+   "base": 410019.39176304505,
+   "total": 567883.3383091503,
+   "m6": "atk_",
+   "m4": "crit_",
+   "er": 2.652,
+   "impact": 86,
+   "energy": {
+    "factor": 1,
+    "loss": 0,
+    "need": 60,
+    "income": 88.1985,
+    "erFull": 1.71205
+   },
+   "stun": {
+    "uptime": 0.47835263477000967,
+    "loss": 0.17388245507666344,
+    "fill": 13.086095753961008,
+    "gain10": 0.0006902935668169352
+   }
+  },
+  "after": {
+   "grade": "S+",
+   "norm": 0.9735864335058091,
+   "damageNorm": 0.9052216002937243,
+   "axes": [
+    {
+     "key": "team",
+     "value": 1
+    },
+    {
+     "key": "discs",
+     "value": 1.045239335058091
+    },
+    {
+     "key": "targets",
+     "value": 0.89625
+    },
+    {
+     "key": "recommended",
+     "value": 0.975
+    }
+   ],
+   "bench": 482792.9981202612,
+   "perfect": 728989.2040258143,
+   "base": 338724.21329424647,
+   "total": 469138.38924682373,
+   "m6": "atk_",
+   "m4": "crit_",
+   "er": 2.652,
+   "impact": 86,
+   "energy": {
+    "factor": 1,
+    "loss": 0,
+    "need": 60,
+    "income": 88.1985,
+    "erFull": 1.71205
+   },
+   "stun": {
+    "uptime": 0.47835263477000967,
+    "loss": 0.17388245507666344,
+    "fill": 13.086095753961008,
+    "gain10": 0.0006902935668169352
+   }
+  }
+ },
+ "Lycaon": {
+  "name": "Lycaon",
+  "specialty": "stun",
+  "role": "stunOn",
+  "rotation": {
+   "basic": 2.5,
+   "ex": 1.5,
+   "dodge": 0,
+   "assist": 1.5,
+   "chain": 1,
+   "ult": 0.5
+  },
+  "before": {
+   "grade": "S+",
+   "norm": 0.9850991797001641,
+   "damageNorm": 1.1798697880671787,
+   "axes": [
+    {
+     "key": "team",
+     "value": 1
+    },
+    {
+     "key": "discs",
+     "value": 1.2823598806723557
+    },
+    {
+     "key": "targets",
+     "value": 0.8685
+    },
+    {
+     "key": "recommended",
+     "value": 0.9486909581646424
+    }
+   ],
+   "bench": 1001204.1141052204,
+   "perfect": 1556222.2769396869,
+   "base": 556156.16063042,
+   "total": 1101035.1134276907,
+   "m6": "impact_",
+   "m4": "crit_",
+   "er": 1.2,
+   "impact": 194.54,
+   "energy": {
+    "factor": 1,
+    "loss": 0,
+    "need": 60,
+    "income": 74.498,
+    "erFull": 0.7167333333333332
+   },
+   "stun": {
+    "uptime": 0.24842196656630322,
+    "loss": 0.3453196369830499,
+    "fill": 36.30490703324027,
+    "gain10": 0.003912134695577718
+   }
+  },
+  "after": {
+   "grade": "S+",
+   "norm": 0.9850991797001641,
+   "damageNorm": 1.1798697880671782,
+   "axes": [
+    {
+     "key": "team",
+     "value": 1
+    },
+    {
+     "key": "discs",
+     "value": 1.2823598806723557
+    },
+    {
+     "key": "targets",
+     "value": 0.8685
+    },
+    {
+     "key": "recommended",
+     "value": 0.9486909581646424
+    }
+   ],
+   "bench": 655468.6728764698,
+   "perfect": 1018828.165201939,
+   "base": 364104.5171356366,
+   "total": 720826.0677532494,
+   "m6": "impact_",
+   "m4": "crit_",
+   "er": 1.2,
+   "impact": 194.54,
+   "energy": {
+    "factor": 1,
+    "loss": 0,
+    "need": 60,
+    "income": 74.498,
+    "erFull": 0.7167333333333332
+   },
+   "stun": {
+    "uptime": 0.24842196656630322,
+    "loss": 0.3453196369830499,
+    "fill": 36.30490703324027,
+    "gain10": 0.003912134695577718
+   }
+  }
+ },
+ "Manato": {
+  "name": "Manato",
+  "specialty": "rupture",
+  "role": "dps",
+  "rotation": {
+   "basic": 3.5,
+   "ex": 1.5,
+   "dodge": 1,
+   "assist": 1,
+   "chain": 1,
+   "ult": 0.875
+  },
+  "before": {
+   "grade": "S",
+   "norm": 0.94971130516792,
+   "damageNorm": 0.9644578612133032,
+   "axes": [
+    {
+     "key": "damage",
+     "value": 0.9644578612133032
+    },
+    {
+     "key": "discs",
+     "value": 0.9133026762193356
+    },
+    {
+     "key": "targets",
+     "value": 0.8975
+    },
+    {
+     "key": "recommended",
+     "value": 1
+    }
+   ],
+   "bench": 6953378.150435043,
+   "perfect": 10026067.851186799,
+   "base": 4810624.337689492,
+   "total": 6877220.0970367165,
+   "m6": "hp_",
+   "m4": "crit_",
+   "er": 0,
+   "impact": 95,
+   "energy": null,
+   "stun": {
+    "uptime": 0.19567551524708582,
+    "loss": 0.2681081615843047,
+    "fill": 49.32601713018213,
+    "gain10": 0.0040718444875773585
+   }
+  },
+  "after": {
+   "grade": "S",
+   "norm": 0.9497113051679194,
+   "damageNorm": 0.9644578612133021,
+   "axes": [
+    {
+     "key": "damage",
+     "value": 0.9644578612133021
+    },
+    {
+     "key": "discs",
+     "value": 0.9133026762193333
+    },
+    {
+     "key": "targets",
+     "value": 0.8975
+    },
+    {
+     "key": "recommended",
+     "value": 1
+    }
+   ],
+   "bench": 5089120.7177214315,
+   "perfect": 7337997.231685606,
+   "base": 3520856.6904388494,
+   "total": 5033381.260009568,
+   "m6": "hp_",
+   "m4": "crit_",
+   "er": 0,
+   "impact": 95,
+   "energy": null,
+   "stun": {
+    "uptime": 0.19567551524708582,
+    "loss": 0.2681081615843047,
+    "fill": 49.32601713018213,
+    "gain10": 0.0040718444875773585
+   }
+  }
+ },
+ "Miyabi": {
+  "name": "Miyabi",
+  "specialty": "anomaly",
+  "role": "dps",
+  "rotation": {
+   "basic": 3.5,
+   "ex": 1.5,
+   "dodge": 1,
+   "assist": 1,
+   "chain": 1,
+   "ult": 0.875
+  },
+  "before": {
+   "grade": "S+",
+   "norm": 0.956330614137772,
+   "damageNorm": 0.9898922836915471,
+   "axes": [
+    {
+     "key": "damage",
+     "value": 0.9898922836915471
+    },
+    {
+     "key": "discs",
+     "value": 0.9171606425435356
+    },
+    {
+     "key": "targets",
+     "value": 0.8888888888888888
+    },
+    {
+     "key": "recommended",
+     "value": 0.984704
+    }
+   ],
+   "bench": 5207261.8928544335,
+   "perfect": 7424431.394330367,
+   "base": 3537777.77045898,
+   "total": 5190387.220963794,
+   "m6": "atk_",
+   "m4": "crit_",
+   "er": 1.2,
+   "impact": 86,
+   "energy": {
+    "factor": 1,
+    "loss": 0,
+    "need": 30,
+    "income": 95.3245,
+    "erFull": 0
+   },
+   "stun": {
+    "uptime": 0.2117980801456231,
+    "loss": 0.2627339732847923,
+    "fill": 44.657737368295905,
+    "gain10": 0.0031229136708028626
+   }
+  },
+  "after": {
+   "grade": "S+",
+   "norm": 0.9563306141377723,
+   "damageNorm": 0.9898922836915477,
+   "axes": [
+    {
+     "key": "damage",
+     "value": 0.9898922836915477
+    },
+    {
+     "key": "discs",
+     "value": 0.9171606425435362
+    },
+    {
+     "key": "targets",
+     "value": 0.8888888888888888
+    },
+    {
+     "key": "recommended",
+     "value": 0.984704
+    }
+   ],
+   "bench": 3839137.2858102988,
+   "perfect": 5473781.034717598,
+   "base": 2608283.360227678,
+   "total": 3826696.1635133647,
+   "m6": "atk_",
+   "m4": "crit_",
+   "er": 1.2,
+   "impact": 86,
+   "energy": {
+    "factor": 1,
+    "loss": 0,
+    "need": 30,
+    "income": 95.3245,
+    "erFull": 0
+   },
+   "stun": {
+    "uptime": 0.2117980801456231,
+    "loss": 0.2627339732847923,
+    "fill": 44.657737368295905,
+    "gain10": 0.0031229136708028626
+   }
+  }
+ },
+ "NangongYu": {
+  "name": "Nangong Yu",
+  "specialty": "stun",
+  "role": "stunOn",
+  "rotation": {
+   "basic": 2.5,
+   "ex": 1.5,
+   "dodge": 0,
+   "assist": 1.5,
+   "chain": 1,
+   "ult": 0.5
+  },
+  "before": {
+   "grade": "SS",
+   "norm": 1.0267658165382354,
+   "damageNorm": 1.2671455347260945,
+   "axes": [
+    {
+     "key": "team",
+     "value": 1
+    },
+    {
+     "key": "discs",
+     "value": 1.2750779317971153
+    },
+    {
+     "key": "targets",
+     "value": 1
+    },
+    {
+     "key": "recommended",
+     "value": 0.9962901167926196
+    }
+   ],
+   "bench": 804381.6936472133,
+   "perfect": 1076858.4222769486,
+   "base": 578709.9628520955,
+   "total": 877172.6350174209,
+   "m6": "anomMas_",
+   "m4": "anomProf",
+   "er": 1.2,
+   "impact": 221.67999999999998,
+   "energy": {
+    "factor": 1,
+    "loss": 0,
+    "need": 20,
+    "income": 98.62299999999999,
+    "erFull": 0
+   },
+   "stun": {
+    "uptime": 0.3115645274683665,
+    "loss": 0.22947849084387784,
+    "fill": 26.51529600467234,
+    "gain10": 0.00273056697210472
+   }
+  },
+  "after": {
+   "grade": "SS",
+   "norm": 1.0267658165382354,
+   "damageNorm": 1.267145534726095,
+   "axes": [
+    {
+     "key": "team",
+     "value": 1
+    },
+    {
+     "key": "discs",
+     "value": 1.2750779317971144
+    },
+    {
+     "key": "targets",
+     "value": 1
+    },
+    {
+     "key": "recommended",
+     "value": 0.9962901167926196
+    }
+   ],
+   "bench": 619793.3965266082,
+   "perfect": 829742.5766803152,
+   "base": 445908.47394048,
+   "total": 675880.3825240755,
+   "m6": "anomMas_",
+   "m4": "anomProf",
+   "er": 1.2,
+   "impact": 221.67999999999998,
+   "energy": {
+    "factor": 1,
+    "loss": 0,
+    "need": 20,
+    "income": 98.62299999999999,
+    "erFull": 0
+   },
+   "stun": {
+    "uptime": 0.3115645274683665,
+    "loss": 0.22947849084387784,
+    "fill": 26.51529600467234,
+    "gain10": 0.00273056697210472
+   }
+  }
+ },
+ "Nekomata": {
+  "name": "Nekomata",
+  "specialty": "attack",
+  "role": "dps",
+  "rotation": {
+   "basic": 3.5,
+   "ex": 1.5,
+   "dodge": 1,
+   "assist": 1,
+   "chain": 1,
+   "ult": 0.875
+  },
+  "before": {
+   "grade": "S",
+   "norm": 0.9409993686117917,
+   "damageNorm": 0.9546694802705046,
+   "axes": [
+    {
+     "key": "damage",
+     "value": 0.9546694802705046
+    },
+    {
+     "key": "discs",
+     "value": 1.0552055146965644
+    },
+    {
+     "key": "targets",
+     "value": 0.8555102040816326
+    },
+    {
+     "key": "recommended",
+     "value": 0.96
+    }
+   ],
+   "bench": 5041461.512992444,
+   "perfect": 7179202.637452176,
+   "base": 3299058.66134882,
+   "total": 4962477.486149284,
+   "m6": "atk_",
+   "m4": "crit_",
+   "er": 1.2,
+   "impact": 92,
+   "energy": {
+    "factor": 1,
+    "loss": 0,
+    "need": 60,
+    "income": 74.17399999999999,
+    "erFull": 0.7275333333333336
+   },
+   "stun": {
+    "uptime": 0.3251583959875831,
+    "loss": 0.3534884592445994,
+    "fill": 24.905090405410437,
+    "gain10": 0.004642991265820795
+   }
+  },
+  "after": {
+   "grade": "S",
+   "norm": 0.9414968471931366,
+   "damageNorm": 0.9555970900121165,
+   "axes": [
+    {
+     "key": "damage",
+     "value": 0.9555970900121165
+    },
+    {
+     "key": "discs",
+     "value": 1.05600605667276
+    },
+    {
+     "key": "targets",
+     "value": 0.8555102040816326
+    },
+    {
+     "key": "recommended",
+     "value": 0.96
+    }
+   ],
+   "bench": 3288938.9920402365,
+   "perfect": 4678872.862177442,
+   "base": 2158679.3050020155,
+   "total": 3238752.172893745,
+   "m6": "atk_",
+   "m4": "crit_",
+   "er": 1.2,
+   "impact": 92,
+   "energy": {
+    "factor": 1,
+    "loss": 0,
+    "need": 60,
+    "income": 74.17399999999999,
+    "erFull": 0.7275333333333336
+   },
+   "stun": {
+    "uptime": 0.3251583959875831,
+    "loss": 0.3534884592445994,
+    "fill": 24.905090405410437,
+    "gain10": 0.004642991265820795
+   }
+  }
+ },
+ "Nicole": {
+  "name": "Nicole",
+  "specialty": "support",
+  "role": "buffer",
+  "rotation": {
+   "basic": 0,
+   "ex": 1,
+   "dodge": 0,
+   "assist": 1.5,
+   "chain": 1,
+   "ult": 0.5
+  },
+  "before": {
+   "grade": "S+",
+   "norm": 0.9671090359302483,
+   "damageNorm": 1.0490297969007407,
+   "axes": [
+    {
+     "key": "team",
+     "value": 1
+    },
+    {
+     "key": "discs",
+     "value": 1.0010903593024822
+    },
+    {
+     "key": "targets",
+     "value": 0.9
+    },
+    {
+     "key": "recommended",
+     "value": 0.96
+    }
+   ],
+   "bench": 620284.4707918011,
+   "perfect": 950590.9558415543,
+   "base": 444345.9647638895,
+   "total": 636479.330668788,
+   "m6": "atk_",
+   "m4": "atk_",
+   "er": 2.652,
+   "impact": 88,
+   "energy": {
+    "factor": 1,
+    "loss": 0,
+    "need": 60,
+    "income": 81.27,
+    "erFull": 1.943
+   },
+   "stun": {
+    "uptime": 0.1458469010441296,
+    "loss": 0.2847176996519568,
+    "fill": 70.27805948629037,
+    "gain10": 0.002191624124960212
+   }
+  },
+  "after": {
+   "grade": "S+",
+   "norm": 0.9671090359302479,
+   "damageNorm": 1.0490297969007407,
+   "axes": [
+    {
+     "key": "team",
+     "value": 1
+    },
+    {
+     "key": "discs",
+     "value": 1.0010903593024798
+    },
+    {
+     "key": "targets",
+     "value": 0.9
+    },
+    {
+     "key": "recommended",
+     "value": 0.96
+    }
+   ],
+   "bench": 443678.5031381281,
+   "perfect": 679940.8855843922,
+   "base": 317832.8038266855,
+   "total": 455262.3997647535,
+   "m6": "atk_",
+   "m4": "atk_",
+   "er": 2.652,
+   "impact": 88,
+   "energy": {
+    "factor": 1,
+    "loss": 0,
+    "need": 60,
+    "income": 81.27,
+    "erFull": 1.943
+   },
+   "stun": {
+    "uptime": 0.1458469010441296,
+    "loss": 0.2847176996519568,
+    "fill": 70.27805948629037,
+    "gain10": 0.002191624124960212
+   }
+  }
+ },
+ "Norma": {
+  "name": "Norma",
+  "specialty": "stun",
+  "role": "stunOn",
+  "rotation": {
+   "basic": 2.5,
+   "ex": 1.5,
+   "dodge": 0,
+   "assist": 1.5,
+   "chain": 1,
+   "ult": 0.5
+  },
+  "before": {
+   "grade": "S+",
+   "norm": 0.9779872164588197,
+   "damageNorm": 1.099731690672489,
+   "axes": [
+    {
+     "key": "team",
+     "value": 1
+    },
+    {
+     "key": "discs",
+     "value": 1.0031137980358642
+    },
+    {
+     "key": "targets",
+     "value": 0.911
+    },
+    {
+     "key": "recommended",
+     "value": 0.9996291832761658
+    }
+   ],
+   "bench": 2015057.3847560743,
+   "perfect": 2929370.4658936188,
+   "base": 1176250.9273976088,
+   "total": 2106243.3741418943,
+   "m6": "impact_",
+   "m4": "crit_",
+   "er": 1.2,
+   "impact": 155.07999999999998,
+   "energy": {
+    "factor": 1,
+    "loss": 0,
+    "need": 60,
+    "income": 73.62299999999999,
+    "erFull": 0.7459000000000001
+   },
+   "stun": {
+    "uptime": 0.25343629366055814,
+    "loss": 0.3318060917064185,
+    "fill": 35.34917728899671,
+    "gain10": 0.0030759937119022585
+   }
+  },
+  "after": {
+   "grade": "S+",
+   "norm": 0.9779872164588195,
+   "damageNorm": 1.0997316906724885,
+   "axes": [
+    {
+     "key": "team",
+     "value": 1
+    },
+    {
+     "key": "discs",
+     "value": 1.0031137980358626
+    },
+    {
+     "key": "targets",
+     "value": 0.911
+    },
+    {
+     "key": "recommended",
+     "value": 0.9996291832761658
+    }
+   ],
+   "bench": 1346449.0693560045,
+   "perfect": 1957387.5004452467,
+   "base": 785963.7043117579,
+   "total": 1407378.9919853322,
+   "m6": "impact_",
+   "m4": "crit_",
+   "er": 1.2,
+   "impact": 155.07999999999998,
+   "energy": {
+    "factor": 1,
+    "loss": 0,
+    "need": 60,
+    "income": 73.62299999999999,
+    "erFull": 0.7459000000000001
+   },
+   "stun": {
+    "uptime": 0.25343629366055814,
+    "loss": 0.3318060917064185,
+    "fill": 35.34917728899671,
+    "gain10": 0.0030759937119022585
+   }
+  }
+ },
+ "OrphieMagus": {
+  "name": "Orphie & Magus",
+  "specialty": "attack",
+  "role": "sub",
+  "rotation": {
+   "basic": 0.5,
+   "ex": 2,
+   "dodge": 0,
+   "assist": 1,
+   "chain": 1,
+   "ult": 0.5
+  },
+  "before": {
+   "grade": "S",
+   "norm": 0.9098276339973843,
+   "damageNorm": 0.9543440045132328,
+   "axes": [
+    {
+     "key": "damage",
+     "value": 0.9543440045132328
+    },
+    {
+     "key": "discs",
+     "value": 0.9152560974420746
+    },
+    {
+     "key": "targets",
+     "value": 0.7713888888888889
+    },
+    {
+     "key": "recommended",
+     "value": 0.98
+    }
+   ],
+   "bench": 3583982.131136807,
+   "perfect": 4990021.733779799,
+   "base": 2419625.28293412,
+   "total": 3530822.2601302788,
+   "m6": "atk_",
+   "m4": "crit_dmg_",
+   "er": 2.8080000000000003,
+   "impact": 93,
+   "energy": {
+    "factor": 1,
+    "loss": 0,
+    "need": 60,
+    "income": 118.50335000000001,
+    "erFull": 0.8578883333333333
+   },
+   "stun": {
+    "uptime": 0.30209715109376545,
+    "loss": 0.3206580657136754,
+    "fill": 27.72232097043318,
+    "gain10": 0.0028432295867002466
+   }
+  },
+  "after": {
+   "grade": "S",
+   "norm": 0.9098276339973848,
+   "damageNorm": 0.9543440045132332,
+   "axes": [
+    {
+     "key": "damage",
+     "value": 0.9543440045132332
+    },
+    {
+     "key": "discs",
+     "value": 0.9152560974420765
+    },
+    {
+     "key": "targets",
+     "value": 0.7713888888888889
+    },
+    {
+     "key": "recommended",
+     "value": 0.98
+    }
+   ],
+   "bench": 2434749.3534141025,
+   "perfect": 3389931.0167567683,
+   "base": 1643752.9199565607,
+   "total": 2398635.6238181163,
+   "m6": "atk_",
+   "m4": "crit_dmg_",
+   "er": 2.8080000000000003,
+   "impact": 93,
+   "energy": {
+    "factor": 1,
+    "loss": 0,
+    "need": 60,
+    "income": 118.50335000000001,
+    "erFull": 0.8578883333333333
+   },
+   "stun": {
+    "uptime": 0.30209715109376545,
+    "loss": 0.3206580657136754,
+    "fill": 27.72232097043318,
+    "gain10": 0.0028432295867002466
+   }
+  }
+ },
+ "PanYinhu": {
+  "name": "Pan Yinhu",
+  "specialty": "defense",
+  "role": "buffer",
+  "rotation": {
+   "basic": 0,
+   "ex": 1,
+   "dodge": 0,
+   "assist": 1.5,
+   "chain": 1,
+   "ult": 0.5
+  },
+  "before": {
+   "grade": "SS",
+   "norm": 1.0138627722802662,
+   "damageNorm": 0.9967133551384131,
+   "axes": [
+    {
+     "key": "team",
+     "value": 1.004459245226438
+    },
+    {
+     "key": "discs",
+     "value": 1.118561119283692
+    },
+    {
+     "key": "targets",
+     "value": 1
+    },
+    {
+     "key": "recommended",
+     "value": 1
+    }
+   ],
+   "bench": 407907.4441813091,
+   "perfect": 611056.7268276194,
+   "base": 240071.495921257,
+   "total": 407355.8270243706,
+   "m6": "atk_",
+   "m4": "crit_",
+   "er": 1.56,
+   "impact": 94,
+   "energy": null,
+   "stun": {
+    "uptime": 0.20927345398444605,
+    "loss": 0.263575515338518,
+    "fill": 45.34124310335071,
+    "gain10": 0.0015886663806590207
+   }
+  },
+  "after": {
+   "grade": "SS",
+   "norm": 1.0137916561576743,
+   "damageNorm": 0.9967133551384135,
+   "axes": [
+    {
+     "key": "team",
+     "value": 1.0043012093984558
+    },
+    {
+     "key": "discs",
+     "value": 1.118561119283693
+    },
+    {
+     "key": "targets",
+     "value": 1
+    },
+    {
+     "key": "recommended",
+     "value": 1
+    }
+   ],
+   "bench": 300393.0293708028,
+   "perfect": 449997.13515296165,
+   "base": 176794.52766572277,
+   "total": 299986.804990274,
+   "m6": "atk_",
+   "m4": "crit_",
+   "er": 1.56,
+   "impact": 94,
+   "energy": null,
+   "stun": {
+    "uptime": 0.20927345398444605,
+    "loss": 0.263575515338518,
+    "fill": 45.34124310335071,
+    "gain10": 0.0015886663806590207
+   }
+  }
+ },
+ "Phoenix": {
+  "name": "Phoenix",
+  "specialty": "anomaly",
+  "role": "dps",
+  "rotation": {
+   "basic": 3.5,
+   "ex": 1.5,
+   "dodge": 1,
+   "assist": 1,
+   "chain": 1,
+   "ult": 0.875
+  },
+  "before": {
+   "grade": "SSS",
+   "norm": 1.1394222489210883,
+   "damageNorm": 1.264844417281656,
+   "axes": [
+    {
+     "key": "damage",
+     "value": 1.264844417281656
+    },
+    {
+     "key": "discs",
+     "value": 1.254006975079796
+    },
+    {
+     "key": "targets",
+     "value": 0.9795454545454545
+    },
+    {
+     "key": "recommended",
+     "value": 0.999776
+    }
+   ],
+   "bench": 5731121.149215791,
+   "perfect": 8023552.446220799,
+   "base": 4224218.129116941,
+   "total": 6338258.780229313,
+   "m6": "anomMas_",
+   "m4": "anomProf",
+   "er": 1.2,
+   "impact": 86,
+   "energy": {
+    "factor": 1,
+    "loss": 0,
+    "need": 80,
+    "income": 80.87408333333332,
+    "erFull": 1.1708638888888891
+   },
+   "stun": {
+    "uptime": 0.17782583685922523,
+    "loss": 0.2740580543802582,
+    "fill": 55.481757499050765,
+    "gain10": 0.005491389051204276
+   }
+  },
+  "after": {
+   "grade": "SSS",
+   "norm": 1.138190417766352,
+   "damageNorm": 1.262358636478928,
+   "axes": [
+    {
+     "key": "damage",
+     "value": 1.262358636478928
+    },
+    {
+     "key": "discs",
+     "value": 1.2528746771447081
+    },
+    {
+     "key": "targets",
+     "value": 0.9795454545454545
+    },
+    {
+     "key": "recommended",
+     "value": 0.999776
+    }
+   ],
+   "bench": 4448871.978948567,
+   "perfect": 6249455.606307731,
+   "base": 3276057.267972108,
+   "total": 4921270.6442888,
+   "m6": "anomMas_",
+   "m4": "anomProf",
+   "er": 1.2,
+   "impact": 86,
+   "energy": {
+    "factor": 1,
+    "loss": 0,
+    "need": 80,
+    "income": 80.87408333333332,
+    "erFull": 1.1708638888888891
+   },
+   "stun": {
+    "uptime": 0.17782583685922523,
+    "loss": 0.2740580543802582,
+    "fill": 55.481757499050765,
+    "gain10": 0.005491389051204276
+   }
+  }
+ },
+ "Piper": {
+  "name": "Piper",
+  "specialty": "anomaly",
+  "role": "dps",
+  "rotation": {
+   "basic": 3.5,
+   "ex": 1.5,
+   "dodge": 1,
+   "assist": 1,
+   "chain": 1,
+   "ult": 0.875
+  },
+  "before": {
+   "grade": "SS+",
+   "norm": 1.1171809922134774,
+   "damageNorm": 1.2500168391104358,
+   "axes": [
+    {
+     "key": "damage",
+     "value": 1.2500168391104358
+    },
+    {
+     "key": "discs",
+     "value": 1.2350721349646285
+    },
+    {
+     "key": "targets",
+     "value": 0.9450000000000001
+    },
+    {
+     "key": "recommended",
+     "value": 0.9745810055865922
+    }
+   ],
+   "bench": 2936440.216896324,
+   "perfect": 4166483.876713696,
+   "base": 2139545.9762091422,
+   "total": 3243971.8446916956,
+   "m6": "anomMas_",
+   "m4": "anomProf",
+   "er": 1.56,
+   "impact": 86,
+   "energy": {
+    "factor": 1,
+    "loss": 0,
+    "need": 30,
+    "income": 140.1225,
+    "erFull": 0
+   },
+   "stun": {
+    "uptime": 0.20053023739446868,
+    "loss": 0.2664899208685104,
+    "fill": 47.84134939407897,
+    "gain10": 0.004785649449351892
+   }
+  },
+  "after": {
+   "grade": "SS+",
+   "norm": 1.1144904656400312,
+   "damageNorm": 1.2446993763031717,
+   "axes": [
+    {
+     "key": "damage",
+     "value": 1.2446993763031717
+    },
+    {
+     "key": "discs",
+     "value": 1.232095451862853
+    },
+    {
+     "key": "targets",
+     "value": 0.9450000000000001
+    },
+    {
+     "key": "recommended",
+     "value": 0.9745810055865922
+    }
+   ],
+   "bench": 2293891.166548349,
+   "perfect": 3277791.644183275,
+   "base": 1666960.0343406952,
+   "total": 2534650.999770008,
+   "m6": "anomMas_",
+   "m4": "anomProf",
+   "er": 1.56,
+   "impact": 86,
+   "energy": {
+    "factor": 1,
+    "loss": 0,
+    "need": 30,
+    "income": 140.1225,
+    "erFull": 0
+   },
+   "stun": {
+    "uptime": 0.20053023739446868,
+    "loss": 0.2664899208685104,
+    "fill": 47.84134939407897,
+    "gain10": 0.004785649449351892
+   }
+  }
+ },
+ "Promeia": {
+  "name": "Promeia",
+  "specialty": "anomaly",
+  "role": "dps",
+  "rotation": {
+   "basic": 3.5,
+   "ex": 1.5,
+   "dodge": 1,
+   "assist": 1,
+   "chain": 1,
+   "ult": 0.875
+  },
+  "before": {
+   "grade": "SSS",
+   "norm": 1.1333170912611603,
+   "damageNorm": 1.258462330361655,
+   "axes": [
+    {
+     "key": "damage",
+     "value": 1.258462330361655
+    },
+    {
+     "key": "discs",
+     "value": 1.2223552343465247
+    },
+    {
+     "key": "targets",
+     "value": 0.9790940766550522
+    },
+    {
+     "key": "recommended",
+     "value": 1
+    }
+   ],
+   "bench": 5035699.276319036,
+   "perfect": 6846320.79452734,
+   "base": 3701725.6458173227,
+   "total": 5503676.733318112,
+   "m6": "anomMas_",
+   "m4": "anomProf",
+   "er": 1.2,
+   "impact": 86,
+   "energy": {
+    "factor": 1,
+    "loss": 0,
+    "need": 60,
+    "income": 112.02508333333333,
+    "erFull": 0
+   },
+   "stun": {
+    "uptime": 0.3318932738922795,
+    "loss": 0.22270224203590683,
+    "fill": 24.156201236831226,
+    "gain10": 0.0030969319805966844
+   }
+  },
+  "after": {
+   "grade": "SS+",
+   "norm": 1.1231514552820139,
+   "damageNorm": 1.24000004023091,
+   "axes": [
+    {
+     "key": "damage",
+     "value": 1.24000004023091
+    },
+    {
+     "key": "discs",
+     "value": 1.2037791801434143
+    },
+    {
+     "key": "targets",
+     "value": 0.9790940766550522
+    },
+    {
+     "key": "recommended",
+     "value": 1
+    }
+   ],
+   "bench": 4503181.133914702,
+   "perfect": 6170378.332804185,
+   "base": 3298283.522927918,
+   "total": 4903308.528721038,
+   "m6": "anomMas_",
+   "m4": "anomProf",
+   "er": 1.2,
+   "impact": 86,
+   "energy": {
+    "factor": 1,
+    "loss": 0,
+    "need": 60,
+    "income": 112.02508333333333,
+    "erFull": 0
+   },
+   "stun": {
+    "uptime": 0.3318932738922795,
+    "loss": 0.22270224203590683,
+    "fill": 24.156201236831226,
+    "gain10": 0.0030969319805966844
+   }
+  }
+ },
+ "Pulchra": {
+  "name": "Pulchra",
+  "specialty": "stun",
+  "role": "stunOff",
+  "rotation": {
+   "basic": 0,
+   "ex": 1,
+   "dodge": 0,
+   "assist": 1.5,
+   "chain": 1,
+   "ult": 0.5
+  },
+  "before": {
+   "grade": "S+",
+   "norm": 0.9991551864376598,
+   "damageNorm": 1.1923374173723504,
+   "axes": [
+    {
+     "key": "team",
+     "value": 1
+    },
+    {
+     "key": "discs",
+     "value": 1.256488434605674
+    },
+    {
+     "key": "targets",
+     "value": 0.924
+    },
+    {
+     "key": "recommended",
+     "value": 0.9625317148854614
+    }
+   ],
+   "bench": 213545.655545646,
+   "perfect": 308839.61013670306,
+   "base": 125607.60212968173,
+   "total": 231874.24866288796,
+   "m6": "impact_",
+   "m4": "crit_",
+   "er": 1.2,
+   "impact": 189.04,
+   "energy": {
+    "factor": 0.6786,
+    "loss": 0.037374209231991064,
+    "need": 60,
+    "income": 40.716,
+    "erFull": 1.8428
+   },
+   "stun": {
+    "uptime": 0.29194481373588704,
+    "loss": 0.23601839542137093,
+    "fill": 29.10365875811039,
+    "gain10": 0.001265479234483946
+   }
+  },
+  "after": {
+   "grade": "S+",
+   "norm": 0.9991551864376593,
+   "damageNorm": 1.1923374173723498,
+   "axes": [
+    {
+     "key": "team",
+     "value": 1
+    },
+    {
+     "key": "discs",
+     "value": 1.2564884346056704
+    },
+    {
+     "key": "targets",
+     "value": 0.924
+    },
+    {
+     "key": "recommended",
+     "value": 0.9625317148854614
+    }
+   ],
+   "bench": 157047.53898189307,
+   "perfect": 227129.41917813438,
+   "base": 92375.39738974806,
+   "total": 170526.90682343655,
+   "m6": "impact_",
+   "m4": "crit_",
+   "er": 1.2,
+   "impact": 189.04,
+   "energy": {
+    "factor": 0.6786,
+    "loss": 0.03737420923199107,
+    "need": 60,
+    "income": 40.716,
+    "erFull": 1.8428
+   },
+   "stun": {
+    "uptime": 0.29194481373588704,
+    "loss": 0.23601839542137093,
+    "fill": 29.10365875811039,
+    "gain10": 0.001265479234483946
+   }
+  }
+ },
+ "Pyrois": {
+  "name": "Pyrois",
+  "specialty": "attack",
+  "role": "dps",
+  "rotation": {
+   "basic": 3.5,
+   "ex": 1.5,
+   "dodge": 1,
+   "assist": 1,
+   "chain": 1,
+   "ult": 0.875
+  },
+  "before": {
+   "grade": "S+",
+   "norm": 0.9915037445886725,
+   "damageNorm": 1.015934593918777,
+   "axes": [
+    {
+     "key": "damage",
+     "value": 1.015934593918777
+    },
+    {
+     "key": "discs",
+     "value": 1.101366860971527
+    },
+    {
+     "key": "targets",
+     "value": 0.9543859649122808
+    },
+    {
+     "key": "recommended",
+     "value": 0.9280000000000002
+    }
+   ],
+   "bench": 6658153.329528521,
+   "perfect": 9020139.663551474,
+   "base": 4087115.0118621285,
+   "total": 6695790.622602877,
+   "m6": "atk_",
+   "m4": "crit_",
+   "er": 1,
+   "impact": 94,
+   "energy": {
+    "factor": 1,
+    "loss": 0,
+    "need": 60,
+    "income": 79.96424999999999,
+    "erFull": 0.334525
+   },
+   "stun": {
+    "uptime": 0.3054486048967794,
+    "loss": 0.30868950893476466,
+    "fill": 27.286478339147024,
+    "gain10": 0.0037243344793504995
+   }
+  },
+  "after": {
+   "grade": "S+",
+   "norm": 0.9915037445886725,
+   "damageNorm": 1.0159345939187767,
+   "axes": [
+    {
+     "key": "damage",
+     "value": 1.0159345939187767
+    },
+    {
+     "key": "discs",
+     "value": 1.101366860971529
+    },
+    {
+     "key": "targets",
+     "value": 0.9543859649122808
+    },
+    {
+     "key": "recommended",
+     "value": 0.9280000000000002
+    }
+   ],
+   "bench": 4602851.247823994,
+   "perfect": 6235717.180286776,
+   "base": 2825465.4858905026,
+   "total": 4628870.303381593,
+   "m6": "atk_",
+   "m4": "crit_",
+   "er": 1,
+   "impact": 94,
+   "energy": {
+    "factor": 1,
+    "loss": 0,
+    "need": 60,
+    "income": 79.96424999999999,
+    "erFull": 0.334525
+   },
+   "stun": {
+    "uptime": 0.3054486048967794,
+    "loss": 0.30868950893476466,
+    "fill": 27.286478339147024,
+    "gain10": 0.0037243344793504995
+   }
+  }
+ },
+ "Qingyi": {
+  "name": "Qingyi",
+  "specialty": "stun",
+  "role": "stunOn",
+  "rotation": {
+   "basic": 2.5,
+   "ex": 1.5,
+   "dodge": 0,
+   "assist": 1.5,
+   "chain": 1,
+   "ult": 0.5
+  },
+  "before": {
+   "grade": "S+",
+   "norm": 0.9708817783695869,
+   "damageNorm": 1.0393149678296956,
+   "axes": [
+    {
+     "key": "team",
+     "value": 1
+    },
+    {
+     "key": "discs",
+     "value": 0.8875677836958685
+    },
+    {
+     "key": "targets",
+     "value": 0.9285
+    },
+    {
+     "key": "recommended",
+     "value": 1
+    }
+   ],
+   "bench": 1334768.2316999454,
+   "perfect": 2101983.836207765,
+   "base": 934604.9327371874,
+   "total": 1364931.2885096108,
+   "m6": "impact_",
+   "m4": "crit_",
+   "er": 1.2,
+   "impact": 233.6752,
+   "energy": null,
+   "stun": {
+    "uptime": 0.3005593202678486,
+    "loss": 0.3953360363703464,
+    "fill": 27.925562745171213,
+    "gain10": 0.0060733326838224855
+   }
+  },
+  "after": {
+   "grade": "S+",
+   "norm": 0.9708817783695869,
+   "damageNorm": 1.0393149678296956,
+   "axes": [
+    {
+     "key": "team",
+     "value": 1
+    },
+    {
+     "key": "discs",
+     "value": 0.8875677836958674
+    },
+    {
+     "key": "targets",
+     "value": 0.9285
+    },
+    {
+     "key": "recommended",
+     "value": 1
+    }
+   ],
+   "bench": 807086.2495066328,
+   "perfect": 1270993.8778868518,
+   "base": 565121.9230566935,
+   "total": 825324.7629923514,
+   "m6": "impact_",
+   "m4": "crit_",
+   "er": 1.2,
+   "impact": 233.6752,
+   "energy": null,
+   "stun": {
+    "uptime": 0.3005593202678486,
+    "loss": 0.3953360363703464,
+    "fill": 27.925562745171213,
+    "gain10": 0.0060733326838224855
+   }
+  }
+ },
+ "Remielle": {
+  "name": "Remielle",
+  "specialty": "anomaly",
+  "role": "sub",
+  "rotation": {
+   "basic": 0.5,
+   "ex": 1,
+   "dodge": 0,
+   "assist": 1,
+   "chain": 1,
+   "ult": 0.5
+  },
+  "before": {
+   "grade": "SSS+",
+   "norm": 1.2462945098455471,
+   "damageNorm": 1.4582504013433426,
+   "axes": [
+    {
+     "key": "damage",
+     "value": 1.4582504013433426
+    },
+    {
+     "key": "discs",
+     "value": 1.4657557999104283
+    },
+    {
+     "key": "targets",
+     "value": 0.9740249969999999
+    },
+    {
+     "key": "recommended",
+     "value": 1
+    }
+   ],
+   "bench": 5857929.941754173,
+   "perfect": 8309039.592994376,
+   "base": 4472525.463218609,
+   "total": 6981151.923171536,
+   "m6": "atk_",
+   "m4": "anomProf",
+   "er": 1.2,
+   "impact": 83,
+   "energy": {
+    "factor": 0.6,
+    "loss": 0.004012582083934441,
+    "need": 60,
+    "income": 36,
+    "erFull": 2
+   },
+   "stun": {
+    "uptime": 0.16843293315867536,
+    "loss": 0.2771890222804415,
+    "fill": 59.24497433465211,
+    "gain10": 0.0004910553655894656
+   }
+  },
+  "after": {
+   "grade": "SSS+",
+   "norm": 1.2469355800534057,
+   "damageNorm": 1.4593970846042497,
+   "axes": [
+    {
+     "key": "damage",
+     "value": 1.4593970846042497
+    },
+    {
+     "key": "discs",
+     "value": 1.467006427314933
+    },
+    {
+     "key": "targets",
+     "value": 0.9740249969999999
+    },
+    {
+     "key": "recommended",
+     "value": 1
+    }
+   ],
+   "bench": 4211985.651466972,
+   "perfect": 5983481.205419411,
+   "base": 3214817.857786535,
+   "total": 5025805.544342113,
+   "m6": "atk_",
+   "m4": "anomProf",
+   "er": 1.2,
+   "impact": 83,
+   "energy": {
+    "factor": 0.6,
+    "loss": 0.0040125820839344425,
+    "need": 60,
+    "income": 36,
+    "erFull": 2
+   },
+   "stun": {
+    "uptime": 0.16843293315867536,
+    "loss": 0.2771890222804415,
+    "fill": 59.24497433465211,
+    "gain10": 0.0004910553655894656
+   }
+  }
+ },
+ "Rina": {
+  "name": "Rina",
+  "specialty": "support",
+  "role": "buffer",
+  "rotation": {
+   "basic": 0,
+   "ex": 1,
+   "dodge": 0,
+   "assist": 1.5,
+   "chain": 1,
+   "ult": 0.5
+  },
+  "before": {
+   "grade": "S+",
+   "norm": 0.9959142518675514,
+   "damageNorm": 1.2303387515657946,
+   "axes": [
+    {
+     "key": "team",
+     "value": 1
+    },
+    {
+     "key": "discs",
+     "value": 1.167892518675515
+    },
+    {
+     "key": "targets",
+     "value": 0.9325
+    },
+    {
+     "key": "recommended",
+     "value": 0.98
+    }
+   ],
+   "bench": 329351.34334322816,
+   "perfect": 466616.3784224748,
+   "base": 202686.3896387416,
+   "total": 360968.80015701684,
+   "m6": "anomMas_",
+   "m4": "atk_",
+   "er": 1.44,
+   "impact": 83,
+   "energy": {
+    "factor": 0.8250499999999998,
+    "loss": 0.030417977787324798,
+    "need": 60,
+    "income": 49.50299999999999,
+    "erFull": 1.7899
+   },
+   "stun": {
+    "uptime": 0.17565063740716413,
+    "loss": 0.2747831208642787,
+    "fill": 56.31742928540358,
+    "gain10": 0.0015238827733821125
+   }
+  },
+  "after": {
+   "grade": "S+",
+   "norm": 0.9959142518675514,
+   "damageNorm": 1.263535292459269,
+   "axes": [
+    {
+     "key": "team",
+     "value": 1
+    },
+    {
+     "key": "discs",
+     "value": 1.1678925186755138
+    },
+    {
+     "key": "targets",
+     "value": 0.9325
+    },
+    {
+     "key": "recommended",
+     "value": 0.98
+    }
+   ],
+   "bench": 227235.1430051224,
+   "perfect": 328104.6886236795,
+   "base": 142520.4039890469,
+   "total": 253817.82820994244,
+   "m6": "anomMas_",
+   "m4": "crit_",
+   "er": 1.44,
+   "impact": 83,
+   "energy": {
+    "factor": 0.8250499999999998,
+    "loss": 0.030417977787324805,
+    "need": 60,
+    "income": 49.50299999999999,
+    "erFull": 1.7899
+   },
+   "stun": {
+    "uptime": 0.17565063740716413,
+    "loss": 0.2747831208642787,
+    "fill": 56.31742928540358,
+    "gain10": 0.0015238827733821125
+   }
+  }
+ },
+ "Roxy": {
+  "name": "Roxy",
+  "specialty": "stun",
+  "role": "stunOn",
+  "rotation": {
+   "basic": 2.5,
+   "ex": 1.5,
+   "dodge": 0,
+   "assist": 1.5,
+   "chain": 1,
+   "ult": 0.5
+  },
+  "before": {
+   "grade": "S+",
+   "norm": 0.9826110484357298,
+   "damageNorm": 1.078892591543182,
+   "axes": [
+    {
+     "key": "team",
+     "value": 1.019808090436249
+    },
+    {
+     "key": "discs",
+     "value": 1.004393329277235
+    },
+    {
+     "key": "targets",
+     "value": 0.9090322992467765
+    },
+    {
+     "key": "recommended",
+     "value": 0.98
+    }
+   ],
+   "bench": 1450050.3885363631,
+   "perfect": 2051730.160908972,
+   "base": 904621.1758313708,
+   "total": 1497518.46505795,
+   "m6": "enerRegen_",
+   "m4": "crit_",
+   "er": 2.64,
+   "impact": 157.60000000000002,
+   "energy": {
+    "factor": 1,
+    "loss": 0,
+    "need": 37.5,
+    "income": 116.82300000000001,
+    "erFull": 0
+   },
+   "stun": {
+    "uptime": 0.3348156951396327,
+    "loss": 0.29563746882682984,
+    "fill": 23.840613729280157,
+    "gain10": 0.004578779971456282
+   }
+  },
+  "after": {
+   "grade": "S+",
+   "norm": 0.978172105870692,
+   "damageNorm": 1.078892591543181,
+   "axes": [
+    {
+     "key": "team",
+     "value": 1.009943773625055
+    },
+    {
+     "key": "discs",
+     "value": 1.0043933292772322
+    },
+    {
+     "key": "targets",
+     "value": 0.9090322992467765
+    },
+    {
+     "key": "recommended",
+     "value": 0.98
+    }
+   ],
+   "bench": 1021361.1619981115,
+   "perfect": 1445161.8494221792,
+   "base": 637181.2611614336,
+   "total": 1054795.896526778,
+   "m6": "enerRegen_",
+   "m4": "crit_",
+   "er": 2.64,
+   "impact": 157.60000000000002,
+   "energy": {
+    "factor": 1,
+    "loss": 0,
+    "need": 37.5,
+    "income": 116.82300000000001,
+    "erFull": 0
+   },
+   "stun": {
+    "uptime": 0.3348156951396327,
+    "loss": 0.29563746882682984,
+    "fill": 23.840613729280157,
+    "gain10": 0.004578779971456282
+   }
+  }
+ },
+ "Seed": {
+  "name": "Seed",
+  "specialty": "attack",
+  "role": "dps",
+  "rotation": {
+   "basic": 3.5,
+   "ex": 1.5,
+   "dodge": 1,
+   "assist": 1,
+   "chain": 1,
+   "ult": 0.875
+  },
+  "before": {
+   "grade": "SS",
+   "norm": 1.025395602035697,
+   "damageNorm": 1.0740422283275166,
+   "axes": [
+    {
+     "key": "damage",
+     "value": 1.0740422283275166
+    },
+    {
+     "key": "discs",
+     "value": 1.1179126595498097
+    },
+    {
+     "key": "targets",
+     "value": 0.9453333333333334
+    },
+    {
+     "key": "recommended",
+     "value": 0.96976
+    }
+   ],
+   "bench": 7357200.016523577,
+   "perfect": 9874929.935734736,
+   "base": 4451738.413175483,
+   "total": 7543618.35006883,
+   "m6": "atk_",
+   "m4": "crit_",
+   "er": 1.2,
+   "impact": 93,
+   "energy": {
+    "factor": 1,
+    "loss": 0,
+    "need": 15,
+    "income": 71.5315,
+    "erFull": 0
+   },
+   "stun": {
+    "uptime": 0.35794601488785655,
+    "loss": 0.29499777694341733,
+    "fill": 21.52460846298167,
+    "gain10": 0.003424860199022328
+   }
+  },
+  "after": {
+   "grade": "SS",
+   "norm": 1.025395602035697,
+   "damageNorm": 1.074042228327517,
+   "axes": [
+    {
+     "key": "damage",
+     "value": 1.074042228327517
+    },
+    {
+     "key": "discs",
+     "value": 1.1179126595498097
+    },
+    {
+     "key": "targets",
+     "value": 0.9453333333333334
+    },
+    {
+     "key": "recommended",
+     "value": 0.96976
+    }
+   ],
+   "bench": 5186842.367121048,
+   "perfect": 6961847.557220984,
+   "base": 3138485.4777551,
+   "total": 5318267.706688955,
+   "m6": "atk_",
+   "m4": "crit_",
+   "er": 1.2,
+   "impact": 93,
+   "energy": {
+    "factor": 1,
+    "loss": 0,
+    "need": 15,
+    "income": 71.5315,
+    "erFull": 0
+   },
+   "stun": {
+    "uptime": 0.35794601488785655,
+    "loss": 0.29499777694341733,
+    "fill": 21.52460846298167,
+    "gain10": 0.003424860199022328
+   }
+  }
+ },
+ "Seth": {
+  "name": "Seth",
+  "specialty": "defense",
+  "role": "buffer",
+  "rotation": {
+   "basic": 0,
+   "ex": 1,
+   "dodge": 0,
+   "assist": 1.5,
+   "chain": 1,
+   "ult": 0.5
+  },
+  "before": {
+   "grade": "S+",
+   "norm": 0.9858256197013747,
+   "damageNorm": 1.2294653790403705,
+   "axes": [
+    {
+     "key": "team",
+     "value": 1
+    },
+    {
+     "key": "discs",
+     "value": 1.2182561970137467
+    },
+    {
+     "key": "targets",
+     "value": 0.908
+    },
+    {
+     "key": "recommended",
+     "value": 0.935
+    }
+   ],
+   "bench": 303185.2257151221,
+   "perfect": 405367.7359121732,
+   "base": 218559.26289179784,
+   "total": 326632.574148785,
+   "m6": "anomMas_",
+   "m4": "atk_",
+   "er": 1.56,
+   "impact": 94,
+   "energy": null,
+   "stun": {
+    "uptime": 0.2425010279901742,
+    "loss": 0.2524996573366086,
+    "fill": 37.48432631174752,
+    "gain10": 0.002469282529306449
+   }
+  },
+  "after": {
+   "grade": "S+",
+   "norm": 0.9858256197013746,
+   "damageNorm": 1.2294653790403707,
+   "axes": [
+    {
+     "key": "team",
+     "value": 1
+    },
+    {
+     "key": "discs",
+     "value": 1.2182561970137453
+    },
+    {
+     "key": "targets",
+     "value": 0.908
+    },
+    {
+     "key": "recommended",
+     "value": 0.935
+    }
+   ],
+   "bench": 226631.0601125314,
+   "perfect": 303012.52149903256,
+   "base": 163373.1239038771,
+   "total": 244157.96110124234,
+   "m6": "anomMas_",
+   "m4": "atk_",
+   "er": 1.56,
+   "impact": 94,
+   "energy": null,
+   "stun": {
+    "uptime": 0.2425010279901742,
+    "loss": 0.2524996573366086,
+    "fill": 37.48432631174752,
+    "gain10": 0.002469282529306449
+   }
+  }
+ },
+ "Severian": {
+  "name": "Severian",
+  "specialty": "attack",
+  "role": "dps",
+  "rotation": {
+   "basic": 3.5,
+   "ex": 1.5,
+   "dodge": 1,
+   "assist": 1,
+   "chain": 1,
+   "ult": 0.875
+  },
+  "before": {
+   "grade": "S",
+   "norm": 0.9419948582085171,
+   "damageNorm": 0.9120716052724699,
+   "axes": [
+    {
+     "key": "damage",
+     "value": 0.9120716052724699
+    },
+    {
+     "key": "discs",
+     "value": 1.073194318056789
+    },
+    {
+     "key": "targets",
+     "value": 0.9305088161209067
+    },
+    {
+     "key": "recommended",
+     "value": 0.95808
+    }
+   ],
+   "bench": 12466809.385606382,
+   "perfect": 16506118.818793084,
+   "base": 8279549.059478212,
+   "total": 12098630.306823658,
+   "m6": "atk_",
+   "m4": "crit_",
+   "er": 1.2,
+   "impact": 94,
+   "energy": {
+    "factor": 1,
+    "loss": 0,
+    "need": 60,
+    "income": 85.96424999999999,
+    "erFull": 0.334525
+   },
+   "stun": {
+    "uptime": 0.20958996925128287,
+    "loss": 0.3512933469994298,
+    "fill": 45.25464841121708,
+    "gain10": 0.005339970891110601
+   }
+  },
+  "after": {
+   "grade": "S",
+   "norm": 0.9419948582085174,
+   "damageNorm": 0.9120716052724703,
+   "axes": [
+    {
+     "key": "damage",
+     "value": 0.9120716052724703
+    },
+    {
+     "key": "discs",
+     "value": 1.0731943180567909
+    },
+    {
+     "key": "targets",
+     "value": 0.9305088161209067
+    },
+    {
+     "key": "recommended",
+     "value": 0.95808
+    }
+   ],
+   "bench": 8087302.19013281,
+   "perfect": 10707629.092968985,
+   "base": 5370998.558728129,
+   "total": 7848461.972230837,
+   "m6": "atk_",
+   "m4": "crit_",
+   "er": 1.2,
+   "impact": 94,
+   "energy": {
+    "factor": 1,
+    "loss": 0,
+    "need": 60,
+    "income": 85.96424999999999,
+    "erFull": 0.334525
+   },
+   "stun": {
+    "uptime": 0.20958996925128287,
+    "loss": 0.3512933469994298,
+    "fill": 45.25464841121708,
+    "gain10": 0.005339970891110601
+   }
+  }
+ },
+ "Sigrid": {
+  "name": "Sigrid",
+  "specialty": "attack",
+  "role": "dps",
+  "rotation": {
+   "basic": 3.5,
+   "ex": 1.5,
+   "dodge": 1,
+   "assist": 1,
+   "chain": 1,
+   "ult": 0.875
+  },
+  "before": {
+   "grade": "SS",
+   "norm": 1.0412015442922649,
+   "damageNorm": 1.122583776341051,
+   "axes": [
+    {
+     "key": "damage",
+     "value": 1.122583776341051
+    },
+    {
+     "key": "discs",
+     "value": 0.9866495440624748
+    },
+    {
+     "key": "targets",
+     "value": 0.9654955621301775
+    },
+    {
+     "key": "recommended",
+     "value": 0.98
+    }
+   ],
+   "bench": 9467377.972369371,
+   "perfect": 11960453.503003137,
+   "base": 6820847.784805218,
+   "total": 9772988.585617928,
+   "m6": "atk_",
+   "m4": "crit_dmg_",
+   "er": 1.2,
+   "impact": 93,
+   "energy": {
+    "factor": 0.9551583333333332,
+    "loss": 0.008765235727979716,
+    "need": 90,
+    "income": 85.96424999999999,
+    "erFull": 1.334525
+   },
+   "stun": {
+    "uptime": 0.21446003028159094,
+    "loss": 0.34912887543040394,
+    "fill": 43.95448244711952,
+    "gain10": 0.0056612616786571035
+   }
+  },
+  "after": {
+   "grade": "SS",
+   "norm": 1.0412015442922653,
+   "damageNorm": 1.1225837763410516,
+   "axes": [
+    {
+     "key": "damage",
+     "value": 1.1225837763410516
+    },
+    {
+     "key": "discs",
+     "value": 0.9866495440624766
+    },
+    {
+     "key": "targets",
+     "value": 0.9654955621301775
+    },
+    {
+     "key": "recommended",
+     "value": 0.98
+    }
+   ],
+   "bench": 6108031.188599812,
+   "perfect": 7716478.970138533,
+   "base": 4400579.666711628,
+   "total": 6305200.791708215,
+   "m6": "atk_",
+   "m4": "crit_dmg_",
+   "er": 1.2,
+   "impact": 93,
+   "energy": {
+    "factor": 0.9551583333333332,
+    "loss": 0.008765235727979716,
+    "need": 90,
+    "income": 85.96424999999999,
+    "erFull": 1.334525
+   },
+   "stun": {
+    "uptime": 0.21446003028159094,
+    "loss": 0.34912887543040394,
+    "fill": 43.95448244711952,
+    "gain10": 0.0056612616786571035
+   }
+  }
+ },
+ "Soldier0Anby": {
+  "name": "Soldier 0 - Anby",
+  "specialty": "attack",
+  "role": "dps",
+  "rotation": {
+   "basic": 3.5,
+   "ex": 1.5,
+   "dodge": 1,
+   "assist": 1,
+   "chain": 1,
+   "ult": 0.875
+  },
+  "before": {
+   "grade": "SS",
+   "norm": 1.0562917684314825,
+   "damageNorm": 1.1360830015322945,
+   "axes": [
+    {
+     "key": "damage",
+     "value": 1.1360830015322945
+    },
+    {
+     "key": "discs",
+     "value": 1.183809263626395
+    },
+    {
+     "key": "targets",
+     "value": 0.9226939655172414
+    },
+    {
+     "key": "recommended",
+     "value": 0.98
+    }
+   ],
+   "bench": 3610423.7625044435,
+   "perfect": 5068449.351741914,
+   "base": 2369226.499623813,
+   "total": 3808836.2609987706,
+   "m6": "atk_",
+   "m4": "crit_",
+   "er": 1.2,
+   "impact": 93,
+   "energy": {
+    "factor": 0.9970166666666668,
+    "loss": 0.00017513510388836277,
+    "need": 90,
+    "income": 89.73150000000001,
+    "erFull": 1.20895
+   },
+   "stun": {
+    "uptime": 0.35252408947842356,
+    "loss": 0.2974889318612649,
+    "fill": 22.040226918264167,
+    "gain10": 0.0049459026986637955
+   }
+  },
+  "after": {
+   "grade": "SS",
+   "norm": 1.0562917684314828,
+   "damageNorm": 1.136083001532295,
+   "axes": [
+    {
+     "key": "damage",
+     "value": 1.136083001532295
+    },
+    {
+     "key": "discs",
+     "value": 1.1838092636263966
+    },
+    {
+     "key": "targets",
+     "value": 0.9226939655172414
+    },
+    {
+     "key": "recommended",
+     "value": 0.98
+    }
+   ],
+   "bench": 2535918.44769359,
+   "perfect": 3560018.174533361,
+   "base": 1664116.342673541,
+   "total": 2675281.0123903495,
+   "m6": "atk_",
+   "m4": "crit_",
+   "er": 1.2,
+   "impact": 93,
+   "energy": {
+    "factor": 0.9970166666666668,
+    "loss": 0.00017513510388836277,
+    "need": 90,
+    "income": 89.73150000000001,
+    "erFull": 1.20895
+   },
+   "stun": {
+    "uptime": 0.35252408947842356,
+    "loss": 0.2974889318612649,
+    "fill": 22.040226918264167,
+    "gain10": 0.0049459026986637955
+   }
+  }
+ },
+ "Soldier11": {
+  "name": "Soldier 11",
+  "specialty": "attack",
+  "role": "dps",
+  "rotation": {
+   "basic": 3.5,
+   "ex": 1,
+   "dodge": 1,
+   "assist": 1,
+   "chain": 1,
+   "ult": 0.875
+  },
+  "before": {
+   "grade": "A+",
+   "norm": 0.862455967582743,
+   "damageNorm": 0.8535259582316097,
+   "axes": [
+    {
+     "key": "damage",
+     "value": 0.8535259582316097
+    },
+    {
+     "key": "discs",
+     "value": 0.8910795066423279
+    },
+    {
+     "key": "targets",
+     "value": 0.8184821428571428
+    },
+    {
+     "key": "recommended",
+     "value": 0.9232040000000001
+    }
+   ],
+   "bench": 4395235.394843055,
+   "perfect": 6620435.185055593,
+   "base": 2945526.715538743,
+   "total": 4182890.705198637,
+   "m6": "atk_",
+   "m4": "crit_dmg_",
+   "er": 1.2,
+   "impact": 93,
+   "energy": {
+    "factor": 1,
+    "loss": 0,
+    "need": 80,
+    "income": 82.507,
+    "erFull": 1.1164333333333332
+   },
+   "stun": {
+    "uptime": 0.23642631927810145,
+    "loss": 0.3393660803208439,
+    "fill": 38.75577049391335,
+    "gain10": 0.005256114909241605
+   }
+  },
+  "after": {
+   "grade": "A+",
+   "norm": 0.8624559675827431,
+   "damageNorm": 0.85352595823161,
+   "axes": [
+    {
+     "key": "damage",
+     "value": 0.85352595823161
+    },
+    {
+     "key": "discs",
+     "value": 0.891079506642328
+    },
+    {
+     "key": "targets",
+     "value": 0.8184821428571428
+    },
+    {
+     "key": "recommended",
+     "value": 0.9232040000000001
+    }
+   ],
+   "bench": 2903641.5868077306,
+   "perfect": 4373684.046285077,
+   "base": 1945914.8596060306,
+   "total": 2763359.4821648854,
+   "m6": "atk_",
+   "m4": "crit_dmg_",
+   "er": 1.2,
+   "impact": 93,
+   "energy": {
+    "factor": 1,
+    "loss": 0,
+    "need": 80,
+    "income": 82.507,
+    "erFull": 1.1164333333333332
+   },
+   "stun": {
+    "uptime": 0.23642631927810145,
+    "loss": 0.3393660803208439,
+    "fill": 38.75577049391335,
+    "gain10": 0.005256114909241605
+   }
+  }
+ },
+ "Soukaku": {
+  "name": "Soukaku",
+  "specialty": "support",
+  "role": "buffer",
+  "rotation": {
+   "basic": 0,
+   "ex": 1,
+   "dodge": 0,
+   "assist": 1.5,
+   "chain": 1,
+   "ult": 0.5
+  },
+  "before": {
+   "grade": "S+",
+   "norm": 0.9565423529557135,
+   "damageNorm": 0.9376977713567627,
+   "axes": [
+    {
+     "key": "team",
+     "value": 1
+    },
+    {
+     "key": "discs",
+     "value": 0.8687568628904675
+    },
+    {
+     "key": "targets",
+     "value": 0.9186666666666667
+    },
+    {
+     "key": "recommended",
+     "value": 0.95
+    }
+   ],
+   "bench": 424799.8972737681,
+   "perfect": 642533.5803767019,
+   "base": 294284.91166820994,
+   "total": 416668.5227992018,
+   "m6": "atk_",
+   "m4": "crit_",
+   "er": 1.8719999999999999,
+   "impact": 86,
+   "energy": {
+    "factor": 1,
+    "loss": 0,
+    "need": 30,
+    "income": 62.278499999999994,
+    "erFull": 0.79605
+   },
+   "stun": {
+    "uptime": 0.21569405928101548,
+    "loss": 0.26143531357299477,
+    "fill": 43.63435562388802,
+    "gain10": 0.0011194886320804454
+   }
+  },
+  "after": {
+   "grade": "S+",
+   "norm": 0.9565423529557135,
+   "damageNorm": 0.9376977713567621,
+   "axes": [
+    {
+     "key": "team",
+     "value": 1
+    },
+    {
+     "key": "discs",
+     "value": 0.8687568628904683
+    },
+    {
+     "key": "targets",
+     "value": 0.9186666666666667
+    },
+    {
+     "key": "recommended",
+     "value": 0.95
+    }
+   ],
+   "bench": 313742.2029242246,
+   "perfect": 474552.6123097398,
+   "base": 217348.44350643037,
+   "total": 307736.65688519593,
+   "m6": "atk_",
+   "m4": "crit_",
+   "er": 1.8719999999999999,
+   "impact": 86,
+   "energy": {
+    "factor": 1,
+    "loss": 0,
+    "need": 30,
+    "income": 62.278499999999994,
+    "erFull": 0.79605
+   },
+   "stun": {
+    "uptime": 0.21569405928101548,
+    "loss": 0.26143531357299477,
+    "fill": 43.63435562388802,
+    "gain10": 0.0011194886320804454
+   }
+  }
+ },
+ "StarlightBilly": {
+  "name": "Starlight - Billy",
+  "specialty": "rupture",
+  "role": "dps",
+  "rotation": {
+   "basic": 3.5,
+   "ex": 1.5,
+   "dodge": 1,
+   "assist": 1,
+   "chain": 1,
+   "ult": 0.875
+  },
+  "before": {
+   "grade": "SS+",
+   "norm": 1.0684107725175582,
+   "damageNorm": 1.2183997890791511,
+   "axes": [
+    {
+     "key": "damage",
+     "value": 1.2183997890791511
+    },
+    {
+     "key": "discs",
+     "value": 1.1311697854305127
+    },
+    {
+     "key": "targets",
+     "value": 0.8280555555555555
+    },
+    {
+     "key": "recommended",
+     "value": 1
+    }
+   ],
+   "bench": 14732097.867363496,
+   "perfect": 19707948.45426434,
+   "base": 10120705.223777551,
+   "total": 15818822.58603201,
+   "m6": "hp_",
+   "m4": "crit_",
+   "er": 0,
+   "impact": 95,
+   "energy": null,
+   "stun": {
+    "uptime": 0.25054531562075166,
+    "loss": 0.33309097083522154,
+    "fill": 35.895527283233264,
+    "gain10": 0.0057376876615857775
+   }
+  },
+  "after": {
+   "grade": "SS+",
+   "norm": 1.0684107725175578,
+   "damageNorm": 1.2183997890791505,
+   "axes": [
+    {
+     "key": "damage",
+     "value": 1.2183997890791505
+    },
+    {
+     "key": "discs",
+     "value": 1.1311697854305116
+    },
+    {
+     "key": "targets",
+     "value": 0.8280555555555555
+    },
+    {
+     "key": "recommended",
+     "value": 1
+    }
+   ],
+   "bench": 9824969.086283892,
+   "perfect": 13143408.77046293,
+   "base": 6749589.695252388,
+   "total": 10549715.613380477,
+   "m6": "hp_",
+   "m4": "crit_",
+   "er": 0,
+   "impact": 95,
+   "energy": null,
+   "stun": {
+    "uptime": 0.25054531562075166,
+    "loss": 0.33309097083522154,
+    "fill": 35.895527283233264,
+    "gain10": 0.0057376876615857775
+   }
+  }
+ },
+ "Sunna": {
+  "name": "Sunna",
+  "specialty": "support",
+  "role": "buffer",
+  "rotation": {
+   "basic": 0,
+   "ex": 1,
+   "dodge": 0,
+   "assist": 1.5,
+   "chain": 1,
+   "ult": 0.5
+  },
+  "before": {
+   "grade": "S+",
+   "norm": 0.9864528925847804,
+   "damageNorm": 1.0084032468379602,
+   "axes": [
+    {
+     "key": "team",
+     "value": 1
+    },
+    {
+     "key": "discs",
+     "value": 0.914528925847803
+    },
+    {
+     "key": "targets",
+     "value": 1
+    },
+    {
+     "key": "recommended",
+     "value": 0.975
+    }
+   ],
+   "bench": 871173.9891726094,
+   "perfect": 1359227.0821179831,
+   "base": 641662.7536404445,
+   "total": 875275.2197826593,
+   "m6": "atk_",
+   "m4": "atk_",
+   "er": 1.8,
+   "impact": 98,
+   "energy": {
+    "factor": 0.8350892857142856,
+    "loss": 0.04347442787554813,
+    "need": 70,
+    "income": 58.45625,
+    "erFull": 2.184791666666667
+   },
+   "stun": {
+    "uptime": 0.2487474186120903,
+    "loss": 0.2504175271293033,
+    "fill": 36.24170665551077,
+    "gain10": 0.002444682477949822
+   }
+  },
+  "after": {
+   "grade": "S+",
+   "norm": 0.9864528925847804,
+   "damageNorm": 1.0084032468379605,
+   "axes": [
+    {
+     "key": "team",
+     "value": 1
+    },
+    {
+     "key": "discs",
+     "value": 0.9145289258478041
+    },
+    {
+     "key": "targets",
+     "value": 1
+    },
+    {
+     "key": "recommended",
+     "value": 0.975
+    }
+   ],
+   "bench": 606003.4919644882,
+   "perfect": 945501.5512096487,
+   "base": 446351.56031112175,
+   "total": 608856.3779573338,
+   "m6": "atk_",
+   "m4": "atk_",
+   "er": 1.8,
+   "impact": 98,
+   "energy": {
+    "factor": 0.8350892857142856,
+    "loss": 0.04347442787554814,
+    "need": 70,
+    "income": 58.45625,
+    "erFull": 2.184791666666667
+   },
+   "stun": {
+    "uptime": 0.2487474186120903,
+    "loss": 0.2504175271293033,
+    "fill": 36.24170665551077,
+    "gain10": 0.002444682477949822
+   }
+  }
+ },
+ "Trigger": {
+  "name": "Trigger",
+  "specialty": "stun",
+  "role": "stunOff",
+  "rotation": {
+   "basic": 0,
+   "ex": 1,
+   "dodge": 0,
+   "assist": 1.5,
+   "chain": 1,
+   "ult": 0.5
+  },
+  "before": {
+   "grade": "S+",
+   "norm": 0.9784363445767719,
+   "damageNorm": 1.0889704244189369,
+   "axes": [
+    {
+     "key": "team",
+     "value": 1
+    },
+    {
+     "key": "discs",
+     "value": 1.0182399889775948
+    },
+    {
+     "key": "targets",
+     "value": 0.9320493827160494
+    },
+    {
+     "key": "recommended",
+     "value": 0.968
+    }
+   ],
+   "bench": 876376.0293019327,
+   "perfect": 1290825.4432779788,
+   "base": 553772.8907939913,
+   "total": 913249.7695635612,
+   "m6": "impact_",
+   "m4": "crit_",
+   "er": 1.2,
+   "impact": 185.49599999999998,
+   "energy": {
+    "factor": 0.669,
+    "loss": 0.041612860664885606,
+    "need": 60,
+    "income": 40.14,
+    "erFull": 1.8619999999999999
+   },
+   "stun": {
+    "uptime": 0.34121673426917115,
+    "loss": 0.3026842031736241,
+    "fill": 23.16826343731934,
+    "gain10": 0.004484857559695188
+   }
+  },
+  "after": {
+   "grade": "S+",
+   "norm": 0.9784363445767719,
+   "damageNorm": 1.0889704244189369,
+   "axes": [
+    {
+     "key": "team",
+     "value": 1
+    },
+    {
+     "key": "discs",
+     "value": 1.0182399889775955
+    },
+    {
+     "key": "targets",
+     "value": 0.9320493827160494
+    },
+    {
+     "key": "recommended",
+     "value": 0.968
+    }
+   ],
+   "bench": 585680.7785739771,
+   "perfect": 862656.6968340499,
+   "base": 370085.58768058894,
+   "total": 610323.4435754005,
+   "m6": "impact_",
+   "m4": "crit_",
+   "er": 1.2,
+   "impact": 185.49599999999998,
+   "energy": {
+    "factor": 0.669,
+    "loss": 0.041612860664885606,
+    "need": 60,
+    "income": 40.14,
+    "erFull": 1.8619999999999999
+   },
+   "stun": {
+    "uptime": 0.34121673426917115,
+    "loss": 0.3026842031736241,
+    "fill": 23.16826343731934,
+    "gain10": 0.004484857559695188
+   }
+  }
+ },
+ "Velina": {
+  "name": "Velina",
+  "specialty": "anomaly",
+  "role": "dps",
+  "rotation": {
+   "basic": 3.5,
+   "ex": 1.5,
+   "dodge": 1,
+   "assist": 1,
+   "chain": 1,
+   "ult": 0.875
+  },
+  "before": {
+   "grade": "SSS+",
+   "norm": 1.2368315033767887,
+   "damageNorm": 1.4815587041831535,
+   "axes": [
+    {
+     "key": "damage",
+     "value": 1.4815587041831535
+    },
+    {
+     "key": "discs",
+     "value": 1.4896341982770285
+    },
+    {
+     "key": "targets",
+     "value": 0.9166666666666666
+    },
+    {
+     "key": "recommended",
+     "value": 0.96
+    }
+   ],
+   "bench": 21927569.169665374,
+   "perfect": 30004204.6226603,
+   "base": 16580163.897133436,
+   "total": 25816943.27256933,
+   "m6": "atk_",
+   "m4": "anomProf",
+   "er": 1.92,
+   "impact": 86,
+   "energy": {
+    "factor": 1,
+    "loss": 0,
+    "need": 67.5,
+    "income": 82.6,
+    "erFull": 1.4166666666666667
+   },
+   "stun": {
+    "uptime": 0.19865299314367035,
+    "loss": 0.2671156689521098,
+    "fill": 48.40684215274485,
+    "gain10": 0.0016596680167599853
+   }
+  },
+  "after": {
+   "grade": "SSS+",
+   "norm": 1.236831503376788,
+   "damageNorm": 1.4815587041831526,
+   "axes": [
+    {
+     "key": "damage",
+     "value": 1.4815587041831526
+    },
+    {
+     "key": "discs",
+     "value": 1.4896341982770263
+    },
+    {
+     "key": "targets",
+     "value": 0.9166666666666666
+    },
+    {
+     "key": "recommended",
+     "value": 0.96
+    }
+   ],
+   "bench": 16070371.862416549,
+   "perfect": 21989611.433502413,
+   "base": 12151342.326415015,
+   "total": 18920833.200018298,
+   "m6": "atk_",
+   "m4": "anomProf",
+   "er": 1.92,
+   "impact": 86,
+   "energy": {
+    "factor": 1,
+    "loss": 0,
+    "need": 67.5,
+    "income": 82.6,
+    "erFull": 1.4166666666666667
+   },
+   "stun": {
+    "uptime": 0.19865299314367035,
+    "loss": 0.2671156689521098,
+    "fill": 48.40684215274485,
+    "gain10": 0.0016596680167599853
+   }
+  }
+ },
+ "Vivian": {
+  "name": "Vivian",
+  "specialty": "anomaly",
+  "role": "sub",
+  "rotation": {
+   "basic": 0.5,
+   "ex": 1,
+   "dodge": 0,
+   "assist": 1,
+   "chain": 1,
+   "ult": 0.5
+  },
+  "before": {
+   "grade": "SSS+",
+   "norm": 1.2477214273412074,
+   "damageNorm": 1.4478776377816,
+   "axes": [
+    {
+     "key": "damage",
+     "value": 1.4478776377816
+    },
+    {
+     "key": "discs",
+     "value": 1.4617649033948743
+    },
+    {
+     "key": "targets",
+     "value": 1
+    },
+    {
+     "key": "recommended",
+     "value": 1
+    }
+   ],
+   "bench": 5527092.239125263,
+   "perfect": 7854759.676127321,
+   "base": 4037207.819837645,
+   "total": 6569602.432350896,
+   "m6": "anomMas_",
+   "m4": "anomProf",
+   "er": 1.2,
+   "impact": 86,
+   "energy": {
+    "factor": 1,
+    "loss": 0,
+    "need": 60,
+    "income": 67.162,
+    "erFull": 0.9612666666666667
+   },
+   "stun": {
+    "uptime": 0.20530118501545133,
+    "loss": 0.26489960499484955,
+    "fill": 46.45070986364184,
+    "gain10": 0.0018949015781497547
+   }
+  },
+  "after": {
+   "grade": "SSS+",
+   "norm": 1.2490757215962016,
+   "damageNorm": 1.4505939908780505,
+   "axes": [
+    {
+     "key": "damage",
+     "value": 1.4505939908780505
+    },
+    {
+     "key": "discs",
+     "value": 1.463084257010788
+    },
+    {
+     "key": "targets",
+     "value": 1
+    },
+    {
+     "key": "recommended",
+     "value": 1
+    }
+   ],
+   "bench": 4621160.631163298,
+   "perfect": 6542525.65829279,
+   "base": 3378994.7089512153,
+   "total": 5486916.16667109,
+   "m6": "anomMas_",
+   "m4": "anomProf",
+   "er": 1.2,
+   "impact": 86,
+   "energy": {
+    "factor": 1,
+    "loss": 0,
+    "need": 60,
+    "income": 67.162,
+    "erFull": 0.9612666666666667
+   },
+   "stun": {
+    "uptime": 0.20530118501545133,
+    "loss": 0.26489960499484955,
+    "fill": 46.45070986364184,
+    "gain10": 0.0018949015781497547
+   }
+  }
+ },
+ "Yanagi": {
+  "name": "Yanagi",
+  "specialty": "anomaly",
+  "role": "dps",
+  "rotation": {
+   "basic": 3.5,
+   "ex": 1.5,
+   "dodge": 1,
+   "assist": 1,
+   "chain": 1,
+   "ult": 0.875
+  },
+  "before": {
+   "grade": "SS+",
+   "norm": 1.0971844905980903,
+   "damageNorm": 1.1540685631752048,
+   "axes": [
+    {
+     "key": "damage",
+     "value": 1.1540685631752048
+    },
+    {
+     "key": "discs",
+     "value": 1.3585363716924805
+    },
+    {
+     "key": "targets",
+     "value": 1
+    },
+    {
+     "key": "recommended",
+     "value": 0.96
+    }
+   ],
+   "bench": 3661336.7752129007,
+   "perfect": 5123219.07283372,
+   "base": 2623924.8873573607,
+   "total": 3886566.8803386074,
+   "m6": "atk_",
+   "m4": "anomProf",
+   "er": 1.2,
+   "impact": 86,
+   "energy": {
+    "factor": 1,
+    "loss": 0,
+    "need": 15,
+    "income": 96.318,
+    "erFull": 0
+   },
+   "stun": {
+    "uptime": 0.14351113444842475,
+    "loss": 0.2854962885171918,
+    "fill": 71.61720535567628,
+    "gain10": 0.004489583063677971
+   }
+  },
+  "after": {
+   "grade": "SS+",
+   "norm": 1.0971844905980903,
+   "damageNorm": 1.1540685631752052,
+   "axes": [
+    {
+     "key": "damage",
+     "value": 1.1540685631752052
+    },
+    {
+     "key": "discs",
+     "value": 1.3585363716924794
+    },
+    {
+     "key": "targets",
+     "value": 1
+    },
+    {
+     "key": "recommended",
+     "value": 0.96
+    }
+   ],
+   "bench": 2616038.714878113,
+   "perfect": 3660559.042279204,
+   "base": 1874804.0706689437,
+   "total": 2776966.460928094,
+   "m6": "atk_",
+   "m4": "anomProf",
+   "er": 1.2,
+   "impact": 86,
+   "energy": {
+    "factor": 1,
+    "loss": 0,
+    "need": 15,
+    "income": 96.318,
+    "erFull": 0
+   },
+   "stun": {
+    "uptime": 0.14351113444842475,
+    "loss": 0.2854962885171918,
+    "fill": 71.61720535567628,
+    "gain10": 0.004489583063677971
+   }
+  }
+ },
+ "YeShunguang": {
+  "name": "Ye Shunguang",
+  "specialty": "attack",
+  "role": "dps",
+  "rotation": {
+   "basic": 3.5,
+   "ex": 1.5,
+   "dodge": 1,
+   "assist": 1,
+   "chain": 1,
+   "ult": 0.875
+  },
+  "before": {
+   "grade": "SS",
+   "norm": 1.025562934235749,
+   "damageNorm": 1.0837918580108836,
+   "axes": [
+    {
+     "key": "damage",
+     "value": 1.0837918580108836
+    },
+    {
+     "key": "discs",
+     "value": 1.1310659813085138
+    },
+    {
+     "key": "targets",
+     "value": 0.915
+    },
+    {
+     "key": "recommended",
+     "value": 0.98
+    }
+   ],
+   "bench": 7882414.285771808,
+   "perfect": 10443921.82899594,
+   "base": 5254261.903455261,
+   "total": 8097047.762127452,
+   "m6": "atk_",
+   "m4": "crit_dmg_",
+   "er": 1.2,
+   "impact": 83,
+   "energy": {
+    "factor": 0.8865816666666666,
+    "loss": 0.02539385104461785,
+    "need": 90,
+    "income": 79.79235,
+    "erFull": 1.5402550000000004
+   },
+   "stun": {
+    "uptime": 0.29944255162189437,
+    "loss": 0.3669586634361506,
+    "fill": 28.074464818054253,
+    "gain10": 0.003035320837067035
+   }
+  },
+  "after": {
+   "grade": "SS",
+   "norm": 1.025088556318953,
+   "damageNorm": 1.0829734462633134,
+   "axes": [
+    {
+     "key": "damage",
+     "value": 1.0829734462633134
+    },
+    {
+     "key": "discs",
+     "value": 1.1300050550046181
+    },
+    {
+     "key": "targets",
+     "value": 0.915
+    },
+    {
+     "key": "recommended",
+     "value": 0.98
+    }
+   ],
+   "bench": 4901726.285526843,
+   "perfect": 6489497.746531771,
+   "base": 3300677.5534983547,
+   "total": 5033469.155524958,
+   "m6": "atk_",
+   "m4": "crit_dmg_",
+   "er": 1.2,
+   "impact": 83,
+   "energy": {
+    "factor": 0.8865816666666666,
+    "loss": 0.025207631834136005,
+    "need": 90,
+    "income": 79.79235,
+    "erFull": 1.5402550000000004
+   },
+   "stun": {
+    "uptime": 0.29944255162189437,
+    "loss": 0.3669586634361506,
+    "fill": 28.074464818054253,
+    "gain10": 0.003035320837067035
+   }
+  }
+ },
+ "Yidhari": {
+  "name": "Yidhari",
+  "specialty": "rupture",
+  "role": "dps",
+  "rotation": {
+   "basic": 3.5,
+   "ex": 1.5,
+   "dodge": 1,
+   "assist": 1,
+   "chain": 1,
+   "ult": 0.875
+  },
+  "before": {
+   "grade": "SS",
+   "norm": 1.024289059601151,
+   "damageNorm": 1.1345009288302044,
+   "axes": [
+    {
+     "key": "damage",
+     "value": 1.1345009288302044
+    },
+    {
+     "key": "discs",
+     "value": 1.0476364162755896
+    },
+    {
+     "key": "targets",
+     "value": 0.836
+    },
+    {
+     "key": "recommended",
+     "value": 1
+    }
+   ],
+   "bench": 20247581.569213122,
+   "perfect": 27859246.18326151,
+   "base": 13802405.539018242,
+   "total": 21271357.52974663,
+   "m6": "hp_",
+   "m4": "crit_",
+   "er": 0,
+   "impact": 95,
+   "energy": null,
+   "stun": {
+    "uptime": 0.2882931521639187,
+    "loss": 0.3270004436003616,
+    "fill": 29.624297732805665,
+    "gain10": 0.005546865172560533
+   }
+  },
+  "after": {
+   "grade": "SS",
+   "norm": 1.0242890596011516,
+   "damageNorm": 1.1345009288302053,
+   "axes": [
+    {
+     "key": "damage",
+     "value": 1.1345009288302053
+    },
+    {
+     "key": "discs",
+     "value": 1.0476364162755913
+    },
+    {
+     "key": "targets",
+     "value": 0.836
+    },
+    {
+     "key": "recommended",
+     "value": 1
+    }
+   ],
+   "bench": 13626613.41424592,
+   "perfect": 18749260.32296331,
+   "base": 9289012.805007188,
+   "total": 14315614.181537589,
+   "m6": "hp_",
+   "m4": "crit_",
+   "er": 0,
+   "impact": 95,
+   "energy": null,
+   "stun": {
+    "uptime": 0.2882931521639187,
+    "loss": 0.3270004436003616,
+    "fill": 29.624297732805665,
+    "gain10": 0.005546865172560533
+   }
+  }
+ },
+ "Yixuan": {
+  "name": "Yixuan",
+  "specialty": "rupture",
+  "role": "dps",
+  "rotation": {
+   "basic": 3.5,
+   "ex": 1.5,
+   "dodge": 1,
+   "assist": 1,
+   "chain": 1,
+   "ult": 0.875
+  },
+  "before": {
+   "grade": "SS+",
+   "norm": 1.0780265683682886,
+   "damageNorm": 1.2356480102667677,
+   "axes": [
+    {
+     "key": "damage",
+     "value": 1.2356480102667677
+    },
+    {
+     "key": "discs",
+     "value": 1.1459657089110016
+    },
+    {
+     "key": "targets",
+     "value": 0.8295535714285714
+    },
+    {
+     "key": "recommended",
+     "value": 1
+    }
+   ],
+   "bench": 15447633.845302682,
+   "perfect": 20554923.076642748,
+   "base": 10625301.355366554,
+   "total": 16651156.390524859,
+   "m6": "hp_",
+   "m4": "crit_",
+   "er": 0,
+   "impact": 93,
+   "energy": null,
+   "stun": {
+    "uptime": 0.32256624508068316,
+    "loss": 0.30108166885302967,
+    "fill": 25.2016606914293,
+    "gain10": 0.004647893999499386
+   }
+  },
+  "after": {
+   "grade": "SS+",
+   "norm": 1.0780265683682884,
+   "damageNorm": 1.2356480102667677,
+   "axes": [
+    {
+     "key": "damage",
+     "value": 1.2356480102667677
+    },
+    {
+     "key": "discs",
+     "value": 1.1459657089110005
+    },
+    {
+     "key": "targets",
+     "value": 0.8295535714285714
+    },
+    {
+     "key": "recommended",
+     "value": 1
+    }
+   ],
+   "bench": 10796634.467328405,
+   "perfect": 14366212.533581497,
+   "base": 7426217.891226434,
+   "total": 11637798.436132843,
+   "m6": "hp_",
+   "m4": "crit_",
+   "er": 0,
+   "impact": 93,
+   "energy": null,
+   "stun": {
+    "uptime": 0.32256624508068316,
+    "loss": 0.30108166885302967,
+    "fill": 25.2016606914293,
+    "gain10": 0.004647893999499386
+   }
+  }
+ },
+ "Yuzuha": {
+  "name": "Yuzuha",
+  "specialty": "support",
+  "role": "buffer",
+  "rotation": {
+   "basic": 0,
+   "ex": 1,
+   "dodge": 0,
+   "assist": 1.5,
+   "chain": 1,
+   "ult": 0.5
+  },
+  "before": {
+   "grade": "S+",
+   "norm": 0.9500082495106574,
+   "damageNorm": 1.0162097067206017,
+   "axes": [
+    {
+     "key": "team",
+     "value": 1
+    },
+    {
+     "key": "discs",
+     "value": 0.9711648119881837
+    },
+    {
+     "key": "targets",
+     "value": 0.8312865497076023
+    },
+    {
+     "key": "recommended",
+     "value": 0.9753506544246924
+    }
+   ],
+   "bench": 368191.01610786247,
+   "perfect": 544644.7813473615,
+   "base": 275050.2494724354,
+   "total": 371051.27989214065,
+   "m6": "atk_",
+   "m4": "atk_",
+   "er": 1.92,
+   "impact": 86,
+   "energy": {
+    "factor": 1,
+    "loss": 0,
+    "need": 60,
+    "income": 60.616499999999995,
+    "erFull": 1.89945
+   },
+   "stun": {
+    "uptime": 0.28835790674232015,
+    "loss": 0.23721403108589323,
+    "fill": 29.614950446714584,
+    "gain10": 0.0014891739791265124
+   }
+  },
+  "after": {
+   "grade": "S+",
+   "norm": 0.9500082495106574,
+   "damageNorm": 1.0162097067206015,
+   "axes": [
+    {
+     "key": "team",
+     "value": 1
+    },
+    {
+     "key": "discs",
+     "value": 0.9711648119881838
+    },
+    {
+     "key": "targets",
+     "value": 0.8312865497076023
+    },
+    {
+     "key": "recommended",
+     "value": 0.9753506544246924
+    }
+   ],
+   "bench": 280850.9409673054,
+   "perfect": 415447.397254059,
+   "base": 209804.47104389837,
+   "total": 283032.7100493459,
+   "m6": "atk_",
+   "m4": "atk_",
+   "er": 1.92,
+   "impact": 86,
+   "energy": {
+    "factor": 1,
+    "loss": 0,
+    "need": 60,
+    "income": 60.616499999999995,
+    "erFull": 1.89945
+   },
+   "stun": {
+    "uptime": 0.28835790674232015,
+    "loss": 0.23721403108589323,
+    "fill": 29.614950446714584,
+    "gain10": 0.0014891739791265124
+   }
+  }
+ },
+ "Zhao": {
+  "name": "Zhao",
+  "specialty": "defense",
+  "role": "buffer",
+  "rotation": {
+   "basic": 0,
+   "ex": 1,
+   "dodge": 0,
+   "assist": 1.5,
+   "chain": 1,
+   "ult": 0.5
+  },
+  "before": {
+   "grade": "S+",
+   "norm": 0.9679786811701971,
+   "damageNorm": 1.069563676303302,
+   "axes": [
+    {
+     "key": "team",
+     "value": 0.9774503586957426
+    },
+    {
+     "key": "discs",
+     "value": 1.033043988504463
+    },
+    {
+     "key": "targets",
+     "value": 0.9392864836266667
+    },
+    {
+     "key": "recommended",
+     "value": 0.95
+    }
+   ],
+   "bench": 1111126.2824988856,
+   "perfect": 1675721.177196585,
+   "base": 738569.6748273255,
+   "total": 1150401.5789961333,
+   "m6": "hp_",
+   "m4": "crit_dmg_",
+   "er": 1.2,
+   "impact": 93,
+   "energy": {
+    "factor": 0.5152687499999999,
+    "loss": 0.1619269812931035,
+    "need": 80,
+    "income": 41.2215,
+    "erFull": 2.4926166666666663
+   },
+   "stun": {
+    "uptime": 0.19981485553912515,
+    "loss": 0.35563784198261106,
+    "fill": 48.055594803612166,
+    "gain10": 0.00429645385084676
+   }
+  },
+  "after": {
+   "grade": "S+",
+   "norm": 0.9912867699193575,
+   "damageNorm": 0.9938498388269049,
+   "axes": [
+    {
+     "key": "team",
+     "value": 1.0292461114716536
+    },
+    {
+     "key": "discs",
+     "value": 1.0330439885044658
+    },
+    {
+     "key": "targets",
+     "value": 0.9392864836266667
+    },
+    {
+     "key": "recommended",
+     "value": 0.95
+    }
+   ],
+   "bench": 622538.003290523,
+   "perfect": 943798.4029725875,
+   "base": 411938.3460844297,
+   "total": 621242.7814557069,
+   "m6": "enerRegen_",
+   "m4": "crit_dmg_",
+   "er": 1.2,
+   "impact": 93,
+   "energy": {
+    "factor": 0.5152687499999999,
+    "loss": 0.16192698129310346,
+    "need": 80,
+    "income": 41.2215,
+    "erFull": 2.4926166666666663
+   },
+   "stun": {
+    "uptime": 0.19981485553912515,
+    "loss": 0.35563784198261106,
+    "fill": 48.055594803612166,
+    "gain10": 0.00429645385084676
+   }
+  }
+ },
+ "ZhuYuan": {
+  "name": "Zhu Yuan",
+  "specialty": "attack",
+  "role": "burst",
+  "rotation": {
+   "basic": 1.5,
+   "ex": 1.5,
+   "dodge": 0,
+   "assist": 0,
+   "chain": 1.5,
+   "ult": 0.875
+  },
+  "before": {
+   "grade": "S",
+   "norm": 0.9023654710814575,
+   "damageNorm": 0.8931661714304648,
+   "axes": [
+    {
+     "key": "damage",
+     "value": 0.8931661714304648
+    },
+    {
+     "key": "discs",
+     "value": 0.6711444393774828
+    },
+    {
+     "key": "targets",
+     "value": 0.955625
+    },
+    {
+     "key": "recommended",
+     "value": 0.9721000000000001
+    }
+   ],
+   "bench": 3959297.097835645,
+   "perfect": 5143979.03769759,
+   "base": 2713856.125734099,
+   "total": 3826241.8705286733,
+   "m6": "atk_",
+   "m4": "crit_",
+   "er": 1.2,
+   "impact": 90,
+   "energy": {
+    "factor": 0.6600666666666667,
+    "loss": 0.052145671347368236,
+    "need": 90,
+    "income": 59.406,
+    "erFull": 2.2197999999999998
+   },
+   "stun": {
+    "uptime": 0.3034091563825795,
+    "loss": 0.36488091808531553,
+    "fill": 27.550553263029315,
+    "gain10": 0.00311752200715798
+   }
+  },
+  "after": {
+   "grade": "S",
+   "norm": 0.9023061421250431,
+   "damageNorm": 0.8929180298226359,
+   "axes": [
+    {
+     "key": "damage",
+     "value": 0.8929180298226359
+    },
+    {
+     "key": "discs",
+     "value": 0.6716677870485687
+    },
+    {
+     "key": "targets",
+     "value": 0.955625
+    },
+    {
+     "key": "recommended",
+     "value": 0.9721000000000001
+    }
+   ],
+   "bench": 2406647.529026388,
+   "perfect": 3125440.467340803,
+   "base": 1652211.6456297806,
+   "total": 2325861.0482597793,
+   "m6": "atk_",
+   "m4": "crit_",
+   "er": 1.2,
+   "impact": 90,
+   "energy": {
+    "factor": 0.6600666666666667,
+    "loss": 0.05166809399787781,
+    "need": 90,
+    "income": 59.406,
+    "erFull": 2.2197999999999998
+   },
+   "stun": {
+    "uptime": 0.3034091563825795,
+    "loss": 0.36488091808531553,
+    "fill": 27.550553263029315,
+    "gain10": 0.00311752200715798
+   }
+  }
+ }
+}

@@ -9,9 +9,11 @@ import { AGENT_PRESETS } from '../games/zzz/kit'
 import { defaultSetControls } from '../games/zzz/sets'
 import { emptyManualStats, type TeammateConfig } from '../games/zzz/team'
 import { ruleTeam } from '../games/zzz/teamRules'
+import { ROTATION_SECONDS } from '../games/zzz/rotation'
+import { STUN_BAR_DEFAULT, STUN_WINDOW_DEFAULT } from '../games/zzz/stun'
 
 /** Duração padrão da rotação do cenário de referência (s): suposição do projeto, ajustável no painel de anomalia. */
-export const DEFAULT_ANOMALY_ROTATION = 20
+export const DEFAULT_ANOMALY_ROTATION = ROTATION_SECONDS
 import type { ComboRow, CritMode, Disc, DiscMainKey, EnemyConfig, MinConstraint } from '../games/zzz/types'
 
 export interface ManualBuff {
@@ -41,6 +43,8 @@ export interface ImportedProfile {
   nickname: string
   fetchedAt: number
   agents: string[]
+  /** Progresso real da conta por agente (aviso na tela; não entra na nota). */
+  real?: Record<string, { level: number; core: number; wengineLevel: number | null }>
 }
 
 /** Time do cenário de referência de um agente: colegas com stats fixos e o Bangboo (bônus digitados, sem dados no Zenless Optimizer). */
@@ -79,6 +83,12 @@ export interface AppState {
   teammatePresets: Record<string, TeammatePreset>
   /** Duração da rotação (s) do cenário de referência para a frequência de gatilhos de anomalia entrar no dano; 0 desliga. */
   anomalyRotation: number
+  /** Limita os EX Specials pela energia da rotação (energy.ts); desligado, o Regen. de Energia não entra no dano. */
+  energyLimit: boolean
+  /** Atordoamento pelo Daze (stun.ts): o multiplicador de atordoamento vale só na fração do tempo atordoado. */
+  stunModel: boolean
+  stunBar: number
+  stunWindow: number
   manualBuffs: ManualBuff[]
   enemy: EnemyConfig
   critMode: CritMode
@@ -106,6 +116,10 @@ export interface AppState {
   /** Esquece os ajustes salvos dos colegas (W-Engine, M, R e sets); os times voltam ao padrão da regra. */
   clearTeammatePresets: () => void
   setAnomalyRotation: (seconds: number) => void
+  setEnergyLimit: (on: boolean) => void
+  setStunModel: (on: boolean) => void
+  setStunBar: (bar: number) => void
+  setStunWindow: (seconds: number) => void
   setBenchBangboo: (agentKey: string, patch: Partial<BenchSetup['bangboo']>) => void
   setManualBuffs: (buffs: ManualBuff[]) => void
   setEnemy: (patch: Partial<EnemyConfig>) => void
@@ -215,6 +229,10 @@ export const useStore = create<AppState>()(
       benchByAgent: {},
       teammatePresets: {},
       anomalyRotation: DEFAULT_ANOMALY_ROTATION,
+      energyLimit: true,
+      stunModel: true,
+      stunBar: STUN_BAR_DEFAULT,
+      stunWindow: STUN_WINDOW_DEFAULT,
       manualBuffs: [],
       enemy: { def: 953, res: 0, stunned: false, stunMultiplier: 150 },
       critMode: 'avg',
@@ -272,7 +290,7 @@ export const useStore = create<AppState>()(
             wengineByAgent,
             progressByAgent,
             userEdits,
-            profile: { uid: data.uid, nickname: data.nickname, fetchedAt: Date.now(), agents: data.agents },
+            profile: { uid: data.uid, nickname: data.nickname, fetchedAt: Date.now(), agents: data.agents, real: { ...(fresh ? {} : s.profile?.real), ...data.realByAgent } },
             agentKey,
             wengineKey: wengineByAgent[agentKey] ?? defaultWengineFor(agent),
             rowsByAgent: s.rowsByAgent[agentKey] ? s.rowsByAgent : { ...s.rowsByAgent, [agentKey]: defaultRows(agent) },
@@ -352,6 +370,10 @@ export const useStore = create<AppState>()(
           void _drop
           return { benchByAgent: rest }
         }),
+      setEnergyLimit: (energyLimit) => set({ energyLimit }),
+      setStunModel: (stunModel) => set({ stunModel }),
+      setStunBar: (stunBar) => set({ stunBar: Math.max(100, Math.min(30000, stunBar || STUN_BAR_DEFAULT)) }),
+      setStunWindow: (stunWindow) => set({ stunWindow: Math.max(1, Math.min(30, stunWindow || STUN_WINDOW_DEFAULT)) }),
       setAnomalyRotation: (anomalyRotation) => set({ anomalyRotation: Math.max(0, Math.min(60, anomalyRotation || 0)) }),
       setBenchBangboo: (agentKey, patch) =>
         set((s) => {
@@ -367,10 +389,23 @@ export const useStore = create<AppState>()(
     }),
     {
       name: 'otimizador-zzz',
-      version: 4,
+      version: 6,
       // v2: agentes com preset de kit trocam o combo genérico salvo pelo do preset.
       migrate: (persisted, version) => {
         const p = (persisted ?? {}) as Partial<AppState>
+        // v6: rotação única de 30 s por agente: os combos padrão salvos (contagens antigas) e a duração da rotação de anomalia (20 s) são refeitos.
+        if (version < 6) {
+          const cur = p.agentKey ? AGENT_BY_KEY[p.agentKey] : undefined
+          p.rowsByAgent = cur ? { [cur.key]: defaultRows(cur) } : {}
+          p.anomalyRotation = ROTATION_SECONDS
+        }
+        // v5: energia e atordoamento entram no dano por padrão, com a rotação de 30 s e o chefe de Shiyu/Deadly Assault.
+        if (version < 5) {
+          p.energyLimit = true
+          p.stunModel = true
+          p.stunBar = STUN_BAR_DEFAULT
+          p.stunWindow = STUN_WINDOW_DEFAULT
+        }
         // v4: da conta só valem mindscape e refino; nível, núcleo e nível do W-Engine passam a ser o máximo.
         if (version < 4 && p.progressByAgent) {
           p.progressByAgent = Object.fromEntries(
@@ -392,10 +427,16 @@ export const useStore = create<AppState>()(
         const p = (persisted ?? {}) as Partial<AppState>
         // o inventário de exemplo saiu do site (só a busca por UID traz discos): o que ficou salvo dele é descartado
         const discs = (p.discs ?? current.discs).filter((d) => !isSampleDisc(d))
+        // o agente selecionado sempre tem combo (um estado salvo sem combo dele deixava a avaliação sem golpes)
+        const agentKey = p.agentKey ?? current.agentKey
+        const rows = p.rowsByAgent ?? current.rowsByAgent
+        const sel = AGENT_BY_KEY[agentKey]
+        const rowsByAgent = rows[agentKey]?.length || !sel ? rows : { ...rows, [agentKey]: defaultRows(sel) }
         return {
           ...current,
           ...p,
           discs,
+          rowsByAgent,
           userEdits: { progress: {}, wengine: {}, ...(p.userEdits ?? {}) },
           teammatePresets: p.teammatePresets ?? {},
           filters: { ...defaultFilters(), ...(p.filters ?? {}) },
