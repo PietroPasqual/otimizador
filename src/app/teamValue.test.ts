@@ -4,7 +4,9 @@ import { AGENT_BY_KEY } from '../games/zzz/data'
 import { sampleDiscs } from '../games/zzz/sample'
 import { useStore } from '../state/store'
 import { evaluateAgent } from './evaluate'
-import { teamValue } from './teamValue'
+import { F } from '../games/zzz/calc'
+import { playerStatsFor } from './benchmark'
+import { teamValue, teamValueWeights } from './teamValue'
 
 const base = () => useStore.getState()
 const discsOf = (agent: string, mutate?: (d: ReturnType<typeof sampleDiscs>[number]) => ReturnType<typeof sampleDiscs>[number]) =>
@@ -104,6 +106,52 @@ describe('valor no time (suporte, atordoamento e defesa)', () => {
 
     it('suporte puro e agente sem Aftershock ficam como antes: offField nulo', () => {
       for (const a of ['AstraYao', 'Soukaku', 'NangongYu']) expect(tvOf(a, true).offField, a).toBeNull()
+    })
+
+    describe('pesos da etapa 1 da busca com o Aftershock', () => {
+      const name = Object.fromEntries(Object.entries(F).map(([k, v]) => [v, k]))
+      const corr = (a: number[], b: number[]) => {
+        const n = a.length
+        const ma = a.reduce((x, y) => x + y) / n
+        const mb = b.reduce((x, y) => x + y) / n
+        let sab = 0
+        let sa = 0
+        let sb = 0
+        for (let i = 0; i < n; i++) {
+          sab += (a[i] - ma) * (b[i] - mb)
+          sa += (a[i] - ma) ** 2
+          sb += (b[i] - mb) ** 2
+        }
+        return sab / Math.sqrt(sa * sb)
+      }
+
+      it('Pulchra: o objetivo substituto acompanha bem mais o Valor no time exato com o Aftershock nos pesos', () => {
+        useStore.getState().setAgent('Pulchra')
+        const st = useStore.getState()
+        const on = teamValueWeights(st, 'Pulchra')!.weights
+        const off = teamValueWeights(st, 'Pulchra', { offField: false })!.weights
+        const exact: number[] = []
+        const withOff: number[] = []
+        const without: number[] = []
+        for (let seed = 1; seed <= 20; seed++) {
+          const discs = sampleDiscs(60, seed).slice(0, 6).map((d, i) => ({ ...d, id: d.id + seed, slotKey: String(i + 1) as never, location: 'Pulchra' }))
+          const stats = playerStatsFor(st, 'Pulchra', st.wengineByAgent.Pulchra ?? null, discs) as unknown as Record<string, number>
+          const score = (ws: typeof on) => ws.reduce((a, w) => a + w.w * (stats[name[w.f]] ?? 0), 0)
+          exact.push(teamValue({ ...st, discs }, 'Pulchra', discs)!.player)
+          withOff.push(score(on))
+          without.push(score(off))
+        }
+        expect(corr(exact, withOff)).toBeGreaterThan(0.8)
+        expect(corr(exact, withOff)).toBeGreaterThan(corr(exact, without) + 0.2)
+      })
+
+      it('sem Aftershock (Soukaku, Astra Yao) os pesos são os mesmos', () => {
+        for (const a of ['Soukaku', 'AstraYao']) {
+          useStore.getState().setAgent(a)
+          const st = useStore.getState()
+          expect(teamValueWeights(st, a)!.weights, a).toEqual(teamValueWeights(st, a, { offField: false })!.weights)
+        }
+      })
     })
   })
 })
