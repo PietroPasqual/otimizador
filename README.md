@@ -13,7 +13,8 @@ Genshin e Star Rail podem entrar como novos pacotes sem mexer no solver.
   núcleo, mindscape e os 6 discos, pela API pública do [Enka.Network](https://enka.network). Da conta só contam os discos,
   o W-Engine (e o refino dele) e o mindscape: o agente é tratado como nível 60, núcleo F e habilidades no 12, e o
   W-Engine como 60/60. Mindscape e refino também podem ser escolhidos na tela. Só aparecem os agentes que estão na
-  vitrine do perfil, com os detalhes visíveis.
+  vitrine do perfil, com os detalhes visíveis. A foto de perfil e o nível do Inter-Knot também vêm e aparecem na conta,
+  no menu lateral (fotos em `public/zzz/pfps/`, baixadas por `python3 scripts/fetch-zzz-images.py --pfps-only`).
 - **Avaliar builds** (aba inicial): para cada agente com discos equipados no inventário, mostra retrato, W-Engine, stats
   em combate, os 6 discos com os rolls de cada substat e uma **nota de SSS a D**, sem precisar rodar a busca.
   - **Nota composta.** A HoYoverse não tem nota oficial; os sites usam Crit Value, rolls úteis e, só o Fribbels (HSR), o

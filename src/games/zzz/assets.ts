@@ -15,6 +15,9 @@ export const agentPortrait = (key: string): string | null => (AGENTS[key] ? `${B
 export const agentIcon = (key: string): string | null => (AGENTS[key] ? `${BASE}zzz/icons/${key}.webp` : null)
 export const wengineImage = (key: string): string | null => (WENGINES.has(key) ? `${BASE}zzz/wengines/${key}.webp` : null)
 export const discSetImage = (key: string): string | null => (DISCS.has(key) ? `${BASE}zzz/discs/${key}.webp` : null)
+const PFPS = new Set((assets as { pfps?: string[] }).pfps ?? [])
+/** Foto de perfil do Inter-Knot (ProfileId da API do Enka), guardada em public/zzz/pfps; null se o site não tem essa foto. */
+export const profilePicture = (id: string | null | undefined): string | null => (id && PFPS.has(id) ? `${BASE}zzz/pfps/${id}.webp` : null)
 export const agentAccent = (key: string): string => AGENTS[key]?.accent ?? '#ffd447'
 export const signatureWengine = (key: string): string | null => AGENTS[key]?.signature ?? null
 

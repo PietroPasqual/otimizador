@@ -9,6 +9,10 @@ import { DISC_SUB_KEYS, type Disc, type DiscMainKey, type DiscRarity, type DiscS
 export interface EnkaImport {
   uid: string
   nickname: string
+  /** Foto de perfil do Inter-Knot (ProfileDetail.ProfileId); null se o jogo não mandou. */
+  profileId: string | null
+  /** Nível do Inter-Knot. */
+  level: number | null
   ttl: number
   discs: Disc[]
   wengineByAgent: Record<string, string>
@@ -192,6 +196,8 @@ export function parseEnka(data: unknown, uid = ''): EnkaImport {
   return {
     uid: String(data.uid ?? uid),
     nickname: String(profile.Nickname ?? ''),
+    profileId: num(profile.ProfileId) > 0 ? String(num(profile.ProfileId)) : null,
+    level: num(profile.Level) > 0 ? num(profile.Level) : null,
     ttl: num(data.ttl, 60),
     discs,
     wengineByAgent,

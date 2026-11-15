@@ -5,13 +5,15 @@ Também gera src/games/zzz/data/assets.json (cores, W-Engine de assinatura, IDs 
 Fonte: os dados públicos do Enka.Network (github.com/EnkaNetwork/API-docs, pasta store/zzz) e as
 imagens servidas em enka.network/ui/zzz/. As imagens são da HoYoverse.
 
-Uso: python3 scripts/fetch-zzz-images.py [--force]   (precisa de Pillow com suporte a WebP)
+Uso: python3 scripts/fetch-zzz-images.py [--force] [--pfps-only]   (precisa de Pillow com suporte a WebP)
 Sem --force, imagens que já existem não são baixadas de novo.
+--pfps-only baixa só as fotos de perfil (pfps.json) e atualiza só a lista "pfps" em assets.json.
 """
 
 import io
 import json
 import sys
+import urllib.error
 import urllib.request
 from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
@@ -93,7 +95,50 @@ def norm(s: str) -> str:
     return "".join(ch for ch in s.lower() if ch.isalnum())
 
 
+def pfp_jobs() -> tuple[list[tuple[str, Path, tuple[int, int], int]], list[str]]:
+    """Fotos de perfil do Inter-Knot (ProfileDetail.ProfileId da API): id do jogo -> public/zzz/pfps/<id>.webp."""
+    pfps = get_json("pfps.json")
+    jobs = []
+    ids = []
+    for pid, entry in pfps.items():
+        icon = entry.get("Icon") if isinstance(entry, dict) else None
+        if not icon:
+            continue
+        jobs.append((UI + icon, OUT / "pfps" / f"{pid}.webp", (96, 96), 85))
+        ids.append(str(pid))
+    return jobs, sorted(ids, key=int)
+
+
+def save_pfps(jobs) -> tuple[list[str], int]:
+    """Baixa as fotos de perfil; a tabela do Enka lista algumas que o servidor não tem (404): ficam de fora."""
+    def one(job):
+        try:
+            return job[1].stem, save(*job)
+        except urllib.error.HTTPError as e:
+            return job[1].stem, -e.code
+
+    with ThreadPoolExecutor(max_workers=8) as pool:
+        done = list(pool.map(one, jobs))
+    ok = sorted((pid for pid, size in done if size >= 0), key=int)
+    lost = [f"{pid} ({-size})" for pid, size in done if size < 0]
+    if lost:
+        print("fotos de perfil indisponíveis:", ", ".join(lost))
+    return ok, sum(size for _, size in done if size >= 0)
+
+
+def pfps_only() -> int:
+    jobs, _ = pfp_jobs()
+    ids, total = save_pfps(jobs)
+    meta = json.loads((DATA / "assets.json").read_text())
+    meta["pfps"] = ids
+    (DATA / "assets.json").write_text(json.dumps(meta, indent=1, ensure_ascii=False) + "\n")
+    print(f"{len(ids)} fotos de perfil, {total / 1024:.0f} KB")
+    return 0
+
+
 def main() -> int:
+    if "--pfps-only" in sys.argv:
+        return pfps_only()
     avatars = get_json("avatars.json")
     weapons = get_json("weapons.json")
     suits = get_json("equipments.json")["Suits"]
@@ -149,6 +194,9 @@ def main() -> int:
         for sid, suit in suits.items():
             if suit is src:
                 meta["suitIds"][str(sid)] = key
+
+    pjobs, _ = pfp_jobs()
+    meta["pfps"], _ = save_pfps(pjobs)
 
     total = 0
     with ThreadPoolExecutor(max_workers=8) as pool:

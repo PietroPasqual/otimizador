@@ -8,6 +8,8 @@ import { benchFor, useStore } from './store'
 const imp = (over: Partial<EnkaImport> = {}): EnkaImport => ({
   uid: '1',
   nickname: 'x',
+  profileId: null,
+  level: null,
   ttl: 60,
   discs: [],
   wengineByAgent: { Ellen: 'DeepSeaVisitor', Jane: 'Weeping Gemini' },
