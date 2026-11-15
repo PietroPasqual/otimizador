@@ -16,6 +16,7 @@ import { fmtCompact, fmtDuration, fmtInt } from './ui/format'
 import { Inventory } from './ui/Inventory'
 import { Results } from './ui/Results'
 import { TeamPanel } from './ui/TeamPanel'
+import { Ticker } from './ui/Ticker'
 import { Toaster } from './ui/Toaster'
 import { TvScreen } from './ui/TvScreen'
 
@@ -342,6 +343,7 @@ export function App() {
       </header>
 
       <div className="main">
+        <Ticker />
         <div className="pagehead">
           <h1>{PAGE_TITLES[view][0]}</h1>
           <p>{PAGE_TITLES[view][1]}</p>
