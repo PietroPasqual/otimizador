@@ -107,3 +107,9 @@ Efeito (build de teste ATK/Crít. contra sem substats, Valor no time = `ofBench`
 Limites: o dano de Aftershock de um colega no time continua fora do dano do atacante (só o do próprio agente avaliado entra); os pesos do objetivo substituto da busca por Valor no time não incluem o Aftershock (a etapa 2, exata, inclui).
 
 Calibração (`npm run calibration`, build de exemplo de qualidade 0,6, 62 agentes): só os três agentes com Aftershock mudam; os outros 59, inclusive todos os suportes puros, ficam idênticos. Trigger 97,8% → 98,3% (S+), Ju Fufu 97,4% → 97,3% (S+), Pulchra 99,9% → 100,4% (S+ → **SS**, e 99,9% → 100,3% no "depois"). Eixo "Valor no time" da Pulchra e da Trigger sobe um pouco porque a build de exemplo (montada pelo dano) tem ATK e Crít. que agora contam. `calibracao.md` e `dossie-agentes.*` regerados.
+
+## Comparador de W-Engines (aba Builds, "W-Engines")
+
+`src/app/wengineCompare.ts`: avalia o agente (`evaluateAgent`) com os mesmos discos, time e cenário trocando só o W-Engine e o refino, sem mexer no estado do site. Opções: o **equipado** (base, no refino em uso), a **assinatura no R1**, os outros **S-Rank da especialidade no R1** e os **A e B-Rank no R5**. Colunas: valor (dano do combo; **Valor no time** em suporte, atordoamento e defesa), diferença % para o equipado, nota composta com a faixa e a diferença em pontos. As linhas chegam uma a uma e ficam ordenadas pelo valor.
+
+A nota é relativa ao benchmark de cada arma (o benchmark do agente usa o W-Engine avaliado), então pode subir quando o dano cai: ela mede se os discos combinam com a arma. Para escolher a arma vale o valor (a tela avisa).
