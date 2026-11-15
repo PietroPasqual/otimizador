@@ -141,6 +141,9 @@ Genshin e Star Rail podem entrar como novos pacotes sem mexer no solver.
     mains (efeitos de acúmulo de anomalia, como Freedom Blues 4p, não aparecem num cálculo por golpe); se os sets do
     jogador renderem mais no cálculo, a tela avisa quanto os sets dele rendem a mais.
 - **Imagens** de agentes, W-Engines e sets (WebP em `public/zzz/`, cerca de 4,6 MB).
+- **Layout no estilo do Fribbels, com as cores ZZZ**: menu lateral fixo com as três páginas (e os painéis do otimizador
+  como subitens), cabeçalho de página, painéis planos e densos e o ranking em tabela como padrão. No celular, barra fina
+  em cima e navegação embaixo.
 - **Discos só pelo UID**: a busca por UID é a única forma de trazer discos (sem arquivo, colar JSON ou inventário de
   exemplo na tela; o gerador de exemplo em `src/games/zzz/sampleBuilds.ts` fica só para os testes).
 - **Agente + W-Engine** no nível 60 com núcleo F, a partir dos dados do jogo (62 agentes, 103 W-Engines, 30 sets).

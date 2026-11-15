@@ -470,9 +470,10 @@ export function Results({ outcome }: { outcome: OptimizeOutcome }) {
   const scores = useProgressiveScores(outcome, all, selected)
   const [mode, setModeState] = useState<'list' | 'table'>(() => {
     try {
-      return localStorage.getItem('results:mode') === 'table' ? 'table' : 'list'
+      // como no Fribbels, a tabela é o padrão; a lista fica para quem escolheu ela
+      return localStorage.getItem('results:mode') === 'list' ? 'list' : 'table'
     } catch {
-      return 'list'
+      return 'table'
     }
   })
   const setMode = (m: 'list' | 'table') => {
