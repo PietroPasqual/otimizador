@@ -1,7 +1,6 @@
 import { AGENT_BY_KEY, WENGINES, WENGINE_BY_KEY } from '../games/zzz/data'
 import { signatureWengine } from '../games/zzz/assets'
 import { MAX_PROGRESS } from '../games/zzz/level'
-import type { Grade } from '../games/zzz/score'
 import type { AppState } from '../state/store'
 import { evaluateAgent } from './evaluate'
 
@@ -21,10 +20,6 @@ export interface WengineRow extends WengineOption {
   value: number
   /** Diferença do `value` para o W-Engine equipado (fração; o equipado é 0). */
   diff: number
-  /** Nota composta (1 = 100%) e a diferença em pontos de nota para o equipado (fração). */
-  score: number
-  scoreDiff: number
-  grade: Grade
 }
 
 /**
@@ -61,14 +56,14 @@ export function evaluateWengine(state: AppState, agentKey: string, o: WengineOpt
     progressByAgent: { ...state.progressByAgent, [agentKey]: { ...prog, wenginePhase: o.refine } },
   }
   const ev = evaluateAgent(next, agentKey)
-  if (!ev.composite || !ev.detail) return null
-  return { value: ev.teamValue ? ev.teamValue.player : ev.detail.total, score: ev.composite.overall, grade: ev.composite.grade }
+  if (!ev.detail) return null
+  return { value: ev.teamValue ? ev.teamValue.player : ev.detail.total }
 }
 
 export type WengineEval = NonNullable<ReturnType<typeof evaluateWengine>>
 
 /** A linha de uma opção, com a diferença para a base (o W-Engine equipado). */
-export const wengineRow = (o: WengineOption, r: WengineEval, base: WengineEval): WengineRow => ({ ...o, ...r, diff: r.value / base.value - 1, scoreDiff: r.score - base.score })
+export const wengineRow = (o: WengineOption, r: WengineEval, base: WengineEval): WengineRow => ({ ...o, ...r, diff: r.value / base.value - 1 })
 
 /** Compara as opções de W-Engine (a primeira, o equipado, é a base). Devolve as linhas já com a diferença para o equipado; null sem discos para avaliar. */
 export function compareWengines(state: AppState, agentKey: string, options: WengineOption[]): WengineRow[] | null {

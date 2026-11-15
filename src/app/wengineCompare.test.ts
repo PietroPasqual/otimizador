@@ -30,7 +30,7 @@ describe('comparador de W-Engines', () => {
     expect(r3.filter((o) => o.key === sig).map((o) => o.refine).sort()).toEqual([1, 3])
   })
 
-  it('o equipado é a base (0%) e bate com a avaliação do agente; as outras armas mudam o dano e a nota', () => {
+  it('o equipado é a base (0%) e bate com a avaliação do agente; as outras armas mudam o dano', () => {
     const st = stateFor('Ellen')
     const sig = signatureWengine('Ellen')!
     const opts = wengineOptions('Ellen', sig, 1)
@@ -38,10 +38,9 @@ describe('comparador de W-Engines', () => {
     expect(rows.length).toBe(opts.length)
     const ev = evaluateAgent({ ...st, wengineKey: sig, wengineByAgent: { ...st.wengineByAgent, Ellen: sig } }, 'Ellen')
     expect(rows[0].diff).toBe(0)
-    expect(rows[0].scoreDiff).toBe(0)
     expect(rows[0].value).toBeCloseTo(ev.detail!.total, 6)
     expect(rows.slice(1).some((r) => Math.abs(r.diff) > 0.001)).toBe(true)
-    expect(rows.every((r) => Number.isFinite(r.value) && Number.isFinite(r.score))).toBe(true)
+    expect(rows.every((r) => Number.isFinite(r.value) && Number.isFinite(r.diff))).toBe(true)
   })
 
   it('suporte, atordoamento e defesa comparam o Valor no time (o dano do atacante com os buffs dele)', () => {

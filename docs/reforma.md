@@ -110,6 +110,6 @@ Calibração (`npm run calibration`, build de exemplo de qualidade 0,6, 62 agent
 
 ## Comparador de W-Engines (aba Builds, "W-Engines")
 
-`src/app/wengineCompare.ts`: avalia o agente (`evaluateAgent`) com os mesmos discos, time e cenário trocando só o W-Engine e o refino, sem mexer no estado do site. Opções: o **equipado** (base, no refino em uso), a **assinatura no R1**, os outros **S-Rank da especialidade no R1** e os **A e B-Rank no R5**. Colunas: valor (dano do combo; **Valor no time** em suporte, atordoamento e defesa), diferença % para o equipado, nota composta com a faixa e a diferença em pontos. As linhas chegam uma a uma e ficam ordenadas pelo valor.
+`src/app/wengineCompare.ts`: avalia o agente (`evaluateAgent`) com os mesmos discos, time e cenário trocando só o W-Engine e o refino, sem mexer no estado do site. Opções: o **equipado** (base, no refino em uso), a **assinatura no R1**, os outros **S-Rank da especialidade no R1** e os **A e B-Rank no R5**. Colunas: valor (dano do combo; **Valor no time** em suporte, atordoamento e defesa) e diferença % para o equipado. As linhas chegam uma a uma e ficam ordenadas pelo valor.
 
-A nota é relativa ao benchmark de cada arma (o benchmark do agente usa o W-Engine avaliado), então pode subir quando o dano cai: ela mede se os discos combinam com a arma. Para escolher a arma vale o valor (a tela avisa).
+Sem coluna de nota de propósito: a nota é relativa ao benchmark de cada arma (o benchmark do agente usa o W-Engine avaliado), então sobe até quando o dano cai (A-Rank R5 da Roxy: -14% de dano e +2 a +3 pontos). Para escolher a arma vale o valor e a diferença %.
