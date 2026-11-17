@@ -600,7 +600,7 @@ function SearchSize() {
           </>
         )}
         {!empty.length && size.total > 1e13 && (
-          <button type="button" className="linkish" aria-pressed={fast} onClick={() => setFilters({ fast: !fast })} title="Considera só os 60 melhores discos de cada slot (aproximada)">
+          <button type="button" className="linkish ssize-fast" aria-pressed={fast} onClick={() => setFilters({ fast: !fast })} title="Considera só os 60 melhores discos de cada slot (aproximada)">
             {fast ? 'Busca rápida ligada (desligar)' : 'Ligar a busca rápida'}
           </button>
         )}

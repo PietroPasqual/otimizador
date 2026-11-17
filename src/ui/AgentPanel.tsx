@@ -225,7 +225,7 @@ export function AgentPanel() {
       )}
       <p className="hint">
         Nível 60, núcleo F, habilidades no 12 e W-Engine 60/60; mindscape e refino como escolhidos acima (vêm do UID quando importado).
-        {wengine ? ` Secundário do W-Engine: ${SECOND_LABELS[wengine.secondStat] ?? wengine.secondStat}.` : ''} O que falta do kit entra como buff manual.{' '}
+        {wengine ? ` Secundário do W-Engine: ${(SECOND_LABELS[wengine.secondStat] ?? wengine.secondStat).replace(/\.$/, '')}.` : ''} O que falta do kit entra como buff manual.{' '}
       </p>
       <KitPanel agentKey={agentKey} wengineKey={wengineKey} kit={kit} compact />
     </section>

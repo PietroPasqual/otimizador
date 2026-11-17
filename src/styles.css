@@ -7082,10 +7082,6 @@ body {
   transform: rotate(180deg);
 }
 
-.account-dot {
-  display: none;
-}
-
 .nav-collapsed .sidenav {
   padding: 14px 8px;
   align-items: center;
@@ -7131,12 +7127,6 @@ body {
   display: grid;
   place-items: center;
   border-radius: 50%;
-}
-
-.nav-collapsed .account-dot {
-  display: block;
-  color: var(--label);
-  font: italic 900 18px/1 var(--display);
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -8247,10 +8237,6 @@ kbd {
   background: none;
 }
 
-.nav-collapsed .account-dot {
-  display: none !important;
-}
-
 .status-pfp {
   width: 22px;
   height: 22px;
@@ -8279,4 +8265,412 @@ kbd {
 }
 .wcmp td.down {
   color: var(--bad, #ff7a7a);
+}
+
+/* ==========================================================================
+   Acabamento: formulário do UID, ações do inventário, times do guia, tabelas que avisam
+   quando há mais colunas, setas nos detalhes, cartões que levantam e ajustes do tablet
+   ========================================================================== */
+
+/* margem lateral da área principal numa variável: o letreiro usa o mesmo valor (no tablet sobrava 6px para fora) */
+.main {
+  --main-px: 24px;
+  padding-left: var(--main-px);
+  padding-right: var(--main-px);
+}
+
+@media (min-width: 981px) and (max-width: 1240px) {
+  .main {
+    --main-px: 18px;
+  }
+}
+
+@media (max-width: 980px) {
+  .main {
+    --main-px: 16px;
+  }
+}
+
+.main > .ticker {
+  margin-left: calc(-1 * var(--main-px));
+  margin-right: calc(-1 * var(--main-px));
+}
+
+/* UID: o rótulo em cima, campo e botão na mesma linha (o rótulo não quebra mais em colunas estreitas) */
+.uid-form {
+  row-gap: 5px;
+}
+
+.uid-form > .field {
+  display: contents;
+}
+
+.uid-form > .field > span {
+  grid-column: 1 / -1;
+}
+
+.uid-form > .btn {
+  min-height: 38px;
+}
+
+.inv-last {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin: 8px 0 0;
+  color: var(--ink-2);
+  font-size: 12.5px;
+}
+
+.inv-last img {
+  flex: none;
+  width: 22px;
+  height: 22px;
+  border-radius: 50%;
+  border: 1.5px solid var(--label);
+  object-fit: cover;
+}
+
+.inv-last-dot {
+  flex: none;
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--label);
+  box-shadow: 0 0 6px rgb(212 255 42 / 0.6);
+}
+
+.inv-last b {
+  color: var(--ink);
+}
+
+/* importar, modo, exportar e limpar num bloco só, em botões pequenos */
+.inv-actions {
+  grid-template-columns: repeat(auto-fill, minmax(100px, 1fr));
+  gap: 6px;
+  margin-top: 10px;
+}
+
+.inv-actions .btn,
+.inv-actions select {
+  height: 30px;
+  min-height: 30px;
+  padding-top: 2px;
+  padding-bottom: 2px;
+  font-size: 12.5px;
+}
+
+.inv-actions select {
+  padding-left: 10px;
+  border-radius: 999px;
+}
+
+.inv-summary {
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+  cursor: help;
+}
+
+/* times do guia em chips com os colegas */
+.guia-teams {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+  margin-top: 12px;
+}
+
+.guia-label {
+  margin-right: 2px;
+  color: var(--ink-3);
+  font-size: 12px;
+}
+
+.team-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  padding: 3px 11px 3px 4px;
+  border-radius: 999px;
+  border: 1.5px solid var(--line-2);
+  background: #0e0e11;
+  color: var(--ink);
+  font-size: 12.5px;
+  font-weight: 600;
+  cursor: pointer;
+  box-shadow: 0 2px 0 #000;
+  transition: border-color 0.12s, transform 0.08s;
+}
+
+.team-chip:hover {
+  border-color: var(--label);
+}
+
+.team-chip:active {
+  transform: translateY(1px);
+  box-shadow: none;
+}
+
+.team-chip-icons {
+  display: inline-flex;
+}
+
+.team-chip-icons .art-agent {
+  border-radius: 50%;
+  border: 1.5px solid #0e0e11;
+  background: #1a1a20;
+}
+
+.team-chip-icons > * + * {
+  margin-left: -7px;
+}
+
+/* tamanho da busca: o atalho da busca rápida numa linha própria */
+.ssize-fast {
+  display: block;
+  margin-top: 3px;
+}
+
+/* a fita decorativa do estado vazio não cobre mais o texto */
+.empty .es-intro {
+  padding-right: 52px;
+}
+
+@media (max-width: 640px) {
+  .empty .es-intro {
+    padding-right: 0;
+  }
+}
+
+/* tabelas com rolagem lateral: a borda escurece do lado onde ainda há colunas */
+.hscroll {
+  position: relative;
+  min-width: 0;
+}
+
+.hscroll::before,
+.hscroll::after {
+  content: '';
+  position: absolute;
+  top: 1.5px;
+  bottom: 1.5px;
+  z-index: 4;
+  width: 44px;
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity 0.15s;
+}
+
+.hscroll::before {
+  left: 1.5px;
+  border-radius: var(--radius-m) 0 0 var(--radius-m);
+  background: linear-gradient(90deg, rgb(5 5 6 / 0.92), transparent);
+}
+
+.hscroll::after {
+  right: 1.5px;
+  border-radius: 0 var(--radius-m) var(--radius-m) 0;
+  background: linear-gradient(270deg, rgb(5 5 6 / 0.92), transparent);
+}
+
+.hscroll[data-left='1']::before,
+.hscroll[data-right='1']::after {
+  opacity: 1;
+}
+
+/* detalhes (Metas de stat, Mais opções...) com seta verde em vez do triângulo do navegador */
+details > summary {
+  list-style: none;
+  display: inline-flex;
+  align-items: center;
+  gap: 9px;
+  padding: 4px 0;
+  color: var(--ink-2);
+  font-weight: 600;
+  cursor: pointer;
+}
+
+details > summary::-webkit-details-marker {
+  display: none;
+}
+
+details > summary::before {
+  content: '';
+  flex: none;
+  width: 6px;
+  height: 6px;
+  margin-left: 2px;
+  border-right: 2px solid var(--label);
+  border-bottom: 2px solid var(--label);
+  transform: rotate(-45deg);
+  transition: transform 0.15s;
+}
+
+details[open] > summary::before {
+  transform: rotate(45deg) translate(-2px, -1px);
+}
+
+details > summary:hover {
+  color: var(--ink);
+}
+
+/* faixa do agente com um fio na cor do atributo embaixo */
+.sc-portrait {
+  box-shadow:
+    inset 0 -3px 0 color-mix(in srgb, var(--el, var(--label)) 75%, transparent),
+    0 5px 0 #000;
+}
+
+/* cartões que levantam um pouco sob o mouse, como os do jogo */
+@media (hover: hover) {
+  .dcard,
+  .roster-item,
+  .dwho button {
+    transition: transform 0.12s ease, box-shadow 0.12s ease, border-color 0.12s ease;
+  }
+
+  .sc-discs .dcard:hover,
+  .rdiscs .dcard:hover {
+    transform: translateY(-3px);
+    box-shadow:
+      inset 0 0 0 1px rgb(255 255 255 / 0.04),
+      0 8px 0 #000;
+  }
+
+  .roster-item:hover {
+    transform: translateX(3px);
+  }
+
+  .dwho button:hover {
+    transform: translateX(2px);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .sc-discs .dcard:hover,
+  .rdiscs .dcard:hover,
+  .roster-item:hover,
+  .dwho button:hover {
+    transform: none;
+  }
+}
+
+/* tablet: o menu lateral é estreito; a marca fica só com o ZZZ e a conta não quebra linha */
+.sidenav .brand {
+  padding-right: 24px;
+}
+
+.account-text {
+  flex: 1;
+}
+
+.account-label,
+.account-text b,
+.account-uid,
+.account-stats {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+@media (min-width: 981px) and (max-width: 1240px) {
+  .sidenav .wm-opt {
+    display: none;
+  }
+}
+
+/* Time de referência: cada colega como um cartão (agente com o selo do mindscape, W-Engine com o do refino, nome embaixo) */
+.team-members .tm {
+  display: grid;
+  grid-template-columns: auto auto;
+  grid-template-areas:
+    'agent we'
+    'name name';
+  align-items: end;
+  gap: 4px 6px;
+  min-width: 108px;
+  padding: 8px 10px 6px !important;
+  border: 1.5px solid var(--line-2) !important;
+  border-radius: 12px;
+  background: #0e0e11 !important;
+  box-shadow: 0 3px 0 #000;
+  transition: border-color 0.12s, transform 0.12s;
+}
+
+.team-members .tm:hover {
+  border-color: var(--label) !important;
+}
+
+@media (hover: hover) {
+  .team-members .tm:hover {
+    transform: translateY(-2px);
+  }
+}
+
+.tm-art {
+  position: relative;
+  grid-area: agent;
+  display: inline-grid;
+}
+
+.tm-art.tm-we {
+  grid-area: we;
+}
+
+.tm-art .art-agent {
+  border-radius: 50%;
+  border: 2px solid #000;
+  box-shadow: 0 0 0 1.5px var(--line-2);
+}
+
+.team-members .tm-art .tm-tag {
+  position: absolute;
+  right: -6px;
+  bottom: -4px;
+  padding: 0 5px;
+  border-radius: 5px;
+  border: 1.5px solid #000;
+  background: var(--label);
+  color: var(--label-ink);
+  font: italic 900 10.5px/1.45 var(--display);
+  letter-spacing: 0.03em;
+}
+
+.team-members .tm-art .tm-r {
+  background: #ffc23d;
+}
+
+.tm-name {
+  grid-area: name;
+  justify-self: start;
+  max-width: 110px;
+  overflow: hidden;
+  color: var(--ink-2);
+  font-size: 12px;
+  font-weight: 600;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .team-members .tm:hover {
+    transform: none;
+  }
+}
+
+@media (min-width: 981px) and (max-width: 1240px) {
+  .account-label i {
+    display: none;
+  }
+
+  .account-stats {
+    white-space: normal;
+  }
+}
+
+/* a conta mostra a linha de discos inteira (quebra em duas no menu estreito) */
+.account-stats {
+  white-space: normal;
 }

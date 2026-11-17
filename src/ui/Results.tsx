@@ -12,6 +12,7 @@ import type { ResolvedRow } from '../games/zzz/calc'
 import { ElementIcon, GradeBadge, SetIcon, StatIcon } from './Art'
 import { rollPips, weightClass } from './Builds'
 import { equipWithUndo } from './equip'
+import { HScroll } from './HScroll'
 import { useStore } from '../state/store'
 import { fmtCompact, fmtDuration, fmtInt, fmtOne, fmtPct, SET_ABBR } from './format'
 
@@ -373,7 +374,7 @@ function ResultsTable({
     })
 
   return (
-    <div className="rtable-wrap">
+    <HScroll className="rtable-wrap" fadeLeft={false}>
       <table className="rtable">
         <thead>
           <tr>
@@ -449,7 +450,7 @@ function ResultsTable({
           })}
         </tbody>
       </table>
-    </div>
+    </HScroll>
   )
 }
 

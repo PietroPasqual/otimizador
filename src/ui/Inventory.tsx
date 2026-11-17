@@ -1,4 +1,5 @@
 import { type ChangeEvent, type FormEvent, useRef, useState } from 'react'
+import { profilePicture } from '../games/zzz/assets'
 import { AGENT_BY_KEY } from '../games/zzz/data'
 import { SET_BY_KEY } from '../games/zzz/sets'
 import { EnkaError, fetchEnka, isValidUid } from '../games/zzz/enka'
@@ -12,6 +13,7 @@ export function Inventory() {
   const setDiscs = useStore((s) => s.setDiscs)
   const importProfile = useStore((s) => s.importProfile)
   const profile = useStore((s) => s.profile)
+  const pfp = profilePicture(profile?.profileId)
   const userEdits = useStore((s) => s.userEdits)
   const clearUserEdits = useStore((s) => s.clearUserEdits)
   const hasEdits = Object.keys(userEdits.progress).length + Object.keys(userEdits.wengine).length > 0
@@ -99,6 +101,10 @@ export function Inventory() {
   const setCounts = new Map<string, number>()
   for (const d of discs) setCounts.set(d.setKey, (setCounts.get(d.setKey) ?? 0) + 1)
   const topSets = [...setCounts].sort((a, b) => b[1] - a[1]).slice(0, 4)
+  const equippedNames = [...equippedBy.keys()].map((k) => AGENT_BY_KEY[k]?.name ?? k)
+  const summaryText = `Mais comuns: ${topSets.map(([k, n]) => `${SET_BY_KEY[k]?.name ?? k} (${n})`).join(', ')}.${
+    equippedBy.size > 0 ? ` Equipados em ${equippedBy.size} ${equippedBy.size === 1 ? 'agente' : 'agentes'}: ${equippedNames.join(', ')}.` : ''
+  }`
 
   return (
     <section className="section" aria-labelledby="inv-title">
@@ -112,7 +118,7 @@ export function Inventory() {
             type="text"
             inputMode="numeric"
             autoComplete="off"
-            placeholder="Ex.: 1500000000"
+            placeholder="Seu UID"
             value={uid}
             onChange={(e) => setUid(e.target.value.replace(/\D/g, '').slice(0, 10))}
             aria-describedby="uid-hint"
@@ -122,10 +128,17 @@ export function Inventory() {
           {loadingUid ? 'Buscando…' : 'Buscar'}
         </button>
       </form>
+      {profile && (
+        <p className="inv-last">
+          {pfp ? <img src={pfp} alt="" width={22} height={22} decoding="async" /> : <span className="inv-last-dot" aria-hidden />}
+          <span>
+            <b>{profile.nickname || `UID ${profile.uid}`}</b> · atualizado em{' '}
+            {new Date(profile.fetchedAt).toLocaleString('pt-BR', { dateStyle: 'short', timeStyle: 'short' })}
+          </span>
+        </p>
+      )}
       <p className="hint" id="uid-hint">
-        Traz os agentes da vitrine do seu perfil com W-Engine, nível e discos, via Enka.Network.
-        {profile &&
-          ` Último: ${profile.nickname || profile.uid}, ${new Date(profile.fetchedAt).toLocaleString('pt-BR', { dateStyle: 'short', timeStyle: 'short' })}.`}
+        Traz os agentes da vitrine do perfil com W-Engine, nível e discos, via Enka.Network.
         {hasEdits && (
           <>
             {' '}
@@ -146,46 +159,41 @@ export function Inventory() {
         </select>
         <input ref={fileRef} type="file" accept=".json,application/json" hidden onChange={importFile} />
         {discs.length > 0 && (
-          <button type="button" className="btn ghost small" onClick={exportFile} title="Baixa todos os discos em JSON (backup ou edição à mão)">
-            Exportar JSON
-          </button>
+          <>
+            <button type="button" className="btn ghost small" onClick={exportFile} title="Baixa todos os discos em JSON (backup ou edição à mão)">
+              Exportar JSON
+            </button>
+            <button
+              type="button"
+              className={`btn ghost small danger${confirmClear ? ' confirm' : ''}`}
+              onBlur={() => setConfirmClear(false)}
+              onClick={() => {
+                if (!confirmClear) return setConfirmClear(true)
+                setConfirmClear(false)
+                setDiscs([], {}, {})
+                setMessage(null)
+              }}
+              title="Apaga todos os discos deste navegador"
+            >
+              {confirmClear ? 'Apagar tudo?' : 'Limpar'}
+            </button>
+          </>
         )}
       </div>
-      {discs.length > 0 && (
-        <div className="inv-actions">
-          <button
-            className={`btn ghost danger${confirmClear ? ' confirm' : ''}`}
-            onBlur={() => setConfirmClear(false)}
-            onClick={() => {
-              if (!confirmClear) return setConfirmClear(true)
-              setConfirmClear(false)
-              setDiscs([], {}, {})
-              setMessage(null)
-            }}
-            title="Apaga todos os discos deste navegador"
-          >
-            {confirmClear ? 'Apagar tudo?' : 'Limpar'}
-          </button>
-        </div>
-      )}
       {message && (
         <p className={message.kind === 'error' ? 'error' : 'hint'} role="status">
           {message.text}
         </p>
       )}
       {discs.length > 0 ? (
-        <p className="hint">
-          Mais comuns: {topSets.map(([k, n]) => `${SET_BY_KEY[k]?.name ?? k} (${n})`).join(', ')}.
-          {equippedBy.size > 0 &&
-            ` Equipados em ${equippedBy.size} ${equippedBy.size === 1 ? 'agente' : 'agentes'}: ${[...equippedBy.keys()]
-              .slice(0, 4)
-              .map((k) => AGENT_BY_KEY[k]?.name ?? k)
-              .join(', ')}${equippedBy.size > 4 ? '…' : '.'}`}
+        <p className="hint inv-summary" title={summaryText}>
+          {summaryText}
         </p>
       ) : (
         <p className="hint">
           No jogo, coloque até 6 agentes na vitrine do perfil e deixe os detalhes visíveis; os discos deles chegam aqui pelo UID.
-        </p>      )}
+        </p>
+      )}
     </section>
   )
 }

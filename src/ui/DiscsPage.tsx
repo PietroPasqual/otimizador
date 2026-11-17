@@ -11,6 +11,8 @@ import { AgentPicker } from './AgentPicker'
 import { fmtInt, fmtPct } from './format'
 import { Inventory } from './Inventory'
 import { ResultDisc } from './Results'
+import { HScroll } from './HScroll'
+import { TvScreen } from './TvScreen'
 import { equipWithUndo } from './equip'
 
 type SortKey = 'now' | 'max' | 'level' | 'set' | 'slot' | 'main' | 'owner' | DiscSubKey
@@ -199,8 +201,24 @@ export function DiscsPage() {
     return (
       <div className="discs-empty">
         <div className="empty">
-          <h2>Nenhum disco ainda</h2>
-          <p>Traga o seu inventário para ver todos os discos numa tabela, com o potencial de cada um para o agente que você escolher.</p>
+          <div className="es-top">
+            <TvScreen state="nosignal" caption="Puxe o seu UID" />
+            <div className="es-intro">
+              <h2>Nenhum disco ainda</h2>
+              <p>Traga o seu inventário para ver todos os discos numa tabela, com o potencial de cada um para o agente que você escolher e quem aproveita cada disco.</p>
+              <button
+                type="button"
+                className="btn primary"
+                onClick={() => {
+                  const input = document.querySelector<HTMLInputElement>('.discs-empty .uid-form input')
+                  input?.scrollIntoView({ block: 'center' })
+                  input?.focus({ preventScroll: true })
+                }}
+              >
+                Digitar meu UID
+              </button>
+            </div>
+          </div>
         </div>
         <Inventory />
       </div>
@@ -363,7 +381,7 @@ export function DiscsPage() {
       </div>
 
       <div className={`dlayout${sel ? ' has-sel' : ''}`}>
-        <div className="dtable-wrap">
+        <HScroll className="dtable-wrap">
           <table className="dtable">
             <thead>
               <tr>
@@ -512,7 +530,7 @@ export function DiscsPage() {
             </nav>
           )}
           {!rows.length && <p className="dnone">Nenhum disco com esses filtros.</p>}
-        </div>
+        </HScroll>
         {sel && (
           <DiscInsight
             disc={sel}

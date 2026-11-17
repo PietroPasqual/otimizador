@@ -192,35 +192,40 @@ export function TeamRow() {
           const we = t.wengineKey ? WENGINE_BY_KEY[t.wengineKey] : null
           return (
             <button className="tm" key={i} onClick={() => setEditing(i)} aria-label={`Editar ${AGENT_BY_KEY[t.agentKey!]?.name ?? t.agentKey}`} title="Clique para editar">
-              <AgentIcon agentKey={t.agentKey!} size={46} />
-              <span className="tm-tag">M{t.mindscape ?? 0}</span>
-              {we ? <WengineIcon wengineKey={we.key} size={34} /> : <span className="art art-wengine art-fallback" style={{ width: 34, height: 34 }} aria-hidden />}
-              <span className="tm-tag">R{t.refine ?? 1}</span>
+              <span className="tm-art">
+                <AgentIcon agentKey={t.agentKey!} size={46} />
+                <span className="tm-tag tm-m">M{t.mindscape ?? 0}</span>
+              </span>
+              <span className="tm-art tm-we">
+                {we ? <WengineIcon wengineKey={we.key} size={34} /> : <span className="art art-wengine art-fallback" style={{ width: 34, height: 34 }} aria-hidden />}
+                <span className="tm-tag tm-r">R{t.refine ?? 1}</span>
+              </span>
+              <span className="tm-name">{AGENT_BY_KEY[t.agentKey!]?.name ?? t.agentKey}</span>
             </button>
           )
         })}
       </div>
+      {zlTeams.length > 0 && (
+        <div className="guia-teams">
+          <span className="guia-label">Times do guia 3.3</span>
+          {zlTeams.map((z) => (
+            <button type="button" className="team-chip" key={`${z.label}-${z.mates.join('+')}`} onClick={() => applyZl(z.mates)} title={`Usar ${z.mates.map((k) => AGENT_BY_KEY[k]?.name ?? k).join(' + ')} no time de referência`}>
+              <span className="team-chip-icons" aria-hidden>
+                {z.mates.map((k) => (
+                  <AgentIcon key={k} agentKey={k} size={20} decorative />
+                ))}
+              </span>
+              {z.mates.map((k) => AGENT_BY_KEY[k]?.name ?? k).join(' + ')}
+            </button>
+          ))}
+        </div>
+      )}
       <p className="hint">
         Regra: {teamRuleText(state.agentKey)}. Clique num colega para trocar agente, M, W-Engine e R (build sempre 100%).{' '}
         <span title={ENEMY_TEXT}>Inimigo: DEF {fmtInt(BENCH_ENEMY.def)}, atordoado.</span>{' '}
         <button className="linkish" onClick={() => reset(state.agentKey)}>
           Restaurar a regra
         </button>
-        {zlTeams.length > 0 && (
-          <>
-            {' '}
-            Times do guia 3.3:{' '}
-            {zlTeams.map((z) => (
-              <button
-                className="linkish"
-                key={`${z.label}-${z.mates.join('+')}`}
-                onClick={() => applyZl(z.mates)}
-              >
-                {z.mates.map((k) => AGENT_BY_KEY[k]?.name ?? k).join(' + ')}
-              </button>
-            ))}
-          </>
-        )}
         {hasPresets && (
           <>
             {' '}
