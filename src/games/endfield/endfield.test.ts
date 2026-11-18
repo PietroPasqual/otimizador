@@ -1,8 +1,9 @@
 import { existsSync } from 'node:fs'
 import { resolve } from 'node:path'
 import { describe, expect, it } from 'vitest'
+import { GEAR_SETS, WEAPON_BY_NAME, WEAPONS_CATALOG } from './equipment'
 import { GUIDES } from './guides'
-import { CLASS_IDS, ELEMENT_IDS } from './meta'
+import { CLASS_IDS, ELEMENT_IDS, WEAPONS, type WeaponId } from './meta'
 import { OPERATOR_BY_SLUG, OPERATORS } from './operators'
 import { STARTER_TEAMS, TEAM_BY_NAME, TEAM_PER_ELEMENT, TEAMS } from './teams'
 
@@ -16,10 +17,17 @@ describe('dados de Endfield', () => {
       expect(o.summary.length).toBeGreaterThan(40)
       expect(o.gear.why.length).toBeGreaterThan(40)
       expect(o.gear.sets.length).toBeGreaterThan(0)
+      expect(o.howTo.trim().length, `${o.slug} howTo`).toBeGreaterThan(40)
+      expect(o.rotation.length, `${o.slug} rotation`).toBeGreaterThanOrEqual(3)
+      for (const step of o.rotation) expect(step.trim().length, `${o.slug} rotation step`).toBeGreaterThan(10)
       expect(o.plus.length).toBeGreaterThan(0)
       expect(o.minus.length).toBeGreaterThan(0)
       expect([...o.skills].sort()).toEqual(['basic', 'combo', 'skill', 'ultimate'])
-      // cada build fecha os 4 espaços de equipamento
+      // cada arma citada precisa ter ficha e imagem no catálogo
+      expect(WEAPON_BY_NAME[o.bestWeapon.name], `${o.slug} bestWeapon: ${o.bestWeapon.name}`).toBeDefined()
+      for (const altW of o.otherWeapons) expect(WEAPON_BY_NAME[altW], `${o.slug} otherWeapon: ${altW}`).toBeDefined()
+      // cada alternativa de equipamento tem justificativa própria e fecha os 4 espaços
+      for (const alt of o.alts) expect(alt.why.trim().length, `${o.slug} alt why: ${alt.label}`).toBeGreaterThan(20)
       for (const sets of [o.gear.sets, ...o.alts.map((a) => a.sets)]) {
         expect(sets.reduce((n, [, p]) => n + p, 0), o.slug).toBeLessThanOrEqual(4)
         for (const [name] of sets) expect(name).toBe(name.trim())
@@ -27,16 +35,46 @@ describe('dados de Endfield', () => {
     }
   })
 
-  it('tem os ícones de todos os elementos e classes', () => {
+  it('tem os ícones de todos os elementos, classes e tipos de arma', () => {
     for (const id of [...ELEMENT_IDS, ...CLASS_IDS]) expect(existsSync(resolve(PUBLIC, 'icons', `${id}.webp`)), id).toBe(true)
+    for (const wId of Object.keys(WEAPONS) as WeaponId[]) {
+      const file = wId === 'funnel' ? 'arts-unit' : wId
+      expect(existsSync(resolve(PUBLIC, 'weapon-types', `${file}.webp`)), wId).toBe(true)
+    }
   })
 
-  it('os times usam operadores que existem, e os guias citam times que existem', () => {
+  it('catálogo de sets T4 (16 sets, 48 peças) e armas (72) tem slugs únicos e todas as imagens WebP', () => {
+    expect(GEAR_SETS).toHaveLength(16)
+    expect(new Set(GEAR_SETS.map((g) => g.slug)).size).toBe(GEAR_SETS.length)
+    for (const g of GEAR_SETS) {
+      expect(g.pieces).toHaveLength(3)
+      for (const p of g.pieces) {
+        expect(existsSync(resolve(PUBLIC, 'gear', `${g.slug}-${p.slot}.webp`)), `${g.slug}-${p.slot}`).toBe(true)
+      }
+    }
+
+    expect(WEAPONS_CATALOG).toHaveLength(72)
+    expect(new Set(WEAPONS_CATALOG.map((w) => w.slug)).size).toBe(WEAPONS_CATALOG.length)
+    for (const w of WEAPONS_CATALOG) {
+      expect(existsSync(resolve(PUBLIC, 'weapons', `${w.slug}.webp`)), w.name).toBe(true)
+      expect(w.passiveR1.trim().length, w.name).toBeGreaterThan(10)
+    }
+  })
+
+  it('os times usam operadores que existem, e os guias citam times e vitrines válidos', () => {
+    expect(GUIDES).toHaveLength(6)
+    expect(new Set(GUIDES.map((g) => g.slug)).size).toBe(GUIDES.length)
     for (const t of TEAMS) {
       expect(t.members).toHaveLength(4)
       for (const [slug] of t.members) expect(OPERATOR_BY_SLUG[slug], `${t.name}: ${slug}`).toBeDefined()
     }
     for (const name of [...STARTER_TEAMS, ...Object.values(TEAM_PER_ELEMENT)]) expect(TEAM_BY_NAME[name], name).toBeDefined()
-    for (const g of GUIDES) for (const s of g.sections) for (const name of s.teams ?? []) expect(TEAM_BY_NAME[name], name).toBeDefined()
+    for (const g of GUIDES) {
+      for (const s of g.sections) {
+        for (const name of s.teams ?? []) expect(TEAM_BY_NAME[name], name).toBeDefined()
+        if (s.showcase) expect(['gear-sets', 'weapon-types']).toContain(s.showcase)
+      }
+    }
   })
 })
+

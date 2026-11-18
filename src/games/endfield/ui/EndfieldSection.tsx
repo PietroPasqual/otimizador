@@ -1,5 +1,16 @@
 import { type CSSProperties, type ReactNode, useEffect, useMemo, useState } from 'react'
 import { href } from '../../../hub/route'
+import {
+  GEAR_BY_NAME,
+  GEAR_SETS,
+  GEAR_SLOT_LABELS,
+  type GearSetInfo,
+  gearImageOf,
+  WEAPON_BY_NAME,
+  WEAPONS_CATALOG,
+  weaponImageOf,
+  weaponTypeImageOf,
+} from '../equipment'
 import { GUIDE_BY_SLUG, GUIDES, type Guide } from '../guides'
 import {
   ATTRS,
@@ -14,6 +25,7 @@ import {
   SKILLS,
   SOURCE,
   WEAPONS,
+  type WeaponId,
 } from '../meta'
 import { type EfOperator, type GearSet, OPERATOR_BY_SLUG, OPERATORS } from '../operators'
 import { type EfTeam, TEAM_BY_NAME, teamsOf } from '../teams'
@@ -47,6 +59,24 @@ const launchText = (() => {
   return `${d}/${m}/${y}`
 })()
 
+function sessionSet(k: string, v: string) {
+  try {
+    sessionStorage.setItem(k, v)
+  } catch {
+    /* sem armazenamento: o filtro só não vem marcado */
+  }
+}
+
+function sessionTake(k: string): string | null {
+  try {
+    const v = sessionStorage.getItem(k)
+    sessionStorage.removeItem(k)
+    return v
+  } catch {
+    return null
+  }
+}
+
 /** Arknights: Endfield: visão geral, operadores e guias. `path` é o que vem depois de `#/endfield/`. */
 export default function EndfieldSection({ path }: { path: string[] }) {
   const [first, second] = path
@@ -58,18 +88,18 @@ export default function EndfieldSection({ path }: { path: string[] }) {
     tab = 'operadores'
     title = 'Operadores · Endfield'
     page = <OperatorList />
-  } else if (first === 'operadores' && OPERATOR_BY_SLUG[second]) {
+  } else if (first === 'operadores' && Object.hasOwn(OPERATOR_BY_SLUG, second)) {
     tab = 'operadores'
     title = `${OPERATOR_BY_SLUG[second].name} · Endfield`
-    page = <OperatorPage o={OPERATOR_BY_SLUG[second]} />
+    page = <OperatorPage key={second} o={OPERATOR_BY_SLUG[second]} />
   } else if (first === 'guias' && !second) {
     tab = 'guias'
     title = 'Guias · Endfield'
     page = <GuideList />
-  } else if (first === 'guias' && GUIDE_BY_SLUG[second]) {
+  } else if (first === 'guias' && Object.hasOwn(GUIDE_BY_SLUG, second)) {
     tab = 'guias'
     title = `${GUIDE_BY_SLUG[second].title} · Endfield`
-    page = <GuidePage g={GUIDE_BY_SLUG[second]} />
+    page = <GuidePage key={second} g={GUIDE_BY_SLUG[second]} />
   } else page = <NotFound />
 
   useEffect(() => {
@@ -118,20 +148,20 @@ export default function EndfieldSection({ path }: { path: string[] }) {
         </a>
       </header>
       <div className="ef-body">
-      <main className="ef-main">{page}</main>
-      <footer className="ef-foot">
-        <p>
-          Builds, times e atributos resumidos e traduzidos do{' '}
-          <a href={SOURCE.builds} target="_blank" rel="noreferrer">
-            Endfield Hub
-          </a>{' '}
-          (versão {CURRENT_VERSION}, conferido em novembro de 2026). Retratos e ícones do{' '}
-          <a href={SOURCE.official} target="_blank" rel="noreferrer">
-            site oficial
-          </a>
-          . Arknights: Endfield é da GRYPHLINE e da Hypergryph; este é um projeto de fã, sem afiliação.
-        </p>
-      </footer>
+        <main className="ef-main">{page}</main>
+        <footer className="ef-foot">
+          <p>
+            Builds, times e atributos resumidos e traduzidos do{' '}
+            <a href={SOURCE.builds} target="_blank" rel="noreferrer">
+              Endfield Hub
+            </a>{' '}
+            (versão {CURRENT_VERSION}, conferido em novembro de 2026); peças T4, armas e passivas conferidas na Endfield Talos Wiki. Retratos e ícones do{' '}
+            <a href={SOURCE.official} target="_blank" rel="noreferrer">
+              site oficial
+            </a>
+            . Arknights: Endfield é da GRYPHLINE e da Hypergryph; este é um projeto de fã, sem afiliação.
+          </p>
+        </footer>
       </div>
     </div>
   )
@@ -166,8 +196,15 @@ function Icon({ id, label, size = 28 }: { id: string; label: string; size?: numb
   return <img className="ef-icon" src={iconOf(id)} alt={label} title={label} width={size} height={size} loading="lazy" decoding="async" />
 }
 
+function WeaponTypeIcon({ weapon, size = 28 }: { weapon: WeaponId; size?: number }) {
+  return <img className="ef-weapon-type" src={weaponTypeImageOf(weapon)} alt="" width={size} height={size} loading="lazy" decoding="async" />
+}
+
 function Portrait({ slug, eager }: { slug: string; eager?: boolean }) {
   const [broken, setBroken] = useState(false)
+  useEffect(() => {
+    setBroken(false)
+  }, [slug])
   if (broken) return <span className="ef-portrait-missing" aria-hidden />
   return <img src={portraitOf(slug)} alt="" width={303} height={386} loading={eager ? 'eager' : 'lazy'} decoding="async" onError={() => setBroken(true)} />
 }
@@ -206,6 +243,35 @@ function SetList({ sets }: { sets: GearSet[] }) {
         </span>
       ))}
     </span>
+  )
+}
+
+function GearSetVisual({ info, compact }: { info: GearSetInfo; compact?: boolean }) {
+  return (
+    <div className={compact ? 'ef-gear-card is-compact' : 'ef-gear-card'}>
+      <div className="ef-gear-head">
+        <b>{info.name}</b>
+        <span className="ef-gear-meta">
+          Nível {info.level} · {info.manufacturer}
+        </span>
+      </div>
+      <ul className="ef-gear-pieces">
+        {info.pieces.map((p) => (
+          <li key={p.slot}>
+            <span className="ef-gear-thumb">
+              <img src={gearImageOf(info.slug, p.slot)} alt="" width={compact ? 42 : 54} height={compact ? 42 : 54} loading="lazy" decoding="async" />
+            </span>
+            <span>
+              <small>{GEAR_SLOT_LABELS[p.slot]}</small>
+              <strong>{p.name}</strong>
+            </span>
+          </li>
+        ))}
+      </ul>
+      <p className="ef-gear-effect">
+        <b>Bônus (3 peças):</b> {info.effect}
+      </p>
+    </div>
   )
 }
 
@@ -252,8 +318,8 @@ function Overview() {
             <small>Arknights</small> Endfield
           </h1>
           <p className="ef-lead">
-            RPG de ação em 3D da GRYPHLINE e da Hypergryph, no universo de Arknights. Aqui ficam as fichas dos {OPERATORS.length} operadores, com a build sugerida pelo Endfield
-            Hub, os times e guias em português.
+            RPG de ação em 3D da GRYPHLINE e da Hypergryph, no universo de Arknights. Aqui ficam as fichas dos {OPERATORS.length} operadores — com rotação, build e fotos das armas
+            e peças T4 — além de times e {GUIDES.length} guias em português.
           </p>
           <dl className="ef-facts">
             <div>
@@ -295,9 +361,16 @@ function Overview() {
         <ul className="ef-elements">
           {ELEMENT_IDS.map((e) => (
             <li key={e} style={elStyle(e)}>
-              <Icon id={e} label="" size={36} />
-              <b>{ELEMENTS[e].label}</b>
-              <span>{OPERATORS.filter((o) => o.element === e).length} operadores</span>
+              <a
+                href={href(GAME, 'operadores')}
+                onClick={(ev) => {
+                  if (!ev.metaKey && !ev.ctrlKey && !ev.shiftKey && !ev.altKey && ev.button === 0) sessionSet('ef:el', e)
+                }}
+              >
+                <Icon id={e} label="" size={36} />
+                <b>{ELEMENTS[e].label}</b>
+                <span>{OPERATORS.filter((o) => o.element === e).length} operadores</span>
+              </a>
             </li>
           ))}
         </ul>
@@ -320,7 +393,7 @@ function Overview() {
       <section className="ef-sec" aria-labelledby="ef-guides">
         <Hud count={[GUIDES.length, GUIDES.length]}>Guias</Hud>
         <h2 id="ef-guides" className="ef-h2">
-          Para entender o combate
+          Para entender o combate e os equipamentos
         </h2>
         <GuideCards />
       </section>
@@ -328,16 +401,22 @@ function Overview() {
   )
 }
 
-type Filter = { el?: ElementId; cls?: ClassId; rarity?: number }
+type Filter = { el?: ElementId; cls?: ClassId; rarity?: number; q?: string }
 
 function OperatorList() {
-  const [f, setF] = useState<Filter>({})
-  const list = useMemo(
-    () => OPERATORS.filter((o) => (!f.el || o.element === f.el) && (!f.cls || o.cls === f.cls) && (!f.rarity || o.rarity === f.rarity)),
-    [f],
-  )
-  const toggle = <K extends keyof Filter>(k: K, v: Filter[K]) => setF((p) => ({ ...p, [k]: p[k] === v ? undefined : v }))
-  const any = f.el || f.cls || f.rarity
+  const [f, setF] = useState<Filter>(() => ({ el: (sessionTake('ef:el') as ElementId | null) ?? undefined }))
+  const list = useMemo(() => {
+    const q = (f.q ?? '').trim().toLowerCase()
+    return OPERATORS.filter(
+      (o) =>
+        (!f.el || o.element === f.el) &&
+        (!f.cls || o.cls === f.cls) &&
+        (!f.rarity || o.rarity === f.rarity) &&
+        (!q || o.name.toLowerCase().includes(q) || o.role.toLowerCase().includes(q)),
+    )
+  }, [f])
+  const toggle = <K extends 'el' | 'cls' | 'rarity'>(k: K, v: Filter[K]) => setF((p) => ({ ...p, [k]: p[k] === v ? undefined : v }))
+  const any = Boolean(f.el || f.cls || f.rarity || (f.q ?? '').trim())
   return (
     <section aria-labelledby="ef-ops">
       <Hud count={[list.length, OPERATORS.length]}>Operadores</Hud>
@@ -345,6 +424,14 @@ function OperatorList() {
         Operadores
       </h1>
       <div className="ef-filters" role="group" aria-label="Filtros">
+        <input
+          className="ef-search"
+          type="search"
+          placeholder="Buscar operador…"
+          value={f.q ?? ''}
+          onChange={(e) => setF((p) => ({ ...p, q: e.target.value }))}
+          aria-label="Buscar operador"
+        />
         <div className="ef-filter" role="group" aria-label="Raridade">
           {[6, 5, 4].map((r) => (
             <button key={r} type="button" aria-pressed={f.rarity === r} onClick={() => toggle('rarity', r)}>
@@ -395,6 +482,12 @@ function OperatorList() {
 function OperatorPage({ o }: { o: EfOperator }) {
   const teams = teamsOf(o.slug)
   const maxAttr = Math.max(o.attrs.str, o.attrs.agi, o.attrs.int, o.attrs.wil)
+  const primarySets = o.gear.sets.map(([name]) => GEAR_BY_NAME[name]).filter((x): x is GearSetInfo => Boolean(x))
+  const bestW = WEAPON_BY_NAME[o.bestWeapon.name]
+  const idx = OPERATORS.indexOf(o)
+  const prev = OPERATORS[(idx - 1 + OPERATORS.length) % OPERATORS.length]
+  const next = OPERATORS[(idx + 1) % OPERATORS.length]
+
   return (
     <article className={`ef-op r${o.rarity}`} style={elStyle(o.element)} aria-labelledby="ef-op-name">
       <a className="ef-crumb" href={href(GAME, 'operadores')}>
@@ -427,7 +520,7 @@ function OperatorPage({ o }: { o: EfOperator }) {
               </span>
             </li>
             <li>
-              <span className="ef-op-weapon" aria-hidden />
+              <WeaponTypeIcon weapon={o.weapon} />
               <span>
                 <small>Arma</small>
                 {WEAPONS[o.weapon]}
@@ -446,21 +539,56 @@ function OperatorPage({ o }: { o: EfOperator }) {
       </header>
 
       <div className="ef-op-body">
+        <section className="ef-panel ef-playbook" aria-labelledby="ef-playbook">
+          <Hud>Rotação e sinergia</Hud>
+          <h2 id="ef-playbook">Como jogar</h2>
+          <p className="ef-howto">{o.howTo}</p>
+          <h3>Sequência prática</h3>
+          <ol className="ef-rotation">
+            {o.rotation.map((step, i) => (
+              <li key={step}>
+                <span className="ef-step-n" aria-hidden>
+                  {pad(i + 1)}
+                </span>
+                <span>{step}</span>
+              </li>
+            ))}
+          </ol>
+        </section>
+
         <section className="ef-panel ef-build" aria-labelledby="ef-build">
           <Hud>Build recomendada</Hud>
           <h2 id="ef-build">Equipamento</h2>
           <SetList sets={o.gear.sets} />
           <p>{o.gear.why}</p>
+          {primarySets.map((info) => (
+            <GearSetVisual key={info.slug} info={info} />
+          ))}
           {o.alts.length > 0 && (
             <>
               <h3>Outras builds</h3>
               <ul className="ef-alts">
-                {o.alts.map((a) => (
-                  <li key={a.label}>
-                    <b>{a.label}</b>
-                    <SetList sets={a.sets} />
-                  </li>
-                ))}
+                {o.alts.map((a, i) => {
+                  const altSet = a.sets.map(([name]) => GEAR_BY_NAME[name]).find(Boolean)
+                  return (
+                    <li key={`${a.label}-${i}`}>
+                      <b>{a.label}</b>
+                      <SetList sets={a.sets} />
+                      {altSet && (
+                        <div className="ef-alt-thumbs" title={`${altSet.name}: ${altSet.effect}`}>
+                          {altSet.pieces.map((p) => (
+                            <span key={p.slot} className="ef-alt-piece">
+                              <img src={gearImageOf(altSet.slug, p.slot)} alt="" width={34} height={34} loading="lazy" decoding="async" />
+                              <small>{GEAR_SLOT_LABELS[p.slot]}</small>
+                            </span>
+                          ))}
+                          <span className="ef-alt-effect">{altSet.effect}</span>
+                        </div>
+                      )}
+                      <p className="ef-alt-why">{a.why}</p>
+                    </li>
+                  )
+                })}
               </ul>
             </>
           )}
@@ -468,15 +596,63 @@ function OperatorPage({ o }: { o: EfOperator }) {
 
         <section className="ef-panel" aria-labelledby="ef-weapon">
           <Hud>Arma</Hud>
-          <h2 id="ef-weapon">{o.bestWeapon.name}</h2>
-          <p className="ef-muted">{o.bestWeapon.signature ? 'Arma de assinatura do operador.' : 'A melhor nos testes do Endfield Hub.'}</p>
+          <div className={`ef-weapon-hero ${bestW ? `r${bestW.rarity}` : 'r6'}`}>
+            <span className="ef-weapon-thumb">
+              <img src={weaponImageOf(o.bestWeapon.name)} alt="" width={68} height={68} loading="lazy" decoding="async" />
+            </span>
+            <div>
+              <span className="ef-weapon-badges">
+                {bestW && <Stars n={bestW.rarity} />}
+                <span className="ef-weapon-tag">{o.bestWeapon.signature ? 'Assinatura' : 'Melhor nos testes'}</span>
+              </span>
+              <h2 id="ef-weapon">{o.bestWeapon.name}</h2>
+              {bestW && (
+                <p className="ef-weapon-stats">
+                  ATK base {bestW.baseAtk} · {bestW.sub} · {bestW.sec}
+                </p>
+              )}
+            </div>
+          </div>
+          {bestW ? (
+            <p className="ef-weapon-passive">
+              <b>{bestW.passiveName}:</b> {bestW.passiveR1}
+            </p>
+          ) : (
+            <p className="ef-muted">{o.bestWeapon.signature ? 'Arma de assinatura do operador.' : 'A melhor nos testes do Endfield Hub.'}</p>
+          )}
           {o.otherWeapons.length > 0 && (
             <>
               <h3>Alternativas testadas</h3>
               <ol className="ef-weapons">
-                {o.otherWeapons.map((w) => (
-                  <li key={w}>{w}</li>
-                ))}
+                {o.otherWeapons.map((w, i) => {
+                  const info = WEAPON_BY_NAME[w]
+                  return (
+                    <li key={w} className={info ? `r${info.rarity}` : undefined}>
+                      <span className="ef-weapon-rank" aria-hidden>
+                        {pad(i + 1)}
+                      </span>
+                      <span className="ef-weapon-thumb small">
+                        <img src={weaponImageOf(w)} alt="" width={44} height={44} loading="lazy" decoding="async" />
+                      </span>
+                      <span className="ef-weapon-info">
+                        <b>
+                          {w}
+                          {info && <i> · {info.rarity}★ · ATK {info.baseAtk}</i>}
+                        </b>
+                        {info && (
+                          <small className="ef-weapon-line">
+                            {info.sub} · {info.sec}
+                          </small>
+                        )}
+                        {info && (
+                          <small className="ef-weapon-passive-sm">
+                            {info.passiveName}: {info.passiveR1}
+                          </small>
+                        )}
+                      </span>
+                    </li>
+                  )
+                })}
               </ol>
             </>
           )}
@@ -558,6 +734,17 @@ function OperatorPage({ o }: { o: EfOperator }) {
         </section>
       )}
 
+      <nav className="ef-pager" aria-label="Outros operadores">
+        <a href={href(GAME, 'operadores', prev.slug)}>
+          <small>← Anterior</small>
+          <b>{prev.name}</b>
+        </a>
+        <a href={href(GAME, 'operadores', next.slug)}>
+          <small>Próximo →</small>
+          <b>{next.name}</b>
+        </a>
+      </nav>
+
       <p className="ef-source">
         Mais detalhes (habilidades, potenciais, cálculos) na{' '}
         <a href={SOURCE.hubCharacter(o.hub)} target="_blank" rel="noreferrer">
@@ -594,13 +781,17 @@ function GuideList() {
       <h1 id="ef-guides-title" className="ef-title small">
         Guias
       </h1>
+      <p className="ef-lead">Mecânicas de combate, reações Arts, catálogo de equipamentos T4, tipos de arma e times prontos para Arknights: Endfield.</p>
       <GuideCards />
     </section>
   )
 }
 
 function GuidePage({ g }: { g: Guide }) {
-  const n = GUIDES.indexOf(g) + 1
+  const idx = GUIDES.indexOf(g)
+  const n = idx + 1
+  const prev = GUIDES[(idx - 1 + GUIDES.length) % GUIDES.length]
+  const next = GUIDES[(idx + 1) % GUIDES.length]
   return (
     <article className="ef-guide" aria-labelledby="ef-guide-title">
       <a className="ef-crumb" href={href(GAME, 'guias')}>
@@ -625,6 +816,8 @@ function GuidePage({ g }: { g: Guide }) {
               ))}
             </ul>
           )}
+          {s.showcase === 'gear-sets' && <GearSetsShowcase />}
+          {s.showcase === 'weapon-types' && <WeaponTypesShowcase />}
           {s.teams && (
             <div className="ef-teams">
               {s.teams.map((name) => (
@@ -634,7 +827,71 @@ function GuidePage({ g }: { g: Guide }) {
           )}
         </section>
       ))}
+      <nav className="ef-pager" aria-label="Outros guias">
+        <a href={href(GAME, 'guias', prev.slug)}>
+          <small>← Anterior</small>
+          <b>{prev.title}</b>
+        </a>
+        <a href={href(GAME, 'guias', next.slug)}>
+          <small>Próximo →</small>
+          <b>{next.title}</b>
+        </a>
+      </nav>
     </article>
+  )
+}
+
+/** Catálogo completo dos 16 sets T4 de Talos-II com suas 3 peças canônicas e efeitos. */
+function GearSetsShowcase() {
+  return (
+    <div className="ef-showcase-sets" aria-label="Catálogo de sets T4">
+      {GEAR_SETS.map((s) => (
+        <GearSetVisual key={s.slug} info={s} compact />
+      ))}
+    </div>
+  )
+}
+
+const WEAPON_TYPE_NOTES: Record<Exclude<WeaponId, 'funnel'>, string> = {
+  sword: 'Ataques rápidos e janela segura para desviar; concentra opções de dano Físico, Crio, calor e cura.',
+  'great-sword': 'Golpes pesados com alto Stagger e escalonamento em Força, Vontade, escudos ou Final Strike.',
+  polearm: 'Alcance médio e boa geração de combo/Ultimate; forte presença entre Vanguardas e Guardas.',
+  handcannon: 'Ataque à distância focado em Crítico, explosões Arts ou manutenção de Calor e Crio.',
+  'arts-unit': 'Conjuração de infusões, Arts Intensity e suporte de dano ou cura (inclui Funis como o da Arcane).',
+}
+
+/** As 5 famílias de arma (mais Funil), com ícone oficial da categoria e exemplos 6★. */
+function WeaponTypesShowcase() {
+  const types: Exclude<WeaponId, 'funnel'>[] = ['sword', 'great-sword', 'polearm', 'handcannon', 'arts-unit']
+  return (
+    <ul className="ef-showcase-wtypes" aria-label="Tipos de arma">
+      {types.map((type) => {
+        const examples = WEAPONS_CATALOG.filter((w) => w.type === type && w.rarity === 6).slice(0, 4)
+        return (
+          <li key={type} className="ef-wtype-card">
+            <div className="ef-wtype-head">
+              <WeaponTypeIcon weapon={type} size={36} />
+              <div>
+                <b>{type === 'arts-unit' ? `${WEAPONS[type]} / Funil` : WEAPONS[type]}</b>
+                <small>{WEAPONS_CATALOG.filter((w) => w.type === type).length} armas catalogadas</small>
+              </div>
+            </div>
+            <p>{WEAPON_TYPE_NOTES[type]}</p>
+            <ul className="ef-wtype-examples">
+              {examples.map((w) => (
+                <li key={w.slug}>
+                  <img src={weaponImageOf(w.name)} alt="" width={36} height={36} loading="lazy" decoding="async" />
+                  <span>
+                    <b>{w.name}</b>
+                    <small>{w.sec}</small>
+                  </span>
+                </li>
+              ))}
+            </ul>
+          </li>
+        )
+      })}
+    </ul>
   )
 }
 
