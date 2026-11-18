@@ -1,5 +1,6 @@
 import { type CSSProperties, useEffect, useId, useState } from 'react'
 import { GAME_BY_ID, GAMES, type GameEntry } from './games'
+import { countdown, daysUntil, longDate, shortDate } from './launch'
 import { drawPull } from './pull'
 import { ROSTER, type RosterEntry } from './roster'
 
@@ -126,6 +127,7 @@ function GamePoster({ game }: { game: GameEntry }) {
           <img key={src} src={src} alt="" loading="lazy" decoding="async" />
         ))}
       </span>
+      {game.launch && <LaunchBadge iso={game.launch} />}
       <span className="home-poster-text">
         <span className="home-poster-name">{game.name}</span>
         <span className="home-poster-line">{game.line}</span>
@@ -140,6 +142,17 @@ function GamePoster({ game }: { game: GameEntry }) {
         </span>
       </span>
     </a>
+  )
+}
+
+/** Selo de lançamento no banner de um jogo que ainda vai sair: a data e quantos dias faltam. */
+function LaunchBadge({ iso }: { iso: string }) {
+  const days = daysUntil(iso)
+  return (
+    <span className="home-launch" title={`Lançamento em ${longDate(iso)}`}>
+      <b>{days > 0 ? `Lança em ${shortDate(iso)}` : days === 0 ? 'Lança hoje' : `Lançado em ${shortDate(iso)}`}</b>{' '}
+      {days > 0 && <span>{countdown(days)}</span>}
+    </span>
   )
 }
 

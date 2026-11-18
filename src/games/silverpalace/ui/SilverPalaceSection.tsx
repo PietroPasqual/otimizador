@@ -1,4 +1,6 @@
 import { type CSSProperties, type ReactNode, useEffect, useMemo, useState } from 'react'
+import { SILVER_PALACE_LAUNCH } from '../../../hub/games'
+import { countdown, daysUntil, longDate } from '../../../hub/launch'
 import { href } from '../../../hub/route'
 import { CHARACTER_BY_SLUG, CHARACTERS, type GearPick, type SpCharacter } from '../characters'
 import { EPIPHANIES, type GearInfo, IMPLEMENTS } from '../gear'
@@ -14,7 +16,6 @@ import './silverpalace.css'
  */
 
 const GAME = 'silver-palace'
-const RELEASE = new Date('2026-12-14T00:00:00')
 const BASE = import.meta.env?.BASE_URL ?? '/'
 
 /** arte oficial (scripts/fetch-silverpalace-images.py): avatar redondo e arte de corpo inteiro */
@@ -79,6 +80,7 @@ export default function SilverPalaceSection({ path }: { path: string[] }) {
 
   return (
     <div className="pal">
+      <LaunchStrip />
       <header className="pal-top">
         <a className="pal-back" href="#/">
           <svg viewBox="0 0 16 16" aria-hidden>
@@ -161,13 +163,43 @@ function EchoTitle({ text, id, className = '' }: { text: string; id?: string; cl
   )
 }
 
+/** Faixa no alto de todas as páginas do jogo: a data de lançamento e quantos dias faltam. */
+function LaunchStrip() {
+  const days = daysUntil(SILVER_PALACE_LAUNCH)
+  const date = longDate(SILVER_PALACE_LAUNCH)
+  const left = countdown(days)
+  return (
+    <aside className="pal-launch" aria-label="Lançamento">
+      <Diamond />
+      <p>
+        {days > 0 && (
+          <>
+            Silver Palace lança em <b>{date}</b> no PC, PS5, iOS e Android. <em>{left[0].toUpperCase() + left.slice(1)}.</em>
+          </>
+        )}
+        {days === 0 && (
+          <>
+            Silver Palace lança <b>hoje, {date}</b>, no PC, PS5, iOS e Android.
+          </>
+        )}
+        {days < 0 && (
+          <>
+            Silver Palace foi lançado em <b>{date}</b>. Os dados destas páginas ainda são do beta.
+          </>
+        )}
+      </p>
+      <Diamond />
+    </aside>
+  )
+}
+
 function BetaNote() {
   return (
     <aside className="pal-note" role="note" aria-label="Aviso sobre os dados">
       <Cartouche>Dados do beta</Cartouche>
       <p>
-        Tudo aqui vem dos testes fechados de 2026, principalmente o beta "Dichotomy" (julho a agosto). Habilidades, números, sets e até personagens podem mudar no lançamento,
-        em 14/12/2026.
+        Tudo aqui vem dos testes fechados de 2026, principalmente o beta "Dichotomy" (julho a agosto). Habilidades, números, sets e até personagens podem mudar no
+        lançamento.
       </p>
     </aside>
   )
@@ -214,12 +246,7 @@ function AttrTag({ a }: { a: Attribute }) {
 
 /* ------------------------------------------------------------------ visão geral */
 
-function daysTo(d: Date) {
-  return Math.ceil((d.getTime() - Date.now()) / 86_400_000)
-}
-
 function Overview() {
-  const days = daysTo(RELEASE)
   const roster = [...CHARACTERS].sort(byRarityName)
   return (
     <>
@@ -238,10 +265,6 @@ function Overview() {
               Começar pelo básico
             </a>
           </div>
-          <p className="pal-release">
-            Lança em <b>14 de dezembro de 2026</b> para PC, PS5, iOS e Android.
-            {days > 0 ? ` Faltam ${days} ${days === 1 ? 'dia' : 'dias'}.` : ''}
-          </p>
         </div>
         <div className="pal-hero-art" aria-hidden>
           <span className="pal-reticle" />

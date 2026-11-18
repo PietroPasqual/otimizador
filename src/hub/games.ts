@@ -20,7 +20,12 @@ export interface GameEntry {
   noun: string
   five: string
   four: string
+  /** data de lançamento (AAAA-MM-DD), para jogos que ainda vão sair: o banner mostra a data e a contagem */
+  launch?: string
 }
+
+/** Lançamento global de Silver Palace (PC, PS5, iOS e Android), anunciado pela Elementa em 31/10/2026. */
+export const SILVER_PALACE_LAUNCH = '2026-12-14'
 
 const BASE = import.meta.env?.BASE_URL ?? '/'
 
@@ -40,12 +45,13 @@ export const GAMES: GameEntry[] = [
     id: 'silver-palace',
     name: 'Silver Palace',
     short: 'SP',
-    line: 'Fichas dos personagens do beta e guias do jogo, que lança em 14 de dezembro.',
+    line: 'Fichas dos personagens do beta e guias do jogo.',
     art: ['munin', 'cinderella', 'red-rose'].map((k) => `${BASE}silverpalace/art/${k}.webp`),
     href: '#/silver-palace',
     noun: 'personagens',
     five: 'de 5★',
     four: 'de 4★',
+    launch: SILVER_PALACE_LAUNCH,
   },
 ]
 

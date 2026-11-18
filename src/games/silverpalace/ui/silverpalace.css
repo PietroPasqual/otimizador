@@ -35,8 +35,8 @@
 body[data-game='silver-palace'] {
   background-color: #0c0e22;
   background-image:
-    radial-gradient(circle at 17px 23px, rgb(226 230 255 / 0.4) 0.6px, transparent 1.3px),
-    radial-gradient(circle at 151px 103px, rgb(226 230 255 / 0.24) 0.5px, transparent 1.1px),
+    radial-gradient(circle at 17px 23px, rgb(226 230 255 / 0.3) 0, transparent 1.7px),
+    radial-gradient(circle at 151px 103px, rgb(226 230 255 / 0.18) 0, transparent 1.4px),
     radial-gradient(1100px 640px at 80% -12%, rgb(88 84 214 / 0.3), transparent 66%),
     radial-gradient(900px 560px at -12% 38%, rgb(54 66 170 / 0.18), transparent 62%),
     linear-gradient(180deg, #0c0e22 0%, #10132c 55%, #131737 100%);
@@ -63,6 +63,55 @@ body[data-game='silver-palace']::after {
 .pal :focus-visible {
   outline: 2px solid var(--pal-lavender);
   outline-offset: 3px;
+}
+
+/* ---------- faixa de lançamento, no alto de todas as páginas do jogo */
+.pal-launch {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  padding: 9px 16px;
+  border-bottom: 1px solid rgb(220 187 108 / 0.24);
+  /* fundo opaco: as estrelas do céu não aparecem no meio do texto, onde pareceriam pontuação */
+  background:
+    linear-gradient(90deg, rgb(220 187 108 / 0.03), rgb(220 187 108 / 0.13) 30%, rgb(220 187 108 / 0.13) 70%, rgb(220 187 108 / 0.03)),
+    #0e1028;
+  color: var(--pal-text-2);
+  font-size: 13.5px;
+  line-height: 1.45;
+  text-align: center;
+}
+
+.pal-launch p {
+  margin: 0;
+}
+
+.pal-launch b {
+  color: var(--pal-silver);
+  font-weight: 600;
+}
+
+.pal-launch em {
+  color: var(--pal-gilt);
+  font-style: normal;
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+.pal-launch .pal-diamond {
+  width: 6px;
+  height: 6px;
+}
+
+@media (max-width: 560px) {
+  .pal-launch {
+    font-size: 12.5px;
+  }
+
+  .pal-launch .pal-diamond {
+    display: none;
+  }
 }
 
 /* ---------- topo */
@@ -409,17 +458,6 @@ body[data-game='silver-palace']::after {
 
 .pal .pal-btn.primary:hover {
   background: #fff6dc;
-}
-
-.pal-release {
-  margin: 22px 0 0;
-  color: var(--pal-text-3);
-  font-size: 14px;
-}
-
-.pal-release b {
-  color: var(--pal-silver);
-  font-weight: 600;
 }
 
 .pal-note {
