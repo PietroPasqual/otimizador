@@ -311,9 +311,17 @@ body[data-game='endfield']::after {
   color: var(--ef-ink-2);
 }
 
-.ef-title.small {
-  font-size: clamp(34px, 6vw, 64px);
-  overflow-wrap: anywhere;
+/* títulos de página: o tamanho acompanha a largura da coluna (cqi), então a palavra mais longa
+   ("EQUIPAMENTOS", "POGRANICHNIK") cabe inteira, sem quebrar no meio nem encavalar as linhas */
+.ef-main {
+  container-type: inline-size;
+}
+
+.ef .ef-title.small {
+  font-size: clamp(26px, 8.6cqi, 64px);
+  line-height: 1.02; /* espaço para os acentos (ESSÊNCIAS, REAÇÕES) não encostarem na linha de cima */
+  overflow-wrap: normal;
+  text-wrap: balance;
 }
 
 .ef .ef-h2 {
@@ -2078,4 +2086,14 @@ body[data-game='endfield']::after {
    (Natureza) não sumir no fundo */
 .ef-filter button[aria-pressed='true'] .ef-icon {
   box-shadow: 0 0 0 2px var(--ef-ink);
+}
+
+/* na ficha, o nome fica numa coluna ao lado do retrato: o tamanho segue essa coluna */
+.ef-op-id {
+  container-type: inline-size;
+  min-width: 0;
+}
+
+.ef .ef-op-id .ef-title.small {
+  font-size: clamp(26px, 7.4cqi, 64px);
 }

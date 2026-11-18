@@ -425,12 +425,15 @@ a.snav-item {
   text-transform: uppercase;
 }
 
+/* facção inteira, em até duas linhas ("Criminal Investigation Special Response Team" era cortada com "…") */
 .sp-card-text small {
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  overflow: hidden;
   color: var(--ink-3);
   font-size: 12.5px;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
+  line-height: 1.3;
 }
 
 .sp-card-tags {

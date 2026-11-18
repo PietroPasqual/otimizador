@@ -4790,11 +4790,10 @@ html {
   cursor: pointer;
 }
 
+/* a descrição quebra a linha em vez de sumir em "…" no celular */
 .combo-more span {
   min-width: 0;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
+  line-height: 1.35;
 }
 
 .combo-more b {
