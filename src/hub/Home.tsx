@@ -1,102 +1,72 @@
-import type { CSSProperties } from 'react'
+import { useEffect } from 'react'
 import { GAMES, type GameEntry } from './games'
 
-/** Página inicial: um cartão por jogo cadastrado, levando ao otimizador ou aos guias e personagens. */
+/**
+ * Página inicial: o nome do site, uma frase e um pôster por jogo. A página é neutra de propósito; a cor e a tipografia
+ * de cada pôster são as do próprio jogo, que é o que a pessoa vem procurar.
+ */
 export function Home({ missing }: { missing?: string }) {
+  // o fundo da página inicial é liso, sem as listras e a textura do tema do ZZZ
+  useEffect(() => {
+    document.body.dataset.page = 'home'
+    return () => {
+      delete document.body.dataset.page
+    }
+  }, [])
+
   return (
-    <div className="hub">
-      <header className="hub-top">
-        <a className="hub-brand" href="#/" aria-label="Otimizador: início">
+    <div className="home">
+      <header className="home-top">
+        <a className="home-brand" href="#/">
           <HubMark />
-          <span className="hub-wordmark">
-            <b>Otimizador</b>
-            <small>builds e guias de jogos gacha</small>
-          </span>
+          <span>Otimizador</span>
         </a>
       </header>
 
-      <main className="hub-main">
+      <main className="home-main">
         {missing && (
-          <p className="hub-missing" role="alert">
-            Não há nenhum jogo em <code>#/{missing}</code>. Escolha um dos jogos abaixo.
+          <p className="home-missing" role="alert">
+            Não existe nenhum jogo em <code>#/{missing}</code>. Escolha um dos jogos abaixo.
           </p>
         )}
-        <section className="hub-hero" aria-labelledby="hub-title">
-          <p className="hub-kicker">Início</p>
-          <h1 id="hub-title">Escolha o jogo</h1>
-          <p>
-            Cada jogo tem a sua página, com o que faz sentido para ele: os <b>guias</b> explicam personagens, builds e sistemas, e o <b>otimizador</b> calcula a melhor
-            build com o seu inventário.
-          </p>
-        </section>
-
-        <ul className="hub-games" aria-label="Jogos cadastrados">
+        <h1 className="home-title">Builds e guias de jogos gacha, em português.</h1>
+        <ul className="home-games" aria-label="Jogos">
           {GAMES.map((g) => (
             <li key={g.id}>
-              <GameCard game={g} />
+              <GamePoster game={g} />
             </li>
           ))}
-          <li className="hub-soon" aria-hidden>
-            <span>+</span>
-            <p>Mais jogos em breve</p>
-          </li>
         </ul>
       </main>
 
-      <footer className="hub-foot">
-        Projeto de fã, sem afiliação com os estúdios. Zenless Zone Zero é da HoYoverse; Silver Palace é da Elementa. Os guias de Silver Palace resumem e traduzem os dados
-        reunidos pelo{' '}
+      <footer className="home-foot">
+        Projeto de fã, sem afiliação com os estúdios. Zenless Zone Zero é da HoYoverse e Silver Palace é da Elementa. Os guias de Silver Palace resumem os dados do{' '}
         <a href="https://www.silverpalacemeta.com/guides" target="_blank" rel="noreferrer">
           Silver Palace Meta
         </a>
-        ; a arte dos personagens de Silver Palace vem do site oficial do jogo.
+        , e a arte vem do site oficial de cada jogo.
       </footer>
     </div>
   )
 }
 
-function GameCard({ game }: { game: GameEntry }) {
+function GamePoster({ game }: { game: GameEntry }) {
   return (
-    <a className="hub-card" href={game.href} style={{ '--accent': game.accent } as CSSProperties} aria-labelledby={`game-${game.id}`}>
-      <span className="hub-cover" aria-hidden>
-        {game.art.length ? (
-          <span className="hub-art">
-            {game.art.map((src) => (
-              <img key={src} src={src} alt="" loading="lazy" decoding="async" />
-            ))}
-          </span>
-        ) : (
-          <span className={`hub-typo hub-typo-${game.id}`}>
-            <b>{game.short}</b>
-          </span>
-        )}
-        <span className="hub-badge">{game.short}</span>
+    <a className={`home-poster home-poster-${game.id}`} href={game.href}>
+      <span className="home-poster-art" aria-hidden>
+        {game.art.map((src) => (
+          <img key={src} src={src} alt="" loading="lazy" decoding="async" />
+        ))}
       </span>
-      <span className="hub-body">
-        <span className="hub-status">
-          <span className="hub-chip">{game.offers}</span>
-          <span>{game.status}</span>
-        </span>
-        <span className="hub-name" id={`game-${game.id}`}>
-          {game.name}
-        </span>
-        <span className="hub-tagline">{game.tagline}</span>
-        <span className="hub-facts">
-          {game.facts.map(([k, v]) => (
-            <span key={k}>
-              <span>{k}</span> <b>{v}</b>
-            </span>
-          ))}
-        </span>
-        <span className="hub-open">
-          Abrir a página do jogo <span aria-hidden>→</span>
-        </span>
+      <span className="home-poster-text">
+        <span className="home-poster-name">{game.name}</span>
+        <span className="home-poster-line">{game.line}</span>
       </span>
     </a>
   )
 }
 
-/** Marca do site: três discos sobrepostos, um por jogo/ferramenta. */
+/** Marca do site: um disco com o centro em destaque. */
 export function HubMark() {
   return (
     <svg className="hub-mark" viewBox="0 0 40 40" aria-hidden>

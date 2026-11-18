@@ -16,7 +16,8 @@ quando aberta (`src/Root.tsx`):
 - **Zenless Zone Zero** (`#/zzz`): ficha de cada um dos 62 agentes com a build recomendada (W-Engines, sets de discos,
   mains e substats, metas de stat, do Prydwen; times do guia v3.3), em `src/games/zzz/guide/`, e o otimizador descrito
   abaixo, nos endereços de sempre (`#/avaliar`, `#/otimizar`, `#/discos`).
-- **Silver Palace** (`#/silver-palace`): fichas dos 15 personagens do beta (kit, rotação, Implementos, Epifania, Psyches,
+- **Silver Palace** (`#/silver-palace`), no visual do site oficial do jogo (azul-noite, serifa Bodoni Moda prateada,
+  etiquetas creme; CSS em `src/games/silverpalace/ui/silverpalace.css`): fichas dos 15 personagens do beta (kit, rotação, Implementos, Epifania, Psyches,
   parceiros) e guias de ressonância, montagem de time, equipamentos e gacha, em português, resumidos do
   [Silver Palace Meta](https://www.silverpalacemeta.com/guides), com links para outras fichas (Kaiden, Prydwen,
   ZeroLuck, Icy Veins). Tudo vem dos betas fechados, e as páginas avisam isso. Dados em `src/games/silverpalace/`; a arte

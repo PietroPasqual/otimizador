@@ -67,10 +67,11 @@ São arte do jogo, da Elementa.
 
 Silver Palace, seus nomes e sua arte são da Elementa. Este é um projeto de fã, sem afiliação.
 
-## Fontes (Archivo e Barlow Condensed)
+## Fontes (Archivo, Barlow Condensed e Bodoni Moda)
 
-As fontes em `src/fonts/` são a Archivo (Omnibus-Type) e a Barlow Condensed (Jeremy Tribby), nos recortes servidos pelo
-Google Fonts (https://fonts.google.com/specimen/Archivo e https://fonts.google.com/specimen/Barlow+Condensed), sob a
+As fontes em `src/fonts/` são a Archivo (Omnibus-Type), a Barlow Condensed (Jeremy Tribby) e a Bodoni Moda (Owen Earl), nos
+recortes servidos pelo Google Fonts (https://fonts.google.com/specimen/Archivo,
+https://fonts.google.com/specimen/Barlow+Condensed e https://fonts.google.com/specimen/Bodoni+Moda), sob a
 SIL Open Font License 1.1 (https://openfontlicense.org). Ficam no próprio site para a primeira tela não depender de
 servidores externos.
 
