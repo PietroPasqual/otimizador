@@ -1374,6 +1374,19 @@ body[data-page='home']::after {
   text-transform: uppercase;
 }
 
+/* no Endfield a raridade tem as cores do jogo: 4★ roxo, 5★ amarelo e 6★ vermelho */
+.pull-card.ef4 {
+  --rc: #9a6bff;
+}
+
+.pull-card.ef5 {
+  --rc: #f2b600;
+}
+
+.pull-card.ef6 {
+  --rc: #e5312b;
+}
+
 /* os retratos do Endfield têm fundo transparente: ganham o papel claro do site oficial */
 .g-endfield .pull-art {
   background: linear-gradient(180deg, #f4f4ef, #d9d9d1);

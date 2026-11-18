@@ -14,9 +14,9 @@
   --ef-line: #d3d3cb;
   --ef-line-2: #b9b9b0;
   --ef-yellow: #fff200;
-  --ef-r6: #ff6b1a;
-  --ef-r5: #f5b400;
-  --ef-r4: #9467ff;
+  --ef-r6: #e5312b;
+  --ef-r5: #f2b600;
+  --ef-r4: #9a6bff;
   --ef-sans: 'Archivo', system-ui, sans-serif;
   --ef-mono: ui-monospace, 'SFMono-Regular', 'Cascadia Mono', Menlo, Consolas, monospace;
   --ef-w: 1200px;
@@ -486,6 +486,7 @@ body[data-game='endfield']::after {
 
 .ef-card {
   --rar: var(--ef-r4);
+  container-type: inline-size;
   position: relative;
   display: flex;
   flex-direction: column;
@@ -561,7 +562,8 @@ body[data-game='endfield']::after {
 .ef-card-text b {
   overflow-wrap: anywhere;
   font-weight: 800;
-  font-size: clamp(13px, 3.6vw, 16px);
+  /* o nome cabe na largura do cartão (Endministrator é o mais longo) */
+  font-size: min(16px, 7.4cqi);
   line-height: 1.1;
   text-transform: uppercase;
   font-stretch: 112%;

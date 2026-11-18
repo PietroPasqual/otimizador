@@ -101,7 +101,7 @@ function PullCard({ r }: { r: RosterEntry }) {
   const game = GAME_BY_ID[r.game]
   const plain = r.name.replace(/"/g, '')
   return (
-    <a className={`pull-card r${r.rarity} g-${r.game}`} href={r.href} aria-label={`${plain}, ${game.name}, ${r.mark}`}>
+    <a className={`pull-card r${r.rarity} g-${r.game}${r.game === 'endfield' ? ` ef${Number.parseInt(r.mark, 10)}` : ''}`} href={r.href} aria-label={`${plain}, ${game.name}, ${r.mark}`}>
       <span className="pull-art" aria-hidden>
         <img src={r.img} alt="" decoding="async" />
       </span>
