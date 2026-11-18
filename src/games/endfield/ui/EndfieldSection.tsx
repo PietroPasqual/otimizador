@@ -1,4 +1,4 @@
-import { type CSSProperties, type ReactNode, useEffect, useMemo, useState } from 'react'
+import { type CSSProperties, type MouseEvent, type ReactNode, useEffect, useMemo, useState } from 'react'
 import { href } from '../../../hub/route'
 import { GUIDE_BY_SLUG, GUIDES, type Guide } from '../guides'
 import {
@@ -611,10 +611,27 @@ function GuidePage({ g }: { g: Guide }) {
         {g.title}
       </h1>
       <p className="ef-lead">{g.lead}</p>
+      {/* índice no estilo de painel do terminal: cada seção numerada, com link para ela */}
+      <nav className="ef-toc" aria-label="Neste guia">
+        <p>// Neste guia</p>
+        <ol>
+          {g.sections.map((s, i) => (
+            <li key={s.title}>
+              <a href={`#/endfield/guias/${g.slug}`} onClick={(e) => jumpTo(e, `ef-sec-${i}`)}>
+                <i aria-hidden>{pad(i + 1)}</i>
+                {s.title}
+              </a>
+            </li>
+          ))}
+        </ol>
+      </nav>
       {g.slug === 'elementos-e-reacoes' && <ReactionTable />}
-      {g.sections.map((s) => (
-        <section key={s.title} className="ef-guide-sec">
-          <h2>{s.title}</h2>
+      {g.sections.map((s, i) => (
+        <section key={s.title} className="ef-guide-sec" id={`ef-sec-${i}`} aria-labelledby={`ef-sec-${i}-t`}>
+          <p className="ef-guide-sec-n" aria-hidden>
+            // {pad(i + 1)}
+          </p>
+          <h2 id={`ef-sec-${i}-t`}>{s.title}</h2>
           {s.body.map((p) => (
             <p key={p.slice(0, 40)}>{p}</p>
           ))}
@@ -636,6 +653,14 @@ function GuidePage({ g }: { g: Guide }) {
       ))}
     </article>
   )
+}
+
+/** Rola até a seção do guia sem trocar o hash (o hash é a rota do site). */
+function jumpTo(e: MouseEvent, id: string) {
+  const el = document.getElementById(id)
+  if (!el) return
+  e.preventDefault()
+  el.scrollIntoView({ behavior: window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth', block: 'start' })
 }
 
 /** As quatro reações Arts, uma por elemento, com o ícone oficial. */

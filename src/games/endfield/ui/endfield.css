@@ -1506,3 +1506,84 @@ body[data-game='endfield']::after {
     width: min(100%, 320px);
   }
 }
+
+/* ------------------------------------------------------------------ guias: painéis numerados */
+
+.ef-toc {
+  margin: 26px 0 0;
+  padding: 16px 18px 12px;
+  background: var(--ef-ink);
+  color: #f2f2ec;
+  max-width: 560px;
+}
+
+.ef-toc p {
+  margin: 0 0 8px;
+  font: 600 11px/1 var(--ef-mono);
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: #9a9a92;
+}
+
+.ef-toc ol {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.ef .ef-toc a {
+  display: flex;
+  align-items: baseline;
+  gap: 12px;
+  padding: 7px 0;
+  border-top: 1px dashed #3a3a37;
+  font-weight: 650;
+  font-size: 15px;
+  text-decoration: none;
+  color: #f2f2ec;
+}
+
+.ef-toc i {
+  font: 700 12px/1 var(--ef-mono);
+  font-style: normal;
+  color: var(--ef-yellow);
+}
+
+.ef .ef-toc a:hover {
+  color: var(--ef-yellow);
+}
+
+.ef-guide-sec {
+  scroll-margin-top: 24px;
+}
+
+.ef-guide-sec-n {
+  margin: 0 0 6px;
+  font: 700 12px/1 var(--ef-mono);
+  letter-spacing: 0.1em;
+  color: var(--ef-ink-3);
+}
+
+/* a lista de guias: ficha de arquivo com a aba amarela */
+.ef-guides a {
+  position: relative;
+}
+
+.ef-guides a::after {
+  content: 'ABRIR →';
+  margin-top: auto;
+  padding-top: 10px;
+  font: 700 11px/1 var(--ef-mono);
+  letter-spacing: 0.1em;
+  color: var(--ef-ink-3);
+}
+
+.ef .ef-guides a:hover::after {
+  color: var(--ef-ink);
+}
+
+@media (max-width: 900px) {
+  .ef-guide-sec {
+    scroll-margin-top: 110px;
+  }
+}
