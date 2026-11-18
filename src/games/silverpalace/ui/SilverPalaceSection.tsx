@@ -81,24 +81,37 @@ export default function SilverPalaceSection({ path }: { path: string[] }) {
   return (
     <div className="pal">
       <LaunchStrip />
+      {/* brasão: o nome no centro e o menu dividido dos dois lados, simétrico como a fachada de um palácio */}
       <header className="pal-top">
-        <a className="pal-back" href="#/">
-          <svg viewBox="0 0 16 16" aria-hidden>
-            <path d="M10 3 5 8l5 5" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" />
-          </svg>
-          Todos os jogos
-        </a>
-        <a className="pal-logo" href={href(GAME)} aria-label="Silver Palace: visão geral">
-          Silver
-          <span className="pal-logo-mark" aria-hidden />
-          Palace
-        </a>
-        <nav className="pal-nav" aria-label="Silver Palace">
-          {TABS.map((t) => (
-            <a key={t.id} href={t.to} aria-current={tab === t.id ? 'page' : undefined}>
-              {t.label}
-            </a>
-          ))}
+        <nav className="pal-crest" aria-label="Silver Palace">
+          <ul className="pal-nav left">
+            {TABS.slice(0, 2).map((t) => (
+              <li key={t.id}>
+                <a href={t.to} aria-current={tab === t.id ? 'page' : undefined}>
+                  {t.label}
+                </a>
+              </li>
+            ))}
+          </ul>
+          <a className="pal-logo" href={href(GAME)} aria-label="Silver Palace: visão geral">
+            <span className="pal-logo-mark" aria-hidden />
+            <span className="pal-logo-word">Silver Palace</span>
+            <small aria-hidden>Edição do beta</small>
+          </a>
+          <ul className="pal-nav right">
+            {TABS.slice(2).map((t) => (
+              <li key={t.id}>
+                <a href={t.to} aria-current={tab === t.id ? 'page' : undefined}>
+                  {t.label}
+                </a>
+              </li>
+            ))}
+            <li>
+              <a className="pal-back" href="#/">
+                Todos os jogos
+              </a>
+            </li>
+          </ul>
         </nav>
       </header>
       <main className="pal-main">{page}</main>
@@ -135,6 +148,16 @@ function Avatar({ c, size = 56 }: { c: SpCharacter; size?: number }) {
 /** Losango, o ornamento do site oficial: marca atributo, item atual do menu e a melhor escolha. */
 function Diamond({ color }: { color?: string }) {
   return <span className="pal-diamond" style={color ? ({ '--c': color } as CSSProperties) : undefined} aria-hidden />
+}
+
+/** Retrato numa janela em arco, como as do palácio: a arte de corpo inteiro, cortada no busto. */
+function Arch({ c }: { c: SpCharacter }) {
+  const [broken, setBroken] = useState(false)
+  return (
+    <span className="pal-arch" aria-hidden>
+      {broken ? <b>{plainName(c)[0]}</b> : <img src={artOf(c.slug)} alt="" loading="lazy" decoding="async" onError={() => setBroken(true)} />}
+    </span>
+  )
 }
 
 /** Etiqueta creme com losangos nas pontas, como "The Raven's Claws" no site oficial. */
@@ -251,6 +274,9 @@ function Overview() {
   return (
     <>
       <section className="pal-hero" aria-labelledby="pal-hero-title">
+        <div className="pal-hero-art" aria-hidden>
+          <img src={artOf('munin')} alt="" decoding="async" />
+        </div>
         <div className="pal-hero-text">
           <EchoTitle id="pal-hero-title" text="Silver Palace" className="pal-wordmark" />
           <p className="pal-lead">
@@ -266,10 +292,6 @@ function Overview() {
             </a>
           </div>
         </div>
-        <div className="pal-hero-art" aria-hidden>
-          <span className="pal-reticle" />
-          <img src={artOf('munin')} alt="" decoding="async" />
-        </div>
       </section>
 
       <BetaNote />
@@ -278,8 +300,8 @@ function Overview() {
         <ul className="pal-roster">
           {roster.map((c) => (
             <li key={c.slug}>
-              <a href={href(GAME, 'personagens', c.slug)}>
-                <Avatar c={c} size={64} />
+              <a href={href(GAME, 'personagens', c.slug)} style={attrStyle(c.attribute)}>
+                <Arch c={c} />
                 <span>{c.name}</span>
               </a>
             </li>
@@ -398,7 +420,7 @@ function CharacterList() {
 function CharCard({ c }: { c: SpCharacter }) {
   return (
     <a className="pal-card" href={href(GAME, 'personagens', c.slug)} style={attrStyle(c.attribute)}>
-      <Avatar c={c} size={60} />
+      <Arch c={c} />
       <span className="pal-card-text">
         <b>{c.name}</b>
         <i>{c.epithet}</i>
@@ -672,21 +694,24 @@ function PairList({ pairs, bad }: { pairs: { slug: string; why: string }[]; bad?
 
 /* ------------------------------------------------------------------ guias */
 
+/** Os guias como o sumário de um livro: capítulo em algarismo romano, título, pontilhado até o tempo de leitura. */
 function GuideRows() {
   return (
-    <ul className="pal-guides">
-      {GUIDES.map((g) => (
+    <ol className="pal-guides">
+      {GUIDES.map((g, i) => (
         <li key={g.slug}>
           <a href={href(GAME, 'guias', g.slug)}>
+            <span className="pal-guides-n" aria-hidden>
+              {ROMAN[i]}
+            </span>
             <b>{g.title}</b>
-            <span>{g.summary}</span>
-            <small>
-              {g.tag}, {g.minutes} min de leitura
-            </small>
+            <span className="pal-guides-dots" aria-hidden />
+            <small>{g.minutes} min</small>
+            <span className="pal-guides-sum">{g.summary}</span>
           </a>
         </li>
       ))}
-    </ul>
+    </ol>
   )
 }
 

@@ -89,25 +89,35 @@ export default function EndfieldSection({ path }: { path: string[] }) {
 
   return (
     <div className="ef">
-      <header className="ef-top">
-        <a className="ef-back" href="#/">
-          <svg viewBox="0 0 16 16" aria-hidden>
-            <path d="M10 3 5 8l5 5" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="square" />
-          </svg>
-          Todos os jogos
-        </a>
+      {/* barra lateral de terminal, como o menu do site oficial: o nome, o menu numerado e o estado do sistema */}
+      <header className="ef-side">
         <a className="ef-logo" href={href(GAME)} aria-label="Arknights: Endfield, visão geral">
           <small>Arknights</small>
           <span>Endfield</span>
         </a>
         <nav className="ef-nav" aria-label="Endfield">
-          {TABS.map((t) => (
+          {TABS.map((t, i) => (
             <a key={t.id} href={t.to} aria-current={tab === t.id ? 'page' : undefined}>
+              <i aria-hidden>{pad(i + 1)}</i>
               {t.label}
             </a>
           ))}
         </nav>
+        <dl className="ef-status" aria-label="Estado">
+          <div>
+            <dt>Versão</dt>
+            <dd>{CURRENT_VERSION}</dd>
+          </div>
+          <div>
+            <dt>Operadores</dt>
+            <dd>{OPERATORS.length}</dd>
+          </div>
+        </dl>
+        <a className="ef-back" href="#/">
+          ← Todos os jogos
+        </a>
       </header>
+      <div className="ef-body">
       <main className="ef-main">{page}</main>
       <footer className="ef-foot">
         <p>
@@ -122,6 +132,7 @@ export default function EndfieldSection({ path }: { path: string[] }) {
           . Arknights: Endfield é da GRYPHLINE e da Hypergryph; este é um projeto de fã, sem afiliação.
         </p>
       </footer>
+      </div>
     </div>
   )
 }
