@@ -7,3 +7,7 @@
 # Arte do jogo (nomes fixos): um dia em cache e, depois disso, mostra a cópia guardada enquanto confere se mudou
 /zzz/*
   Cache-Control: public, max-age=86400, stale-while-revalidate=604800
+
+# Arte de Silver Palace (nomes fixos): mesma regra da arte do ZZZ
+/silverpalace/*
+  Cache-Control: public, max-age=86400, stale-while-revalidate=604800

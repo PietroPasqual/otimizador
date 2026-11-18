@@ -1,14 +1,25 @@
 import { type CSSProperties, type ReactNode, useEffect, useMemo, useState } from 'react'
-import { HubMark } from '../../../hub/Home'
 import { href } from '../../../hub/route'
 import { CHARACTER_BY_SLUG, CHARACTERS, type GearPick, type SpCharacter } from '../characters'
 import { EPIPHANIES, type GearInfo, IMPLEMENTS } from '../gear'
 import { GUIDE_BY_SLUG, GUIDES, type Guide } from '../guides'
 import { CHARACTER_LINKS, type ExternalLink, ROSTER_LINKS } from '../links'
 import { type Attribute, ATTRIBUTES, type CombatStyle, IDENTITIES, SKILL_KINDS, SOURCE, STYLES } from '../meta'
+import './silverpalace.css'
+
+/*
+ * Páginas de Silver Palace, no visual do site oficial do jogo: azul-noite com névoa prateada, títulos em serifa
+ * vitoriana prateada com o "eco" fantasma atrás, etiquetas creme em forma de cartela, losangos dourados como marcadores
+ * e avatares redondos. As classes são `pal-*` (o resto do site usa outras) e o CSS vem junto com esta parte do site.
+ */
 
 const GAME = 'silver-palace'
 const RELEASE = new Date('2026-12-14T00:00:00')
+const BASE = import.meta.env?.BASE_URL ?? '/'
+
+/** arte oficial (scripts/fetch-silverpalace-images.py): avatar redondo e arte de corpo inteiro */
+const avatarOf = (slug: string) => `${BASE}silverpalace/avatars/${slug}.webp`
+const artOf = (slug: string) => `${BASE}silverpalace/art/${slug}.webp`
 
 type Tab = 'inicio' | 'personagens' | 'guias'
 
@@ -19,6 +30,11 @@ const TABS: { id: Tab; label: string; to: string }[] = [
 ]
 
 const attrStyle = (a: Attribute) => ({ '--attr': ATTRIBUTES[a].color }) as CSSProperties
+const plainName = (c: SpCharacter) => c.name.replace(/"/g, '')
+const ROMAN = ['I', 'II', 'III', 'IV', 'V', 'VI', 'VII', 'VIII', 'IX', 'X']
+
+/** 5★ primeiro, depois em ordem alfabética (sem as aspas de "Cinderella") */
+const byRarityName = (a: SpCharacter, b: SpCharacter) => b.rarity - a.rarity || plainName(a).localeCompare(plainName(b))
 
 /** Silver Palace: visão geral, personagens e guias. `path` é o que vem depois de `#/silver-palace/`. */
 export default function SilverPalaceSection({ path }: { path: string[] }) {
@@ -33,7 +49,7 @@ export default function SilverPalaceSection({ path }: { path: string[] }) {
     page = <CharacterList />
   } else if (first === 'personagens' && CHARACTER_BY_SLUG[second]) {
     tab = 'personagens'
-    title = `${CHARACTER_BY_SLUG[second].name.replace(/"/g, '')} · Silver Palace`
+    title = `${plainName(CHARACTER_BY_SLUG[second])} · Silver Palace`
     page = <CharacterPage c={CHARACTER_BY_SLUG[second]} />
   } else if (first === 'guias' && !second) {
     tab = 'guias'
@@ -48,7 +64,7 @@ export default function SilverPalaceSection({ path }: { path: string[] }) {
   useEffect(() => {
     document.title = title
   }, [title])
-  // a faixa listrada do topo da página (body::before) fica prateada nas páginas do jogo
+  // o fundo azul-noite da página inteira (body) é do jogo: some quando sai da seção
   useEffect(() => {
     document.body.dataset.game = GAME
     return () => {
@@ -62,19 +78,20 @@ export default function SilverPalaceSection({ path }: { path: string[] }) {
   }, [pathKey])
 
   return (
-    <div className="hub sp">
-      <header className="hub-top sp-top">
-        <a className="hub-brand" href="#/" title="Voltar para a lista de jogos">
-          <HubMark />
-          <span className="hub-wordmark">
-            <b>Otimizador</b>
-            <small>← todos os jogos</small>
-          </span>
+    <div className="pal">
+      <header className="pal-top">
+        <a className="pal-back" href="#/">
+          <svg viewBox="0 0 16 16" aria-hidden>
+            <path d="M10 3 5 8l5 5" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" />
+          </svg>
+          Todos os jogos
         </a>
-        <a className="sp-logo" href={href(GAME)}>
-          <span>Silver</span> Palace
+        <a className="pal-logo" href={href(GAME)} aria-label="Silver Palace: visão geral">
+          Silver
+          <span className="pal-logo-mark" aria-hidden />
+          Palace
         </a>
-        <nav className="sp-tabs" aria-label="Silver Palace">
+        <nav className="pal-nav" aria-label="Silver Palace">
           {TABS.map((t) => (
             <a key={t.id} href={t.to} aria-current={tab === t.id ? 'page' : undefined}>
               {t.label}
@@ -82,13 +99,15 @@ export default function SilverPalaceSection({ path }: { path: string[] }) {
           ))}
         </nav>
       </header>
-      <main className="hub-main sp-main">{page}</main>
-      <footer className="hub-foot">
-        Dados do beta fechado "Dichotomy" (2026), resumidos e traduzidos do{' '}
-        <a href={`${SOURCE.url}/guides`} target="_blank" rel="noreferrer">
-          {SOURCE.name}
-        </a>{' '}
-        e conferidos em {SOURCE.checked}. O jogo ainda não saiu: kits e números podem mudar. Silver Palace é da Elementa; este é um projeto de fã, sem afiliação.
+      <main className="pal-main">{page}</main>
+      <footer className="pal-foot">
+        <p>
+          Dados do beta fechado "Dichotomy" (2026), resumidos e traduzidos do{' '}
+          <a href={`${SOURCE.url}/guides`} target="_blank" rel="noreferrer">
+            {SOURCE.name}
+          </a>{' '}
+          e conferidos em {SOURCE.checked}. Arte dos personagens do site oficial. Silver Palace é da Elementa; este é um projeto de fã, sem afiliação.
+        </p>
       </footer>
     </div>
   )
@@ -96,90 +115,100 @@ export default function SilverPalaceSection({ path }: { path: string[] }) {
 
 /* ------------------------------------------------------------------ peças comuns */
 
-function Portrait({ c, size = 'm' }: { c: SpCharacter; size?: 's' | 'm' | 'l' }) {
-  const initials = c.name
-    .replace(/"/g, '')
+/** Avatar redondo com o anel na cor do atributo; sem imagem, ficam as iniciais. */
+function Avatar({ c, size = 56 }: { c: SpCharacter; size?: number }) {
+  const [broken, setBroken] = useState(false)
+  const initials = plainName(c)
     .split(/\s+/)
     .map((w) => w[0])
     .join('')
     .slice(0, 2)
   return (
-    <span className={`sp-portrait sp-portrait-${size} r${c.rarity}`} style={attrStyle(c.attribute)} aria-hidden>
-      <b>{initials}</b>
-      <i>{'★'.repeat(c.rarity)}</i>
+    <span className="pal-avatar" style={{ ...attrStyle(c.attribute), width: size, height: size }} aria-hidden>
+      {broken ? <b>{initials}</b> : <img src={avatarOf(c.slug)} alt="" width={size} height={size} loading="lazy" decoding="async" onError={() => setBroken(true)} />}
     </span>
   )
 }
 
-function AttrChip({ a }: { a: Attribute }) {
+/** Losango, o ornamento do site oficial: marca atributo, item atual do menu e a melhor escolha. */
+function Diamond({ color }: { color?: string }) {
+  return <span className="pal-diamond" style={color ? ({ '--c': color } as CSSProperties) : undefined} aria-hidden />
+}
+
+/** Etiqueta creme com losangos nas pontas, como "The Raven's Claws" no site oficial. */
+function Cartouche({ children }: { children: ReactNode }) {
+  return <span className="pal-cartouche">{children}</span>
+}
+
+function Stars({ n }: { n: 4 | 5 }) {
   return (
-    <span className="sp-chip sp-attr" style={attrStyle(a)} title={`${a}: ${ATTRIBUTES[a].label}`}>
-      <span className="sp-dot" aria-hidden />
-      {a}
+    <span className={`pal-stars r${n}`} aria-label={`${n} estrelas`}>
+      {'★'.repeat(n)}
     </span>
   )
 }
 
-function StyleChip({ s }: { s: CombatStyle }) {
+/**
+ * Título em serifa prateada com o eco fantasma atrás, como os nomes no site oficial (só nos títulos principais).
+ * `--len` é o tamanho da palavra mais longa: o CSS usa para o nome caber na largura sem quebrar no meio da palavra.
+ */
+function EchoTitle({ text, id, className = '' }: { text: string; id?: string; className?: string }) {
+  const longest = Math.max(...text.split(/\s+/).map((w) => w.length))
   return (
-    <span className="sp-chip" title={`${s}: ${STYLES[s].text}`}>
-      {STYLES[s].label}
-    </span>
+    <h1 id={id} className={`pal-title ${className}`} data-echo={text} style={{ '--len': longest } as CSSProperties}>
+      <span>{text}</span>
+    </h1>
   )
 }
 
-function CharCard({ c }: { c: SpCharacter }) {
+function BetaNote() {
   return (
-    <a className="sp-card" href={href(GAME, 'personagens', c.slug)} style={attrStyle(c.attribute)}>
-      <Portrait c={c} />
-      <span className="sp-card-text">
-        <b>{c.name}</b>
-        <small>{c.epithet}</small>
-        <span className="sp-card-tags">
-          <AttrChip a={c.attribute} />
-          <StyleChip s={c.style} />
-        </span>
-      </span>
-    </a>
-  )
-}
-
-function PageHead({ kicker, title, children }: { kicker: string; title: string; children?: ReactNode }) {
-  return (
-    <section className="hub-hero sp-head">
-      <p className="hub-kicker">{kicker}</p>
-      <h1>{title}</h1>
-      {children}
-    </section>
-  )
-}
-
-/** Aviso de que tudo vem dos betas fechados: o jogo ainda não saiu. */
-function BetaNotice({ compact }: { compact?: boolean }) {
-  return (
-    <aside className={`sp-beta${compact ? ' compact' : ''}`} role="note" aria-label="Aviso sobre os dados">
-      <b>Dados do beta</b>
-      <span>
-        Tudo nestas páginas vem dos testes fechados de 2026, principalmente o beta "Dichotomy" (julho a agosto). Habilidades, números, sets e até personagens podem mudar
-        no lançamento de 14/12/2026.
-      </span>
+    <aside className="pal-note" role="note" aria-label="Aviso sobre os dados">
+      <Cartouche>Dados do beta</Cartouche>
+      <p>
+        Tudo aqui vem dos testes fechados de 2026, principalmente o beta "Dichotomy" (julho a agosto). Habilidades, números, sets e até personagens podem mudar no lançamento,
+        em 14/12/2026.
+      </p>
     </aside>
   )
 }
 
 function LinkList({ links }: { links: ExternalLink[] }) {
   return (
-    <ul className="sp-links">
+    <ul className="pal-links">
       {links.map((l) => (
         <li key={l.url}>
           <a href={l.url} target="_blank" rel="noreferrer">
             <b>{l.site}</b>
-            <small>{l.what}</small>
-            <span aria-hidden>↗</span>
+            <span>{l.what}</span>
+            <svg viewBox="0 0 16 16" aria-hidden>
+              <path d="M6 3h7v7M13 3 4 12" fill="none" stroke="currentColor" strokeWidth="1.4" strokeLinecap="round" strokeLinejoin="round" />
+            </svg>
           </a>
         </li>
       ))}
     </ul>
+  )
+}
+
+function Section({ id, title, intro, children }: { id: string; title: string; intro?: ReactNode; children: ReactNode }) {
+  return (
+    <section className="pal-section" aria-labelledby={id}>
+      <h2 id={id} className="pal-h2">
+        {title}
+      </h2>
+      {intro && <p className="pal-intro">{intro}</p>}
+      {children}
+    </section>
+  )
+}
+
+function AttrTag({ a }: { a: Attribute }) {
+  return (
+    <span className="pal-attr" title={`${a}: ${ATTRIBUTES[a].label}`}>
+      <Diamond color={ATTRIBUTES[a].color} />
+      {a}
+    </span>
   )
 }
 
@@ -194,73 +223,71 @@ function Overview() {
   const roster = [...CHARACTERS].sort(byRarityName)
   return (
     <>
-      <section className="sp-hero">
-        <div>
-          <p className="hub-kicker">Guia em português</p>
-          <h1>Silver Palace</h1>
-          <p>
-            RPG de ação gacha da Elementa, numa Silvernia vitoriana movida a Silverium. Aqui estão as fichas dos 15 personagens do beta e os sistemas explicados:
-            ressonância, montagem de time, equipamentos e gacha.
+      <section className="pal-hero" aria-labelledby="pal-hero-title">
+        <div className="pal-hero-text">
+          <EchoTitle id="pal-hero-title" text="Silver Palace" className="pal-wordmark" />
+          <p className="pal-lead">
+            Um RPG de ação da Elementa numa Silvernia vitoriana movida a Silverium. Aqui você encontra a ficha de cada um dos 15 personagens do beta e os sistemas do jogo
+            explicados em português.
           </p>
-          <div className="sp-cta">
-            <a className="sp-btn primary" href={href(GAME, 'personagens')}>
-              Ver personagens
+          <div className="pal-actions">
+            <a className="pal-btn primary" href={href(GAME, 'personagens')}>
+              Ver os personagens
             </a>
-            <a className="sp-btn" href={href(GAME, 'guias', 'visao-geral')}>
+            <a className="pal-btn" href={href(GAME, 'guias', 'visao-geral')}>
               Começar pelo básico
             </a>
           </div>
+          <p className="pal-release">
+            Lança em <b>14 de dezembro de 2026</b> para PC, PS5, iOS e Android.
+            {days > 0 ? ` Faltam ${days} ${days === 1 ? 'dia' : 'dias'}.` : ''}
+          </p>
         </div>
-        <dl className="sp-release">
-          <div>
-            <dt>Lançamento</dt>
-            <dd>14/12/2026</dd>
-          </div>
-          <div>
-            <dt>{days > 0 ? 'Faltam' : 'Status'}</dt>
-            <dd>{days > 0 ? `${days} ${days === 1 ? 'dia' : 'dias'}` : 'Lançado'}</dd>
-          </div>
-          <div>
-            <dt>Plataformas</dt>
-            <dd>PC, PS5, iOS, Android</dd>
-          </div>
-        </dl>
+        <div className="pal-hero-art" aria-hidden>
+          <span className="pal-reticle" />
+          <img src={artOf('munin')} alt="" decoding="async" />
+        </div>
       </section>
 
-      <BetaNotice />
+      <BetaNote />
 
-      <section className="sp-block" aria-labelledby="sp-top">
-        <div className="sp-block-head">
-          <h2 id="sp-top">Personagens</h2>
-          <a href={href(GAME, 'personagens')}>Filtrar por atributo e estilo →</a>
-        </div>
-        <ul className="sp-grid">
+      <Section id="pal-roster" title="Personagens" intro="Escolha alguém para abrir a ficha: kit, rotação, equipamento e parceiros.">
+        <ul className="pal-roster">
           {roster.map((c) => (
             <li key={c.slug}>
-              <CharCard c={c} />
+              <a href={href(GAME, 'personagens', c.slug)}>
+                <Avatar c={c} size={64} />
+                <span>{c.name}</span>
+              </a>
             </li>
           ))}
         </ul>
-      </section>
+      </Section>
 
-      <section className="sp-block" aria-labelledby="sp-attrs">
-        <div className="sp-block-head">
-          <h2 id="sp-attrs">Elenco por atributo</h2>
-          <a href={href(GAME, 'guias', 'ressonancia')}>Como funciona a ressonância →</a>
-        </div>
-        <ul className="sp-attr-grid">
+      <Section
+        id="pal-attrs"
+        title="Atributos e ressonância"
+        intro={
+          <>
+            Cada atributo enche o próprio medidor no inimigo e dispara um efeito quando ele completa.{' '}
+            <a href={href(GAME, 'guias', 'ressonancia')}>Como funciona a ressonância</a>
+          </>
+        }
+      >
+        <ul className="pal-attrs">
           {(Object.keys(ATTRIBUTES) as Attribute[]).map((a) => {
             const members = CHARACTERS.filter((c) => c.attribute === a)
             return (
               <li key={a} style={attrStyle(a)}>
-                <p className="sp-attr-name">
-                  <span className="sp-dot" aria-hidden />
-                  <b>{a}</b> <small>{ATTRIBUTES[a].label}</small>
+                <p className="pal-attrs-name">
+                  <Diamond color={ATTRIBUTES[a].color} />
+                  <b>{a}</b>
+                  <span>{ATTRIBUTES[a].label}</span>
                 </p>
-                <p className="sp-attr-effect">
-                  <b>{ATTRIBUTES[a].effect}</b>: {ATTRIBUTES[a].effectText}
+                <p className="pal-attrs-effect">
+                  <i>{ATTRIBUTES[a].effect}.</i> {ATTRIBUTES[a].effectText}
                 </p>
-                <p className="sp-attr-members">
+                <p className="pal-attrs-who">
                   {members.length
                     ? members.map((c, i) => (
                         <span key={c.slug}>
@@ -268,49 +295,40 @@ function Overview() {
                           <a href={href(GAME, 'personagens', c.slug)}>{c.name}</a>
                         </span>
                       ))
-                    : 'Nenhum personagem jogável ainda'}
+                    : 'Ainda sem personagem jogável.'}
                 </p>
               </li>
             )
           })}
         </ul>
-      </section>
+      </Section>
 
-      <section className="sp-block" aria-labelledby="sp-guides">
-        <div className="sp-block-head">
-          <h2 id="sp-guides">Guias</h2>
-          <a href={href(GAME, 'guias')}>Todos os guias →</a>
-        </div>
-        <GuideCards />
-      </section>
+      <Section id="pal-guides" title="Guias">
+        <GuideRows />
+      </Section>
     </>
   )
 }
 
 /* ------------------------------------------------------------------ lista de personagens */
 
-/** 5★ primeiro, depois em ordem alfabética (sem aspas no nome) */
-const byRarityName = (a: SpCharacter, b: SpCharacter) => b.rarity - a.rarity || a.name.replace(/"/g, '').localeCompare(b.name.replace(/"/g, ''))
-
 type Filter = { attr: Attribute | null; style: CombatStyle | null; rarity: 4 | 5 | null }
 
 function CharacterList() {
   const [f, setF] = useState<Filter>({ attr: null, style: null, rarity: null })
   const list = useMemo(
-    () =>
-      CHARACTERS.filter((c) => (!f.attr || c.attribute === f.attr) && (!f.style || c.style === f.style) && (!f.rarity || c.rarity === f.rarity)).sort(
-        byRarityName,
-      ),
+    () => CHARACTERS.filter((c) => (!f.attr || c.attribute === f.attr) && (!f.style || c.style === f.style) && (!f.rarity || c.rarity === f.rarity)).sort(byRarityName),
     [f],
   )
   const attrs = (Object.keys(ATTRIBUTES) as Attribute[]).filter((a) => CHARACTERS.some((c) => c.attribute === a))
   return (
     <>
-      <PageHead kicker="Silver Palace" title="Personagens">
-        <p>Os 15 personagens jogáveis do beta. Abra uma ficha para ver o kit, a rotação, o melhor equipamento e os parceiros.</p>
-      </PageHead>
-      <BetaNotice />
-      <div className="sp-filters" role="group" aria-label="Filtros">
+      <header className="pal-pagehead">
+        <EchoTitle text="Personagens" />
+        <p className="pal-lead">Os 15 personagens jogáveis do beta. Abra uma ficha para ver o kit, a rotação, o melhor equipamento e com quem cada um combina.</p>
+      </header>
+      <BetaNote />
+      <div className="pal-filters" role="group" aria-label="Filtros">
         <FilterRow label="Atributo" value={f.attr} options={attrs.map((a) => [a, a])} onChange={(attr) => setF({ ...f, attr })} />
         <FilterRow
           label="Estilo"
@@ -322,17 +340,17 @@ function CharacterList() {
           label="Raridade"
           value={f.rarity}
           options={[
-            [5, '5★'],
-            [4, '4★'],
+            [5, '5 estrelas'],
+            [4, '4 estrelas'],
           ]}
           onChange={(rarity) => setF({ ...f, rarity })}
         />
       </div>
-      <p className="sp-count" aria-live="polite">
+      <p className="pal-count" aria-live="polite">
         {list.length} {list.length === 1 ? 'personagem' : 'personagens'}
       </p>
       {list.length ? (
-        <ul className="sp-grid">
+        <ul className="pal-cards">
           {list.map((c) => (
             <li key={c.slug}>
               <CharCard c={c} />
@@ -340,26 +358,40 @@ function CharacterList() {
           ))}
         </ul>
       ) : (
-        <p className="sp-empty">
+        <p className="pal-empty">
           Nenhum personagem com esses filtros.{' '}
-          <button type="button" className="linkish" onClick={() => setF({ attr: null, style: null, rarity: null })}>
+          <button type="button" onClick={() => setF({ attr: null, style: null, rarity: null })}>
             Limpar filtros
           </button>
         </p>
       )}
-      <section className="sp-block sp-more" aria-labelledby="sp-roster-links">
-        <div className="sp-block-head">
-          <h2 id="sp-roster-links">Outras páginas sobre o elenco</h2>
-        </div>
+      <Section id="pal-more" title="Outras páginas sobre o elenco">
         <LinkList links={ROSTER_LINKS} />
-      </section>
+      </Section>
     </>
+  )
+}
+
+function CharCard({ c }: { c: SpCharacter }) {
+  return (
+    <a className="pal-card" href={href(GAME, 'personagens', c.slug)} style={attrStyle(c.attribute)}>
+      <Avatar c={c} size={60} />
+      <span className="pal-card-text">
+        <b>{c.name}</b>
+        <i>{c.epithet}</i>
+        <span className="pal-card-meta">
+          <Stars n={c.rarity} />
+          <AttrTag a={c.attribute} />
+          <span>{STYLES[c.style].label}</span>
+        </span>
+      </span>
+    </a>
   )
 }
 
 function FilterRow<T extends string | number>({ label, value, options, onChange }: { label: string; value: T | null; options: [T, string][]; onChange: (v: T | null) => void }) {
   return (
-    <div className="sp-filter">
+    <div className="pal-filter">
       <span>{label}</span>
       <div>
         <button type="button" aria-pressed={value === null} onClick={() => onChange(null)}>
@@ -383,111 +415,112 @@ function CharacterPage({ c }: { c: SpCharacter }) {
   const next = CHARACTERS[(idx + 1) % CHARACTERS.length]
   const twin = c.sameKitAs ? CHARACTER_BY_SLUG[c.sameKitAs] : CHARACTERS.find((o) => o.sameKitAs === c.slug)
   return (
-    <article className="sp-char" style={attrStyle(c.attribute)}>
-      <nav className="sp-crumbs" aria-label="Caminho">
-        <a href={href(GAME)}>Silver Palace</a> / <a href={href(GAME, 'personagens')}>Personagens</a> / <span>{c.name}</span>
+    <article className="pal-char" style={attrStyle(c.attribute)}>
+      <nav className="pal-crumbs" aria-label="Caminho">
+        <a href={href(GAME, 'personagens')}>Personagens</a>
+        <span aria-hidden>/</span>
+        <span aria-current="page">{c.name}</span>
       </nav>
 
-      <header className="sp-char-head">
-        <Portrait c={c} size="l" />
-        <div className="sp-char-id">
-          <p className="hub-kicker">
-            {c.role} · {c.faction}
-          </p>
-          <h1>{c.name}</h1>
-          <p className="sp-epithet">{c.epithet}</p>
-          <p className="sp-card-tags">
-            <span className="sp-chip">{'★'.repeat(c.rarity)}</span>
-            <AttrChip a={c.attribute} />
-            <StyleChip s={c.style} />
-            <span className="sp-chip" title={IDENTITIES[c.identity].text}>
-              {IDENTITIES[c.identity].label}
-            </span>
-            <span className="sp-chip">{c.weapon}</span>
-          </p>
+      <header className="pal-dossier">
+        <div className="pal-dossier-art" aria-hidden>
+          <span className="pal-reticle" />
+          <img src={artOf(c.slug)} alt="" decoding="async" />
         </div>
-        <div className="sp-verdict">
-          <p>Resumo</p>
-          <p>{c.verdict}</p>
+        <div className="pal-dossier-text">
+          <p className="pal-role">
+            {c.role}, {c.faction}
+          </p>
+          <EchoTitle text={c.name} className="pal-name" />
+          <Cartouche>{c.epithet}</Cartouche>
+          <p className="pal-tags">
+            <Stars n={c.rarity} />
+            <AttrTag a={c.attribute} />
+            <span title={STYLES[c.style].text}>{STYLES[c.style].label}</span>
+            <span title={IDENTITIES[c.identity].text}>{IDENTITIES[c.identity].label}</span>
+            <span>{c.weapon}</span>
+          </p>
+          <p className="pal-verdict">{c.verdict}</p>
+          <dl className="pal-facts">
+            <div>
+              <dt>HP no nível 80</dt>
+              <dd>{c.stats.hp.toLocaleString('pt-BR')}</dd>
+            </div>
+            <div>
+              <dt>ATK</dt>
+              <dd>{c.stats.atk.toLocaleString('pt-BR')}</dd>
+            </div>
+            <div>
+              <dt>DEF</dt>
+              <dd>{c.stats.def.toLocaleString('pt-BR')}</dd>
+            </div>
+            <div>
+              <dt>Dificuldade</dt>
+              <dd>{c.difficulty}</dd>
+            </div>
+            <div>
+              <dt>Em campo</dt>
+              <dd>{c.fieldTime}</dd>
+            </div>
+          </dl>
         </div>
       </header>
 
-      <BetaNotice compact />
+      <BetaNote />
 
       {twin && (
-        <p className="sp-note">
-          {c.name} e <a href={href(GAME, 'personagens', twin.slug)}>{twin.name}</a> são as duas versões do Detetive: mesmo kit e mesmos stats base, com multiplicadores
-          diferentes. Você escolhe uma no início do jogo.
+        <p className="pal-aside">
+          {c.name} e <a href={href(GAME, 'personagens', twin.slug)}>{twin.name}</a> são as duas versões do Detetive: mesmo kit e mesmos stats base, com multiplicadores diferentes.
+          Você escolhe uma no início do jogo.
         </p>
       )}
 
-      <dl className="sp-facts">
-        <div>
-          <dt>HP (nv. 80)</dt>
-          <dd>{c.stats.hp.toLocaleString('pt-BR')}</dd>
-        </div>
-        <div>
-          <dt>ATK (nv. 80)</dt>
-          <dd>{c.stats.atk.toLocaleString('pt-BR')}</dd>
-        </div>
-        <div>
-          <dt>DEF (nv. 80)</dt>
-          <dd>{c.stats.def.toLocaleString('pt-BR')}</dd>
-        </div>
-        <div>
-          <dt>Dificuldade</dt>
-          <dd>{c.difficulty}</dd>
-        </div>
-        <div>
-          <dt>Tempo em campo</dt>
-          <dd>{c.fieldTime}</dd>
-        </div>
-        <div className="wide">
-          <dt>Recurso</dt>
-          <dd>{c.resource}</dd>
-        </div>
-      </dl>
-
-      <section className="sp-sec" aria-labelledby="sec-play">
-        <h2 id="sec-play">Como jogar</h2>
-        <p>{c.howTo}</p>
-        <ol className="sp-steps">
-          {c.rotation.map(([what, why]) => (
+      <Section id="sec-play" title="Como jogar" intro={c.howTo}>
+        <p className="pal-resource">
+          Recurso: <b>{c.resource}</b>
+        </p>
+        <ol className="pal-steps">
+          {c.rotation.map(([what, why], i) => (
             <li key={what}>
+              <span className="pal-numeral" aria-hidden>
+                {ROMAN[i]}
+              </span>
               <b>{what}</b>
               <span>{why}</span>
             </li>
           ))}
         </ol>
-      </section>
+      </Section>
 
-      <section className="sp-sec" aria-labelledby="sec-skills">
-        <h2 id="sec-skills">Habilidades</h2>
-        <ul className="sp-skills">
+      <Section id="sec-skills" title="Habilidades">
+        <ul className="pal-skills">
           {c.skills.map((s) => (
             <li key={s.name}>
-              <p className="sp-skill-kind">{SKILL_KINDS[s.kind]}</p>
+              <p className="pal-skill-kind">{SKILL_KINDS[s.kind]}</p>
               <h3>{s.name}</h3>
               <p>{s.text}</p>
             </li>
           ))}
         </ul>
-      </section>
+      </Section>
 
-      <section className="sp-sec" aria-labelledby="sec-build">
-        <h2 id="sec-build">Build</h2>
-        <p className="sp-sub">
-          Implementos e Epifania têm stats fixos: a escolha do set é feita uma vez. <a href={href(GAME, 'guias', 'equipamentos')}>Como funciona o equipamento →</a>
-        </p>
-        <div className="sp-build">
-          <GearColumn title="Implementos (4 peças)" picks={c.implementsPicks} table={IMPLEMENTS} />
-          <GearColumn title="Epifania" picks={c.epiphanyPicks} table={EPIPHANIES} />
+      <Section
+        id="sec-build"
+        title="Build"
+        intro={
+          <>
+            Implementos e Epifania têm stats fixos, então o set é escolhido uma vez. <a href={href(GAME, 'guias', 'equipamentos')}>Como funciona o equipamento</a>
+          </>
+        }
+      >
+        <div className="pal-build">
+          <GearColumn title="Implementos" note="set de 4 peças" picks={c.implementsPicks} table={IMPLEMENTS} />
+          <GearColumn title="Epifania" note="uma por personagem" picks={c.epiphanyPicks} table={EPIPHANIES} />
         </div>
-      </section>
+      </Section>
 
-      <section className="sp-sec" aria-labelledby="sec-team">
-        <h2 id="sec-team">No time</h2>
-        <div className="sp-pros">
+      <Section id="sec-team" title="No time">
+        <div className="pal-pros">
           <div>
             <h3>Pontos fortes</h3>
             <ul>
@@ -505,74 +538,85 @@ function CharacterPage({ c }: { c: SpCharacter }) {
             </ul>
           </div>
         </div>
-        <h3 className="sp-h3">Melhores parceiros</h3>
+        <h3 className="pal-h3">Combina bem com</h3>
         <PairList pairs={c.partners} />
         {c.avoid?.length ? (
           <>
-            <h3 className="sp-h3">Combinam mal</h3>
+            <h3 className="pal-h3">Combina mal com</h3>
             <PairList pairs={c.avoid} bad />
           </>
         ) : null}
-      </section>
+      </Section>
 
-      <section className="sp-sec" aria-labelledby="sec-psy">
-        <h2 id="sec-psy">Psyches</h2>
-        <p className="sp-sub">As seis melhorias desbloqueadas com cópias do personagem.</p>
-        <ol className="sp-psy">
-          {c.psyches.map(([name, text]) => (
+      <Section id="sec-psy" title="Psyches" intro="As seis melhorias desbloqueadas com cópias do personagem, na ordem.">
+        <ol className="pal-psy">
+          {c.psyches.map(([name, text], i) => (
             <li key={name}>
+              <span className="pal-numeral" aria-hidden>
+                {ROMAN[i]}
+              </span>
               <b>{name}</b>
               <span>{text}</span>
             </li>
           ))}
         </ol>
-      </section>
+      </Section>
 
-      <section className="sp-sec" aria-labelledby="sec-about">
-        <h2 id="sec-about">Quem é</h2>
-        <p>{c.about}</p>
-      </section>
+      <Section id="sec-about" title="Quem é">
+        <p className="pal-about">{c.about}</p>
+      </Section>
 
-      <section className="sp-sec" aria-labelledby="sec-links">
-        <h2 id="sec-links">Outras páginas sobre {c.name}</h2>
-        <p className="sp-sub">Sites de guias em inglês. Todos usam dados dos betas fechados, e às vezes discordam entre si: confira a data de cada página.</p>
+      <Section
+        id="sec-links"
+        title={`Outras páginas sobre ${c.name}`}
+        intro="Sites de guias em inglês. Todos usam dados dos betas fechados e às vezes discordam entre si, então confira a data de cada página."
+      >
         <LinkList links={CHARACTER_LINKS[c.slug] ?? []} />
-      </section>
+      </Section>
 
-      <nav className="sp-pager" aria-label="Outros personagens">
+      <nav className="pal-pager" aria-label="Outros personagens">
         <a href={href(GAME, 'personagens', prev.slug)}>
-          <small>← Anterior</small>
-          <b>{prev.name}</b>
+          <Avatar c={prev} size={44} />
+          <span>
+            <small>Anterior</small>
+            <b>{prev.name}</b>
+          </span>
         </a>
         <a href={href(GAME, 'personagens', next.slug)}>
-          <small>Próximo →</small>
-          <b>{next.name}</b>
+          <span>
+            <small>Próximo</small>
+            <b>{next.name}</b>
+          </span>
+          <Avatar c={next} size={44} />
         </a>
       </nav>
     </article>
   )
 }
 
-function GearColumn({ title, picks, table }: { title: string; picks: GearPick[]; table: Record<string, GearInfo> }) {
+function GearColumn({ title, note, picks, table }: { title: string; note: string; picks: GearPick[]; table: Record<string, GearInfo> }) {
   return (
-    <div className="sp-gear">
-      <h3>{title}</h3>
+    <div className="pal-gear">
+      <h3>
+        {title} <span>{note}</span>
+      </h3>
       <ul>
         {picks.map((p) => {
           const info = table[p.name]
           return (
             <li key={p.name} className={p.best ? 'best' : undefined}>
-              <p className="sp-gear-name">
-                <span className="sp-chip">{p.best ? 'Melhor' : 'Alternativa'}</span>
+              <p className="pal-gear-name">
+                {p.best && <Diamond color="var(--pal-gilt)" />}
                 <b>{p.name}</b>
-                {info?.level ? <small>nv. {info.level}</small> : null}
+                {p.best ? <em>Melhor escolha</em> : <em>Alternativa</em>}
+                {info?.level ? <small>nível {info.level}</small> : null}
               </p>
               {info && (
-                <p className="sp-gear-effect">
-                  <i>{info.main}.</i> {info.effect}
+                <p className="pal-gear-effect">
+                  <span>{info.main}.</span> {info.effect}
                 </p>
               )}
-              <p className="sp-gear-why">{p.why}</p>
+              <p className="pal-gear-why">{p.why}</p>
             </li>
           )
         })}
@@ -583,17 +627,17 @@ function GearColumn({ title, picks, table }: { title: string; picks: GearPick[];
 
 function PairList({ pairs, bad }: { pairs: { slug: string; why: string }[]; bad?: boolean }) {
   return (
-    <ul className={`sp-pairs${bad ? ' bad' : ''}`}>
+    <ul className={`pal-pairs${bad ? ' bad' : ''}`}>
       {pairs.map((p) => {
         const o = CHARACTER_BY_SLUG[p.slug]
         if (!o) return null
         return (
           <li key={p.slug}>
-            <a href={href(GAME, 'personagens', o.slug)} style={attrStyle(o.attribute)}>
-              <Portrait c={o} size="s" />
+            <a href={href(GAME, 'personagens', o.slug)}>
+              <Avatar c={o} size={48} />
               <span>
                 <b>{o.name}</b>
-                <small>{p.why}</small>
+                <span>{p.why}</span>
               </span>
             </a>
           </li>
@@ -605,16 +649,17 @@ function PairList({ pairs, bad }: { pairs: { slug: string; why: string }[]; bad?
 
 /* ------------------------------------------------------------------ guias */
 
-function GuideCards() {
+function GuideRows() {
   return (
-    <ul className="sp-guides">
+    <ul className="pal-guides">
       {GUIDES.map((g) => (
         <li key={g.slug}>
           <a href={href(GAME, 'guias', g.slug)}>
-            <span className="sp-chip">{g.tag}</span>
             <b>{g.title}</b>
-            <small>{g.summary}</small>
-            <em>{g.minutes} min de leitura</em>
+            <span>{g.summary}</span>
+            <small>
+              {g.tag}, {g.minutes} min de leitura
+            </small>
           </a>
         </li>
       ))}
@@ -625,10 +670,11 @@ function GuideCards() {
 function GuideList() {
   return (
     <>
-      <PageHead kicker="Silver Palace" title="Guias">
-        <p>Os sistemas do jogo explicados em português, do básico ao gacha.</p>
-      </PageHead>
-      <GuideCards />
+      <header className="pal-pagehead">
+        <EchoTitle text="Guias" />
+        <p className="pal-lead">Os sistemas do jogo explicados em português, do básico ao gacha.</p>
+      </header>
+      <GuideRows />
     </>
   )
 }
@@ -637,22 +683,28 @@ function GuidePage({ g }: { g: Guide }) {
   const idx = GUIDES.indexOf(g)
   const next = GUIDES[idx + 1]
   return (
-    <article className="sp-guide">
-      <nav className="sp-crumbs" aria-label="Caminho">
-        <a href={href(GAME)}>Silver Palace</a> / <a href={href(GAME, 'guias')}>Guias</a> / <span>{g.title}</span>
+    <article className="pal-guide">
+      <nav className="pal-crumbs" aria-label="Caminho">
+        <a href={href(GAME, 'guias')}>Guias</a>
+        <span aria-hidden>/</span>
+        <span aria-current="page">{g.title}</span>
       </nav>
-      <PageHead kicker={`${g.tag} · ${g.minutes} min`} title={g.title}>
-        <p>{g.summary}</p>
-      </PageHead>
+      <header className="pal-pagehead">
+        <h1 className="pal-plain-title">{g.title}</h1>
+        <p className="pal-lead">{g.summary}</p>
+        <p className="pal-meta">
+          {g.tag}, {g.minutes} min de leitura
+        </p>
+      </header>
       {g.blocks.map((b, i) => (
-        <section key={b.h ?? i} className="sp-sec">
-          {b.h && <h2>{b.h}</h2>}
+        <section key={b.h ?? i} className="pal-block">
+          {b.h && <h2 className="pal-h2">{b.h}</h2>}
           {b.p?.map((t) => (
             <p key={t.slice(0, 40)}>{t}</p>
           ))}
           {b.table && (
-            <div className="sp-table-wrap">
-              <table className="sp-table">
+            <div className="pal-table-wrap">
+              <table className="pal-table">
                 <thead>
                   <tr>
                     {b.table.head.map((h) => (
@@ -665,7 +717,15 @@ function GuidePage({ g }: { g: Guide }) {
                 <tbody>
                   {b.table.rows.map((r) => (
                     <tr key={r.join('|')}>
-                      {r.map((cell, j) => (j === 0 ? <th key={j} scope="row">{cell}</th> : <td key={j}>{cell}</td>))}
+                      {r.map((cell, j) =>
+                        j === 0 ? (
+                          <th key={j} scope="row">
+                            {cell}
+                          </th>
+                        ) : (
+                          <td key={j}>{cell}</td>
+                        ),
+                      )}
                     </tr>
                   ))}
                 </tbody>
@@ -673,7 +733,7 @@ function GuidePage({ g }: { g: Guide }) {
             </div>
           )}
           {b.list && (
-            <ul className="sp-list">
+            <ul className="pal-list">
               {b.list.map((t) => (
                 <li key={t.slice(0, 40)}>{t}</li>
               ))}
@@ -681,27 +741,33 @@ function GuidePage({ g }: { g: Guide }) {
           )}
         </section>
       ))}
-      <p className="sp-src">
+      <p className="pal-src">
         Baseado em{' '}
         <a href={`${SOURCE.url}${g.source}`} target="_blank" rel="noreferrer">
           {SOURCE.name}
         </a>
         , resumido e traduzido.
       </p>
-      <nav className="sp-pager" aria-label="Outros guias">
+      <nav className="pal-pager" aria-label="Outros guias">
         <a href={href(GAME, 'guias')}>
-          <small>← Voltar</small>
-          <b>Todos os guias</b>
+          <span>
+            <small>Voltar</small>
+            <b>Todos os guias</b>
+          </span>
         </a>
         {next ? (
           <a href={href(GAME, 'guias', next.slug)}>
-            <small>Próximo →</small>
-            <b>{next.title}</b>
+            <span>
+              <small>Próximo guia</small>
+              <b>{next.title}</b>
+            </span>
           </a>
         ) : (
           <a href={href(GAME, 'personagens')}>
-            <small>Próximo →</small>
-            <b>Personagens</b>
+            <span>
+              <small>Próximo</small>
+              <b>Personagens</b>
+            </span>
           </a>
         )}
       </nav>
@@ -711,10 +777,11 @@ function GuidePage({ g }: { g: Guide }) {
 
 function NotFound() {
   return (
-    <PageHead kicker="Silver Palace" title="Página não encontrada">
-      <p>
+    <header className="pal-pagehead">
+      <h1 className="pal-plain-title">Página não encontrada</h1>
+      <p className="pal-lead">
         Esse endereço não existe. Volte para a <a href={href(GAME)}>visão geral</a> ou veja os <a href={href(GAME, 'personagens')}>personagens</a>.
       </p>
-    </PageHead>
+    </header>
   )
 }

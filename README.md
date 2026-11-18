@@ -1,6 +1,9 @@
-# ZZZ Optimizer
+# Helper
 
-Otimizador de builds para **Zenless Zone Zero**, inspirado no [Fribbels HSR Optimizer](https://github.com/fribbels/hsr-optimizer).
+Guias e ferramentas para jogos gacha, em português. Hoje tem Zenless Zone Zero (guia dos agentes e o otimizador de
+builds, o antigo ZZZ Optimizer) e Silver Palace (fichas dos personagens do beta e guias do jogo).
+
+O otimizador de builds para **Zenless Zone Zero** é inspirado no [Fribbels HSR Optimizer](https://github.com/fribbels/hsr-optimizer).
 Avalia a build que cada agente está usando (nota, rolls úteis, onde está o maior ganho) e encontra a combinação de
 Drive Discs que dá mais dano, sozinho ou dentro de um time em que os outros membros já têm build definida.
 
@@ -9,17 +12,22 @@ Genshin e Star Rail podem entrar como novos pacotes sem mexer no solver.
 
 ## Página inicial e jogos
 
-O site abre numa página inicial (`#/`) com um cartão por jogo cadastrado (`src/hub/games.ts`); cada cartão leva à
-página do jogo, que tem os guias e, quando existe, o otimizador. Cada jogo é uma parte separada do bundle, carregada só
+O site abre na página inicial do Helper (`#/`). A identidade dela vem do que todo gacha tem em comum: a escala de
+raridade (azul, roxo e dourado) e a tela de resultado de uma tiragem de 10. A tiragem mistura personagens de todos os
+jogos (`src/hub/roster.ts` e `src/hub/pull.ts`; o teste `roster.test.ts` confere o elenco com os dados de cada jogo), e
+cada carta mostra a raridade e o nome do jeito do seu jogo. Abaixo, um banner por jogo cadastrado (`src/hub/games.ts`)
+leva à página do jogo, que tem os guias e, quando existe, o otimizador. Cada jogo é uma parte separada do bundle, carregada só
 quando aberta (`src/Root.tsx`):
 
 - **Zenless Zone Zero** (`#/zzz`): ficha de cada um dos 62 agentes com a build recomendada (W-Engines, sets de discos,
   mains e substats, metas de stat, do Prydwen; times do guia v3.3), em `src/games/zzz/guide/`, e o otimizador descrito
   abaixo, nos endereços de sempre (`#/avaliar`, `#/otimizar`, `#/discos`).
-- **Silver Palace** (`#/silver-palace`): fichas dos 15 personagens do beta (kit, rotação, Implementos, Epifania, Psyches,
+- **Silver Palace** (`#/silver-palace`), no visual do site oficial do jogo (azul-noite, serifa Bodoni Moda prateada,
+  etiquetas creme; CSS em `src/games/silverpalace/ui/silverpalace.css`): fichas dos 15 personagens do beta (kit, rotação, Implementos, Epifania, Psyches,
   parceiros) e guias de ressonância, montagem de time, equipamentos e gacha, em português, resumidos do
   [Silver Palace Meta](https://www.silverpalacemeta.com/guides), com links para outras fichas (Kaiden, Prydwen,
-  ZeroLuck, Icy Veins). Tudo vem dos betas fechados, e as páginas avisam isso. Dados em `src/games/silverpalace/`. Como o equipamento
+  ZeroLuck, Icy Veins). Tudo vem dos betas fechados, e as páginas avisam isso. Dados em `src/games/silverpalace/`; a arte
+  oficial dos personagens fica em `public/silverpalace/`, baixada por `python3 scripts/fetch-silverpalace-images.py`. Como o equipamento
   do jogo tem stats fixos, não há otimizador para ele.
 
 ## O que já faz

@@ -1,26 +1,25 @@
 /**
- * Jogos cadastrados no site. A página inicial mostra um cartão por jogo, e o cartão leva só à página do jogo, que
- * tem o resto (guias, personagens e, quando existe, o otimizador). Para cadastrar outro jogo, acrescente um item aqui
- * e a seção dele em `src/Root.tsx`.
+ * Jogos cadastrados no Helper. A página inicial mostra um banner por jogo, e o banner leva só à página do jogo, que tem
+ * o resto (guias, personagens e, quando existe, o otimizador). Para cadastrar outro jogo:
+ * 1. acrescente um item aqui e o elenco dele em `src/hub/roster.ts` (o teste `roster.test.ts` confere);
+ * 2. crie a seção do jogo em `src/Root.tsx`;
+ * 3. dê ao banner e às cartas o visual do jogo (`.home-poster-<id>` e `.g-<id>`) em `src/hub/hub.css`.
  */
-
 export interface GameEntry {
   id: string
   name: string
-  /** sigla curta para o selo do cartão */
+  /** sigla curta, no canto das cartas da tiragem */
   short: string
-  tagline: string
-  /** situação do jogo ou do conteúdo, em poucas palavras */
-  status: string
-  /** cor de destaque do cartão */
-  accent: string
-  /** arte do cartão (caminhos dentro de `public/`), ou nenhuma para usar a capa tipográfica */
+  /** o que a página do jogo tem, numa frase */
+  line: string
+  /** arte do banner (caminhos dentro de `public/`) */
   art: string[]
   /** página do jogo */
   href: string
-  /** o que a página do jogo tem, no selo do cartão */
-  offers: string
-  facts: [string, string][]
+  /** como o jogo chama o elenco e as duas raridades */
+  noun: string
+  five: string
+  four: string
 }
 
 const BASE = import.meta.env?.BASE_URL ?? '/'
@@ -30,31 +29,23 @@ export const GAMES: GameEntry[] = [
     id: 'zzz',
     name: 'Zenless Zone Zero',
     short: 'ZZZ',
-    tagline: 'Build recomendada de cada agente e o otimizador: puxe a conta pelo UID, veja a nota de cada build e encontre os discos que dão mais dano.',
-    status: 'Otimizador completo',
-    accent: '#d4ff2a',
+    line: 'Build recomendada de cada agente e o otimizador de discos.',
     art: ['Miyabi', 'Ellen', 'Jane'].map((k) => `${BASE}zzz/agents/${k}.webp`),
     href: '#/zzz',
-    offers: 'Guias e otimizador',
-    facts: [
-      ['Agentes', '62'],
-      ['Ferramentas', 'Avaliador e otimizador de discos'],
-    ],
+    noun: 'agentes',
+    five: 'de rank S',
+    four: 'de rank A',
   },
   {
     id: 'silver-palace',
     name: 'Silver Palace',
     short: 'SP',
-    tagline: 'Fichas dos 15 personagens do beta e guias de sistemas: ressonância, times, equipamentos e gacha.',
-    status: 'Lançamento em 14/12/2026',
-    accent: '#c8d3e6',
-    art: [],
+    line: 'Fichas dos personagens do beta e guias do jogo, que lança em 14 de dezembro.',
+    art: ['munin', 'cinderella', 'red-rose'].map((k) => `${BASE}silverpalace/art/${k}.webp`),
     href: '#/silver-palace',
-    offers: 'Guias e personagens',
-    facts: [
-      ['Personagens', '15'],
-      ['Plataformas', 'PC, PS5, iOS e Android'],
-    ],
+    noun: 'personagens',
+    five: 'de 5★',
+    four: 'de 4★',
   },
 ]
 

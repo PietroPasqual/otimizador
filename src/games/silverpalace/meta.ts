@@ -50,7 +50,7 @@ export const ATTRIBUTES: Record<Attribute, { label: string; color: string; effec
     label: 'ferrugem',
     color: '#d0814a',
     effect: 'Purification',
-    effectText: 'Dois golpes de dano Ferrugo no alvo, com 2 s de intervalo. Ainda não há personagem jogável Ferrugo.',
+    effectText: 'Dois golpes de dano Ferrugo no alvo, com 2 s de intervalo.',
   },
 }
 
