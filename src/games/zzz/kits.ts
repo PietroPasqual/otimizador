@@ -13,6 +13,8 @@ export interface TeammateStats {
   anomProf: number
   anomMas: number
   impact: number
+  enerRegenInitial?: number
+  enerRegen?: number
 }
 
 export interface KitCtx {

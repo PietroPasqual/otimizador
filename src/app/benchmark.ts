@@ -40,6 +40,8 @@ const finalStats = (fin: Float64Array): TeammateStats => ({
   anomProf: fin[F.anomProf],
   anomMas: fin[F.anomMas],
   impact: fin[F.impact],
+  enerRegenInitial: fin[F.enerRegenInitial],
+  enerRegen: fin[F.enerRegen],
 })
 
 /**
@@ -81,19 +83,7 @@ export function benchStatsFor(
   const fin = new Float64Array(FINAL_COUNT)
   computeFinals(full, prep.config.base, prep.config.rupture, fin, compileConversions(prep.config.conversions))
   const out: BenchStats = {
-    stats: {
-      atkInitial: fin[F.atkInitial],
-      atk: fin[F.atk],
-      hpInitial: fin[F.hpInitial],
-      hp: fin[F.hp],
-      def: fin[F.def],
-      crit_: fin[F.crit_],
-      crit_dmg_: fin[F.crit_dmg_],
-      pen_: fin[F.pen_],
-      anomProf: fin[F.anomProf],
-      anomMas: fin[F.anomMas],
-      impact: fin[F.impact],
-    },
+    stats: finalStats(fin),
     fourSet: ideal.sets.four && TEAM_SETS.has(ideal.sets.four) ? ideal.sets.four : null,
   }
   cache.set(key, out)

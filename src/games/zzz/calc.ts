@@ -32,6 +32,8 @@ export interface ResolvedRow {
   resIgn?: number
   /** Aumento do multiplicador da habilidade (ex.: +30% = 0,3). */
   mult?: number
+  /** Bônus de Dano Sheer específico deste golpe (ex.: Qingming Birdcage em Ultimate/EX). */
+  sheerDmg?: number
   /** Multiplicador que cresce com um stat da build (só anomalia/Abloom): multiplicador × scalePer × stat. */
   scaleStat?: 'anomProf' | 'anomMas'
   scalePer?: number
@@ -96,6 +98,11 @@ export const CONV_TARGETS = [
   'c_pen_',
   'c_impact',
   'c_def',
+  'anomBuildup_',
+  'buff_anomaly_',
+  'buff_disorder_',
+  'aftershock_crit_dmg_',
+  'chain_ult_mult_',
 ] as const
 export type ConvTarget = (typeof CONV_TARGETS)[number]
 
@@ -106,6 +113,8 @@ export interface Conversion {
   lo: number
   hi: number
   target: ConvTarget
+  /** Limiar mínimo da fonte para ativar o efeito (abaixo dele vale 0). */
+  minSrc?: number
 }
 
 /** Forma comum: (fonte - limiar) · razão, entre 0 e o teto. */
@@ -151,8 +160,15 @@ export const F = {
   /** Taxa e dano crítico de Anomalia vindos de conversões (só para Anomalia, não Desordem). */
   anomCrit: 16,
   anomCritDmg: 17,
+  /** Bônus dinâmicos vindos de conversões de kit/W-Engine. */
+  anomBuildup: 18,
+  buffAnomaly: 19,
+  buffDisorder: 20,
+  aftershockCritDmg: 21,
+  chainUltMult: 22,
+  enerRegenInitial: 23,
 } as const
-export const FINAL_COUNT = 18
+export const FINAL_COUNT = 24
 
 export const FINAL_INDEX: Record<FinalStat, number> = {
   atk: F.atk,
@@ -171,9 +187,9 @@ export const FINAL_INDEX: Record<FinalStat, number> = {
 
 const I = IDX
 
-/** Conversões compiladas: [fonte, a, b, lo, hi, alvo] em sequência. */
+/** Conversões compiladas: [fonte, a, b, lo, hi, alvo, minSrc] em sequência. */
 export type CompiledConv = Float64Array
-const CONV_STRIDE = 6
+const CONV_STRIDE = 7
 
 export function compileConversions(list: Conversion[] | undefined): CompiledConv | undefined {
   if (!list || !list.length) return undefined
@@ -186,6 +202,7 @@ export function compileConversions(list: Conversion[] | undefined): CompiledConv
     out[o + 3] = c.lo
     out[o + 4] = c.hi
     out[o + 5] = CONV_TARGETS.indexOf(c.target)
+    out[o + 6] = c.minSrc ?? -Infinity
   })
   return out
 }
@@ -196,15 +213,22 @@ const add = new Float64Array(CONV_TARGETS.length)
 /** Bônus em degrau aplicados no último computeFinals: Thorned Rose (Taxa Crít.), BBS e KotS (Dano Crít.). */
 export const lastSteps = new Float64Array(3)
 let frozenSteps: Float64Array | null = null
+let lastConvSteps: Float64Array | null = null
+let frozenConvSteps: Float64Array | null = null
 
 /** Roda fn com os bônus em degrau travados nos valores de `v` (a build atual); eles voltam ao normal depois. */
 export function withFrozenSteps<T>(v: Float64Array, config: ZzzEvalConfig, fn: () => T): T {
-  computeFinals(v, config.base, config.rupture, new Float64Array(FINAL_COUNT), compileConversions(config.conversions))
+  const conv = compileConversions(config.conversions)
+  lastConvSteps = conv ? new Float64Array(conv.length / CONV_STRIDE) : null
+  computeFinals(v, config.base, config.rupture, new Float64Array(FINAL_COUNT), conv)
   frozenSteps = Float64Array.from(lastSteps)
+  frozenConvSteps = lastConvSteps ? Float64Array.from(lastConvSteps) : null
+  lastConvSteps = null
   try {
     return fn()
   } finally {
     frozenSteps = null
+    frozenConvSteps = null
   }
 }
 
@@ -230,6 +254,11 @@ export function computeFinals(v: Float64Array, b: BaseStats, rupture: boolean, o
   let dmgAdd = 0
   let acr = 0
   let acd = 0
+  let anomBuildupAdd = 0
+  let buffAnomAdd = 0
+  let buffDisAdd = 0
+  let afterCdAdd = 0
+  let chainUltMultAdd = 0
   if (conv) {
     src[0] = ap
     src[1] = amI
@@ -252,10 +281,20 @@ export function computeFinals(v: Float64Array, b: BaseStats, rupture: boolean, o
     src[18] = pen_
     src[19] = apI
     add.fill(0)
-    for (let c = 0; c < conv.length; c += CONV_STRIDE) {
-      let val = conv[c + 1] + conv[c + 2] * src[conv[c]]
-      if (val < conv[c + 3]) val = conv[c + 3]
-      else if (val > conv[c + 4]) val = conv[c + 4]
+    for (let c = 0, idx = 0; c < conv.length; c += CONV_STRIDE, idx++) {
+      const minS = conv[c + 6]
+      if (minS > -Infinity && conv[c + 2] === 0 && frozenConvSteps && idx < frozenConvSteps.length) {
+        add[conv[c + 5]] += frozenConvSteps[idx]
+        continue
+      }
+      let val: number
+      if (src[conv[c]] < minS) val = 0
+      else {
+        val = conv[c + 1] + conv[c + 2] * src[conv[c]]
+        if (val < conv[c + 3]) val = conv[c + 3]
+        else if (val > conv[c + 4]) val = conv[c + 4]
+      }
+      if (lastConvSteps && idx < lastConvSteps.length) lastConvSteps[idx] = val
       add[conv[c + 5]] += val
     }
     atk += add[0]
@@ -271,6 +310,11 @@ export function computeFinals(v: Float64Array, b: BaseStats, rupture: boolean, o
     pen_ += add[10]
     imp += add[11]
     def += add[12]
+    anomBuildupAdd = add[13]
+    buffAnomAdd = add[14]
+    buffDisAdd = add[15]
+    afterCdAdd = add[16]
+    chainUltMultAdd = add[17]
   }
   // Bônus em degrau dos sets (Thorned Rose por DEF, BBS por Maestria, KotS por Taxa Crít.). Para medir o peso de um
   // substat só vale o ganho contínuo: freezeSteps trava os degraus no valor da build atual.
@@ -301,6 +345,12 @@ export function computeFinals(v: Float64Array, b: BaseStats, rupture: boolean, o
   out[F.dmgExtra] = dmgAdd
   out[F.anomCrit] = acr
   out[F.anomCritDmg] = acd
+  out[F.anomBuildup] = anomBuildupAdd
+  out[F.buffAnomaly] = buffAnomAdd
+  out[F.buffDisorder] = buffDisAdd
+  out[F.aftershockCritDmg] = afterCdAdd
+  out[F.chainUltMult] = chainUltMultAdd
+  out[F.enerRegenInitial] = erI
 }
 
 /** Stats da ficha do agente, sem os bônus de combate (buffs de kit e de time, conversões): o que o jogo mostra fora de combate. */
@@ -353,9 +403,11 @@ export function conversionStates(config: ZzzEvalConfig, full: Float64Array): Con
   return config.conversions.map((c, i) => {
     const x = src[conv[i * CONV_STRIDE]]
     const raw = c.a + c.b * x
-    const value = Math.min(c.hi, Math.max(c.lo, raw))
-    const saturation = c.b > 0 && Number.isFinite(c.hi) ? (c.hi - c.a) / c.b : Infinity
-    return { source: x, value, capped: c.b > 0 && raw > c.hi + 1e-9, saturation }
+    const below = c.minSrc !== undefined && x < c.minSrc
+    const value = below ? 0 : Math.min(c.hi, Math.max(c.lo, raw))
+    const saturation = c.minSrc !== undefined && c.b === 0 ? c.minSrc : c.b > 0 && Number.isFinite(c.hi) ? (c.hi - c.a) / c.b : Infinity
+    const capped = c.minSrc !== undefined && c.b === 0 ? !below : c.b > 0 && raw > c.hi + 1e-9
+    return { source: x, value, capped, saturation }
   })
 }
 
@@ -401,6 +453,8 @@ export interface CompiledRow {
   defIgn: number
   resIgn: number
   multUp: number
+  sheerDmg: number
+  isChainUlt: boolean
   /** Índice (F) do stat que escala o multiplicador, ou -1. */
   scaleIdx: number
   scaleK: number
@@ -438,6 +492,8 @@ export function compileRow(row: ResolvedRow): CompiledRow {
     defIgn: row.defIgn ?? 0,
     resIgn: row.resIgn ?? 0,
     multUp: row.mult ?? 0,
+    sheerDmg: row.sheerDmg ?? 0,
+    isChainUlt: row.damageType === 'chain' || row.damageType === 'ult',
     scaleIdx: kind >= 2 && row.scaleStat && (row.scalePer ?? 0) > 0 ? F[row.scaleStat] : -1,
     scaleK: row.scalePer ?? 0,
     stunScale: kind >= 2 ? (row.stunScale ?? 0) : 0,
@@ -482,13 +538,13 @@ export function rowDamage(
       crit = sharpCrit(f[F.crit_] + r.crit, LACERATION_BASE + v[I.laceration_dmg_], critMode === 'avg')
     } else {
       const cr = clamp01(f[F.crit_] + r.crit)
-      const cdr = f[F.crit_dmg_] + r.critDmg
+      const cdr = f[F.crit_dmg_] + r.critDmg + (r.afterIdx >= 0 ? f[F.aftershockCritDmg] : 0)
       crit = critMode === 'avg' ? 1 + cr * cdr : 1 + cdr
     }
     other *= 1 + v[I.direct_dmg_]
     if (kind === 1) {
       base = r.mult * f[F.sheerForce]
-      other *= 1 + v[I.sheer_dmg_]
+      other *= 1 + v[I.sheer_dmg_] + r.sheerDmg
     } else {
       base = r.mult * f[r.scaling]
     }
@@ -498,15 +554,17 @@ export function rowDamage(
       const acd = v[I.anom_crit_dmg_] + f[F.anomCritDmg] + r.critDmg
       crit = critMode === 'avg' ? 1 + clamp01(v[I.anom_crit_] + f[F.anomCrit]) * acd : 1 + acd
     } else crit = 1
-    other *= (1 + (kind === 2 ? v[I.buff_anomaly_] : v[I.buff_disorder_])) * (f[F.anomProf] / 100) * ANOMALY_LEVEL_MULT
+    const buffAnom = kind === 2 ? v[I.buff_anomaly_] + f[F.buffAnomaly] : v[I.buff_disorder_] + f[F.buffDisorder]
+    other *= (1 + buffAnom) * (f[F.anomProf] / 100) * ANOMALY_LEVEL_MULT
     if (r.scaleIdx >= 0) base *= r.scaleK * f[r.scaleIdx]
     if (r.stunScale && enemy.stunned) base *= 1 + r.stunScale
   }
-  const perHit = base * (1 + r.multUp) * crit * dmgBonus * defMult * resMult * other
+  const multUp = r.multUp + (r.isChainUlt ? f[F.chainUltMult] : 0)
+  const perHit = base * (1 + multUp) * crit * dmgBonus * defMult * resMult * other
   // anomalia padrão: `count` é por gatilho; os gatilhos da rotação saem do acúmulo (Maestria, bônus de acúmulo, resistência)
   let triggers = r.fixedTrig
   if (r.trig && enemy.anomalyRotation) {
-    triggers = triggerFactor(r.trig, f[F.anomMas], v[I.anomBuildup_], v[I.anomBuildupRes_] - v[I.anomBuildupResRed_], enemy.anomalyRotation)
+    triggers = triggerFactor(r.trig, f[F.anomMas], v[I.anomBuildup_] + f[F.anomBuildup], v[I.anomBuildupRes_] - v[I.anomBuildupResRed_], enemy.anomalyRotation)
     // Disorder: explosões das anomalias do agente (gatilhos dele, gatilhos de outro atributo do time e janelas de 10 s da rotação)
     if (r.disTeam >= 0) triggers = disorderEvents(triggers, r.disTeam, enemy.anomalyRotation)
   } else if (r.disTeam >= 0) triggers = 0
@@ -740,10 +798,10 @@ function makeLinearBound(config: ZzzEvalConfig, act: Int32Array, kAct: Float64Ar
           const rAm = 1 + hi[I.c_anomMas_]
           b += Math.log(((r.trig.base / 100) / r.trig.threshold) * (THRESHOLD_GROWTH / Math.log(1 + THRESHOLD_GROWTH)))
           addLog(base.anomMas * rAm + amConvHi, [I.anomMas_, base.anomMas * rAm, I.anomMas, rAm, I.c_anomMas, 1])
-          addLog(1, [I.anomBuildup_, 1])
+          addLog(1 + fHi[F.anomBuildup], [I.anomBuildup_, 1])
           addLog(Math.max(1e-9, 1 - lo[I.anomBuildupRes_]), [I.anomBuildupResRed_, 1])
         } else if (r.fixedTrig !== 1) b += Math.log(r.fixedTrig)
-        addLog(1, [kind === 2 ? I.buff_anomaly_ : I.buff_disorder_, 1])
+        addLog(1 + (kind === 2 ? fHi[F.buffAnomaly] : fHi[F.buffDisorder]), [kind === 2 ? I.buff_anomaly_ : I.buff_disorder_, 1])
         if (kind === 2) {
           const ac = clamp01(hi[I.anom_crit_] + fHi[F.anomCrit])
           const acd = hi[I.anom_crit_dmg_] + fHi[F.anomCritDmg] + r.critDmg
@@ -755,17 +813,19 @@ function makeLinearBound(config: ZzzEvalConfig, act: Int32Array, kAct: Float64Ar
         b += Math.log(sharpCrit(fHi[F.crit_] + r.crit, LACERATION_BASE + hi[I.laceration_dmg_], critMode === 'avg'))
         addLog(1, [I.direct_dmg_, 1])
       } else if (kind <= 1) {
+        const extraCdHi = r.afterIdx >= 0 ? fHi[F.aftershockCritDmg] : 0
+        const extraCdLo = r.afterIdx >= 0 ? fLo[F.aftershockCritDmg] : 0
         const thrCR = fHi[F.crit_] + r.crit - (hi[I.crit_] + hi[I.c_crit_])
-        const thrCD = fHi[F.crit_dmg_] + r.critDmg - (hi[I.crit_dmg_] + hi[I.c_crit_dmg_])
+        const thrCD = fHi[F.crit_dmg_] + r.critDmg + extraCdHi - (hi[I.crit_dmg_] + hi[I.c_crit_dmg_])
         if (critMode === 'crit') {
           addLog(1 + thrCD, [I.crit_dmg_, 1, I.c_crit_dmg_, 1])
         } else {
           const xu = clamp01(fHi[F.crit_] + r.crit)
-          const yl = Math.max(0, fLo[F.crit_dmg_] + r.critDmg)
+          const yl = Math.max(0, fLo[F.crit_dmg_] + r.critDmg + extraCdLo)
           addLog(1 + xu * thrCD + yl * thrCR - xu * yl, [I.crit_dmg_, xu, I.c_crit_dmg_, xu, I.crit_, yl, I.c_crit_, yl])
         }
         addLog(1, [I.direct_dmg_, 1])
-        if (kind === 1) addLog(1, [I.sheer_dmg_, 1])
+        if (kind === 1) addLog(1 + r.sheerDmg, [I.sheer_dmg_, 1])
       }
       const dmgTerms = [I.dmg_, 1, r.attrIdx, 1]
       if (r.typeIdx >= 0) dmgTerms.push(r.typeIdx, 1)
@@ -773,7 +833,8 @@ function makeLinearBound(config: ZzzEvalConfig, act: Int32Array, kAct: Float64Ar
       if (r.afterIdx >= 0 && r.afterIdx !== r.typeIdx) dmgTerms.push(r.afterIdx, 1)
       addLog(1 + fHi[F.dmgExtra] + r.bonus, dmgTerms)
       addLog(1 - enemy.res + r.resIgn, [I.resRed_, 1, I.resIgn_, 1])
-      if (r.multUp) b += Math.log(1 + r.multUp)
+      const multHi = r.multUp + (r.isChainUlt ? fHi[F.chainUltMult] : 0)
+      if (multHi) b += Math.log(1 + multHi)
       addLog(1, [I.dmgInc_, 1])
       if (enemy.stunned) addLog(enemy.stunMultiplier / 100, [I.stunBonus_, 1])
       if (kind !== 1) {

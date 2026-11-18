@@ -1,4 +1,4 @@
-import { type BuildDetail, type InitialStats, initialStats } from '../games/zzz/calc'
+import { type BuildDetail, conversionStates, F, type InitialStats, initialStats } from '../games/zzz/calc'
 import { AGENT_BY_KEY, defaultWengineFor } from '../games/zzz/data'
 import { defaultRows } from '../games/zzz/defaults'
 import type { AgentProgress } from '../games/zzz/level'
@@ -14,7 +14,6 @@ import { benchmarkScenario } from './benchmark'
 import { type TeamValue, teamValue, teamValueByCarry, teamValueWeights } from './teamValue'
 import { guiaFor } from '../games/zzz/kit'
 import { type AnomalyInfo, anomalyInfo } from '../games/zzz/anomaly'
-import { F } from '../games/zzz/calc'
 import { IDX } from '../games/zzz/layout'
 import { SET_BY_KEY } from '../games/zzz/sets'
 import { type StunModel, type StunReport, stunReport, stunUptime } from '../games/zzz/stun'
@@ -156,7 +155,13 @@ export function evaluateAgent(state: AppState, agentKey: string): Evaluation {
     const setBuildupLines = resRed > 0 && agent
       ? [{ key: 'set|FreedomBlues', source: 'Kit' as const, label: `${SET_BY_KEY.FreedomBlues.name} 4p`, on: true, buildup: { kind: 'res' as const, value: -resRed, attr: agent.attribute } }]
       : []
-    const anomaly = agent?.specialty === 'anomaly' ? anomalyInfo(agent, detail.finals[F.anomMas], [...base.kit.lines, ...team.views.flatMap((v) => v.lines), ...setBuildupLines], state.kitDisabled, s.enemy.anomalyRotation ?? 0, team.infos.map((i) => ({ agent: i.agent, anomMas: i.stats.anomMas })), input.rows.some((r) => r.trigger)) : null
+    const convStates = prep.config.conversions?.length ? conversionStates(prep.config, detail.full) : []
+    const ownBuildupLines = base.kit.lines.map((l) => {
+      if (!l.buildup || !l.conversion) return l
+      const ci = prep.config.conversions?.indexOf(l.conversion) ?? -1
+      return ci >= 0 && convStates[ci] ? { ...l, buildup: { ...l.buildup, value: convStates[ci].value } } : l
+    })
+    const anomaly = agent?.specialty === 'anomaly' ? anomalyInfo(agent, detail.finals[F.anomMas], [...ownBuildupLines, ...team.views.flatMap((v) => v.lines), ...setBuildupLines], state.kitDisabled, s.enemy.anomalyRotation ?? 0, team.infos.map((i) => ({ agent: i.agent, anomMas: i.stats.anomMas })), input.rows.some((r) => r.trigger)) : null
     const initial = initialStats(detail.full, prep.config.base)
     const stun = stunView(s, team, input, detail)
     const energy = energyView(input, detail, agentKey, team.infos.map((i) => i.agent.key), s.wengineKey, state.progressByAgent[agentKey]?.wenginePhase ?? 1, ENERGY_ROTATION_DEFAULT)

@@ -22,6 +22,7 @@ export const MANUAL_FIELDS: { key: keyof TeammateStats; label: string; pct?: boo
   { key: 'pen_', label: 'PEN Ratio', pct: true },
   { key: 'anomMas', label: 'Maestria de Anomalia' },
   { key: 'impact', label: 'Impacto' },
+  { key: 'enerRegenInitial', label: 'Recarga de Energia' },
 ]
 
 function Teammate({ index, config, view }: { index: number; config: TeammateConfig; view?: TeammateKitView }) {
@@ -68,12 +69,13 @@ function Teammate({ index, config, view }: { index: number; config: TeammateConf
                   <NumberField
                     key={f.key}
                     label={f.label}
-                    value={config.manual[f.key]}
+                    value={config.manual[f.key] ?? 0}
                     percent={f.pct}
                     onChange={(v) => {
                       const manual = { ...config.manual, [f.key]: v }
                       if (f.key === 'atkInitial') manual.atk = v
                       if (f.key === 'hpInitial') manual.hp = v
+                      if (f.key === 'enerRegenInitial') manual.enerRegen = v
                       update(index, { manual })
                     }}
                   />

@@ -150,6 +150,8 @@ const TEAM_STAT_STEP: Partial<Record<keyof TeammateStats, number>> = {
   crit_: 0.02,
   crit_dmg_: 0.04,
   pen_: 0.02,
+  enerRegenInitial: 0.1,
+  enerRegen: 0.1,
 }
 
 /**
@@ -276,11 +278,12 @@ export function teamValueWeights(
   const keys = Object.keys(bench.stats) as (keyof TeammateStats)[]
   const acc: Record<string, number> = {}
   for (const scale of [0.6, 0.85, 1]) {
-    const at = Object.fromEntries(keys.map((k) => [k, bench.stats[k] * scale])) as unknown as TeammateStats
+    const at = Object.fromEntries(keys.map((k) => [k, (bench.stats[k] ?? 0) * scale])) as unknown as TeammateStats
     const v0 = sc.withStats(at, bench.fourSet).v
     for (const k of keys) {
-      const step = TEAM_STAT_STEP[k] ?? Math.max(Math.abs(at[k]) * 0.1, 10)
-      const v1 = sc.withStats({ ...at, [k]: at[k] + step }, bench.fourSet).v
+      const cur = at[k] ?? 0
+      const step = TEAM_STAT_STEP[k] ?? Math.max(Math.abs(cur) * 0.1, 10)
+      const v1 = sc.withStats({ ...at, [k]: cur + step }, bench.fourSet).v
       acc[k] = (acc[k] ?? 0) + Math.max(0, (v1 - v0) / step) / 3
     }
   }
@@ -296,6 +299,8 @@ export function teamValueWeights(
     anomProf: { f: F.anomProf, stat: 'anomProf' },
     anomMas: { f: F.anomMas, stat: 'anomMas' },
     impact: { f: F.impact, stat: 'impact' },
+    enerRegenInitial: { f: F.enerRegenInitial, stat: 'enerRegen' },
+    enerRegen: { f: F.enerRegen, stat: 'enerRegen' },
   }
   // + o Aftershock do próprio agente (Trigger, Pulchra, Ju Fufu): a etapa 2 já o soma em `player`, e sem ele aqui a etapa 1 nem acharia builds ofensivas
   const merged = new Map<number, { stat: FinalStat; w: number }>()
