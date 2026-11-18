@@ -1459,3 +1459,50 @@ body[data-game='endfield']::after {
     transform: none;
   }
 }
+
+/* ------------------------------------------------------------------ acabamento no celular */
+@media (max-width: 760px) {
+  /* os cinco elementos numa linha só: ícone, nome e quantos, empilhados */
+  .ef-elements {
+    grid-template-columns: repeat(5, minmax(0, 1fr));
+    gap: 6px;
+  }
+
+  .ef-elements li {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 6px;
+    padding: 10px 4px 8px;
+    text-align: center;
+  }
+
+  .ef-elements b {
+    font-size: 12px;
+  }
+
+  .ef-elements span {
+    font-size: 10.5px;
+  }
+
+  /* elemento, classe e arma lado a lado em vez de a arma sozinha numa linha */
+  .ef-op-kind {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 6px;
+  }
+
+  .ef-op-kind li {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 6px;
+    padding: 8px;
+    font-size: 14px;
+  }
+
+  .ef-op-art {
+    max-width: none;
+    margin: 0 auto;
+    width: min(100%, 320px);
+  }
+}

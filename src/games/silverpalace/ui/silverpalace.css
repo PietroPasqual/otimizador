@@ -607,6 +607,22 @@ body[data-game='silver-palace']::after {
   margin-top: -70px;
 }
 
+@media (max-width: 560px) {
+  /* no celular o título começa logo abaixo da janela, sem cruzar a moldura */
+  .pal-hero-text {
+    margin-top: 18px;
+  }
+
+  /* o eco do título passaria das bordas da tela */
+  .pal-hero .pal-title::before {
+    display: none;
+  }
+
+  .pal-hero-art {
+    width: min(86%, 320px);
+  }
+}
+
 .pal-wordmark {
   font-size: clamp(48px, 8.4vw, 108px);
   line-height: 0.92;
@@ -679,13 +695,19 @@ body[data-game='silver-palace']::after {
 }
 
 /* ---------- galeria de retratos da visão geral */
+/* galeria centrada: a última fileira fica no meio, como o resto da página, e não encostada à esquerda */
 .pal-roster {
-  display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(118px, 1fr));
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
   gap: 30px 22px;
   margin: 26px 0 0;
   padding: 0;
   list-style: none;
+}
+
+.pal-roster li {
+  width: 122px;
 }
 
 .pal .pal-roster a {
@@ -712,8 +734,11 @@ body[data-game='silver-palace']::after {
 
 @media (max-width: 520px) {
   .pal-roster {
-    grid-template-columns: repeat(3, minmax(0, 1fr));
     gap: 22px 14px;
+  }
+
+  .pal-roster li {
+    width: calc((100% - 28px) / 3);
   }
 }
 
