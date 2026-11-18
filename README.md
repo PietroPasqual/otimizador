@@ -14,7 +14,7 @@ aos guias. Cada jogo é uma parte separada do bundle, carregada só quando abert
 
 - **Zenless Zone Zero**: o otimizador descrito abaixo, nos endereços de sempre (`#/avaliar`, `#/otimizar`, `#/discos`).
 - **Silver Palace** (`#/silver-palace`): fichas dos 15 personagens do beta (kit, rotação, Implementos, Epifania, Psyches,
-  parceiros), tier list e guias de ressonância, montagem de time, equipamentos e gacha, em português, resumidos do
+  parceiros) e guias de ressonância, montagem de time, equipamentos e gacha, em português, resumidos do
   [Silver Palace Meta](https://www.silverpalacemeta.com/guides). Dados em `src/games/silverpalace/`. Como o equipamento
   do jogo tem stats fixos, não há otimizador para ele.
 

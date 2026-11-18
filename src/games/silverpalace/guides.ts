@@ -373,7 +373,7 @@ export const GUIDES: Guide[] = [
       {
         h: 'Em quem gastar',
         p: [
-          'O Detetive vem garantido, então a decisão começa no segundo 5★. Na tier list, "Cinderella" (destaque do primeiro banner) e Rex estão no S; no banner padrão, os 5★ possíveis são Cynthia II, Rex e Gratia, e Rex é o melhor dos três para torcer.',
+          'O Detetive vem garantido, então a decisão começa no segundo 5★. O destaque do primeiro banner é "Cinderella"; no banner padrão, os 5★ possíveis são Cynthia II, Rex e Gratia, sem como escolher entre eles. Leia as fichas antes de gastar: veja quem combina com o time que você quer montar.',
         ],
       },
     ],

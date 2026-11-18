@@ -1,9 +1,9 @@
-import type { Attribute, CombatStyle, Identity, SkillKind, Tier } from './meta'
+import type { Attribute, CombatStyle, Identity, SkillKind } from './meta'
 
 /**
  * Fichas dos 15 personagens do beta "Dichotomy" de Silver Palace, em português.
  *
- * Fonte dos dados (kits, stats no nível 80, tier, sets e parceiros): os perfis do Silver Palace Meta
+ * Fonte dos dados (kits, stats no nível 80, sets e parceiros): os perfis do Silver Palace Meta
  * (https://www.silverpalacemeta.com/characters), atualizados em 25/08/2026. O texto aqui é resumo e tradução nossa;
  * os nomes próprios do jogo ficam em inglês. O jogo ainda não saiu: números e kits podem mudar até o lançamento.
  */
@@ -37,8 +37,7 @@ export interface SpCharacter {
   style: CombatStyle
   identity: Identity
   weapon: string
-  tier: Tier
-  /** por que está nesse tier, em 2 ou 3 frases */
+  /** análise do kit: o que ele faz de melhor e onde tropeça, em 2 ou 3 frases */
   verdict: string
   about: string
   /** HP, ATK e DEF no nível 80 */
@@ -71,7 +70,6 @@ const DETECTIVE = {
   style: 'Striker DPS',
   identity: 'Hero',
   weapon: 'Espada e pistola',
-  tier: 'S',
   stats: { hp: 5292, atk: 529, def: 529 },
   difficulty: 'moderada',
   fieldTime: 'DPS em campo',
@@ -183,7 +181,6 @@ export const CHARACTERS: SpCharacter[] = [
     style: 'Striker DPS',
     identity: 'Outlaw',
     weapon: 'Espada flamejante e metralhadora',
-    tier: 'S',
     verdict:
       'A Passiva dá +35% de Taxa Crít. durante todo o estado Quenched, e o nó dela soma mais 20%: boa parte de uma build de crítico vem de graça, e os Implementos ficam livres para buscar dano. O Quenched troca o kit inteiro por 12 s de ataques largos que puxam os inimigos, então ninguém limpa grupos melhor. O preço: o dano está concentrado nesses 12 s, e uma Ultimate fora de hora custa a rotação.',
     about:
@@ -272,7 +269,6 @@ export const CHARACTERS: SpCharacter[] = [
     style: 'Combat Support',
     identity: 'Saviour',
     weapon: 'Manopla com chicote de vinhas',
-    tier: 'S',
     verdict:
       'Distribui mais que qualquer outro suporte: segurando o básico durante o Bright Rhythm, o time inteiro ganha +50% de Dano Crít. por 40 s. A Passiva soma +3% de dano Ignis a cada Rose Bloom que explode (até 15%), e o nó da Passiva vale outros 50% de Dano Crít., o maior nó do jogo. Precisa de 8 s em campo para montar tudo; metade do valor é só para Ignis, a outra metade serve a qualquer time.',
     about:
@@ -350,7 +346,6 @@ export const CHARACTERS: SpCharacter[] = [
     style: 'Resonance DPS',
     identity: 'Hero',
     weapon: 'Cassetetes e nunchaku',
-    tier: 'S',
     verdict:
       'A Passiva acumula +7% de ATK quatro vezes com os Golpes de Assinatura e faz cada Efeito de Ressonância Fulmen acertar duas vezes a mais. Ele ataca rápido o bastante para manter as duas coisas ligadas. A Ultimate tem o maior multiplicador do jogo (1561% no nível 20) e devolve 120 de Fúria, reiniciando o ciclo, e ele não toma dano durante as Habilidades. A conta: fora de um time Fulmen, a melhor metade da Passiva não faz nada.',
     about:
@@ -432,7 +427,6 @@ export const CHARACTERS: SpCharacter[] = [
     style: 'Combat Support',
     identity: 'Witness',
     weapon: 'Bengala-espingarda',
-    tier: 'A',
     verdict:
       'Depois da Ultimate, todos do time ganham +1000 de ATK, mais 10 por ponto do HP máximo dele (até +150 extra), por 40 s. Ninguém mais dá um número fixo desse tamanho, e ele vale para qualquer DPS, de qualquer atributo. A Confissão enche sozinha fora de campo, então o turno dele é: entra, um ataque carregado, Ultimate e sai. Monte HP, não ATK: o buff escala com o HP máximo.',
     about:
@@ -503,7 +497,6 @@ export const CHARACTERS: SpCharacter[] = [
     style: 'Combat Support',
     identity: 'Witness',
     weapon: 'Estilingue-bumerangue dos Kitty Knights',
-    tier: 'A',
     verdict:
       'Sweetness Overload faz os alvos tomarem +10% de dano por 40 s sem condição de atributo: ela melhora literalmente qualquer time. A Ultimate deixa um bumerangue que continua puxando os inimigos depois que ela sai, e ninguém mais agrupa. A Doçura enche 6 por segundo sozinha. Contra um chefe só, o agrupamento não vale nada e ela vira um debuff de 10%, que ainda merece a vaga.',
     about:
@@ -578,7 +571,6 @@ export const CHARACTERS: SpCharacter[] = [
     style: 'Resonance DPS',
     identity: 'Outlaw',
     weapon: 'Chicote e botas com lâminas',
-    tier: 'A',
     verdict:
       'A Passiva dá +40% de Multiplicador de Amplitude no Assalto Tático e faz os Efeitos de Ressonância Glacies acertarem duas vezes a mais: é a Passiva principal de Rex num orçamento de 4 estrelas. Dois Spot Check guardam quatro Ativos Líquidos para uma sequência de chutes que enche ressonância e Ultimate ao mesmo tempo, e ela pode aparar no meio sem perder o ciclo. Precisa de um núcleo Glacies, e ele já existe: Argos e Gratia.',
     about:
@@ -655,7 +647,6 @@ export const CHARACTERS: SpCharacter[] = [
     style: 'Break Suppressor',
     identity: 'Guardian',
     weapon: 'Luvas de boxe elétricas',
-    tier: 'B',
     verdict:
       'Os nós da Ultimate e do Assalto Tático somam 37,5% de Bônus de Atordoamento, metade a mais que qualquer outro quebrador, e a Passiva dá +40% de dano básico por 5 s depois do gancho. O combo paga 20 de Malícia no 3º e no 5º golpes contra 5 nos primeiros, então cancelar com esquiva direto para eles é o personagem inteiro. Não traz nada específico de Fulmen: flexível e esquecível na mesma medida.',
     about:
@@ -727,9 +718,8 @@ export const CHARACTERS: SpCharacter[] = [
     style: 'Survival & Healing',
     identity: 'Guardian',
     weapon: 'Serra de amputação e seringas',
-    tier: 'B',
     verdict:
-      'Second Heart é a única cura direta do jogo, mas o motivo para levá-la é o que vem junto: +1,5% de ATK por acúmulo para o time (até 8) por 40 s, enquanto a Passiva corta 20% do dano recebido pelo time na mesma janela. Um botão, três efeitos. Está no B porque ainda não existe DPS Radiatio, então os bônus de atributo dela não caem em ninguém.',
+      'Second Heart é a única cura direta do jogo, mas o motivo para levá-la é o que vem junto: +1,5% de ATK por acúmulo para o time (até 8) por 40 s, enquanto a Passiva corta 20% do dano recebido pelo time na mesma janela. Um botão, três efeitos. O limite: ainda não existe DPS Radiatio, então os bônus de atributo dela não caem em ninguém.',
     about:
       'Médica fria e exigente de uma clínica de esquina, que remenda as pessoas e, quando precisa, vai ela mesma para a briga. As ferramentas médicas viram armas. Gosta de pesquisa médica, bisturis e dias de chuva.',
     stats: { hp: 5997, atk: 441, def: 551 },
@@ -795,7 +785,6 @@ export const CHARACTERS: SpCharacter[] = [
     style: 'Break Suppressor',
     identity: 'Saviour',
     weapon: 'Chave inglesa',
-    tier: 'B',
     verdict:
       'A Passiva acumula +15% de ATK duas vezes enquanto a Pressão é gasta, então o giro se buffa sozinho, e o dano recebido cai 50% durante ele. Os nós da Ultimate e do Assalto Tático têm a maior Exploração de Quebra do elenco, o dobro de Lorin. Atordoar e causar dano com o mesmo recurso significa que um time em volta dela dispensa um segundo quebrador. Depende muito de crítico: precisa de equipamento de verdade.',
     about:
@@ -867,7 +856,6 @@ export const CHARACTERS: SpCharacter[] = [
     style: 'Survival & Healing',
     identity: 'Guardian',
     weapon: 'Espada e escudo',
-    tier: 'B',
     verdict:
       'Flowing Shield dá a todos um escudo de 40% do HP máximo dela por 20 s, e a Passiva dá +12% de ATK ao time por 40 s sempre que um Efeito de Ressonância Glacies dispara, coisa que ela mesma consegue fazer. A Memória Muscular enche 5 por segundo fora de campo, então o custo é uma troca. O nó da Passiva é +16% de HP, que vira escudo direto. O dano próprio é esquecível, apesar da espada enorme.',
     about:
@@ -941,7 +929,6 @@ export const CHARACTERS: SpCharacter[] = [
     style: 'Combat Support',
     identity: 'Saviour',
     weapon: 'Lanterna',
-    tier: 'B',
     verdict:
       'A Ultimate dá +10% de Coeficiente de Amplitude ao time por 40 s, e a Passiva entrega outros 10% a quem usar Assalto Tático enquanto ela espera no banco. Coeficiente de Amplitude é a taxa crítica dos Efeitos de Ressonância: um buff grande para Rex e Bentham, e quase nada para Cinderella ou o Detetive. A Habilidade ainda corta a resistência Alba (5% abaixo de 200 de Erudição, 10% com 300). Especialista, com preço de especialista.',
     about:
@@ -1020,7 +1007,6 @@ export const CHARACTERS: SpCharacter[] = [
     style: 'Break Suppressor',
     identity: 'Hero',
     weapon: 'Espingarda / lança-chamas',
-    tier: 'C',
     verdict:
       'Atordoa e causa um dano respeitável enquanto isso, e a Ultimate recarrega as 6 Munições de Reserva para uma segunda sequência de espingarda na hora. O problema é Lorin, que tem 37,5% de Bônus de Atordoamento nos nós contra 25% dela e não precisa parar para recarregar: a Munição de Alf volta a 0,2 por segundo, e o combo vive parando para repor. É a melhor quebradora Ignis porque é a única, um bom motivo para montá-la se a vaga estiver vazia.',
     about:
@@ -1093,7 +1079,6 @@ export const CHARACTERS: SpCharacter[] = [
     style: 'Combat Support',
     identity: 'Witness',
     weapon: 'Câmera e pistola',
-    tier: 'C',
     verdict:
       'Full Exposé corta 15% da resistência Fulmen do alvo, a Passiva dá +5% de dano Fulmen ao time por 40 s, e a Ultimate estica o debuff para 40 s. Num time Fulmen é dano real por pouquíssimo tempo em campo. Fora dele não vale nada, porque Grimm não tem nenhuma parte universal, e o debuff precisa de um golpe de preparação, então ele nem consegue entrar e sair na hora. Monte se você joga com Rex.',
     about:

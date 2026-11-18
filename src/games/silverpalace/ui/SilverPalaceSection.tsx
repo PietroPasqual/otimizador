@@ -4,23 +4,22 @@ import { href } from '../../../hub/route'
 import { CHARACTER_BY_SLUG, CHARACTERS, type GearPick, type SpCharacter } from '../characters'
 import { EPIPHANIES, type GearInfo, IMPLEMENTS } from '../gear'
 import { GUIDE_BY_SLUG, GUIDES, type Guide } from '../guides'
-import { type Attribute, ATTRIBUTES, type CombatStyle, IDENTITIES, SKILL_KINDS, SOURCE, STYLES, type Tier, TIER_ORDER, TIERS } from '../meta'
+import { type Attribute, ATTRIBUTES, type CombatStyle, IDENTITIES, SKILL_KINDS, SOURCE, STYLES } from '../meta'
 
 const GAME = 'silver-palace'
 const RELEASE = new Date('2026-12-14T00:00:00')
 
-type Tab = 'inicio' | 'personagens' | 'tier-list' | 'guias'
+type Tab = 'inicio' | 'personagens' | 'guias'
 
 const TABS: { id: Tab; label: string; to: string }[] = [
   { id: 'inicio', label: 'Visão geral', to: href(GAME) },
   { id: 'personagens', label: 'Personagens', to: href(GAME, 'personagens') },
-  { id: 'tier-list', label: 'Tier list', to: href(GAME, 'tier-list') },
   { id: 'guias', label: 'Guias', to: href(GAME, 'guias') },
 ]
 
 const attrStyle = (a: Attribute) => ({ '--attr': ATTRIBUTES[a].color }) as CSSProperties
 
-/** Silver Palace: visão geral, personagens, tier list e guias. `path` é o que vem depois de `#/silver-palace/`. */
+/** Silver Palace: visão geral, personagens e guias. `path` é o que vem depois de `#/silver-palace/`. */
 export default function SilverPalaceSection({ path }: { path: string[] }) {
   const [first, second] = path
   let tab: Tab = 'inicio'
@@ -35,10 +34,6 @@ export default function SilverPalaceSection({ path }: { path: string[] }) {
     tab = 'personagens'
     title = `${CHARACTER_BY_SLUG[second].name.replace(/"/g, '')} · Silver Palace`
     page = <CharacterPage c={CHARACTER_BY_SLUG[second]} />
-  } else if (first === 'tier-list') {
-    tab = 'tier-list'
-    title = 'Tier list · Silver Palace'
-    page = <TierList />
   } else if (first === 'guias' && !second) {
     tab = 'guias'
     title = 'Guias · Silver Palace'
@@ -132,14 +127,6 @@ function StyleChip({ s }: { s: CombatStyle }) {
   )
 }
 
-function TierBadge({ t, big }: { t: Tier; big?: boolean }) {
-  return (
-    <span className={`sp-tier sp-tier-${t}${big ? ' big' : ''}`} title={`Tier ${t}: ${TIERS[t].label}`}>
-      {t}
-    </span>
-  )
-}
-
 function CharCard({ c }: { c: SpCharacter }) {
   return (
     <a className="sp-card" href={href(GAME, 'personagens', c.slug)} style={attrStyle(c.attribute)}>
@@ -152,7 +139,6 @@ function CharCard({ c }: { c: SpCharacter }) {
           <StyleChip s={c.style} />
         </span>
       </span>
-      <TierBadge t={c.tier} />
     </a>
   )
 }
@@ -175,7 +161,7 @@ function daysTo(d: Date) {
 
 function Overview() {
   const days = daysTo(RELEASE)
-  const top = CHARACTERS.filter((c) => c.tier === 'S')
+  const roster = [...CHARACTERS].sort(byRarityName)
   return (
     <>
       <section className="sp-hero">
@@ -183,7 +169,7 @@ function Overview() {
           <p className="hub-kicker">Guia em português</p>
           <h1>Silver Palace</h1>
           <p>
-            RPG de ação gacha da Elementa, numa Silvernia vitoriana movida a Silverium. Aqui estão as fichas dos 15 personagens do beta, a tier list e os sistemas explicados:
+            RPG de ação gacha da Elementa, numa Silvernia vitoriana movida a Silverium. Aqui estão as fichas dos 15 personagens do beta e os sistemas explicados:
             ressonância, montagem de time, equipamentos e gacha.
           </p>
           <div className="sp-cta">
@@ -213,11 +199,11 @@ function Overview() {
 
       <section className="sp-block" aria-labelledby="sp-top">
         <div className="sp-block-head">
-          <h2 id="sp-top">Tier S: monte o time em volta</h2>
-          <a href={href(GAME, 'tier-list')}>Tier list completa →</a>
+          <h2 id="sp-top">Personagens</h2>
+          <a href={href(GAME, 'personagens')}>Filtrar por atributo e estilo →</a>
         </div>
         <ul className="sp-grid">
-          {top.map((c) => (
+          {roster.map((c) => (
             <li key={c.slug}>
               <CharCard c={c} />
             </li>
@@ -271,6 +257,9 @@ function Overview() {
 
 /* ------------------------------------------------------------------ lista de personagens */
 
+/** 5★ primeiro, depois em ordem alfabética (sem aspas no nome) */
+const byRarityName = (a: SpCharacter, b: SpCharacter) => b.rarity - a.rarity || a.name.replace(/"/g, '').localeCompare(b.name.replace(/"/g, ''))
+
 type Filter = { attr: Attribute | null; style: CombatStyle | null; rarity: 4 | 5 | null }
 
 function CharacterList() {
@@ -278,7 +267,7 @@ function CharacterList() {
   const list = useMemo(
     () =>
       CHARACTERS.filter((c) => (!f.attr || c.attribute === f.attr) && (!f.style || c.style === f.style) && (!f.rarity || c.rarity === f.rarity)).sort(
-        (a, b) => TIER_ORDER.indexOf(a.tier) - TIER_ORDER.indexOf(b.tier) || b.rarity - a.rarity || a.name.localeCompare(b.name),
+        byRarityName,
       ),
     [f],
   )
@@ -286,7 +275,7 @@ function CharacterList() {
   return (
     <>
       <PageHead kicker="Silver Palace" title="Personagens">
-        <p>Os 15 personagens jogáveis do beta, do tier mais alto ao mais baixo. Abra uma ficha para ver o kit, a rotação, o melhor equipamento e os parceiros.</p>
+        <p>Os 15 personagens jogáveis do beta. Abra uma ficha para ver o kit, a rotação, o melhor equipamento e os parceiros.</p>
       </PageHead>
       <div className="sp-filters" role="group" aria-label="Filtros">
         <FilterRow label="Atributo" value={f.attr} options={attrs.map((a) => [a, a])} onChange={(attr) => setF({ ...f, attr })} />
@@ -379,11 +368,8 @@ function CharacterPage({ c }: { c: SpCharacter }) {
           </p>
         </div>
         <div className="sp-verdict">
-          <p>
-            <TierBadge t={c.tier} big /> <b>{TIERS[c.tier].label}</b>
-          </p>
+          <p>Resumo</p>
           <p>{c.verdict}</p>
-          <a href={href(GAME, 'tier-list')}>Ver a tier list →</a>
         </div>
       </header>
 
@@ -574,50 +560,6 @@ function PairList({ pairs, bad }: { pairs: { slug: string; why: string }[]; bad?
         )
       })}
     </ul>
-  )
-}
-
-/* ------------------------------------------------------------------ tier list */
-
-function TierList() {
-  return (
-    <>
-      <PageHead kicker="Silver Palace" title="Tier list">
-        <p>
-          Os 15 personagens do S ao C, pelo que cada um faz pelas outras três vagas do time, pelo pouco tempo em campo que custa e por quanto do valor sobra fora do próprio
-          atributo, não pela raridade. Baseada nos dados do beta; deve mudar com o lançamento.
-        </p>
-      </PageHead>
-      <ol className="sp-tiers">
-        {TIER_ORDER.map((t) => {
-          const members = CHARACTERS.filter((c) => c.tier === t)
-          return (
-            <li key={t} className={`sp-tier-row sp-tier-row-${t}`}>
-              <div className="sp-tier-label">
-                <TierBadge t={t} big />
-                <b>{TIERS[t].label}</b>
-                <small>{TIERS[t].text}</small>
-              </div>
-              <ul>
-                {members.map((c) => (
-                  <li key={c.slug}>
-                    <a href={href(GAME, 'personagens', c.slug)} style={attrStyle(c.attribute)} title={c.verdict}>
-                      <Portrait c={c} size="s" />
-                      <span>
-                        <b>{c.name}</b>
-                        <small>
-                          {c.attribute} · {STYLES[c.style].label}
-                        </small>
-                      </span>
-                    </a>
-                  </li>
-                ))}
-              </ul>
-            </li>
-          )
-        })}
-      </ol>
-    </>
   )
 }
 

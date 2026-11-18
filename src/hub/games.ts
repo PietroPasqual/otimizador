@@ -55,14 +55,13 @@ export const GAMES: GameEntry[] = [
     id: 'silver-palace',
     name: 'Silver Palace',
     short: 'SP',
-    tagline: 'Fichas dos 15 personagens do beta, tier list e guias de sistemas: ressonância, times, equipamentos e gacha.',
+    tagline: 'Fichas dos 15 personagens do beta e guias de sistemas: ressonância, times, equipamentos e gacha.',
     status: 'Lançamento em 14/12/2026',
     accent: '#c8d3e6',
     art: [],
     href: '#/silver-palace',
     links: [
       { label: 'Personagens', href: '#/silver-palace/personagens', hint: 'Kit, rotação, implementos e parceiros', kind: 'guides' },
-      { label: 'Tier list', href: '#/silver-palace/tier-list', hint: 'Do S ao C, com o motivo de cada lugar', kind: 'guides' },
       { label: 'Guias', href: '#/silver-palace/guias', hint: 'Sistemas do jogo explicados em português', kind: 'guides' },
     ],
     facts: [

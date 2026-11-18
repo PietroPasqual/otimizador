@@ -7,7 +7,6 @@
 export type Attribute = 'Ignis' | 'Glacies' | 'Fulmen' | 'Gravitas' | 'Radiatio' | 'Alba' | 'Ferrugo'
 export type CombatStyle = 'Striker DPS' | 'Resonance DPS' | 'Break Suppressor' | 'Combat Support' | 'Survival & Healing'
 export type Identity = 'Hero' | 'Guardian' | 'Outlaw' | 'Victim' | 'Saviour' | 'Witness'
-export type Tier = 'S' | 'A' | 'B' | 'C'
 export type SkillKind = 'basic' | 'skill' | 'ultimate' | 'assault' | 'passive'
 
 export const ATTRIBUTES: Record<Attribute, { label: string; color: string; effect: string; effectText: string }> = {
@@ -72,13 +71,6 @@ export const IDENTITIES: Record<Identity, { label: string; text: string }> = {
   Witness: { label: 'Testemunha', text: 'Observa, registra e conta a história adiante.' },
 }
 
-export const TIERS: Record<Tier, { label: string; text: string }> = {
-  S: { label: 'Monte o time em volta', text: 'Mudam o que um time consegue fazer. Com um deles, os outros três lugares se organizam sozinhos.' },
-  A: { label: 'Sempre bem-vindos', text: 'Entram bem em quase qualquer time, com pouca exigência de atributo ou de tempo em campo.' },
-  B: { label: 'Bons com um plano', text: 'Fortes no time certo; fora dele perdem boa parte do valor.' },
-  C: { label: 'Nicho', text: 'Fazem uma coisa só, ou só funcionam num atributo específico.' },
-}
-
 export const SKILL_KINDS: Record<SkillKind, string> = {
   basic: 'Ataque básico',
   skill: 'Habilidade',
@@ -86,8 +78,6 @@ export const SKILL_KINDS: Record<SkillKind, string> = {
   assault: 'Assalto Tático',
   passive: 'Passiva',
 }
-
-export const TIER_ORDER: Tier[] = ['S', 'A', 'B', 'C']
 
 export const SOURCE = {
   name: 'Silver Palace Meta',
