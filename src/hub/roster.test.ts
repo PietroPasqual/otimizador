@@ -4,6 +4,7 @@ import { describe, expect, it } from 'vitest'
 import { OPERATORS } from '../games/endfield/operators'
 import { CHARACTERS } from '../games/silverpalace/characters'
 import { AGENTS } from '../games/zzz/data'
+import { SYLLABLES, softHyphens } from './Home'
 import { drawPull } from './pull'
 import { ROSTER } from './roster'
 
@@ -48,6 +49,16 @@ describe('elenco da página inicial', () => {
       const page = { zzz: /^#\/zzz\/agentes\/[a-z0-9]+$/, 'silver-palace': /^#\/silver-palace\/personagens\/[a-z0-9-]+$/, endfield: /^#\/endfield\/operadores\/[a-z0-9-]+$/ }
       expect(r.href).toMatch(page[r.game])
     }
+  })
+})
+
+describe('nomes nas cartas da tiragem', () => {
+  it('toda palavra longa do elenco tem as sílabas cadastradas, e as sílabas formam a palavra', () => {
+    const long = new Set(ROSTER.flatMap((r) => r.name.replace(/"/g, '').split(/\s+/)).filter((w) => w.length >= 8))
+    for (const w of long) expect(SYLLABLES[w], `faltam as sílabas de ${w}`).toBeDefined()
+    for (const [w, s] of Object.entries(SYLLABLES)) expect(s.replace(/-/g, ''), w).toBe(w)
+    expect(softHyphens('"Cinderella"')).toBe('"Cinde\u00ADrella"')
+    expect(softHyphens('Ye Shunguang')).toBe('Ye Shun\u00ADguang')
   })
 })
 

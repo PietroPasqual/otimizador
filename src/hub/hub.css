@@ -844,6 +844,68 @@ a.snav-item {
   color: var(--ink-3);
 }
 
+/* filtros da lista de agentes com os ícones originais: atributo (na cor dele), especialidade e rank */
+.zg .sp-filter {
+  grid-template-columns: 118px minmax(0, 1fr);
+}
+
+@media (max-width: 560px) {
+  .zg .sp-filter {
+    grid-template-columns: 1fr;
+  }
+}
+
+.zg .sp-filter > span {
+  color: var(--ink-2);
+  font: 800 italic 15px/1 'Barlow Condensed', var(--font);
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+}
+
+.zg .zg-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  padding: 5px 13px 5px 8px;
+}
+
+.zg .zg-chip img {
+  flex: none;
+  object-fit: contain;
+}
+
+/* atributo: anel na cor do atributo; selecionado, o fundo ganha a cor */
+.zg .zg-chip[style] {
+  border-color: color-mix(in srgb, var(--attr) 45%, var(--line));
+}
+
+.zg .zg-chip[style]:hover {
+  border-color: var(--attr);
+}
+
+.zg .zg-chip[style][aria-pressed='true'] {
+  border-color: var(--attr);
+  background: color-mix(in srgb, var(--attr) 26%, var(--panel-2));
+  color: var(--ink);
+  box-shadow: 0 0 0 1px var(--attr), 0 0 14px -4px var(--attr);
+}
+
+/* especialidade: o ícone branco fica preto sobre o verde-limão quando selecionado */
+.zg .sp-filter:not(.zg-filter-rank) .zg-chip:not([style])[aria-pressed='true'] img {
+  filter: brightness(0);
+}
+
+/* rank: só o emblema S/A, grande */
+.zg .zg-filter-rank .zg-chip {
+  padding: 3px 10px;
+}
+
+.zg .zg-filter-rank .zg-chip[aria-pressed='true'] {
+  background: color-mix(in srgb, var(--label) 22%, var(--panel-2));
+  border-color: var(--label);
+  box-shadow: 0 0 0 1px var(--label);
+}
+
 .zg-search {
   width: min(100%, 320px);
   padding: 6px 12px;
@@ -1525,11 +1587,21 @@ body[data-page='home']::after {
   letter-spacing: 1px;
 }
 
+/* a área do nome é um contêiner: o nome mede a própria largura disponível (cqi) */
+.pull-info {
+  container-type: inline-size;
+}
+
+/* o nome inteiro, em até duas linhas, em qualquer largura (nada de cortar com reticências) */
 .pull-name {
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
   max-width: 100%;
   overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
+  hyphens: manual;
+  overflow-wrap: anywhere;
+  text-align: center;
   text-shadow: 0 1px 3px #000;
 }
 
@@ -1541,6 +1613,7 @@ body[data-page='home']::after {
 
 .g-zzz .pull-name {
   font: 900 italic 15px/1 'Barlow Condensed', var(--font);
+  font-size: clamp(12px, 100cqi / (var(--len) * 0.48), 15px);
   text-transform: uppercase;
 }
 
@@ -1551,6 +1624,7 @@ body[data-page='home']::after {
 
 .g-silver-palace .pull-name {
   font: 600 13px/1.1 'Bodoni Moda', Georgia, serif;
+  font-size: clamp(11px, 100cqi / (var(--len) * 0.62), 13px);
 }
 
 .g-endfield .pull-game {
@@ -1560,8 +1634,9 @@ body[data-page='home']::after {
 }
 
 .g-endfield .pull-name {
-  font: 800 12px/1.1 'Archivo', var(--font);
-  font-stretch: 125%;
+  font: 800 11px/1.1 'Archivo', var(--font);
+  font-size: clamp(9px, 100cqi / (var(--len) * 0.78), 11px);
+  font-stretch: 112%;
   text-transform: uppercase;
 }
 
@@ -2271,13 +2346,34 @@ body[data-page='home']::after {
     border-radius: 8px;
   }
 
+  /* nome inteiro em até duas linhas (Endministrator, Captain Kaboom), sem cortar com reticências; o tamanho de
+     cada jogo vem logo abaixo, porque as regras de fonte de cada jogo são mais específicas que esta */
   .pull-name {
+    display: -webkit-box;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 2;
     max-width: 100%;
     overflow: hidden;
-    text-overflow: ellipsis;
-    white-space: nowrap;
-    font-size: 10.5px;
-    line-height: 1.15;
+    overflow-wrap: anywhere;
+    white-space: normal;
+    text-align: center;
+    line-height: 1.05;
+  }
+
+  .g-zzz .pull-name {
+    font-size: clamp(10px, 100cqi / (var(--len) * 0.5), 13px);
+  }
+
+  .g-silver-palace .pull-name {
+    font-size: clamp(9.5px, 100cqi / (var(--len) * 0.62), 11.5px);
+    line-height: 1.05;
+  }
+
+  .g-endfield .pull-name {
+    font-size: clamp(7.5px, 100cqi / (var(--len) * 0.72), 9px);
+    font-stretch: 100%;
+    line-height: 1.1;
+    letter-spacing: 0;
   }
 
   .pull-info {
