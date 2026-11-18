@@ -1,0 +1,657 @@
+import { type CSSProperties, type ReactNode, useEffect, useMemo, useState } from 'react'
+import { HubMark } from '../../../hub/Home'
+import { href } from '../../../hub/route'
+import { useStore } from '../../../state/store'
+import { ATTRIBUTE_COLOR } from '../../../ui/format'
+import { agentIcon, agentPortrait, discSetImage, elementIcon, rankIcon, specialtyIcon, wengineImage } from '../assets'
+import { AGENT_BY_KEY, AGENTS, ATTRIBUTE_LABELS, SPECIALTY_LABELS, WENGINE_BY_KEY } from '../data'
+import guia from '../data/guiaV33.json'
+import prydwen from '../data/prydwenBuilds.json'
+import recommended from '../data/recommended.json'
+import { MAIN_LABELS, SUB_LABELS } from '../discs'
+import { SET_BY_KEY } from '../sets'
+import type { AgentData, Attribute, Specialty } from '../types'
+
+const GAME = 'zzz'
+
+interface PrydwenAgent {
+  slug: string
+  engines: { name: string; key: string; refine: number; perf: number }[]
+  sets: { name: string; key: string; pcs: number; perf: number }[]
+  twoPc: { name: string; key: string }[]
+  builds: { label: string | null; mains: Record<string, string[][]>; subs: string[][] }[]
+  targets: { stat: string; min: number; max: number | null; optional: boolean; cap: boolean }[]
+}
+const PRYDWEN = prydwen.agents as unknown as Record<string, PrydwenAgent>
+const PRYDWEN_DATE = prydwen.meta.date
+const TEAMS = (guia.agents as unknown as Record<string, { teams?: string[][] }>) ?? {}
+const RECOMMENDED = recommended as unknown as Record<string, { sources?: { label: string; url: string }[] }>
+
+/** endereço da ficha: a chave do agente em minúsculas (o roteador do hash trabalha em minúsculas) */
+const slugOf = (a: AgentData) => a.key.toLowerCase()
+const BY_SLUG: Record<string, AgentData> = Object.fromEntries(AGENTS.map((a) => [slugOf(a), a]))
+
+const FACTIONS: Record<string, string> = {
+  AngelsOfDelusion: 'Angels of Delusion',
+  BelebogHeavyIndustries: 'Belobog Heavy Industries',
+  CovenantOfDayat: 'Covenant of Dayat',
+  CriminalInvestigationSpecialResponseTeam: 'Criminal Investigation Special Response Team',
+  CunningHares: 'Cunning Hares',
+  HollowSpecialOoperationsSection6: 'Hollow Special Operations Section 6',
+  KrampusComplianceAuthority: 'Krampus Compliance Authority',
+  Mockingbird: 'Mockingbird',
+  NewEriduDefenseForce: 'New Eridu Defense Force',
+  Phaethon: 'Phaethon',
+  RoscaeliferExternalStrategyDepartment: 'Roscaelifer External Strategy Department',
+  SonsOfCalydon: 'Sons of Calydon',
+  SpookShack: 'Spook Shack',
+  StarsOfLyra: 'Stars of Lyra',
+  VictoriaHousekeepingCo: 'Victoria Housekeeping Co.',
+  YunkuiSummit: 'Yunkui Summit',
+}
+
+const TARGET_LABELS: Record<string, string> = {
+  atk: 'ATK',
+  hp: 'HP',
+  def: 'DEF',
+  impact: 'Impacto',
+  anomProf: 'Proficiência de Anomalia',
+  anomMas: 'Maestria de Anomalia',
+  crit_: 'Taxa Crítica',
+  crit_dmg_: 'Dano Crítico',
+  pen_: 'PEN Ratio',
+}
+
+const statLabel = (k: string) => MAIN_LABELS[k as keyof typeof MAIN_LABELS] ?? SUB_LABELS[k as keyof typeof SUB_LABELS] ?? TARGET_LABELS[k] ?? k
+const fmtNum = (v: number, pct: boolean) => (pct ? `${Math.round(v * 1000) / 10}%` : Math.round(v).toLocaleString('pt-BR'))
+const attrStyle = (a: Attribute) => ({ '--attr': ATTRIBUTE_COLOR[a] ?? '#d4ff2a' }) as CSSProperties
+
+type Tab = 'inicio' | 'agentes'
+
+const TABS: { id: Tab; label: string; to: string }[] = [
+  { id: 'inicio', label: 'Visão geral', to: href(GAME) },
+  { id: 'agentes', label: 'Agentes', to: href(GAME, 'agentes') },
+]
+
+const TOOLS = [
+  { label: 'Avaliar builds', to: '#/avaliar', text: 'Puxe a conta pelo UID e veja a nota de SSS a D de cada agente, com o maior ganho de cada disco.' },
+  { label: 'Otimizar', to: '#/otimizar', text: 'Testa todas as combinações de discos do inventário e ranqueia as que dão mais dano no combo.' },
+  { label: 'Discos', to: '#/discos', text: 'O inventário inteiro, com o potencial de cada disco para o agente que você escolher.' },
+]
+
+/** Página do jogo Zenless Zone Zero: as ferramentas do otimizador e o guia de cada agente. */
+export default function ZzzGuideSection({ path }: { path: string[] }) {
+  const [first, second] = path
+  let tab: Tab = 'inicio'
+  let page: ReactNode
+  let title = 'Zenless Zone Zero'
+  if (!first) page = <Overview />
+  else if (first === 'agentes' && !second) {
+    tab = 'agentes'
+    title = 'Agentes · Zenless Zone Zero'
+    page = <AgentList />
+  } else if (first === 'agentes' && BY_SLUG[second]) {
+    tab = 'agentes'
+    title = `${BY_SLUG[second].name} · Zenless Zone Zero`
+    page = <AgentPage a={BY_SLUG[second]} />
+  } else page = <NotFound />
+
+  useEffect(() => {
+    document.title = title
+  }, [title])
+  const pathKey = path.join('/')
+  useEffect(() => {
+    window.scrollTo(0, 0)
+  }, [pathKey])
+
+  return (
+    <div className="hub zg">
+      <header className="hub-top sp-top">
+        <a className="hub-brand" href="#/" title="Voltar para a lista de jogos">
+          <HubMark />
+          <span className="hub-wordmark">
+            <b>Otimizador</b>
+            <small>← todos os jogos</small>
+          </span>
+        </a>
+        <a className="sp-logo zg-logo" href={href(GAME)}>
+          <span>ZZZ</span> Zenless Zone Zero
+        </a>
+        <nav className="sp-tabs" aria-label="Zenless Zone Zero">
+          {TABS.map((t) => (
+            <a key={t.id} href={t.to} aria-current={tab === t.id ? 'page' : undefined}>
+              {t.label}
+            </a>
+          ))}
+          <a className="zg-tab-tool" href="#/avaliar">
+            Otimizador ↗
+          </a>
+        </nav>
+      </header>
+      <main className="hub-main sp-main">{page}</main>
+      <footer className="hub-foot">
+        Builds recomendadas do{' '}
+        <a href="https://www.prydwen.gg/zenless/characters" target="_blank" rel="noreferrer">
+          Prydwen
+        </a>{' '}
+        (aba Build, lida em {PRYDWEN_DATE.split('-').reverse().join('/')}); times do guia v3.3 (Prydwen, Mobalytics, Icy Veins e Timesaver). Imagens via Enka.Network. Zenless Zone
+        Zero é da HoYoverse; este é um projeto de fã, sem afiliação.
+      </footer>
+    </div>
+  )
+}
+
+/* ------------------------------------------------------------------ peças comuns */
+
+function Icon({ src, alt, size = 18 }: { src: string | null; alt: string; size?: number }) {
+  return src ? <img className="zg-ico" src={src} alt={alt} title={alt} width={size} height={size} loading="lazy" decoding="async" /> : null
+}
+
+function AgentCard({ a }: { a: AgentData }) {
+  return (
+    <a className="sp-card zg-card" href={href(GAME, 'agentes', slugOf(a))} style={attrStyle(a.attribute)}>
+      <span className="zg-avatar">
+        <img src={agentIcon(a.key) ?? ''} alt="" width={64} height={64} loading="lazy" decoding="async" />
+      </span>
+      <span className="sp-card-text">
+        <b>{a.name}</b>
+        <small>{FACTIONS[a.faction] ?? a.faction}</small>
+        <span className="sp-card-tags">
+          <span className="sp-chip sp-attr">
+            <Icon src={elementIcon(a.attribute)} alt="" size={14} />
+            {ATTRIBUTE_LABELS[a.attribute]}
+          </span>
+          <span className="sp-chip">
+            <Icon src={specialtyIcon(a.specialty)} alt="" size={14} />
+            {SPECIALTY_LABELS[a.specialty]}
+          </span>
+        </span>
+      </span>
+      <Icon src={rankIcon(a.rarity)} alt={`Rank ${a.rarity}`} size={30} />
+    </a>
+  )
+}
+
+function PageHead({ kicker, title, children }: { kicker: string; title: string; children?: ReactNode }) {
+  return (
+    <section className="hub-hero sp-head">
+      <p className="hub-kicker">{kicker}</p>
+      <h1>{title}</h1>
+      {children}
+    </section>
+  )
+}
+
+/* ------------------------------------------------------------------ visão geral */
+
+function Overview() {
+  const featured = ['Miyabi', 'Ellen', 'Jane', 'Yixuan', 'Vivian', 'Trigger'].map((k) => AGENT_BY_KEY[k]).filter(Boolean)
+  const counts = (Object.keys(ATTRIBUTE_LABELS) as Attribute[]).map((at) => [at, AGENTS.filter((a) => a.attribute === at).length] as const)
+  return (
+    <>
+      <section className="sp-hero zg-hero">
+        <div>
+          <p className="hub-kicker">Guia e otimizador</p>
+          <h1>Zenless Zone Zero</h1>
+          <p>
+            A build recomendada de cada um dos {AGENTS.length} agentes (W-Engines, sets de discos, mains e substats, metas de stat e times) e as ferramentas que calculam a
+            melhor build com o seu inventário.
+          </p>
+          <div className="sp-cta">
+            <a className="sp-btn primary" href="#/avaliar">
+              Abrir o otimizador
+            </a>
+            <a className="sp-btn" href={href(GAME, 'agentes')}>
+              Ver os agentes
+            </a>
+          </div>
+        </div>
+        <div className="zg-hero-art" aria-hidden>
+          {featured.slice(0, 3).map((a) => (
+            <img key={a.key} src={agentPortrait(a.key) ?? ''} alt="" loading="lazy" decoding="async" />
+          ))}
+        </div>
+      </section>
+
+      <section className="sp-block" aria-labelledby="zg-tools">
+        <div className="sp-block-head">
+          <h2 id="zg-tools">Ferramentas</h2>
+        </div>
+        <ul className="sp-guides zg-tools">
+          {TOOLS.map((t) => (
+            <li key={t.to}>
+              <a href={t.to}>
+                <span className="sp-chip">Otimizador</span>
+                <b>{t.label}</b>
+                <small>{t.text}</small>
+                <em>Abrir →</em>
+              </a>
+            </li>
+          ))}
+        </ul>
+      </section>
+
+      <section className="sp-block" aria-labelledby="zg-featured">
+        <div className="sp-block-head">
+          <h2 id="zg-featured">Guias de agentes</h2>
+          <a href={href(GAME, 'agentes')}>Todos os {AGENTS.length} agentes →</a>
+        </div>
+        <ul className="sp-grid">
+          {featured.map((a) => (
+            <li key={a.key}>
+              <AgentCard a={a} />
+            </li>
+          ))}
+        </ul>
+      </section>
+
+      <section className="sp-block" aria-labelledby="zg-attrs">
+        <div className="sp-block-head">
+          <h2 id="zg-attrs">Agentes por atributo</h2>
+        </div>
+        <ul className="zg-attr-row">
+          {counts.map(([at, n]) => (
+            <li key={at} style={attrStyle(at)}>
+              <a href={href(GAME, 'agentes')} onClick={() => sessionSet('zg:attr', at)}>
+                <Icon src={elementIcon(at)} alt="" size={22} />
+                <b>{ATTRIBUTE_LABELS[at]}</b>
+                <small>{n}</small>
+              </a>
+            </li>
+          ))}
+        </ul>
+      </section>
+    </>
+  )
+}
+
+function sessionSet(k: string, v: string) {
+  try {
+    sessionStorage.setItem(k, v)
+  } catch {
+    /* sem armazenamento: o filtro só não vem marcado */
+  }
+}
+function sessionTake(k: string): string | null {
+  try {
+    const v = sessionStorage.getItem(k)
+    sessionStorage.removeItem(k)
+    return v
+  } catch {
+    return null
+  }
+}
+
+/* ------------------------------------------------------------------ lista de agentes */
+
+type Filter = { attr: Attribute | null; spec: Specialty | null; rank: 'S' | 'A' | null; q: string }
+
+function AgentList() {
+  const [f, setF] = useState<Filter>(() => ({ attr: (sessionTake('zg:attr') as Attribute | null) ?? null, spec: null, rank: null, q: '' }))
+  const list = useMemo(() => {
+    const q = f.q.trim().toLowerCase()
+    return AGENTS.filter(
+      (a) => (!f.attr || a.attribute === f.attr) && (!f.spec || a.specialty === f.spec) && (!f.rank || a.rarity === f.rank) && (!q || a.name.toLowerCase().includes(q)),
+    ).sort((a, b) => (a.rarity === b.rarity ? a.name.localeCompare(b.name) : a.rarity === 'S' ? -1 : 1))
+  }, [f])
+  return (
+    <>
+      <PageHead kicker="Zenless Zone Zero" title="Agentes">
+        <p>Abra um agente para ver a build recomendada: W-Engines, sets de discos, mains dos discos 4, 5 e 6, prioridade de substats, metas de stat e times.</p>
+      </PageHead>
+      <div className="sp-filters" role="group" aria-label="Filtros">
+        <div className="sp-filter">
+          <span>Nome</span>
+          <div>
+            <input className="zg-search" type="search" placeholder="Buscar agente…" value={f.q} onChange={(e) => setF({ ...f, q: e.target.value })} aria-label="Buscar agente" />
+          </div>
+        </div>
+        <FilterRow label="Atributo" value={f.attr} options={(Object.keys(ATTRIBUTE_LABELS) as Attribute[]).map((a) => [a, ATTRIBUTE_LABELS[a]])} onChange={(attr) => setF({ ...f, attr })} />
+        <FilterRow label="Especialidade" value={f.spec} options={(Object.keys(SPECIALTY_LABELS) as Specialty[]).map((s) => [s, SPECIALTY_LABELS[s]])} onChange={(spec) => setF({ ...f, spec })} />
+        <FilterRow
+          label="Rank"
+          value={f.rank}
+          options={[
+            ['S', 'S'],
+            ['A', 'A'],
+          ]}
+          onChange={(rank) => setF({ ...f, rank })}
+        />
+      </div>
+      <p className="sp-count" aria-live="polite">
+        {list.length} {list.length === 1 ? 'agente' : 'agentes'}
+      </p>
+      {list.length ? (
+        <ul className="sp-grid">
+          {list.map((a) => (
+            <li key={a.key}>
+              <AgentCard a={a} />
+            </li>
+          ))}
+        </ul>
+      ) : (
+        <p className="sp-empty">
+          Nenhum agente com esses filtros.{' '}
+          <button type="button" className="linkish" onClick={() => setF({ attr: null, spec: null, rank: null, q: '' })}>
+            Limpar filtros
+          </button>
+        </p>
+      )}
+    </>
+  )
+}
+
+function FilterRow<T extends string>({ label, value, options, onChange }: { label: string; value: T | null; options: [T, string][]; onChange: (v: T | null) => void }) {
+  return (
+    <div className="sp-filter">
+      <span>{label}</span>
+      <div>
+        <button type="button" aria-pressed={value === null} onClick={() => onChange(null)}>
+          Todos
+        </button>
+        {options.map(([v, l]) => (
+          <button key={v} type="button" aria-pressed={value === v} onClick={() => onChange(value === v ? null : v)}>
+            {l}
+          </button>
+        ))}
+      </div>
+    </div>
+  )
+}
+
+/* ------------------------------------------------------------------ ficha do agente */
+
+function Priority({ alts }: { alts: string[][] }) {
+  return (
+    <span className="zg-prio">
+      {alts.map((group, i) => (
+        <span key={group.join('+')}>
+          {i > 0 && <i aria-label="melhor que o seguinte">›</i>}
+          <b>{group.map(statLabel).join(' = ')}</b>
+        </span>
+      ))}
+    </span>
+  )
+}
+
+function AgentPage({ a }: { a: AgentData }) {
+  const build = PRYDWEN[a.key]
+  const teams = TEAMS[a.key]?.teams ?? []
+  const sources = RECOMMENDED[a.key]?.sources ?? []
+  const engines = build ? build.engines.filter((e, i, all) => all.findIndex((o) => o.key === e.key && o.refine === e.refine) === i) : []
+  const idx = AGENTS.indexOf(a)
+  const prev = AGENTS[(idx - 1 + AGENTS.length) % AGENTS.length]
+  const next = AGENTS[(idx + 1) % AGENTS.length]
+  const optimize = () => {
+    useStore.getState().setAgent(a.key)
+    window.location.hash = '#/otimizar'
+  }
+  const coreBonus = Object.entries(a.core ?? {})
+  return (
+    <article className="sp-char zg-agent" style={attrStyle(a.attribute)}>
+      <nav className="sp-crumbs" aria-label="Caminho">
+        <a href={href(GAME)}>Zenless Zone Zero</a> / <a href={href(GAME, 'agentes')}>Agentes</a> / <span>{a.name}</span>
+      </nav>
+
+      <header className="zg-agent-head">
+        <div className="zg-agent-art">
+          <img src={agentPortrait(a.key) ?? ''} alt={a.name} decoding="async" />
+        </div>
+        <div className="sp-char-id">
+          <p className="hub-kicker">{FACTIONS[a.faction] ?? a.faction}</p>
+          <h1>{a.name}</h1>
+          <p className="sp-card-tags">
+            <span className="sp-chip">
+              <Icon src={rankIcon(a.rarity)} alt="" size={16} />
+              Rank {a.rarity}
+            </span>
+            <span className="sp-chip sp-attr">
+              <Icon src={elementIcon(a.attribute)} alt="" size={14} />
+              {ATTRIBUTE_LABELS[a.attribute]}
+            </span>
+            <span className="sp-chip">
+              <Icon src={specialtyIcon(a.specialty)} alt="" size={14} />
+              {SPECIALTY_LABELS[a.specialty]}
+            </span>
+          </p>
+          <div className="sp-cta">
+            <button type="button" className="sp-btn primary" onClick={optimize}>
+              Otimizar {a.name}
+            </button>
+            <a className="sp-btn" href="#/avaliar">
+              Avaliar a minha build
+            </a>
+          </div>
+          <dl className="sp-facts zg-base">
+            <div>
+              <dt>HP</dt>
+              <dd>{fmtNum(a.base.hp, false)}</dd>
+            </div>
+            <div>
+              <dt>ATK</dt>
+              <dd>{fmtNum(a.base.atk, false)}</dd>
+            </div>
+            <div>
+              <dt>DEF</dt>
+              <dd>{fmtNum(a.base.def, false)}</dd>
+            </div>
+            <div>
+              <dt>Impacto</dt>
+              <dd>{fmtNum(a.base.impact, false)}</dd>
+            </div>
+            <div>
+              <dt>Maestria Anom.</dt>
+              <dd>{fmtNum(a.base.anomMas, false)}</dd>
+            </div>
+            <div>
+              <dt>Prof. Anomalia</dt>
+              <dd>{fmtNum(a.base.anomProf, false)}</dd>
+            </div>
+          </dl>
+          <p className="sp-src">
+            Stats base no nível 60, sem núcleo.
+            {coreBonus.length ? <> Núcleo F soma: {coreBonus.map(([k, v]) => `${statLabel(k)} +${fmtNum(v, k.endsWith('_'))}`).join(', ')}.</> : null}
+          </p>
+        </div>
+      </header>
+
+      {build ? (
+        <>
+          <section className="sp-sec" aria-labelledby="zg-we">
+            <h2 id="zg-we">W-Engines</h2>
+            <p className="sp-sub">Desempenho relativo à melhor opção, com o refino indicado (assinatura em R1; S em R1, A e B em R5).</p>
+            <ul className="zg-rank">
+              {engines.map((e) => {
+                const w = WENGINE_BY_KEY[e.key]
+                return (
+                  <li key={`${e.key}-${e.refine}`}>
+                    <Icon src={wengineImage(e.key)} alt="" size={40} />
+                    <span className="zg-rank-name">
+                      <b>{w?.name ?? e.name}</b>
+                      <small>
+                        {w ? `Rank ${w.rarity} · ` : ''}R{e.refine}
+                      </small>
+                    </span>
+                    <Bar value={e.perf} />
+                  </li>
+                )
+              })}
+            </ul>
+          </section>
+
+          <section className="sp-sec" aria-labelledby="zg-sets">
+            <h2 id="zg-sets">Discos</h2>
+            <div className="sp-build">
+              <div className="sp-gear">
+                <h3>Set de 4 peças</h3>
+                <ul className="zg-rank">
+                  {build.sets.map((s) => (
+                    <li key={s.key}>
+                      <Icon src={discSetImage(s.key)} alt="" size={40} />
+                      <span className="zg-rank-name">
+                        <b>{SET_BY_KEY[s.key]?.name ?? s.name}</b>
+                        <small>4 peças</small>
+                      </span>
+                      <Bar value={s.perf} />
+                    </li>
+                  ))}
+                </ul>
+                {build.twoPc.length > 0 && (
+                  <>
+                    <h3>Set de 2 peças</h3>
+                    <ul className="zg-two">
+                      {build.twoPc.map((s) => (
+                        <li key={s.key}>
+                          <Icon src={discSetImage(s.key)} alt="" size={28} />
+                          {SET_BY_KEY[s.key]?.name ?? s.name}
+                        </li>
+                      ))}
+                    </ul>
+                  </>
+                )}
+              </div>
+              <div className="sp-gear">
+                {build.builds.map((b, i) => (
+                  <div key={b.label ?? i} className="zg-mains">
+                    <h3>{b.label ? `Mains: ${b.label}` : 'Mains e substats'}</h3>
+                    <dl>
+                      {(['4', '5', '6'] as const).map((slot) =>
+                        b.mains[slot] ? (
+                          <div key={slot}>
+                            <dt>Disco {slot}</dt>
+                            <dd>
+                              <Priority alts={b.mains[slot]} />
+                            </dd>
+                          </div>
+                        ) : null,
+                      )}
+                      <div>
+                        <dt>Substats</dt>
+                        <dd>
+                          <Priority alts={b.subs} />
+                        </dd>
+                      </div>
+                    </dl>
+                  </div>
+                ))}
+              </div>
+            </div>
+          </section>
+
+          {build.targets.length > 0 && (
+            <section className="sp-sec" aria-labelledby="zg-targets">
+              <h2 id="zg-targets">Metas de stat</h2>
+              <p className="sp-sub">Valores no fim do jogo (nível 60), na ficha do agente fora de combate.</p>
+              <ul className="zg-targets">
+                {build.targets.map((t) => {
+                  const pct = t.stat.endsWith('_')
+                  return (
+                    <li key={t.stat} className={t.optional ? 'opt' : undefined}>
+                      <span>{statLabel(t.stat)}</span>
+                      <b>
+                        {t.cap ? 'até ' : ''}
+                        {fmtNum(t.min, pct)}
+                        {t.max != null ? ` – ${fmtNum(t.max, pct)}` : ''}
+                        {t.cap ? '' : '+'}
+                      </b>
+                      {t.optional && <small>opcional</small>}
+                      {t.cap && <small>não passe disso</small>}
+                    </li>
+                  )
+                })}
+              </ul>
+            </section>
+          )}
+        </>
+      ) : (
+        <p className="sp-empty">Ainda não há build recomendada para este agente.</p>
+      )}
+
+      {teams.length > 0 && (
+        <section className="sp-sec" aria-labelledby="zg-teams">
+          <h2 id="zg-teams">Times</h2>
+          <ul className="zg-teams">
+            {teams.map((t) => (
+              <li key={t.join('+')}>
+                <TeamMember a={a} />
+                {t.map((k) => (AGENT_BY_KEY[k] ? <TeamMember key={k} a={AGENT_BY_KEY[k]} link /> : null))}
+              </li>
+            ))}
+          </ul>
+        </section>
+      )}
+
+      <section className="sp-sec" aria-labelledby="zg-src">
+        <h2 id="zg-src">Fontes</h2>
+        <ul className="sp-links">
+          {build && (
+            <li>
+              <a href={`https://www.prydwen.gg/zenless/characters/${build.slug}`} target="_blank" rel="noreferrer">
+                <b>Prydwen</b>
+                <small>Aba Build: W-Engines, discos e metas</small>
+                <span aria-hidden>↗</span>
+              </a>
+            </li>
+          )}
+          {sources.map((s) => (
+            <li key={s.url}>
+              <a href={s.url} target="_blank" rel="noreferrer">
+                <b>{s.label.split(':')[0]}</b>
+                <small>Build alternativa</small>
+                <span aria-hidden>↗</span>
+              </a>
+            </li>
+          ))}
+        </ul>
+      </section>
+
+      <nav className="sp-pager" aria-label="Outros agentes">
+        <a href={href(GAME, 'agentes', slugOf(prev))}>
+          <small>← Anterior</small>
+          <b>{prev.name}</b>
+        </a>
+        <a href={href(GAME, 'agentes', slugOf(next))}>
+          <small>Próximo →</small>
+          <b>{next.name}</b>
+        </a>
+      </nav>
+    </article>
+  )
+}
+
+function Bar({ value }: { value: number }) {
+  return (
+    <span className="zg-bar" title={`${value.toLocaleString('pt-BR')}% da melhor opção`}>
+      <span style={{ width: `${Math.max(4, Math.min(100, value))}%` }} />
+      <b>{Math.round(value)}%</b>
+    </span>
+  )
+}
+
+function TeamMember({ a, link }: { a: AgentData; link?: boolean }) {
+  const body = (
+    <>
+      <img src={agentIcon(a.key) ?? ''} alt="" width={44} height={44} loading="lazy" decoding="async" />
+      <span>{a.name}</span>
+    </>
+  )
+  return link ? (
+    <a className="zg-member" href={href(GAME, 'agentes', slugOf(a))} style={attrStyle(a.attribute)}>
+      {body}
+    </a>
+  ) : (
+    <span className="zg-member is-self" style={attrStyle(a.attribute)}>
+      {body}
+    </span>
+  )
+}
+
+function NotFound() {
+  return (
+    <PageHead kicker="Zenless Zone Zero" title="Página não encontrada">
+      <p>
+        Esse endereço não existe. Volte para a <a href={href(GAME)}>visão geral</a> ou veja os <a href={href(GAME, 'agentes')}>agentes</a>.
+      </p>
+    </PageHead>
+  )
+}

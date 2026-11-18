@@ -50,6 +50,17 @@ para ler perfis também vêm desses dados. A busca por UID usa a API pública do
 
 Zenless Zone Zero, seus nomes e sua arte são da HoYoverse. Este é um projeto de fã, sem afiliação.
 
+## Silver Palace Meta (silverpalacemeta.com)
+
+As fichas de personagem, a tier list e os guias de Silver Palace em `src/games/silverpalace/` são resumo e tradução
+nossos dos dados reunidos pelo Silver Palace Meta (https://www.silverpalacemeta.com/guides e
+https://www.silverpalacemeta.com/characters), sobre a build do beta fechado "Dichotomy". Nenhuma imagem ou texto foi
+copiado literalmente; os retratos são tipográficos. Cada página leva o link da fonte.
+
+## Silver Palace
+
+Silver Palace, seus nomes e sua arte são da Elementa. Este é um projeto de fã, sem afiliação.
+
 ## Fontes (Archivo e Barlow Condensed)
 
 As fontes em `src/fonts/` são a Archivo (Omnibus-Type) e a Barlow Condensed (Jeremy Tribby), nos recortes servidos pelo
