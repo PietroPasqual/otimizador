@@ -1,0 +1,32 @@
+import { lazy, Suspense, useEffect } from 'react'
+import { GAME_BY_ID } from './hub/games'
+import { Home } from './hub/Home'
+import { sectionFromHash, useHash } from './hub/route'
+
+// cada jogo é uma parte separada do site: a página inicial não baixa o otimizador do ZZZ nem os guias
+const ZzzSection = lazy(() => import('./ZzzSection'))
+const SilverPalace = lazy(() => import('./games/silverpalace/ui/SilverPalaceSection'))
+
+export function Root() {
+  const hash = useHash()
+  const section = sectionFromHash(hash)
+  const key = section.kind === 'game' ? section.game : section.kind
+
+  // trocar de seção começa a página do topo
+  useEffect(() => {
+    window.scrollTo(0, 0)
+  }, [key])
+
+  useEffect(() => {
+    if (section.kind === 'home') document.title = 'Otimizador · jogos'
+    else if (section.kind === 'zzz') document.title = 'ZZZ Optimizer'
+  }, [section.kind])
+
+  let page
+  if (section.kind === 'home') page = <Home />
+  else if (section.kind === 'zzz') page = <ZzzSection />
+  else if (section.game === 'silver-palace') page = <SilverPalace path={section.path} />
+  else page = <Home missing={GAME_BY_ID[section.game] ? undefined : section.game} />
+
+  return <Suspense fallback={<div className="hub-loading" role="status">Carregando…</div>}>{page}</Suspense>
+}

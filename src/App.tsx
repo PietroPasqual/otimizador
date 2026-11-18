@@ -68,6 +68,12 @@ const NAV: { id: View; label: string; short: string; icon: ReactNode }[] = [
   },
 ]
 
+const HOME_ICON = (
+  <svg viewBox="0 0 24 24" aria-hidden>
+    <path d="M3.5 11.2 12 4l8.5 7.2V20a1 1 0 0 1-1 1h-5v-6h-5v6h-5a1 1 0 0 1-1-1z" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinejoin="round" />
+  </svg>
+)
+
 const PAGE_TITLES: Record<View, [string, string]> = {
   builds: ['Avaliar builds', 'Nota de cada agente com os discos equipados e onde está o maior ganho.'],
   optimizer: ['Otimizar', 'Testa todas as combinações do inventário e ranqueia as que dão mais dano no combo.'],
@@ -317,6 +323,10 @@ export function App() {
           </p>
         </div>
         <nav className="snav" aria-label="Seções">
+          <a className="snav-item snav-home" href="#/" title={navCollapsed ? 'Início: todos os jogos' : undefined}>
+            {HOME_ICON}
+            <span>Início</span>
+          </a>
           {NAV.map((n) => (
             <div key={n.id} className="snav-group">
               <button type="button" className="snav-item" aria-current={view === n.id ? 'page' : undefined} onClick={() => setView(n.id)} title={navCollapsed ? n.label : undefined}>
@@ -480,6 +490,10 @@ export function App() {
       </div>
 
       <nav className="bottomnav" aria-label="Seções">
+        <a href="#/" className="bottomnav-home">
+          {HOME_ICON}
+          <span>Início</span>
+        </a>
         {NAV.map((n) => (
           <button key={n.id} type="button" aria-current={view === n.id ? 'page' : undefined} onClick={() => setView(n.id)}>
             {n.icon}
