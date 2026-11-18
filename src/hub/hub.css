@@ -1495,9 +1495,10 @@ body[data-page='home']::after {
   font-stretch: 112%;
 }
 
+/* três banners lado a lado no desktop (nenhum fica sozinho numa linha), um embaixo do outro no celular */
 .home-games {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(min(100%, 420px), 1fr));
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 340px), 1fr));
   gap: 20px;
   margin: 0;
   padding: 0;
@@ -1867,6 +1868,8 @@ body[data-page='home']::after {
 .home-poster-endfield .home-poster-cast {
   align-self: stretch;
   max-width: 360px;
+  font-size: 10.5px !important;
+  letter-spacing: -0.03em;
   padding: 10px 12px;
   background: #121212;
   color: #fff200;
@@ -1879,6 +1882,21 @@ body[data-page='home']::after {
 
 .home-poster-endfield .cast-bar i {
   border-radius: 0;
+}
+
+/* três banners lado a lado: os nomes um pouco menores para caber em uma ou duas linhas */
+@media (min-width: 1100px) {
+  .home-poster-zzz .home-poster-name {
+    font-size: 42px;
+  }
+
+  .home-poster-silver-palace .home-poster-name {
+    font-size: 32px;
+  }
+
+  .home-poster-endfield .home-poster-name {
+    font-size: 30px;
+  }
 }
 
 @media (prefers-reduced-motion: no-preference) {
