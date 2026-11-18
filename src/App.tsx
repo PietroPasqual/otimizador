@@ -323,9 +323,9 @@ export function App() {
           </p>
         </div>
         <nav className="snav" aria-label="Seções">
-          <a className="snav-item snav-home" href="#/" title={navCollapsed ? 'Início: todos os jogos' : undefined}>
+          <a className="snav-item snav-home" href="#/zzz" title={navCollapsed ? 'Página do jogo: guias dos agentes' : undefined}>
             {HOME_ICON}
-            <span>Início</span>
+            <span>Página do jogo</span>
           </a>
           {NAV.map((n) => (
             <div key={n.id} className="snav-group">
@@ -490,9 +490,9 @@ export function App() {
       </div>
 
       <nav className="bottomnav" aria-label="Seções">
-        <a href="#/" className="bottomnav-home">
+        <a href="#/zzz" className="bottomnav-home">
           {HOME_ICON}
-          <span>Início</span>
+          <span>Jogo</span>
         </a>
         {NAV.map((n) => (
           <button key={n.id} type="button" aria-current={view === n.id ? 'page' : undefined} onClick={() => setView(n.id)}>

@@ -134,6 +134,8 @@
 
 .hub-card {
   --accent: var(--label);
+  color: inherit;
+  text-decoration: none;
   display: flex;
   flex-direction: column;
   height: 100%;
@@ -227,7 +229,7 @@
   display: flex;
   flex-direction: column;
   flex: 1;
-  gap: 10px;
+  gap: 12px;
   padding: 4px 20px 20px;
 }
 
@@ -250,23 +252,17 @@
   font-size: 12px;
 }
 
-.hub-body h2 {
-  margin: 0;
+.hub-name {
   font: 900 italic 34px/1 var(--display);
   letter-spacing: 0.01em;
   text-transform: uppercase;
 }
 
-.hub-body h2 a {
-  text-decoration: none;
-}
-
-.hub-body h2 a:hover {
+.hub-card:hover .hub-name {
   color: var(--accent);
 }
 
 .hub-tagline {
-  margin: 0;
   color: var(--ink-2);
 }
 
@@ -274,81 +270,33 @@
   display: flex;
   flex-wrap: wrap;
   gap: 4px 18px;
-  margin: 0;
   font-size: 13px;
 }
 
-.hub-facts div {
-  display: flex;
-  gap: 6px;
-}
-
-.hub-facts dt {
+.hub-facts > span > span {
   color: var(--ink-3);
 }
 
-.hub-facts dd {
-  margin: 0;
-  font-weight: 700;
-}
-
-.hub-links {
+.hub-open {
   display: flex;
-  flex-direction: column;
-  gap: 6px;
-  margin: auto 0 0;
-  padding: 8px 0 0;
-  list-style: none;
-}
-
-.hub-links a {
-  display: grid;
-  grid-template-columns: 1fr auto;
-  grid-template-areas: 'label arrow' 'hint arrow';
   align-items: center;
-  column-gap: 12px;
-  padding: 9px 14px;
-  border: 1px solid var(--line);
+  justify-content: space-between;
+  margin-top: auto;
+  padding: 11px 16px;
+  border: 1px solid var(--accent);
   border-radius: var(--radius-s);
-  background: var(--panel-2);
-  text-decoration: none;
-  transition: border-color 0.12s, background 0.12s;
-}
-
-.hub-links a b {
-  grid-area: label;
+  background: color-mix(in srgb, var(--accent) 12%, var(--panel-2));
   font-weight: 700;
 }
 
-.hub-links a small {
-  grid-area: hint;
-  color: var(--ink-3);
-  font-size: 12.5px;
-}
-
-.hub-links a span {
-  grid-area: arrow;
-  color: var(--ink-3);
+.hub-open span {
+  color: var(--accent);
   font-size: 18px;
   transition: transform 0.12s;
 }
 
-.hub-links a:hover {
-  border-color: var(--accent);
-}
-
-.hub-links a:hover span {
-  color: var(--accent);
-  transform: translateX(3px);
-}
-
-.hub-links a.is-main {
-  border-color: var(--accent);
-  background: color-mix(in srgb, var(--accent) 12%, var(--panel-2));
-}
-
-.hub-links a.is-main span {
-  color: var(--accent);
+.hub-card:hover .hub-open span {
+  transform: translateX(4px);
 }
 
 .hub-soon {
@@ -617,6 +565,83 @@ body[data-game='silver-palace']::before {
 
 .sp-block-head a:hover {
   text-decoration: underline;
+}
+
+/* ---------- aviso do beta e links externos */
+.sp-beta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 4px 12px;
+  margin: 0 0 28px;
+  padding: 12px 16px;
+  border: 1px solid rgb(226 194 122 / 0.45);
+  border-left: 4px solid var(--gold);
+  border-radius: var(--radius-s);
+  background: rgb(226 194 122 / 0.08);
+  font-size: 14px;
+}
+
+.sp-beta b {
+  color: var(--gold);
+  font: 900 italic 17px/1.2 var(--display);
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+
+.sp-beta span {
+  flex: 1 1 320px;
+  color: var(--ink-2);
+}
+
+.sp-beta.compact {
+  margin-bottom: 18px;
+}
+
+.sp-links {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 260px), 1fr));
+  gap: 10px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.sp-links a {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  grid-template-areas: 'site arrow' 'what arrow';
+  align-items: center;
+  column-gap: 10px;
+  height: 100%;
+  padding: 10px 14px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-s);
+  background: var(--panel);
+  text-decoration: none;
+}
+
+.sp-links a:hover {
+  border-color: var(--label);
+}
+
+.sp-links b {
+  grid-area: site;
+}
+
+.sp-links small {
+  grid-area: what;
+  color: var(--ink-3);
+  font-size: 12.5px;
+}
+
+.sp-links span {
+  grid-area: arrow;
+  color: var(--ink-3);
+}
+
+.sp-more {
+  margin-top: 32px;
 }
 
 /* ---------- retrato tipográfico */
@@ -1484,4 +1509,387 @@ body[data-game='silver-palace']::before {
   .sp-table tbody th {
     white-space: normal;
   }
+}
+
+/* ==========================================================================
+   Página do jogo Zenless Zone Zero (guias dos agentes): mesmas peças das páginas de guia, no verde-limão do site
+   ========================================================================== */
+.zg {
+  --gold: #ffcf5a;
+}
+
+.zg-logo span {
+  color: var(--label);
+  background: none;
+  -webkit-background-clip: initial;
+  background-clip: initial;
+}
+
+.sp-tabs a.zg-tab-tool {
+  border-color: var(--label);
+  color: var(--label);
+}
+
+.zg-ico {
+  display: inline-block;
+  flex: none;
+  object-fit: contain;
+  vertical-align: middle;
+}
+
+.zg-hero h1 {
+  color: var(--ink);
+  background: none;
+  -webkit-background-clip: initial;
+  background-clip: initial;
+}
+
+.zg-hero-art {
+  display: grid;
+  grid-template-columns: repeat(3, 120px);
+  height: 230px;
+  overflow: hidden;
+  border-radius: var(--radius-m);
+  mask-image: linear-gradient(180deg, #000 70%, transparent);
+}
+
+.zg-hero-art img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: 50% 10%;
+}
+
+@media (max-width: 760px) {
+  .zg-hero-art {
+    display: none;
+  }
+}
+
+.zg-tools a {
+  border-left: 3px solid var(--label);
+}
+
+.zg-avatar {
+  display: block;
+  width: 64px;
+  height: 64px;
+  overflow: hidden;
+  border-radius: 12px;
+  background: radial-gradient(circle at 30% 20%, color-mix(in srgb, var(--attr) 45%, transparent), #101014 75%);
+  box-shadow: inset 0 0 0 1.5px color-mix(in srgb, var(--attr) 50%, transparent);
+}
+
+.zg-avatar img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.zg-attr-row {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+  gap: 10px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.zg-attr-row a {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 12px 14px;
+  border: 1px solid var(--line);
+  border-left: 3px solid var(--attr);
+  border-radius: var(--radius-s);
+  background: var(--panel);
+  text-decoration: none;
+}
+
+.zg-attr-row a:hover {
+  background: var(--panel-2);
+}
+
+.zg-attr-row b {
+  flex: 1;
+  font: 800 italic 19px/1 var(--display);
+  text-transform: uppercase;
+}
+
+.zg-attr-row small {
+  color: var(--ink-3);
+}
+
+.zg-search {
+  width: min(100%, 320px);
+  padding: 6px 12px;
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  background: var(--panel-2);
+}
+
+.zg-agent-head {
+  display: grid;
+  grid-template-columns: minmax(0, 340px) minmax(0, 1fr);
+  gap: 24px;
+  align-items: start;
+  margin-bottom: 28px;
+}
+
+.zg-agent-art {
+  aspect-ratio: 1;
+  overflow: hidden;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-m);
+  background:
+    radial-gradient(circle at 50% 30%, color-mix(in srgb, var(--attr) 35%, transparent), transparent 70%),
+    #101014;
+}
+
+.zg-agent-art img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: 50% 8%;
+}
+
+.zg-agent .sp-cta {
+  margin: 14px 0 18px;
+}
+
+.zg-agent .sp-btn {
+  cursor: pointer;
+  font: inherit;
+  font-weight: 700;
+  color: var(--ink);
+}
+
+.zg-base {
+  margin-bottom: 8px;
+}
+
+@media (max-width: 760px) {
+  .zg-agent-head {
+    grid-template-columns: 1fr;
+  }
+
+  .zg-agent-art {
+    max-width: 260px;
+  }
+}
+
+.zg-rank {
+  display: grid;
+  gap: 8px;
+  margin: 0 0 16px;
+  padding: 0;
+  list-style: none;
+}
+
+.zg-rank li {
+  display: grid;
+  grid-template-columns: 40px minmax(0, 1fr) minmax(90px, 180px);
+  align-items: center;
+  gap: 12px;
+  padding: 8px 12px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-s);
+  background: var(--panel);
+}
+
+.zg-rank li:first-child {
+  border-color: color-mix(in srgb, var(--gold) 55%, var(--line));
+  box-shadow: inset 3px 0 0 var(--gold);
+}
+
+.zg-rank-name {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+
+.zg-rank-name small {
+  color: var(--ink-3);
+  font-size: 12px;
+}
+
+.zg-bar {
+  position: relative;
+  display: block;
+  height: 22px;
+  overflow: hidden;
+  border-radius: 6px;
+  background: var(--panel-2);
+}
+
+.zg-bar span {
+  position: absolute;
+  inset: 0 auto 0 0;
+  background: color-mix(in srgb, var(--attr, var(--label)) 55%, transparent);
+}
+
+.zg-bar b {
+  position: relative;
+  display: block;
+  padding: 0 8px;
+  font-size: 12.5px;
+  line-height: 22px;
+  text-align: right;
+}
+
+.zg-two {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.zg-two li {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 6px 12px 6px 6px;
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  background: var(--panel);
+  font-weight: 600;
+}
+
+.zg-mains + .zg-mains {
+  margin-top: 18px;
+}
+
+.zg-mains dl {
+  display: grid;
+  gap: 1px;
+  margin: 0;
+  overflow: hidden;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-s);
+  background: var(--line);
+}
+
+.zg-mains dl > div {
+  display: grid;
+  grid-template-columns: 90px minmax(0, 1fr);
+  gap: 10px;
+  padding: 10px 14px;
+  background: var(--panel);
+}
+
+.zg-mains dt {
+  color: var(--ink-3);
+  font-size: 13px;
+}
+
+.zg-mains dd {
+  margin: 0;
+}
+
+.zg-prio {
+  display: inline-flex;
+  flex-wrap: wrap;
+  gap: 4px 6px;
+}
+
+.zg-prio > span {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.zg-prio i {
+  color: var(--ink-3);
+  font-style: normal;
+}
+
+.zg-prio b {
+  font-weight: 600;
+}
+
+.zg-prio > span:first-child b {
+  color: var(--label);
+}
+
+.zg-targets {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 230px), 1fr));
+  gap: 8px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.zg-targets li {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  padding: 10px 14px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-s);
+  background: var(--panel);
+}
+
+.zg-targets li.opt {
+  border-style: dashed;
+}
+
+.zg-targets span {
+  color: var(--ink-3);
+  font-size: 12.5px;
+}
+
+.zg-targets b {
+  font: 800 italic 22px/1.1 var(--display);
+}
+
+.zg-targets small {
+  color: var(--gold);
+  font-size: 12px;
+}
+
+.zg-teams {
+  display: grid;
+  gap: 10px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.zg-teams li {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  padding: 10px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-s);
+  background: var(--panel);
+}
+
+.zg-member {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 4px 12px 4px 4px;
+  border: 1px solid var(--line);
+  border-left: 3px solid var(--attr);
+  border-radius: 10px;
+  background: var(--bg);
+  font-weight: 700;
+  text-decoration: none;
+}
+
+.zg-member img {
+  border-radius: 8px;
+}
+
+a.zg-member:hover {
+  background: var(--panel-2);
+}
+
+.zg-member.is-self {
+  border-color: var(--label);
 }

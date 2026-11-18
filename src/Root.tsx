@@ -6,11 +6,12 @@ import { sectionFromHash, useHash } from './hub/route'
 // cada jogo é uma parte separada do site: a página inicial não baixa o otimizador do ZZZ nem os guias
 const ZzzSection = lazy(() => import('./ZzzSection'))
 const SilverPalace = lazy(() => import('./games/silverpalace/ui/SilverPalaceSection'))
+const ZzzGuide = lazy(() => import('./games/zzz/guide/ZzzGuideSection'))
 
 export function Root() {
   const hash = useHash()
   const section = sectionFromHash(hash)
-  const key = section.kind === 'game' ? section.game : section.kind
+  const key = section.kind === 'game' ? `jogo:${section.game}` : section.kind
 
   // trocar de seção começa a página do topo
   useEffect(() => {
@@ -26,6 +27,7 @@ export function Root() {
   if (section.kind === 'home') page = <Home />
   else if (section.kind === 'zzz') page = <ZzzSection />
   else if (section.game === 'silver-palace') page = <SilverPalace path={section.path} />
+  else if (section.game === 'zzz') page = <ZzzGuide path={section.path} />
   else page = <Home missing={GAME_BY_ID[section.game] ? undefined : section.game} />
 
   return <Suspense fallback={<div className="hub-loading" role="status">Carregando…</div>}>{page}</Suspense>

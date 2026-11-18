@@ -9,13 +9,17 @@ Genshin e Star Rail podem entrar como novos pacotes sem mexer no solver.
 
 ## Página inicial e jogos
 
-O site abre numa página inicial (`#/`) com um cartão por jogo cadastrado (`src/hub/games.ts`), levando ao otimizador ou
-aos guias. Cada jogo é uma parte separada do bundle, carregada só quando aberta (`src/Root.tsx`):
+O site abre numa página inicial (`#/`) com um cartão por jogo cadastrado (`src/hub/games.ts`); cada cartão leva à
+página do jogo, que tem os guias e, quando existe, o otimizador. Cada jogo é uma parte separada do bundle, carregada só
+quando aberta (`src/Root.tsx`):
 
-- **Zenless Zone Zero**: o otimizador descrito abaixo, nos endereços de sempre (`#/avaliar`, `#/otimizar`, `#/discos`).
+- **Zenless Zone Zero** (`#/zzz`): ficha de cada um dos 62 agentes com a build recomendada (W-Engines, sets de discos,
+  mains e substats, metas de stat, do Prydwen; times do guia v3.3), em `src/games/zzz/guide/`, e o otimizador descrito
+  abaixo, nos endereços de sempre (`#/avaliar`, `#/otimizar`, `#/discos`).
 - **Silver Palace** (`#/silver-palace`): fichas dos 15 personagens do beta (kit, rotação, Implementos, Epifania, Psyches,
   parceiros) e guias de ressonância, montagem de time, equipamentos e gacha, em português, resumidos do
-  [Silver Palace Meta](https://www.silverpalacemeta.com/guides). Dados em `src/games/silverpalace/`. Como o equipamento
+  [Silver Palace Meta](https://www.silverpalacemeta.com/guides), com links para outras fichas (Kaiden, Prydwen,
+  ZeroLuck, Icy Veins). Tudo vem dos betas fechados, e as páginas avisam isso. Dados em `src/games/silverpalace/`. Como o equipamento
   do jogo tem stats fixos, não há otimizador para ele.
 
 ## O que já faz

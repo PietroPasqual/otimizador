@@ -4,6 +4,7 @@ import { href } from '../../../hub/route'
 import { CHARACTER_BY_SLUG, CHARACTERS, type GearPick, type SpCharacter } from '../characters'
 import { EPIPHANIES, type GearInfo, IMPLEMENTS } from '../gear'
 import { GUIDE_BY_SLUG, GUIDES, type Guide } from '../guides'
+import { CHARACTER_LINKS, type ExternalLink, ROSTER_LINKS } from '../links'
 import { type Attribute, ATTRIBUTES, type CombatStyle, IDENTITIES, SKILL_KINDS, SOURCE, STYLES } from '../meta'
 
 const GAME = 'silver-palace'
@@ -153,6 +154,35 @@ function PageHead({ kicker, title, children }: { kicker: string; title: string; 
   )
 }
 
+/** Aviso de que tudo vem dos betas fechados: o jogo ainda não saiu. */
+function BetaNotice({ compact }: { compact?: boolean }) {
+  return (
+    <aside className={`sp-beta${compact ? ' compact' : ''}`} role="note" aria-label="Aviso sobre os dados">
+      <b>Dados do beta</b>
+      <span>
+        Tudo nestas páginas vem dos testes fechados de 2026, principalmente o beta "Dichotomy" (julho a agosto). Habilidades, números, sets e até personagens podem mudar
+        no lançamento de 14/12/2026.
+      </span>
+    </aside>
+  )
+}
+
+function LinkList({ links }: { links: ExternalLink[] }) {
+  return (
+    <ul className="sp-links">
+      {links.map((l) => (
+        <li key={l.url}>
+          <a href={l.url} target="_blank" rel="noreferrer">
+            <b>{l.site}</b>
+            <small>{l.what}</small>
+            <span aria-hidden>↗</span>
+          </a>
+        </li>
+      ))}
+    </ul>
+  )
+}
+
 /* ------------------------------------------------------------------ visão geral */
 
 function daysTo(d: Date) {
@@ -196,6 +226,8 @@ function Overview() {
           </div>
         </dl>
       </section>
+
+      <BetaNotice />
 
       <section className="sp-block" aria-labelledby="sp-top">
         <div className="sp-block-head">
@@ -277,6 +309,7 @@ function CharacterList() {
       <PageHead kicker="Silver Palace" title="Personagens">
         <p>Os 15 personagens jogáveis do beta. Abra uma ficha para ver o kit, a rotação, o melhor equipamento e os parceiros.</p>
       </PageHead>
+      <BetaNotice />
       <div className="sp-filters" role="group" aria-label="Filtros">
         <FilterRow label="Atributo" value={f.attr} options={attrs.map((a) => [a, a])} onChange={(attr) => setF({ ...f, attr })} />
         <FilterRow
@@ -314,6 +347,12 @@ function CharacterList() {
           </button>
         </p>
       )}
+      <section className="sp-block sp-more" aria-labelledby="sp-roster-links">
+        <div className="sp-block-head">
+          <h2 id="sp-roster-links">Outras páginas sobre o elenco</h2>
+        </div>
+        <LinkList links={ROSTER_LINKS} />
+      </section>
     </>
   )
 }
@@ -372,6 +411,8 @@ function CharacterPage({ c }: { c: SpCharacter }) {
           <p>{c.verdict}</p>
         </div>
       </header>
+
+      <BetaNotice compact />
 
       {twin && (
         <p className="sp-note">
@@ -490,13 +531,12 @@ function CharacterPage({ c }: { c: SpCharacter }) {
       <section className="sp-sec" aria-labelledby="sec-about">
         <h2 id="sec-about">Quem é</h2>
         <p>{c.about}</p>
-        <p className="sp-src">
-          Ficha completa em inglês (falas, custos de evolução, presentes):{' '}
-          <a href={`${SOURCE.url}/characters/${c.slug}`} target="_blank" rel="noreferrer">
-            {SOURCE.name}
-          </a>
-          .
-        </p>
+      </section>
+
+      <section className="sp-sec" aria-labelledby="sec-links">
+        <h2 id="sec-links">Outras páginas sobre {c.name}</h2>
+        <p className="sp-sub">Sites de guias em inglês. Todos usam dados dos betas fechados, e às vezes discordam entre si: confira a data de cada página.</p>
+        <LinkList links={CHARACTER_LINKS[c.slug] ?? []} />
       </section>
 
       <nav className="sp-pager" aria-label="Outros personagens">

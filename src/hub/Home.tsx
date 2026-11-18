@@ -25,8 +25,8 @@ export function Home({ missing }: { missing?: string }) {
           <p className="hub-kicker">Início</p>
           <h1 id="hub-title">Escolha o jogo</h1>
           <p>
-            Cada jogo tem o que faz sentido para ele: o <b>otimizador</b> calcula a melhor build com o seu inventário, e os <b>guias</b> explicam personagens, times e
-            sistemas.
+            Cada jogo tem a sua página, com o que faz sentido para ele: os <b>guias</b> explicam personagens, builds e sistemas, e o <b>otimizador</b> calcula a melhor
+            build com o seu inventário.
           </p>
         </section>
 
@@ -56,10 +56,9 @@ export function Home({ missing }: { missing?: string }) {
 }
 
 function GameCard({ game }: { game: GameEntry }) {
-  const hasOptimizer = game.links.some((l) => l.kind === 'optimizer')
   return (
-    <article className="hub-card" style={{ '--accent': game.accent } as CSSProperties} aria-labelledby={`game-${game.id}`}>
-      <a className="hub-cover" href={game.href} tabIndex={-1} aria-hidden>
+    <a className="hub-card" href={game.href} style={{ '--accent': game.accent } as CSSProperties} aria-labelledby={`game-${game.id}`}>
+      <span className="hub-cover" aria-hidden>
         {game.art.length ? (
           <span className="hub-art">
             {game.art.map((src) => (
@@ -72,37 +71,28 @@ function GameCard({ game }: { game: GameEntry }) {
           </span>
         )}
         <span className="hub-badge">{game.short}</span>
-      </a>
-      <div className="hub-body">
-        <p className="hub-status">
-          <span className={`hub-chip ${hasOptimizer ? 'is-opt' : 'is-guide'}`}>{hasOptimizer ? 'Otimizador' : 'Guias e personagens'}</span>
+      </span>
+      <span className="hub-body">
+        <span className="hub-status">
+          <span className="hub-chip">{game.offers}</span>
           <span>{game.status}</span>
-        </p>
-        <h2 id={`game-${game.id}`}>
-          <a href={game.href}>{game.name}</a>
-        </h2>
-        <p className="hub-tagline">{game.tagline}</p>
-        <dl className="hub-facts">
+        </span>
+        <span className="hub-name" id={`game-${game.id}`}>
+          {game.name}
+        </span>
+        <span className="hub-tagline">{game.tagline}</span>
+        <span className="hub-facts">
           {game.facts.map(([k, v]) => (
-            <div key={k}>
-              <dt>{k}</dt>
-              <dd>{v}</dd>
-            </div>
+            <span key={k}>
+              <span>{k}</span> <b>{v}</b>
+            </span>
           ))}
-        </dl>
-        <ul className="hub-links">
-          {game.links.map((l, i) => (
-            <li key={l.href}>
-              <a className={i === 0 ? 'is-main' : undefined} href={l.href}>
-                <b>{l.label}</b>
-                <small>{l.hint}</small>
-                <span aria-hidden>→</span>
-              </a>
-            </li>
-          ))}
-        </ul>
-      </div>
-    </article>
+        </span>
+        <span className="hub-open">
+          Abrir a página do jogo <span aria-hidden>→</span>
+        </span>
+      </span>
+    </a>
   )
 }
 
