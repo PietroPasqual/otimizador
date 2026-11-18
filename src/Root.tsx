@@ -19,16 +19,19 @@ export function Root() {
   }, [key])
 
   useEffect(() => {
-    if (section.kind === 'home') document.title = 'Helper: guias e ferramentas para gachas'
-    else if (section.kind === 'zzz') document.title = 'ZZZ Optimizer'
-  }, [section.kind])
+    if (section.kind === 'home' || (section.kind === 'game' && section.game !== 'silver-palace' && section.game !== 'zzz')) {
+      document.title = 'Helper: guias e ferramentas para gachas'
+    } else if (section.kind === 'zzz') {
+      document.title = 'ZZZ Optimizer'
+    }
+  }, [section])
 
   let page
   if (section.kind === 'home') page = <Home />
   else if (section.kind === 'zzz') page = <ZzzSection />
   else if (section.game === 'silver-palace') page = <SilverPalace path={section.path} />
   else if (section.game === 'zzz') page = <ZzzGuide path={section.path} />
-  else page = <Home missing={GAME_BY_ID[section.game] ? undefined : section.game} />
+  else page = <Home missing={Object.hasOwn(GAME_BY_ID, section.game) ? undefined : section.game} />
 
   return <Suspense fallback={<div className="hub-loading" role="status">Carregando…</div>}>{page}</Suspense>
 }
