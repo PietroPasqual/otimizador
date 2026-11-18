@@ -1,7 +1,8 @@
 # Helper
 
 Guias e ferramentas para jogos gacha, em português. Hoje tem Zenless Zone Zero (guia dos agentes e o otimizador de
-builds, o antigo ZZZ Optimizer) e Silver Palace (fichas dos personagens do beta e guias do jogo).
+builds, o antigo ZZZ Optimizer) Silver Palace (fichas dos personagens do beta e guias do jogo) e Arknights: Endfield (fichas dos operadores, times e
+guias do combate).
 
 O otimizador de builds para **Zenless Zone Zero** é inspirado no [Fribbels HSR Optimizer](https://github.com/fribbels/hsr-optimizer).
 Avalia a build que cada agente está usando (nota, rolls úteis, onde está o maior ganho) e encontra a combinação de
@@ -29,6 +30,13 @@ quando aberta (`src/Root.tsx`):
   ZeroLuck, Icy Veins). Tudo vem dos betas fechados, e as páginas avisam isso. Dados em `src/games/silverpalace/`; a arte
   oficial dos personagens fica em `public/silverpalace/`, baixada por `python3 scripts/fetch-silverpalace-images.py`. Como o equipamento
   do jogo tem stats fixos, não há otimizador para ele.
+- **Arknights: Endfield** (`#/endfield`), no visual claro do site oficial (papel com linhas de relevo, amarelo-neon,
+  rótulos de painel; CSS em `src/games/endfield/ui/endfield.css`): fichas dos 34 operadores (função, build de
+  equipamento e alternativas, arma, ordem das habilidades, atributos, pontos fortes e fracos e os times em que aparecem),
+  32 times e três guias (primeiros passos, elementos e reações, times para começar). Builds, times e atributos resumidos
+  e traduzidos do [Endfield Hub](https://endfieldhub.org/tools/operator-builds); os dados ficam em
+  `src/games/endfield/` (`operators.data.ts` e `teams.data.ts` são gerados). Os retratos e ícones oficiais ficam em
+  `public/endfield/`, baixados por `python3 scripts/fetch-endfield-images.py`.
 
 ## O que já faz
 

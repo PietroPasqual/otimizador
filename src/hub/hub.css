@@ -1362,6 +1362,36 @@ body[data-page='home']::after {
   font: 600 13px/1.1 'Bodoni Moda', Georgia, serif;
 }
 
+.g-endfield .pull-game {
+  background: #fff200;
+  color: #121212;
+  border-radius: 0;
+}
+
+.g-endfield .pull-name {
+  font: 800 12px/1.1 'Archivo', var(--font);
+  font-stretch: 125%;
+  text-transform: uppercase;
+}
+
+/* no Endfield a raridade tem as cores do jogo: 4★ roxo, 5★ amarelo e 6★ vermelho */
+.pull-card.ef4 {
+  --rc: #9a6bff;
+}
+
+.pull-card.ef5 {
+  --rc: #f2b600;
+}
+
+.pull-card.ef6 {
+  --rc: #e5312b;
+}
+
+/* os retratos do Endfield têm fundo transparente: ganham o papel claro do site oficial */
+.g-endfield .pull-art {
+  background: linear-gradient(180deg, #f4f4ef, #d9d9d1);
+}
+
 .pull-foot {
   display: flex;
   flex-wrap: wrap;
@@ -1546,6 +1576,34 @@ body[data-page='home']::after {
   line-height: 1.5;
 }
 
+/* selo de lançamento (jogos que ainda vão sair), na cartela creme do Silver Palace */
+.home-launch {
+  position: absolute;
+  z-index: 3;
+  top: 16px;
+  right: 16px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 2px;
+  padding: 8px 16px 9px;
+  border-radius: 10px;
+  background: #f1e6c7;
+  box-shadow: 0 8px 24px -10px rgb(0 0 0 / 0.6);
+  color: #2b2311;
+  text-align: center;
+}
+
+.home-launch b {
+  font: italic 600 17px/1.15 'Bodoni Moda', Georgia, serif;
+}
+
+.home-launch span {
+  color: #6b5a2e;
+  font-size: 12px;
+  font-weight: 600;
+}
+
 /* o elenco do jogo na escala de raridade: quantos são dourados (5★ / rank S) e quantos roxos (4★ / rank A) */
 .home-poster-cast {
   display: flex;
@@ -1600,6 +1658,39 @@ body[data-page='home']::after {
   background:
     radial-gradient(ellipse 80% 45% at 50% 100%, rgb(196 202 244 / 0.2), transparent 70%),
     linear-gradient(180deg, #1c1f52 0%, #0f1230 70%);
+}
+
+.home-poster-endfield {
+  --poster-bg: #edede7;
+  --poster-muted: #45453f;
+  color: #121212;
+  background:
+    radial-gradient(circle at 1px 1px, rgb(18 18 18 / 0.14) 1px, transparent 1.4px) 0 0 / 22px 22px,
+    #edede7;
+}
+
+/* o bloco amarelo do site oficial, atrás dos retratos */
+.home-poster-endfield .home-poster-art {
+  background: linear-gradient(115deg, transparent 38%, #fff200 38%);
+}
+
+.home-poster-endfield .home-poster-art img {
+  object-fit: contain;
+  object-position: 50% 100%;
+}
+
+.home-poster-endfield::before {
+  box-shadow: inset 0 0 0 1px rgb(18 18 18 / 0.2);
+}
+
+.home-poster-endfield:hover::before {
+  box-shadow: inset 0 0 0 1px #121212;
+}
+
+.home-poster-endfield .home-poster-name {
+  font: 900 34px/0.95 'Archivo', var(--font);
+  font-stretch: 125%;
+  text-transform: uppercase;
 }
 
 .home-poster-silver-palace .home-poster-name {
@@ -1711,5 +1802,9 @@ body[data-page='home']::after {
 
   .home-poster-silver-palace .home-poster-name {
     font-size: 31px;
+  }
+
+  .home-poster-endfield .home-poster-name {
+    font-size: 27px;
   }
 }

@@ -1,5 +1,6 @@
 import { type CSSProperties, useEffect, useId, useState } from 'react'
 import { GAME_BY_ID, GAMES, type GameEntry } from './games'
+import { countdown, daysUntil, longDate, shortDate } from './launch'
 import { drawPull } from './pull'
 import { ROSTER, type RosterEntry } from './roster'
 
@@ -80,23 +81,27 @@ export function Home({ missing }: { missing?: string }) {
       </main>
 
       <footer className="home-foot">
-        Helper é um projeto de fã, sem afiliação com os estúdios. Zenless Zone Zero é da HoYoverse e Silver Palace é da Elementa. Os guias de Silver Palace resumem os
-        dados do{' '}
+        Helper é um projeto de fã, sem afiliação com os estúdios. Zenless Zone Zero é da HoYoverse, Silver Palace é da Elementa e Arknights: Endfield é da GRYPHLINE e da
+        Hypergryph. Os guias de Silver Palace resumem os dados do{' '}
         <a href="https://www.silverpalacemeta.com/guides" target="_blank" rel="noreferrer">
           Silver Palace Meta
+        </a>{' '}
+        e os de Endfield, os do{' '}
+        <a href="https://endfieldhub.org/tools/operator-builds" target="_blank" rel="noreferrer">
+          Endfield Hub
         </a>
-        , e a arte vem do site oficial de cada jogo.
+        . A arte vem do site oficial de cada jogo.
       </footer>
     </div>
   )
 }
 
-/** Carta da tiragem: a arte, a sigla do jogo e a raridade e o nome do jeito do jogo (rank S/A no ZZZ, estrelas no SP). */
+/** Carta da tiragem: a arte, a sigla do jogo e a raridade e o nome do jeito do jogo (rank S/A no ZZZ, estrelas nos outros). */
 function PullCard({ r }: { r: RosterEntry }) {
   const game = GAME_BY_ID[r.game]
   const plain = r.name.replace(/"/g, '')
   return (
-    <a className={`pull-card r${r.rarity} g-${r.game}`} href={r.href} aria-label={`${plain}, ${game.name}, ${r.mark}`}>
+    <a className={`pull-card r${r.rarity} g-${r.game}${r.game === 'endfield' ? ` ef${Number.parseInt(r.mark, 10)}` : ''}`} href={r.href} aria-label={`${plain}, ${game.name}, ${r.mark}`}>
       <span className="pull-art" aria-hidden>
         <img src={r.img} alt="" decoding="async" />
       </span>
@@ -107,7 +112,7 @@ function PullCard({ r }: { r: RosterEntry }) {
         {r.game === 'zzz' ? (
           <img className="pull-rank" src={`${BASE}zzz/ui/rank/${r.mark}.webp`} alt="" width={24} height={24} />
         ) : (
-          <span className="pull-stars">{'★'.repeat(r.rarity)}</span>
+          <span className="pull-stars">{'★'.repeat(Number.parseInt(r.mark, 10))}</span>
         )}
         <span className="pull-name">{r.name}</span>
       </span>
@@ -126,6 +131,7 @@ function GamePoster({ game }: { game: GameEntry }) {
           <img key={src} src={src} alt="" loading="lazy" decoding="async" />
         ))}
       </span>
+      {game.launch && <LaunchBadge iso={game.launch} />}
       <span className="home-poster-text">
         <span className="home-poster-name">{game.name}</span>
         <span className="home-poster-line">{game.line}</span>
@@ -140,6 +146,17 @@ function GamePoster({ game }: { game: GameEntry }) {
         </span>
       </span>
     </a>
+  )
+}
+
+/** Selo de lançamento no banner de um jogo que ainda vai sair: a data e quantos dias faltam. */
+function LaunchBadge({ iso }: { iso: string }) {
+  const days = daysUntil(iso)
+  return (
+    <span className="home-launch" title={`Lançamento em ${longDate(iso)}`}>
+      <b>{days > 0 ? `Lança em ${shortDate(iso)}` : days === 0 ? 'Lança hoje' : `Lançado em ${shortDate(iso)}`}</b>{' '}
+      {days > 0 && <span>{countdown(days)}</span>}
+    </span>
   )
 }
 

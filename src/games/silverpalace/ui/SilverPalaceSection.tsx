@@ -1,4 +1,6 @@
 import { type CSSProperties, type ReactNode, useEffect, useMemo, useState } from 'react'
+import { SILVER_PALACE_LAUNCH } from '../../../hub/games'
+import { countdown, daysUntil, longDate } from '../../../hub/launch'
 import { href } from '../../../hub/route'
 import { CHARACTER_BY_SLUG, CHARACTERS, type GearPick, type SpCharacter } from '../characters'
 import { EPIPHANIES, type GearInfo, IMPLEMENTS } from '../gear'
@@ -14,7 +16,6 @@ import './silverpalace.css'
  */
 
 const GAME = 'silver-palace'
-const RELEASE = new Date('2026-12-14T00:00:00')
 const BASE = import.meta.env?.BASE_URL ?? '/'
 
 /** arte oficial (scripts/fetch-silverpalace-images.py): avatar redondo e arte de corpo inteiro */
@@ -79,24 +80,38 @@ export default function SilverPalaceSection({ path }: { path: string[] }) {
 
   return (
     <div className="pal">
+      <LaunchStrip />
+      {/* brasão: o nome no centro e o menu dividido dos dois lados, simétrico como a fachada de um palácio */}
       <header className="pal-top">
-        <a className="pal-back" href="#/">
-          <svg viewBox="0 0 16 16" aria-hidden>
-            <path d="M10 3 5 8l5 5" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" />
-          </svg>
-          Todos os jogos
-        </a>
-        <a className="pal-logo" href={href(GAME)} aria-label="Silver Palace: visão geral">
-          Silver
-          <span className="pal-logo-mark" aria-hidden />
-          Palace
-        </a>
-        <nav className="pal-nav" aria-label="Silver Palace">
-          {TABS.map((t) => (
-            <a key={t.id} href={t.to} aria-current={tab === t.id ? 'page' : undefined}>
-              {t.label}
-            </a>
-          ))}
+        <nav className="pal-crest" aria-label="Silver Palace">
+          <ul className="pal-nav left">
+            {TABS.slice(0, 2).map((t) => (
+              <li key={t.id}>
+                <a href={t.to} aria-current={tab === t.id ? 'page' : undefined}>
+                  {t.label}
+                </a>
+              </li>
+            ))}
+          </ul>
+          <a className="pal-logo" href={href(GAME)} aria-label="Silver Palace: visão geral">
+            <span className="pal-logo-mark" aria-hidden />
+            <span className="pal-logo-word">Silver Palace</span>
+            <small aria-hidden>Edição do beta</small>
+          </a>
+          <ul className="pal-nav right">
+            {TABS.slice(2).map((t) => (
+              <li key={t.id}>
+                <a href={t.to} aria-current={tab === t.id ? 'page' : undefined}>
+                  {t.label}
+                </a>
+              </li>
+            ))}
+            <li>
+              <a className="pal-back" href="#/">
+                Todos os jogos
+              </a>
+            </li>
+          </ul>
         </nav>
       </header>
       <main className="pal-main">{page}</main>
@@ -138,6 +153,16 @@ function Diamond({ color }: { color?: string }) {
   return <span className="pal-diamond" style={color ? ({ '--c': color } as CSSProperties) : undefined} aria-hidden />
 }
 
+/** Retrato numa janela em arco, como as do palácio: a arte de corpo inteiro, cortada no busto. */
+function Arch({ c }: { c: SpCharacter }) {
+  const [broken, setBroken] = useState(false)
+  return (
+    <span className="pal-arch" aria-hidden>
+      {broken ? <b>{plainName(c)[0]}</b> : <img src={artOf(c.slug)} alt="" loading="lazy" decoding="async" onError={() => setBroken(true)} />}
+    </span>
+  )
+}
+
 /** Etiqueta creme com losangos nas pontas, como "The Raven's Claws" no site oficial. */
 function Cartouche({ children }: { children: ReactNode }) {
   return <span className="pal-cartouche">{children}</span>
@@ -164,13 +189,43 @@ function EchoTitle({ text, id, className = '' }: { text: string; id?: string; cl
   )
 }
 
+/** Faixa no alto de todas as páginas do jogo: a data de lançamento e quantos dias faltam. */
+function LaunchStrip() {
+  const days = daysUntil(SILVER_PALACE_LAUNCH)
+  const date = longDate(SILVER_PALACE_LAUNCH)
+  const left = countdown(days)
+  return (
+    <aside className="pal-launch" aria-label="Lançamento">
+      <Diamond />
+      <p>
+        {days > 0 && (
+          <>
+            Silver Palace lança em <b>{date}</b> no PC, PS5, iOS e Android. <em>{left[0].toUpperCase() + left.slice(1)}.</em>
+          </>
+        )}
+        {days === 0 && (
+          <>
+            Silver Palace lança <b>hoje, {date}</b>, no PC, PS5, iOS e Android.
+          </>
+        )}
+        {days < 0 && (
+          <>
+            Silver Palace foi lançado em <b>{date}</b>. Os dados destas páginas ainda são do beta.
+          </>
+        )}
+      </p>
+      <Diamond />
+    </aside>
+  )
+}
+
 function BetaNote() {
   return (
     <aside className="pal-note" role="note" aria-label="Aviso sobre os dados">
       <Cartouche>Dados do beta</Cartouche>
       <p>
-        Tudo aqui vem dos testes fechados de 2026, principalmente o beta "Dichotomy" (julho a agosto). Habilidades, números, sets e até personagens podem mudar no lançamento,
-        em 14/12/2026.
+        Tudo aqui vem dos testes fechados de 2026, principalmente o beta "Dichotomy" (julho a agosto). Habilidades, números, sets e até personagens podem mudar no
+        lançamento.
       </p>
     </aside>
   )
@@ -217,16 +272,14 @@ function AttrTag({ a }: { a: Attribute }) {
 
 /* ------------------------------------------------------------------ visão geral */
 
-function daysTo(d: Date) {
-  return Math.ceil((d.getTime() - Date.now()) / 86_400_000)
-}
-
 function Overview() {
-  const days = daysTo(RELEASE)
   const roster = [...CHARACTERS].sort(byRarityName)
   return (
     <>
       <section className="pal-hero" aria-labelledby="pal-hero-title">
+        <div className="pal-hero-art" aria-hidden>
+          <img src={artOf('munin')} alt="" decoding="async" fetchPriority="high" />
+        </div>
         <div className="pal-hero-text">
           <EchoTitle id="pal-hero-title" text="Silver Palace" className="pal-wordmark" />
           <p className="pal-lead">
@@ -241,21 +294,6 @@ function Overview() {
               Começar pelo básico
             </a>
           </div>
-          <p className="pal-release">
-            {days > 0 ? (
-              <>
-                Lança em <b>14 de dezembro de 2026</b> para PC, PS5, iOS e Android. Faltam {days} {days === 1 ? 'dia' : 'dias'}.
-              </>
-            ) : (
-              <>
-                Lançado em <b>14 de dezembro de 2026</b> para PC, PS5, iOS e Android.
-              </>
-            )}
-          </p>
-        </div>
-        <div className="pal-hero-art" aria-hidden>
-          <span className="pal-reticle" />
-          <img src={artOf('munin')} alt="" decoding="async" fetchPriority="high" />
         </div>
       </section>
 
@@ -265,8 +303,8 @@ function Overview() {
         <ul className="pal-roster">
           {roster.map((c) => (
             <li key={c.slug}>
-              <a href={href(GAME, 'personagens', c.slug)}>
-                <Avatar c={c} size={64} />
+              <a href={href(GAME, 'personagens', c.slug)} style={attrStyle(c.attribute)}>
+                <Arch c={c} />
                 <span>{c.name}</span>
               </a>
             </li>
@@ -431,7 +469,7 @@ function CharacterList() {
 function CharCard({ c }: { c: SpCharacter }) {
   return (
     <a className="pal-card" href={href(GAME, 'personagens', c.slug)} style={attrStyle(c.attribute)}>
-      <Avatar c={c} size={60} />
+      <Arch c={c} />
       <span className="pal-card-text">
         <b>{c.name}</b>
         <i>{c.epithet}</i>
@@ -706,21 +744,24 @@ function PairList({ pairs, bad }: { pairs: { slug: string; why: string }[]; bad?
 
 /* ------------------------------------------------------------------ guias */
 
+/** Os guias como o sumário de um livro: capítulo em algarismo romano, título, pontilhado até o tempo de leitura. */
 function GuideRows() {
   return (
-    <ul className="pal-guides">
-      {GUIDES.map((g) => (
+    <ol className="pal-guides">
+      {GUIDES.map((g, i) => (
         <li key={g.slug}>
           <a href={href(GAME, 'guias', g.slug)}>
+            <span className="pal-guides-n" aria-hidden>
+              {ROMAN[i]}
+            </span>
             <b>{g.title}</b>
-            <span>{g.summary}</span>
-            <small>
-              {g.tag}, {g.minutes} min de leitura
-            </small>
+            <span className="pal-guides-dots" aria-hidden />
+            <small>{g.minutes} min</small>
+            <span className="pal-guides-sum">{g.summary}</span>
           </a>
         </li>
       ))}
-    </ul>
+    </ol>
   )
 }
 

@@ -16,11 +16,16 @@ export interface GameEntry {
   art: string[]
   /** página do jogo */
   href: string
-  /** como o jogo chama o elenco e as duas raridades */
+  /** como o jogo chama o elenco e as duas faixas de raridade da tiragem (dourada e roxa) */
   noun: string
   five: string
   four: string
+  /** data de lançamento (AAAA-MM-DD), para jogos que ainda vão sair: o banner mostra a data e a contagem */
+  launch?: string
 }
+
+/** Lançamento global de Silver Palace (PC, PS5, iOS e Android), anunciado pela Elementa em 31/10/2026. */
+export const SILVER_PALACE_LAUNCH = '2026-12-14'
 
 const BASE = import.meta.env?.BASE_URL ?? '/'
 
@@ -40,12 +45,24 @@ export const GAMES: GameEntry[] = [
     id: 'silver-palace',
     name: 'Silver Palace',
     short: 'SP',
-    line: 'Fichas dos personagens do beta e guias do jogo, que lança em 14 de dezembro.',
+    line: 'Fichas dos personagens do beta e guias do jogo.',
     art: ['munin', 'cinderella', 'red-rose'].map((k) => `${BASE}silverpalace/art/${k}.webp`),
     href: '#/silver-palace',
     noun: 'personagens',
     five: 'de 5★',
     four: 'de 4★',
+    launch: SILVER_PALACE_LAUNCH,
+  },
+  {
+    id: 'endfield',
+    name: 'Arknights: Endfield',
+    short: 'EF',
+    line: 'Build, times e atributos de cada operador, e guias do combate.',
+    art: ['argent-flow', 'laevatain', 'si'].map((k) => `${BASE}endfield/operators/${k}.webp`),
+    href: '#/endfield',
+    noun: 'operadores',
+    five: 'de 6★',
+    four: 'de 5★ e 4★',
   },
 ]
 
