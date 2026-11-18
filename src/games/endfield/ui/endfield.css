@@ -240,6 +240,11 @@ body[data-game='endfield']::after {
     width: calc(100% + 32px);
     margin: 0 -16px;
     overflow-x: auto;
+    scrollbar-width: none;
+  }
+
+  .ef-nav::-webkit-scrollbar {
+    display: none;
   }
 
   .ef .ef-nav a {
@@ -249,7 +254,7 @@ body[data-game='endfield']::after {
     white-space: nowrap;
     padding: 12px 6px;
     border-bottom: 0;
-    font-size: 13px;
+    font-size: 12.5px;
   }
 }
 
@@ -465,48 +470,6 @@ body[data-game='endfield']::after {
 
 .ef-hero-art {
   position: relative;
-}
-
-.ef-facts {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 0;
-  margin: 24px 0 0;
-  border-top: 1px solid var(--ef-ink);
-}
-
-.ef-facts div {
-  padding: 10px 22px 0 0;
-  margin-right: 22px;
-  border-right: 1px solid var(--ef-line);
-}
-
-.ef-facts div:last-child {
-  border-right: 0;
-}
-
-.ef-facts dt {
-  font: 600 11px/1.2 var(--ef-mono);
-  letter-spacing: 0.1em;
-  text-transform: uppercase;
-  color: var(--ef-ink-3);
-}
-
-.ef-facts dd {
-  margin: 4px 0 0;
-  font-weight: 750;
-  font-size: 16px;
-}
-
-.ef-cta {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 10px;
-  margin-top: 26px;
-}
-
-.ef-hero-art {
-  position: relative;
   background: var(--ef-paper);
   align-self: stretch;
   display: grid;
@@ -559,16 +522,27 @@ body[data-game='endfield']::after {
   list-style: none;
 }
 
-.ef-elements li {
+.ef-elements a {
   display: grid;
   grid-template-columns: auto 1fr;
   grid-template-rows: auto auto;
   column-gap: 12px;
   align-items: center;
+  height: 100%;
   padding: 12px;
+  text-decoration: none;
   background: var(--ef-paper);
   border: 1px solid var(--ef-line);
   border-bottom: 3px solid var(--el);
+  transition:
+    border-color 0.15s,
+    background-color 0.15s;
+}
+
+.ef-elements a:hover {
+  border-color: var(--ef-ink);
+  border-bottom-color: var(--el);
+  background: #fffff4;
 }
 
 .ef-elements .ef-icon {
@@ -720,6 +694,27 @@ body[data-game='endfield']::after {
   border: 1px solid var(--ef-line);
 }
 
+.ef-search {
+  min-width: 190px;
+  flex: 1 1 190px;
+  min-height: 36px;
+  padding: 6px 12px;
+  font: 600 13.5px/1.2 var(--ef-sans);
+  color: var(--ef-ink);
+  background: #fff;
+  border: 1px solid var(--ef-line-2);
+}
+
+.ef-search::placeholder {
+  color: var(--ef-ink-3);
+}
+
+.ef-search:focus-visible {
+  outline: 2px solid var(--ef-ink);
+  outline-offset: 0;
+  border-color: var(--ef-ink);
+}
+
 .ef-filter {
   display: flex;
   flex-wrap: wrap;
@@ -764,12 +759,19 @@ body[data-game='endfield']::after {
 }
 
 @media (max-width: 760px) {
-  .ef-filter span {
-    display: none;
+  .ef-search {
+    flex-basis: 100%;
   }
 
   .ef-filter button {
-    padding: 0 6px;
+    min-height: 32px;
+    padding: 0 8px 0 5px;
+    font-size: 12px;
+    gap: 5px;
+  }
+
+  .ef-filter button:not(:has(img)) {
+    padding: 0 10px;
   }
 }
 
@@ -885,12 +887,12 @@ body[data-game='endfield']::after {
   color: var(--ef-ink-3);
 }
 
-.ef-op-weapon {
-  width: 28px;
-  height: 28px;
-  background:
-    linear-gradient(135deg, transparent 44%, var(--ef-paper) 44% 56%, transparent 56%),
-    var(--ef-ink);
+.ef-weapon-type {
+  display: block;
+  flex: none;
+  padding: 3px;
+  background: var(--ef-ink);
+  object-fit: contain;
 }
 
 .ef-op-summary {
@@ -939,6 +941,43 @@ body[data-game='endfield']::after {
   background: var(--ef-paper);
   border: 1px solid var(--ef-line);
   border-top: 2px solid var(--ef-ink);
+}
+
+.ef-playbook {
+  grid-column: 1 / -1;
+}
+
+.ef-howto {
+  max-width: 78ch;
+}
+
+.ef-rotation {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+  gap: 10px;
+  padding: 0;
+  margin: 12px 0 0;
+  list-style: none;
+}
+
+.ef-rotation li {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  padding: 10px 12px;
+  background: #f5f5ef;
+  border: 1px solid var(--ef-line);
+  font-size: 14px;
+  line-height: 1.45;
+}
+
+.ef-step-n {
+  flex: none;
+  padding: 3px 5px;
+  font: 700 11px/1 var(--ef-mono);
+  color: var(--ef-ink);
+  background: var(--ef-yellow);
+  border: 1px solid var(--ef-ink);
 }
 
 .ef-panel h2 {
@@ -993,6 +1032,108 @@ body[data-game='endfield']::after {
   color: var(--ef-ink-3);
 }
 
+/* cartões visuais dos sets T4 (3 peças canônicas + efeito) */
+.ef-gear-card {
+  margin-top: 14px;
+  padding: 14px;
+  background: #f5f5ef;
+  border: 1px solid var(--ef-line-2);
+  border-top: 2px solid var(--ef-ink);
+}
+
+.ef-gear-card.is-compact {
+  margin-top: 0;
+  padding: 14px 16px;
+  background: var(--ef-paper);
+}
+
+.ef-gear-head {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 6px 12px;
+}
+
+.ef-gear-head b {
+  font-weight: 800;
+  font-stretch: 112%;
+  font-size: 15px;
+  text-transform: uppercase;
+}
+
+.ef-gear-meta {
+  font: 600 11px/1.2 var(--ef-mono);
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  color: var(--ef-ink-3);
+}
+
+.ef-gear-pieces {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 8px;
+  padding: 0;
+  margin: 12px 0 0;
+  list-style: none;
+}
+
+.ef-gear-pieces li {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding: 6px;
+  background: var(--ef-paper);
+  border: 1px solid var(--ef-line);
+}
+
+.ef-gear-thumb {
+  display: grid;
+  place-items: center;
+  aspect-ratio: 1;
+  max-width: 64px;
+  width: 100%;
+  margin: 0 auto;
+  padding: 4px;
+  background: #ebebdf;
+  border: 1px solid var(--ef-line);
+}
+
+.ef-gear-thumb img {
+  display: block;
+  width: 100%;
+  height: auto;
+  object-fit: contain;
+}
+
+.ef-gear-pieces li > span:last-child {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+}
+
+.ef-gear-pieces small {
+  font: 600 10px/1.1 var(--ef-mono);
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  color: var(--ef-ink-3);
+}
+
+.ef-gear-pieces strong {
+  font-size: 11.5px;
+  font-weight: 700;
+  line-height: 1.25;
+  overflow-wrap: break-word;
+}
+
+.ef-gear-effect {
+  margin: 10px 0 0 !important;
+  font-size: 13.5px !important;
+  line-height: 1.5 !important;
+  color: var(--ef-ink-2);
+}
+
 .ef-alts {
   padding: 0;
   margin: 8px 0 0;
@@ -1000,7 +1141,7 @@ body[data-game='endfield']::after {
 }
 
 .ef-alts li {
-  padding: 10px 0;
+  padding: 12px 0;
   border-top: 1px solid var(--ef-line);
 }
 
@@ -1018,7 +1159,192 @@ body[data-game='endfield']::after {
   border-color: var(--ef-line-2);
 }
 
-.ef-weapons,
+.ef-alt-thumbs {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+  margin-top: 8px;
+  padding: 8px;
+  background: #f5f5ef;
+  border: 1px solid var(--ef-line);
+}
+
+.ef-alt-piece {
+  display: inline-flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 2px;
+  padding: 3px;
+  background: var(--ef-paper);
+  border: 1px solid var(--ef-line);
+}
+
+.ef-alt-piece img {
+  display: block;
+  width: 34px;
+  height: 34px;
+  object-fit: contain;
+}
+
+.ef-alt-piece small {
+  font: 600 9px/1 var(--ef-mono);
+  text-transform: uppercase;
+  color: var(--ef-ink-3);
+}
+
+.ef-alt-effect {
+  flex: 1 1 180px;
+  font-size: 12.5px;
+  line-height: 1.4;
+  color: var(--ef-ink-2);
+}
+
+.ef-alt-why {
+  margin: 6px 0 0 !important;
+  font-size: 13.5px !important;
+  line-height: 1.5 !important;
+  color: var(--ef-ink-2);
+}
+
+/* armas (principal + alternativas com miniaturas e passiva) */
+.ef-weapon-hero {
+  --wr: var(--ef-r6);
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  gap: 14px;
+  align-items: center;
+  margin-top: 10px;
+  padding: 12px;
+  background: #f5f5ef;
+  border: 1px solid var(--ef-line-2);
+  border-left: 4px solid var(--wr);
+}
+
+.ef-weapon-hero.r5 {
+  --wr: var(--ef-r5);
+}
+
+.ef-weapon-hero.r4 {
+  --wr: var(--ef-r4);
+}
+
+.ef-weapon-thumb {
+  display: grid;
+  place-items: center;
+  width: 72px;
+  height: 72px;
+  padding: 4px;
+  background: #222220;
+  border: 1px solid var(--ef-ink);
+  flex: none;
+}
+
+.ef-weapon-thumb.small {
+  width: 48px;
+  height: 48px;
+  padding: 3px;
+}
+
+.ef-weapon-thumb img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+}
+
+.ef-weapon-badges {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 4px;
+}
+
+.ef-weapon-tag {
+  padding: 2px 6px;
+  font: 700 10px/1.2 var(--ef-mono);
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  color: var(--ef-ink);
+  background: var(--ef-yellow);
+  border: 1px solid var(--ef-ink);
+}
+
+.ef-weapon-stats {
+  margin: 4px 0 0 !important;
+  font: 600 12.5px/1.35 var(--ef-mono) !important;
+  color: var(--ef-ink-2);
+}
+
+.ef-weapon-passive {
+  font-size: 14px !important;
+  line-height: 1.55 !important;
+  color: var(--ef-ink-2);
+}
+
+.ef-weapons {
+  padding: 0;
+  margin: 10px 0 0;
+  list-style: none;
+}
+
+.ef-weapons li {
+  --wr: var(--ef-r6);
+  display: grid;
+  grid-template-columns: auto auto minmax(0, 1fr);
+  align-items: center;
+  gap: 10px;
+  padding: 10px 0;
+  border-top: 1px solid var(--ef-line);
+}
+
+.ef-weapons li.r5 {
+  --wr: var(--ef-r5);
+}
+
+.ef-weapons li.r4 {
+  --wr: var(--ef-r4);
+}
+
+.ef-weapons li .ef-weapon-thumb {
+  border-bottom: 3px solid var(--wr);
+}
+
+.ef-weapon-rank {
+  font: 700 12px/1 var(--ef-mono);
+  color: var(--ef-ink-3);
+}
+
+.ef-weapon-info {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+}
+
+.ef-weapon-info b {
+  font-size: 14.5px;
+  font-weight: 700;
+}
+
+.ef-weapon-info b i {
+  font: 600 11.5px/1 var(--ef-mono);
+  font-style: normal;
+  color: var(--ef-ink-3);
+}
+
+.ef-weapon-line {
+  font: 600 11.5px/1.3 var(--ef-mono);
+  color: var(--ef-ink-2);
+}
+
+.ef-weapon-passive-sm {
+  font-size: 12.5px;
+  line-height: 1.4;
+  color: var(--ef-ink-3);
+}
+
 .ef-skills {
   padding: 0;
   margin: 10px 0 0;
@@ -1026,7 +1352,6 @@ body[data-game='endfield']::after {
   counter-reset: ef;
 }
 
-.ef-weapons li,
 .ef-skills li {
   counter-increment: ef;
   display: flex;
@@ -1038,7 +1363,6 @@ body[data-game='endfield']::after {
   border-top: 1px solid var(--ef-line);
 }
 
-.ef-weapons li::before,
 .ef-skills li::before {
   content: counter(ef, decimal-leading-zero);
   font: 700 12px/1 var(--ef-mono);
@@ -1150,10 +1474,53 @@ body[data-game='endfield']::after {
   .ef-build {
     grid-row: auto;
   }
+
+  .ef-gear-pieces {
+    gap: 6px;
+  }
+}
+
+.ef-pager {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 12px;
+  margin-top: 32px;
+}
+
+.ef-pager a {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  padding: 14px 16px;
+  text-decoration: none;
+  background: var(--ef-paper);
+  border: 1px solid var(--ef-line-2);
+  border-top: 2px solid var(--ef-ink);
+}
+
+.ef-pager a:last-child {
+  text-align: right;
+}
+
+.ef-pager a:hover {
+  background: #fffff4;
+  border-color: var(--ef-ink);
+}
+
+.ef-pager small {
+  font: 600 11px/1.2 var(--ef-mono);
+  text-transform: uppercase;
+  color: var(--ef-ink-3);
+}
+
+.ef-pager b {
+  font-weight: 800;
+  font-stretch: 112%;
+  font-size: 17px;
 }
 
 .ef-source {
-  margin: 36px 0 0;
+  margin: 24px 0 0;
   padding-top: 16px;
   border-top: 1px solid var(--ef-line-2);
   font-size: 14px;
@@ -1296,6 +1663,10 @@ body[data-game='endfield']::after {
 
 /* ------------------------------------------------------------------ guias */
 
+.ef-lead + .ef-guides {
+  margin-top: 26px;
+}
+
 .ef-guides {
   display: grid;
   grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
@@ -1358,7 +1729,7 @@ body[data-game='endfield']::after {
 }
 
 .ef-guide-sec > p,
-.ef-guide-sec > ul {
+.ef-guide-sec > ul:not(.ef-showcase-wtypes) {
   max-width: 72ch;
   font-size: 16px;
   line-height: 1.65;
@@ -1368,18 +1739,18 @@ body[data-game='endfield']::after {
   margin: 14px 0 0;
 }
 
-.ef-guide-sec > ul {
+.ef-guide-sec > ul:not(.ef-showcase-wtypes) {
   margin: 12px 0 0;
   padding: 0;
   list-style: none;
 }
 
-.ef-guide-sec > ul li {
+.ef-guide-sec > ul:not(.ef-showcase-wtypes) li {
   position: relative;
   padding: 6px 0 6px 22px;
 }
 
-.ef-guide-sec > ul li::before {
+.ef-guide-sec > ul:not(.ef-showcase-wtypes) li::before {
   content: '';
   position: absolute;
   left: 2px;
@@ -1388,6 +1759,108 @@ body[data-game='endfield']::after {
   height: 9px;
   background: var(--ef-yellow);
   outline: 1px solid var(--ef-ink);
+}
+
+.ef-showcase-sets {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 360px), 1fr));
+  gap: 14px;
+  margin-top: 20px;
+}
+
+.ef-showcase-wtypes {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(290px, 1fr));
+  gap: 14px;
+  margin: 20px 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.ef-wtype-card {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  padding: 16px;
+  background: var(--ef-paper);
+  border: 1px solid var(--ef-line-2);
+  border-top: 2px solid var(--ef-ink);
+}
+
+.ef-wtype-head {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.ef-wtype-head b {
+  display: block;
+  font-weight: 800;
+  font-stretch: 112%;
+  font-size: 17px;
+  text-transform: uppercase;
+}
+
+.ef-wtype-head small {
+  display: block;
+  margin-top: 2px;
+  font: 600 11px/1.2 var(--ef-mono);
+  text-transform: uppercase;
+  color: var(--ef-ink-3);
+}
+
+.ef-wtype-card > p {
+  margin: 0;
+  font-size: 14px;
+  line-height: 1.5;
+  color: var(--ef-ink-2);
+}
+
+.ef-wtype-examples {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px;
+  margin: auto 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.ef-wtype-examples li {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 6px;
+  background: #f5f5ef;
+  border: 1px solid var(--ef-line);
+}
+
+.ef-wtype-examples img {
+  flex: none;
+  width: 36px;
+  height: 36px;
+  padding: 2px;
+  background: #222220;
+  object-fit: contain;
+}
+
+.ef-wtype-examples span {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+
+.ef-wtype-examples b {
+  font-size: 12px;
+  font-weight: 700;
+  line-height: 1.2;
+  overflow-wrap: anywhere;
+}
+
+.ef-wtype-examples small {
+  margin-top: 2px;
+  font: 600 10.5px/1.2 var(--ef-mono);
+  color: var(--ef-ink-3);
+  overflow-wrap: anywhere;
 }
 
 .ef-reactions {
@@ -1468,7 +1941,7 @@ body[data-game='endfield']::after {
     gap: 6px;
   }
 
-  .ef-elements li {
+  .ef-elements a {
     display: flex;
     flex-direction: column;
     align-items: center;
@@ -1478,11 +1951,11 @@ body[data-game='endfield']::after {
   }
 
   .ef-elements b {
-    font-size: 12px;
+    font-size: 11.5px;
   }
 
   .ef-elements span {
-    font-size: 10.5px;
+    font-size: 10px;
   }
 
   /* elemento, classe e arma lado a lado em vez de a arma sozinha numa linha */

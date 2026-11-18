@@ -29,6 +29,7 @@
   overflow-x: clip;
   color: var(--pal-text);
   font-family: var(--pal-sans);
+  font-variant-numeric: lining-nums tabular-nums;
 }
 
 /* o céu: base azul-noite, brilho índigo no alto e estrelas esparsas (duas grades de pontos com tamanhos primos) */
