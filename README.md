@@ -20,8 +20,8 @@ cada carta mostra a raridade e o nome do jeito do seu jogo. Abaixo, um banner po
 leva à página do jogo, que tem os guias e, quando existe, o otimizador. Cada jogo é uma parte separada do bundle, carregada só
 quando aberta (`src/Root.tsx`):
 
-- **Zenless Zone Zero** (`#/zzz`): ficha de cada um dos 62 agentes com a build recomendada (W-Engines, sets de discos,
-  mains e substats, metas de stat, do Prydwen; times do guia v3.3), em `src/games/zzz/guide/`, e o otimizador descrito
+- **Zenless Zone Zero** (`#/zzz`): ficha de cada um dos 62 agentes com seção "Como jogar e montar" (função, sinergia de trio, mecânica de núcleo, rotação e racional de build) e build recomendada (W-Engines, sets de discos,
+  mains e substats, metas de stat, do Prydwen; times do guia v3.3), além de 4 guias do sistema (`#/zzz/guias`, com os 30 sets de Drive Discs catalogados), em `src/games/zzz/guide/`, e o otimizador descrito
   abaixo, nos endereços de sempre (`#/avaliar`, `#/otimizar`, `#/discos`).
 - **Silver Palace** (`#/silver-palace`), no visual do site oficial do jogo (azul-noite, serifa Bodoni Moda prateada,
   etiquetas creme; CSS em `src/games/silverpalace/ui/silverpalace.css`): fichas dos 15 personagens do beta (kit, rotação, Implementos, Epifania, Psyches,
@@ -31,11 +31,10 @@ quando aberta (`src/Root.tsx`):
   oficial dos personagens fica em `public/silverpalace/`, baixada por `python3 scripts/fetch-silverpalace-images.py`. Como o equipamento
   do jogo tem stats fixos, não há otimizador para ele.
 - **Arknights: Endfield** (`#/endfield`), no visual claro do site oficial (papel com linhas de relevo, amarelo-neon,
-  rótulos de painel; CSS em `src/games/endfield/ui/endfield.css`): fichas dos 34 operadores (função, build de
-  equipamento e alternativas, arma, ordem das habilidades, atributos, pontos fortes e fracos e os times em que aparecem),
-  32 times e três guias (primeiros passos, elementos e reações, times para começar). Builds, times e atributos resumidos
-  e traduzidos do [Endfield Hub](https://endfieldhub.org/tools/operator-builds); os dados ficam em
-  `src/games/endfield/` (`operators.data.ts` e `teams.data.ts` são gerados). Os retratos e ícones oficiais ficam em
+  rótulos de painel; CSS em `src/games/endfield/ui/endfield.css`): fichas dos 34 operadores (como jogar, rotação em 4 passos, builds principais e alternativas com miniaturas e justificativas, armas com stats e passiva, ordem das habilidades, atributos, pontos fortes/fracos e os times em que aparecem),
+  32 times, catálogo de 72 armas, 16 sets T4 (48 peças) e 5 ícones de tipos de arma em `src/games/endfield/equipment.ts` e seis guias (primeiros passos; elementos, infusões e reações; combate, combos e rotação; equipamentos e artificing; armas e essências; times para começar). Builds, times e atributos resumidos
+  e traduzidos do [Endfield Hub](https://endfieldhub.org/tools/operator-builds), com dados e ícones de equipamentos da [Endfield Talos Wiki](https://endfield.wiki.gg); os dados ficam em
+  `src/games/endfield/` (`operators.data.ts` e `teams.data.ts` são gerados). Os retratos, armas, equipamentos e ícones oficiais ficam em
   `public/endfield/`, baixados por `python3 scripts/fetch-endfield-images.py`.
 
 ## O que já faz

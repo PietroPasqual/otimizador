@@ -20,7 +20,7 @@ export function Root() {
   }, [key])
 
   useEffect(() => {
-    if (section.kind === 'home' || (section.kind === 'game' && section.game !== 'silver-palace' && section.game !== 'zzz')) {
+    if (section.kind === 'home' || (section.kind === 'game' && !Object.hasOwn(GAME_BY_ID, section.game))) {
       document.title = 'Helper: guias e ferramentas para gachas'
     } else if (section.kind === 'zzz') {
       document.title = 'ZZZ Optimizer'

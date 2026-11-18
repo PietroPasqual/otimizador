@@ -24,7 +24,11 @@ export interface EfOperator {
   /** HP e ATK no nível máximo (null quando ainda não foram publicados) */
   stats: { hp: number; atk: number } | null
   gear: { sets: GearSet[]; why: string }
-  alts: { label: string; sets: GearSet[] }[]
+  alts: { label: string; sets: GearSet[]; why: string }[]
+  /** resumo prático de como operar o kit na luta e fazer as sinergias funcionarem */
+  howTo: string
+  /** passos objetivos da rotação em campo */
+  rotation: string[]
   bestWeapon: { name: string; signature: boolean }
   otherWeapons: string[]
   /** ordem de prioridade para subir as habilidades */

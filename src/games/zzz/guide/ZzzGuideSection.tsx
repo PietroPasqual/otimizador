@@ -11,6 +11,8 @@ import recommended from '../data/recommended.json'
 import { MAIN_LABELS, SUB_LABELS } from '../discs'
 import { SET_BY_KEY } from '../sets'
 import type { AgentData, Attribute, Specialty } from '../types'
+import { AGENT_GUIDE_BY_KEY } from './agentGuides'
+import { ZZZ_GUIDE_BY_SLUG, ZZZ_GUIDES, type ZzzGuide } from './guides'
 
 const GAME = 'zzz'
 
@@ -63,17 +65,60 @@ const TARGET_LABELS: Record<string, string> = {
   pen_: 'PEN Ratio',
 }
 
+const TWO_STAT_LABELS: Record<string, string> = {
+  atk_: 'ATK',
+  hp_: 'HP',
+  def_: 'DEF',
+  crit_: 'Taxa Crít.',
+  crit_dmg_: 'Dano Crít.',
+  pen_: 'PEN Ratio',
+  anomProf: 'Prof. Anomalia',
+  anomMas_: 'Maestria Anom.',
+  enerRegen_: 'Regen. Energia',
+  impact_: 'Impacto',
+  dazeInc_: 'Daze',
+  dmg_basic: 'Dano Básico',
+  dmg_dash: 'Investida',
+  dmg_aftershock: 'Pós-golpe',
+  dmg_physical: 'Dano Físico',
+  dmg_fire: 'Dano Fogo',
+  dmg_ice: 'Dano Gelo',
+  dmg_electric: 'Dano Elétrico',
+  dmg_ether: 'Dano Etéreo',
+  dmg_wind: 'Dano Vento',
+}
+
 const statLabel = (k: string) => MAIN_LABELS[k as keyof typeof MAIN_LABELS] ?? SUB_LABELS[k as keyof typeof SUB_LABELS] ?? TARGET_LABELS[k] ?? k
 const fmtNum = (v: number, pct: boolean) =>
   pct ? `${Math.round(v * 1000) / 10}%` : Math.abs(v) > 0 && Math.abs(v) < 10 ? Number(v.toFixed(2)).toLocaleString('pt-BR') : Math.round(v).toLocaleString('pt-BR')
 const attrStyle = (a: Attribute) => ({ '--attr': ATTRIBUTE_COLOR[a] ?? '#d4ff2a' }) as CSSProperties
 const ORDERED_AGENTS = [...AGENTS].sort((a, b) => (a.rarity === b.rarity ? a.name.localeCompare(b.name) : a.rarity === 'S' ? -1 : 1))
+const pad = (n: number) => String(n).padStart(2, '0')
 
-type Tab = 'inicio' | 'agentes'
+function formatTwoPiece(setKey: string, two: Partial<Record<string, number>>): string {
+  if (setKey === 'ProtoPunk') return 'Escudo criado +15% (defensivo)'
+  const entries = Object.entries(two).filter((e): e is [string, number] => typeof e[1] === 'number' && e[1] !== 0)
+  if (!entries.length) return 'Sem bônus de stat ofensivo no 2p'
+  return entries
+    .map(([k, v]) => {
+      const label = TWO_STAT_LABELS[k] ?? statLabel(k)
+      const val = k === 'anomProf' ? `+${Math.round(v)}` : `+${Math.round(v * 1000) / 10}%`
+      return `${label} ${val}`
+    })
+    .join(' · ')
+}
+
+function formatRichText(text: string): ReactNode {
+  const parts = text.split(/\*\*(.+?)\*\*/g)
+  return parts.length === 1 ? text : parts.map((part, i) => (i % 2 === 1 ? <strong key={i}>{part}</strong> : part))
+}
+
+type Tab = 'inicio' | 'agentes' | 'guias'
 
 const TABS: { id: Tab; label: string; to: string }[] = [
   { id: 'inicio', label: 'Visão geral', to: href(GAME) },
   { id: 'agentes', label: 'Agentes', to: href(GAME, 'agentes') },
+  { id: 'guias', label: 'Guias', to: href(GAME, 'guias') },
 ]
 
 const TOOLS = [
@@ -82,7 +127,7 @@ const TOOLS = [
   { label: 'Discos', to: '#/discos', text: 'O inventário inteiro, com o potencial de cada disco para o agente que você escolher.' },
 ]
 
-/** Página do jogo Zenless Zone Zero: as ferramentas do otimizador e o guia de cada agente. */
+/** Página do jogo Zenless Zone Zero: as ferramentas do otimizador, guias do sistema e o guia de cada agente. */
 export default function ZzzGuideSection({ path }: { path: string[] }) {
   const [first, second] = path
   let tab: Tab = 'inicio'
@@ -97,6 +142,14 @@ export default function ZzzGuideSection({ path }: { path: string[] }) {
     tab = 'agentes'
     title = `${BY_SLUG[second].name} · Zenless Zone Zero`
     page = <AgentPage key={second} a={BY_SLUG[second]} />
+  } else if (first === 'guias' && !second) {
+    tab = 'guias'
+    title = 'Guias · Zenless Zone Zero'
+    page = <GuideList />
+  } else if (first === 'guias' && Object.hasOwn(ZZZ_GUIDE_BY_SLUG, second)) {
+    tab = 'guias'
+    title = `${ZZZ_GUIDE_BY_SLUG[second].title} · Zenless Zone Zero`
+    page = <GuidePage key={second} g={ZZZ_GUIDE_BY_SLUG[second]} />
   } else page = <NotFound />
 
   useEffect(() => {
@@ -175,6 +228,23 @@ function AgentCard({ a }: { a: AgentData }) {
   )
 }
 
+function GuideCards() {
+  return (
+    <ul className="sp-guides">
+      {ZZZ_GUIDES.map((g, i) => (
+        <li key={g.slug}>
+          <a href={href(GAME, 'guias', g.slug)}>
+            <span className="sp-chip">Guia {pad(i + 1)}</span>
+            <b>{g.title}</b>
+            <small>{g.lead}</small>
+            <em>Ler guia →</em>
+          </a>
+        </li>
+      ))}
+    </ul>
+  )
+}
+
 function PageHead({ kicker, title, children }: { kicker: string; title: string; children?: ReactNode }) {
   return (
     <section className="hub-hero sp-head">
@@ -197,8 +267,8 @@ function Overview() {
           <p className="hub-kicker">Guia e otimizador</p>
           <h1>Zenless Zone Zero</h1>
           <p>
-            A build recomendada de cada um dos {AGENTS.length} agentes (W-Engines, sets de discos, mains e substats, metas de stat e times) e as ferramentas que calculam a
-            melhor build com o seu inventário.
+            Como jogar e montar cada um dos {AGENTS.length} agentes (W-Engines, discos, substats, metas de stat, rotação e times), {ZZZ_GUIDES.length} guias em português e as
+            ferramentas que calculam a melhor build do seu inventário.
           </p>
           <div className="sp-cta">
             <a className="sp-btn primary" href="#/avaliar">
@@ -206,6 +276,9 @@ function Overview() {
             </a>
             <a className="sp-btn" href={href(GAME, 'agentes')}>
               Ver os agentes
+            </a>
+            <a className="sp-btn" href={href(GAME, 'guias')}>
+              Guias do jogo
             </a>
           </div>
         </div>
@@ -234,9 +307,17 @@ function Overview() {
         </ul>
       </section>
 
+      <section className="sp-block" aria-labelledby="zg-sys-guides">
+        <div className="sp-block-head">
+          <h2 id="zg-sys-guides">Guias do sistema</h2>
+          <a href={href(GAME, 'guias')}>Todos os {ZZZ_GUIDES.length} guias →</a>
+        </div>
+        <GuideCards />
+      </section>
+
       <section className="sp-block" aria-labelledby="zg-featured">
         <div className="sp-block-head">
-          <h2 id="zg-featured">Guias de agentes</h2>
+          <h2 id="zg-featured">Agentes em destaque</h2>
           <a href={href(GAME, 'agentes')}>Todos os {AGENTS.length} agentes →</a>
         </div>
         <ul className="sp-grid">
@@ -290,6 +371,82 @@ function sessionTake(k: string): string | null {
   }
 }
 
+/* ------------------------------------------------------------------ guias do sistema */
+
+function GuideList() {
+  return (
+    <>
+      <PageHead kicker="Zenless Zone Zero" title="Guias">
+        <p>Como funcionam as especialidades, os Drive Discs, o cálculo de Dano/Anomalia/Disorder e como tirar o máximo do otimizador.</p>
+      </PageHead>
+      <GuideCards />
+    </>
+  )
+}
+
+function GuidePage({ g }: { g: ZzzGuide }) {
+  const idx = ZZZ_GUIDES.indexOf(g)
+  const prev = ZZZ_GUIDES[(idx - 1 + ZZZ_GUIDES.length) % ZZZ_GUIDES.length]
+  const next = ZZZ_GUIDES[(idx + 1) % ZZZ_GUIDES.length]
+  return (
+    <article className="sp-char zg-guide-page">
+      <nav className="sp-crumbs" aria-label="Caminho">
+        <a href={href(GAME)}>Zenless Zone Zero</a> / <a href={href(GAME, 'guias')}>Guias</a> / <span>{g.title}</span>
+      </nav>
+      <PageHead kicker={`Guia ${pad(idx + 1)} de ${pad(ZZZ_GUIDES.length)}`} title={g.title}>
+        <p>{g.lead}</p>
+      </PageHead>
+
+      {g.sections.map((s) => (
+        <section key={s.title} className="sp-sec zg-guide-sec">
+          <h2>{s.title}</h2>
+          {s.body.map((p) => (
+            <p key={p.slice(0, 40)}>{p}</p>
+          ))}
+          {s.list && (
+            <ul className="zg-guide-list">
+              {s.list.map((li) => (
+                <li key={li.slice(0, 40)}>{li}</li>
+              ))}
+            </ul>
+          )}
+          {s.sets && s.sets.length > 0 && (
+            <ul className="zg-guide-sets">
+              {s.sets.map((key) => {
+                const set = SET_BY_KEY[key]
+                if (!set) return null
+                return (
+                  <li key={key}>
+                    <img src={discSetImage(key) ?? ''} alt="" width={46} height={46} loading="lazy" decoding="async" />
+                    <div>
+                      <b>{set.name}</b>
+                      <small className="zg-set-two">2p: {formatTwoPiece(key, set.two)}</small>
+                      <p className="zg-set-four">
+                        <b>4p:</b> {set.fourSummary}
+                      </p>
+                    </div>
+                  </li>
+                )
+              })}
+            </ul>
+          )}
+        </section>
+      ))}
+
+      <nav className="sp-pager" aria-label="Outros guias">
+        <a href={href(GAME, 'guias', prev.slug)}>
+          <small>← Anterior</small>
+          <b>{prev.title}</b>
+        </a>
+        <a href={href(GAME, 'guias', next.slug)}>
+          <small>Próximo →</small>
+          <b>{next.title}</b>
+        </a>
+      </nav>
+    </article>
+  )
+}
+
 /* ------------------------------------------------------------------ lista de agentes */
 
 type Filter = { attr: Attribute | null; spec: Specialty | null; rank: 'S' | 'A' | null; q: string }
@@ -305,7 +462,7 @@ function AgentList() {
   return (
     <>
       <PageHead kicker="Zenless Zone Zero" title="Agentes">
-        <p>Abra um agente para ver a build recomendada: W-Engines, sets de discos, mains dos discos 4, 5 e 6, prioridade de substats, metas de stat e times.</p>
+        <p>Abra um agente para ver como jogar com ele e a build recomendada: W-Engines, sets de discos, mains dos discos 4, 5 e 6, substats, metas e times.</p>
       </PageHead>
       <div className="sp-filters" role="group" aria-label="Filtros">
         <div className="sp-filter">
@@ -413,6 +570,7 @@ function Priority({ alts }: { alts: string[][] }) {
 
 function AgentPage({ a }: { a: AgentData }) {
   const build = PRYDWEN[a.key]
+  const playbook = AGENT_GUIDE_BY_KEY[a.key]
   const teams = TEAMS[a.key]?.teams ?? []
   const sources = RECOMMENDED[a.key]?.sources ?? []
   const engines = build ? build.engines.filter((e, i, all) => all.findIndex((o) => o.key === e.key && o.refine === e.refine) === i) : []
@@ -446,6 +604,11 @@ function AgentPage({ a }: { a: AgentData }) {
               <Icon src={specialtyIcon(a.specialty)} alt="" size={14} />
               {SPECIALTY_LABELS[a.specialty]}
             </span>
+            {playbook?.provisional && (
+              <span className="sp-chip zg-prov" title="Ficha baseada nos dados preliminares do Zenless Optimizer">
+                Ficha provisória
+              </span>
+            )}
           </p>
           <div className="sp-cta">
             <a className="sp-btn primary" href="#/otimizar" onClick={() => useStore.getState().setAgent(a.key)}>
@@ -487,6 +650,32 @@ function AgentPage({ a }: { a: AgentData }) {
           </p>
         </div>
       </header>
+
+      {playbook && (
+        <section className="sp-sec zg-playbook" aria-labelledby="zg-playbook">
+          <h2 id="zg-playbook">Como jogar e montar</h2>
+          <div className="zg-playbook-banner">
+            <b>{playbook.role}</b>
+            <p>
+              <span>Sinergia de trio:</span> {playbook.abilityCondition}
+            </p>
+          </div>
+          <div className="zg-playbook-grid">
+            <article>
+              <h3>Como o kit funciona</h3>
+              <p>{formatRichText(playbook.coreMechanic)}</p>
+            </article>
+            <article>
+              <h3>O que fazer em luta</h3>
+              <p>{formatRichText(playbook.howToPlay)}</p>
+            </article>
+            <article>
+              <h3>Por que essa build</h3>
+              <p>{formatRichText(playbook.buildWhy)}</p>
+            </article>
+          </div>
+        </section>
+      )}
 
       {build ? (
         <>
@@ -683,7 +872,8 @@ function NotFound() {
   return (
     <PageHead kicker="Zenless Zone Zero" title="Página não encontrada">
       <p>
-        Esse endereço não existe. Volte para a <a href={href(GAME)}>visão geral</a> ou veja os <a href={href(GAME, 'agentes')}>agentes</a>.
+        Esse endereço não existe. Volte para a <a href={href(GAME)}>visão geral</a> ou veja os <a href={href(GAME, 'agentes')}>agentes</a> e{' '}
+        <a href={href(GAME, 'guias')}>guias</a>.
       </p>
     </PageHead>
   )

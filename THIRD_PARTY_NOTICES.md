@@ -74,11 +74,13 @@ tradução nossos dos dados reunidos pelo Endfield Hub (https://endfieldhub.org/
 https://endfieldhub.org/database/operators). Nenhum texto foi copiado literalmente, e nenhuma imagem vem desse site.
 Cada ficha leva o link da página do operador no Endfield Hub.
 
-## Imagens de Arknights: Endfield (site oficial)
+## Imagens de Arknights: Endfield (site oficial e Endfield Talos Wiki)
 
 Os retratos dos operadores e os ícones de elemento e de classe em `public/endfield/` vêm do site oficial do jogo
-(https://endfield.gryphline.com/en-us/operator), baixados e convertidos para WebP por `scripts/fetch-endfield-images.py`.
-São arte do jogo, da GRYPHLINE / Hypergryph.
+(https://endfield.gryphline.com/en-us/operator). Os ícones e fichas de armas (`public/endfield/weapons/`), tipos de
+arma (`public/endfield/weapon-types/`) e peças de equipamento T4 (`public/endfield/gear/`) catalogados em
+`src/games/endfield/equipment.ts` foram conferidos na Endfield Talos Wiki (https://endfield.wiki.gg) e convertidos
+para WebP por `scripts/fetch-endfield-images.py`. São arte do jogo, da GRYPHLINE / Hypergryph.
 
 ## Arknights: Endfield
 

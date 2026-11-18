@@ -229,13 +229,14 @@ export const GUIDES: Guide[] = [
         h: 'A janela de 40 segundos',
         p: [
           'Dos 31 efeitos de time do elenco, 22 duram exatamente 40 s, e o gatilho mais comum é a Ultimate. A ideia é empilhar tudo numa janela só: abra com as Ultimates dos suportes e gaste a janela no DPS. Por isso Eficiência de Ultimate aparece em todo equipamento de suporte: carregar mais rápido encurta o intervalo entre janelas.',
+          'Na prática, num núcleo Glacies de Bentham, o ciclo segue uma ordem fixa antes de passar o controle para o carregador: comece garantindo uma ressonância Glacies com Gratia para ligar os +12% de ATK por 40 s, dispare a Ultimate de Argos (+1000 a +1150 de ATK por 40 s) e em seguida a Ultimate de Gucia (+10% de Coeficiente de Amplitude por 40 s). Com todos os buffs correndo juntos no relógio de 40 s, traga Bentham para multiplicar Zero Degrees.',
         ],
       },
       {
         h: 'O limite de Poder: dois Reatores completos',
         p: [
-          'Cada personagem encaixa até três Catalisadores no Reator. O primeiro custa 1 de Poder, o segundo 2 e o terceiro 4: um Reator completo custa 7. O time divide um limite único, que sobe com o Nível de Crise para 3, depois 7 e por fim 14.',
-          'Com 14, cabem exatamente dois Reatores completos. Os outros dois membros ficam com Reatores parciais ou vazios. Escolher quais dois recebem o investimento (em geral o DPS e o suporte em volta de quem a janela é montada) é a decisão de verdade.',
+          'Cada personagem encaixa até três Catalisadores no Reator. O primeiro custa 1 de Poder, o segundo 2 e o terceiro 4: um Reator completo custa 1 + 2 + 4 = 7. O time divide um limite único, que sobe com o Nível de Crise para 3, depois 7 e por fim 14.',
+          'Com 14 de Poder no time, dois personagens fecham Reatores completos (7 + 7 = 14) enquanto os outros dois ficam com o Reator vazio — ou você divide em três parciais (como dois Reatores em 6 de Poder usando o encaixe 1 + 2 = 3 só onde há Catalisador chave, deixando os demais em 1 ou 3). Escolher quais dois recebem o terceiro encaixe de custo 4 (em geral o DPS e o suporte em volta de quem a janela é montada) é a decisão de verdade.',
         ],
       },
       {
@@ -311,7 +312,7 @@ export const GUIDES: Guide[] = [
           'De atributo: dano extra do Atributo de Reator; precisam bater com o atributo de quem usa.',
         ],
         p: [
-          'O custo sobe a cada encaixe no mesmo Reator (1, 2 e 4: 7 no total), e o time divide um limite de 14. Tirar um Catalisador devolve o Poder na hora. A maioria vem dos Testes de Avanço ("Mental Breakthrough"); o resto, de missões, exploração e inimigos de elite.',
+          'O custo sobe a cada encaixe no mesmo Reator (1 + 2 + 4 = 7 no total), e o time divide um limite de 14. Em vez de tentar equipar 3 Catalisadores médios em todo mundo, o padrão é fechar dois Reatores de 7 de Poder (o DPS e o suporte principal) e deixar os outros dois aliados vazios — ou, enquanto falta Catalisador bom, gastar 1 + 2 = 3 num terceiro membro e abrir mão de um 3º encaixe de custo 4. Tirar um Catalisador devolve o Poder na hora. A maioria vem dos Testes de Avanço ("Mental Breakthrough"); o resto, de missões, exploração e inimigos de elite.',
         ],
       },
       {
