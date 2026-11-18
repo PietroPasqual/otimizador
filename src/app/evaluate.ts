@@ -11,7 +11,7 @@ import type { Disc } from '../games/zzz/types'
 import type { AppState } from '../state/store'
 import { buildInput, kitFor, stunModelFor, teamContext } from './optimize'
 import { benchmarkScenario } from './benchmark'
-import { type TeamValue, teamValue, teamValueByCarry } from './teamValue'
+import { type TeamValue, teamValue, teamValueByCarry, teamValueWeights } from './teamValue'
 import { guiaFor } from '../games/zzz/kit'
 import { type AnomalyInfo, anomalyInfo } from '../games/zzz/anomaly'
 import { F } from '../games/zzz/calc'
@@ -154,7 +154,8 @@ export function evaluateAgent(state: AppState, agentKey: string): Evaluation {
     const initial = initialStats(detail.full, prep.config.base)
     const stun = stunView(s, team, input, detail)
     const energy = energyView(input, detail, agentKey, team.infos.map((i) => i.agent.key), s.wengineKey, state.progressByAgent[agentKey]?.wenginePhase ?? 1, ENERGY_ROTATION_DEFAULT)
-    const score = scoreBuild(prep, discs, undefined, rec, { verified: isVerified(discs) })
+    const tw = teamValueWeights(state, agentKey)
+    const score = scoreBuild(prep, discs, undefined, rec, { verified: isVerified(discs), teamTerms: tw?.weights })
     const tv = teamValue(state, agentKey, discs)
     // suporte, atordoador e defesa: o valor no time (o que a build entrega do ganho do benchmark) no lugar do dano próprio
     const teamAxis = tv ? { value: Math.max(0, Math.min(1.5, tv.ofBench)), detail: `${Math.round(tv.ofBench * 100)}% do ganho do benchmark para ${tv.carryName} (+${(tv.gainPlayer * 100).toFixed(0)}% de dano com a sua build)` } : null

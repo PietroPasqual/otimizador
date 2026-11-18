@@ -95,6 +95,33 @@ def fix_caesar_defensive_assist(agents):
     walk(agents["Caesar"]["buffs"])
 
 
+def fix_lucia_sheer(agents):
+    # EX Special (Darkbreaker): Sheer Force do time +3,7% do HP inicial da Lucia + 12 (nível 12), até 900 (aos 24.000 de HP).
+    # O extrator deixou esse buff de fora de kits.json (estava em src/games/zzz/kits.ts).
+    buffs = agents["Lucia"]["buffs"]
+    if any(b.get("name") == "exSpecial_sheerForce" for b in buffs):
+        return
+    buffs.append(
+        {
+            "scope": "teamBuff",
+            "path": ["combat", "sheerForce"],
+            "value": {
+                "if": "darkbreaker",
+                "then": {
+                    "op": "min",
+                    "args": [
+                        900.0,
+                        {"op": "sum", "args": [12.0, {"op": "prod", "args": [{"stat": "initial.hp"}, 0.037]}]},
+                    ],
+                },
+                "else": 0.0,
+            },
+            "name": "exSpecial_sheerForce",
+            "perHit": False,
+        }
+    )
+
+
 def main():
     d = json.loads(KITS.read_text(encoding="utf8"))
     fix_steel_cushion(d["wengines"])
@@ -102,6 +129,7 @@ def main():
     fix_faction_clause(d["agents"])
     fix_roxy_core(d["agents"])
     fix_caesar_defensive_assist(d["agents"])
+    fix_lucia_sheer(d["agents"])
     KITS.write_text(json.dumps(d, separators=(",", ":"), ensure_ascii=False) + "\n", encoding="utf8")
     print("ok")
 

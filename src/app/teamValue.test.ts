@@ -4,6 +4,7 @@ import { AGENT_BY_KEY } from '../games/zzz/data'
 import { sampleDiscs } from '../games/zzz/sample'
 import { useStore } from '../state/store'
 import { evaluateAgent } from './evaluate'
+import { agentWeights } from './discPotential'
 import { F } from '../games/zzz/calc'
 import { playerStatsFor } from './benchmark'
 import { teamValue, teamValueWeights } from './teamValue'
@@ -152,6 +153,59 @@ describe('valor no time (suporte, atordoamento e defesa)', () => {
           expect(teamValueWeights(st, a)!.weights, a).toEqual(teamValueWeights(st, a, { offField: false })!.weights)
         }
       })
+    })
+  })
+
+  describe('avaliação por peça, Sobras e aba Discos para suportes', () => {
+    it('Lucia: HP% tem peso 1 na avaliação e na aba Discos, não entra em Sobras como inútil e lidera Onde melhorar', () => {
+      const discs = discsOf('Lucia', (d) => ({
+        ...d,
+        setKey: d.slotKey <= '4' ? 'MoonlightLullaby' : 'SwingJazz',
+        mainStatKey: d.slotKey === '4' || d.slotKey === '5' ? 'hp_' : d.slotKey === '6' ? 'enerRegen_' : d.mainStatKey,
+        substats:
+          d.slotKey === '4' || d.slotKey === '5'
+            ? [{ key: 'hp', upgrades: 3 }, { key: 'atk_', upgrades: 2 }, { key: 'def_', upgrades: 2 }, { key: 'crit_', upgrades: 2 }]
+            : [{ key: 'hp_', upgrades: 4 }, { key: 'hp', upgrades: 2 }, { key: 'def_', upgrades: 2 }, { key: 'atk_', upgrades: 1 }],
+      }))
+      const st = { ...base(), discs }
+      const ev = evaluateAgent(st, 'Lucia')
+      expect(ev.score).toBeTruthy()
+      expect(ev.score!.weights.hp_).toBeCloseTo(1, 6)
+      expect(ev.score!.weights.hp).toBeGreaterThan(0.1)
+      expect(ev.score!.waste.some((w) => w.key === 'hp_' || w.key === 'hp')).toBe(false)
+      expect(ev.score!.rollGains[0]?.key).toBe('hp_')
+      expect(agentWeights(st, 'Lucia').weights.hp_).toBeCloseTo(1, 6)
+    })
+
+    it('Astra Yao e Rina: ATK% tem peso 1 na Astra Yao e PEN% no disco 5 da Rina recebe veredito best', () => {
+      const astra = discsOf('AstraYao', (d) => ({
+        ...d,
+        setKey: d.slotKey <= '4' ? 'AstralVoice' : 'SwingJazz',
+        mainStatKey: d.slotKey === '4' || d.slotKey === '5' ? 'atk_' : d.slotKey === '6' ? 'enerRegen_' : d.mainStatKey,
+        substats:
+          d.slotKey === '4' || d.slotKey === '5'
+            ? [{ key: 'atk', upgrades: 3 }, { key: 'crit_', upgrades: 2 }, { key: 'hp_', upgrades: 2 }, { key: 'def_', upgrades: 2 }]
+            : [{ key: 'atk_', upgrades: 4 }, { key: 'atk', upgrades: 2 }, { key: 'crit_', upgrades: 2 }, { key: 'hp_', upgrades: 1 }],
+      }))
+      const stA = { ...base(), discs: astra }
+      const evA = evaluateAgent(stA, 'AstraYao')
+      expect(evA.score!.weights.atk_).toBeCloseTo(1, 6)
+      expect(evA.score!.waste.some((w) => w.key === 'atk_' || w.key === 'atk')).toBe(false)
+      expect(agentWeights(stA, 'AstraYao').weights.atk_).toBeCloseTo(1, 6)
+
+      const rina = discsOf('Rina', (d) => ({
+        ...d,
+        setKey: d.slotKey <= '4' ? 'SwingJazz' : 'PufferElectro',
+        mainStatKey: d.slotKey === '5' ? 'pen_' : d.slotKey === '4' ? 'anomProf' : d.slotKey === '6' ? 'enerRegen_' : d.mainStatKey,
+        substats: (
+          d.slotKey === '4'
+            ? [{ key: 'atk_', upgrades: 3 }, { key: 'crit_', upgrades: 2 }]
+            : [{ key: 'anomProf', upgrades: 3 }, { key: 'atk_', upgrades: 3 }, { key: 'crit_', upgrades: 2 }]
+        ) as typeof d.substats,
+      }))
+      const evR = evaluateAgent({ ...base(), discs: rina }, 'Rina')
+      const d5 = evR.score!.discs.find((x) => x.disc.slotKey === '5')!
+      expect(d5.mainVerdict).toBe('best')
     })
   })
 })

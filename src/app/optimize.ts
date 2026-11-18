@@ -184,7 +184,7 @@ export interface OptimizeOutcome {
   candidates: number[]
   fast: boolean
   /** O que o ranking mede: o dano do combo do agente ou o dano do atacante do time com os buffs dele (Valor no time). */
-  objective: { kind: 'self' } | { kind: 'team'; carryName: string; finalists: number }
+  objective: { kind: 'self' } | { kind: 'team'; carryName: string; finalists: number; teamTerms?: { f: number; w: number }[] }
 }
 
 export function currentBuild(prep: ZzzPrepared, state: AppState): ResultRow | null {
@@ -380,6 +380,6 @@ async function optimizeTeam(
     combinations: countBuilds(main.prep.problem),
     candidates: main.problem.slots.map((s) => s.ids.length),
     fast: state.filters.fast,
-    objective: { kind: 'team', carryName, finalists: list.length },
+    objective: { kind: 'team', carryName, finalists: list.length, teamTerms: tw.weights },
   }
 }

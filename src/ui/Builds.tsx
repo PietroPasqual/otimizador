@@ -461,33 +461,49 @@ function ScorePanel({ ev, onEdit }: { ev: Evaluation; onEdit: () => void }) {
   const s = ev.score
   if (!s) return null
   const c = ev.composite
+  const tv = ev.teamValue
   return (
     <div className="sc-score">
       <h3>Como a nota se forma</h3>
       {c && <AxesPanel ev={ev} />}
-      {ev.teamValue && (
+      {tv && (
         <p className="hint">
-          Esta nota mede o dano do próprio agente. O valor dele no time (os buffs que dá) está em “Valor no time”: com a sua build, o dano de {ev.teamValue.carryName} sobe{' '}
-          <b>+{fmtPct(ev.teamValue.gainPlayer)}</b> ({fmtPct(ev.teamValue.ofBench)} da contribuição do benchmark).
+          Para suporte, atordoamento e defesa a nota troca o dano próprio pelo Valor no time: com a sua build, o dano de {tv.carryName} sobe{' '}
+          <b>+{fmtPct(tv.gainPlayer)}</b> ({fmtPct(tv.ofBench)} da contribuição do benchmark).
         </p>
       )}
       <dl className="sc-kpis">
-        <div className="kpi-main">
-          <dt>Dano do combo</dt>
-          <dd>{fmtDmg(s.value)}</dd>
-        </div>
-        <div title={`Benchmark (100%): ${fmtDmg(s.benchmark.value)}`}>
-          <dt>vs. benchmark</dt>
-          <dd>{fmtPct(s.ofBenchmark)}</dd>
-        </div>
-        <div title={`Perfeita (200%): ${fmtDmg(s.perfect.value)}`}>
-          <dt>vs. perfeita</dt>
-          <dd>{fmtPct(s.ofPerfect)}</dd>
-        </div>
-        <div title="Dano contra a build perfeita com os mesmos sets que você usa">
-          <dt>perfeita c/ seus sets</dt>
-          <dd>{fmtPct(s.ofSameSets)}</dd>
-        </div>
+        {tv ? (
+          <>
+            <div className="kpi-main" title={ev.detail ? `Dano próprio do combo: ${fmtDmg(ev.detail.total)}` : undefined}>
+              <dt>Dano de {tv.carryName}</dt>
+              <dd>{fmtDmg(tv.player)}</dd>
+            </div>
+            <div title={`Benchmark (100%): ${fmtDmg(tv.bench)} · sem o agente: ${fmtDmg(tv.none)}`}>
+              <dt>vs. benchmark</dt>
+              <dd>{fmtPct(tv.ofBench)}</dd>
+            </div>
+          </>
+        ) : (
+          <>
+            <div className="kpi-main">
+              <dt>Dano do combo</dt>
+              <dd>{fmtDmg(s.value)}</dd>
+            </div>
+            <div title={`Benchmark (100%): ${fmtDmg(s.benchmark.value)}`}>
+              <dt>vs. benchmark</dt>
+              <dd>{fmtPct(s.ofBenchmark)}</dd>
+            </div>
+            <div title={`Perfeita (200%): ${fmtDmg(s.perfect.value)}`}>
+              <dt>vs. perfeita</dt>
+              <dd>{fmtPct(s.ofPerfect)}</dd>
+            </div>
+            <div title="Dano contra a build perfeita com os mesmos sets que você usa">
+              <dt>perfeita c/ seus sets</dt>
+              <dd>{fmtPct(s.ofSameSets)}</dd>
+            </div>
+          </>
+        )}
         <div>
           <dt>Rolls úteis</dt>
           <dd>

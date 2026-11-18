@@ -290,7 +290,8 @@ function useProgressiveScores(outcome: OptimizeOutcome, rows: ResultRow[], prior
     if (next < 0) return
     const id = setTimeout(() => {
       const r = rows[next]
-      st.scores[next] = scoreBuild(outcome.prep, r.discs, st.cache, recommendedFor(outcome.agentKey), { verified: isVerified(r.discs) })
+      const teamTerms = outcome.objective.kind === 'team' ? outcome.objective.teamTerms : undefined
+      st.scores[next] = scoreBuild(outcome.prep, r.discs, st.cache, recommendedFor(outcome.agentKey), { verified: isVerified(r.discs), teamTerms })
       bump()
     }, 0)
     return () => clearTimeout(id)
