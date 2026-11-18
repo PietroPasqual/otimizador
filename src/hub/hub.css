@@ -1884,6 +1884,17 @@ body[data-page='home']::after {
   border-radius: 0;
 }
 
+/* tablet: dois por linha, e o banner que sobrar ocupa a linha inteira em vez de ficar sozinho pela metade */
+@media (min-width: 700px) and (max-width: 1099px) {
+  .home-games {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .home-games li:last-child:nth-child(odd) {
+    grid-column: 1 / -1;
+  }
+}
+
 /* três banners lado a lado: os nomes um pouco menores para caber em uma ou duas linhas */
 @media (min-width: 1100px) {
   .home-poster-zzz .home-poster-name {

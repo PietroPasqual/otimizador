@@ -192,6 +192,7 @@ body[data-game='silver-palace']::after {
 .pal .pal-nav a {
   position: relative;
   display: inline-block;
+  white-space: nowrap;
   padding: 6px 0;
   color: var(--pal-text-2);
   font: 500 17px/1.2 var(--pal-serif);
@@ -224,7 +225,7 @@ body[data-game='silver-palace']::after {
   letter-spacing: 0;
 }
 
-@media (max-width: 760px) {
+@media (max-width: 900px) {
   .pal-crest {
     display: flex;
     flex-wrap: wrap;
@@ -605,6 +606,14 @@ body[data-game='silver-palace']::after {
   flex-direction: column;
   align-items: center;
   margin-top: -70px;
+}
+
+/* até o tablet, o eco do título passaria das bordas */
+@media (max-width: 900px) {
+  .pal-hero .pal-title::before,
+  .pal-pagehead .pal-title::before {
+    display: none;
+  }
 }
 
 @media (max-width: 560px) {
