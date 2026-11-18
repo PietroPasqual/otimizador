@@ -223,12 +223,12 @@ export function EnemyPanel() {
         {enemy.stunned && <NumberField label="Multiplicador de atordoamento" percent value={enemy.stunMultiplier / 100} onChange={(v) => setEnemy({ stunMultiplier: v * 100 })} />}
       </div>
       {enemy.stunned && (
-        <label className="check" style={{ display: 'flex', marginTop: 8 }}>
+        <label className="check" style={{ marginTop: 8 }}>
           <input type="checkbox" checked={stunModel} onChange={(e) => setStunModel(e.target.checked)} />
           <span>Atordoar pelo Daze (Impacto define a fração do tempo atordoado)</span>
         </label>
       )}
-      <label className="check" style={{ display: 'flex', marginTop: 8 }}>
+      <label className="check" style={{ marginTop: 8 }}>
         <input type="checkbox" checked={energyLimit} onChange={(e) => setEnergyLimit(e.target.checked)} />
         <span>Limitar EX Specials pela energia da rotação</span>
       </label>

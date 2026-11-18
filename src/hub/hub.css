@@ -700,6 +700,12 @@ a.snav-item {
   list-style: none;
 }
 
+@media (min-width: 640px) {
+  .zg .sp-guides:not(.zg-tools) {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
 .sp-guides a {
   display: flex;
   flex-direction: column;
@@ -962,8 +968,16 @@ a.snav-item {
   color: var(--ink);
 }
 
-.zg-base {
+.sp-facts.zg-base {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
   margin-bottom: 8px;
+}
+
+@media (min-width: 520px) {
+  .sp-facts.zg-base {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
 }
 
 @media (max-width: 760px) {
@@ -2105,8 +2119,24 @@ body[data-page='home']::after {
 }
 
 .home-poster-silver-palace .home-launch {
-  top: 24px;
-  right: 24px;
+  position: relative;
+  top: auto;
+  right: auto;
+  align-self: center;
+  flex-direction: row;
+  align-items: baseline;
+  gap: 8px;
+  margin-bottom: 6px;
+  padding: 3px 11px;
+  white-space: nowrap;
+}
+
+.home-poster-silver-palace .home-launch b {
+  font-size: 15px;
+}
+
+.home-poster-silver-palace .home-launch span {
+  font-size: 11px;
 }
 
 /* Endfield: cartão de terminal com canto cortado, etiqueta preta de painel e o elenco numa leitura preta em mono */
