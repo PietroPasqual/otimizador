@@ -155,6 +155,11 @@ function GamePoster({ game }: { game: GameEntry }) {
             {cast.length} {game.noun}: {counts.slice(0, -1).join(', ')} e {counts[counts.length - 1]}
           </span>
         </span>
+        {/* o banner inteiro é o link; o botão é a indicação visível de para onde ele leva */}
+        <span className="home-poster-cta">
+          {game.cta}
+          <i aria-hidden>→</i>
+        </span>
       </span>
     </a>
   )

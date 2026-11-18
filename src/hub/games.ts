@@ -12,6 +12,8 @@ export interface GameEntry {
   short: string
   /** selo curto no banner, no estilo do jogo */
   tag: string
+  /** texto do botão de entrada do banner */
+  cta: string
   /** o que a página do jogo tem, numa frase */
   line: string
   /** arte do banner (caminhos dentro de `public/`) */
@@ -42,6 +44,7 @@ export const GAMES: GameEntry[] = [
     name: 'Zenless Zone Zero',
     short: 'ZZZ',
     tag: 'Guia + otimizador',
+    cta: 'Entrar no ZZZ',
     line: 'Build recomendada de cada agente e o otimizador de discos.',
     art: ['Miyabi', 'Ellen', 'Jane'].map((k) => `${BASE}zzz/agents/${k}.webp`),
     href: '#/zzz',
@@ -54,6 +57,7 @@ export const GAMES: GameEntry[] = [
     name: 'Silver Palace',
     short: 'SP',
     tag: 'Edição do beta',
+    cta: 'Entrar no palácio',
     line: 'Fichas dos personagens do beta e guias do jogo.',
     art: ['munin', 'cinderella', 'red-rose'].map((k) => `${BASE}silverpalace/art/${k}.webp`),
     href: '#/silver-palace',
@@ -67,6 +71,7 @@ export const GAMES: GameEntry[] = [
     name: 'Arknights: Endfield',
     short: 'EF',
     tag: '// Talos-II',
+    cta: 'Acessar terminal',
     line: 'Build, times e atributos de cada operador, e guias do combate.',
     art: ['argent-flow', 'laevatain', 'si'].map((k) => `${BASE}endfield/operators/${k}.webp`),
     href: '#/endfield',
