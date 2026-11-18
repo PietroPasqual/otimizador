@@ -20,6 +20,11 @@ export interface GameEntry {
   noun: string
   five: string
   four: string
+  /**
+   * faixas de raridade do jeito do jogo, quando ele tem mais de duas (o Endfield tem 6★, 5★ e 4★, em vermelho,
+   * amarelo e roxo): o banner mostra uma barra por faixa, na cor do jogo, em vez do dourado e roxo da tiragem
+   */
+  tiers?: { mark: string; color: string }[]
   /** data de lançamento (AAAA-MM-DD), para jogos que ainda vão sair: o banner mostra a data e a contagem */
   launch?: string
 }
@@ -63,6 +68,11 @@ export const GAMES: GameEntry[] = [
     noun: 'operadores',
     five: 'de 6★',
     four: 'de 5★ e 4★',
+    tiers: [
+      { mark: '6★', color: '#e5312b' },
+      { mark: '5★', color: '#f2b600' },
+      { mark: '4★', color: '#9a6bff' },
+    ],
   },
 ]
 
