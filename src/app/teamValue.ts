@@ -6,7 +6,7 @@ import { IDX, type StatKey } from '../games/zzz/layout'
 import { describeDiscs, prepareZzz } from '../games/zzz/problem'
 import { benchmarkReference, makeFullEvaluator } from '../games/zzz/score'
 import { SET_BY_KEY } from '../games/zzz/sets'
-import { computeTeammate, emptyManualStats, type TeammateConfig } from '../games/zzz/team'
+import type { TeammateConfig } from '../games/zzz/team'
 import { benchTeammate, ruleTeammates } from '../games/zzz/teamRules'
 import type { TeammateStats } from '../games/zzz/kits'
 import type { Disc, FinalStat } from '../games/zzz/types'
@@ -58,7 +58,7 @@ const carryBaseCache = new Map<string, { vNone: number; delta: Float64Array }>()
 
 const discSignature = (discs: Disc[]) => discs.map((d) => `${d.id}:${d.setKey}:${d.level}:${d.mainStatKey}:${d.substats.map((s) => `${s.key}${s.upgrades}`).join('')}`).join('|')
 
-const isCarry = (k: string) => ['attack', 'anomaly', 'rupture', 'armorer'].includes(AGENT_BY_KEY[k]?.specialty ?? '')
+export const isCarry = (k: string) => ['attack', 'anomaly', 'rupture', 'armorer'].includes(AGENT_BY_KEY[k]?.specialty ?? '')
 
 /** O atacante (carry) e o outro colega do valor no time: os forçados ou os do time que está na tela (o editado ou o da regra do agente). */
 function carryAndOther(state: AppState, agentKey: string, forced?: { carry: string; other: string | null }): { carryKey: string; otherKey: string | null } | null {
@@ -145,6 +145,13 @@ const OFF_STEPS: { f: number; stat: FinalStat; raw: StatKey; step: number }[] = 
   { f: F.impact, stat: 'impact', raw: 'c_impact', step: 10 },
 ]
 
+/** Passo de diferença finita nos stats percentuais de TeammateStats (evita saltar +100 p.p. acima dos tetos de Taxa Crít./PEN%). */
+const TEAM_STAT_STEP: Partial<Record<keyof TeammateStats, number>> = {
+  crit_: 0.02,
+  crit_dmg_: 0.04,
+  pen_: 0.02,
+}
+
 /**
  * Quanto cada stat final do agente rende de dano de Aftershock fora de campo (diferenças finitas a 60%, 85% e 100% da build de benchmark, como
  * os pesos do dano ao atacante, para não parar num teto como o de 100% de Taxa Crít.). Mesma unidade (dano na rotação) que os pesos do atacante,
@@ -167,6 +174,16 @@ function offFieldWeights(state: AppState, agentKey: string, wengineKey: string, 
 }
 
 let rowId = 0
+
+function teamFourSetFromDiscs(discs: Disc[]): string | null {
+  const counts = new Map<string, number>()
+  for (const d of discs) {
+    const n = (counts.get(d.setKey) ?? 0) + 1
+    if (n >= 4 && SET_BY_KEY[d.setKey]?.four.some((e) => e.scope === 'team')) return d.setKey
+    counts.set(d.setKey, n)
+  }
+  return null
+}
 
 /**
  * Prepara o avaliador de Valor no time para avaliar várias combinações de discos do mesmo agente sem reconstruir o cenário do atacante,
@@ -191,9 +208,8 @@ export function teamValueEvaluator(state: AppState, agentKey: string, forced?: {
 
   return (discs: Disc[]): TeamValue | null => {
     if (!discs.length) return null
-    const info = computeTeammate({ agentKey, wengineKey, source: 'equipped', manual: emptyManualStats(), manualFourSet: null }, discs, prog)
-    const playerStats = info ? statsOf(discs) : emptyManualStats()
-    const teamSet = info?.fourSets.find((k) => SET_BY_KEY[k]?.four.some((e) => e.scope === 'team')) ?? null
+    const playerStats = statsOf(discs)
+    const teamSet = teamFourSetFromDiscs(discs)
     const playerSide = sc.withStats(playerStats, teamSet)
     const offPlayer = offSc ? describeDiscs(offSc.prep, discs).total : 0
     const off = offSc && (offPlayer > 0 || offBench > 0) ? { player: offPlayer, bench: offBench } : null
@@ -242,14 +258,18 @@ export function teamValue(state: AppState, agentKey: string, discs: Disc[], forc
  * diferenças finitas em torno da build de benchmark (a 60%, 85% e 100% dos stats dela, para não parar num teto do kit, como o ATK
  * que a Astra Yao dá até 1.200). Pesos negativos viram 0. Não vê o 4p de time (Astral Voice etc.): quem trata disso é a busca.
  */
-export function teamValueWeights(state: AppState, agentKey: string, opts: { offField?: boolean } = {}): { carryKey: string; weights: { f: number; stat: FinalStat; w: number }[] } | null {
+export function teamValueWeights(
+  state: AppState,
+  agentKey: string,
+  opts: { offField?: boolean; forced?: { carry: string; other: string | null } } = {},
+): { carryKey: string; weights: { f: number; stat: FinalStat; w: number }[] } | null {
   const agent = AGENT_BY_KEY[agentKey]
   if (!agent || !TEAM_VALUE_SPECIALTIES.includes(agent.specialty)) return null
-  const mates = carryAndOther(state, agentKey)
+  const mates = carryAndOther(state, agentKey, opts.forced)
   if (!mates) return null
   const prog = state.progressByAgent[agentKey]
   const wengineKey = state.wengineByAgent[agentKey] ?? defaultWengineFor(agent)
-  const key = JSON.stringify(['w', opts.offField !== false, agentKey, mates, prog?.mindscape ?? 0, prog?.wenginePhase ?? 1, wengineKey, state.anomalyRotation, state.stunModel, state.stunBar, state.stunWindow])
+  const key = JSON.stringify(['w', opts.offField !== false, agentKey, mates, prog?.mindscape ?? 0, prog?.wenginePhase ?? 1, wengineKey, state.anomalyRotation, state.energyLimit, state.stunModel, state.stunBar, state.stunWindow])
   if (weightsCache.has(key)) return weightsCache.get(key)!
   const sc = scenarioFor(state, agentKey, mates.carryKey, mates.otherKey)
   const bench = benchStatsFor(state, agentKey, wengineKey, prog)
@@ -259,7 +279,7 @@ export function teamValueWeights(state: AppState, agentKey: string, opts: { offF
     const at = Object.fromEntries(keys.map((k) => [k, bench.stats[k] * scale])) as unknown as TeammateStats
     const v0 = sc.withStats(at, bench.fourSet).v
     for (const k of keys) {
-      const step = Math.max(Math.abs(at[k]) * 0.1, 1)
+      const step = TEAM_STAT_STEP[k] ?? Math.max(Math.abs(at[k]) * 0.1, 10)
       const v1 = sc.withStats({ ...at, [k]: at[k] + step }, bench.fourSet).v
       acc[k] = (acc[k] ?? 0) + Math.max(0, (v1 - v0) / step) / 3
     }

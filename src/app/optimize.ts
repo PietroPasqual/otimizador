@@ -14,7 +14,7 @@ import { applyRowLines, resolveKit } from '../games/zzz/kit'
 import type { ComboRow, Disc } from '../games/zzz/types'
 import { DISC_SETS } from '../games/zzz/sets'
 import type { AppState } from '../state/store'
-import { TEAM_VALUE_SPECIALTIES, teamValueEvaluator, teamValueWeights } from './teamValue'
+import { isCarry, TEAM_VALUE_SPECIALTIES, teamValueEvaluator, teamValueWeights } from './teamValue'
 
 export const FAST_PER_SLOT = 60
 /** Acima disso, uma busca rápida antes da exata dá um piso de poda (o top-K da rápida já é alcançável). */
@@ -33,9 +33,21 @@ export function teamContext(state: AppState): TeamContext {
   if (state.mode !== 'team' || !main) {
     return { infos: [], lines: manualLines(state), providedSets: [], views: [] }
   }
+  const teamAgents = [
+    main,
+    ...state.teammates.map((t) => (t.agentKey ? AGENT_BY_KEY[t.agentKey] : undefined)).filter((a): a is NonNullable<typeof a> => !!a && a.key !== main.key),
+  ]
   const infos = state.teammates
     .filter((t) => t.agentKey && t.agentKey !== state.agentKey)
-    .map((t) => computeTeammate(t, state.discs, t.agentKey ? state.progressByAgent[t.agentKey] : undefined))
+    .map((t) =>
+      computeTeammate(t, state.discs, t.agentKey ? state.progressByAgent[t.agentKey] : undefined, {
+        setControls: state.setControls,
+        disabled: state.kitDisabled,
+        condValues: state.condValues,
+        enemyStunned: state.enemy.stunned,
+        team: teamAgents,
+      }),
+    )
     .filter((x): x is TeammateInfo => !!x)
   const wengineByAgent = Object.fromEntries(state.teammates.filter((t) => t.agentKey).map((t) => [t.agentKey!, t.wengineKey]))
   const { lines, providedSets, views } = teamBuffs(main, infos, state.setControls, state.kitControls, state.enemy.stunned, {
@@ -107,10 +119,12 @@ export function stunModelFor(state: AppState, team: TeamContext, rows: ComboRow[
 export function buildInput(state: AppState, team: TeamContext): ZzzOptimizeInput {
   const kit = kitFor(state)
   const comboRows = applyRowLines(state.rowsByAgent[state.agentKey] ?? [], [...kit.rowLines, ...team.lines.filter((l) => l.row).map((l) => ({ row: l.row, on: true }))])
+  const anomalyRotation = state.enemy.anomalyRotation ?? (state.anomalyRotation > 0 ? state.anomalyRotation : undefined)
+  const enemy = anomalyRotation ? { ...state.enemy, anomalyRotation } : state.enemy
   // Disorder das anomalias do agente (só com a frequência de gatilhos no dano e anomalia padrão no combo)
   const agent = AGENT_BY_KEY[state.agentKey]
   const dis =
-    state.enemy.anomalyRotation && agent && comboRows.some((r) => r.trigger)
+    enemy.anomalyRotation && agent && comboRows.some((r) => r.trigger)
       ? disorderRow(agent, team.infos.map((i) => ({ agent: i.agent, anomMas: i.stats.anomMas })))
       : null
   // limite de energia dos EX Specials (opcional): o Regen. de Energia passa a render dano quando a rotação gasta mais do que entra
@@ -139,7 +153,7 @@ export function buildInput(state: AppState, team: TeamContext): ZzzOptimizeInput
       ...[...kit.lines.filter((l) => l.on && l.extraRow), ...team.lines.filter((l) => l.extraRow)].map((l, i) => ({ ...l.extraRow!, id: `extra-${i}` })),
     ],
     critMode: state.critMode,
-    enemy: state.enemy,
+    enemy,
     buffs,
     setControls: state.setControls,
     teamProvidedSets: team.providedSets,
@@ -154,6 +168,8 @@ export interface ResultRow {
   value: number
   discs: Disc[]
   detail: BuildDetail
+  /** Em buscas por Valor no time, fração do ganho da build de benchmark (1 = 100% do benchmark). */
+  ofBench?: number
 }
 
 export interface OptimizeOutcome {
@@ -191,6 +207,18 @@ export function wantsTeamObjective(state: AppState): boolean {
   return !!agent && TEAM_VALUE_SPECIALTIES.includes(agent.specialty)
 }
 
+/**
+ * Quando o usuário ligou "Com equipe" no otimizador e escolheu um atacante em `state.teammates`, o Valor no time da busca
+ * otimiza exatamente para esse atacante (e o outro colega da equipe); sem atacante na equipe do otimizador, cai no time de referência.
+ */
+export function optimizerForcedMates(state: AppState): { carry: string; other: string | null } | undefined {
+  if (state.mode !== 'team') return undefined
+  const selected = state.teammates.map((t) => t.agentKey).filter((k): k is string => !!k && k !== state.agentKey && !!AGENT_BY_KEY[k])
+  const carry = selected.find(isCarry)
+  if (!carry) return undefined
+  return { carry, other: selected.find((k) => k !== carry) ?? null }
+}
+
 /** Sets de 4 peças cujo efeito vai para o time e que o agente pode usar (o `gateSpecialty` do set, quando há, é a função dele). */
 function teamFourSets(agentKey: string): string[] {
   const spec = AGENT_BY_KEY[agentKey]?.specialty
@@ -201,8 +229,9 @@ const tick = () => new Promise<void>((r) => setTimeout(r, 0))
 
 export async function optimize(state: AppState, onProgress: (p: SearchProgress) => void, signal: AbortSignal): Promise<OptimizeOutcome> {
   if (wantsTeamObjective(state)) {
-    const w = teamValueWeights(state, state.agentKey)
-    if (w) return optimizeTeam(state, w, onProgress, signal)
+    const forced = optimizerForcedMates(state)
+    const w = teamValueWeights(state, state.agentKey, { forced })
+    if (w) return optimizeTeam(state, w, forced, onProgress, signal)
   }
   return optimizeSelf(state, onProgress, signal)
 }
@@ -261,12 +290,13 @@ async function optimizeSelf(state: AppState, onProgress: (p: SearchProgress) => 
 /**
  * Busca por Valor no time em duas etapas. Etapa 1: o solver exato maximiza um objetivo substituto (soma dos stats finais do agente
  * ponderada pelo quanto cada um rende de dano ao atacante) e guarda os melhores candidatos; para cada set de 4p de time, uma busca
- * própria com aquele set fixo, porque o buff de time do set o objetivo substituto não enxerga. Etapa 2: o Valor no time exato
+ * própria com aquele set fixo, porque o objetivo substituto não enxerga o buff de time do set. Etapa 2: o Valor no time exato
  * (`teamValue`, o mesmo da nota do avaliador) só nesses finalistas define a ordem final.
  */
 async function optimizeTeam(
   state: AppState,
   tw: NonNullable<ReturnType<typeof teamValueWeights>>,
+  forced: { carry: string; other: string | null } | undefined,
   onProgress: (p: SearchProgress) => void,
   signal: AbortSignal,
 ): Promise<OptimizeOutcome> {
@@ -315,7 +345,7 @@ async function optimizeTeam(
   // etapa 2: o Valor no time exato dos finalistas (cenário do atacante e Aftershock pré-computados uma vez só)
   // o preparo completo (com os stats do combo) é o dos detalhes de cada build; o da etapa 1 só tem os stats do objetivo substituto
   const prep = prepareZzz(buildInput(state, team))
-  const evalTv = teamValueEvaluator(state, state.agentKey)
+  const evalTv = teamValueEvaluator(state, state.agentKey, forced)
   if (!evalTv) return optimizeSelf(state, onProgress, signal)
   const scored: ResultRow[] = []
   // a build atual sempre entra: o resultado nunca fica abaixo dela só porque a etapa 1 não a viu
@@ -327,7 +357,7 @@ async function optimizeTeam(
     const tv = evalTv(list[i])
     if (tv) {
       carryName = tv.carryName
-      scored.push({ value: tv.player, discs: list[i], detail: describeDiscs(prep, list[i]) })
+      scored.push({ value: tv.player, discs: list[i], detail: describeDiscs(prep, list[i]), ofBench: tv.ofBench })
     }
     if (i % 24 === 23) {
       onProgress({ ...stats, tasksDone: STAGE1 + Math.round(((i + 1) / list.length) * (100 - STAGE1)), tasksTotal: 100, elapsedMs: performance.now() - start, best: scored.reduce((a, x) => Math.max(a, x.value), 0), threshold: 0 })
@@ -343,7 +373,7 @@ async function optimizeTeam(
     agentKey: state.agentKey,
     prep,
     results: scored.slice(0, state.filters.topK),
-    current: cur && curTv ? { ...cur, value: curTv.player } : null,
+    current: cur && curTv ? { ...cur, value: curTv.player, ofBench: curTv.ofBench } : null,
     stats,
     elapsedMs: performance.now() - start,
     cancelled,
