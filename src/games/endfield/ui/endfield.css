@@ -953,11 +953,23 @@ body[data-game='endfield']::after {
 
 .ef-rotation {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+  grid-template-columns: 1fr;
   gap: 10px;
   padding: 0;
   margin: 12px 0 0;
   list-style: none;
+}
+
+@media (min-width: 560px) {
+  .ef-rotation {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (min-width: 1100px) {
+  .ef-rotation {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
 }
 
 .ef-rotation li {
@@ -1293,7 +1305,7 @@ body[data-game='endfield']::after {
   --wr: var(--ef-r6);
   display: grid;
   grid-template-columns: auto auto minmax(0, 1fr);
-  align-items: center;
+  align-items: start;
   gap: 10px;
   padding: 10px 0;
   border-top: 1px solid var(--ef-line);
@@ -1312,6 +1324,7 @@ body[data-game='endfield']::after {
 }
 
 .ef-weapon-rank {
+  padding-top: 4px;
   font: 700 12px/1 var(--ef-mono);
   color: var(--ef-ink-3);
 }

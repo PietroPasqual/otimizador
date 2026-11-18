@@ -1,4 +1,4 @@
-import { type ReactNode, useEffect, useMemo, useRef, useState } from 'react'
+import { Fragment, type ReactNode, useEffect, useMemo, useRef, useState } from 'react'
 import { BENCH_ENEMY, benchmarkScenario, benchSetupFor, benchStatsFor, teammateProgress } from '../app/benchmark'
 import { teamContext } from '../app/optimize'
 import { AGENT_BY_KEY, defaultWengineFor, WENGINE_BY_KEY } from '../games/zzz/data'
@@ -210,14 +210,13 @@ export function TeamRow() {
           <>
             {' '}
             Times do guia 3.3:{' '}
-            {zlTeams.map((z) => (
-              <button
-                className="linkish"
-                key={`${z.label}-${z.mates.join('+')}`}
-                onClick={() => applyZl(z.mates)}
-              >
-                {z.mates.map((k) => AGENT_BY_KEY[k]?.name ?? k).join(' + ')}
-              </button>
+            {zlTeams.map((z, i) => (
+              <Fragment key={`${z.label}-${z.mates.join('+')}`}>
+                {i > 0 && ' · '}
+                <button className="linkish" onClick={() => applyZl(z.mates)}>
+                  {z.mates.map((k) => AGENT_BY_KEY[k]?.name ?? k).join(' + ')}
+                </button>
+              </Fragment>
             ))}
           </>
         )}

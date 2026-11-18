@@ -40,15 +40,17 @@ export function accountProgress(mindscape: number, wenginePhase: number): AgentP
   return { ...MAX_PROGRESS, mindscape: Math.max(0, Math.min(6, mindscape)), wenginePhase: Math.max(1, Math.min(5, wenginePhase)) }
 }
 
-export const isMaxed = (p: AgentProgress) => p.level >= 60 && p.core >= 6 && p.wengineLevel >= 60 && p.wengineBreak >= 5
+export const isMaxed = (p: AgentProgress) => (p.level ?? 60) >= 60 && (p.core ?? 6) >= 6 && (p.wengineLevel ?? 60) >= 60 && (p.wengineBreak ?? 5) >= 5
 
 /** HP, ATK e DEF base e stats de núcleo no nível, ascensão e núcleo dados. Fórmula da documentação do Enka. */
 export function agentStatsAt(agent: AgentData, p: AgentProgress): { hp: number; atk: number; def: number; core: Record<string, number> } | null {
   const g = GROWTH[agent.key]
   if (!g) return null
-  const level = Math.max(1, Math.min(60, p.level))
-  const at = (s: StatGrowth) => s.base + s.growth * (level - 1) + (s.promotion[Math.max(0, Math.min(5, p.promotion - 1))] ?? 0)
-  return { hp: at(g.hp), atk: at(g.atk), def: at(g.def), core: g.core[Math.max(0, Math.min(6, p.core))] ?? {} }
+  const level = Math.max(1, Math.min(60, p.level ?? 60))
+  const promotion = p.promotion ?? 6
+  const core = p.core ?? 6
+  const at = (s: StatGrowth) => s.base + s.growth * (level - 1) + (s.promotion[Math.max(0, Math.min(5, promotion - 1))] ?? 0)
+  return { hp: at(g.hp), atk: at(g.atk), def: at(g.def), core: g.core[Math.max(0, Math.min(6, core))] ?? {} }
 }
 
 const W_LEVEL = 0.1568166666666667
@@ -58,6 +60,7 @@ const W_BREAK = 0.8922
 export function wengineStatsAt(w: WengineData, p: AgentProgress): { base: number; second: number } {
   const rawBase = w.baseValue / (1 + W_LEVEL * 60 + W_BREAK * 5)
   const rawSecond = w.secondValue / (1 + 0.3 * 5)
-  const brk = Math.max(0, Math.min(5, p.wengineBreak))
-  return { base: rawBase * (1 + W_LEVEL * p.wengineLevel + W_BREAK * brk), second: rawSecond * (1 + 0.3 * brk) }
+  const wlevel = p.wengineLevel ?? 60
+  const brk = Math.max(0, Math.min(5, p.wengineBreak ?? 5))
+  return { base: rawBase * (1 + W_LEVEL * wlevel + W_BREAK * brk), second: rawSecond * (1 + 0.3 * brk) }
 }
