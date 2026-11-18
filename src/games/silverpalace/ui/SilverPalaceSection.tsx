@@ -88,7 +88,8 @@ export default function SilverPalaceSection({ path }: { path: string[] }) {
         <a href={`${SOURCE.url}/guides`} target="_blank" rel="noreferrer">
           {SOURCE.name}
         </a>{' '}
-        e conferidos em {SOURCE.checked}. O jogo ainda não saiu: kits e números podem mudar. Silver Palace é da Elementa; este é um projeto de fã, sem afiliação.
+        e conferidos em {SOURCE.checked}. Arte dos personagens do site oficial. O jogo ainda não saiu: kits e números podem mudar. Silver Palace é da Elementa; este é um
+        projeto de fã, sem afiliação.
       </footer>
     </div>
   )
@@ -96,7 +97,14 @@ export default function SilverPalaceSection({ path }: { path: string[] }) {
 
 /* ------------------------------------------------------------------ peças comuns */
 
-function Portrait({ c, size = 'm' }: { c: SpCharacter; size?: 's' | 'm' | 'l' }) {
+const BASE = import.meta.env?.BASE_URL ?? '/'
+/** arte oficial (scripts/fetch-silverpalace-images.py): avatar redondo e arte de corpo inteiro */
+const avatarOf = (slug: string) => `${BASE}silverpalace/avatars/${slug}.webp`
+export const artOf = (slug: string) => `${BASE}silverpalace/art/${slug}.webp`
+
+function Portrait({ c, size = 'm' }: { c: SpCharacter; size?: 's' | 'm' }) {
+  // se a imagem não carregar, ficam as iniciais na cor do atributo
+  const [broken, setBroken] = useState(false)
   const initials = c.name
     .replace(/"/g, '')
     .split(/\s+/)
@@ -105,9 +113,22 @@ function Portrait({ c, size = 'm' }: { c: SpCharacter; size?: 's' | 'm' | 'l' })
     .slice(0, 2)
   return (
     <span className={`sp-portrait sp-portrait-${size} r${c.rarity}`} style={attrStyle(c.attribute)} aria-hidden>
-      <b>{initials}</b>
-      <i>{'★'.repeat(c.rarity)}</i>
+      {broken ? (
+        <b>{initials}</b>
+      ) : (
+        <img src={avatarOf(c.slug)} alt="" width={64} height={64} loading="lazy" decoding="async" onError={() => setBroken(true)} />
+      )}
     </span>
+  )
+}
+
+/** Arte de corpo inteiro na ficha do personagem. */
+function CharacterArt({ c }: { c: SpCharacter }) {
+  return (
+    <div className={`sp-art r${c.rarity}`} style={attrStyle(c.attribute)}>
+      <img src={artOf(c.slug)} alt={`Arte oficial de ${c.name}`} decoding="async" />
+      <i aria-label={`${c.rarity} estrelas`}>{'★'.repeat(c.rarity)}</i>
+    </div>
   )
 }
 
@@ -134,7 +155,12 @@ function CharCard({ c }: { c: SpCharacter }) {
       <Portrait c={c} />
       <span className="sp-card-text">
         <b>{c.name}</b>
-        <small>{c.epithet}</small>
+        <small>
+          <span className={`sp-stars r${c.rarity}`} aria-label={`${c.rarity} estrelas`}>
+            {'★'.repeat(c.rarity)}
+          </span>{' '}
+          {c.epithet}
+        </small>
         <span className="sp-card-tags">
           <AttrChip a={c.attribute} />
           <StyleChip s={c.style} />
@@ -211,6 +237,12 @@ function Overview() {
             </a>
           </div>
         </div>
+        <div className="sp-hero-side">
+        <div className="sp-hero-art" aria-hidden>
+          {['hugin', 'cinderella', 'red-rose'].map((slug) => (
+            <img key={slug} src={artOf(slug)} alt="" decoding="async" />
+          ))}
+        </div>
         <dl className="sp-release">
           <div>
             <dt>Lançamento</dt>
@@ -225,6 +257,7 @@ function Overview() {
             <dd>PC, PS5, iOS, Android</dd>
           </div>
         </dl>
+        </div>
       </section>
 
       <BetaNotice />
@@ -389,7 +422,7 @@ function CharacterPage({ c }: { c: SpCharacter }) {
       </nav>
 
       <header className="sp-char-head">
-        <Portrait c={c} size="l" />
+        <CharacterArt c={c} />
         <div className="sp-char-id">
           <p className="hub-kicker">
             {c.role} · {c.faction}

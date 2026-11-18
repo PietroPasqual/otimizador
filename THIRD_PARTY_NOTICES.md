@@ -54,8 +54,14 @@ Zenless Zone Zero, seus nomes e sua arte são da HoYoverse. Este é um projeto d
 
 As fichas de personagem, a tier list e os guias de Silver Palace em `src/games/silverpalace/` são resumo e tradução
 nossos dos dados reunidos pelo Silver Palace Meta (https://www.silverpalacemeta.com/guides e
-https://www.silverpalacemeta.com/characters), sobre a build do beta fechado "Dichotomy". Nenhuma imagem ou texto foi
-copiado literalmente; os retratos são tipográficos. Cada página leva o link da fonte.
+https://www.silverpalacemeta.com/characters), sobre a build do beta fechado "Dichotomy". Nenhum texto foi copiado
+literalmente, e nenhuma imagem vem desse site. Cada página leva o link da fonte.
+
+## Imagens de Silver Palace (site oficial)
+
+Os avatares e as artes de corpo inteiro em `public/silverpalace/` vêm do site oficial do jogo
+(https://silverpalace.elementagames.com), baixados e convertidos para WebP por `scripts/fetch-silverpalace-images.py`.
+São arte do jogo, da Elementa.
 
 ## Silver Palace
 

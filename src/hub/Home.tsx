@@ -49,7 +49,7 @@ export function Home({ missing }: { missing?: string }) {
         <a href="https://www.silverpalacemeta.com/guides" target="_blank" rel="noreferrer">
           Silver Palace Meta
         </a>
-        .
+        ; a arte dos personagens de Silver Palace vem do site oficial do jogo.
       </footer>
     </div>
   )

@@ -48,7 +48,7 @@ export const GAMES: GameEntry[] = [
     tagline: 'Fichas dos 15 personagens do beta e guias de sistemas: ressonância, times, equipamentos e gacha.',
     status: 'Lançamento em 14/12/2026',
     accent: '#c8d3e6',
-    art: [],
+    art: ['munin', 'cinderella', 'red-rose'].map((k) => `${BASE}silverpalace/art/${k}.webp`),
     href: '#/silver-palace',
     offers: 'Guias e personagens',
     facts: [
