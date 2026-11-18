@@ -1,6 +1,9 @@
-# ZZZ Optimizer
+# Helper
 
-Otimizador de builds para **Zenless Zone Zero**, inspirado no [Fribbels HSR Optimizer](https://github.com/fribbels/hsr-optimizer).
+Guias e ferramentas para jogos gacha, em português. Hoje tem Zenless Zone Zero (guia dos agentes e o otimizador de
+builds, o antigo ZZZ Optimizer) e Silver Palace (fichas dos personagens do beta e guias do jogo).
+
+O otimizador de builds para **Zenless Zone Zero** é inspirado no [Fribbels HSR Optimizer](https://github.com/fribbels/hsr-optimizer).
 Avalia a build que cada agente está usando (nota, rolls úteis, onde está o maior ganho) e encontra a combinação de
 Drive Discs que dá mais dano, sozinho ou dentro de um time em que os outros membros já têm build definida.
 
@@ -9,8 +12,11 @@ Genshin e Star Rail podem entrar como novos pacotes sem mexer no solver.
 
 ## Página inicial e jogos
 
-O site abre numa página inicial (`#/`) com um cartão por jogo cadastrado (`src/hub/games.ts`); cada cartão leva à
-página do jogo, que tem os guias e, quando existe, o otimizador. Cada jogo é uma parte separada do bundle, carregada só
+O site abre na página inicial do Helper (`#/`). A identidade dela vem do que todo gacha tem em comum: a escala de
+raridade (azul, roxo e dourado) e a tela de resultado de uma tiragem de 10. A tiragem mistura personagens de todos os
+jogos (`src/hub/roster.ts` e `src/hub/pull.ts`; o teste `roster.test.ts` confere o elenco com os dados de cada jogo), e
+cada carta mostra a raridade e o nome do jeito do seu jogo. Abaixo, um banner por jogo cadastrado (`src/hub/games.ts`)
+leva à página do jogo, que tem os guias e, quando existe, o otimizador. Cada jogo é uma parte separada do bundle, carregada só
 quando aberta (`src/Root.tsx`):
 
 - **Zenless Zone Zero** (`#/zzz`): ficha de cada um dos 62 agentes com a build recomendada (W-Engines, sets de discos,

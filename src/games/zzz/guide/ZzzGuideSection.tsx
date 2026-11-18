@@ -1,5 +1,5 @@
 import { type CSSProperties, type ReactNode, useEffect, useMemo, useState } from 'react'
-import { HubMark } from '../../../hub/Home'
+import { HelperMark } from '../../../hub/Home'
 import { href } from '../../../hub/route'
 import { useStore } from '../../../state/store'
 import { ATTRIBUTE_COLOR } from '../../../ui/format'
@@ -107,10 +107,10 @@ export default function ZzzGuideSection({ path }: { path: string[] }) {
   return (
     <div className="hub zg">
       <header className="hub-top sp-top">
-        <a className="hub-brand" href="#/" title="Voltar para a lista de jogos">
-          <HubMark />
+        <a className="hub-brand" href="#/" title="Voltar para a página inicial do Helper">
+          <HelperMark />
           <span className="hub-wordmark">
-            <b>Otimizador</b>
+            <b>Helper</b>
             <small>← todos os jogos</small>
           </span>
         </a>

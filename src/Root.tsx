@@ -19,7 +19,7 @@ export function Root() {
   }, [key])
 
   useEffect(() => {
-    if (section.kind === 'home') document.title = 'Otimizador · jogos'
+    if (section.kind === 'home') document.title = 'Helper: guias e ferramentas para gachas'
     else if (section.kind === 'zzz') document.title = 'ZZZ Optimizer'
   }, [section.kind])
 

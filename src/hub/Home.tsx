@@ -1,12 +1,17 @@
-import { useEffect } from 'react'
-import { GAMES, type GameEntry } from './games'
+import { type CSSProperties, useEffect, useId, useState } from 'react'
+import { GAME_BY_ID, GAMES, type GameEntry } from './games'
+import { drawPull } from './pull'
+import { ROSTER, type RosterEntry } from './roster'
 
+const BASE = import.meta.env?.BASE_URL ?? '/'
+const GAME_IDS = GAMES.map((g) => g.id)
 /**
- * Página inicial: o nome do site, uma frase e um pôster por jogo. A página é neutra de propósito; a cor e a tipografia
- * de cada pôster são as do próprio jogo, que é o que a pessoa vem procurar.
+ * Página inicial do Helper. A identidade vem do que todo gacha tem em comum: a escala de raridade (azul, roxo,
+ * dourado) e a tela de resultado de uma tiragem de 10. A tiragem mistura personagens de todos os jogos, e cada carta
+ * mostra a raridade e o nome do jeito do seu jogo. Os banners de cada jogo levam à página dele.
  */
 export function Home({ missing }: { missing?: string }) {
-  // o fundo da página inicial é liso, sem as listras e a textura do tema do ZZZ
+  // fundo próprio da página inicial, sem as listras e as linhas de CRT do tema do ZZZ
   useEffect(() => {
     document.body.dataset.page = 'home'
     return () => {
@@ -14,12 +19,19 @@ export function Home({ missing }: { missing?: string }) {
     }
   }, [])
 
+  const [pulls, setPulls] = useState(0)
+  const [pull, setPull] = useState(() => drawPull(ROSTER, GAME_IDS))
+  const again = () => {
+    setPull(drawPull(ROSTER, GAME_IDS))
+    setPulls((n) => n + 1)
+  }
+
   return (
     <div className="home">
       <header className="home-top">
-        <a className="home-brand" href="#/">
-          <HubMark />
-          <span>Otimizador</span>
+        <a className="home-brand" href="#/" aria-label="Helper, página inicial">
+          <HelperMark />
+          <span>Helper</span>
         </a>
       </header>
 
@@ -29,18 +41,47 @@ export function Home({ missing }: { missing?: string }) {
             Não existe nenhum jogo em <code>#/{missing}</code>. Escolha um dos jogos abaixo.
           </p>
         )}
-        <h1 className="home-title">Builds e guias de jogos gacha, em português.</h1>
-        <ul className="home-games" aria-label="Jogos">
-          {GAMES.map((g) => (
-            <li key={g.id}>
-              <GamePoster game={g} />
-            </li>
-          ))}
-        </ul>
+
+        <section className="home-hero" aria-labelledby="home-title">
+          <h1 id="home-title" className="home-title">
+            Guias e ferramentas para os seus gachas.
+          </h1>
+          <ol className="pull" key={pulls} aria-label="Tiragem de 10 personagens">
+            {pull.map((r, i) => (
+              <li key={`${r.game}-${r.id}`} style={{ '--i': i } as CSSProperties}>
+                <PullCard r={r} />
+              </li>
+            ))}
+          </ol>
+          <div className="pull-foot">
+            <p>Uma tiragem de 10 com personagens de todos os jogos do Helper. Abra qualquer um para ver a ficha.</p>
+            <button type="button" className="pull-again" onClick={again}>
+              <HelperMark />
+              Puxar de novo
+            </button>
+          </div>
+          <p className="sr-only" aria-live="polite">
+            {pulls > 0 ? `Nova tiragem: ${pull.map((r) => r.name).join(', ')}.` : ''}
+          </p>
+        </section>
+
+        <section className="home-games-sec" aria-labelledby="home-games-title">
+          <h2 id="home-games-title" className="home-h2">
+            Jogos
+          </h2>
+          <ul className="home-games">
+            {GAMES.map((g) => (
+              <li key={g.id}>
+                <GamePoster game={g} />
+              </li>
+            ))}
+          </ul>
+        </section>
       </main>
 
       <footer className="home-foot">
-        Projeto de fã, sem afiliação com os estúdios. Zenless Zone Zero é da HoYoverse e Silver Palace é da Elementa. Os guias de Silver Palace resumem os dados do{' '}
+        Helper é um projeto de fã, sem afiliação com os estúdios. Zenless Zone Zero é da HoYoverse e Silver Palace é da Elementa. Os guias de Silver Palace resumem os
+        dados do{' '}
         <a href="https://www.silverpalacemeta.com/guides" target="_blank" rel="noreferrer">
           Silver Palace Meta
         </a>
@@ -50,7 +91,34 @@ export function Home({ missing }: { missing?: string }) {
   )
 }
 
+/** Carta da tiragem: a arte, a sigla do jogo e a raridade e o nome do jeito do jogo (rank S/A no ZZZ, estrelas no SP). */
+function PullCard({ r }: { r: RosterEntry }) {
+  const game = GAME_BY_ID[r.game]
+  const plain = r.name.replace(/"/g, '')
+  return (
+    <a className={`pull-card r${r.rarity} g-${r.game}`} href={r.href} aria-label={`${plain}, ${game.name}, ${r.mark}`}>
+      <span className="pull-art" aria-hidden>
+        <img src={r.img} alt="" decoding="async" />
+      </span>
+      <span className="pull-game" aria-hidden>
+        {game.short}
+      </span>
+      <span className="pull-info" aria-hidden>
+        {r.game === 'zzz' ? (
+          <img className="pull-rank" src={`${BASE}zzz/ui/rank/${r.mark}.webp`} alt="" width={24} height={24} />
+        ) : (
+          <span className="pull-stars">{'★'.repeat(r.rarity)}</span>
+        )}
+        <span className="pull-name">{r.name}</span>
+      </span>
+    </a>
+  )
+}
+
 function GamePoster({ game }: { game: GameEntry }) {
+  const cast = ROSTER.filter((r) => r.game === game.id)
+  const five = cast.filter((r) => r.rarity === 5).length
+  const four = cast.length - five
   return (
     <a className={`home-poster home-poster-${game.id}`} href={game.href}>
       <span className="home-poster-art" aria-hidden>
@@ -61,19 +129,33 @@ function GamePoster({ game }: { game: GameEntry }) {
       <span className="home-poster-text">
         <span className="home-poster-name">{game.name}</span>
         <span className="home-poster-line">{game.line}</span>
+        <span className="home-poster-cast">
+          <span className="cast-bar" aria-hidden>
+            <i className="c5" style={{ flexGrow: five }} />
+            <i className="c4" style={{ flexGrow: four }} />
+          </span>
+          <span>
+            {cast.length} {game.noun}: {five} {game.five} e {four} {game.four}
+          </span>
+        </span>
       </span>
     </a>
   )
 }
 
-/** Marca do site: um disco com o centro em destaque. */
-export function HubMark() {
+/** Marca do Helper: o brilho de quatro pontas que todo gacha mostra quando sai algo raro. */
+export function HelperMark() {
+  const id = useId()
   return (
-    <svg className="hub-mark" viewBox="0 0 40 40" aria-hidden>
-      <circle cx="20" cy="20" r="18.5" fill="#0b0b0d" stroke="currentColor" strokeWidth="2" />
-      <circle cx="20" cy="20" r="11" fill="none" stroke="currentColor" strokeWidth="1.2" opacity="0.45" />
-      <circle cx="20" cy="20" r="6.5" fill="currentColor" />
-      <circle cx="20" cy="20" r="2" fill="#0b0b0d" />
+    <svg className="helper-mark" viewBox="0 0 32 32" aria-hidden>
+      <defs>
+        <linearGradient id={`${id}-g`} x1="4" y1="4" x2="28" y2="28" gradientUnits="userSpaceOnUse">
+          <stop offset="0" stopColor="#7cb8ff" />
+          <stop offset="0.5" stopColor="#c39bff" />
+          <stop offset="1" stopColor="#ffd06b" />
+        </linearGradient>
+      </defs>
+      <path d="M16 1.5c1.2 7.4 4.9 12.1 14.5 14.5C20.9 18.4 17.2 23.1 16 30.5 14.8 23.1 11.1 18.4 1.5 16 11.1 13.6 14.8 8.9 16 1.5Z" fill={`url(#${id}-g)`} />
     </svg>
   )
 }
