@@ -1681,14 +1681,6 @@ body[data-page='home']::after {
   --poster-muted: #b8b9b2;
 }
 
-.home-poster-zzz .home-poster-text::before {
-  content: '';
-  width: 40px;
-  height: 5px;
-  border-radius: 2px;
-  background: #d4ff2a;
-}
-
 .home-poster-zzz .home-poster-name {
   color: #f2f2ee;
   font: 900 italic 46px/0.95 'Barlow Condensed', var(--font);
@@ -1740,6 +1732,153 @@ body[data-page='home']::after {
   font: 600 38px/1 'Bodoni Moda', Georgia, serif;
   letter-spacing: 0.08em;
   text-transform: uppercase;
+}
+
+/* ---------- cada banner com o desenho do seu jogo */
+
+.home-poster-tag {
+  align-self: flex-start;
+}
+
+.home-poster-deco {
+  position: absolute;
+  z-index: 3;
+  pointer-events: none;
+}
+
+/* ZZZ: fita de advertência no canto, retícula de pontos, selo inclinado e barra de raridade em blocos */
+.home-poster-zzz {
+  border-radius: 6px;
+  background:
+    radial-gradient(circle, rgb(212 255 42 / 0.09) 1.2px, transparent 1.6px) 0 0 / 9px 9px,
+    var(--poster-bg);
+}
+
+.home-poster-zzz .home-poster-deco {
+  top: 26px;
+  right: -64px;
+  width: 260px;
+  height: 22px;
+  transform: rotate(38deg);
+  border-block: 2px solid #d4ff2a;
+  background: repeating-linear-gradient(45deg, #d4ff2a 0 11px, #111 11px 22px);
+  box-shadow: 0 0 0 2px #111;
+}
+
+.home-poster-zzz .home-poster-tag {
+  padding: 3px 10px 2px;
+  transform: skewX(-12deg);
+  background: #d4ff2a;
+  color: #0b0b0d;
+  font: 800 italic 14px/1.1 'Barlow Condensed', var(--font);
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+}
+
+.home-poster-zzz .cast-bar {
+  height: 7px;
+  gap: 4px;
+  transform: skewX(-20deg);
+}
+
+.home-poster-zzz .cast-bar i {
+  border-radius: 0;
+}
+
+.home-poster-zzz .home-poster-cast > span:last-child {
+  font: 600 italic 14px/1 'Barlow Condensed', var(--font);
+  letter-spacing: 0.03em;
+  text-transform: uppercase;
+}
+
+/* Silver Palace: moldura dourada dupla com losangos nos cantos, tudo no eixo central, como um quadro */
+.home-poster-silver-palace .home-poster-deco {
+  inset: 10px;
+  border: 1px solid rgb(220 187 108 / 0.42);
+  border-radius: 8px;
+  box-shadow: inset 0 0 0 4px rgb(15 18 48 / 0.55), inset 0 0 0 5px rgb(220 187 108 / 0.2);
+  background:
+    linear-gradient(45deg, transparent 45%, #dcbb6c 45% 55%, transparent 55%) 0 0 / 9px 9px no-repeat,
+    linear-gradient(45deg, transparent 45%, #dcbb6c 45% 55%, transparent 55%) 100% 0 / 9px 9px no-repeat,
+    linear-gradient(45deg, transparent 45%, #dcbb6c 45% 55%, transparent 55%) 0 100% / 9px 9px no-repeat,
+    linear-gradient(45deg, transparent 45%, #dcbb6c 45% 55%, transparent 55%) 100% 100% / 9px 9px no-repeat;
+}
+
+.home-poster-silver-palace .home-poster-text {
+  align-items: center;
+  text-align: center;
+}
+
+.home-poster-silver-palace .home-poster-tag {
+  align-self: center;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  color: #dcbb6c;
+  font: italic 500 14px/1 'Bodoni Moda', Georgia, serif;
+  letter-spacing: 0.08em;
+}
+
+.home-poster-silver-palace .home-poster-tag::before,
+.home-poster-silver-palace .home-poster-tag::after {
+  content: '';
+  width: 5px;
+  height: 5px;
+  background: #dcbb6c;
+  transform: rotate(45deg);
+}
+
+.home-poster-silver-palace .home-poster-name {
+  align-self: center;
+}
+
+.home-poster-silver-palace .home-poster-cast {
+  align-items: center;
+}
+
+.home-poster-silver-palace .home-launch {
+  top: 24px;
+  right: 24px;
+}
+
+/* Endfield: cartão de terminal com canto cortado, etiqueta preta de painel e o elenco numa leitura preta em mono */
+.home-poster-endfield {
+  border-radius: 0;
+  clip-path: polygon(0 0, calc(100% - 26px) 0, 100% 26px, 100% 100%, 0 100%);
+}
+
+.home-poster-endfield .home-poster-deco {
+  top: 0;
+  right: 0;
+  width: 37px;
+  height: 37px;
+  background: linear-gradient(225deg, transparent 50%, #121212 50% calc(50% + 2px), transparent calc(50% + 2px));
+}
+
+.home-poster-endfield .home-poster-tag {
+  padding: 4px 8px;
+  background: #121212;
+  color: #fff200;
+  font: 700 11px/1 ui-monospace, 'SFMono-Regular', Menlo, Consolas, monospace;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+}
+
+.home-poster-endfield .home-poster-cast {
+  align-self: stretch;
+  max-width: 360px;
+  padding: 10px 12px;
+  background: #121212;
+  color: #fff200;
+  font: 600 12px/1.2 ui-monospace, 'SFMono-Regular', Menlo, Consolas, monospace;
+}
+
+.home-poster-endfield .cast-bar {
+  height: 5px;
+}
+
+.home-poster-endfield .cast-bar i {
+  border-radius: 0;
 }
 
 @media (prefers-reduced-motion: no-preference) {
@@ -1848,5 +1987,16 @@ body[data-page='home']::after {
 
   .home-poster-endfield .home-poster-name {
     font-size: 27px;
+  }
+
+  .home-poster-zzz .home-poster-deco {
+    top: 12px;
+    right: -86px;
+    height: 16px;
+  }
+
+  .home-poster-endfield .home-poster-cast {
+    font-size: 10.5px;
+    letter-spacing: -0.02em;
   }
 }
