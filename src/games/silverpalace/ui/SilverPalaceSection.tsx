@@ -47,18 +47,18 @@ export default function SilverPalaceSection({ path }: { path: string[] }) {
     tab = 'personagens'
     title = 'Personagens · Silver Palace'
     page = <CharacterList />
-  } else if (first === 'personagens' && CHARACTER_BY_SLUG[second]) {
+  } else if (first === 'personagens' && Object.hasOwn(CHARACTER_BY_SLUG, second)) {
     tab = 'personagens'
     title = `${plainName(CHARACTER_BY_SLUG[second])} · Silver Palace`
-    page = <CharacterPage c={CHARACTER_BY_SLUG[second]} />
+    page = <CharacterPage key={second} c={CHARACTER_BY_SLUG[second]} />
   } else if (first === 'guias' && !second) {
     tab = 'guias'
     title = 'Guias · Silver Palace'
     page = <GuideList />
-  } else if (first === 'guias' && GUIDE_BY_SLUG[second]) {
+  } else if (first === 'guias' && Object.hasOwn(GUIDE_BY_SLUG, second)) {
     tab = 'guias'
     title = `${GUIDE_BY_SLUG[second].title} · Silver Palace`
-    page = <GuidePage g={GUIDE_BY_SLUG[second]} />
+    page = <GuidePage key={second} g={GUIDE_BY_SLUG[second]} />
   } else page = <NotFound />
 
   useEffect(() => {
@@ -118,6 +118,9 @@ export default function SilverPalaceSection({ path }: { path: string[] }) {
 /** Avatar redondo com o anel na cor do atributo; sem imagem, ficam as iniciais. */
 function Avatar({ c, size = 56 }: { c: SpCharacter; size?: number }) {
   const [broken, setBroken] = useState(false)
+  useEffect(() => {
+    setBroken(false)
+  }, [c.slug])
   const initials = plainName(c)
     .split(/\s+/)
     .map((w) => w[0])
@@ -125,7 +128,7 @@ function Avatar({ c, size = 56 }: { c: SpCharacter; size?: number }) {
     .slice(0, 2)
   return (
     <span className="pal-avatar" style={{ ...attrStyle(c.attribute), width: size, height: size }} aria-hidden>
-      {broken ? <b>{initials}</b> : <img src={avatarOf(c.slug)} alt="" width={size} height={size} loading="lazy" decoding="async" onError={() => setBroken(true)} />}
+      {broken ? <b>{initials}</b> : <img key={c.slug} src={avatarOf(c.slug)} alt="" width={size} height={size} loading="lazy" decoding="async" onError={() => setBroken(true)} />}
     </span>
   )
 }
@@ -142,8 +145,8 @@ function Cartouche({ children }: { children: ReactNode }) {
 
 function Stars({ n }: { n: 4 | 5 }) {
   return (
-    <span className={`pal-stars r${n}`} aria-label={`${n} estrelas`}>
-      {'★'.repeat(n)}
+    <span className={`pal-stars r${n}`} role="img" aria-label={`${n} estrelas`}>
+      <span aria-hidden>{'★'.repeat(n)}</span>
     </span>
   )
 }
@@ -239,13 +242,20 @@ function Overview() {
             </a>
           </div>
           <p className="pal-release">
-            Lança em <b>14 de dezembro de 2026</b> para PC, PS5, iOS e Android.
-            {days > 0 ? ` Faltam ${days} ${days === 1 ? 'dia' : 'dias'}.` : ''}
+            {days > 0 ? (
+              <>
+                Lança em <b>14 de dezembro de 2026</b> para PC, PS5, iOS e Android. Faltam {days} {days === 1 ? 'dia' : 'dias'}.
+              </>
+            ) : (
+              <>
+                Lançado em <b>14 de dezembro de 2026</b> para PC, PS5, iOS e Android.
+              </>
+            )}
           </p>
         </div>
         <div className="pal-hero-art" aria-hidden>
           <span className="pal-reticle" />
-          <img src={artOf('munin')} alt="" decoding="async" />
+          <img src={artOf('munin')} alt="" decoding="async" fetchPriority="high" />
         </div>
       </section>
 
@@ -312,15 +322,42 @@ function Overview() {
 
 /* ------------------------------------------------------------------ lista de personagens */
 
-type Filter = { attr: Attribute | null; style: CombatStyle | null; rarity: 4 | 5 | null }
+type Filter = { attr: Attribute | null; style: CombatStyle | null; identity: keyof typeof IDENTITIES | null; rarity: 4 | 5 | null; q: string }
+const EMPTY_FILTER: Filter = { attr: null, style: null, identity: null, rarity: null, q: '' }
+const FILTER_KEY = 'sp:filters'
+
+function loadFilter(): Filter {
+  try {
+    const raw = sessionStorage.getItem(FILTER_KEY)
+    if (!raw) return EMPTY_FILTER
+    return { ...EMPTY_FILTER, ...JSON.parse(raw) }
+  } catch {
+    return EMPTY_FILTER
+  }
+}
 
 function CharacterList() {
-  const [f, setF] = useState<Filter>({ attr: null, style: null, rarity: null })
-  const list = useMemo(
-    () => CHARACTERS.filter((c) => (!f.attr || c.attribute === f.attr) && (!f.style || c.style === f.style) && (!f.rarity || c.rarity === f.rarity)).sort(byRarityName),
-    [f],
-  )
+  const [f, setF] = useState<Filter>(loadFilter)
+  useEffect(() => {
+    try {
+      sessionStorage.setItem(FILTER_KEY, JSON.stringify(f))
+    } catch {
+      /* sem armazenamento */
+    }
+  }, [f])
+  const list = useMemo(() => {
+    const q = f.q.trim().toLowerCase()
+    return CHARACTERS.filter(
+      (c) =>
+        (!f.attr || c.attribute === f.attr) &&
+        (!f.style || c.style === f.style) &&
+        (!f.identity || c.identity === f.identity) &&
+        (!f.rarity || c.rarity === f.rarity) &&
+        (!q || `${c.name} ${c.epithet} ${c.faction} ${c.weapon}`.toLowerCase().includes(q)),
+    ).sort(byRarityName)
+  }, [f])
   const attrs = (Object.keys(ATTRIBUTES) as Attribute[]).filter((a) => CHARACTERS.some((c) => c.attribute === a))
+  const identities = (Object.keys(IDENTITIES) as (keyof typeof IDENTITIES)[]).filter((id) => CHARACTERS.some((c) => c.identity === id))
   return (
     <>
       <header className="pal-pagehead">
@@ -329,12 +366,31 @@ function CharacterList() {
       </header>
       <BetaNote />
       <div className="pal-filters" role="group" aria-label="Filtros">
+        <div className="pal-filter">
+          <span>Busca</span>
+          <div>
+            <input
+              className="pal-search"
+              type="search"
+              placeholder="Nome, epíteto, facção ou arma…"
+              value={f.q}
+              onChange={(e) => setF({ ...f, q: e.target.value })}
+              aria-label="Buscar personagem"
+            />
+          </div>
+        </div>
         <FilterRow label="Atributo" value={f.attr} options={attrs.map((a) => [a, a])} onChange={(attr) => setF({ ...f, attr })} />
         <FilterRow
           label="Estilo"
           value={f.style}
           options={(Object.keys(STYLES) as CombatStyle[]).map((s) => [s, STYLES[s].label])}
           onChange={(style) => setF({ ...f, style })}
+        />
+        <FilterRow
+          label="Identidade"
+          value={f.identity}
+          options={identities.map((id) => [id, IDENTITIES[id].label])}
+          onChange={(identity) => setF({ ...f, identity })}
         />
         <FilterRow
           label="Raridade"
@@ -360,7 +416,7 @@ function CharacterList() {
       ) : (
         <p className="pal-empty">
           Nenhum personagem com esses filtros.{' '}
-          <button type="button" onClick={() => setF({ attr: null, style: null, rarity: null })}>
+          <button type="button" onClick={() => setF(EMPTY_FILTER)}>
             Limpar filtros
           </button>
         </p>
@@ -390,9 +446,10 @@ function CharCard({ c }: { c: SpCharacter }) {
 }
 
 function FilterRow<T extends string | number>({ label, value, options, onChange }: { label: string; value: T | null; options: [T, string][]; onChange: (v: T | null) => void }) {
+  const labelId = `pal-filter-${label.toLowerCase().replace(/[^a-z0-9]/g, '')}`
   return (
-    <div className="pal-filter">
-      <span>{label}</span>
+    <div className="pal-filter" role="group" aria-labelledby={labelId}>
+      <span id={labelId}>{label}</span>
       <div>
         <button type="button" aria-pressed={value === null} onClick={() => onChange(null)}>
           Todos
@@ -425,7 +482,7 @@ function CharacterPage({ c }: { c: SpCharacter }) {
       <header className="pal-dossier">
         <div className="pal-dossier-art" aria-hidden>
           <span className="pal-reticle" />
-          <img src={artOf(c.slug)} alt="" decoding="async" />
+          <img src={artOf(c.slug)} alt="" decoding="async" fetchPriority="high" />
         </div>
         <div className="pal-dossier-text">
           <p className="pal-role">

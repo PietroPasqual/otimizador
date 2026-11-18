@@ -10,11 +10,19 @@ export type Section = { kind: 'home' } | { kind: 'zzz' } | { kind: 'game'; game:
 
 const ZZZ_PATHS = ['#/avaliar', '#/otimizar', '#/discos']
 
+const safeDecode = (s: string) => {
+  try {
+    return decodeURIComponent(s)
+  } catch {
+    return s
+  }
+}
+
 export function sectionFromHash(hash: string): Section {
   const h = hash.toLowerCase().replace(/\/+$/, '')
   if (!h || h === '#' || h === '#/inicio') return { kind: 'home' }
   if (ZZZ_PATHS.some((p) => h === p || h.startsWith(`${p}/`))) return { kind: 'zzz' }
-  const parts = h.replace(/^#\/?/, '').split('/').filter(Boolean).map(decodeURIComponent)
+  const parts = h.replace(/^#\/?/, '').split('/').filter(Boolean).map(safeDecode)
   if (!parts.length) return { kind: 'home' }
   return { kind: 'game', game: parts[0], path: parts.slice(1) }
 }

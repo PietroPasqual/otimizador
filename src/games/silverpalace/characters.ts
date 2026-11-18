@@ -1,3 +1,4 @@
+import type { EpiphanyName, ImplementName } from './gear'
 import type { Attribute, CombatStyle, Identity, SkillKind } from './meta'
 
 /**
@@ -14,8 +15,8 @@ export interface Skill {
   text: string
 }
 
-export interface GearPick {
-  name: string
+export interface GearPick<K extends string = string> {
+  name: K
   best?: boolean
   why: string
 }
@@ -50,8 +51,8 @@ export interface SpCharacter {
   skills: Skill[]
   /** passos da rotação: [o que fazer, por quê] */
   rotation: [string, string][]
-  implementsPicks: GearPick[]
-  epiphanyPicks: GearPick[]
+  implementsPicks: GearPick<ImplementName>[]
+  epiphanyPicks: GearPick<EpiphanyName>[]
   /** Psyches (constelações): [nome, efeito] */
   psyches: [string, string][]
   strengths: string[]

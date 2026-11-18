@@ -57,14 +57,17 @@ const TARGET_LABELS: Record<string, string> = {
   impact: 'Impacto',
   anomProf: 'Proficiência de Anomalia',
   anomMas: 'Maestria de Anomalia',
+  enerRegen: 'Regen. Energia',
   crit_: 'Taxa Crítica',
   crit_dmg_: 'Dano Crítico',
   pen_: 'PEN Ratio',
 }
 
 const statLabel = (k: string) => MAIN_LABELS[k as keyof typeof MAIN_LABELS] ?? SUB_LABELS[k as keyof typeof SUB_LABELS] ?? TARGET_LABELS[k] ?? k
-const fmtNum = (v: number, pct: boolean) => (pct ? `${Math.round(v * 1000) / 10}%` : Math.round(v).toLocaleString('pt-BR'))
+const fmtNum = (v: number, pct: boolean) =>
+  pct ? `${Math.round(v * 1000) / 10}%` : Math.abs(v) > 0 && Math.abs(v) < 10 ? Number(v.toFixed(2)).toLocaleString('pt-BR') : Math.round(v).toLocaleString('pt-BR')
 const attrStyle = (a: Attribute) => ({ '--attr': ATTRIBUTE_COLOR[a] ?? '#d4ff2a' }) as CSSProperties
+const ORDERED_AGENTS = [...AGENTS].sort((a, b) => (a.rarity === b.rarity ? a.name.localeCompare(b.name) : a.rarity === 'S' ? -1 : 1))
 
 type Tab = 'inicio' | 'agentes'
 
@@ -90,10 +93,10 @@ export default function ZzzGuideSection({ path }: { path: string[] }) {
     tab = 'agentes'
     title = 'Agentes · Zenless Zone Zero'
     page = <AgentList />
-  } else if (first === 'agentes' && BY_SLUG[second]) {
+  } else if (first === 'agentes' && Object.hasOwn(BY_SLUG, second)) {
     tab = 'agentes'
     title = `${BY_SLUG[second].name} · Zenless Zone Zero`
-    page = <AgentPage a={BY_SLUG[second]} />
+    page = <AgentPage key={second} a={BY_SLUG[second]} />
   } else page = <NotFound />
 
   useEffect(() => {
@@ -252,7 +255,12 @@ function Overview() {
         <ul className="zg-attr-row">
           {counts.map(([at, n]) => (
             <li key={at} style={attrStyle(at)}>
-              <a href={href(GAME, 'agentes')} onClick={() => sessionSet('zg:attr', at)}>
+              <a
+                href={href(GAME, 'agentes')}
+                onClick={(e) => {
+                  if (!e.metaKey && !e.ctrlKey && !e.shiftKey && !e.altKey && e.button === 0) sessionSet('zg:attr', at)
+                }}
+              >
                 <Icon src={elementIcon(at)} alt="" size={22} />
                 <b>{ATTRIBUTE_LABELS[at]}</b>
                 <small>{n}</small>
@@ -290,9 +298,9 @@ function AgentList() {
   const [f, setF] = useState<Filter>(() => ({ attr: (sessionTake('zg:attr') as Attribute | null) ?? null, spec: null, rank: null, q: '' }))
   const list = useMemo(() => {
     const q = f.q.trim().toLowerCase()
-    return AGENTS.filter(
+    return ORDERED_AGENTS.filter(
       (a) => (!f.attr || a.attribute === f.attr) && (!f.spec || a.specialty === f.spec) && (!f.rank || a.rarity === f.rank) && (!q || a.name.toLowerCase().includes(q)),
-    ).sort((a, b) => (a.rarity === b.rarity ? a.name.localeCompare(b.name) : a.rarity === 'S' ? -1 : 1))
+    )
   }, [f])
   return (
     <>
@@ -342,9 +350,10 @@ function AgentList() {
 }
 
 function FilterRow<T extends string>({ label, value, options, onChange }: { label: string; value: T | null; options: [T, string][]; onChange: (v: T | null) => void }) {
+  const labelId = `zg-filter-${label.toLowerCase().replace(/[^a-z0-9]/g, '')}`
   return (
-    <div className="sp-filter">
-      <span>{label}</span>
+    <div className="sp-filter" role="group" aria-labelledby={labelId}>
+      <span id={labelId}>{label}</span>
       <div>
         <button type="button" aria-pressed={value === null} onClick={() => onChange(null)}>
           Todos
@@ -379,13 +388,9 @@ function AgentPage({ a }: { a: AgentData }) {
   const teams = TEAMS[a.key]?.teams ?? []
   const sources = RECOMMENDED[a.key]?.sources ?? []
   const engines = build ? build.engines.filter((e, i, all) => all.findIndex((o) => o.key === e.key && o.refine === e.refine) === i) : []
-  const idx = AGENTS.indexOf(a)
-  const prev = AGENTS[(idx - 1 + AGENTS.length) % AGENTS.length]
-  const next = AGENTS[(idx + 1) % AGENTS.length]
-  const optimize = () => {
-    useStore.getState().setAgent(a.key)
-    window.location.hash = '#/otimizar'
-  }
+  const idx = ORDERED_AGENTS.indexOf(a)
+  const prev = ORDERED_AGENTS[(idx - 1 + ORDERED_AGENTS.length) % ORDERED_AGENTS.length]
+  const next = ORDERED_AGENTS[(idx + 1) % ORDERED_AGENTS.length]
   const coreBonus = Object.entries(a.core ?? {})
   return (
     <article className="sp-char zg-agent" style={attrStyle(a.attribute)}>
@@ -415,9 +420,9 @@ function AgentPage({ a }: { a: AgentData }) {
             </span>
           </p>
           <div className="sp-cta">
-            <button type="button" className="sp-btn primary" onClick={optimize}>
+            <a className="sp-btn primary" href="#/otimizar" onClick={() => useStore.getState().setAgent(a.key)}>
               Otimizar {a.name}
-            </button>
+            </a>
             <a className="sp-btn" href="#/avaliar">
               Avaliar a minha build
             </a>

@@ -11,7 +11,7 @@ export interface GearInfo {
   level?: number
 }
 
-export const IMPLEMENTS: Record<string, GearInfo> = {
+export const IMPLEMENTS = {
   Elitism: {
     main: 'Bônus de Dano +8%',
     effect: '+8% de dano. Com Bônus de Dano acima de 30%, cada Habilidade dá 1 acúmulo de Lightning: +12,5% de Bônus de Atordoamento por 14 s (até 2).',
@@ -60,9 +60,9 @@ export const IMPLEMENTS: Record<string, GearInfo> = {
     main: 'Eficiência de Ultimate +15%',
     effect: '+15% de Eficiência de Ultimate. Com Dano Crít. acima de 150%, os outros membros ganham +18% de Dano Crít.',
   },
-}
+} satisfies Record<string, GearInfo>
 
-export const EPIPHANIES: Record<string, GearInfo> = {
+export const EPIPHANIES = {
   'Farewell, Chivalrous Age': {
     level: 60,
     main: 'ATK +24%',
@@ -213,4 +213,7 @@ export const EPIPHANIES: Record<string, GearInfo> = {
     main: 'Eficiência de Ultimate +30%',
     effect: '+25% de Eficiência de Ultimate. O time do mesmo atributo ganha dano desse atributo (25% do do portador + 5%, máx. 10%).',
   },
-}
+} satisfies Record<string, GearInfo>
+
+export type ImplementName = keyof typeof IMPLEMENTS
+export type EpiphanyName = keyof typeof EPIPHANIES
