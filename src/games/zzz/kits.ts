@@ -15,6 +15,7 @@ export interface TeammateStats {
   impact: number
   enerRegenInitial?: number
   enerRegen?: number
+  dazeInc_?: number
 }
 
 export interface KitCtx {

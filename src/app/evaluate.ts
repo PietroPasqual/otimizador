@@ -100,13 +100,14 @@ function mainVerdicts(score: NonNullable<Evaluation['score']>): MainVerdicts {
 }
 
 export function stateFor(state: AppState, agentKey: string): AppState {
-  if (agentKey === state.agentKey) return state
   const agent = AGENT_BY_KEY[agentKey]
+  const hasRows = (state.rowsByAgent[agentKey]?.length ?? 0) > 0
+  if (agentKey === state.agentKey && hasRows) return state
   return {
     ...state,
     agentKey,
-    wengineKey: state.wengineByAgent[agentKey] ?? defaultWengineFor(agent),
-    rowsByAgent: state.rowsByAgent[agentKey] ? state.rowsByAgent : { ...state.rowsByAgent, [agentKey]: defaultRows(agent) },
+    wengineKey: agentKey === state.agentKey ? state.wengineKey : (state.wengineByAgent[agentKey] ?? defaultWengineFor(agent)),
+    rowsByAgent: hasRows || !agent ? state.rowsByAgent : { ...state.rowsByAgent, [agentKey]: defaultRows(agent) },
   }
 }
 
@@ -116,7 +117,8 @@ function stunView(s: AppState, team: ReturnType<typeof teamContext>, input: Retu
   if (model.perImpact <= 0 && model.team <= 0) return null
   const impact = detail.finals[F.impact]
   const dazeBonus = detail.full[IDX.dazeBasic_]
-  const report = stunReport(model, impact, dazeBonus)
+  const dazeInc = detail.finals[F.dazeInc]
+  const report = stunReport(model, impact, dazeBonus, dazeInc)
   const fullMult = s.enemy.stunMultiplier / 100 + detail.full[IDX.stunBonus_]
   const mult = (u: number) => 1 + u * (fullMult - 1)
   const avgMult = mult(report.uptime)
@@ -127,7 +129,7 @@ function stunView(s: AppState, team: ReturnType<typeof teamContext>, input: Retu
     avgMult,
     fullMult,
     loss: s.enemy.stunned ? 1 - avgMult / fullMult : 0,
-    gainPer10: mult(stunUptime(model, impact + 10, dazeBonus)) / avgMult - 1,
+    gainPer10: mult(stunUptime(model, impact + 10, dazeBonus, dazeInc)) / avgMult - 1,
   }
 }
 

@@ -136,6 +136,7 @@ export function computeTeammate(tm: TeammateConfig, discs: Disc[], progress?: Ag
     impact: fin[F.impact],
     enerRegenInitial: fin[F.enerRegenInitial],
     enerRegen: fin[F.enerRegen],
+    dazeInc_: fin[F.dazeInc],
   }
   const fourSets = [...counts].filter(([, c]) => c >= 4).map(([k]) => k)
   const present = new Set(used.map((d) => d.slotKey))

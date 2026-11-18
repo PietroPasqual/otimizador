@@ -152,6 +152,7 @@ const TEAM_STAT_STEP: Partial<Record<keyof TeammateStats, number>> = {
   pen_: 0.02,
   enerRegenInitial: 0.1,
   enerRegen: 0.1,
+  dazeInc_: 0.05,
 }
 
 /**
@@ -301,6 +302,7 @@ export function teamValueWeights(
     impact: { f: F.impact, stat: 'impact' },
     enerRegenInitial: { f: F.enerRegenInitial, stat: 'enerRegen' },
     enerRegen: { f: F.enerRegen, stat: 'enerRegen' },
+    dazeInc_: { f: F.dazeInc, stat: 'impact' },
   }
   // + o Aftershock do próprio agente (Trigger, Pulchra, Ju Fufu): a etapa 2 já o soma em `player`, e sem ele aqui a etapa 1 nem acharia builds ofensivas
   const merged = new Map<number, { stat: FinalStat; w: number }>()

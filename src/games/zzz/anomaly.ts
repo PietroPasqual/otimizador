@@ -1,6 +1,7 @@
 import { GENERATED_AGENTS } from './kit/generated'
 import type { KitLine } from './kit'
 import { DISORDER_REMAINING_DEFAULT, disorderEvents, disorderMv, DOT_SECONDS, isDotAnomaly, thresholdFor, triggerCount } from './anomalyMath'
+import { scaleHitsToRotation } from './rotation'
 import type { AgentData, ComboRow } from './types'
 
 /**
@@ -121,9 +122,10 @@ export interface AnomalyInfo {
   buffs: BuildupBuff[]
 }
 
-/** Linhas do combo padrão com o acúmulo de cada golpe. */
+/** Linhas do combo padrão com o acúmulo de cada golpe (escaladas para a rotação de 30 s do agente). */
 export function comboBuildup(agentKey: string): BuildupRow[] {
-  return (GENERATED_AGENTS[agentKey]?.combo ?? []).filter((r) => (r.buildup ?? 0) > 0).map((r) => ({ label: r.label, count: r.count, each: r.buildup! }))
+  const scaled = scaleHitsToRotation(agentKey, GENERATED_AGENTS[agentKey]?.combo ?? [])
+  return scaled.filter((r) => (r.buildup ?? 0) > 0).map((r) => ({ label: r.label, count: r.count, each: r.buildup! }))
 }
 
 /** `lines`: linhas do kit do agente e dos colegas (KitLine.buildup); `disabled`: efeitos desligados pelo usuário. */

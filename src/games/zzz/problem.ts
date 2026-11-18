@@ -135,8 +135,8 @@ function relevantKeys(rows: ResolvedRow[], constraints: MinConstraint[], rupture
   }
   for (const r of rows) {
     add('dmg_', attrDmgKey(r.attribute), 'resIgn_', 'resRed_', 'dmgInc_', 'stunBonus_')
-    if (r.energy) add('enerRegen', 'enerRegen_', 'c_enerRegen_')
-    if (r.stun) add('impact', 'impact_', 'c_impact', 'c_impact_', 'dazeBasic_')
+    if (r.energy) add('enerRegen', 'enerRegen_', 'c_enerRegen', 'c_enerRegen_')
+    if (r.stun) add('impact', 'impact_', 'c_impact', 'c_impact_', 'dazeBasic_', 'dazeInc_')
     const t = typeDmgKey(r.damageType)
     if (t) add(t)
     if (r.aftershock) add('dmg_aftershock')
@@ -170,20 +170,20 @@ function relevantKeys(rows: ResolvedRow[], constraints: MinConstraint[], rupture
     else if (c.stat === 'pen_' || c.stat === 'pen') pen()
     else if (c.stat === 'anomProf') ap()
     else if (c.stat === 'anomMas') add('anomMas', 'anomMas_', 'c_anomMas', 'c_anomMas_')
-    else if (c.stat === 'impact') add('impact', 'impact_', 'c_impact', 'c_impact_')
-    else if (c.stat === 'enerRegen') add('enerRegen', 'enerRegen_', 'c_enerRegen_')
+    else if (c.stat === 'impact') add('impact', 'impact_', 'c_impact', 'c_impact_', 'dazeBasic_', 'dazeInc_')
+    else if (c.stat === 'enerRegen') add('enerRegen', 'enerRegen_', 'c_enerRegen', 'c_enerRegen_')
     else if (c.stat === 'sheerForce') sf()
   }
   for (const c of conversions) {
     const stat = c.source.split('.')[1]
     if (stat === 'anomProf') ap()
     else if (stat === 'anomMas') add('anomMas', 'anomMas_', 'c_anomMas', 'c_anomMas_')
-    else if (stat === 'enerRegen') add('enerRegen', 'enerRegen_', 'c_enerRegen_')
+    else if (stat === 'enerRegen') add('enerRegen', 'enerRegen_', 'c_enerRegen', 'c_enerRegen_')
     else if (stat === 'atk') atk()
     else if (stat === 'hp') hp()
     else if (stat === 'def') def()
     else if (stat === 'crit_' || stat === 'crit_dmg_') crit()
-    else if (stat === 'impact') add('impact', 'impact_', 'c_impact', 'c_impact_')
+    else if (stat === 'impact') add('impact', 'impact_', 'c_impact', 'c_impact_', 'dazeBasic_', 'dazeInc_')
     else if (stat === 'pen_') pen()
     else if (stat === 'sheerForce') sf()
   }

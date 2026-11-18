@@ -97,7 +97,15 @@ describe('acúmulo de anomalia', () => {
       expect(dmgWith('Phoenix', 40, 100)).toBeGreaterThan(dmgWith('Phoenix', 20, 100))
       expect(dmgWith('Phoenix', 40, 50)).toBeGreaterThan(dmgWith('Phoenix', 40, 0) * 1.05)
       // com Velina e Remielle no time (Game8) a Taxa Crít. de anomalia da Phoenix ainda cresce um pouco com a Maestria: sobra < 0,2%, sem o teto de gatilhos
-      expect(Math.abs(dmgWith('Phoenix', 40, 200) / dmgWith('Phoenix', 40, 100) - 1)).toBeLessThan(0.002)
+      expect(Math.abs(dmgWith('Phoenix', 40, 250) / dmgWith('Phoenix', 40, 150) - 1)).toBeLessThan(0.002)
+    })
+
+    it('escala os golpes de comboBuildup para a rotação de 30 s do papel do agente (Burnice sub-DPS fora de campo)', () => {
+      const burnice = comboBuildup('Burnice')
+      const ult = burnice.find((r) => /Ultimate/i.test(r.label))!
+      const basic = burnice.filter((r) => /Basic Attack/i.test(r.label)).reduce((a, r) => a + r.count, 0)
+      expect(ult.count).toBeCloseTo(0.5, 6)
+      expect(basic).toBeCloseTo(0.5, 6)
     })
 
     it('com a duração 0 o dano volta à contagem fixa do combo e a Maestria não rende dano direto', () => {

@@ -140,13 +140,10 @@ const SPECIAL_INSTANCES: Record<string, string> = {
 }
 
 const IGNORED: Record<string, string> = {
-  dazeInc_: 'aumenta o atordoamento',
   stun_: '',
   anomBuildup_: 'acelera o acúmulo de anomalia',
   anomBuildupRes_: 'acelera o acúmulo de anomalia',
   dmg_red_: 'reduz o dano recebido',
-  enerRegen: 'gera energia',
-  enerRegen_: 'gera energia',
   flat_dmg: 'dano fixo extra (fora do modelo)',
   anom_flat_dmg: 'dano fixo extra (fora do modelo)',
   addl_disorder_: 'Desordem extra (fora do modelo)',
@@ -216,6 +213,12 @@ export function mapBuff(b: RawBuff, recipient: AgentData): Mapped {
       return { kind: 'stat', key: 'c_impact' }
     case 'impact_':
       return { kind: 'stat', key: 'c_impact_' }
+    case 'enerRegen':
+      return { kind: 'stat', key: initial ? 'enerRegen' : 'c_enerRegen' }
+    case 'enerRegen_':
+      return { kind: 'stat', key: initial ? 'enerRegen_' : 'c_enerRegen_' }
+    case 'dazeInc_':
+      return !dt ? { kind: 'stat', key: 'dazeInc_' } : { kind: 'ignore', reason: `só para Daze de ${dt} (fora do acúmulo da barra)` }
     case 'sheerForce':
       return { kind: 'stat', key: 'c_sheerForce' }
     // bônus de combate (passivas, estados) vão em c_crit_*: a Taxa/Dano Crít. da ficha (e as metas do Prydwen, medidas fora de combate) não os contam
@@ -287,6 +290,7 @@ const STAT_TO_CONV_TARGET: Partial<Record<StatKey, ConvTarget>> = {
   anomBuildup_: 'anomBuildup_',
   buff_anomaly_: 'buff_anomaly_',
   buff_disorder_: 'buff_disorder_',
+  dazeInc_: 'dazeInc_',
 }
 
 export function convTargetFor(key: StatKey, recipient?: AgentData): ConvTarget | null {

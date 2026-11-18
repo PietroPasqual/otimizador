@@ -32,8 +32,8 @@ export function agentWeights(state: AppState, agentKey: string): AgentWeights {
   const s = benchmarkScenario(stateFor({ ...state, discs: NO_DISCS }, agentKey), agentKey)
   const prep = prepareZzz({ ...buildInput(s, teamContext(s)), discs: [] })
   const rec = recommendedFor(agentKey)
-  const { full } = benchmarkReference(prep, rec)
   const tw = teamValueWeights(state, agentKey)
+  const { full } = benchmarkReference(prep, rec, undefined, tw?.weights)
   const out: AgentWeights = { agentKey, weights: subWeights(makeFullEvaluator(prep.config, tw?.weights), Float64Array.from(full)), mains: rec?.mains ?? {} }
   if (cache.size > 120) cache.clear()
   cache.set(key, out)
@@ -62,13 +62,23 @@ export function discPotential(d: Disc, w: AgentWeights): DiscPotential {
   const useful = d.substats.reduce((a, s) => a + w.weights[s.key] * s.upgrades * scale(s.key, d), 0)
   const remaining = Math.max(0, Math.floor(DISC_MAX_LEVEL[d.rarity] / 3) - Math.floor(d.level / 3))
   const own = d.substats.map((s) => s.key)
-  const addable = d.substats.length < 4 ? DISC_SUB_KEYS.filter((k) => !own.includes(k) && k !== (d.mainStatKey as string)) : []
-  const best = Math.max(0, ...[...own, ...addable].map((k) => w.weights[k] * scale(k, d)))
+  // discos com menos de 4 substats gastam os primeiros upgrades desbloqueando substats inéditos (não podem dar 6 rolls num único substat)
+  const addable =
+    d.substats.length < 4
+      ? DISC_SUB_KEYS.filter((k) => !own.includes(k) && k !== (d.mainStatKey as string))
+          .map((k) => ({ key: k, val: w.weights[k] * scale(k, d) }))
+          .sort((a, b) => b.val - a.val)
+      : []
+  const unlocks = Math.min(remaining, addable.length, Math.max(0, 4 - d.substats.length))
+  const unlocked = addable.slice(0, unlocks)
+  const unlockGain = unlocked.reduce((a, x) => a + Math.max(0, x.val), 0)
+  const rollsLeft = remaining - unlocks
+  const best = Math.max(0, ...own.map((k) => w.weights[k] * scale(k, d)), ...unlocked.map((x) => x.val))
   const slot = d.slotKey
   const mains = slot === '4' || slot === '5' || slot === '6' ? w.mains[slot] : undefined
   return {
     now: perfect > 0 ? useful / perfect : 0,
-    max: perfect > 0 ? Math.min(1, (useful + remaining * best) / perfect) : 0,
+    max: perfect > 0 ? Math.min(1, (useful + unlockGain + rollsLeft * best) / perfect) : 0,
     remaining,
     mainOk: mains?.length ? mains.includes(d.mainStatKey) : null,
   }

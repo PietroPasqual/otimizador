@@ -42,6 +42,7 @@ const finalStats = (fin: Float64Array): TeammateStats => ({
   impact: fin[F.impact],
   enerRegenInitial: fin[F.enerRegenInitial],
   enerRegen: fin[F.enerRegen],
+  dazeInc_: fin[F.dazeInc],
 })
 
 /**

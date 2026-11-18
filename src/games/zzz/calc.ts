@@ -103,6 +103,7 @@ export const CONV_TARGETS = [
   'buff_disorder_',
   'aftershock_crit_dmg_',
   'chain_ult_mult_',
+  'dazeInc_',
 ] as const
 export type ConvTarget = (typeof CONV_TARGETS)[number]
 
@@ -167,8 +168,9 @@ export const F = {
   aftershockCritDmg: 21,
   chainUltMult: 22,
   enerRegenInitial: 23,
+  dazeInc: 24,
 } as const
-export const FINAL_COUNT = 24
+export const FINAL_COUNT = 25
 
 export const FINAL_INDEX: Record<FinalStat, number> = {
   atk: F.atk,
@@ -246,7 +248,7 @@ export function computeFinals(v: Float64Array, b: BaseStats, rupture: boolean, o
   let ap = apI * (1 + v[I.c_anomProf_]) + v[I.c_anomProf]
   let am = amI * (1 + v[I.c_anomMas_]) + v[I.c_anomMas]
   let imp = impI * (1 + v[I.c_impact_]) + v[I.c_impact]
-  const er = erI * (1 + v[I.c_enerRegen_])
+  const er = erI * (1 + v[I.c_enerRegen_]) + v[I.c_enerRegen]
   let cr = v[I.crit_] + v[I.c_crit_]
   let cd = v[I.crit_dmg_] + v[I.c_crit_dmg_]
   let pen_ = v[I.pen_] + v[I.c_pen_]
@@ -259,6 +261,7 @@ export function computeFinals(v: Float64Array, b: BaseStats, rupture: boolean, o
   let buffDisAdd = 0
   let afterCdAdd = 0
   let chainUltMultAdd = 0
+  let dazeIncAdd = 0
   if (conv) {
     src[0] = ap
     src[1] = amI
@@ -315,6 +318,7 @@ export function computeFinals(v: Float64Array, b: BaseStats, rupture: boolean, o
     buffDisAdd = add[15]
     afterCdAdd = add[16]
     chainUltMultAdd = add[17]
+    dazeIncAdd = add[18]
   }
   // Bônus em degrau dos sets (Thorned Rose por DEF, BBS por Maestria, KotS por Taxa Crít.). Para medir o peso de um
   // substat só vale o ganho contínuo: freezeSteps trava os degraus no valor da build atual.
@@ -351,6 +355,7 @@ export function computeFinals(v: Float64Array, b: BaseStats, rupture: boolean, o
   out[F.aftershockCritDmg] = afterCdAdd
   out[F.chainUltMult] = chainUltMultAdd
   out[F.enerRegenInitial] = erI
+  out[F.dazeInc] = v[I.dazeInc_] + dazeIncAdd
 }
 
 /** Stats da ficha do agente, sem os bônus de combate (buffs de kit e de time, conversões): o que o jogo mostra fora de combate. */
@@ -523,7 +528,7 @@ export function rowDamage(
   const resMult = 1 - enemy.res + v[I.resRed_] + v[I.resIgn_] + r.resIgn
   // atordoamento: com o modelo de Daze, o multiplicador vale só na fração do tempo atordoado (1 como teto = sempre atordoado)
   const stunM = enemy.stunned ? enemy.stunMultiplier / 100 + v[I.stunBonus_] : 1
-  const stunF = r.stun && enemy.stunned ? 1 + stunUptime(r.stun, f[F.impact], v[I.dazeBasic_]) * (stunM - 1) : stunM
+  const stunF = r.stun && enemy.stunned ? 1 + stunUptime(r.stun, f[F.impact], v[I.dazeBasic_], f[F.dazeInc]) * (stunM - 1) : stunM
   let other = (1 + v[I.dmgInc_]) * stunF
   let base: number
   let crit: number

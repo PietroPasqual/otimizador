@@ -2,6 +2,8 @@ import type { Conversion } from '../calc'
 import { AGENT_BY_KEY, ANOMALY_MULTIPLIER, ANOMALY_NAMES, WENGINE_BY_KEY } from '../data'
 import { STAT_LABELS, type StatKey } from '../layout'
 import type { AgentProgress } from '../level'
+import { scaleHitsToRotation } from '../rotation'
+import { dazeShare } from '../stun'
 import type { AgentData, ComboRow } from '../types'
 import { ABLOOM_ROWS, AGENT_PRESETS } from './agents'
 import type { Expr } from './expr'
@@ -433,7 +435,7 @@ const ZO_TO_OUR_DAMAGE_TYPE: Record<string, string> = {
 
 /** Fatia do acúmulo da rotação padrão do agente que vem de um tipo de golpe (0 a 1). */
 function buildupShare(agentKey: string, zoType: string): number {
-  const rows = GENERATED_AGENTS[agentKey]?.combo ?? []
+  const rows = scaleHitsToRotation(agentKey, GENERATED_AGENTS[agentKey]?.combo ?? [])
   const total = rows.reduce((a, r) => a + (r.buildup ?? 0) * r.count, 0)
   if (!(total > 0)) return 0
   const ours = ZO_TO_OUR_DAMAGE_TYPE[zoType] ?? zoType
@@ -455,6 +457,27 @@ function runSheet(run: SheetRun, source: KitLine['source'], lines: KitLine[], co
     condsIn(b.value, used)
     if (mapped.kind === 'ignore') {
       const q = b.path[1]
+      if (q === 'dazeInc_') {
+        const dt = b.dmgType ?? b.skillType ?? null
+        const share = dt ? dazeShare(run.recipient.key, dt) : 1
+        if (share > 0) {
+          const statMapped = { kind: 'stat' as const, key: 'dazeInc_' as const }
+          const res = evalValue(run, b.value, statMapped, b.name)
+          const dtLabel = dt ? MATCH_LABEL[ZO_TO_OUR_DAMAGE_TYPE[dt] ?? dt] ?? dt : ''
+          const baseLabel = buffLabel(b, statMapped)
+          const label = dtLabel ? `${baseLabel} (${dtLabel}, ${(share * 100).toFixed(0)}% da rotação)` : baseLabel
+          if (res.conversion) {
+            const conversion = share === 1 ? res.conversion : scaleConversion(res.conversion, share)
+            lines.push({ key, source, label, stat: 'dazeInc_', conversion, on })
+            continue
+          }
+          const value = (res.value ?? 0) * share
+          if (value) {
+            lines.push({ key, source, label, stat: 'dazeInc_', value, on })
+            continue
+          }
+        }
+      }
       if (q === 'anomBuildup_' || q === 'anomBuildupRes_') {
         // acúmulo de anomalia: vira stat (Taxa de acúmulo do agente / resistência do inimigo ao acúmulo) para o cálculo de gatilhos
         const attr = b.path[2] && ATTRS.has(b.path[2]) ? b.path[2] : null
