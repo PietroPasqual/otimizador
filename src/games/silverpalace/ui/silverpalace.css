@@ -609,10 +609,9 @@ body[data-game='silver-palace']::after {
   margin-top: -70px;
 }
 
-/* até o tablet, o eco do título passaria das bordas */
+/* até o tablet, o eco do título passaria das bordas (abertura, cabeçalho de página e ficha) */
 @media (max-width: 900px) {
-  .pal-hero .pal-title::before,
-  .pal-pagehead .pal-title::before {
+  .pal-title::before {
     display: none;
   }
 }
