@@ -1,4 +1,4 @@
-import { type BuildDetail, type InitialStats, initialStats } from '../games/zzz/calc'
+import { type BuildDetail, conversionStates, F, type InitialStats, initialStats } from '../games/zzz/calc'
 import { AGENT_BY_KEY, defaultWengineFor } from '../games/zzz/data'
 import { defaultRows } from '../games/zzz/defaults'
 import type { AgentProgress } from '../games/zzz/level'
@@ -14,7 +14,6 @@ import { benchmarkScenario } from './benchmark'
 import { type TeamValue, teamValue, teamValueByCarry, teamValueWeights } from './teamValue'
 import { guiaFor } from '../games/zzz/kit'
 import { type AnomalyInfo, anomalyInfo } from '../games/zzz/anomaly'
-import { F } from '../games/zzz/calc'
 import { IDX } from '../games/zzz/layout'
 import { SET_BY_KEY } from '../games/zzz/sets'
 import { type StunModel, type StunReport, stunReport, stunUptime } from '../games/zzz/stun'
@@ -101,13 +100,14 @@ function mainVerdicts(score: NonNullable<Evaluation['score']>): MainVerdicts {
 }
 
 export function stateFor(state: AppState, agentKey: string): AppState {
-  if (agentKey === state.agentKey) return state
   const agent = AGENT_BY_KEY[agentKey]
+  const hasRows = (state.rowsByAgent[agentKey]?.length ?? 0) > 0
+  if (agentKey === state.agentKey && hasRows) return state
   return {
     ...state,
     agentKey,
-    wengineKey: state.wengineByAgent[agentKey] ?? defaultWengineFor(agent),
-    rowsByAgent: state.rowsByAgent[agentKey] ? state.rowsByAgent : { ...state.rowsByAgent, [agentKey]: defaultRows(agent) },
+    wengineKey: agentKey === state.agentKey ? state.wengineKey : (state.wengineByAgent[agentKey] ?? defaultWengineFor(agent)),
+    rowsByAgent: hasRows || !agent ? state.rowsByAgent : { ...state.rowsByAgent, [agentKey]: defaultRows(agent) },
   }
 }
 
@@ -117,7 +117,8 @@ function stunView(s: AppState, team: ReturnType<typeof teamContext>, input: Retu
   if (model.perImpact <= 0 && model.team <= 0) return null
   const impact = detail.finals[F.impact]
   const dazeBonus = detail.full[IDX.dazeBasic_]
-  const report = stunReport(model, impact, dazeBonus)
+  const dazeInc = detail.finals[F.dazeInc]
+  const report = stunReport(model, impact, dazeBonus, dazeInc)
   const fullMult = s.enemy.stunMultiplier / 100 + detail.full[IDX.stunBonus_]
   const mult = (u: number) => 1 + u * (fullMult - 1)
   const avgMult = mult(report.uptime)
@@ -128,7 +129,7 @@ function stunView(s: AppState, team: ReturnType<typeof teamContext>, input: Retu
     avgMult,
     fullMult,
     loss: s.enemy.stunned ? 1 - avgMult / fullMult : 0,
-    gainPer10: mult(stunUptime(model, impact + 10, dazeBonus)) / avgMult - 1,
+    gainPer10: mult(stunUptime(model, impact + 10, dazeBonus, dazeInc)) / avgMult - 1,
   }
 }
 
@@ -156,7 +157,13 @@ export function evaluateAgent(state: AppState, agentKey: string): Evaluation {
     const setBuildupLines = resRed > 0 && agent
       ? [{ key: 'set|FreedomBlues', source: 'Kit' as const, label: `${SET_BY_KEY.FreedomBlues.name} 4p`, on: true, buildup: { kind: 'res' as const, value: -resRed, attr: agent.attribute } }]
       : []
-    const anomaly = agent?.specialty === 'anomaly' ? anomalyInfo(agent, detail.finals[F.anomMas], [...base.kit.lines, ...team.views.flatMap((v) => v.lines), ...setBuildupLines], state.kitDisabled, s.enemy.anomalyRotation ?? 0, team.infos.map((i) => ({ agent: i.agent, anomMas: i.stats.anomMas })), input.rows.some((r) => r.trigger)) : null
+    const convStates = prep.config.conversions?.length ? conversionStates(prep.config, detail.full) : []
+    const ownBuildupLines = base.kit.lines.map((l) => {
+      if (!l.buildup || !l.conversion) return l
+      const ci = prep.config.conversions?.indexOf(l.conversion) ?? -1
+      return ci >= 0 && convStates[ci] ? { ...l, buildup: { ...l.buildup, value: convStates[ci].value } } : l
+    })
+    const anomaly = agent?.specialty === 'anomaly' ? anomalyInfo(agent, detail.finals[F.anomMas], [...ownBuildupLines, ...team.views.flatMap((v) => v.lines), ...setBuildupLines], state.kitDisabled, s.enemy.anomalyRotation ?? 0, team.infos.map((i) => ({ agent: i.agent, anomMas: i.stats.anomMas })), input.rows.some((r) => r.trigger)) : null
     const initial = initialStats(detail.full, prep.config.base)
     const stun = stunView(s, team, input, detail)
     const energy = energyView(input, detail, agentKey, team.infos.map((i) => i.agent.key), s.wengineKey, state.progressByAgent[agentKey]?.wenginePhase ?? 1, ENERGY_ROTATION_DEFAULT)
@@ -191,8 +198,8 @@ const refId = (o: object | null | undefined) => {
 
 /** Combo sem os ids das linhas (que mudam a cada combo padrão gerado, sem mudar o dano). */
 const rowsSignature = (state: AppState, agentKey: string) => {
-  // como em stateFor: o agente selecionado usa as linhas como estão; os outros, o combo padrão quando não têm linhas
-  const rows = state.rowsByAgent[agentKey] ?? (agentKey === state.agentKey ? [] : defaultRows(AGENT_BY_KEY[agentKey]))
+  const own = state.rowsByAgent[agentKey]
+  const rows = own?.length ? own : defaultRows(AGENT_BY_KEY[agentKey])
   return JSON.stringify(rows.map(({ id: _id, ...r }) => r))
 }
 

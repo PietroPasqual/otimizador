@@ -30,6 +30,8 @@ export interface FilterState {
   minLevel: number
   onlyS: boolean
   allowEquippedByOthers: boolean
+  /** Agentes protegidos: mesmo permitindo discos de outros agentes, os discos equipados nestes agentes ficam fora da busca. */
+  lockedAgents: string[]
   includeNoFour: boolean
   constraints: MinConstraint[]
   topK: number
@@ -115,6 +117,7 @@ export interface AppState {
   setWengine: (key: string | null) => void
   setRows: (rows: ComboRow[]) => void
   setMode: (mode: 'solo' | 'team') => void
+  setTeammates: (teammates: TeammateConfig[], mode?: 'solo' | 'team') => void
   updateTeammate: (i: number, patch: Partial<TeammateConfig>) => void
   updateBenchTeammate: (agentKey: string, i: number, patch: Partial<TeammateConfig>) => void
   resetBenchTeam: (agentKey: string) => void
@@ -209,6 +212,7 @@ export const defaultFilters = (): FilterState => ({
   minLevel: 15,
   onlyS: true,
   allowEquippedByOthers: true,
+  lockedAgents: [],
   includeNoFour: false,
   constraints: [],
   topK: 10,
@@ -262,7 +266,8 @@ export const useStore = create<AppState>()(
       importProfile: (data) =>
         set((s) => {
           const ids = new Set(data.discs.map((d) => d.id))
-          const owners = new Set(data.discs.map((d) => d.location))
+          const owners = new Set(data.discs.map((d) => d.location).filter(Boolean))
+          const showcase = new Set([...owners, ...data.agents])
           const fresh = isNewAccount(s, data.uid)
           let discs: Disc[]
           let wengineByAgent: Record<string, string>
@@ -277,10 +282,10 @@ export const useStore = create<AppState>()(
             userEdits = { progress: {}, wengine: {} }
           } else {
             // Mesma conta (ou inventário importado por arquivo, sem UID): os discos do UID substituem os que estavam
-            // equipados nesses agentes; os outros discos ficam. Discos de exemplo saem.
+            // equipados nos agentes da vitrine (inclusive quem veio sem discos); os outros discos ficam. Discos de exemplo saem.
             const kept = s.discs
               .filter((d) => !ids.has(d.id) && !isSampleDisc(d))
-              .map((d) => (owners.has(d.location) ? { ...d, location: '' } : d))
+              .map((d) => (d.location && showcase.has(d.location) ? { ...d, location: '' } : d))
             discs = [...kept, ...data.discs]
             // o que o usuário alterou na tela (W-Engine, mindscape/refino) vale mais que o que vem do UID
             const incomingWengine = Object.fromEntries(Object.entries(data.wengineByAgent).filter(([k]) => !s.userEdits.wengine[k]))
@@ -289,7 +294,7 @@ export const useStore = create<AppState>()(
             progressByAgent = { ...s.progressByAgent, ...incomingProgress }
           }
           const first = data.agents.find((k) => owners.has(k)) ?? data.agents[0]
-          const agentKey = first && AGENT_BY_KEY[first] ? first : s.agentKey
+          const agentKey = (fresh || !s.discs.length) && first && AGENT_BY_KEY[first] ? first : s.agentKey
           const agent = AGENT_BY_KEY[agentKey]
           return {
             discs,
@@ -300,7 +305,7 @@ export const useStore = create<AppState>()(
             agentKey,
             wengineKey: wengineByAgent[agentKey] ?? defaultWengineFor(agent),
             rowsByAgent: s.rowsByAgent[agentKey] ? s.rowsByAgent : { ...s.rowsByAgent, [agentKey]: defaultRows(agent) },
-            view: 'builds',
+            view: fresh || !s.discs.length ? 'builds' : s.view,
           }
         }),
       setCond: (key, value) =>
@@ -343,6 +348,7 @@ export const useStore = create<AppState>()(
         }),
       setRows: (rows) => set((s) => ({ rowsByAgent: { ...s.rowsByAgent, [s.agentKey]: rows } })),
       setMode: (mode) => set({ mode }),
+      setTeammates: (teammates, mode) => set((s) => ({ teammates, mode: mode ?? s.mode })),
       updateTeammate: (i, patch) => set((s) => ({ teammates: patchTeammate(s.teammates, i, patch, s.wengineByAgent) })),
       updateBenchTeammate: (agentKey, i, patch) =>
         set((s) => {
@@ -399,11 +405,17 @@ export const useStore = create<AppState>()(
       // v2: agentes com preset de kit trocam o combo genérico salvo pelo do preset.
       migrate: (persisted, version) => {
         const p = (persisted ?? {}) as Partial<AppState>
-        // v6: rotação única de 30 s por agente: os combos padrão salvos (contagens antigas) e a duração da rotação de anomalia (20 s) são refeitos.
-        if (version < 6) {
-          const cur = p.agentKey ? AGENT_BY_KEY[p.agentKey] : undefined
-          p.rowsByAgent = cur ? { [cur.key]: defaultRows(cur) } : {}
-          p.anomalyRotation = ROTATION_SECONDS
+        if (version < 3 && p.rowsByAgent) {
+          // v3: todo agente ganhou combo com multiplicadores reais; o combo genérico salvo é trocado.
+          void AGENT_PRESETS
+          const agent = p.agentKey ? AGENT_BY_KEY[p.agentKey] : undefined
+          p.rowsByAgent = agent ? { [agent.key]: defaultRows(agent) } : {}
+        }
+        // v4: da conta só valem mindscape e refino; nível, núcleo e nível do W-Engine passam a ser o máximo.
+        if (version < 4 && p.progressByAgent) {
+          p.progressByAgent = Object.fromEntries(
+            Object.entries(p.progressByAgent).map(([k, v]) => [k, accountProgress(v.mindscape ?? 0, v.wenginePhase ?? 1)]),
+          )
         }
         // v5: energia e atordoamento entram no dano por padrão, com a rotação de 30 s e o chefe de Shiyu/Deadly Assault.
         if (version < 5) {
@@ -412,19 +424,11 @@ export const useStore = create<AppState>()(
           p.stunBar = STUN_BAR_DEFAULT
           p.stunWindow = STUN_WINDOW_DEFAULT
         }
-        // v4: da conta só valem mindscape e refino; nível, núcleo e nível do W-Engine passam a ser o máximo.
-        if (version < 4 && p.progressByAgent) {
-          p.progressByAgent = Object.fromEntries(
-            Object.entries(p.progressByAgent).map(([k, v]) => [k, accountProgress(v.mindscape ?? 0, v.wenginePhase ?? 1)]),
-          )
-        }
-        if (version < 3 && p.rowsByAgent) {
-          // v3: todo agente ganhou combo com multiplicadores reais; o combo genérico salvo é trocado.
-          const rowsByAgent: AppState['rowsByAgent'] = {}
-          void AGENT_PRESETS
-          const agent = p.agentKey ? AGENT_BY_KEY[p.agentKey] : undefined
-          if (agent && !rowsByAgent[agent.key]) rowsByAgent[agent.key] = defaultRows(agent)
-          return { ...p, rowsByAgent } as AppState
+        // v6: rotação única de 30 s por agente: os combos padrão salvos (contagens antigas) e a duração da rotação de anomalia (20 s) são refeitos.
+        if (version < 6) {
+          const cur = p.agentKey ? AGENT_BY_KEY[p.agentKey] : undefined
+          p.rowsByAgent = cur ? { [cur.key]: defaultRows(cur) } : {}
+          p.anomalyRotation = ROTATION_SECONDS
         }
         return p as AppState
       },

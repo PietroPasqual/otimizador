@@ -516,7 +516,7 @@ const PRESETS: AgentPreset[] = [
         ...ifM(mindscape, 4, [buff('k.m4', 'M4: Dano Crít. +16% (2 stacks de 8%)', 'c_crit_dmg_', 0.16)]),
         ...ifM(mindscape, 6, [buff('k.m6', 'M6: Dano de Sheer +18% (Ultimate e Full-Throttle)', 'sheer_dmg_', 0.18)]),
       ],
-      conversions: [conv({ id: 'k.hp_sf', label: 'Núcleo: +0,1 de Sheer Force por ponto de HP', ...linearConv('final.hp', 0, 0.1, 1e9, 'c_sheerForce') })],
+      conversions: [],
     }),
     extraRows: (ctx, who) => {
       // M6: cada stack de Brilliant Starlight consumido (até 2 por Ultimate ou Full-Throttle) dá 100% de Sheer Force como dano Físico extra. Estimativa: 4 stacks por rotação (EX e Cadeia ×2 geram 1 cada).

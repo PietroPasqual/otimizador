@@ -57,6 +57,8 @@ export const emptyManualStats = (): TeammateStats => ({
   anomProf: 100,
   anomMas: 100,
   impact: 100,
+  enerRegenInitial: 1.2,
+  enerRegen: 1.2,
 })
 
 export function equippedDiscs(agentKey: string, discs: Disc[]): Disc[] {
@@ -112,7 +114,9 @@ export function computeTeammate(tm: TeammateConfig, discs: Disc[], progress?: Ag
         if (!m) continue
         if (e.special === 'bbs') constants[IDX.ind_bbs] += 1
         else if (e.special === 'thorned') constants[IDX.ind_thorned] += 1
-        else if (e.stat) constants[IDX[e.stat]] += (e.value ?? 0) * m
+        else if (e.special === 'kots') {
+          if (agent.specialty === 'stun') constants[IDX.ind_kots] += 1
+        } else if (e.stat) constants[IDX[e.stat]] += (e.value ?? 0) * m
       }
     }
   }
@@ -130,6 +134,9 @@ export function computeTeammate(tm: TeammateConfig, discs: Disc[], progress?: Ag
     anomProf: fin[F.anomProf],
     anomMas: fin[F.anomMas],
     impact: fin[F.impact],
+    enerRegenInitial: fin[F.enerRegenInitial],
+    enerRegen: fin[F.enerRegen],
+    dazeInc_: fin[F.dazeInc],
   }
   const fourSets = [...counts].filter(([, c]) => c >= 4).map(([k]) => k)
   const present = new Set(used.map((d) => d.slotKey))
@@ -143,8 +150,16 @@ export function kitControlValue(buff: KitBuff, controls: Record<string, number>)
 
 export function teammateStatGetter(st: TeammateStats): (s: string) => number {
   return (name) => {
-    const n = name.replace(/^combat\./, 'final.')
-    switch (n) {
+    switch (name) {
+      case 'combat.atk':
+        return st.atk - st.atkInitial
+      case 'combat.hp':
+        return st.hp - st.hpInitial
+      case 'combat.def':
+      case 'combat.crit_':
+      case 'combat.crit_dmg_':
+        // TeammateStats já guarda o valor final em def/crit_/crit_dmg_, então initial.X + combat.X = st.X + 0 = st.X.
+        return 0
       case 'final.atk':
         return st.atk
       case 'initial.atk':
@@ -173,6 +188,11 @@ export function teammateStatGetter(st: TeammateStats): (s: string) => number {
       case 'final.impact':
       case 'initial.impact':
         return st.impact
+      case 'initial.enerRegen':
+        return st.enerRegenInitial ?? st.enerRegen ?? 1.2
+      case 'final.enerRegen':
+      case 'combat.enerRegen':
+        return st.enerRegen ?? st.enerRegenInitial ?? 1.2
       default:
         return 0
     }

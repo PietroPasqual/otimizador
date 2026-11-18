@@ -7,7 +7,7 @@ import type { AppState } from '../state/store'
 import { benchmarkScenario } from './benchmark'
 import { stateFor } from './evaluate'
 import { buildInput, teamContext } from './optimize'
-import { teamValue } from './teamValue'
+import { prepareWengineTeamValue, teamValue } from './teamValue'
 
 /** Refino usado na comparação: S-Rank no R1 (o que quase todo mundo tem), A-Rank e B-Rank no R5 (o que se consegue juntando cópias). */
 export const COMPARE_REFINE = { S: 1, A: 5, B: 5 } as const
@@ -71,17 +71,62 @@ export function evaluateWengine(state: AppState, agentKey: string, o: WengineOpt
 
 export type WengineEval = NonNullable<ReturnType<typeof evaluateWengine>>
 
+/**
+ * Prepara a avaliação de múltiplos W-Engines para o mesmo agente sem reconstruir o cenário do atacante nem o contexto dos colegas a cada arma.
+ */
+export function prepareWengineEvaluator(state: AppState, agentKey: string): ((o: WengineOption) => WengineEval | null) | null {
+  const discs = equippedDiscs(agentKey, state.discs)
+  if (!discs.length) return null
+  const prog = state.progressByAgent[agentKey] ?? MAX_PROGRESS
+  const fastTv = prepareWengineTeamValue(state, agentKey, discs)
+  let checkedTv: boolean | null = null
+  const baseSc = benchmarkScenario(stateFor(state, agentKey), agentKey)
+  const baseCtx = teamContext(baseSc)
+  return (o: WengineOption) => {
+    if (fastTv) {
+      if (checkedTv === null) {
+        const first = evaluateWengine(state, agentKey, o)
+        checkedTv = !!first && !!teamValue(
+          {
+            ...state,
+            wengineKey: agentKey === state.agentKey ? o.key : state.wengineKey,
+            wengineByAgent: { ...state.wengineByAgent, [agentKey]: o.key },
+            progressByAgent: { ...state.progressByAgent, [agentKey]: { ...prog, wenginePhase: o.refine } },
+          },
+          agentKey,
+          discs,
+        )
+        if (checkedTv && first) return first
+      } else if (checkedTv) {
+        const v = fastTv(o.key, o.refine)
+        if (v !== null) return { value: v }
+      }
+    }
+    const s: AppState = {
+      ...baseSc,
+      wengineKey: o.key,
+      wengineByAgent: { ...baseSc.wengineByAgent, [agentKey]: o.key },
+      progressByAgent: { ...baseSc.progressByAgent, [agentKey]: { ...prog, wenginePhase: o.refine } },
+    }
+    const prep = prepareZzz({ ...buildInput(s, baseCtx), discs: [] })
+    return { value: describeDiscs(prep, discs).total }
+  }
+}
+
 /** A linha de uma opção, com a diferença para a base (o W-Engine equipado). */
 export const wengineRow = (o: WengineOption, r: WengineEval, base: WengineEval): WengineRow => ({ ...o, ...r, diff: r.value / base.value - 1 })
 
 /** Compara as opções de W-Engine (a primeira, o equipado, é a base). Devolve as linhas já com a diferença para o equipado; null sem discos para avaliar. */
 export function compareWengines(state: AppState, agentKey: string, options: WengineOption[]): WengineRow[] | null {
-  const base = options[0] && evaluateWengine(state, agentKey, options[0])
+  if (!options.length) return null
+  const evalFn = prepareWengineEvaluator(state, agentKey)
+  if (!evalFn) return null
+  const base = evalFn(options[0])
   if (!base || !(base.value > 0)) return null
-  const rows: WengineRow[] = []
-  for (const o of options) {
-    const r = o === options[0] ? base : evaluateWengine(state, agentKey, o)
-    if (r) rows.push(wengineRow(o, r, base))
+  const rows: WengineRow[] = [wengineRow(options[0], base, base)]
+  for (let i = 1; i < options.length; i++) {
+    const r = evalFn(options[i])
+    if (r) rows.push(wengineRow(options[i], r, base))
   }
   return rows
 }

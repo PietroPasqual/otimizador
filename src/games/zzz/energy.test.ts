@@ -155,4 +155,18 @@ describe('energia: na avaliação', () => {
     expect(on.loss).toBeCloseTo(e.loss, 6)
     expect(evaluateAgent({ ...useStore.getState(), discs }, 'Velina').energy).toBeNull()
   })
+
+  it('passivas de Regen. de Energia de W-Engines (HellfireGears e DemaraBatteryMarkII) sobem F.enerRegen e sustentam mais EX', () => {
+    const discs = sampleDiscs(60, 7).slice(0, 6).map((d) => ({ ...d, location: 'Koleda' }))
+    const st = { ...useStore.getState(), discs, energyLimit: true }
+    const noWe = evaluateAgent({ ...st, wengineByAgent: { Koleda: 'SixShooter' } }, 'Koleda')
+    const hellfire = evaluateAgent({ ...st, wengineByAgent: { Koleda: 'HellfireGears' } }, 'Koleda')
+    expect(hellfire.energy!.report.er).toBeGreaterThan(noWe.energy!.report.er + 0.5)
+    expect(hellfire.energy!.report.factor).toBeGreaterThanOrEqual(noWe.energy!.report.factor)
+
+    const anbyDiscs = discs.map((d) => ({ ...d, location: 'Anby' }))
+    const anbyBase = evaluateAgent({ ...st, discs: anbyDiscs, wengineByAgent: { Anby: 'SixShooter' } }, 'Anby')
+    const anbyDemara = evaluateAgent({ ...st, discs: anbyDiscs, wengineByAgent: { Anby: 'DemaraBatteryMarkII' } }, 'Anby')
+    expect(anbyDemara.energy!.report.er).toBeGreaterThan(anbyBase.energy!.report.er)
+  })
 })

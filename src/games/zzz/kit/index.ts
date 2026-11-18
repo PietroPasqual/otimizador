@@ -2,6 +2,8 @@ import type { Conversion } from '../calc'
 import { AGENT_BY_KEY, ANOMALY_MULTIPLIER, ANOMALY_NAMES, WENGINE_BY_KEY } from '../data'
 import { STAT_LABELS, type StatKey } from '../layout'
 import type { AgentProgress } from '../level'
+import { scaleHitsToRotation } from '../rotation'
+import { dazeShare } from '../stun'
 import type { AgentData, ComboRow } from '../types'
 import { ABLOOM_ROWS, AGENT_PRESETS } from './agents'
 import type { Expr } from './expr'
@@ -19,6 +21,7 @@ import {
   nominal,
   type RawBuff,
   type RawSheet,
+  rowConvTargetFor,
   type RowField,
   type RowMatch,
   rowMatchFor,
@@ -263,6 +266,7 @@ const FIELD_LABEL: Record<RowField, string> = {
   defIgn: 'Ignora DEF',
   resIgn: 'Ignora RES',
   mult: 'Multiplicador',
+  sheerDmg: 'Dano Sheer',
 }
 const MATCH_LABEL: Record<string, string> = {
   basic: 'Básico',
@@ -272,6 +276,7 @@ const MATCH_LABEL: Record<string, string> = {
   exSpecial: 'Especial EX',
   chain: 'Cadeia',
   ult: 'Ultimate',
+  chainAndUlt: 'Cadeia e Ultimate',
   assist: 'Assistência',
   aftershock: 'Aftershock',
   other: 'Entrada',
@@ -299,7 +304,8 @@ function buffLabel(b: RawBuff, mapped: ReturnType<typeof mapBuff>, rowSkillLabel
   if (mapped.kind === 'stat') what = STAT_LABELS[mapped.key]
   else if (mapped.kind === 'row') {
     const m = mapped.match
-    what = `${FIELD_LABEL[mapped.field]} ${rowSkillLabel ? `em ${rowSkillLabel}` : `de ${MATCH_LABEL[m.damageType ?? m.hitKind ?? ''] ?? '?'}`}`
+    const mKey = m.aftershock ? 'aftershock' : m.chainAndUlt ? 'chainAndUlt' : (m.damageType ?? m.hitKind ?? '')
+    what = `${FIELD_LABEL[mapped.field]} ${rowSkillLabel ? `em ${rowSkillLabel}` : `de ${MATCH_LABEL[mKey] ?? '?'}`}`
   } else what = humanize(name.replace(/^(m[1-6]|core|ability|passive|potential|team|cond)_/, '')) || 'Efeito'
   const conds = new Set<string>()
   condsIn(b.value, conds)
@@ -345,6 +351,7 @@ function envFor(run: SheetRun): ExprEnv {
       return team.filter((a) => (kind === 'specialty' ? a.specialty : kind === 'faction' ? a.faction : kind === 'assist' ? assistOf(a.key) : a.attribute) === value).length
     },
     stat: run.giverStat,
+    ...(run.role === 'teammate' ? { tstat: (name) => (name === 'initial.atk' && run.recipient.specialty === 'attack' ? 1 : nominal(name)) } : {}),
   }
 }
 
@@ -383,23 +390,27 @@ function condValue(run: SheetRun, name: string): number | string {
   return 1
 }
 
-function evalValue(run: SheetRun, e: Expr, mapped: ReturnType<typeof mapBuff>): { value?: number; conversion?: Conversion } {
+function evalValue(run: SheetRun, e: Expr, mapped: ReturnType<typeof mapBuff>, buffName?: string): { value?: number; conversion?: Conversion } {
   const env = envFor(run)
+  const isEvelynMult = buffName === 'ability_chainSkill_mv_mult'
   try {
     const v = evalExpr(e, env)
-    if (!isLin(v)) return { value: v }
-    if (run.role === 'self' && mapped.kind === 'stat') {
-      const target = convTargetFor(mapped.key)
-      const conv = target ? linToConversion(v, target) : null
+    if (!isLin(v)) return { value: isEvelynMult && v > 1 ? v - 1 : v }
+    if (run.role === 'self') {
+      const target = mapped.kind === 'stat' ? convTargetFor(mapped.key, run.recipient) : mapped.kind === 'row' ? rowConvTargetFor(mapped.field, mapped.match) : null
+      const adj = isEvelynMult && v.b === 0 && v.a > 1 ? { ...v, a: v.a - 1, hi: v.hi - 1 } : v
+      const conv = target ? linToConversion(adj, target) : null
       if (conv) return { conversion: conv }
     }
     const nv = evalExpr(e, { ...env, stat: nominal })
-    return { value: isLin(nv) ? 0 : nv }
+    const num = isLin(nv) ? 0 : nv
+    return { value: isEvelynMult && num > 1 ? num - 1 : num }
   } catch (err) {
     if (!(err instanceof ExprUnsupported)) throw err
     try {
-      const nv = evalExpr(e, { ...env, stat: env.stat ?? nominal, tstat: nominal })
-      return { value: isLin(nv) ? 0 : nv }
+      const nv = evalExpr(e, { ...env, stat: env.stat ?? nominal, tstat: env.tstat ?? nominal })
+      const num = isLin(nv) ? 0 : nv
+      return { value: isEvelynMult && num > 1 ? num - 1 : num }
     } catch {
       return { value: 0 }
     }
@@ -418,16 +429,21 @@ const ZO_TO_OUR_DAMAGE_TYPE: Record<string, string> = {
   defensiveAssist: 'assist',
   evasiveAssist: 'assist',
   assistFollowUp: 'assist',
+  assistSkill: 'assist',
   entrySkill: 'other',
 }
 
 /** Fatia do acúmulo da rotação padrão do agente que vem de um tipo de golpe (0 a 1). */
 function buildupShare(agentKey: string, zoType: string): number {
-  const rows = GENERATED_AGENTS[agentKey]?.combo ?? []
+  const rows = scaleHitsToRotation(agentKey, GENERATED_AGENTS[agentKey]?.combo ?? [])
   const total = rows.reduce((a, r) => a + (r.buildup ?? 0) * r.count, 0)
   if (!(total > 0)) return 0
   const ours = ZO_TO_OUR_DAMAGE_TYPE[zoType] ?? zoType
   return rows.filter((r) => r.damageType === ours).reduce((a, r) => a + (r.buildup ?? 0) * r.count, 0) / total
+}
+
+function scaleConversion(c: Conversion, k: number): Conversion {
+  return { ...c, a: c.a * k, b: c.b * k, lo: c.lo * k, hi: c.hi * k }
 }
 
 function runSheet(run: SheetRun, source: KitLine['source'], lines: KitLine[], conds: KitCond[]) {
@@ -435,44 +451,75 @@ function runSheet(run: SheetRun, source: KitLine['source'], lines: KitLine[], co
   const used = new Set<string>()
   for (const b of run.sheet.buffs) {
     if (b.perHit || !scopes.includes(b.scope)) continue
-    const mapped = mapBuff(b, run.recipient)
+    const mapped = mapBuff(b, run.recipient, run.role)
     const key = `${run.holder.key}|${run.sheetKey}|${b.name}`
     const on = !run.opts.disabled[key]
     condsIn(b.value, used)
     if (mapped.kind === 'ignore') {
       const q = b.path[1]
+      if (q === 'dazeInc_') {
+        const dt = b.dmgType ?? b.skillType ?? null
+        const share = dt ? dazeShare(run.recipient.key, dt) : 1
+        if (share > 0) {
+          const statMapped = { kind: 'stat' as const, key: 'dazeInc_' as const }
+          const res = evalValue(run, b.value, statMapped, b.name)
+          const dtLabel = dt ? MATCH_LABEL[ZO_TO_OUR_DAMAGE_TYPE[dt] ?? dt] ?? dt : ''
+          const baseLabel = buffLabel(b, statMapped)
+          const label = dtLabel ? `${baseLabel} (${dtLabel}, ${(share * 100).toFixed(0)}% da rotação)` : baseLabel
+          if (res.conversion) {
+            const conversion = share === 1 ? res.conversion : scaleConversion(res.conversion, share)
+            lines.push({ key, source, label, stat: 'dazeInc_', conversion, on })
+            continue
+          }
+          const value = (res.value ?? 0) * share
+          if (value) {
+            lines.push({ key, source, label, stat: 'dazeInc_', value, on })
+            continue
+          }
+        }
+      }
       if (q === 'anomBuildup_' || q === 'anomBuildupRes_') {
         // acúmulo de anomalia: vira stat (Taxa de acúmulo do agente / resistência do inimigo ao acúmulo) para o cálculo de gatilhos
         const attr = b.path[2] && ATTRS.has(b.path[2]) ? b.path[2] : null
         // efeito de outro atributo não ajuda o acúmulo deste agente
         if (attr && attr !== run.recipient.attribute) continue
-        let { value } = evalValue(run, b.value, mapped)
-        // bônus só de certas habilidades (ex.: só do básico) pesa pela fatia do acúmulo da rotação que vem delas
-        if (value && b.dmgType) value *= buildupShare(run.recipient.key, b.dmgType)
-        if (!value) continue
+        const statKey: StatKey = q === 'anomBuildup_' ? 'anomBuildup_' : 'anomBuildupRes_'
+        const share = b.dmgType ? buildupShare(run.recipient.key, b.dmgType) : 1
+        if (!(share > 0)) continue
+        const res = evalValue(run, b.value, { kind: 'stat', key: statKey }, b.name)
         const kind = q === 'anomBuildup_' ? 'rate' : 'res'
-        lines.push({ key, source, label: buffLabel(b, mapped), stat: kind === 'rate' ? 'anomBuildup_' : 'anomBuildupRes_', value, on, buildup: { kind, value, attr } })
+        if (res.conversion) {
+          const conversion = share === 1 ? res.conversion : scaleConversion(res.conversion, share)
+          const nomRaw = evalExpr(b.value, { ...envFor(run), stat: nominal })
+          const nomVal = (isLin(nomRaw) ? 0 : nomRaw) * share
+          lines.push({ key, source, label: buffLabel(b, mapped), stat: statKey, conversion, on, buildup: { kind, value: nomVal, attr } })
+          continue
+        }
+        const value = (res.value ?? 0) * share
+        if (!value) continue
+        lines.push({ key, source, label: buffLabel(b, mapped), stat: statKey, value, on, buildup: { kind, value, attr } })
         continue
       }
       lines.push({ key, source, label: buffLabel(b, mapped), ignored: mapped.reason, on: false })
       continue
     }
-    const { value, conversion } = evalValue(run, b.value, mapped)
+    const { value, conversion } = evalValue(run, b.value, mapped, b.name)
     if (!conversion && !value) continue
     const label = buffLabel(b, mapped)
     if (mapped.kind === 'stat') lines.push({ key, source, label, stat: mapped.key, value, conversion, on })
+    else if (conversion) lines.push({ key, source, label, conversion, on })
     else if (value) lines.push({ key, source, label, row: { field: mapped.field, match: mapped.match, value }, on })
   }
   if (run.role === 'self' && run.kind === 'agent' && run.sheet.hitBuffs) {
     for (const [skill, buffs] of Object.entries(run.sheet.hitBuffs)) {
       const label = run.sheet.combo?.find((r) => r.skill === skill)?.label ?? humanize(skill)
       buffs.forEach((b, i) => {
-        const mapped = mapBuff({ ...b, dmgType: null }, run.recipient)
+        const mapped = mapBuff({ ...b, dmgType: null, skillType: null }, run.recipient)
         condsIn(b.value, used)
         if (mapped.kind !== 'stat') return
         const field = rowFieldForStat(mapped.key)
         if (!field) return
-        const { value } = evalValue(run, b.value, { kind: 'row', field, match: {} })
+        const { value } = evalValue(run, b.value, { kind: 'row', field, match: {} }, b.name)
         if (!value) return
         const key = `${run.holder.key}|${run.sheetKey}|hit:${skill}:${i}`
         lines.push({
@@ -508,6 +555,7 @@ function rowFieldForStat(key: StatKey): RowField | null {
   if (key === 'crit_dmg_' || key === 'c_crit_dmg_') return 'critDmg'
   if (key === 'defIgn_') return 'defIgn'
   if (key === 'resIgn_') return 'resIgn'
+  if (key === 'sheer_dmg_') return 'sheerDmg'
   if (key === 'dmg_' || key.startsWith('dmg_')) return 'bonus'
   return null
 }
@@ -542,6 +590,14 @@ function collect(lines: KitLine[]) {
     if (l.row) rowLines.push(l)
   }
   return { buffs, conversions, rowLines }
+}
+
+const VIVIAN_ABLOOM_RATIO: Partial<Record<string, number[]>> = {
+  ether: [0.0307, 0.0359, 0.0411, 0.0463, 0.0515, 0.0565, 0.0615],
+  electric: [0.016, 0.0186, 0.0212, 0.0238, 0.0264, 0.029, 0.032],
+  fire: [0.04, 0.0466, 0.0532, 0.0598, 0.0664, 0.073, 0.08],
+  physical: [0.0037, 0.0044, 0.0051, 0.0058, 0.0065, 0.007, 0.0075],
+  ice: [0.0054, 0.0063, 0.0072, 0.0081, 0.009, 0.0099, 0.0108],
 }
 
 /** Kit do agente avaliado: buffs próprios e de time do kit e do W-Engine, mais efeitos por golpe. */
@@ -594,6 +650,36 @@ export function resolveTeammateKit(
   const gen = GENERATED_AGENTS[holder.key]
   const generated = !!gen && !gen.placeholder
   if (generated) runSheet({ kind: 'agent', sheetKey: holder.key, sheet: gen, holder, recipient, role: 'teammate', progress, opts, giverStat }, 'Kit', lines, conds)
+  if (holder.key === 'Vivian' && recipient.specialty === 'anomaly') {
+    const arr = VIVIAN_ABLOOM_RATIO[recipient.attribute]
+    const anomBase = ANOMALY_MULTIPLIER[recipient.attribute]
+    const abloomCond = opts.condValues['Vivian|Vivian|abloom']
+    if (arr && anomBase && abloomCond !== 0 && abloomCond !== '0') {
+      const ctx = kitCtx(progress, opts.team)
+      const ratio = (arr[Math.max(0, Math.min(arr.length - 1, ctx.core))] ?? arr[arr.length - 1]) / 10
+      const mult = anomBase * ratio * (ctx.mindscape >= 2 ? 1.3 : 1) * Math.max(0, giverStat('final.anomProf'))
+      if (mult > 0) {
+        const key = 'Vivian|Vivian|extra_abloom'
+        lines.push({
+          key,
+          source: 'Kit',
+          label: `Núcleo: Abloom Featherbloom (${(ratio * 1000).toFixed(2)}% por 10 de Proficiência da Vivian, 4 por rotação)`,
+          extraRow: {
+            label: 'Abloom: Featherbloom (Vivian)',
+            kind: 'anomaly',
+            damageType: 'other',
+            attribute: 'agent',
+            scaling: 'atk',
+            multiplier: mult,
+            count: 4,
+            abloom: true,
+            ...(ctx.mindscape >= 2 ? { resIgn: 0.15 } : {}),
+          },
+          on: !opts.disabled[key],
+        })
+      }
+    }
+  }
   const preset = AGENT_PRESETS[holder.key]
   if (!generated && preset?.team) {
     for (const b of preset.team(kitCtx(progress, opts.team), giverStat)) {
@@ -624,13 +710,18 @@ export function resolveTeammateKit(
 export function applyRowLines<T extends ComboRow>(rows: T[], lines: { row?: KitLine['row']; on: boolean }[], attribute?: string): T[] {
   return rows.map((r) => {
     const out: T = { ...r }
+    const direct = r.kind === 'standard' || r.kind === 'sheer'
     for (const l of lines) {
       if (!l.on || !l.row) continue
       const m = l.row.match
       const hit =
         (m.abloom && r.abloom) ||
         (m.skill && r.skill === m.skill) ||
-        (!m.skill && ((m.damageType && r.kind === 'standard' && r.damageType === m.damageType) || (m.hitKind && r.kind === m.hitKind)))
+        (!m.skill &&
+          ((m.aftershock && direct && (!!r.aftershock || r.damageType === 'aftershock')) ||
+            (m.chainAndUlt && direct && (r.damageType === 'chain' || r.damageType === 'ult')) ||
+            (m.damageType && direct && r.damageType === m.damageType) ||
+            (m.hitKind && r.kind === m.hitKind)))
       if (!hit) continue
       const f = l.row.field
       ;(out as ComboRow)[f] = ((out as ComboRow)[f] ?? 0) + l.row.value

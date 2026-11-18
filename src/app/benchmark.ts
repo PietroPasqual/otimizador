@@ -4,10 +4,10 @@ import { recommendedFor } from '../games/zzz/kit'
 import type { TeammateStats } from '../games/zzz/kits'
 import { describeDiscs, prepareZzz } from '../games/zzz/problem'
 import { benchmarkReference } from '../games/zzz/score'
-import type { TeammateConfig } from '../games/zzz/team'
+import { emptyManualStats, equippedDiscs, type TeammateConfig } from '../games/zzz/team'
 import type { Disc, EnemyConfig } from '../games/zzz/types'
 import { accountProgress, type AgentProgress } from '../games/zzz/level'
-import { type AppState, benchFor } from '../state/store'
+import { type AppState, benchFor, useStore } from '../state/store'
 import { stateFor } from './evaluate'
 import { buildInput, teamContext } from './optimize'
 
@@ -40,6 +40,9 @@ const finalStats = (fin: Float64Array): TeammateStats => ({
   anomProf: fin[F.anomProf],
   anomMas: fin[F.anomMas],
   impact: fin[F.impact],
+  enerRegenInitial: fin[F.enerRegenInitial],
+  enerRegen: fin[F.enerRegen],
+  dazeInc_: fin[F.dazeInc],
 })
 
 /**
@@ -81,19 +84,7 @@ export function benchStatsFor(
   const fin = new Float64Array(FINAL_COUNT)
   computeFinals(full, prep.config.base, prep.config.rupture, fin, compileConversions(prep.config.conversions))
   const out: BenchStats = {
-    stats: {
-      atkInitial: fin[F.atkInitial],
-      atk: fin[F.atk],
-      hpInitial: fin[F.hpInitial],
-      hp: fin[F.hp],
-      def: fin[F.def],
-      crit_: fin[F.crit_],
-      crit_dmg_: fin[F.crit_dmg_],
-      pen_: fin[F.pen_],
-      anomProf: fin[F.anomProf],
-      anomMas: fin[F.anomMas],
-      impact: fin[F.impact],
-    },
+    stats: finalStats(fin),
     fourSet: ideal.sets.four && TEAM_SETS.has(ideal.sets.four) ? ideal.sets.four : null,
   }
   cache.set(key, out)
@@ -125,3 +116,37 @@ export function benchmarkScenario(state: AppState, agentKey: string): AppState {
   // Bangboo fora dos times por enquanto: os bônus digitados ficam salvos, mas não entram na nota
   return { ...state, mode: 'team', teammates, progressByAgent, manualBuffs: [], enemy: benchEnemy(state) }
 }
+
+/**
+ * Converte o time configurado em Avaliar builds (`benchSetupFor`) para os 2 slots do Otimizador:
+ * se o colega já tem 6 discos equipados na conta, usa `source: 'equipped'` (reservando os discos dele na busca e mantendo
+ * os stats de benchmark preenchidos caso o usuário troque para `manual`); caso contrário, usa os stats resolvidos do benchmark.
+ */
+export function optimizerTeamFromBench(state: AppState, agentKey = state.agentKey): TeammateConfig[] {
+  const setup = benchSetupFor(state, agentKey)
+  const list = setup.team
+    .filter((t) => t.agentKey && t.agentKey !== agentKey)
+    .slice(0, 2)
+    .map((t) => {
+      const resolved = resolveBenchTeammate(state, t)
+      const k = t.agentKey!
+      if (t.source === 'benchmark' && equippedDiscs(k, state.discs).length === 6) {
+        return { ...resolved, wengineKey: state.wengineByAgent[k] ?? resolved.wengineKey, source: 'equipped' as const }
+      }
+      return resolved
+    })
+  while (list.length < 2) {
+    list.push({ agentKey: null, wengineKey: null, source: 'manual', manual: emptyManualStats(), manualFourSet: null })
+  }
+  return list
+}
+
+/** Sincroniza o time da aba Otimizar com o time de referência da Avaliação para o agente (e ativa `mode: 'team'`). */
+export function syncTeamFromBench(agentKey?: string): void {
+  const cur = useStore.getState()
+  const target = agentKey ?? cur.agentKey
+  if (target !== cur.agentKey) cur.setAgent(target)
+  const next = useStore.getState()
+  next.setTeammates(optimizerTeamFromBench(next, target), 'team')
+}
+

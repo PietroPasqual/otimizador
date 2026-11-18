@@ -10,13 +10,14 @@ import { SET_INDEX } from './sets'
 import type { ComboRow } from './types'
 
 const finalsWith = (agentKey: string, add: Record<string, number>) => {
+  const agent = AGENT_BY_KEY[agentKey]
   const kit = resolveKit(agentKey, null, MAX_PROGRESS, {})
-  const { base, constants } = agentBase(AGENT_BY_KEY[agentKey], null)
+  const { base, constants } = agentBase(agent, null)
   const v = Float64Array.from(constants)
   for (const [k, x] of Object.entries(kit.buffs)) v[IDX[k as keyof typeof IDX]] += x ?? 0
   for (const [k, x] of Object.entries(add)) v[IDX[k as keyof typeof IDX]] += x
   const f = new Float64Array(FINAL_COUNT)
-  computeFinals(v, base, false, f, compileConversions(kit.conversions))
+  computeFinals(v, base, agent.specialty === 'rupture', f, compileConversions(kit.conversions))
   return { f, v, base }
 }
 
@@ -154,5 +155,135 @@ describe('kits extraídos de todas as fichas', () => {
     expect(conv).toBeDefined()
     expect(conv!.b).toBeCloseTo(500, 6) // 5 ATK por 0,01 = 500 por 1 de Regen
     expect(conv!.hi).toBe(960)
+  })
+
+  it('Ruptura (Yixuan, StarlightBilly): HP soma 0,1 × HP em Sheer Force uma única vez (sem dobrar core_hpSheerForce)', () => {
+    for (const key of ['Yixuan', 'StarlightBilly'] as const) {
+      const base = finalsWith(key, {})
+      const plusHp = finalsWith(key, { hp: 1000 })
+      expect(plusHp.f[F.hp] - base.f[F.hp]).toBeCloseTo(1000, 6)
+      expect(plusHp.f[F.sheerForce] - base.f[F.sheerForce]).toBeCloseTo(100, 6)
+    }
+  })
+
+  it('applyRowLines aplica buffs em golpes sheer (Manato, QingmingBirdcage por tipo) e aftershock (OrphieMagus, Soldier0Anby)', () => {
+    const manato = resolveKit('Manato', null, MAX_PROGRESS, DEFAULT_KIT_OPTIONS)
+    const manatoRows = applyRowLines<ComboRow>(
+      [
+        { id: 'a', label: 'Assistência', kind: 'sheer', damageType: 'assist', attribute: 'agent', scaling: 'atk', multiplier: 100, count: 1 },
+        { id: 'u', label: 'Ult', kind: 'sheer', damageType: 'ult', attribute: 'agent', scaling: 'atk', multiplier: 100, count: 1 },
+      ],
+      manato.rowLines,
+    )
+    expect(manatoRows[0].critDmg).toBeCloseTo(0.5, 6)
+    expect(manatoRows[1].critDmg ?? 0).toBe(0)
+
+    const yx = resolveKit('Yixuan', 'QingmingBirdcage', MAX_PROGRESS, DEFAULT_KIT_OPTIONS)
+    const yxRows = applyRowLines<ComboRow>(
+      [
+        { id: 'b', label: 'Básico', kind: 'sheer', damageType: 'basic', attribute: 'agent', scaling: 'atk', multiplier: 100, count: 1 },
+        { id: 'ex', label: 'EX', kind: 'sheer', damageType: 'exSpecial', attribute: 'agent', scaling: 'atk', multiplier: 100, count: 1 },
+        { id: 'u', label: 'Ult', kind: 'sheer', damageType: 'ult', attribute: 'agent', scaling: 'atk', multiplier: 100, count: 1 },
+      ],
+      yx.rowLines,
+    )
+    expect(yxRows[0].sheerDmg ?? 0).toBe(0)
+    expect(yxRows[1].sheerDmg).toBeCloseTo(0.2, 6)
+    expect(yxRows[2].sheerDmg).toBeCloseTo(0.2, 6)
+
+    const orphie = resolveKit('OrphieMagus', 'BellicoseBlaze', MAX_PROGRESS, {
+      ...DEFAULT_KIT_OPTIONS,
+      team: [AGENT_BY_KEY.OrphieMagus, AGENT_BY_KEY.Lighter],
+    })
+    expect(orphie.buffs.dmg_aftershock).toBeCloseTo(0.85, 6)
+    const asRows = applyRowLines<ComboRow>(
+      [
+        { id: 'as', label: 'Aftershock EX', kind: 'standard', damageType: 'exSpecial', aftershock: true, attribute: 'agent', scaling: 'atk', multiplier: 100, count: 1 },
+        { id: 'norm', label: 'EX normal', kind: 'standard', damageType: 'exSpecial', attribute: 'agent', scaling: 'atk', multiplier: 100, count: 1 },
+      ],
+      orphie.rowLines,
+    )
+    expect(asRows[0].defIgn).toBeGreaterThan(0.25)
+    expect(asRows[1].defIgn ?? 0).toBe(0)
+  })
+
+  it('Lighter: Elation não soma Gelo + Fogo em dobro (máx. +75% para Ellen/Evelyn e 0 para Jane)', () => {
+    const lighter = AGENT_BY_KEY.Lighter
+    const ellen = AGENT_BY_KEY.Ellen
+    const jane = AGENT_BY_KEY.Jane
+    const tmIce = resolveTeammateKit(lighter, null, MAX_PROGRESS, ellen, (s) => (s === 'final.impact' ? 370 : 0), { ...DEFAULT_KIT_OPTIONS, team: [ellen, lighter] })
+    const iceBuffs = tmIce.lines.filter((l) => l.on && !l.ignored && (l.stat === 'dmg_ice' || l.stat === 'dmg_'))
+    expect(iceBuffs.reduce((a, l) => a + (l.value ?? 0), 0)).toBeCloseTo(0.75, 6)
+
+    const tmPhys = resolveTeammateKit(lighter, null, MAX_PROGRESS, jane, (s) => (s === 'final.impact' ? 370 : 0), { ...DEFAULT_KIT_OPTIONS, team: [jane, lighter] })
+    expect(tmPhys.lines.filter((l) => l.on && !l.ignored && l.stat?.startsWith('dmg_'))).toHaveLength(0)
+
+    const selfConvs = resolveKit('Lighter', null, MAX_PROGRESS, { ...DEFAULT_KIT_OPTIONS, team: [ellen, lighter] }).conversions.filter((c) => c.target === 'dmg_')
+    expect(selfConvs).toHaveLength(1)
+  })
+
+  it('Orphie & Magus, Seed, Soldier 0 - Anby e Vivian funcionam corretamente como colegas de time', () => {
+    const ellen = AGENT_BY_KEY.Ellen
+    const orphie = AGENT_BY_KEY.OrphieMagus
+    const tmLow = resolveTeammateKit(orphie, null, MAX_PROGRESS, ellen, (s) => (s === 'initial.enerRegen' ? 1.6 : 0), { ...DEFAULT_KIT_OPTIONS, team: [ellen, orphie] })
+    const tmHigh = resolveTeammateKit(orphie, null, MAX_PROGRESS, ellen, (s) => (s === 'initial.enerRegen' ? 3.7 : 0), { ...DEFAULT_KIT_OPTIONS, team: [ellen, orphie] })
+    expect(tmLow.lines.find((l) => l.on && l.stat === 'c_atk')?.value).toBeCloseTo(280, 6)
+    expect(tmHigh.lines.find((l) => l.on && l.stat === 'c_atk')?.value).toBeCloseTo(700, 6)
+
+    const seed = AGENT_BY_KEY.Seed
+    const tmSeed = resolveTeammateKit(seed, null, MAX_PROGRESS, ellen, () => 2500, { ...DEFAULT_KIT_OPTIONS, team: [ellen, seed] })
+    expect(tmSeed.lines.find((l) => l.on && l.stat === 'c_atk')?.value).toBeCloseTo(1000, 6)
+    expect(tmSeed.lines.find((l) => l.on && l.stat === 'c_crit_dmg_')?.value).toBeCloseTo(0.3, 6)
+
+    const s0 = AGENT_BY_KEY.Soldier0Anby
+    const tmS0 = resolveTeammateKit(s0, null, MAX_PROGRESS, orphie, (s) => (s === 'initial.crit_dmg_' ? 2.0 : 0), { ...DEFAULT_KIT_OPTIONS, team: [orphie, s0, AGENT_BY_KEY.AstraYao] })
+    const asCd = tmS0.lines.find((l) => l.on && l.row?.field === 'critDmg' && l.row.match.aftershock)
+    expect(asCd?.row?.value).toBeCloseTo(0.7, 6) // 35% de 200%, sem dobrar para 140%
+
+    const vivian = AGENT_BY_KEY.Vivian
+    const jane = AGENT_BY_KEY.Jane
+    const tmVivJane = resolveTeammateKit(vivian, null, MAX_PROGRESS, jane, (s) => (s === 'final.anomProf' ? 400 : 0), { ...DEFAULT_KIT_OPTIONS, team: [jane, vivian] })
+    const abloom = tmVivJane.lines.find((l) => l.on && l.extraRow)
+    expect(abloom?.extraRow?.abloom).toBe(true)
+    expect(abloom?.extraRow?.multiplier).toBeCloseTo(713 * (0.0075 / 10) * 400, 4)
+    const tmVivEllen = resolveTeammateKit(vivian, null, MAX_PROGRESS, ellen, () => 400, { ...DEFAULT_KIT_OPTIONS, team: [ellen, vivian] })
+    expect(tmVivEllen.lines.find((l) => l.on && l.extraRow)).toBeUndefined()
+  })
+
+  it('Evelyn, Timeweaver, Miyabi e Soldier 0 - Anby convertem limiares e stats dinâmicos em vez de travar em nominal', () => {
+    const evLow = finalsWith('Evelyn', { crit_: 0.2 }) // base 5% + núcleo 14.4% + 25% Binding Seal + 20% = 64.4% < 80%
+    const evHigh = finalsWith('Evelyn', { crit_: 0.5 }) // >= 80%
+    const evKit = resolveKit('Evelyn', null, MAX_PROGRESS, { ...DEFAULT_KIT_OPTIONS, team: [AGENT_BY_KEY.Evelyn, AGENT_BY_KEY.Lighter] })
+    expect(evKit.rowLines.find((l) => l.row?.match.chainAndUlt && l.row.field === 'bonus')?.row?.value).toBeCloseTo(0.3, 6)
+    const evConv = compileConversions(evKit.conversions)
+    const fLow = new Float64Array(FINAL_COUNT)
+    const fHigh = new Float64Array(FINAL_COUNT)
+    computeFinals(evLow.v, evLow.base, false, fLow, evConv)
+    computeFinals(evHigh.v, evHigh.base, false, fHigh, evConv)
+    expect(fLow[F.chainUltMult]).toBe(0)
+    expect(fHigh[F.chainUltMult]).toBeCloseTo(0.25, 6)
+
+    const twKit = resolveKit('Yanagi', 'Timeweaver', MAX_PROGRESS, DEFAULT_KIT_OPTIONS)
+    const twConv = compileConversions(twKit.conversions)
+    const { base: yBase, constants: yConst } = agentBase(AGENT_BY_KEY.Yanagi, WENGINES.find((w) => w.key === 'Timeweaver') ?? null)
+    const yLow = Float64Array.from(yConst)
+    const yHigh = Float64Array.from(yConst)
+    yHigh[IDX.anomProf] += 300
+    const fyLow = new Float64Array(FINAL_COUNT)
+    const fyHigh = new Float64Array(FINAL_COUNT)
+    computeFinals(yLow, yBase, false, fyLow, twConv)
+    computeFinals(yHigh, yBase, false, fyHigh, twConv)
+    expect(fyLow[F.buffDisorder]).toBe(0)
+    expect(fyHigh[F.buffDisorder]).toBeCloseTo(0.25, 6)
+
+    const mLow = finalsWith('Miyabi', { crit_: 0.1 }) // base + núcleo + 10% < 80%
+    const mMid = finalsWith('Miyabi', { crit_: 0.3 }) // +20% Taxa Crít. -> +20% acúmulo
+    const mCap = finalsWith('Miyabi', { crit_: 0.85 }) // >= 80% -> +80% buildup cap
+    expect(mMid.f[F.anomBuildup] - mLow.f[F.anomBuildup]).toBeCloseTo(0.2, 6)
+    expect(mCap.f[F.anomBuildup]).toBeCloseTo(0.8, 6)
+
+    const s0Low = finalsWith('Soldier0Anby', {})
+    const s0High = finalsWith('Soldier0Anby', { crit_dmg_: 1.0 })
+    expect(s0High.f[F.aftershockCritDmg] - s0Low.f[F.aftershockCritDmg]).toBeCloseTo(0.35, 6)
   })
 })
