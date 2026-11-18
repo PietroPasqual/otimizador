@@ -1713,3 +1713,67 @@ body[data-game='silver-palace']::after {
   margin-left: auto;
   margin-right: auto;
 }
+
+/* ---------- páginas internas no eixo central, como o resto do palácio */
+
+/* guia: a coluna de leitura no meio da página, não encostada à esquerda */
+.pal-guide {
+  margin-left: auto;
+  margin-right: auto;
+}
+
+/* filtros da lista: cada grupo com o rótulo em itálico dourado em cima e as opções centradas embaixo */
+.pal-filters {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 22px 44px;
+  max-width: 980px;
+  margin: 32px auto 0;
+  padding: 22px 16px;
+  border-block: 3px double rgb(169 175 230 / 0.2);
+}
+
+.pal-filter {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 10px;
+}
+
+.pal-filter > span,
+.pal-filter > label {
+  color: var(--pal-gilt);
+  font: italic 500 14px/1 var(--pal-serif);
+  letter-spacing: 0.06em;
+}
+
+.pal-filter > div {
+  justify-content: center;
+}
+
+.pal-filter:first-child {
+  flex-basis: 100%;
+}
+
+.pal-filter .pal-search {
+  width: min(100%, 420px);
+  text-align: center;
+}
+
+.pal-count {
+  text-align: center;
+  font: italic 400 14px/1 var(--pal-serif);
+}
+
+.pal-count::before,
+.pal-count::after {
+  content: '·';
+  margin: 0 10px;
+  color: var(--pal-gilt);
+}
+
+/* a busca ocupa a largura do grupo (o campo fica dentro de uma caixa que, centrada, encolheria) */
+.pal-filter:first-child > div {
+  width: 100%;
+}
