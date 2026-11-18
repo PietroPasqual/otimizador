@@ -6,10 +6,11 @@ import { disorderRow } from '../games/zzz/anomaly'
 import { AGENT_BY_KEY } from '../games/zzz/data'
 import { defaultRows } from '../games/zzz/defaults'
 import { ENERGY_ROTATION_DEFAULT, energyModel } from '../games/zzz/energy'
+import { accountProgress } from '../games/zzz/level'
 import { dazeBasicPerImpact, dazePerImpact, type StunModel } from '../games/zzz/stun'
 import type { StatKey } from '../games/zzz/layout'
 import { describeDiscs, discAllowed, prepareZzz, type ZzzOptimizeInput, type ZzzPrepared } from '../games/zzz/problem'
-import { type BuffLine, computeTeammate, equippedDiscs, sumBuffs, teamBuffs, type TeammateInfo, type TeammateKitView } from '../games/zzz/team'
+import { type BuffLine, computeTeammate, equippedDiscs, sumBuffs, teamBuffs, type TeammateConfig, type TeammateInfo, type TeammateKitView } from '../games/zzz/team'
 import { applyRowLines, resolveKit } from '../games/zzz/kit'
 import type { ComboRow, Disc } from '../games/zzz/types'
 import { DISC_SETS } from '../games/zzz/sets'
@@ -28,6 +29,9 @@ export interface TeamContext {
   views: TeammateKitView[]
 }
 
+const teammateProgressFor = (state: AppState, t: TeammateConfig) =>
+  t.agentKey ? (state.progressByAgent[t.agentKey] ?? (t.mindscape !== undefined || t.refine !== undefined ? accountProgress(t.mindscape ?? 0, t.refine ?? 1) : undefined)) : undefined
+
 export function teamContext(state: AppState): TeamContext {
   const main = AGENT_BY_KEY[state.agentKey]
   if (state.mode !== 'team' || !main) {
@@ -40,7 +44,7 @@ export function teamContext(state: AppState): TeamContext {
   const infos = state.teammates
     .filter((t) => t.agentKey && t.agentKey !== state.agentKey)
     .map((t) =>
-      computeTeammate(t, state.discs, t.agentKey ? state.progressByAgent[t.agentKey] : undefined, {
+      computeTeammate(t, state.discs, teammateProgressFor(state, t), {
         setControls: state.setControls,
         disabled: state.kitDisabled,
         condValues: state.condValues,
@@ -50,10 +54,18 @@ export function teamContext(state: AppState): TeamContext {
     )
     .filter((x): x is TeammateInfo => !!x)
   const wengineByAgent = Object.fromEntries(state.teammates.filter((t) => t.agentKey).map((t) => [t.agentKey!, t.wengineKey]))
+  const progressByAgent = {
+    ...state.progressByAgent,
+    ...Object.fromEntries(
+      state.teammates
+        .map((t) => [t.agentKey, teammateProgressFor(state, t)] as const)
+        .filter((e): e is [string, NonNullable<ReturnType<typeof teammateProgressFor>>] => !!e[0] && !!e[1]),
+    ),
+  }
   const { lines, providedSets, views } = teamBuffs(main, infos, state.setControls, state.kitControls, state.enemy.stunned, {
     disabled: state.kitDisabled,
     condValues: state.condValues,
-    progressByAgent: state.progressByAgent,
+    progressByAgent,
     wengineByAgent,
   })
   return { infos, lines: [...lines, ...manualLines(state)], providedSets, views }
@@ -88,6 +100,7 @@ export function searchFilters(state: AppState): ZzzOptimizeInput['filters'] {
     minLevel: f.minLevel,
     onlyS: f.onlyS,
     reserved,
+    lockedAgents: f.lockedAgents ?? [],
     allowEquippedByOthers: f.allowEquippedByOthers,
     includeNoFour: f.includeNoFour && !f.setFour,
     constraints: f.constraints,

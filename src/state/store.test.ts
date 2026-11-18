@@ -157,3 +157,54 @@ describe('equipar discos no site', () => {
     expect(out.find((d) => d.id === 'a2')).toBe(discs[4])
   })
 })
+
+describe('reimportação na mesma conta e sincronização Avaliar ↔ Otimizar', () => {
+  beforeEach(() => {
+    useStore.setState({
+      discs: [],
+      profile: null,
+      wengineByAgent: {},
+      progressByAgent: {},
+      userEdits: { progress: {}, wengine: {} },
+      benchByAgent: {},
+      teammatePresets: {},
+      mode: 'solo',
+      view: 'builds',
+    })
+  })
+
+  it('limpa discos antigos de agente da vitrine que voltou sem discos e preserva a aba atual na mesma conta', () => {
+    useStore.getState().importProfile(
+      imp({
+        uid: '1500000010',
+        discs: [disc('enka_1', 'Ellen', '1'), disc('enka_2', 'Soukaku', '1')],
+        agents: ['Ellen', 'Soukaku'],
+      }),
+    )
+    useStore.getState().setView('optimizer')
+    // Soukaku continua na vitrine, mas agora sem nenhum disco equipado no jogo
+    useStore.getState().importProfile(
+      imp({
+        uid: '1500000010',
+        discs: [disc('enka_1', 'Ellen', '1')],
+        agents: ['Ellen', 'Soukaku'],
+      }),
+    )
+    const s = useStore.getState()
+    expect(s.discs.find((d) => d.id === 'enka_2')?.location).toBe('')
+    expect(s.view).toBe('optimizer')
+  })
+
+  it('syncTeamFromBench copia o time da Avaliação para o Otimizador com colegas equipados e presets', async () => {
+    const { syncTeamFromBench } = await import('../app/benchmark')
+    const lighterDiscs = (['1', '2', '3', '4', '5', '6'] as const).map((s) => disc(`l_${s}`, 'Lighter', s))
+    useStore.setState({ discs: lighterDiscs })
+    useStore.getState().updateBenchTeammate('Ellen', 1, { agentKey: 'AstraYao', mindscape: 2, refine: 3 })
+    syncTeamFromBench('Ellen')
+    const s = useStore.getState()
+    expect(s.mode).toBe('team')
+    expect(s.teammates[0].agentKey).toBe('Lighter')
+    expect(s.teammates[0].source).toBe('equipped')
+    expect(s.teammates[1]).toMatchObject({ agentKey: 'AstraYao', source: 'manual', mindscape: 2, refine: 3 })
+  })
+})

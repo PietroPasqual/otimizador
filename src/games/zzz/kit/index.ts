@@ -451,7 +451,7 @@ function runSheet(run: SheetRun, source: KitLine['source'], lines: KitLine[], co
   const used = new Set<string>()
   for (const b of run.sheet.buffs) {
     if (b.perHit || !scopes.includes(b.scope)) continue
-    const mapped = mapBuff(b, run.recipient)
+    const mapped = mapBuff(b, run.recipient, run.role)
     const key = `${run.holder.key}|${run.sheetKey}|${b.name}`
     const on = !run.opts.disabled[key]
     condsIn(b.value, used)

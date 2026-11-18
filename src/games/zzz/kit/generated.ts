@@ -152,7 +152,7 @@ const IGNORED: Record<string, string> = {
   heal_: 'cura',
 }
 
-export function mapBuff(b: RawBuff, recipient: AgentData): Mapped {
+export function mapBuff(b: RawBuff, recipient: AgentData, role: 'self' | 'teammate' = 'self'): Mapped {
   const [root, q, third] = b.path
   const attr = third && ATTRS.has(third) ? third : null
   const dt = b.dmgType ?? b.skillType ?? null
@@ -232,8 +232,11 @@ export function mapBuff(b: RawBuff, recipient: AgentData): Mapped {
       return typed('resIgn_', 'resIgn')
     case 'common_dmg_':
     case 'dmg_': {
+      if (attr && !dt) {
+        if (role === 'teammate' && otherAttr) return { kind: 'ignore', reason: 'outro atributo' }
+        return { kind: 'stat', key: `dmg_${attr}` as StatKey }
+      }
       if (otherAttr) return { kind: 'ignore', reason: 'outro atributo' }
-      if (attr && !dt) return { kind: 'stat', key: `dmg_${attr}` as StatKey }
       if (dt && TYPE_DMG_KEY[dt]) return { kind: 'stat', key: TYPE_DMG_KEY[dt] }
       if (dt) {
         const m = rowMatchFor(dt)

@@ -1,8 +1,8 @@
-import { type ChangeEvent, type FormEvent, useRef, useState } from 'react'
+import { type ChangeEvent, type FormEvent, useEffect, useRef, useState } from 'react'
 import { AGENT_BY_KEY } from '../games/zzz/data'
 import { SET_BY_KEY } from '../games/zzz/sets'
 import { EnkaError, fetchEnka, isValidUid } from '../games/zzz/enka'
-import { dedupeSlots, exportInventory, mergeDiscs, parseInventory } from '../games/zzz/inventoryFile'
+import { dedupeSlots, exportInventory, mergeDiscs, parseInventory, preserveVerified } from '../games/zzz/inventoryFile'
 import { isNewAccount, useStore } from '../state/store'
 import { fmtInt } from './format'
 import { toast } from './Toaster'
@@ -16,6 +16,9 @@ export function Inventory() {
   const clearUserEdits = useStore((s) => s.clearUserEdits)
   const hasEdits = Object.keys(userEdits.progress).length + Object.keys(userEdits.wengine).length > 0
   const [uid, setUid] = useState(profile?.uid ?? '')
+  useEffect(() => {
+    setUid(profile?.uid ?? '')
+  }, [profile?.uid])
   const [loadingUid, setLoadingUid] = useState(false)
   const [confirmClear, setConfirmClear] = useState(false)
   const [message, setMessageState] = useState<{ kind: 'ok' | 'error'; text: string } | null>(null)
@@ -52,14 +55,32 @@ export function Inventory() {
       const who = res.nickname ? `${res.nickname}: ` : ''
       const names = res.agents.map((k) => AGENT_BY_KEY[k]?.name ?? k).join(', ')
       const noDiscs = res.agents.filter((k) => !withDiscs.has(k))
-      setMessage({
-        kind: 'ok',
-        text: `${newAccount && before.discs.length ? 'Conta nova: os dados anteriores foram substituídos. ' : ''}${who}${res.agents.length} ${res.agents.length === 1 ? 'agente' : 'agentes'} da vitrine (${names}), ${res.discs.length} discos.${
-          noDiscs.length ? ` Sem discos na vitrine: ${noDiscs.map((k) => AGENT_BY_KEY[k]?.name ?? k).join(', ')}.` : ''
-        }${kept.length ? ` Mantive as suas edições (mindscape, refino ou W-Engine) de: ${kept.map((k) => AGENT_BY_KEY[k]?.name ?? k).join(', ')}.` : ''}${
-          res.warnings.length ? ` Avisos: ${res.warnings.join('; ')}.` : ''
-        }`,
-      })
+      const text = `${newAccount && before.discs.length ? 'Conta nova: os dados anteriores foram substituídos. ' : ''}${who}${res.agents.length} ${res.agents.length === 1 ? 'agente' : 'agentes'} da vitrine (${names}), ${res.discs.length} discos.${
+        noDiscs.length ? ` Sem discos na vitrine: ${noDiscs.map((k) => AGENT_BY_KEY[k]?.name ?? k).join(', ')}.` : ''
+      }${kept.length ? ` Mantive as suas edições (mindscape, refino ou W-Engine) de: ${kept.map((k) => AGENT_BY_KEY[k]?.name ?? k).join(', ')}.` : ''}${
+        res.warnings.length ? ` Avisos: ${res.warnings.join('; ')}.` : ''
+      }`
+      setMessageState({ kind: 'ok', text })
+      toast(
+        'ok',
+        text,
+        before.discs.length || before.profile
+          ? {
+              label: 'Desfazer',
+              run: () =>
+                useStore.setState({
+                  discs: before.discs,
+                  wengineByAgent: before.wengineByAgent,
+                  progressByAgent: before.progressByAgent,
+                  profile: before.profile,
+                  userEdits: before.userEdits,
+                  agentKey: before.agentKey,
+                  wengineKey: before.wengineKey,
+                  view: before.view,
+                }),
+            }
+          : undefined,
+      )
     } catch (err) {
       setMessage({ kind: 'error', text: err instanceof EnkaError ? err.message : 'Não deu para buscar esse UID agora. Tente de novo em alguns minutos.' })
     } finally {
@@ -86,11 +107,51 @@ export function Inventory() {
     if (file.size > 20 * 1024 * 1024) return setMessage({ kind: 'error', text: 'Arquivo grande demais (máximo 20 MB).' })
     const parsed = parseInventory(await file.text())
     if (!parsed.discs.length) return setMessage({ kind: 'error', text: `Nenhum disco válido no arquivo. ${parsed.errors.join(' ')}` })
-    const before = useStore.getState().discs
+    const beforeState = useStore.getState()
+    const before = beforeState.discs
     const incoming = dedupeSlots(parsed.discs)
-    setDiscs(fileMode === 'merge' ? mergeDiscs(before, incoming) : incoming)
+    const nextDiscs = fileMode === 'merge' ? mergeDiscs(before, incoming) : preserveVerified(before, incoming)
+    const nextWengines =
+      fileMode === 'merge'
+        ? parsed.wengineByAgent
+          ? {
+              ...beforeState.wengineByAgent,
+              ...Object.fromEntries(Object.entries(parsed.wengineByAgent).filter(([k]) => !beforeState.userEdits.wengine[k])),
+            }
+          : beforeState.wengineByAgent
+        : (parsed.wengineByAgent ?? beforeState.wengineByAgent)
+    const nextProgress =
+      fileMode === 'merge'
+        ? parsed.progressByAgent
+          ? {
+              ...beforeState.progressByAgent,
+              ...Object.fromEntries(Object.entries(parsed.progressByAgent).filter(([k]) => !beforeState.userEdits.progress[k])),
+            }
+          : beforeState.progressByAgent
+        : (parsed.progressByAgent ?? beforeState.progressByAgent)
+    useStore.setState({
+      discs: nextDiscs,
+      wengineByAgent: nextWengines,
+      progressByAgent: nextProgress,
+      wengineKey: nextWengines[beforeState.agentKey] ?? beforeState.wengineKey,
+    })
     const skipped = parsed.skipped ? ` ${parsed.skipped} ${parsed.skipped === 1 ? 'disco recusado' : 'discos recusados'}: ${parsed.errors.join('; ')}.` : ''
-    toast('ok', `${fileMode === 'merge' ? 'Mesclei' : 'Substituí o inventário por'} ${fmtInt(incoming.length)} ${incoming.length === 1 ? 'disco' : 'discos'} do arquivo.${skipped}`, { label: 'Desfazer', run: () => setDiscs(before) })
+    toast(
+      'ok',
+      `${fileMode === 'merge' ? 'Mesclei' : 'Substituí o inventário por'} ${fmtInt(incoming.length)} ${incoming.length === 1 ? 'disco' : 'discos'} do arquivo.${skipped}`,
+      {
+        label: 'Desfazer',
+        run: () =>
+          useStore.setState({
+            discs: beforeState.discs,
+            wengineByAgent: beforeState.wengineByAgent,
+            progressByAgent: beforeState.progressByAgent,
+            profile: beforeState.profile,
+            userEdits: beforeState.userEdits,
+            wengineKey: beforeState.wengineKey,
+          }),
+      },
+    )
     setMessageState({ kind: 'ok', text: `Arquivo: ${fmtInt(incoming.length)} ${incoming.length === 1 ? 'disco' : 'discos'} ${fileMode === 'merge' ? 'mesclados' : 'no lugar do inventário'}.${skipped}` })
   }
 

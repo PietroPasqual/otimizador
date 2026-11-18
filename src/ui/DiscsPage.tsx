@@ -15,6 +15,7 @@ import { equipWithUndo } from './equip'
 
 type SortKey = 'now' | 'max' | 'level' | 'set' | 'slot' | 'main' | 'owner' | DiscSubKey
 type Owner = 'all' | 'free' | 'equipped'
+type LockFilter = 'all' | 'locked' | 'unlocked'
 
 const PAGE = 50
 const SHORT: Record<DiscSubKey, string> = {
@@ -39,6 +40,7 @@ interface Prefs {
   slot: string
   main: string
   owner: Owner
+  locked: LockFilter
   maxed: boolean
   /** Discos 4, 5 e 6 só com as mains recomendadas para o agente. */
   guide: boolean
@@ -60,7 +62,7 @@ const loadPrefs = (): Partial<Prefs> => {
  * Os outros filtros voltam ao padrão para nada ficar escondido sem a pessoa saber.
  */
 export function openDiscsFor(agentKey: string, slot: string) {
-  const next: Partial<Prefs> = { ...loadPrefs(), agent: agentKey, slot, main: '', set: '', owner: 'all', maxed: false, sort: 'now', desc: true }
+  const next: Partial<Prefs> = { ...loadPrefs(), agent: agentKey, slot, main: '', set: '', owner: 'all', locked: 'all', maxed: false, guide: false, sort: 'now', desc: true }
   try {
     localStorage.setItem(PREFS_KEY, JSON.stringify(next))
   } catch {
@@ -105,7 +107,7 @@ export function DiscsPage() {
   const storeAgent = useStore((s) => s.agentKey)
   const setAgent = useStore((s) => s.setAgent)
   const setView = useStore((s) => s.setView)
-  const [prefs, setPrefs] = useState<Prefs>(() => ({ agent: null, set: '', slot: '', main: '', owner: 'all', maxed: false, guide: true, sort: 'now', desc: true, ...loadPrefs() }))
+  const [prefs, setPrefs] = useState<Prefs>(() => ({ agent: null, set: '', slot: '', main: '', owner: 'all', locked: 'all', maxed: false, guide: true, sort: 'now', desc: true, ...loadPrefs() }))
   const [page, setPage] = useState(0)
   const [selected, setSelected] = useState<string | null>(null)
   // no celular os filtros além de agente e slot ficam recolhidos
@@ -149,6 +151,7 @@ export function DiscsPage() {
         (!prefs.slot || d.slotKey === prefs.slot) &&
         (!prefs.main || d.mainStatKey === prefs.main) &&
         (prefs.owner === 'all' || (prefs.owner === 'free' ? !d.location : !!d.location)) &&
+        (prefs.locked === 'all' || (prefs.locked === 'locked' ? !!d.lock : !d.lock)) &&
         (!prefs.maxed || d.level >= DISC_MAX_LEVEL[d.rarity]) &&
         (!prefs.guide || pots.get(d.id)?.mainOk !== false),
     )
@@ -182,7 +185,7 @@ export function DiscsPage() {
   }, [discs, prefs, pots])
 
   const hiddenByGuide = useMemo(() => (prefs.guide ? discs.filter((d) => pots.get(d.id)?.mainOk === false).length : 0), [discs, pots, prefs.guide])
-  const activeFilters = [prefs.set, prefs.main, prefs.owner !== 'all', prefs.maxed].filter(Boolean).length
+  const activeFilters = [prefs.set, prefs.main, prefs.owner !== 'all', prefs.locked !== 'all', prefs.maxed].filter(Boolean).length
   const pages = Math.max(1, Math.ceil(rows.length / PAGE))
   const cur = Math.min(page, pages - 1)
   const shown = rows.slice(cur * PAGE, cur * PAGE + PAGE)
@@ -272,6 +275,22 @@ export function DiscsPage() {
               ] as const
             ).map(([k, l]) => (
               <button key={k} aria-pressed={prefs.owner === k} onClick={() => update({ owner: k })}>
+                {l}
+              </button>
+            ))}
+          </div>
+        </div>
+        <div className="field dsec">
+          <span>Cadeado</span>
+          <div className="segmented" role="group" aria-label="Cadeado no jogo">
+            {(
+              [
+                ['all', 'Todos'],
+                ['locked', 'Travados'],
+                ['unlocked', 'Soltos'],
+              ] as const
+            ).map(([k, l]) => (
+              <button key={k} aria-pressed={prefs.locked === k} onClick={() => update({ locked: k })}>
                 {l}
               </button>
             ))}
@@ -430,6 +449,13 @@ export function DiscsPage() {
                       <span className={`dlvl r-${d.rarity}${d.level < DISC_MAX_LEVEL[d.rarity] ? ' under' : ''}`}>
                         {d.rarity} +{d.level}
                       </span>
+                      {d.lock && (
+                        <span className="dlock" title="Travado no jogo" aria-label="Travado no jogo">
+                          <svg viewBox="0 0 16 16" width="12" height="12" aria-hidden>
+                            <path d="M5 7V5a3 3 0 0 1 6 0v2h1a1 1 0 0 1 1 1v6a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V8a1 1 0 0 1 1-1h1zm2 0h2V5a1 1 0 0 0-2 0v2z" fill="currentColor" />
+                          </svg>
+                        </span>
+                      )}
                     </td>
                     <td className="c-main">
                       <span className="dmain-cell">

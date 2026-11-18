@@ -1,5 +1,6 @@
 import { type ReactNode, useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { equippedAgents } from './app/evaluate'
+import { syncTeamFromBench } from './app/benchmark'
 import { optimize, type OptimizeOutcome, searchSize } from './app/optimize'
 import type { SearchProgress } from './core/types'
 import { profilePicture } from './games/zzz/assets'
@@ -153,6 +154,7 @@ export function App() {
   const [running, setRunning] = useState(false)
   const [progress, setProgress] = useState<SearchProgress | null>(null)
   const [outcome, setOutcome] = useState<OptimizeOutcome | null>(null)
+  const [runId, setRunId] = useState(0)
   const [error, setError] = useState<string | null>(null)
   const abortRef = useRef<AbortController | null>(null)
   const topbarRef = useRef<HTMLElement>(null)
@@ -243,6 +245,7 @@ export function App() {
       if (timer) clearTimeout(timer)
       flush()
       setOutcome(result)
+      setRunId((n) => n + 1)
       // resultado novo: volta o painel ao topo e, quando ele fica abaixo da configuração (uma coluna), rola até ele
       requestAnimationFrame(() => {
         const el = document.getElementById('ch-results')
@@ -412,7 +415,12 @@ export function App() {
         </div>
       {view === 'builds' ? (
         <div className="view" key="builds">
-          <BuildsPage onOptimize={() => setView('optimizer')} />
+          <BuildsPage
+            onOptimize={() => {
+              syncTeamFromBench()
+              setView('optimizer')
+            }}
+          />
         </div>
       ) : view === 'discs' ? (
         <div className="view" key="discs">
@@ -468,7 +476,7 @@ export function App() {
                 </div>
               )}
               {outcome ? (
-                <Results key={outcome.elapsedMs} outcome={outcome} />
+                <Results key={runId} outcome={outcome} />
               ) : (
                 <EmptyState
                   discCount={discCount}
@@ -646,10 +654,12 @@ function PanelSummary({ id }: { id: 'team' | 'combo' | 'enemy' | 'filters' }) {
     if (id === 'filters') {
       const f = s.filters
       const mains = Object.values(f.mains).filter((m) => m && m.length).length
+      const locked = f.allowEquippedByOthers ? (f.lockedAgents?.length ?? 0) : 0
       return [
         f.setFour ? `4p ${SET_BY_KEY[f.setFour]?.name ?? f.setFour}` : 'todos os 4p',
         mains ? `${mains} ${mains === 1 ? 'main filtrada' : 'mains filtradas'}` : null,
         f.constraints.length ? `${f.constraints.length} ${f.constraints.length === 1 ? 'mínimo' : 'mínimos'}` : null,
+        locked ? `${locked} ${locked === 1 ? 'protegido' : 'protegidos'}` : null,
       ]
         .filter(Boolean)
         .join(' · ')

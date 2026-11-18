@@ -1,3 +1,5 @@
+import { useMemo } from 'react'
+import { equippedAgents } from '../app/evaluate'
 import { MAIN_LABELS, SLOT_MAIN_KEYS } from '../games/zzz/discs'
 import { AGENT_BY_KEY, ATTRIBUTE_LABELS } from '../games/zzz/data'
 import { DISC_SETS, SET_BY_KEY, type SetControl } from '../games/zzz/sets'
@@ -53,8 +55,13 @@ function SetControls({ controls }: { controls: SetControl[] }) {
 export function FiltersPanel() {
   const f = useStore((s) => s.filters)
   const setFilters = useStore((s) => s.setFilters)
-  const agent = AGENT_BY_KEY[useStore((s) => s.agentKey)]
+  const agentKey = useStore((s) => s.agentKey)
+  const discs = useStore((s) => s.discs)
+  const agent = AGENT_BY_KEY[agentKey]
   const four = f.setFour ? SET_BY_KEY[f.setFour] : null
+  const otherOwners = useMemo(() => equippedAgents(discs).filter((k) => k !== agentKey), [discs, agentKey])
+  const lockedAgents = f.lockedAgents ?? []
+  const activeLocked = otherOwners.filter((k) => lockedAgents.includes(k))
 
   const toggleMain = (slot: '4' | '5' | '6', key: DiscMainKey) => {
     const cur = f.mains[slot] ?? []
@@ -148,7 +155,7 @@ export function FiltersPanel() {
       <div className="field" style={{ marginTop: 12 }}>
         <span>Mínimos de stat final</span>
         {f.constraints.map((c, i) => (
-          <div className="grid-2" key={i} style={{ alignItems: 'end' }}>
+          <div className="grid-2" key={`${c.stat}-${i}`} style={{ alignItems: 'end' }}>
             <label className="field">
               <span className="sr-only">Stat</span>
               <select value={c.stat} onChange={(e) => setFilters({ constraints: f.constraints.map((x, j) => (j === i ? { ...x, stat: e.target.value as FinalStat } : x)) })}>
@@ -191,7 +198,7 @@ export function FiltersPanel() {
               <option value={15}>+15</option>
             </select>
           </label>
-          <NumberField label="Quantos resultados" value={f.topK} onChange={(v) => setFilters({ topK: Math.max(1, Math.min(200, Math.round(v))) })} />
+          <NumberField label="Quantos resultados" value={f.topK} min={1} max={200} onChange={(v) => setFilters({ topK: Math.max(1, Math.min(200, Math.round(v))) })} />
         </div>
         <label className="check" style={{ marginTop: 8 }}>
           <input type="checkbox" checked={f.onlyS} onChange={(e) => setFilters({ onlyS: e.target.checked })} />
@@ -201,6 +208,32 @@ export function FiltersPanel() {
           <input type="checkbox" checked={f.allowEquippedByOthers} onChange={(e) => setFilters({ allowEquippedByOthers: e.target.checked })} />
           <span>Permitir discos equipados em outros agentes</span>
         </label>
+        {f.allowEquippedByOthers && otherOwners.length > 0 && (
+          <div className="field" style={{ marginTop: 8 }}>
+            <span>
+              Proteger builds de{' '}
+              {activeLocked.length ? `(${activeLocked.length} ${activeLocked.length === 1 ? 'protegido' : 'protegidos'})` : '(nenhum: todos liberados)'}
+            </span>
+            <div className="chips">
+              {otherOwners.map((k) => {
+                const locked = lockedAgents.includes(k)
+                const name = AGENT_BY_KEY[k]?.name ?? k
+                return (
+                  <button
+                    key={k}
+                    type="button"
+                    className="chip"
+                    aria-pressed={locked}
+                    title={locked ? `Discos de ${name} ficam fora da busca` : `Clique para não mexer nos discos de ${name}`}
+                    onClick={() => setFilters({ lockedAgents: locked ? lockedAgents.filter((x) => x !== k) : [...lockedAgents, k] })}
+                  >
+                    {name}
+                  </button>
+                )
+              })}
+            </div>
+          </div>
+        )}
         <label className="check" style={{ marginTop: 8 }}>
           <input type="checkbox" checked={f.fast} onChange={(e) => setFilters({ fast: e.target.checked })} />
           <span>Busca rápida: considera só os 60 melhores discos de cada slot (aproximada, para inventários grandes)</span>

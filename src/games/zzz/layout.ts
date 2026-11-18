@@ -109,6 +109,7 @@ export const DISC_STAT_TO_KEY: Record<string, StatKey> = {
   electric_dmg_: 'dmg_electric',
   ether_dmg_: 'dmg_ether',
   wind_dmg_: 'dmg_wind',
+  lumiflux_dmg_: 'dmg_lumiflux',
 }
 
 export const STAT_LABELS: Record<StatKey, string> = {

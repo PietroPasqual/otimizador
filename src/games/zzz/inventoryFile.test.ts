@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest'
-import { dedupeSlots, exportInventory, mergeDiscs, parseInventory } from './inventoryFile'
+import { dedupeSlots, exportInventory, mergeDiscs, parseInventory, preserveVerified } from './inventoryFile'
+import { accountProgress } from './level'
 import { isVerified } from './score'
 import { SET_BY_KEY } from './sets'
 import type { Disc } from './types'
@@ -64,18 +65,58 @@ describe('arquivo de inventário', () => {
     expect(r.skipped).toBe(10)
     expect(r.errors.length).toBe(8)
   })
-  it('JSON com id enka_* não forja verificação UID, mas mesclar backup intacto preserva verificação', () => {
+  it('JSON com id enka_* não forja verificação UID, mas mesclar/substituir backup intacto preserva verificação', () => {
     const real = (['1', '2', '3', '4', '5', '6'] as const).map((slotKey) =>
-      disc(`enka_${slotKey}`, { slotKey, mainStatKey: slotKey === '1' ? 'hp' : slotKey === '2' ? 'atk' : slotKey === '3' ? 'def' : 'atk_' }),
+      disc(`enka_${slotKey}`, { slotKey, mainStatKey: slotKey === '1' ? 'hp' : slotKey === '2' ? 'atk' : slotKey === '3' ? 'def' : 'atk_', substats: [{ key: 'pen', upgrades: 2 }] }),
     )
     expect(isVerified(real)).toBe(true)
     const fromJson = parseInventory(exportInventory(real)).discs
     expect(isVerified(fromJson)).toBe(false)
-    // mesclar backup sem alterar os stats mantém a verificação que já veio do UID
+    // mesclar ou substituir backup sem alterar os stats mantém a verificação que já veio do UID
     expect(isVerified(mergeDiscs(real, fromJson))).toBe(true)
+    expect(isVerified(preserveVerified(real, fromJson))).toBe(true)
     // editar os rolls de um disco enka_* no JSON invalida a verificação
     const edited = parseInventory(exportInventory(real.map((d, i) => (i === 0 ? { ...d, substats: [{ key: 'crit_dmg_', upgrades: 6 }] } : d)))).discs
     expect(isVerified(mergeDiscs(real, edited))).toBe(false)
+    expect(isVerified(preserveVerified(real, edited))).toBe(false)
+  })
+  it('lê arquivo no formato ZOOD/Zenless Optimizer (substats de padding vazios, location por nome, characters e wengines)', () => {
+    const zood = {
+      format: 'ZOOD',
+      version: 1,
+      discs: [
+        {
+          id: 'zood_0',
+          setKey: 'PolarMetal',
+          slotKey: '4',
+          level: 0,
+          rarity: 'S',
+          mainStatKey: 'crit_',
+          location: 'Ellen',
+          lock: true,
+          substats: [
+            { key: 'crit_dmg_', upgrades: 1 },
+            { key: 'atk_', upgrades: 1 },
+            { key: 'pen', upgrades: 1 },
+            { key: '', upgrades: 0 },
+          ],
+        },
+      ],
+      characters: [
+        { key: 'Ellen', level: 60, mindscape: 2 },
+        { key: 'Soldier 0 - Anby', level: 60, mindscape: 1 },
+      ],
+      wengines: [{ key: 'DeepSeaVisitor', level: 60, phase: 3, location: 'Ellen' }],
+    }
+    const r = parseInventory(JSON.stringify(zood))
+    expect(r.errors).toEqual([])
+    expect(r.discs).toHaveLength(1)
+    expect(r.discs[0].substats).toHaveLength(3)
+    expect(r.discs[0].location).toBe('Ellen')
+    expect(r.discs[0].lock).toBe(true)
+    expect(r.wengineByAgent).toEqual({ Ellen: 'DeepSeaVisitor' })
+    expect(r.progressByAgent?.Ellen).toEqual(accountProgress(2, 3))
+    expect(r.progressByAgent?.Soldier0Anby).toEqual(accountProgress(1, 1))
   })
   it('JSON quebrado ou sem lista dá erro, sem lançar', () => {
     expect(parseInventory('{').discs).toEqual([])

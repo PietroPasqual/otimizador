@@ -35,4 +35,16 @@ describe('tamanho da busca antes de rodar', () => {
     expect(size.perSlot['1']).toBe(0)
     expect(size.total).toBe(0)
   })
+
+  it('lockedAgents protege discos de agentes escolhidos mantendo o resto do elenco liberado', () => {
+    const others = [...new Set(inv.discs.map((d) => d.location).filter((k) => k && k !== 'Ellen'))]
+    expect(others.length).toBeGreaterThanOrEqual(2)
+    const freeAll = searchSize(base({ allowEquippedByOthers: true, lockedAgents: [] }))
+    const oneLocked = base({ allowEquippedByOthers: true, lockedAgents: [others[0]] })
+    const sizeLocked = searchSize(oneLocked)
+    const onlyOwn = searchSize(base({ allowEquippedByOthers: false }))
+    expect(sizeLocked.total).toBe(prepared(oneLocked))
+    expect(sizeLocked.total).toBeLessThan(freeAll.total)
+    expect(sizeLocked.total).toBeGreaterThan(onlyOwn.total)
+  })
 })

@@ -8280,3 +8280,22 @@ kbd {
 .wcmp td.down {
   color: var(--bad, #ff7a7a);
 }
+
+.dlock {
+  display: inline-flex;
+  align-items: center;
+  margin-left: 5px;
+  color: var(--label);
+  opacity: 0.85;
+  vertical-align: middle;
+}
+
+.rstat-mode button {
+  padding: 3px 9px;
+  font-size: 11.5px;
+}
+
+.rdetail-sub {
+  flex-basis: 100%;
+}
+

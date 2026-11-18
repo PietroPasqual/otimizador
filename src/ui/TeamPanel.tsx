@@ -1,8 +1,10 @@
 import { useMemo } from 'react'
+import { syncTeamFromBench } from '../app/benchmark'
 import { teamContext } from '../app/optimize'
 import { AGENT_BY_KEY } from '../games/zzz/data'
 import { kitFor, type TeammateStats } from '../games/zzz/kits'
 import { BUFFABLE_KEYS, PERCENT_KEYS, STAT_LABELS, type StatKey } from '../games/zzz/layout'
+import { accountProgress } from '../games/zzz/level'
 import { DISC_SETS, SET_BY_KEY } from '../games/zzz/sets'
 import { computeTeammate, duplicateTeamSets, equippedDiscs, kitControlValue, type TeammateConfig, type TeammateKitView } from '../games/zzz/team'
 import { type ManualBuff, useStore } from '../state/store'
@@ -34,7 +36,10 @@ function Teammate({ index, config, view }: { index: number; config: TeammateConf
   const kitControls = useStore((s) => s.kitControls)
   const setKitControl = useStore((s) => s.setKitControl)
   const agent = config.agentKey ? AGENT_BY_KEY[config.agentKey] : undefined
-  const info = useMemo(() => computeTeammate(config, discs, config.agentKey ? progressByAgent[config.agentKey] : undefined), [config, discs, progressByAgent])
+  const prog = config.agentKey
+    ? (progressByAgent[config.agentKey] ?? (config.mindscape !== undefined || config.refine !== undefined ? accountProgress(config.mindscape ?? 0, config.refine ?? 1) : undefined))
+    : undefined
+  const info = useMemo(() => computeTeammate(config, discs, prog), [config, discs, prog])
   const kit = kitFor(config.agentKey)
 
   return (
@@ -177,17 +182,22 @@ export function TeamPanel() {
   return (
     <section className="section" aria-labelledby="team-title">
       <h2 id="team-title">Time</h2>
-      <div className="segmented" role="group" aria-label="Modo">
-        <button aria-pressed={mode === 'solo'} onClick={() => setMode('solo')}>
-          Solo
-        </button>
-        <button aria-pressed={mode === 'team'} onClick={() => setMode('team')}>
-          Com time
+      <div className="row" style={{ justifyContent: 'space-between', alignItems: 'center' }}>
+        <div className="segmented" role="group" aria-label="Modo">
+          <button aria-pressed={mode === 'solo'} onClick={() => setMode('solo')}>
+            Solo
+          </button>
+          <button aria-pressed={mode === 'team'} onClick={() => setMode('team')}>
+            Com time
+          </button>
+        </div>
+        <button type="button" className="btn ghost small" onClick={() => syncTeamFromBench()} title="Carrega os colegas configurados para este agente em Avaliar builds">
+          Usar time da Avaliação
         </button>
       </div>
       {mode === 'solo' ? (
         <p className="hint">
-          Só o agente e os buffs extras que você adicionar. Use “Com time” para incluir os buffs dos teammates com a build que eles já têm.
+          Só o agente e os buffs extras que você adicionar. Use “Com time” ou “Usar time da Avaliação” para incluir os buffs dos colegas.
         </p>
       ) : (
         <>
@@ -205,7 +215,7 @@ export function TeamPanel() {
               <h3 className="sr-only">Buffs recebidos do time</h3>
               <ul className="buff-list" aria-label="Buffs recebidos do time">
                 {lines.map((l, i) => (
-                  <li key={i}>
+                  <li key={l.key ?? `${l.source}:${l.label}:${i}`}>
                     <span>
                       {l.source}: {l.label}
                     </span>

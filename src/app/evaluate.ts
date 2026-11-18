@@ -198,8 +198,8 @@ const refId = (o: object | null | undefined) => {
 
 /** Combo sem os ids das linhas (que mudam a cada combo padrão gerado, sem mudar o dano). */
 const rowsSignature = (state: AppState, agentKey: string) => {
-  // como em stateFor: o agente selecionado usa as linhas como estão; os outros, o combo padrão quando não têm linhas
-  const rows = state.rowsByAgent[agentKey] ?? (agentKey === state.agentKey ? [] : defaultRows(AGENT_BY_KEY[agentKey]))
+  const own = state.rowsByAgent[agentKey]
+  const rows = own?.length ? own : defaultRows(AGENT_BY_KEY[agentKey])
   return JSON.stringify(rows.map(({ id: _id, ...r }) => r))
 }
 

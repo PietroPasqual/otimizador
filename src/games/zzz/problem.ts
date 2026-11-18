@@ -27,6 +27,7 @@ export interface ZzzFilters {
   minLevel: number
   onlyS: boolean
   reserved: string[]
+  lockedAgents?: string[]
   allowEquippedByOthers: boolean
   includeNoFour: boolean
   constraints: MinConstraint[]
@@ -224,6 +225,7 @@ export function discAllowed(d: Disc, input: ZzzOptimizeInput): boolean {
   if (d.level < f.minLevel) return false
   if (f.onlyS && d.rarity !== 'S') return false
   if (f.reserved.includes(d.location) && d.location !== input.agentKey) return false
+  if (f.lockedAgents?.includes(d.location) && d.location !== input.agentKey) return false
   if (!f.allowEquippedByOthers && d.location && d.location !== input.agentKey) return false
   if (d.slotKey === '4' || d.slotKey === '5' || d.slotKey === '6') {
     const allowed = f.mains[d.slotKey]
