@@ -6,7 +6,7 @@ import { disorderRow } from '../games/zzz/anomaly'
 import { AGENT_BY_KEY } from '../games/zzz/data'
 import { defaultRows } from '../games/zzz/defaults'
 import { ENERGY_ROTATION_DEFAULT, energyModel } from '../games/zzz/energy'
-import { dazePerImpact, type StunModel } from '../games/zzz/stun'
+import { dazeBasicPerImpact, dazePerImpact, type StunModel } from '../games/zzz/stun'
 import type { StatKey } from '../games/zzz/layout'
 import { describeDiscs, discAllowed, prepareZzz, type ZzzOptimizeInput, type ZzzPrepared } from '../games/zzz/problem'
 import { type BuffLine, computeTeammate, equippedDiscs, sumBuffs, teamBuffs, type TeammateInfo, type TeammateKitView } from '../games/zzz/team'
@@ -111,8 +111,13 @@ export function stunModelFor(state: AppState, team: TeamContext, rows: ComboRow[
     seconds: ENERGY_ROTATION_DEFAULT,
     bar: state.stunBar,
     window: state.stunWindow,
-    team: team.infos.reduce((a, i) => a + dazePerImpact(i.agent.key, defaultRows(i.agent)) * i.stats.impact, 0),
+    team: team.infos.reduce((a, i) => {
+      const tRows = defaultRows(i.agent)
+      const bonus = i.fourSets.includes('ShockstarDisco') ? 0.2 : 0
+      return a + (dazePerImpact(i.agent.key, tRows) + bonus * dazeBasicPerImpact(i.agent.key, tRows)) * i.stats.impact
+    }, 0),
     perImpact: dazePerImpact(state.agentKey, rows),
+    perImpactBasic: dazeBasicPerImpact(state.agentKey, rows),
   }
 }
 
@@ -219,10 +224,20 @@ export function optimizerForcedMates(state: AppState): { carry: string; other: s
   return { carry, other: selected.find((k) => k !== carry) ?? null }
 }
 
-/** Sets de 4 peças cujo efeito vai para o time e que o agente pode usar (o `gateSpecialty` do set, quando há, é a função dele). */
-function teamFourSets(agentKey: string): string[] {
-  const spec = AGENT_BY_KEY[agentKey]?.specialty
-  return DISC_SETS.filter((st) => st.four.some((e) => e.scope === 'team' && (!e.gateSpecialty || e.gateSpecialty === spec))).map((st) => st.key)
+/** Sets de 4 peças cujo efeito vai para o time e que o agente pode usar (o `gateSpecialty` e `sameAttribute` do set, quando há, batem com o time). */
+function teamFourSets(agentKey: string, carryKey?: string, stunModel = false): string[] {
+  const agent = AGENT_BY_KEY[agentKey]
+  const carryAttr = carryKey ? AGENT_BY_KEY[carryKey]?.attribute : undefined
+  return DISC_SETS.filter(
+    (st) =>
+      (stunModel && st.key === 'ShockstarDisco') ||
+      st.four.some(
+        (e) =>
+          e.scope === 'team' &&
+          (!e.gateSpecialty || e.gateSpecialty === agent?.specialty) &&
+          (!e.sameAttribute || !carryAttr || carryAttr === agent?.attribute),
+      ),
+  ).map((st) => st.key)
 }
 
 const tick = () => new Promise<void>((r) => setTimeout(r, 0))
@@ -306,7 +321,7 @@ async function optimizeTeam(
   // etapa 1: a busca do usuário e, com o 4p livre, uma por set de 4p de time
   const runs: { input: ZzzOptimizeInput; topK: number }[] = [{ input: { ...input, topK: TEAM_FINALISTS }, topK: TEAM_FINALISTS }]
   if (!state.filters.setFour) {
-    for (const key of teamFourSets(state.agentKey)) runs.push({ input: { ...input, filters: { ...input.filters, setFour: key }, topK: TEAM_SET_FINALISTS }, topK: TEAM_SET_FINALISTS })
+    for (const key of teamFourSets(state.agentKey, tw.carryKey, state.stunModel)) runs.push({ input: { ...input, filters: { ...input.filters, setFour: key }, topK: TEAM_SET_FINALISTS }, topK: TEAM_SET_FINALISTS })
   }
   const STAGE1 = 60 // % do progresso para a etapa 1
   const stats = { nodes: 0, leaves: 0, pruned: 0 }

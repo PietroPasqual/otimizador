@@ -207,6 +207,7 @@ export function teamBuffs(
       const ctx = { specialty: info.agent.specialty, attribute: info.agent.attribute, enemyStunned, controls: setControls }
       for (const e of set.four) {
         if (e.scope !== 'team') continue
+        if (e.sameAttribute && info.agent.attribute !== main.attribute) continue
         const m = effectMultiplier(e, set, ctx)
         if (!m) continue
         providedSets.add(setKey)
@@ -274,9 +275,19 @@ export interface DuplicateTeamSet {
 
 /** Sets de 4 peças de equipe em uso por 2 ou mais membros do time: o efeito não acumula, então o bônus de 4 peças de um deles se perde. */
 export function duplicateTeamSets(members: { name: string; agent: AgentData; fourSets: string[] }[]): DuplicateTeamSet[] {
-  const by = new Map<string, string[]>()
-  for (const m of members) for (const k of teamFourSetsOf(m.agent, m.fourSets)) by.set(k, [...(by.get(k) ?? []), m.name])
-  return [...by].filter(([, names]) => names.length >= 2).map(([setKey, names]) => ({ setKey, setName: SET_BY_KEY[setKey]?.name ?? setKey, members: names }))
+  const by = new Map<string, { setKey: string; names: string[] }>()
+  for (const m of members) {
+    for (const k of teamFourSetsOf(m.agent, m.fourSets)) {
+      const sameAttr = SET_BY_KEY[k]?.four.every((e) => e.scope !== 'team' || e.sameAttribute)
+      const bucket = sameAttr ? `${k}:${m.agent.attribute}` : k
+      const cur = by.get(bucket)
+      if (cur) cur.names.push(m.name)
+      else by.set(bucket, { setKey: k, names: [m.name] })
+    }
+  }
+  return [...by.values()]
+    .filter((x) => x.names.length >= 2)
+    .map(({ setKey, names }) => ({ setKey, setName: SET_BY_KEY[setKey]?.name ?? setKey, members: names }))
 }
 
 export { applyRowLines }

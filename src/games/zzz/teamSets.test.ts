@@ -94,4 +94,28 @@ describe('set 4p de equipe repetido no time', () => {
     expect(ngyInfo.stats.impact).toBeCloseTo(ngyPlayer.impact, 6)
     expect(ngyInfo.stats.impact).toBeGreaterThan(150)
   })
+
+  it('Freedom Blues 4p vale só quando o colega tem o mesmo atributo do agente e avisa duplicata por atributo', () => {
+    const st = useStore.getState()
+    // Jane (Físico) recebe Freedom Blues 4p da Piper (Físico), mas não da Soukaku (Gelo)
+    const sameAttr = teamBuffs(AGENT_BY_KEY.Jane, [info('Piper', ['FreedomBlues'])], st.setControls, st.kitControls, false)
+    expect(sameAttr.lines.find((l) => l.stat === 'anomBuildupResRed_')?.value).toBeCloseTo(0.2, 9)
+    expect(sameAttr.providedSets).toContain('FreedomBlues')
+
+    const diffAttr = teamBuffs(AGENT_BY_KEY.Jane, [info('Soukaku', ['FreedomBlues'])], st.setControls, st.kitControls, false)
+    expect(diffAttr.lines.find((l) => l.stat === 'anomBuildupResRed_')).toBeUndefined()
+    expect(diffAttr.providedSets).not.toContain('FreedomBlues')
+
+    // dois colegas Físicos com Freedom Blues 4p não acumulam
+    const twoSame = teamBuffs(AGENT_BY_KEY.Jane, [info('Piper', ['FreedomBlues']), info('Alice', ['FreedomBlues'])], st.setControls, st.kitControls, false)
+    const fbLines = twoSame.lines.filter((l) => l.stat === 'anomBuildupResRed_')
+    expect(fbLines).toHaveLength(1)
+    expect(fbLines[0].value).toBeCloseTo(0.2, 9)
+
+    // aviso de set duplicado: mesmo atributo avisa, atributos diferentes não
+    expect(duplicateTeamSets([member('Jane', ['FreedomBlues']), member('Soukaku', ['FreedomBlues'])])).toEqual([])
+    const dup = duplicateTeamSets([member('Jane', ['FreedomBlues']), member('Piper', ['FreedomBlues'])])
+    expect(dup).toHaveLength(1)
+    expect(dup[0]).toMatchObject({ setKey: 'FreedomBlues', members: ['Jane', 'Piper'] })
+  })
 })

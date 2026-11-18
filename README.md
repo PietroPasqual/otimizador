@@ -168,15 +168,15 @@ Genshin e Star Rail podem entrar como novos pacotes sem mexer no solver.
     extrator deixava como texto sem efeito). Lucy, Astra Yao, Soukaku, Yuzuha e Roxy conferem em todos os números de dano; a Sunna (ficha provisória) ganhou M1, M2, M4 e o **Cat Gaze** como golpe extra no combo de quem é avaliado (150% do ATK para Ataque, 240% para Anomalia; +200% / +300% no M2; crítico garantido com +80% de Dano Crít.; +50% de Dano no M6, em que ela também dispara o dela, com crítico garantido e Dano Crít. +0,03% por ponto de ATK inicial até 105%, conferidos nos parâmetros do ZO). É o primeiro efeito de preset que acrescenta uma linha ao combo (`extraRows` em `kit/agents.ts`). Os valores no nível máximo do núcleo (controle de nível da página) conferem para Dialyn, Norma, Ben e Sunna; a Norma ganhou a conversão de Sheer Force em ATK, e Severian e Dialyn a cláusula "ou mesma facção" do adicional. Os **mindscapes das 11 fichas provisórias** (Aria, Cissia, Nangong Yu, Norma, Promeia, Pyrois, Remielle, Sigrid, Starlight Billy, Sunna e Velina) foram lidos no Prydwen e entram no preset quando cabem nos stats do motor (Taxa e Dano Crít., ATK, PEN, ignorar DEF/RES, reduzir RES do inimigo, Proficiência, Dano por tipo de golpe); os **golpes extras** dos mindscapes entram como linhas do combo do próprio agente (`extraRows`): mísseis do M6 da Norma, Abloom do M6 da Nangong Yu, Corrode Bone da Cissia (M4 e M6), golpes de Gelo da Sigrid (M1 e M6), Brilliant Starlight do Starlight Billy, Abloom do M6 da Promeia e Luminize da Remielle (M4 e M6). A Promeia ganhou o **Abloom por Trial by Cold** (635% no núcleo F, +120% no M2, ignorando 40% de DEF, +20% no M1) e o Dano de Abloom do núcleo (+0,35% por ponto de Maestria inicial acima de 150, para ela e para o time); a Velina, a Windswept com +15% no M2 e ~+20% no M6. O ignorar DEF do Abloom da Promeia (40%, 60% com o M1) vale também para os **colegas**, só nos golpes marcados como Abloom (`abloom` na linha do combo; hoje Velina, Phoenix, Vivian, Aria, Grace, Burnice e os Abloom da Nangong Yu e da Promeia), por um efeito por golpe do preset (`teamRows`). Os Abloom dos outros agentes também são linhas do combo: **Grace** (350% do ATK), **Burnice** (300%, 2 por rotação), **Vivian** (6,15% da anomalia original por 10 de Proficiência, +30% e ignora 15% da RES no M2, Featherbloom sempre crita no M4, Abloom especial no M6) e **Aria** (27,5% por 10 de Maestria inicial, +50% com o alvo atordoado); o da **Phoenix** ganhou +40% de Dano Crít., o Abloom extra do M4 e o ignorar 40% de DEF do M6. Para a Vivian e a Aria o multiplicador cresce com a Proficiência ou a Maestria da build (`scaleStat`/`scalePer` na linha, também no limite do otimizador). A quantidade por rotação é uma estimativa indicada no rótulo. Quantas vezes cada um acontece por rotação é uma estimativa (indicada no rótulo); o que depende de uma habilidade só continua listado no resumo de cada preset como fora da conta. O Bangboo não tem dados no projeto (os efeitos continuam digitados).
   - **Times:** qualquer agente pode ser teammate; os buffs de time do kit e do W-Engine dele entram calculados com os
     stats dele (discos equipados ou digitados), com as condições ajustáveis.
-  - Efeitos que não mudam o dano por golpe (atordoamento, acúmulo de anomalia, energia, escudos) aparecem listados,
-    mas não entram na conta.
+  - Efeitos de sobrevivência que não mudam o dano (escudos, cura, redução de dano recebido como Soul Rock 4p) aparecem listados,
+    mas não entram na conta. Atordoamento (inclusive Shockstar Disco 4p), frequência de gatilhos de anomalia / Disorder (inclusive Freedom Blues 4p) e limite de energia dos EX Specials possuem modelos próprios opcionais na rotação.
   - Ficha provisória no ZO (Aria, Cissia, Nangong Yu, Norma, Promeia, Pyrois, Remielle, Sigrid, Starlight Billy, Sunna
     e Velina): efeitos escritos à mão a partir do texto do jogo, marcados como aproximados.
   - **Build recomendada pelos guias para todos os 62 agentes** (sets 4p/2p, mains dos discos 4/5/6 e substats), em
     `src/games/zzz/data/recommended.json`, gerado por `scripts/build-recommended.py` a partir das páginas do GenshinBuilds
     (e Icy Veins/U7BUY/TopUpLive para o Severian), com cada set e main validados pelo slot. Miyabi, Jane, Ye Shunguang,
     Velina, Phoenix e Remielle têm uma versão curada com mais de uma opção. A build perfeita da nota usa esses sets e
-    mains (efeitos de acúmulo de anomalia, como Freedom Blues 4p, não aparecem num cálculo por golpe); se os sets do
+    mains (Freedom Blues 4p entra quando a frequência de gatilhos de anomalia está ativa, e Shockstar Disco 4p no modelo de Daze); se os sets do
     jogador renderem mais no cálculo, a tela avisa quanto os sets dele rendem a mais.
 - **Imagens** de agentes, W-Engines e sets (WebP em `public/zzz/`, cerca de 4,6 MB).
 - **Visual ZZZ** (faixa de aviso, letreiro de dicas, adesivos com sombra dura, títulos condensados em itálico, canais
@@ -189,8 +189,7 @@ Genshin e Star Rail podem entrar como novos pacotes sem mexer no solver.
   na página. Atalhos: `?` lista todos, Ctrl+B fecha o menu, Ctrl+Enter roda a busca, Alt+1/2/3 trocam de página.
 - **Achar substituto**: cada disco em Avaliar builds leva para a aba Discos já filtrada no slot dele e ordenada pelo
   potencial para o agente.
-- **Discos só pelo UID**: a busca por UID é a única forma de trazer discos (sem arquivo, colar JSON ou inventário de
-  exemplo na tela; o gerador de exemplo em `src/games/zzz/sampleBuilds.ts` fica só para os testes).
+- **Discos pelo UID ou arquivo JSON**: a busca por UID traz os agentes na vitrine da conta (com verificação para a faixa máxima `PHAETHON`), e a aba Discos também exporta e importa o inventário em JSON validado.
 - **Agente + W-Engine** no nível 60 com núcleo F, a partir dos dados do jogo (62 agentes, 103 W-Engines, 30 sets).
   O W-Engine padrão de cada agente é o de assinatura, e o seletor só mostra os W-Engines da especialidade do agente.
 - **Modo solo ou com time.** Com time, cada teammate usa os discos equipados nele no inventário (ou stats digitados), e os
@@ -222,7 +221,7 @@ Genshin e Star Rail podem entrar como novos pacotes sem mexer no solver.
 2. **Só os stats que importam**: cada disco vira um vetor apenas com os stats que afetam o combo e as restrições.
 3. **Ordenação e dominância**: discos ordenados por valor marginal; um disco com pelo menos *K* outros do mesmo slot
    e set melhores em tudo sai da busca (exato para o top-*K*).
-4. **Decomposição por set**: cada combinação "4p X + 2p Y" (e "4p X sem 2p") vira uma busca separada, só com os discos
+4. **Decomposição por set**: cada combinação "4p X + 2p Y", "4p X sem 2p" e, quando marcado, builds sem 4 peças (`2+2+2`, `2+2+1+1`, arco-íris) vira uma busca separada, só com os discos
    que podem participar dela e com o bônus de set exato. Elas rodam da mais promissora para a menos, e as que não
    alcançam o top atual são descartadas inteiras.
 5. **Branch-and-bound em profundidade** com dois limites superiores:
@@ -230,7 +229,7 @@ Genshin e Star Rail podem entrar como novos pacotes sem mexer no solver.
    - log-linear: o log do dano é limitado por uma função linear (tangentes, envelope de McCormick no termo de
      crítico e corda no multiplicador de DEF), e o máximo dessa função se decompõe por slot.
      Os testes conferem que esse limite nunca fica abaixo do dano real.
-6. **Workers em paralelo** com um piso compartilhado: cada tarefa nova já recebe o pior resultado do top-*K* atual.
+6. **Pool persistente de Workers em paralelo** com um piso compartilhado: cada tarefa nova já recebe o pior resultado do top-*K* atual.
 
 As fórmulas batem com os testes numéricos do Zenless Optimizer (dano padrão e de anomalia, com e sem atordoamento) e o
 solver é comparado com força bruta nos testes.
@@ -242,8 +241,6 @@ Benchmark de um núcleo (`npm run bench`, 1200 discos S +15, top 20):
 | Ellen, 4p Woodpecker, main stats filtradas | 1,3 × 10¹² | ~1 s |
 | Ellen, qualquer set, main stats filtradas | 1,3 × 10¹² | ~3,5 s |
 | Miyabi (anomalia), qualquer set | 2,1 × 10¹² | ~0,7 s |
-
-Limitação atual: builds sem nenhum set de 4 peças (2+2+2) não entram no modo "testar todos".
 
 ## Rodando
 

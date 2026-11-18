@@ -16,6 +16,7 @@ import { guiaFor } from '../games/zzz/kit'
 import { type AnomalyInfo, anomalyInfo } from '../games/zzz/anomaly'
 import { F } from '../games/zzz/calc'
 import { IDX } from '../games/zzz/layout'
+import { SET_BY_KEY } from '../games/zzz/sets'
 import { type StunModel, type StunReport, stunReport, stunUptime } from '../games/zzz/stun'
 import { ENERGY_ROTATION_DEFAULT, type EnergyModel, type EnergyReport, energyFactor, energyModel, energyReport } from '../games/zzz/energy'
 
@@ -115,7 +116,8 @@ function stunView(s: AppState, team: ReturnType<typeof teamContext>, input: Retu
   const model = stunModelFor(s, team, input.rows)
   if (model.perImpact <= 0 && model.team <= 0) return null
   const impact = detail.finals[F.impact]
-  const report = stunReport(model, impact)
+  const dazeBonus = detail.full[IDX.dazeBasic_]
+  const report = stunReport(model, impact, dazeBonus)
   const fullMult = s.enemy.stunMultiplier / 100 + detail.full[IDX.stunBonus_]
   const mult = (u: number) => 1 + u * (fullMult - 1)
   const avgMult = mult(report.uptime)
@@ -126,7 +128,7 @@ function stunView(s: AppState, team: ReturnType<typeof teamContext>, input: Retu
     avgMult,
     fullMult,
     loss: s.enemy.stunned ? 1 - avgMult / fullMult : 0,
-    gainPer10: mult(stunUptime(model, impact + 10)) / avgMult - 1,
+    gainPer10: mult(stunUptime(model, impact + 10, dazeBonus)) / avgMult - 1,
   }
 }
 
@@ -150,7 +152,11 @@ export function evaluateAgent(state: AppState, agentKey: string): Evaluation {
     const detail = describeDiscs(prep, discs)
     const agent = AGENT_BY_KEY[agentKey]
     const team = teamContext(s)
-    const anomaly = agent?.specialty === 'anomaly' ? anomalyInfo(agent, detail.finals[F.anomMas], [...base.kit.lines, ...team.views.flatMap((v) => v.lines)], state.kitDisabled, s.enemy.anomalyRotation ?? 0, team.infos.map((i) => ({ agent: i.agent, anomMas: i.stats.anomMas })), input.rows.some((r) => r.trigger)) : null
+    const resRed = detail.full[IDX.anomBuildupResRed_]
+    const setBuildupLines = resRed > 0 && agent
+      ? [{ key: 'set|FreedomBlues', source: 'Kit' as const, label: `${SET_BY_KEY.FreedomBlues.name} 4p`, on: true, buildup: { kind: 'res' as const, value: -resRed, attr: agent.attribute } }]
+      : []
+    const anomaly = agent?.specialty === 'anomaly' ? anomalyInfo(agent, detail.finals[F.anomMas], [...base.kit.lines, ...team.views.flatMap((v) => v.lines), ...setBuildupLines], state.kitDisabled, s.enemy.anomalyRotation ?? 0, team.infos.map((i) => ({ agent: i.agent, anomMas: i.stats.anomMas })), input.rows.some((r) => r.trigger)) : null
     const initial = initialStats(detail.full, prep.config.base)
     const stun = stunView(s, team, input, detail)
     const energy = energyView(input, detail, agentKey, team.infos.map((i) => i.agent.key), s.wengineKey, state.progressByAgent[agentKey]?.wenginePhase ?? 1, ENERGY_ROTATION_DEFAULT)

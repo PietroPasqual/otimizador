@@ -10,6 +10,7 @@ export interface SetEffect {
   control: string | null
   gateSpecialty?: Specialty
   gateAttribute?: Attribute
+  sameAttribute?: boolean
   enemyStunned?: boolean
   atMaxStacks?: boolean
 }
@@ -113,9 +114,9 @@ const RAW: Raw[] = [
   {
     key: 'FreedomBlues',
     two: { anomProf: 30 },
-    four: [],
-    controls: [],
-    fourSummary: 'Reduz a resistência a acúmulo de anomalia do inimigo (não afeta o dano calculado).',
+    four: [{ stat: 'anomBuildupResRed_', value: 0.2, scope: 'team', control: 'FreedomBlues.ex', sameAttribute: true }],
+    controls: [toggle('FreedomBlues.ex', 'Acertou EX Special (time: −20% RES a acúmulo do atributo do usuário)')],
+    fourSummary: 'Ao acertar um EX Special, reduz em 20% a resistência a acúmulo de anomalia do inimigo ao atributo do usuário por 8 s (efeitos de mesmo nome não acumulam).',
   },
   {
     key: 'HormonePunk',
@@ -224,9 +225,9 @@ const RAW: Raw[] = [
   {
     key: 'ShockstarDisco',
     two: { impact_: 0.06 },
-    four: [],
+    four: [{ stat: 'dazeBasic_', value: 0.2, scope: 'self', control: null }],
     controls: [],
-    fourSummary: 'Aumenta o atordoamento causado (não afeta o dano calculado).',
+    fourSummary: 'Ataques Básicos, Investidas e Contra-esquivas causam +20% de Daze.',
   },
   {
     key: 'SoulRock',

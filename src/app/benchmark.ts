@@ -20,7 +20,7 @@ export const BENCH_ENEMY: EnemyConfig = { def: 953, res: 0, stunned: true, stunM
 /** O inimigo do cenário com a duração da rotação para os gatilhos de anomalia (0 = o dano usa a contagem fixa do combo). */
 export const benchEnemy = (state: AppState): EnemyConfig => ({ ...BENCH_ENEMY, ...(state.anomalyRotation > 0 ? { anomalyRotation: state.anomalyRotation } : {}) })
 
-const TEAM_SETS = new Set(DISC_SETS.filter((s) => s.four.some((e) => e.scope === 'team')).map((s) => s.key))
+const TEAM_SETS = new Set(DISC_SETS.filter((s) => s.key === 'ShockstarDisco' || s.four.some((e) => e.scope === 'team')).map((s) => s.key))
 
 export interface BenchStats {
   stats: TeammateStats

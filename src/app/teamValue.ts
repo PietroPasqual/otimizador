@@ -179,7 +179,7 @@ function teamFourSetFromDiscs(discs: Disc[]): string | null {
   const counts = new Map<string, number>()
   for (const d of discs) {
     const n = (counts.get(d.setKey) ?? 0) + 1
-    if (n >= 4 && SET_BY_KEY[d.setKey]?.four.some((e) => e.scope === 'team')) return d.setKey
+    if (n >= 4 && (d.setKey === 'ShockstarDisco' || SET_BY_KEY[d.setKey]?.four.some((e) => e.scope === 'team'))) return d.setKey
     counts.set(d.setKey, n)
   }
   return null

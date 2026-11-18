@@ -265,13 +265,14 @@ function StatsPanel({ ev }: { ev: Evaluation }) {
   const full = ev.detail.full
   const dmg = full[IDX.dmg_] + full[IDX[attrDmgKey(agent.attribute)]]
   const anomaly = agent.specialty === 'anomaly'
+  const armorer = agent.specialty === 'armorer'
   // [rótulo, formatação, stat em combate, stat da ficha (sem bônus de combate), importante para o agente]
   const defs: [string, (x: number) => string, number, number, boolean, string][] = [
-    ['ATK', fmtInt, f[F.atk], i.atk, true, 'atk'],
+    ['ATK', fmtInt, f[F.atk], i.atk, !armorer, 'atk'],
     ['HP', fmtInt, f[F.hp], i.hp, agent.specialty === 'rupture' || agent.specialty === 'defense', 'hp'],
-    ['DEF', fmtInt, f[F.def], i.def, agent.specialty === 'defense', 'def'],
+    ['DEF', fmtInt, f[F.def], i.def, agent.specialty === 'defense' || armorer, 'def'],
     ['Taxa Crít.', fmtPct, f[F.crit_], i.crit_, !anomaly, 'crit_'],
-    ['Dano Crít.', fmtPct, f[F.crit_dmg_], i.crit_dmg_, !anomaly, 'crit_dmg_'],
+    ['Dano Crít.', fmtPct, f[F.crit_dmg_], i.crit_dmg_, !anomaly && !armorer, 'crit_dmg_'],
     [`Dano ${ATTRIBUTE_LABELS[agent.attribute]}`, fmtPct, dmg, dmg, true, `${agent.attribute}_dmg_`],
     ['PEN Ratio', fmtPct, f[F.pen_], i.pen_, agent.specialty !== 'rupture', 'pen_'],
     ['PEN', fmtInt, f[F.pen], i.pen, false, 'pen'],
@@ -282,7 +283,8 @@ function StatsPanel({ ev }: { ev: Evaluation }) {
   ]
   const extra: [string, string, boolean][] = []
   if (agent.specialty === 'rupture') extra.push(['Sheer Force', fmtInt(f[F.sheerForce]), true])
-  const extraIcon: Record<string, string> = { 'Sheer Force': 'sheerForce', 'Crít. de Anomalia': 'crit_' }
+  if (armorer) extra.push(['Dano de Laceração', fmtPct(1.5 + full[IDX.laceration_dmg_]), true])
+  const extraIcon: Record<string, string> = { 'Sheer Force': 'sheerForce', 'Dano de Laceração': 'crit_dmg_', 'Crít. de Anomalia': 'crit_' }
   const anomCrit = full[IDX.anom_crit_] + f[F.anomCrit]
   const anomCritDmg = full[IDX.anom_crit_dmg_] + f[F.anomCritDmg]
   if (anomCrit > 0) extra.push(['Crít. de Anomalia', `${fmtPct(Math.min(1, anomCrit))} / ${fmtPct(anomCritDmg)}`, true])
@@ -353,6 +355,7 @@ const STAT_LABEL: Record<string, string> = {
   hp: 'HP',
   def: 'DEF',
   impact: 'Impacto',
+  enerRegen: 'Regen. Energia',
   anomProf: 'Proficiência',
   anomMas: 'Maestria',
   crit_: 'Taxa Crít.',
@@ -360,7 +363,8 @@ const STAT_LABEL: Record<string, string> = {
   pen_: 'PEN',
 }
 const isPctStat = (k: string) => k === 'crit_' || k === 'crit_dmg_' || k === 'pen_'
-const fmtTarget = (k: string, v: number) => (isPctStat(k) ? fmtPct(v) : fmtInt(v))
+const fmtTarget = (k: string, v: number) =>
+  isPctStat(k) ? fmtPct(v) : k === 'enerRegen' ? v.toLocaleString('pt-BR', { maximumFractionDigits: 2 }) : fmtInt(v)
 
 function AxisRow({ a }: { a: CompositeAxis }) {
   return (
@@ -424,7 +428,7 @@ function AxesPanel({ ev }: { ev: Evaluation }) {
               ))}
             </tbody>
           </table>
-          <p className="hint">Metas de Regen. de Energia e Sheer Force ainda não entram. Em &quot;escolha 1&quot; (Caesar, Pulchra, Astra Yao) vale a melhor alternativa.</p>
+          <p className="hint">Metas funcionais de Regen. de Energia entram para Roxy e Velina (guia 3.3); metas de Sheer Force ainda não entram. Em &quot;escolha 1&quot; (Caesar, Pulchra, Astra Yao) vale a melhor alternativa.</p>
         </details>
       )}
       {r && (
@@ -841,23 +845,24 @@ function WastePanel({ ev }: { ev: Evaluation }) {
   const uselessRolls = useless.reduce((a, w) => a + w.rolls, 0)
   const best = useless.find((w) => w.moveTo)?.moveTo ?? caps.find((w) => w.moveTo)?.moveTo ?? null
   const cr = ev.detail?.finals[F.crit_] ?? 0
+  const critCap = AGENT_BY_KEY[ev.agentKey]?.specialty === 'armorer' ? '200%' : '100%'
   const nothing = !caps.length && !useless.length
   return (
     <div className="sc-waste">
       <h3>Stats sobrando</h3>
       <p className="hint" style={{ marginTop: 0 }}>
-        Só a Taxa Crít. tem teto de verdade (100%). Os outros stats essenciais do agente continuam valendo mesmo depois de o efeito do kit chegar no máximo.
+        Só a Taxa Crít. tem teto de verdade ({critCap}). Os outros stats essenciais do agente continuam valendo mesmo depois de o efeito do kit chegar no máximo.
       </p>
-      {nothing && <p className="hint">Nenhum roll sobrando: a Taxa Crít. não passou de 100% e nenhum roll está em stat sem efeito para este agente.</p>}
+      {nothing && <p className="hint">Nenhum roll sobrando: a Taxa Crít. não passou de {critCap} e nenhum roll está em stat sem efeito para este agente.</p>}
       <ul className="waste-list">
         {caps.map((w) => (
           <li key={w.key} className="waste-cap">
             <b>{SUB_LABELS[w.key]}</b>: {fmtOne(w.rolls)} de {fmtOne(w.total)} rolls passam do teto
-            {w.key === 'crit_' ? ` (Taxa Crít. em ${fmtPct(cr)}; o crítico para em 100%)` : ''}.
+            {w.key === 'crit_' ? ` (Taxa Crít. em ${fmtPct(cr)}; o crítico para em ${critCap})` : ''}.
             {w.moveTo && (
               <>
                 {' '}
-                Se fossem {SUB_LABELS[w.moveTo]}: <b>+{fmtPct(w.gain)}</b> de dano.
+                Se fossem {SUB_LABELS[w.moveTo]}: <b>+{fmtPct(w.gain)}</b> de {ev.teamValue ? 'valor' : 'dano'}.
               </>
             )}
           </li>
@@ -1334,7 +1339,7 @@ function AnomalyPanel({ ev }: { ev: Evaluation }) {
         <ul className="waste-list" aria-label="Buffs de acúmulo">
           {a.buffs.map((b, i) => (
             <li key={i} className="waste-info">
-              <b>{b.kind === 'rate' ? `+${fmtPct(b.value)}` : `${b.value > 0 ? '−' : '+'}${fmtPct(Math.abs(b.value))} de resistência`}</b> de acúmulo: {b.label}
+              <b>{b.kind === 'rate' ? `+${fmtPct(b.value)}` : `${b.value < 0 ? '−' : '+'}${fmtPct(Math.abs(b.value))} de resistência`}</b> de acúmulo: {b.label}
             </li>
           ))}
         </ul>
@@ -1367,7 +1372,7 @@ function Explainer() {
     <div className="explain-body">
       <p>
         A <b>nota da build é composta</b> (a HoYoverse não tem nota oficial; os sites usam Crit Value, rolls úteis e, só o Fribbels, o dano contra um
-        benchmark). Média ponderada de quatro eixos: <b>Dano</b> (45%, descrito abaixo), <b>Discos</b> (10%, nota média das peças pelo dano dos substats, com a peça de benchmark realista valendo 100%),{' '}
+        benchmark). Média ponderada de quatro eixos: <b>Dano</b> (45%, descrito abaixo — ou <b>Valor no time</b> com o mesmo peso para agentes de Suporte, Atordoamento e Defesa), <b>Discos</b> (10%, nota média das peças pelo ganho dos substats, com a peça de benchmark realista valendo 100%),{' '}
         <b>Metas de stat</b> (25%, o &quot;Best Endgame Stats&quot; do Prydwen) e <b>Build recomendada</b> (20%: sets pela performance relativa do Prydwen, mains dos discos 4/5/6 pela
         ordem dele e W-Engine pela performance na lista). Dados da aba Build de cada agente no Prydwen, lidos em 12/11/2026. Se um eixo não tem dados, os outros se renormalizam.
       </p>

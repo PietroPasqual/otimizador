@@ -66,7 +66,12 @@ w('')
 for g, k in low:
     v = d[k]
     gb = v['guide']['sets'][0]
-    w(f"- **{v['name']}** ({pct(g)}): o motor prefere {sets_cell(v)}; a melhor das fontes é {sn(gb['four'])} + {sn(gb['twos'][0]['two'])}. Confira se o efeito do 4p dos guias (acúmulo de anomalia, Abloom, buffs de time) compensa os {(1 - g) * 100:.0f}% de dano por golpe.")
+    best_four = v['free']['sets'][0]['four']
+    if gb['four'] == best_four:
+        m = v['free']['mains']
+        w(f"- **{v['name']}** ({pct(g)}): o set 4p coincide ({sn(gb['four'])}), mas a diferença vem das mains ou do 2p dos guias frente a {sets_cell(v)} ({st(m['4'][0]['main'])} / {st(m['5'][0]['main'])} / {st(m['6'][0]['main'])}).")
+    else:
+        w(f"- **{v['name']}** ({pct(g)}): o motor prefere {sets_cell(v)}; a melhor das fontes é {sn(gb['four'])} + {sn(gb['twos'][0]['two'])}. Confira se o efeito do 4p dos guias (acúmulo de anomalia, Abloom, buffs de time) compensa os {(1 - g) * 100:.0f}% de dano por golpe.")
 w('')
 w('### Onde os guias acertam (98% ou mais)')
 w('')
