@@ -945,9 +945,11 @@ body[data-game='silver-palace']::after {
   color: var(--pal-text-3);
 }
 
+/* foco visível: a borda muda de cor e ganha um anel dourado (só a cor da borda era sutil demais) */
 .pal-search:focus {
   outline: none;
   border-color: var(--pal-lavender);
+  box-shadow: 0 0 0 3px rgb(220 187 108 / 0.35);
 }
 
 @media (max-width: 560px) {
