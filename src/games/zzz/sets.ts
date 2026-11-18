@@ -134,7 +134,7 @@ const RAW: Raw[] = [
   },
   {
     key: 'KingOfTheSummit',
-    two: {},
+    two: { dazeInc_: 0.06 },
     four: [{ special: 'kots', scope: 'team', control: 'KingOfTheSummit.exChain', gateSpecialty: 'stun' }],
     controls: [toggle('KingOfTheSummit.exChain', 'Após EX/Cadeia (time: Dano Crít. +15%, +15% se Taxa Crít. ≥ 50%)')],
     fourSummary: 'Time: Dano Crít. +15% (+15% se a Taxa Crít. do usuário ≥ 50%) — usuário Atordoamento.',

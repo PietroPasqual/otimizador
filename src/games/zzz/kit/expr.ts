@@ -29,6 +29,8 @@ export interface Lin {
   b: number
   lo: number
   hi: number
+  /** Limiar mínimo da fonte para ativar o efeito (abaixo dele vale 0). */
+  minSrc?: number
 }
 
 export type Val = number | Lin
@@ -64,14 +66,28 @@ const asNum = (x: Val): number => {
   return x
 }
 
+function sameInitialCombatPair(a: string, b: string): string | null {
+  const ma = /^(initial|combat)\.(.+)$/.exec(a)
+  const mb = /^(initial|combat)\.(.+)$/.exec(b)
+  if (ma && mb && ma[1] !== mb[1] && ma[2] === mb[2]) return `final.${ma[2]}`
+  return null
+}
+
 function add(x: Val, y: Val): Val {
   if (!isLin(x) && !isLin(y)) return x + y
-  if (isLin(x) && !isLin(y)) return { ...x, a: x.a + y, lo: x.lo + y, hi: x.hi + y }
+  if (isLin(x) && !isLin(y)) {
+    if (y === 0) return x
+    if (x.minSrc !== undefined) throw new ExprUnsupported('soma constante em degrau de stat')
+    return { ...x, a: x.a + y, lo: x.lo + y, hi: x.hi + y }
+  }
   if (!isLin(x) && isLin(y)) return add(y, x)
   const p = x as Lin
   const q = y as Lin
-  if (p.src === q.src && p.lo === -Infinity && p.hi === Infinity && q.lo === -Infinity && q.hi === Infinity)
-    return { src: p.src, a: p.a + q.a, b: p.b + q.b, lo: -Infinity, hi: Infinity }
+  if (p.minSrc === undefined && q.minSrc === undefined && p.lo === -Infinity && p.hi === Infinity && q.lo === -Infinity && q.hi === Infinity) {
+    if (p.src === q.src) return { src: p.src, a: p.a + q.a, b: p.b + q.b, lo: -Infinity, hi: Infinity }
+    const combined = sameInitialCombatPair(p.src, q.src)
+    if (combined && Math.abs(p.b - q.b) < 1e-12) return { src: combined, a: p.a + q.a, b: p.b, lo: -Infinity, hi: Infinity }
+  }
   throw new ExprUnsupported('soma de dois termos com stat')
 }
 
@@ -83,7 +99,7 @@ function mul(x: Val, y: Val): Val {
   if (k === 0) return 0
   const lo = l.lo * k
   const hi = l.hi * k
-  return { src: l.src, a: l.a * k, b: l.b * k, lo: k > 0 ? lo : hi, hi: k > 0 ? hi : lo }
+  return { ...l, a: l.a * k, b: l.b * k, lo: k > 0 ? lo : hi, hi: k > 0 ? hi : lo }
 }
 
 function clampLin(x: Val, lo: number, hi: number): Val {
@@ -162,6 +178,18 @@ export function evalExpr(e: Expr, env: ExprEnv): Val {
     return lins.length ? clampLin(lins[0], c, Infinity) : c
   }
   if ('cmp' in e) {
+    if (!env.stat && (e.cmp === 'GE' || e.cmp === 'GT')) {
+      const av = evalExpr(e.a, env)
+      if (isLin(av) && av.b === 1 && av.a === 0 && av.minSrc === undefined) {
+        const bv = scalar(e.b, env)
+        const tv = evalExpr(e.then, env)
+        const fv = evalExpr(e.else, env)
+        if (typeof bv === 'number' && !isLin(tv) && !isLin(fv) && fv === 0 && tv >= 0) {
+          if (tv === 0) return 0
+          return { src: av.src, a: tv, b: 0, lo: 0, hi: tv, minSrc: e.cmp === 'GT' ? bv + 1e-9 : bv }
+        }
+      }
+    }
     const a = scalar(e.a, env)
     const b = scalar(e.b, env)
     return evalExpr(cmp(e.cmp, a, b) ? e.then : e.else, env)
@@ -211,6 +239,7 @@ export function evalNominal(e: Expr, env: ExprEnv, nominal: (stat: string) => nu
 }
 
 export function linValue(l: Lin, x: number): number {
+  if (l.minSrc !== undefined && x < l.minSrc) return 0
   return Math.min(l.hi, Math.max(l.lo, l.a + l.b * x))
 }
 

@@ -109,6 +109,66 @@ describe('importação pelo UID (Enka)', () => {
   it('rejeita resposta sem PlayerInfo', () => {
     expect(() => parseEnka({ message: 'x' })).toThrow()
   })
+
+  it('evita colisão de id quando Uid do disco vem zerado e limita nível ao teto da raridade', () => {
+    const zeroUidFixture = {
+      uid: '1300000000',
+      ttl: 60,
+      PlayerInfo: {
+        SocialDetail: { ProfileDetail: { Nickname: 'Proxy', Uid: 1300000000, Level: 60 } },
+        ShowcaseDetail: {
+          AvatarList: [
+            {
+              Id: 1191,
+              Level: 60,
+              EquippedList: [
+                {
+                  Slot: 1,
+                  Equipment: {
+                    Id: 32541,
+                    Uid: 0,
+                    Level: 15,
+                    MainPropertyList: [{ PropertyId: 11103, PropertyLevel: 1, PropertyValue: 550 }],
+                    RandomPropertyList: [{ PropertyId: 20103, PropertyLevel: 2, PropertyValue: 160 }],
+                  },
+                },
+                {
+                  Slot: 5,
+                  Equipment: {
+                    Id: 32535,
+                    Uid: 0,
+                    Level: 15, // rank A no máximo vai até +12
+                    MainPropertyList: [{ PropertyId: 31703, PropertyLevel: 1, PropertyValue: 600 }],
+                    RandomPropertyList: [{ PropertyId: 11103, PropertyLevel: 1, PropertyValue: 38 }],
+                  },
+                },
+              ],
+            },
+            {
+              Id: 1131,
+              Level: 60,
+              EquippedList: [
+                {
+                  Slot: 1,
+                  Equipment: {
+                    Id: 32541,
+                    Uid: 0,
+                    Level: 15,
+                    MainPropertyList: [{ PropertyId: 11103, PropertyLevel: 1, PropertyValue: 550 }],
+                    RandomPropertyList: [{ PropertyId: 12102, PropertyLevel: 1, PropertyValue: 300 }],
+                  },
+                },
+              ],
+            },
+          ],
+        },
+      },
+    }
+    const r = parseEnka(zeroUidFixture)
+    expect(r.discs.map((d) => d.id)).toEqual(['enka_Ellen_1_32541', 'enka_Ellen_5_32535', 'enka_Soukaku_1_32541'])
+    expect(r.discs[1].rarity).toBe('A')
+    expect(r.discs[1].level).toBe(12)
+  })
 })
 
 describe('nível real do agente', () => {

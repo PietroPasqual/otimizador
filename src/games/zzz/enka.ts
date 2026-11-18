@@ -1,6 +1,6 @@
 import assets from './data/assets.json'
 import { AGENTS, WENGINE_BY_KEY } from './data'
-import { SLOT_MAIN_KEYS, SUB_ROLL } from './discs'
+import { DISC_MAX_LEVEL, SLOT_MAIN_KEYS, SUB_ROLL } from './discs'
 import { type AgentProgress, accountProgress } from './level'
 import { SET_INDEX } from './sets'
 import { DISC_SUB_KEYS, type Disc, type DiscMainKey, type DiscRarity, type DiscSlot, type DiscSubKey } from './types'
@@ -146,11 +146,12 @@ function parseDisc(raw: unknown, agentKey: string, warnings: Set<string>): Disc 
     if (Math.abs(num(p.PropertyValue) - enkaRoll(key, rarity)) > 0.51) warnings.add(`valor de roll diferente do esperado em ${key}`)
     substats.push({ key, upgrades })
   }
+  const uidNum = num(eq.Uid)
   return {
-    id: `enka_${num(eq.Uid, id)}`,
+    id: uidNum > 0 ? `enka_${uidNum}` : `enka_${agentKey}_${slotKey}_${id}`,
     setKey,
     slotKey,
-    level: Math.max(0, Math.min(15, num(eq.Level))),
+    level: Math.max(0, Math.min(DISC_MAX_LEVEL[rarity], num(eq.Level))),
     rarity,
     mainStatKey,
     substats,

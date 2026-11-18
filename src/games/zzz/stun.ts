@@ -1,7 +1,8 @@
+import { aftershockRowsOf } from './aftershock'
 import { AGENT_BY_KEY, AGENTS } from './data'
 import energyJson from './data/energy.json'
 import { EXTRA } from './energy'
-import { ROTATION_SECONDS } from './rotation'
+import { ROTATION_SECONDS, rotationFor } from './rotation'
 import type { ComboRow, Specialty } from './types'
 
 /**
@@ -74,7 +75,10 @@ export function dazePerImpact(agentKey: string, rows: ComboRow[], seconds = ROTA
 export function dazeBasicPerImpact(agentKey: string, rows: ComboRow[], seconds = ROTATION_SECONDS): number {
   const p = dazeProfile(agentKey)
   if (!p) return 0
-  return ((countOf(rows, 'basic') * p.dazeBasic + countOf(rows, 'dodgeCounter') * p.dazeDodge) * seconds) / ROTATION_SECONDS
+  const ownBasic = rows
+    .filter((r) => r.daze !== undefined && (r.kind === 'standard' || r.kind === 'sheer') && (r.damageType === 'basic' || r.damageType === 'dash' || r.damageType === 'dodgeCounter'))
+    .reduce((a, r) => a + r.count * (r.daze ?? 0), 0)
+  return ((countOf(rows, 'basic') * p.dazeBasic + countOf(rows, 'dodgeCounter') * p.dazeDodge + ownBasic) * seconds) / ROTATION_SECONDS
 }
 
 export interface StunModel {
@@ -90,8 +94,13 @@ export interface StunModel {
 }
 
 /** Fração do tempo em que o inimigo fica atordoado com esse Impacto (0 a 1). */
-export function stunUptime(m: Pick<StunModel, 'seconds' | 'bar' | 'window' | 'team' | 'perImpact' | 'perImpactBasic'>, impact: number, dazeBasicBonus = 0): number {
-  const ownPerImpact = m.perImpact + (m.perImpactBasic ?? 0) * dazeBasicBonus
+export function stunUptime(
+  m: Pick<StunModel, 'seconds' | 'bar' | 'window' | 'team' | 'perImpact' | 'perImpactBasic'>,
+  impact: number,
+  dazeBasicBonus = 0,
+  dazeIncBonus = 0,
+): number {
+  const ownPerImpact = m.perImpact * Math.max(0, 1 + dazeIncBonus) + (m.perImpactBasic ?? 0) * dazeBasicBonus
   const rate = (m.team + ownPerImpact * Math.max(0, impact)) / m.seconds
   if (!(rate > 0) || !(m.bar > 0)) return 0
   const fill = m.bar / rate
@@ -109,9 +118,48 @@ export interface StunReport {
   windows: number
 }
 
-export function stunReport(m: StunModel, impact: number, dazeBasicBonus = 0): StunReport {
-  const own = (m.perImpact + (m.perImpactBasic ?? 0) * dazeBasicBonus) * impact
+export function stunReport(m: StunModel, impact: number, dazeBasicBonus = 0, dazeIncBonus = 0): StunReport {
+  const own = (m.perImpact * Math.max(0, 1 + dazeIncBonus) + (m.perImpactBasic ?? 0) * dazeBasicBonus) * impact
   const rate = (m.team + own) / m.seconds
   const fill = rate > 0 ? m.bar / rate : Infinity
-  return { impact, own, team: m.team, fill, uptime: stunUptime(m, impact, dazeBasicBonus), windows: Number.isFinite(fill) ? m.seconds / (fill + m.window) : 0 }
+  return { impact, own, team: m.team, fill, uptime: stunUptime(m, impact, dazeBasicBonus, dazeIncBonus), windows: Number.isFinite(fill) ? m.seconds / (fill + m.window) : 0 }
+}
+
+/** Fatia do Daze por Impacto da rotação padrão de 30 s do agente que vem de uma categoria de golpe (0 a 1). */
+export function dazeShare(agentKey: string, zoType: string): number {
+  const p = dazeProfile(agentKey)
+  if (!p) return 0
+  const rot = rotationFor(agentKey)
+  const asRows = aftershockRowsOf(agentKey, () => '')
+  const dBasic = rot.basic * p.dazeBasic
+  const dEx = rot.ex * p.dazeEx
+  const dDodge = rot.dodge * p.dazeDodge
+  const dAssist = rot.assist * p.dazeAssist
+  const dAs = asRows.reduce((a, r) => a + r.count * (r.daze ?? 0), 0)
+  const total = dBasic + dEx + dDodge + dAssist + dAs
+  if (!(total > 0)) return 0
+  const asOf = (...types: ComboRow['damageType'][]) => asRows.filter((r) => types.includes(r.damageType)).reduce((a, r) => a + r.count * (r.daze ?? 0), 0)
+  switch (zoType) {
+    case 'aftershock':
+      return dAs / total
+    case 'basic':
+    case 'dash':
+      return (dBasic + asOf('basic', 'dash')) / total
+    case 'dodgeCounter':
+      return (dDodge + asOf('dodgeCounter')) / total
+    case 'exSpecial':
+    case 'special':
+      return (dEx + asOf('exSpecial', 'special')) / total
+    case 'quickAssist':
+    case 'defensiveAssist':
+    case 'evasiveAssist':
+    case 'assistFollowUp':
+    case 'assistSkill':
+      return (dAssist + asOf('assist')) / total
+    case 'chain':
+    case 'ult':
+      return asOf(zoType) / total
+    default:
+      return 0
+  }
 }

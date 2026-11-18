@@ -239,4 +239,20 @@ describe('cenário de referência da avaliação de builds', () => {
     const d6 = worse.discs.find((d) => d.disc.slotKey === '6')!
     if (worse.archetype.ratio < 0.999) expect(d6.mainAltGain).toBeGreaterThan(0)
   })
+
+  it('combo vazio no otimizador faz fallback para defaultRows em stateFor/evaluateAgent/benchStatsFor sem quebrar', () => {
+    const inv = sampleInventory(3)
+    const st = {
+      ...base(),
+      agentKey: 'Trigger',
+      discs: inv.discs,
+      rowsByAgent: { Trigger: [], Ellen: [] },
+    }
+    const ev = evaluateAgent(st, 'Trigger')
+    expect(ev.error).toBeNull()
+    expect(benchStatsFor(st, 'Trigger', null).stats.impact).toBeGreaterThan(0)
+    const evEllen = evaluateAgent({ ...st, agentKey: 'Ellen' }, 'Ellen')
+    expect(evEllen.error).toBeNull()
+    expect(evEllen.detail!.total).toBeGreaterThan(0)
+  })
 })

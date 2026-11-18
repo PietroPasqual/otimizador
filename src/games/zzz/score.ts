@@ -513,8 +513,9 @@ export function benchmarkReference(
   allowed?: AllowedSets | null,
   /** Sets escolhidos pelo usuário; o que ficar sem valor usa o melhor do guia. */
   forced?: { four?: string | null; two?: string | null },
+  teamTerms?: { f: number; w: number }[],
 ): { ideal: IdealBuild; full: Float64Array } {
-  const evaluate = makeFullEvaluator(prep.config)
+  const evaluate = makeFullEvaluator(prep.config, teamTerms)
   const best = perfectBuild(prep, evaluate, allowed)
   const sets: SetCombo = {
     four: forced?.four || best.sets.four,

@@ -254,4 +254,40 @@ describe('stats sobrando', () => {
       if (d.upsideBench === 0) expect(d.normalizedAfter).toBeCloseTo(sc.normalized, 9)
     }
   })
+
+  it('discPotential: disco +0 com 3 substats desbloqueia o 4º substat antes de acumular upgrades (máx. 5 rolls no mesmo stat)', async () => {
+    const { discPotential } = await import('../../app/discPotential')
+    const aw = {
+      agentKey: 'AstraYao',
+      weights: { hp: 0, hp_: 0, atk: 0.2, atk_: 1, def: 0, def_: 0, crit_: 0, crit_dmg_: 0, anomProf: 0, pen: 0 },
+      mains: {},
+    }
+    const disc3: Disc = {
+      id: 'd3',
+      setKey: 'AstralVoice',
+      slotKey: '1',
+      level: 0,
+      rarity: 'S',
+      mainStatKey: 'hp',
+      location: '',
+      lock: false,
+      substats: [
+        { key: 'atk_', upgrades: 1 },
+        { key: 'def_', upgrades: 1 },
+        { key: 'def', upgrades: 1 },
+      ],
+    }
+    const disc4: Disc = {
+      ...disc3,
+      id: 'd4',
+      substats: [...disc3.substats, { key: 'atk', upgrades: 1 }],
+    }
+    const p3 = discPotential(disc3, aw)
+    const p4 = discPotential(disc4, aw)
+    // 3 linhas: +3 desbloqueia `atk` (0,2) e os outros 4 upgrades vão em `atk_` -> (5 * 1 + 1 * 0,2) / (6 * 1 + 1 * 0,2) < 1
+    expect(p3.max).toBeCloseTo((5 * 1 + 1 * 0.2) / 6.2, 9)
+    expect(p3.max).toBeLessThan(0.9)
+    // 4 linhas iniciais: todos os 5 upgrades podem cair em `atk_` -> teto 1,0
+    expect(p4.max).toBe(1)
+  })
 })

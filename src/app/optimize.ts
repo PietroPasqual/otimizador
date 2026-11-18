@@ -6,10 +6,11 @@ import { disorderRow } from '../games/zzz/anomaly'
 import { AGENT_BY_KEY } from '../games/zzz/data'
 import { defaultRows } from '../games/zzz/defaults'
 import { ENERGY_ROTATION_DEFAULT, energyModel } from '../games/zzz/energy'
+import { accountProgress } from '../games/zzz/level'
 import { dazeBasicPerImpact, dazePerImpact, type StunModel } from '../games/zzz/stun'
 import type { StatKey } from '../games/zzz/layout'
 import { describeDiscs, discAllowed, prepareZzz, type ZzzOptimizeInput, type ZzzPrepared } from '../games/zzz/problem'
-import { type BuffLine, computeTeammate, equippedDiscs, sumBuffs, teamBuffs, type TeammateInfo, type TeammateKitView } from '../games/zzz/team'
+import { type BuffLine, computeTeammate, equippedDiscs, sumBuffs, teamBuffs, type TeammateConfig, type TeammateInfo, type TeammateKitView } from '../games/zzz/team'
 import { applyRowLines, resolveKit } from '../games/zzz/kit'
 import type { ComboRow, Disc } from '../games/zzz/types'
 import { DISC_SETS } from '../games/zzz/sets'
@@ -28,6 +29,9 @@ export interface TeamContext {
   views: TeammateKitView[]
 }
 
+const teammateProgressFor = (state: AppState, t: TeammateConfig) =>
+  t.agentKey ? (state.progressByAgent[t.agentKey] ?? (t.mindscape !== undefined || t.refine !== undefined ? accountProgress(t.mindscape ?? 0, t.refine ?? 1) : undefined)) : undefined
+
 export function teamContext(state: AppState): TeamContext {
   const main = AGENT_BY_KEY[state.agentKey]
   if (state.mode !== 'team' || !main) {
@@ -40,7 +44,7 @@ export function teamContext(state: AppState): TeamContext {
   const infos = state.teammates
     .filter((t) => t.agentKey && t.agentKey !== state.agentKey)
     .map((t) =>
-      computeTeammate(t, state.discs, t.agentKey ? state.progressByAgent[t.agentKey] : undefined, {
+      computeTeammate(t, state.discs, teammateProgressFor(state, t), {
         setControls: state.setControls,
         disabled: state.kitDisabled,
         condValues: state.condValues,
@@ -50,10 +54,18 @@ export function teamContext(state: AppState): TeamContext {
     )
     .filter((x): x is TeammateInfo => !!x)
   const wengineByAgent = Object.fromEntries(state.teammates.filter((t) => t.agentKey).map((t) => [t.agentKey!, t.wengineKey]))
+  const progressByAgent = {
+    ...state.progressByAgent,
+    ...Object.fromEntries(
+      state.teammates
+        .map((t) => [t.agentKey, teammateProgressFor(state, t)] as const)
+        .filter((e): e is [string, NonNullable<ReturnType<typeof teammateProgressFor>>] => !!e[0] && !!e[1]),
+    ),
+  }
   const { lines, providedSets, views } = teamBuffs(main, infos, state.setControls, state.kitControls, state.enemy.stunned, {
     disabled: state.kitDisabled,
     condValues: state.condValues,
-    progressByAgent: state.progressByAgent,
+    progressByAgent,
     wengineByAgent,
   })
   return { infos, lines: [...lines, ...manualLines(state)], providedSets, views }
@@ -88,6 +100,7 @@ export function searchFilters(state: AppState): ZzzOptimizeInput['filters'] {
     minLevel: f.minLevel,
     onlyS: f.onlyS,
     reserved,
+    lockedAgents: f.lockedAgents ?? [],
     allowEquippedByOthers: f.allowEquippedByOthers,
     includeNoFour: f.includeNoFour && !f.setFour,
     constraints: f.constraints,
@@ -105,8 +118,9 @@ export function searchSize(state: AppState): { perSlot: Record<string, number>; 
   return { perSlot, total: Object.values(perSlot).reduce((a, n) => a * n, 1) }
 }
 
-/** Modelo de atordoamento do cenário: Daze do agente (por Impacto) e dos colegas (com o Impacto deles). */
+/** Modelo de atordoamento do cenário: Daze do agente (por Impacto) e dos colegas (com o Impacto e bônus de Daze deles). */
 export function stunModelFor(state: AppState, team: TeamContext, rows: ComboRow[]): StunModel {
+  const squadDazeInc = team.lines.filter((l) => l.stat === 'dazeInc_').reduce((a, l) => a + l.value, 0)
   return {
     seconds: ENERGY_ROTATION_DEFAULT,
     bar: state.stunBar,
@@ -114,7 +128,8 @@ export function stunModelFor(state: AppState, team: TeamContext, rows: ComboRow[
     team: team.infos.reduce((a, i) => {
       const tRows = defaultRows(i.agent)
       const bonus = i.fourSets.includes('ShockstarDisco') ? 0.2 : 0
-      return a + (dazePerImpact(i.agent.key, tRows) + bonus * dazeBasicPerImpact(i.agent.key, tRows)) * i.stats.impact
+      const inc = (i.stats.dazeInc_ ?? 0) + squadDazeInc
+      return a + (dazePerImpact(i.agent.key, tRows) * Math.max(0, 1 + inc) + bonus * dazeBasicPerImpact(i.agent.key, tRows)) * i.stats.impact
     }, 0),
     perImpact: dazePerImpact(state.agentKey, rows),
     perImpactBasic: dazeBasicPerImpact(state.agentKey, rows),
@@ -310,6 +325,29 @@ async function optimizeSelf(state: AppState, onProgress: (p: SearchProgress) => 
  * própria com aquele set fixo, porque o objetivo substituto não enxerga o buff de time do set. Etapa 2: o Valor no time exato
  * (`teamValue`, o mesmo da nota do avaliador) só nesses finalistas define a ordem final.
  */
+/** Sub-buscas da Etapa 1 de `optimizeTeam` (incluindo a busca restrita a `crit_ >= 50%` para `KingOfTheSummit` em atordoadores). */
+export function teamStage1Inputs(state: AppState, tw: NonNullable<ReturnType<typeof teamValueWeights>>): { input: ZzzOptimizeInput; topK: number }[] {
+  const team = teamContext(state)
+  const input = { ...buildInput(state, team), surrogate: tw.weights }
+  // etapa 1: a busca do usuário e, com o 4p livre, uma por set de 4p de time
+  const runs: { input: ZzzOptimizeInput; topK: number }[] = [{ input: { ...input, topK: TEAM_FINALISTS }, topK: TEAM_FINALISTS }]
+  const addKotsCritRun = () => {
+    if (AGENT_BY_KEY[state.agentKey]?.specialty !== 'stun') return
+    if (input.filters.constraints.some((c) => c.stat === 'crit_' && c.min >= 0.5)) return
+    const constraints = [...input.filters.constraints.filter((c) => c.stat !== 'crit_'), { stat: 'crit_' as const, min: 0.5 }]
+    runs.push({ input: { ...input, filters: { ...input.filters, setFour: 'KingOfTheSummit', constraints }, topK: TEAM_SET_FINALISTS }, topK: TEAM_SET_FINALISTS })
+  }
+  if (!state.filters.setFour) {
+    for (const key of teamFourSets(state.agentKey, tw.carryKey, state.stunModel)) {
+      runs.push({ input: { ...input, filters: { ...input.filters, setFour: key }, topK: TEAM_SET_FINALISTS }, topK: TEAM_SET_FINALISTS })
+      if (key === 'KingOfTheSummit') addKotsCritRun()
+    }
+  } else if (state.filters.setFour === 'KingOfTheSummit') {
+    addKotsCritRun()
+  }
+  return runs
+}
+
 async function optimizeTeam(
   state: AppState,
   tw: NonNullable<ReturnType<typeof teamValueWeights>>,
@@ -319,12 +357,7 @@ async function optimizeTeam(
 ): Promise<OptimizeOutcome> {
   const start = performance.now()
   const team = teamContext(state)
-  const input = { ...buildInput(state, team), surrogate: tw.weights }
-  // etapa 1: a busca do usuário e, com o 4p livre, uma por set de 4p de time
-  const runs: { input: ZzzOptimizeInput; topK: number }[] = [{ input: { ...input, topK: TEAM_FINALISTS }, topK: TEAM_FINALISTS }]
-  if (!state.filters.setFour) {
-    for (const key of teamFourSets(state.agentKey, tw.carryKey, state.stunModel)) runs.push({ input: { ...input, filters: { ...input.filters, setFour: key }, topK: TEAM_SET_FINALISTS }, topK: TEAM_SET_FINALISTS })
-  }
+  const runs = teamStage1Inputs(state, tw)
   const STAGE1 = 60 // % do progresso para a etapa 1
   const stats = { nodes: 0, leaves: 0, pruned: 0 }
   const finalists = new Map<string, Disc[]>()

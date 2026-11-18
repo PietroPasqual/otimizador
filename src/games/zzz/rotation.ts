@@ -1,4 +1,5 @@
 import { AGENT_BY_KEY } from './data'
+import type { DamageType } from './types'
 
 /**
  * Rotação padrão de um ciclo de endgame (30 s: acúmulo de Daze fora do atordoamento, janela de atordoamento de ~12 s e a explosão),
@@ -66,4 +67,24 @@ export function roleOf(agentKey: string): RotationRole {
 
 export function rotationFor(agentKey: string): Rotation {
   return { ...ROLE_ROTATION[roleOf(agentKey)], ...EXCEPTIONS[agentKey] }
+}
+
+const ROT_KEY_BY_DAMAGE: Partial<Record<DamageType, keyof Rotation>> = {
+  basic: 'basic',
+  exSpecial: 'ex',
+  dodgeCounter: 'dodge',
+  assist: 'assist',
+  chain: 'chain',
+  ult: 'ult',
+}
+
+/** Escala as contagens do combo padrão do ZO para a rotação de 30 s do agente, mantendo a proporção dentro de cada categoria. */
+export function scaleHitsToRotation<T extends { damageType: DamageType; count: number }>(agentKey: string, rows: T[]): T[] {
+  const rot = rotationFor(agentKey)
+  return rows.map((r) => {
+    const rk = ROT_KEY_BY_DAMAGE[r.damageType]
+    if (!rk) return r
+    const total = rows.filter((x) => x.damageType === r.damageType).reduce((a, x) => a + x.count, 0)
+    return total > 0 ? { ...r, count: (r.count * rot[rk]) / total } : r
+  })
 }

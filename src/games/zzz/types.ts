@@ -99,6 +99,7 @@ export interface ComboRow {
   defIgn?: number
   resIgn?: number
   mult?: number
+  sheerDmg?: number
   /** Golpe de Abloom: recebe os efeitos "do Abloom" (ex.: o ignorar DEF da Promeia). */
   abloom?: boolean
   /** Multiplicador que cresce com um stat da build (só anomalia/Abloom): multiplicador × scalePer × stat. */

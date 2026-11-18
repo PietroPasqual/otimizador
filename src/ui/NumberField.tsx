@@ -41,6 +41,19 @@ export function NumberField({ label, value, onChange, percent, min, max, step }:
           const n = Number(e.target.value.replace(',', '.'))
           if (e.target.value.trim() !== '' && Number.isFinite(n)) onChange(percent ? n / 100 : n)
         }}
+        onBlur={() => {
+          const n = Number(text.replace(',', '.'))
+          if (text.trim() === '' || !Number.isFinite(n)) {
+            setText(toText(value, percent))
+            return
+          }
+          let clamped = n
+          if (min !== undefined) clamped = Math.max(min, clamped)
+          if (max !== undefined) clamped = Math.min(max, clamped)
+          const next = percent ? clamped / 100 : clamped
+          if (Math.abs(next - value) > 1e-9) onChange(next)
+          setText(toText(next, percent))
+        }}
       />
     </label>
   )
