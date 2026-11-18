@@ -1539,19 +1539,62 @@ body[data-page='home']::after {
   box-shadow: inset 0 0 0 1px rgb(255 255 255 / 0.26);
 }
 
+/*
+ * Os três personagens do banner em grupo: o do meio na frente e um pouco maior, os dos lados atrás. Cada arte some
+ * nas laterais (máscara), então elas se misturam em vez de terminar num corte reto.
+ */
 .home-poster-art {
   position: absolute;
   z-index: -2;
-  inset: 0 0 24%;
-  display: grid;
-  grid-template-columns: repeat(3, 1fr);
+  inset: 0 0 22%;
+  overflow: hidden;
 }
 
 .home-poster-art img {
-  width: 100%;
-  height: 100%;
+  position: absolute;
+  bottom: 0;
+  width: 46%;
+  height: 92%;
   object-fit: cover;
-  object-position: 50% 6%;
+  object-position: 50% 4%;
+  -webkit-mask-image: linear-gradient(90deg, transparent, #000 22%, #000 78%, transparent);
+  mask-image: linear-gradient(90deg, transparent, #000 22%, #000 78%, transparent);
+}
+
+.home-poster-art img:nth-child(1) {
+  left: -2%;
+}
+
+.home-poster-art img:nth-child(2) {
+  z-index: 1;
+  left: 24%;
+  width: 52%;
+  height: 100%;
+}
+
+.home-poster-art img:nth-child(3) {
+  right: -2%;
+}
+
+/* a arte do ZZZ e do Silver Palace é de corpo inteiro: amplia para mostrar da cabeça à cintura */
+.home-poster-zzz .home-poster-art img,
+.home-poster-silver-palace .home-poster-art img {
+  top: 0;
+  bottom: auto;
+  height: 150%;
+}
+
+.home-poster-zzz .home-poster-art img:nth-child(2),
+.home-poster-silver-palace .home-poster-art img:nth-child(2) {
+  height: 165%;
+}
+
+.home-poster-silver-palace .home-poster-art img {
+  height: 125%;
+}
+
+.home-poster-silver-palace .home-poster-art img:nth-child(2) {
+  height: 135%;
 }
 
 .home-poster::after {
@@ -1664,19 +1707,14 @@ body[data-page='home']::after {
   --poster-bg: #edede7;
   --poster-muted: #45453f;
   color: #121212;
-  background:
-    radial-gradient(circle at 1px 1px, rgb(18 18 18 / 0.14) 1px, transparent 1.4px) 0 0 / 22px 22px,
-    #edede7;
 }
 
 /* o bloco amarelo do site oficial, atrás dos retratos */
-.home-poster-endfield .home-poster-art {
-  background: linear-gradient(115deg, transparent 38%, #fff200 38%);
-}
-
-.home-poster-endfield .home-poster-art img {
-  object-fit: contain;
-  object-position: 50% 100%;
+.home-poster-endfield {
+  background:
+    linear-gradient(115deg, transparent 40%, #fff200 40%) 0 0 / 100% 78% no-repeat,
+    radial-gradient(circle at 1px 1px, rgb(18 18 18 / 0.14) 1px, transparent 1.4px) 0 0 / 22px 22px,
+    #edede7;
 }
 
 .home-poster-endfield::before {
@@ -1789,7 +1827,11 @@ body[data-page='home']::after {
   }
 
   .home-poster {
-    height: 380px;
+    height: 340px;
+  }
+
+  .home-poster-art {
+    inset: 0 0 34%;
   }
 
   .home-poster-text {
