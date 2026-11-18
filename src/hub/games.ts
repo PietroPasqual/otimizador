@@ -10,6 +10,10 @@ export interface GameEntry {
   name: string
   /** sigla curta, no canto das cartas da tiragem */
   short: string
+  /** selo curto no banner, no estilo do jogo */
+  tag: string
+  /** texto do botão de entrada do banner */
+  cta: string
   /** o que a página do jogo tem, numa frase */
   line: string
   /** arte do banner (caminhos dentro de `public/`) */
@@ -20,6 +24,11 @@ export interface GameEntry {
   noun: string
   five: string
   four: string
+  /**
+   * faixas de raridade do jeito do jogo, quando ele tem mais de duas (o Endfield tem 6★, 5★ e 4★, em vermelho,
+   * amarelo e roxo): o banner mostra uma barra por faixa, na cor do jogo, em vez do dourado e roxo da tiragem
+   */
+  tiers?: { mark: string; color: string }[]
   /** data de lançamento (AAAA-MM-DD), para jogos que ainda vão sair: o banner mostra a data e a contagem */
   launch?: string
 }
@@ -34,6 +43,8 @@ export const GAMES: GameEntry[] = [
     id: 'zzz',
     name: 'Zenless Zone Zero',
     short: 'ZZZ',
+    tag: 'Guia + otimizador',
+    cta: 'Entrar no ZZZ',
     line: 'Build recomendada de cada agente e o otimizador de discos.',
     art: ['Miyabi', 'Ellen', 'Jane'].map((k) => `${BASE}zzz/agents/${k}.webp`),
     href: '#/zzz',
@@ -45,6 +56,8 @@ export const GAMES: GameEntry[] = [
     id: 'silver-palace',
     name: 'Silver Palace',
     short: 'SP',
+    tag: 'Edição do beta',
+    cta: 'Entrar no palácio',
     line: 'Fichas dos personagens do beta e guias do jogo.',
     art: ['munin', 'cinderella', 'red-rose'].map((k) => `${BASE}silverpalace/art/${k}.webp`),
     href: '#/silver-palace',
@@ -57,12 +70,19 @@ export const GAMES: GameEntry[] = [
     id: 'endfield',
     name: 'Arknights: Endfield',
     short: 'EF',
+    tag: '// Talos-II',
+    cta: 'Acessar terminal',
     line: 'Build, times e atributos de cada operador, e guias do combate.',
     art: ['argent-flow', 'laevatain', 'si'].map((k) => `${BASE}endfield/operators/${k}.webp`),
     href: '#/endfield',
     noun: 'operadores',
     five: 'de 6★',
     four: 'de 5★ e 4★',
+    tiers: [
+      { mark: '6★', color: '#e5312b' },
+      { mark: '5★', color: '#f2b600' },
+      { mark: '4★', color: '#9a6bff' },
+    ],
   },
 ]
 

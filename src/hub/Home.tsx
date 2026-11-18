@@ -124,6 +124,14 @@ function GamePoster({ game }: { game: GameEntry }) {
   const cast = ROSTER.filter((r) => r.game === game.id)
   const five = cast.filter((r) => r.rarity === 5).length
   const four = cast.length - five
+  // faixas do jogo (Endfield) ou as duas da tiragem (dourada e roxa)
+  const tiers = game.tiers
+    ? game.tiers.map((t) => ({ key: t.mark, n: cast.filter((r) => r.mark === t.mark).length, color: t.color, label: `de ${t.mark}` }))
+    : [
+        { key: 'c5', n: five, color: undefined, label: game.five },
+        { key: 'c4', n: four, color: undefined, label: game.four },
+      ]
+  const counts = tiers.map((t) => `${t.n} ${t.label}`)
   return (
     <a className={`home-poster home-poster-${game.id}`} href={game.href}>
       <span className="home-poster-art" aria-hidden>
@@ -131,18 +139,26 @@ function GamePoster({ game }: { game: GameEntry }) {
           <img key={src} src={src} alt="" loading="lazy" decoding="async" />
         ))}
       </span>
+      <span className="home-poster-deco" aria-hidden />
       {game.launch && <LaunchBadge iso={game.launch} />}
       <span className="home-poster-text">
+        <span className="home-poster-tag">{game.tag}</span>
         <span className="home-poster-name">{game.name}</span>
         <span className="home-poster-line">{game.line}</span>
         <span className="home-poster-cast">
           <span className="cast-bar" aria-hidden>
-            <i className="c5" style={{ flexGrow: five }} />
-            <i className="c4" style={{ flexGrow: four }} />
+            {tiers.map((t) => (
+              <i key={t.key} className={t.color ? undefined : t.key} style={{ flexGrow: t.n, background: t.color }} />
+            ))}
           </span>
           <span>
-            {cast.length} {game.noun}: {five} {game.five} e {four} {game.four}
+            {cast.length} {game.noun}: {counts.slice(0, -1).join(', ')} e {counts[counts.length - 1]}
           </span>
+        </span>
+        {/* o banner inteiro é o link; o botão é a indicação visível de para onde ele leva */}
+        <span className="home-poster-cta">
+          {game.cta}
+          <i aria-hidden>→</i>
         </span>
       </span>
     </a>
