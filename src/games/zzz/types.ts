@@ -54,6 +54,8 @@ export interface Disc {
   substats: { key: DiscSubKey; upgrades: number }[]
   location: string
   lock?: boolean
+  /** Importado de arquivo JSON com id `enka_*`: não conta como verificado pelo UID, salvo se idêntico ao que já veio do Enka. */
+  fromFile?: boolean
 }
 
 export interface AgentData {
@@ -123,7 +125,7 @@ export interface ComboRow {
   /** Limite de energia do EX Special (ver energy.ts): o dano da linha é multiplicado pela fração de EX que a energia da rotação sustenta. */
   energy?: { need: number; extra: number; seconds: number }
   /** Atordoamento pelo Daze (ver stun.ts): o multiplicador de atordoamento vale só na fração do tempo em que o inimigo está atordoado. */
-  stun?: { seconds: number; bar: number; window: number; team: number; perImpact: number }
+  stun?: { seconds: number; bar: number; window: number; team: number; perImpact: number; perImpactBasic?: number }
 }
 
 export type CritMode = 'avg' | 'crit'

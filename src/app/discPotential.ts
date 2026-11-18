@@ -7,6 +7,7 @@ import type { AppState } from '../state/store'
 import { benchmarkScenario } from './benchmark'
 import { evaluationKey, stateFor } from './evaluate'
 import { buildInput, teamContext } from './optimize'
+import { teamValueWeights } from './teamValue'
 
 /** Quanto cada substat vale para um agente (1 = o melhor) e as mains recomendadas dos discos 4, 5 e 6. */
 export interface AgentWeights {
@@ -32,7 +33,8 @@ export function agentWeights(state: AppState, agentKey: string): AgentWeights {
   const prep = prepareZzz({ ...buildInput(s, teamContext(s)), discs: [] })
   const rec = recommendedFor(agentKey)
   const { full } = benchmarkReference(prep, rec)
-  const out: AgentWeights = { agentKey, weights: subWeights(makeFullEvaluator(prep.config), Float64Array.from(full)), mains: rec?.mains ?? {} }
+  const tw = teamValueWeights(state, agentKey)
+  const out: AgentWeights = { agentKey, weights: subWeights(makeFullEvaluator(prep.config, tw?.weights), Float64Array.from(full)), mains: rec?.mains ?? {} }
   if (cache.size > 120) cache.clear()
   cache.set(key, out)
   return out

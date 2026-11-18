@@ -123,18 +123,18 @@ describe('acúmulo de anomalia', () => {
       expect(withRes).toBeGreaterThan(withRate)
     })
 
-    it('limite superior da busca (linearBound) continua válido com a frequência no dano', () => {
+    it('limite superior da busca (linearBound) continua válido com a frequência no dano (inclusive com E < limiar e Freedom Blues 4p)', () => {
       const prep = prepFor('Jane', 20)
       const ev = compileZzz(prep.config)
       const dims = prep.config.active.length
       const lo = new Float64Array(dims)
-      const hi = new Float64Array(dims).map((_, i) => 4 * (i % 3 === 0 ? 0.3 : 20))
+      const hi = new Float64Array(dims).map((_, i) => (prep.activeKeys[i] === 'anomBuildupResRed_' ? 0.2 : 4 * (i % 3 === 0 ? 0.3 : 20)))
       const A = new Float64Array(prep.config.rows.length * dims)
       const B = new Float64Array(prep.config.rows.length)
       const n = ev.linearBound!(lo, hi, A, B)
-      // pontos dentro da caixa nunca passam do limite
-      for (let trial = 0; trial < 20; trial++) {
-        const s = Float64Array.from(hi, (h, i) => lo[i] + ((trial * 37 + i * 11) % 17) / 17 * (h - lo[i]))
+      // pontos dentro da caixa nunca passam do limite (inclusive lo, onde Maestria é baixa e E < T)
+      for (let trial = 0; trial <= 20; trial++) {
+        const s = trial === 0 ? Float64Array.from(lo) : Float64Array.from(hi, (h, i) => lo[i] + ((trial * 37 + i * 11) % 17) / 17 * (h - lo[i]))
         let bound = 0
         for (let t = 0; t < n; t++) {
           let acc = B[t]
@@ -143,6 +143,28 @@ describe('acúmulo de anomalia', () => {
         }
         expect(ev.evaluate(s)).toBeLessThanOrEqual(bound * (1 + 1e-9))
       }
+    })
+
+    it('Freedom Blues 4p reduz em 20% a resistência ao acúmulo no dano e no painel de Anomalia, sem acumular com colega de mesmo atributo', () => {
+      const baseDiscs = sampleInventory(5).discs.filter((d) => d.location === 'Jane')
+      // 4p Freedom Blues + 2p Chaos Jazz (ambos têm 2p Proficiência +30, isolando o efeito de 4p quando comparado a 2+2+2 com mesmos stats)
+      const fbDiscs = baseDiscs.map((d, i) => ({ ...d, setKey: i < 4 ? 'FreedomBlues' : 'ChaosJazz' }))
+      const noFourDiscs = baseDiscs.map((d, i) => ({ ...d, setKey: i < 2 ? 'FreedomBlues' : i < 4 ? 'ChaosJazz' : 'SoulRock' }))
+      const st = { ...useStore.getState(), anomalyRotation: 20 }
+      const evFb = evaluateAgent({ ...st, discs: fbDiscs }, 'Jane')
+      const evNo = evaluateAgent({ ...st, discs: noFourDiscs }, 'Jane')
+      expect(evFb.anomaly!.resMult).toBeCloseTo(evNo.anomaly!.resMult + 0.2, 6)
+      expect(evFb.detail!.total).toBeGreaterThan(evNo.detail!.total * 1.1)
+
+      // com Piper (Físico) já fornecendo Freedom Blues 4p no time de referência, equipar Freedom Blues 4p na Jane não acumula o −20%
+      const withPiper = {
+        ...st,
+        discs: fbDiscs,
+        benchByAgent: { Jane: { team: [{ ...benchTeammate('Piper'), fourSet: 'FreedomBlues' }, benchTeammate('AstraYao')], bangboo: { name: '', buffs: [] } } },
+      }
+      const evBoth = evaluateAgent(withPiper, 'Jane')
+      const evPiperOnly = evaluateAgent({ ...withPiper, discs: noFourDiscs }, 'Jane')
+      expect(evBoth.anomaly!.resMult).toBeCloseTo(evPiperOnly.anomaly!.resMult, 6)
     })
   })
 

@@ -125,4 +125,25 @@ describe('atordoamento: no dano', () => {
     expect(on.bench).toBeLessThan(off.bench)
     expect(on.gainBench).toBeGreaterThan(0)
   })
+
+  it('Shockstar Disco 4p aumenta o Daze de Básico/Esquiva, o tempo atordoado, o dano próprio e o Valor no time', () => {
+    const pool = sampleDiscs(120, 7)
+    const baseDiscs = (['1', '2', '3', '4', '5', '6'] as const).map((s) => pool.find((d) => d.slotKey === s)!)
+    // 4p Shockstar + 2p Woodpecker vs 2p Shockstar + 2p Woodpecker + 2p SoulRock (mesmo Impacto, só o 4p muda)
+    const shock4 = baseDiscs.map((d, i) => ({ ...d, location: 'Anby', setKey: i < 4 ? 'ShockstarDisco' : 'WoodpeckerElectro' }))
+    const shock2 = baseDiscs.map((d, i) => ({ ...d, location: 'Anby', setKey: i < 2 ? 'ShockstarDisco' : i < 4 ? 'WoodpeckerElectro' : 'SoulRock' }))
+    const st = { ...useStore.getState(), stunModel: true }
+    const ev4 = evaluateAgent({ ...st, discs: shock4 }, 'Anby')
+    const ev2 = evaluateAgent({ ...st, discs: shock2 }, 'Anby')
+    expect(ev4.stun!.report.own).toBeGreaterThan(ev2.stun!.report.own)
+    expect(ev4.stun!.report.uptime).toBeGreaterThan(ev2.stun!.report.uptime)
+    expect(ev4.detail!.total).toBeGreaterThan(ev2.detail!.total)
+
+    // como atordoador no time (Lycaon), 4p Shockstar aumenta o tempo atordoado do atacante e portanto o Valor no time
+    const lyc4 = shock4.map((d) => ({ ...d, location: 'Lycaon' }))
+    const lyc2 = shock2.map((d) => ({ ...d, location: 'Lycaon' }))
+    const tv4 = evaluateAgent({ ...st, discs: lyc4 }, 'Lycaon').teamValue!
+    const tv2 = evaluateAgent({ ...st, discs: lyc2 }, 'Lycaon').teamValue!
+    expect(tv4.player).toBeGreaterThan(tv2.player)
+  })
 })

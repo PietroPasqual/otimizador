@@ -136,7 +136,7 @@ function relevantKeys(rows: ResolvedRow[], constraints: MinConstraint[], rupture
   for (const r of rows) {
     add('dmg_', attrDmgKey(r.attribute), 'resIgn_', 'resRed_', 'dmgInc_', 'stunBonus_')
     if (r.energy) add('enerRegen', 'enerRegen_', 'c_enerRegen_')
-    if (r.stun) add('impact', 'impact_', 'c_impact', 'c_impact_')
+    if (r.stun) add('impact', 'impact_', 'c_impact', 'c_impact_', 'dazeBasic_')
     const t = typeDmgKey(r.damageType)
     if (t) add(t)
     if (r.aftershock) add('dmg_aftershock')
@@ -157,7 +157,7 @@ function relevantKeys(rows: ResolvedRow[], constraints: MinConstraint[], rupture
       ap()
       pen()
       if (r.scaleStat === 'anomMas') add('anomMas', 'anomMas_', 'c_anomMas', 'c_anomMas_')
-      if (r.trig) add('anomMas', 'anomMas_', 'c_anomMas', 'c_anomMas_', 'anomBuildup_', 'anomBuildupRes_')
+      if (r.trig) add('anomMas', 'anomMas_', 'c_anomMas', 'c_anomMas_', 'anomBuildup_', 'anomBuildupRes_', 'anomBuildupResRed_')
       add('anom_base_', 'anom_crit_', 'anom_crit_dmg_', r.kind === 'anomaly' ? 'buff_anomaly_' : 'buff_disorder_')
       add(r.kind === 'anomaly' ? 'dmg_anomaly' : 'dmg_disorder')
     }

@@ -204,15 +204,22 @@ export interface BuildScore {
 
 type EvalFn = (full: Float64Array) => number
 
-export function makeFullEvaluator(config: ZzzEvalConfig): EvalFn {
+/** Peso do dano próprio em campo quando o agente é avaliado pelo Valor no time: desempata substats secundários sem abafar os buffs dados ao atacante. */
+const PERSONAL_TEAM_WEIGHT = 0.15
+
+export function makeFullEvaluator(config: ZzzEvalConfig, teamTerms?: { f: number; w: number }[]): EvalFn {
   const rows = config.rows.map(compileRow)
   const fin = new Float64Array(FINAL_COUNT)
   const { base, rupture, enemy, critMode } = config
   const conv = compileConversions(config.conversions)
+  const terms = teamTerms?.length ? teamTerms : null
+  const ownWeight = terms ? PERSONAL_TEAM_WEIGHT : 1
   return (full) => {
     computeFinals(full, base, rupture, fin, conv)
     let t = 0
     for (let r = 0; r < rows.length; r++) t += rowDamage(full, fin, rows[r], enemy, critMode)
+    t *= ownWeight
+    if (terms) for (let i = 0; i < terms.length; i++) t += terms[i].w * fin[terms[i].f]
     return t
   }
 }
@@ -708,8 +715,8 @@ function uselessMoveGain(evaluate: EvalFn, cur: Float64Array, value: number, was
   return Math.max(0, evaluate(work) / value - 1)
 }
 
-/** Discos importados do jogo pelo UID (id enka_*): contam como verificados, como no Fribbels. */
-export const isVerified = (discs: Disc[]) => discs.length === 6 && discs.every((d) => d.id.startsWith('enka_'))
+/** Discos importados do jogo pelo UID (id enka_* sem origem de arquivo editável): contam como verificados, como no Fribbels. */
+export const isVerified = (discs: Disc[]) => discs.length === 6 && discs.every((d) => d.id.startsWith('enka_') && !d.fromFile)
 
 /** Referências calculadas uma vez e reaproveitadas entre builds do mesmo agente e configuração. */
 export interface ScoreCache {
@@ -749,9 +756,9 @@ export function scoreBuild(
   discs: Disc[],
   cache: ScoreCache = newScoreCache(),
   allowed?: AllowedSets | null,
-  opts: { verified?: boolean } = {},
+  opts: { verified?: boolean; teamTerms?: { f: number; w: number }[] } = {},
 ): BuildScore {
-  const evaluate = makeFullEvaluator(prep.config)
+  const evaluate = makeFullEvaluator(prep.config, opts.teamTerms)
   const cur = fullVector(prep, discs)
   const value = evaluate(cur)
   const sets = setsOf(discs)

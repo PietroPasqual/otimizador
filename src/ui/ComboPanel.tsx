@@ -184,11 +184,17 @@ export function EnemyPanel() {
   const setEnemy = useStore((s) => s.setEnemy)
   const critMode = useStore((s) => s.critMode)
   const setCritMode = useStore((s) => s.setCritMode)
+  const stunModel = useStore((s) => s.stunModel)
+  const setStunModel = useStore((s) => s.setStunModel)
+  const energyLimit = useStore((s) => s.energyLimit)
+  const setEnergyLimit = useStore((s) => s.setEnergyLimit)
+  const anomalyRotation = useStore((s) => s.anomalyRotation)
+  const setAnomalyRotation = useStore((s) => s.setAnomalyRotation)
   const resChoice = enemy.res === -0.2 ? 'weak' : enemy.res === 0 ? 'neutral' : enemy.res === 0.2 ? 'resist' : 'custom'
 
   return (
     <section className="section" aria-labelledby="enemy-title">
-      <h2 id="enemy-title">Inimigo</h2>
+      <h2 id="enemy-title">Inimigo e rotação</h2>
       <div className="grid-2">
         <NumberField label="DEF" value={enemy.def} onChange={(v) => setEnemy({ def: Math.max(0, v) })} />
         <label className="field">
@@ -216,14 +222,27 @@ export function EnemyPanel() {
         </label>
         {enemy.stunned && <NumberField label="Multiplicador de atordoamento" percent value={enemy.stunMultiplier / 100} onChange={(v) => setEnemy({ stunMultiplier: v * 100 })} />}
       </div>
-      <label className="field" style={{ marginTop: 8 }}>
-        <span>Crítico</span>
-        <select value={critMode} onChange={(e) => setCritMode(e.target.value as 'avg' | 'crit')}>
-          <option value="avg">Média (taxa × dano crítico)</option>
-          <option value="crit">Sempre crítico</option>
-        </select>
+      {enemy.stunned && (
+        <label className="check" style={{ display: 'flex', marginTop: 8 }}>
+          <input type="checkbox" checked={stunModel} onChange={(e) => setStunModel(e.target.checked)} />
+          <span>Atordoar pelo Daze (Impacto define a fração do tempo atordoado)</span>
+        </label>
+      )}
+      <label className="check" style={{ display: 'flex', marginTop: 8 }}>
+        <input type="checkbox" checked={energyLimit} onChange={(e) => setEnergyLimit(e.target.checked)} />
+        <span>Limitar EX Specials pela energia da rotação</span>
       </label>
-      <p className="hint">DEF 953 é o mesmo padrão do Zenless Optimizer. Atordoado aplica o multiplicador da janela de stun.</p>
+      <div className="grid-2" style={{ marginTop: 8 }}>
+        <label className="field">
+          <span>Crítico</span>
+          <select value={critMode} onChange={(e) => setCritMode(e.target.value as 'avg' | 'crit')}>
+            <option value="avg">Média (taxa × dano crítico)</option>
+            <option value="crit">Sempre crítico</option>
+          </select>
+        </label>
+        <NumberField label="Rotação de anomalia (s, 0 = fixa)" value={anomalyRotation} onChange={setAnomalyRotation} />
+      </div>
+      <p className="hint">DEF 953 e rotação de 30 s seguem o cenário de referência da avaliação. Desmarque os modelos de Daze/energia ou zere a rotação para comparar golpes fixos.</p>
     </section>
   )
 }

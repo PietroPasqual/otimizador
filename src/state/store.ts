@@ -240,7 +240,7 @@ export const useStore = create<AppState>()(
       stunBar: STUN_BAR_DEFAULT,
       stunWindow: STUN_WINDOW_DEFAULT,
       manualBuffs: [],
-      enemy: { def: 953, res: 0, stunned: false, stunMultiplier: 150 },
+      enemy: { def: 953, res: 0, stunned: true, stunMultiplier: 150 },
       critMode: 'avg',
       filters: defaultFilters(),
       setControls: defaultSetControls(),

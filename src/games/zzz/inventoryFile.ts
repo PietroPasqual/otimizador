@@ -39,16 +39,32 @@ function checkDisc(raw: unknown, fallbackId: string): Disc | string {
   if (!Array.isArray(raw.substats) || raw.substats.length > 4) return 'substats: no máximo 4'
   const seen = new Set<string>()
   const substats: Disc['substats'] = []
+  const maxUpgrades = Math.floor(raw.level / 3)
+  let totalRolls = 0
   for (const s of raw.substats) {
     if (!isObj(s) || !(DISC_SUB_KEYS as readonly string[]).includes(s.key as string)) return `substat inválido (${isObj(s) ? String(s.key) : '?'})`
+    if (s.key === main) return `substat igual à main (${String(s.key)})`
     if (seen.has(s.key as string)) return `substat repetido (${String(s.key)})`
-    if (!isInt(s.upgrades, 0, 5)) return `rolls inválidos em ${String(s.key)} (0 a 5)`
+    if (!isInt(s.upgrades, 1, 1 + maxUpgrades)) return `rolls inválidos em ${String(s.key)} (1 a ${1 + maxUpgrades} no nível ${raw.level})`
     seen.add(s.key as string)
+    totalRolls += s.upgrades
     substats.push({ key: s.key as DiscSubKey, upgrades: s.upgrades })
   }
+  if (totalRolls > 4 + maxUpgrades) return `rolls demais no disco (${totalRolls}; máximo ${4 + maxUpgrades} no nível ${raw.level})`
   const loc = raw.location
   const location = typeof loc === 'string' && AGENT_BY_KEY[loc] ? loc : ''
-  return { id, setKey: raw.setKey, slotKey: slot, level: raw.level, rarity, mainStatKey: main, substats, location, ...(raw.lock === true ? { lock: true } : {}) }
+  return {
+    id,
+    setKey: raw.setKey,
+    slotKey: slot,
+    level: raw.level,
+    rarity,
+    mainStatKey: main,
+    substats,
+    location,
+    ...(raw.lock === true ? { lock: true } : {}),
+    ...(id.startsWith('enka_') ? { fromFile: true } : {}),
+  }
 }
 
 /** Lê o texto de um arquivo de inventário (o objeto do site ou uma lista de discos); discos inválidos são pulados com o motivo. */
@@ -80,15 +96,32 @@ export function parseInventory(text: string): ParsedInventory {
   return { discs, errors, skipped }
 }
 
+function sameDiscStats(a: Disc, b: Disc): boolean {
+  if (a.setKey !== b.setKey || a.slotKey !== b.slotKey || a.level !== b.level || a.rarity !== b.rarity || a.mainStatKey !== b.mainStatKey) return false
+  if (a.substats.length !== b.substats.length) return false
+  const byKey = new Map(a.substats.map((s) => [s.key, s.upgrades]))
+  return b.substats.every((s) => byKey.get(s.key) === s.upgrades)
+}
+
 /**
  * Junta o arquivo ao inventário: disco com o mesmo id é atualizado, os outros ficam. Dois discos não ficam no mesmo
  * slot do mesmo agente: o que já estava equipado e não veio no arquivo é solto.
  */
 export function mergeDiscs(current: Disc[], incoming: Disc[]): Disc[] {
-  const ids = new Set(incoming.map((d) => d.id))
-  const taken = new Set(incoming.filter((d) => d.location).map((d) => `${d.location}:${d.slotKey}`))
+  const prevById = new Map(current.map((d) => [d.id, d]))
+  const normalized = incoming.map((d) => {
+    if (!d.fromFile) return d
+    const prev = prevById.get(d.id)
+    if (prev && !prev.fromFile && sameDiscStats(prev, d)) {
+      const { fromFile: _f, ...rest } = d
+      return rest
+    }
+    return d
+  })
+  const ids = new Set(normalized.map((d) => d.id))
+  const taken = new Set(normalized.filter((d) => d.location).map((d) => `${d.location}:${d.slotKey}`))
   const kept = current.filter((d) => !ids.has(d.id)).map((d) => (d.location && taken.has(`${d.location}:${d.slotKey}`) ? { ...d, location: '' } : d))
-  return [...kept, ...incoming]
+  return [...kept, ...normalized]
 }
 
 /** Dois discos do arquivo no mesmo slot do mesmo agente: o segundo é solto (o jogo só equipa um por slot). */

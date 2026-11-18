@@ -1,6 +1,6 @@
 import type { Evaluator } from '../../core/types'
 import { ANOMALY_LEVEL_MULT, DEF_LEVEL_FACTOR } from './data'
-import { disorderEvents, type TriggerModel, triggerFactor } from './anomalyMath'
+import { disorderEvents, THRESHOLD_GROWTH, type TriggerModel, triggerFactor } from './anomalyMath'
 import { stunUptime } from './stun'
 import { attrDmgKey, FULL_DIMS, IDX, typeDmgKey } from './layout'
 import type { Attribute, CritMode, DamageType, EnemyConfig, FinalStat, HitKind, MinConstraint, Scaling } from './types'
@@ -52,7 +52,7 @@ export interface ResolvedRow {
   /** Dano Afiado (Armorer): o crítico usa o Dano de Laceração no lugar do Dano Crítico, com uma segunda checagem acima de 100% de Taxa Crít. */
   sharp?: boolean
   /** Atordoamento pelo Daze (ver ComboRow.stun). */
-  stun?: { seconds: number; bar: number; window: number; team: number; perImpact: number }
+  stun?: { seconds: number; bar: number; window: number; team: number; perImpact: number; perImpactBasic?: number }
 }
 
 /**
@@ -415,7 +415,7 @@ export interface CompiledRow {
   sharp: boolean
   /** Índice do bônus de dano de Aftershock, ou -1. */
   afterIdx: number
-  stun: { seconds: number; bar: number; window: number; team: number; perImpact: number } | null
+  stun: { seconds: number; bar: number; window: number; team: number; perImpact: number; perImpactBasic?: number } | null
 }
 
 const KIND_CODE: Record<HitKind, 0 | 1 | 2 | 3> = { standard: 0, sheer: 1, anomaly: 2, disorder: 3 }
@@ -467,7 +467,7 @@ export function rowDamage(
   const resMult = 1 - enemy.res + v[I.resRed_] + v[I.resIgn_] + r.resIgn
   // atordoamento: com o modelo de Daze, o multiplicador vale só na fração do tempo atordoado (1 como teto = sempre atordoado)
   const stunM = enemy.stunned ? enemy.stunMultiplier / 100 + v[I.stunBonus_] : 1
-  const stunF = r.stun && enemy.stunned ? 1 + stunUptime(r.stun, f[F.impact]) * (stunM - 1) : stunM
+  const stunF = r.stun && enemy.stunned ? 1 + stunUptime(r.stun, f[F.impact], v[I.dazeBasic_]) * (stunM - 1) : stunM
   let other = (1 + v[I.dmgInc_]) * stunF
   let base: number
   let crit: number
@@ -506,7 +506,7 @@ export function rowDamage(
   // anomalia padrão: `count` é por gatilho; os gatilhos da rotação saem do acúmulo (Maestria, bônus de acúmulo, resistência)
   let triggers = r.fixedTrig
   if (r.trig && enemy.anomalyRotation) {
-    triggers = triggerFactor(r.trig, f[F.anomMas], v[I.anomBuildup_], v[I.anomBuildupRes_], enemy.anomalyRotation)
+    triggers = triggerFactor(r.trig, f[F.anomMas], v[I.anomBuildup_], v[I.anomBuildupRes_] - v[I.anomBuildupResRed_], enemy.anomalyRotation)
     // Disorder: explosões das anomalias do agente (gatilhos dele, gatilhos de outro atributo do time e janelas de 10 s da rotação)
     if (r.disTeam >= 0) triggers = disorderEvents(triggers, r.disTeam, enemy.anomalyRotation)
   } else if (r.disTeam >= 0) triggers = 0
@@ -736,13 +736,12 @@ function makeLinearBound(config: ZzzEvalConfig, act: Int32Array, kAct: Float64Ar
           // explosões de Disorder <= gatilhos de outro atributo dos colegas (constante da linha)
           b += Math.log(enemy.anomalyRotation ? Math.max(1e-9, r.disTeam) : 1e-300)
         } else if (r.trig && enemy.anomalyRotation) {
-          // gatilhos <= acúmulo ÷ limiar (o log do crescimento do limiar e o teto das contínuas só diminuem o valor)
+          // ln(1 + E·g/T)/ln(1 + g) <= (E/T) · g/ln(1 + g) para todo E > 0; o teto das contínuas só diminui o valor
           const rAm = 1 + hi[I.c_anomMas_]
-          b += Math.log((r.trig.base / 100) / r.trig.threshold)
+          b += Math.log(((r.trig.base / 100) / r.trig.threshold) * (THRESHOLD_GROWTH / Math.log(1 + THRESHOLD_GROWTH)))
           addLog(base.anomMas * rAm + amConvHi, [I.anomMas_, base.anomMas * rAm, I.anomMas, rAm, I.c_anomMas, 1])
           addLog(1, [I.anomBuildup_, 1])
-          // a resistência vem só de buffs fixos (não de discos): vale o valor do canto que mais a reduz
-          b += Math.log(Math.max(1e-9, 1 - lo[I.anomBuildupRes_]))
+          addLog(Math.max(1e-9, 1 - lo[I.anomBuildupRes_]), [I.anomBuildupResRed_, 1])
         } else if (r.fixedTrig !== 1) b += Math.log(r.fixedTrig)
         addLog(1, [kind === 2 ? I.buff_anomaly_ : I.buff_disorder_, 1])
         if (kind === 2) {

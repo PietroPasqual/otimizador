@@ -6,7 +6,7 @@ import { MAIN_LABELS, mainStatValue, SUB_LABELS, subStatValue } from '../games/z
 import { SET_BY_KEY } from '../games/zzz/sets'
 import type { Disc, DiscSubKey } from '../games/zzz/types'
 import { recommendedFor } from '../games/zzz/kit'
-import { isVerified, newScoreCache, scoreBuild, setsOf } from '../games/zzz/score'
+import { BUILD_GRADES, gradeOf, isVerified, newScoreCache, scoreBuild, setsOf } from '../games/zzz/score'
 import { skillIcon } from '../games/zzz/assets'
 import type { ResolvedRow } from '../games/zzz/calc'
 import { ElementIcon, GradeBadge, SetIcon, StatIcon } from './Art'
@@ -132,6 +132,7 @@ function Detail({
   agentKey,
   rupture,
   anomaly,
+  team,
   config,
   weights,
 }: {
@@ -142,6 +143,7 @@ function Detail({
   agentKey: string
   rupture: boolean
   anomaly: boolean
+  team: Extract<OptimizeOutcome['objective'], { kind: 'team' }> | null
   config: ResolvedRow[]
   weights?: Record<DiscSubKey, number>
 }) {
@@ -220,7 +222,27 @@ function Detail({
           </dl>
         </div>
         <div>
-          <h3>Dano por golpe</h3>
+          {team && (
+            <div style={{ marginBottom: 14 }}>
+              <h3>Valor no time</h3>
+              <ul className="buff-list hit-list">
+                <li className="hit-total">
+                  <span>
+                    Dano de {team.carryName}
+                    {best > 0 && row.value < best ? `, ${fmtPct(row.value / best - 1)} vs. o 1º` : ''}
+                  </span>
+                  <span className="val">{fmtInt(row.value)}</span>
+                </li>
+                {row.ofBench !== undefined && (
+                  <li>
+                    <span>Nota no time (100% = benchmark)</span>
+                    <span className="val">{fmtPct(row.ofBench)}</span>
+                  </li>
+                )}
+              </ul>
+            </div>
+          )}
+          <h3>{team ? 'Dano próprio por golpe' : 'Dano por golpe'}</h3>
           <ul className="buff-list hit-list">
             {row.detail.rows.map((r) => {
               const cfg = byId.get(r.id)
@@ -238,7 +260,7 @@ function Detail({
               )
             })}
             <li className="hit-total">
-              <span>Total{best > 0 && row.value < best ? `, ${fmtPct(row.value / best - 1)} vs. o 1º` : ''}</span>
+              <span>Total{!team && best > 0 && row.value < best ? `, ${fmtPct(row.value / best - 1)} vs. o 1º` : ''}</span>
               <span className="val">{fmtInt(row.detail.total)}</span>
             </li>
           </ul>
@@ -250,6 +272,8 @@ function Detail({
 }
 
 type Score = ReturnType<typeof scoreBuild>
+const rowScore = (r: ResultRow, sc: Score | undefined) => r.ofBench ?? sc?.normalized ?? null
+const rowGrade = (r: ResultRow, sc: Score | undefined) => (r.ofBench !== undefined ? gradeOf(r.ofBench, BUILD_GRADES, isVerified(r.discs)) : sc?.grade ?? null)
 
 /**
  * Notas das builds do ranking. Cada nota custa dezenas de milissegundos (a build é comparada com a de benchmark e a
@@ -266,7 +290,8 @@ function useProgressiveScores(outcome: OptimizeOutcome, rows: ResultRow[], prior
     if (next < 0) return
     const id = setTimeout(() => {
       const r = rows[next]
-      st.scores[next] = scoreBuild(outcome.prep, r.discs, st.cache, recommendedFor(outcome.agentKey), { verified: isVerified(r.discs) })
+      const teamTerms = outcome.objective.kind === 'team' ? outcome.objective.teamTerms : undefined
+      st.scores[next] = scoreBuild(outcome.prep, r.discs, st.cache, recommendedFor(outcome.agentKey), { verified: isVerified(r.discs), teamTerms })
       bump()
     }, 0)
     return () => clearTimeout(id)
@@ -313,26 +338,27 @@ function ResultsTable({
   const [sort, setSort] = useState<{ id: string; desc: boolean }>({ id: 'total', desc: true })
   const byId = new Map(config.map((r) => [r.id, r]))
   const fin = (k: number) => (r: ResultRow) => r.detail.finals[k]
-  const stat = (id: string, label: string, title: string, k: number, icon: string, pct: boolean): Col => ({
+  const stat = (id: string, label: string, title: string, k: number, icon: string, kind: 'int' | 'pct' | 'one'): Col => ({
     id,
     label,
     title,
     icon: <StatIcon stat={icon} size={12} />,
     value: fin(k),
-    fmt: pct ? fmtPct : fmtInt,
+    fmt: kind === 'pct' ? fmtPct : kind === 'one' ? fmtOne : fmtInt,
     heat: true,
   })
   const hitIds = rows[0]?.detail.rows.map((h) => h.id) ?? []
   const cols: Col[] = [
-    { id: 'score', label: 'Nota', title: 'Nota da build (100% = benchmark)', value: (_, i) => scores[i]?.normalized ?? null, fmt: fmtPct, heat: true },
-    stat('atk', 'ATK', 'ATK em combate', F.atk, 'atk', false),
-    stat('hp', 'HP', 'HP em combate', F.hp, 'hp', false),
-    stat('def', 'DEF', 'DEF em combate', F.def, 'def', false),
-    stat('cr', 'Tx. Crít.', 'Taxa Crít. em combate', F.crit_, 'crit_', true),
-    stat('cd', 'D. Crít.', 'Dano Crít. em combate', F.crit_dmg_, 'crit_dmg_', true),
-    stat('penr', 'PEN%', 'PEN Ratio', F.pen_, 'pen_', true),
-    stat('pen', 'PEN', 'PEN', F.pen, 'pen', false),
-    ...(anomaly ? [stat('ap', 'Prof. An.', 'Proficiência de Anomalia', F.anomProf, 'anomProf', false), stat('am', 'Maestria', 'Maestria de Anomalia', F.anomMas, 'anomMas', false)] : []),
+    { id: 'score', label: 'Nota', title: team ? 'Nota no time (100% = ganho do benchmark)' : 'Nota da build (100% = benchmark)', value: (r, i) => rowScore(r, scores[i]), fmt: fmtPct, heat: true },
+    stat('atk', 'ATK', 'ATK em combate', F.atk, 'atk', 'int'),
+    stat('hp', 'HP', 'HP em combate', F.hp, 'hp', 'int'),
+    stat('def', 'DEF', 'DEF em combate', F.def, 'def', 'int'),
+    stat('cr', 'Tx. Crít.', 'Taxa Crít. em combate', F.crit_, 'crit_', 'pct'),
+    stat('cd', 'D. Crít.', 'Dano Crít. em combate', F.crit_dmg_, 'crit_dmg_', 'pct'),
+    stat('penr', 'PEN%', 'PEN Ratio', F.pen_, 'pen_', 'pct'),
+    stat('pen', 'PEN', 'PEN', F.pen, 'pen', 'int'),
+    ...(team ? [stat('imp', 'Impacto', 'Impacto em combate', F.impact, 'impact', 'int'), stat('er', 'Regen.', 'Regeneração de Energia em combate', F.enerRegen, 'enerRegen', 'one')] : []),
+    ...(anomaly ? [stat('ap', 'Prof. An.', 'Proficiência de Anomalia', F.anomProf, 'anomProf', 'int'), stat('am', 'Maestria', 'Maestria de Anomalia', F.anomMas, 'anomMas', 'int')] : []),
     ...hitIds.map((id, j): Col => {
       const cfg = byId.get(id)
       const elemental = cfg && (cfg.kind === 'anomaly' || cfg.kind === 'disorder')
@@ -460,6 +486,7 @@ export function Results({ outcome }: { outcome: OptimizeOutcome }) {
   const best = results[0]?.value ?? 0
   const rupture = outcome.prep.config.rupture
   const anomaly = outcome.prep.config.rows.some((r) => r.kind === 'anomaly' || r.kind === 'disorder')
+  const team = outcome.objective.kind === 'team' ? outcome.objective : null
   // onde cada disco está agora: a build pode ter sido equipada no site depois da busca (as trocas e etiquetas acompanham)
   const live = useStore((s) => s.discs)
   const liveLoc = useMemo(() => new Map(live.map((d) => [d.id, d.location])), [live])
@@ -550,9 +577,9 @@ export function Results({ outcome }: { outcome: OptimizeOutcome }) {
           )}
         </div>
       )}
-      {outcome.objective.kind === 'team' && (
+      {team && (
         <p className="hint" role="note">
-          Objetivo: Valor no time. O ranking mede o dano de <b>{outcome.objective.carryName}</b> com os buffs deste agente, nos {outcome.objective.finalists} melhores candidatos da busca (o mesmo
+          Objetivo: Valor no time. O ranking mede o dano de <b>{team.carryName}</b> com os buffs deste agente, nos {team.finalists} melhores candidatos da busca (o mesmo
           número do Valor no time da avaliação).
         </p>
       )}
@@ -575,7 +602,7 @@ export function Results({ outcome }: { outcome: OptimizeOutcome }) {
             current={current}
             agentKey={agentKey}
             anomaly={anomaly}
-            team={outcome.objective.kind === 'team' ? outcome.objective : null}
+            team={team}
             config={outcome.prep.config.rows}
             selected={selected}
             onSelect={(i) => setSelected(i === selected ? -1 : i)}
@@ -589,6 +616,7 @@ export function Results({ outcome }: { outcome: OptimizeOutcome }) {
               agentKey={agentKey}
               rupture={rupture}
               anomaly={anomaly}
+              team={team}
               config={outcome.prep.config.rows}
               weights={scores[selected]?.weights}
             />
@@ -601,6 +629,8 @@ export function Results({ outcome }: { outcome: OptimizeOutcome }) {
           const isCurrent = r.label === 'Atual'
           const swaps = swapsOf(r.discs, agentKey).length
           const vsCurrent = current && !isCurrent && current.value > 0 ? r.value / current.value - 1 : null
+          const scVal = rowScore(r, scores[i])
+          const grVal = rowGrade(r, scores[i])
           return (
             <li key={r.label} className={`track-item${open ? ' open' : ''}`}>
               <div
@@ -648,6 +678,20 @@ export function Results({ outcome }: { outcome: OptimizeOutcome }) {
                       <span className="sr-only">ATK </span>
                       {fmtInt(r.detail.finals[F.atk])}
                     </li>
+                    {team && (
+                      <li title="Impacto">
+                        <StatIcon stat="impact" size={13} />
+                        <span className="sr-only">Impacto </span>
+                        {fmtInt(r.detail.finals[F.impact])}
+                      </li>
+                    )}
+                    {team && (
+                      <li title="Regen. Energia">
+                        <StatIcon stat="enerRegen" size={13} />
+                        <span className="sr-only">Regen. Energia </span>
+                        {fmtOne(r.detail.finals[F.enerRegen])}
+                      </li>
+                    )}
                     {anomaly && (
                       <li title="Prof. de Anomalia">
                         <StatIcon stat="anomProf" size={13} />
@@ -655,7 +699,7 @@ export function Results({ outcome }: { outcome: OptimizeOutcome }) {
                         {fmtInt(r.detail.finals[F.anomProf])}
                       </li>
                     )}
-                    {scores[i] && <li className="tchip-score">Nota {fmtPct(scores[i].normalized)}</li>}
+                    {scVal !== null && <li className="tchip-score">Nota {fmtPct(scVal)}</li>}
                     {vsCurrent !== null && Math.abs(vsCurrent) > 0.0005 && (
                       <li className={vsCurrent > 0 ? 'tchip-up' : 'tchip-down'} title="Dano em relação à build equipada hoje">
                         {signedPct(vsCurrent)} vs. atual
@@ -669,7 +713,7 @@ export function Results({ outcome }: { outcome: OptimizeOutcome }) {
                   </ul>
                 </div>
                 <div className="track-end">
-                  {scores[i] ? <GradeBadge grade={scores[i].grade} size="s" /> : <span className="grade grade-s grade-pending" aria-hidden />}
+                  {grVal ? <GradeBadge grade={grVal} size="s" /> : <span className="grade grade-s grade-pending" aria-hidden />}
                   <DiscStrip discs={r.discs} agentKey={agentKey} />
                   <span className="track-caret" aria-hidden>
                     ▾
@@ -685,6 +729,7 @@ export function Results({ outcome }: { outcome: OptimizeOutcome }) {
                   agentKey={agentKey}
                   rupture={rupture}
                   anomaly={anomaly}
+                  team={team}
                   config={outcome.prep.config.rows}
                   weights={scores[i]?.weights}
                 />

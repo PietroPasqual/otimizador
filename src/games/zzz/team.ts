@@ -1,12 +1,12 @@
-import { computeFinals, F, FINAL_COUNT } from './calc'
+import { compileConversions, computeFinals, F, FINAL_COUNT } from './calc'
 import { AGENT_BY_KEY, WENGINE_BY_KEY } from './data'
 import { discStats } from './discs'
 import { kitFor, type KitBuff, type TeammateStats } from './kits'
 import { IDX, type StatKey } from './layout'
 import type { AgentProgress } from './level'
-import { applyRowLines, type KitCond, type KitLine, type KitOptions, resolveTeammateKit } from './kit'
+import { applyRowLines, type KitCond, type KitLine, type KitOptions, resolveKit, resolveTeammateKit } from './kit'
 import { agentBase } from './problem'
-import { effectMultiplier, SET_BY_KEY } from './sets'
+import { defaultSetControls, type EffectContext, effectMultiplier, SET_BY_KEY } from './sets'
 import type { AgentData, Disc } from './types'
 
 export interface TeammateConfig {
@@ -65,7 +65,15 @@ export function equippedDiscs(agentKey: string, discs: Disc[]): Disc[] {
   return [...bySlot.values()].sort((a, b) => a.slotKey.localeCompare(b.slotKey))
 }
 
-export function computeTeammate(tm: TeammateConfig, discs: Disc[], progress?: AgentProgress): TeammateInfo | null {
+export interface ComputeTeammateOptions {
+  setControls?: Record<string, number>
+  disabled?: Record<string, boolean>
+  condValues?: Record<string, number | string>
+  enemyStunned?: boolean
+  team?: AgentData[] | null
+}
+
+export function computeTeammate(tm: TeammateConfig, discs: Disc[], progress?: AgentProgress, opts?: ComputeTeammateOptions): TeammateInfo | null {
   const agent = tm.agentKey ? AGENT_BY_KEY[tm.agentKey] : undefined
   if (!agent) return null
   // 'benchmark' chega aqui já resolvido em stats manuais (app/benchmark.ts)
@@ -74,18 +82,42 @@ export function computeTeammate(tm: TeammateConfig, discs: Disc[], progress?: Ag
   }
   const wengine = tm.wengineKey ? WENGINE_BY_KEY[tm.wengineKey] ?? null : null
   const { base, constants } = agentBase(agent, wengine, progress)
+  const kit = resolveKit(agent.key, tm.wengineKey, progress, {
+    disabled: opts?.disabled ?? {},
+    condValues: opts?.condValues ?? {},
+    enemyStunned: opts?.enemyStunned ?? false,
+    team: opts?.team ?? null,
+  })
+  for (const [k, v] of Object.entries(kit.buffs)) if (v) constants[IDX[k as StatKey]] += v
   const used = equippedDiscs(agent.key, discs)
   const counts = new Map<string, number>()
   for (const d of used) {
     for (const [k, v] of Object.entries(discStats(d))) constants[IDX[k as StatKey]] += v ?? 0
     counts.set(d.setKey, (counts.get(d.setKey) ?? 0) + 1)
   }
+  const ctx: EffectContext = {
+    specialty: agent.specialty,
+    attribute: agent.attribute,
+    enemyStunned: opts?.enemyStunned ?? false,
+    controls: opts?.setControls ?? defaultSetControls(),
+  }
   for (const [key, c] of counts) {
     const set = SET_BY_KEY[key]
-    if (set && c >= 2) for (const [k, v] of Object.entries(set.two)) constants[IDX[k as StatKey]] += v ?? 0
+    if (!set) continue
+    if (c >= 2) for (const [k, v] of Object.entries(set.two)) constants[IDX[k as StatKey]] += v ?? 0
+    if (c >= 4) {
+      for (const e of set.four) {
+        if (e.scope !== 'self') continue
+        const m = effectMultiplier(e, set, ctx)
+        if (!m) continue
+        if (e.special === 'bbs') constants[IDX.ind_bbs] += 1
+        else if (e.special === 'thorned') constants[IDX.ind_thorned] += 1
+        else if (e.stat) constants[IDX[e.stat]] += (e.value ?? 0) * m
+      }
+    }
   }
   const fin = new Float64Array(FINAL_COUNT)
-  computeFinals(constants, base, agent.specialty === 'rupture', fin)
+  computeFinals(constants, base, agent.specialty === 'rupture', fin, compileConversions(kit.conversions))
   const stats: TeammateStats = {
     atkInitial: fin[F.atkInitial],
     atk: fin[F.atk],
@@ -175,6 +207,7 @@ export function teamBuffs(
       const ctx = { specialty: info.agent.specialty, attribute: info.agent.attribute, enemyStunned, controls: setControls }
       for (const e of set.four) {
         if (e.scope !== 'team') continue
+        if (e.sameAttribute && info.agent.attribute !== main.attribute) continue
         const m = effectMultiplier(e, set, ctx)
         if (!m) continue
         providedSets.add(setKey)
@@ -242,9 +275,19 @@ export interface DuplicateTeamSet {
 
 /** Sets de 4 peças de equipe em uso por 2 ou mais membros do time: o efeito não acumula, então o bônus de 4 peças de um deles se perde. */
 export function duplicateTeamSets(members: { name: string; agent: AgentData; fourSets: string[] }[]): DuplicateTeamSet[] {
-  const by = new Map<string, string[]>()
-  for (const m of members) for (const k of teamFourSetsOf(m.agent, m.fourSets)) by.set(k, [...(by.get(k) ?? []), m.name])
-  return [...by].filter(([, names]) => names.length >= 2).map(([setKey, names]) => ({ setKey, setName: SET_BY_KEY[setKey]?.name ?? setKey, members: names }))
+  const by = new Map<string, { setKey: string; names: string[] }>()
+  for (const m of members) {
+    for (const k of teamFourSetsOf(m.agent, m.fourSets)) {
+      const sameAttr = SET_BY_KEY[k]?.four.every((e) => e.scope !== 'team' || e.sameAttribute)
+      const bucket = sameAttr ? `${k}:${m.agent.attribute}` : k
+      const cur = by.get(bucket)
+      if (cur) cur.names.push(m.name)
+      else by.set(bucket, { setKey: k, names: [m.name] })
+    }
+  }
+  return [...by.values()]
+    .filter((x) => x.names.length >= 2)
+    .map(({ setKey, names }) => ({ setKey, setName: SET_BY_KEY[setKey]?.name ?? setKey, members: names }))
 }
 
 export { applyRowLines }

@@ -70,6 +70,13 @@ export function dazePerImpact(agentKey: string, rows: ComboRow[], seconds = ROTA
   return ((countOf(rows, 'basic') * p.dazeBasic + countOf(rows, 'exSpecial') * p.dazeEx + countOf(rows, 'dodgeCounter') * p.dazeDodge + countOf(rows, 'assist') * p.dazeAssist + own) * seconds) / ROTATION_SECONDS
 }
 
+/** Parcela de `dazePerImpact` vinda de Ataques Básicos, Investidas e Contra-esquivas (os golpes bonificados por Shockstar Disco 4p). */
+export function dazeBasicPerImpact(agentKey: string, rows: ComboRow[], seconds = ROTATION_SECONDS): number {
+  const p = dazeProfile(agentKey)
+  if (!p) return 0
+  return ((countOf(rows, 'basic') * p.dazeBasic + countOf(rows, 'dodgeCounter') * p.dazeDodge) * seconds) / ROTATION_SECONDS
+}
+
 export interface StunModel {
   seconds: number
   bar: number
@@ -78,11 +85,14 @@ export interface StunModel {
   team: number
   /** Daze por ponto de Impacto do agente na rotação. */
   perImpact: number
+  /** Parcela de `perImpact` bonificada por Shockstar Disco 4p (Básico e Contra-esquiva). */
+  perImpactBasic?: number
 }
 
 /** Fração do tempo em que o inimigo fica atordoado com esse Impacto (0 a 1). */
-export function stunUptime(m: Pick<StunModel, 'seconds' | 'bar' | 'window' | 'team' | 'perImpact'>, impact: number): number {
-  const rate = (m.team + m.perImpact * Math.max(0, impact)) / m.seconds
+export function stunUptime(m: Pick<StunModel, 'seconds' | 'bar' | 'window' | 'team' | 'perImpact' | 'perImpactBasic'>, impact: number, dazeBasicBonus = 0): number {
+  const ownPerImpact = m.perImpact + (m.perImpactBasic ?? 0) * dazeBasicBonus
+  const rate = (m.team + ownPerImpact * Math.max(0, impact)) / m.seconds
   if (!(rate > 0) || !(m.bar > 0)) return 0
   const fill = m.bar / rate
   return m.window / (fill + m.window)
@@ -99,9 +109,9 @@ export interface StunReport {
   windows: number
 }
 
-export function stunReport(m: StunModel, impact: number): StunReport {
-  const own = m.perImpact * impact
+export function stunReport(m: StunModel, impact: number, dazeBasicBonus = 0): StunReport {
+  const own = (m.perImpact + (m.perImpactBasic ?? 0) * dazeBasicBonus) * impact
   const rate = (m.team + own) / m.seconds
   const fill = rate > 0 ? m.bar / rate : Infinity
-  return { impact, own, team: m.team, fill, uptime: stunUptime(m, impact), windows: Number.isFinite(fill) ? m.seconds / (fill + m.window) : 0 }
+  return { impact, own, team: m.team, fill, uptime: stunUptime(m, impact, dazeBasicBonus), windows: Number.isFinite(fill) ? m.seconds / (fill + m.window) : 0 }
 }

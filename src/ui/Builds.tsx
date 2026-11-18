@@ -1,6 +1,6 @@
 import { type KeyboardEvent, useEffect, useMemo, useReducer, useRef, useState } from 'react'
 import { evaluateWengine, wengineOptions, wengineRow, type WengineRow } from '../app/wengineCompare'
-import { equippedAgents, type Evaluation, evaluateAgentCached, peekEvaluation, stateFor } from '../app/evaluate'
+import { equippedAgents, type Evaluation, evaluateAgentCached, evaluationKey, peekEvaluation, stateFor } from '../app/evaluate'
 import { kitFor } from '../app/optimize'
 import { agentAccent, agentPortrait } from '../games/zzz/assets'
 import { F } from '../games/zzz/calc'
@@ -265,13 +265,14 @@ function StatsPanel({ ev }: { ev: Evaluation }) {
   const full = ev.detail.full
   const dmg = full[IDX.dmg_] + full[IDX[attrDmgKey(agent.attribute)]]
   const anomaly = agent.specialty === 'anomaly'
+  const armorer = agent.specialty === 'armorer'
   // [rótulo, formatação, stat em combate, stat da ficha (sem bônus de combate), importante para o agente]
   const defs: [string, (x: number) => string, number, number, boolean, string][] = [
-    ['ATK', fmtInt, f[F.atk], i.atk, true, 'atk'],
+    ['ATK', fmtInt, f[F.atk], i.atk, !armorer, 'atk'],
     ['HP', fmtInt, f[F.hp], i.hp, agent.specialty === 'rupture' || agent.specialty === 'defense', 'hp'],
-    ['DEF', fmtInt, f[F.def], i.def, agent.specialty === 'defense', 'def'],
+    ['DEF', fmtInt, f[F.def], i.def, agent.specialty === 'defense' || armorer, 'def'],
     ['Taxa Crít.', fmtPct, f[F.crit_], i.crit_, !anomaly, 'crit_'],
-    ['Dano Crít.', fmtPct, f[F.crit_dmg_], i.crit_dmg_, !anomaly, 'crit_dmg_'],
+    ['Dano Crít.', fmtPct, f[F.crit_dmg_], i.crit_dmg_, !anomaly && !armorer, 'crit_dmg_'],
     [`Dano ${ATTRIBUTE_LABELS[agent.attribute]}`, fmtPct, dmg, dmg, true, `${agent.attribute}_dmg_`],
     ['PEN Ratio', fmtPct, f[F.pen_], i.pen_, agent.specialty !== 'rupture', 'pen_'],
     ['PEN', fmtInt, f[F.pen], i.pen, false, 'pen'],
@@ -282,7 +283,8 @@ function StatsPanel({ ev }: { ev: Evaluation }) {
   ]
   const extra: [string, string, boolean][] = []
   if (agent.specialty === 'rupture') extra.push(['Sheer Force', fmtInt(f[F.sheerForce]), true])
-  const extraIcon: Record<string, string> = { 'Sheer Force': 'sheerForce', 'Crít. de Anomalia': 'crit_' }
+  if (armorer) extra.push(['Dano de Laceração', fmtPct(1.5 + full[IDX.laceration_dmg_]), true])
+  const extraIcon: Record<string, string> = { 'Sheer Force': 'sheerForce', 'Dano de Laceração': 'crit_dmg_', 'Crít. de Anomalia': 'crit_' }
   const anomCrit = full[IDX.anom_crit_] + f[F.anomCrit]
   const anomCritDmg = full[IDX.anom_crit_dmg_] + f[F.anomCritDmg]
   if (anomCrit > 0) extra.push(['Crít. de Anomalia', `${fmtPct(Math.min(1, anomCrit))} / ${fmtPct(anomCritDmg)}`, true])
@@ -353,6 +355,7 @@ const STAT_LABEL: Record<string, string> = {
   hp: 'HP',
   def: 'DEF',
   impact: 'Impacto',
+  enerRegen: 'Regen. Energia',
   anomProf: 'Proficiência',
   anomMas: 'Maestria',
   crit_: 'Taxa Crít.',
@@ -360,7 +363,8 @@ const STAT_LABEL: Record<string, string> = {
   pen_: 'PEN',
 }
 const isPctStat = (k: string) => k === 'crit_' || k === 'crit_dmg_' || k === 'pen_'
-const fmtTarget = (k: string, v: number) => (isPctStat(k) ? fmtPct(v) : fmtInt(v))
+const fmtTarget = (k: string, v: number) =>
+  isPctStat(k) ? fmtPct(v) : k === 'enerRegen' ? v.toLocaleString('pt-BR', { maximumFractionDigits: 2 }) : fmtInt(v)
 
 function AxisRow({ a }: { a: CompositeAxis }) {
   return (
@@ -424,7 +428,7 @@ function AxesPanel({ ev }: { ev: Evaluation }) {
               ))}
             </tbody>
           </table>
-          <p className="hint">Metas de Regen. de Energia e Sheer Force ainda não entram. Em &quot;escolha 1&quot; (Caesar, Pulchra, Astra Yao) vale a melhor alternativa.</p>
+          <p className="hint">Metas funcionais de Regen. de Energia entram para Roxy e Velina (guia 3.3); metas de Sheer Force ainda não entram. Em &quot;escolha 1&quot; (Caesar, Pulchra, Astra Yao) vale a melhor alternativa.</p>
         </details>
       )}
       {r && (
@@ -461,33 +465,49 @@ function ScorePanel({ ev, onEdit }: { ev: Evaluation; onEdit: () => void }) {
   const s = ev.score
   if (!s) return null
   const c = ev.composite
+  const tv = ev.teamValue
   return (
     <div className="sc-score">
       <h3>Como a nota se forma</h3>
       {c && <AxesPanel ev={ev} />}
-      {ev.teamValue && (
+      {tv && (
         <p className="hint">
-          Esta nota mede o dano do próprio agente. O valor dele no time (os buffs que dá) está em “Valor no time”: com a sua build, o dano de {ev.teamValue.carryName} sobe{' '}
-          <b>+{fmtPct(ev.teamValue.gainPlayer)}</b> ({fmtPct(ev.teamValue.ofBench)} da contribuição do benchmark).
+          Para suporte, atordoamento e defesa a nota troca o dano próprio pelo Valor no time: com a sua build, o dano de {tv.carryName} sobe{' '}
+          <b>+{fmtPct(tv.gainPlayer)}</b> ({fmtPct(tv.ofBench)} da contribuição do benchmark).
         </p>
       )}
       <dl className="sc-kpis">
-        <div className="kpi-main">
-          <dt>Dano do combo</dt>
-          <dd>{fmtDmg(s.value)}</dd>
-        </div>
-        <div title={`Benchmark (100%): ${fmtDmg(s.benchmark.value)}`}>
-          <dt>vs. benchmark</dt>
-          <dd>{fmtPct(s.ofBenchmark)}</dd>
-        </div>
-        <div title={`Perfeita (200%): ${fmtDmg(s.perfect.value)}`}>
-          <dt>vs. perfeita</dt>
-          <dd>{fmtPct(s.ofPerfect)}</dd>
-        </div>
-        <div title="Dano contra a build perfeita com os mesmos sets que você usa">
-          <dt>perfeita c/ seus sets</dt>
-          <dd>{fmtPct(s.ofSameSets)}</dd>
-        </div>
+        {tv ? (
+          <>
+            <div className="kpi-main" title={ev.detail ? `Dano próprio do combo: ${fmtDmg(ev.detail.total)}` : undefined}>
+              <dt>Dano de {tv.carryName}</dt>
+              <dd>{fmtDmg(tv.player)}</dd>
+            </div>
+            <div title={`Benchmark (100%): ${fmtDmg(tv.bench)} · sem o agente: ${fmtDmg(tv.none)}`}>
+              <dt>vs. benchmark</dt>
+              <dd>{fmtPct(tv.ofBench)}</dd>
+            </div>
+          </>
+        ) : (
+          <>
+            <div className="kpi-main">
+              <dt>Dano do combo</dt>
+              <dd>{fmtDmg(s.value)}</dd>
+            </div>
+            <div title={`Benchmark (100%): ${fmtDmg(s.benchmark.value)}`}>
+              <dt>vs. benchmark</dt>
+              <dd>{fmtPct(s.ofBenchmark)}</dd>
+            </div>
+            <div title={`Perfeita (200%): ${fmtDmg(s.perfect.value)}`}>
+              <dt>vs. perfeita</dt>
+              <dd>{fmtPct(s.ofPerfect)}</dd>
+            </div>
+            <div title="Dano contra a build perfeita com os mesmos sets que você usa">
+              <dt>perfeita c/ seus sets</dt>
+              <dd>{fmtPct(s.ofSameSets)}</dd>
+            </div>
+          </>
+        )}
         <div>
           <dt>Rolls úteis</dt>
           <dd>
@@ -825,23 +845,24 @@ function WastePanel({ ev }: { ev: Evaluation }) {
   const uselessRolls = useless.reduce((a, w) => a + w.rolls, 0)
   const best = useless.find((w) => w.moveTo)?.moveTo ?? caps.find((w) => w.moveTo)?.moveTo ?? null
   const cr = ev.detail?.finals[F.crit_] ?? 0
+  const critCap = AGENT_BY_KEY[ev.agentKey]?.specialty === 'armorer' ? '200%' : '100%'
   const nothing = !caps.length && !useless.length
   return (
     <div className="sc-waste">
       <h3>Stats sobrando</h3>
       <p className="hint" style={{ marginTop: 0 }}>
-        Só a Taxa Crít. tem teto de verdade (100%). Os outros stats essenciais do agente continuam valendo mesmo depois de o efeito do kit chegar no máximo.
+        Só a Taxa Crít. tem teto de verdade ({critCap}). Os outros stats essenciais do agente continuam valendo mesmo depois de o efeito do kit chegar no máximo.
       </p>
-      {nothing && <p className="hint">Nenhum roll sobrando: a Taxa Crít. não passou de 100% e nenhum roll está em stat sem efeito para este agente.</p>}
+      {nothing && <p className="hint">Nenhum roll sobrando: a Taxa Crít. não passou de {critCap} e nenhum roll está em stat sem efeito para este agente.</p>}
       <ul className="waste-list">
         {caps.map((w) => (
           <li key={w.key} className="waste-cap">
             <b>{SUB_LABELS[w.key]}</b>: {fmtOne(w.rolls)} de {fmtOne(w.total)} rolls passam do teto
-            {w.key === 'crit_' ? ` (Taxa Crít. em ${fmtPct(cr)}; o crítico para em 100%)` : ''}.
+            {w.key === 'crit_' ? ` (Taxa Crít. em ${fmtPct(cr)}; o crítico para em ${critCap})` : ''}.
             {w.moveTo && (
               <>
                 {' '}
-                Se fossem {SUB_LABELS[w.moveTo]}: <b>+{fmtPct(w.gain)}</b> de dano.
+                Se fossem {SUB_LABELS[w.moveTo]}: <b>+{fmtPct(w.gain)}</b> de {ev.teamValue ? 'valor' : 'dano'}.
               </>
             )}
           </li>
@@ -885,7 +906,7 @@ const signedPct = (x: number) => `${x > 0.00005 ? '+' : ''}${fmtPct(x)}`
  * discos, time e cenário. As linhas chegam uma a uma (cada avaliação custa dezenas de milissegundos) e ficam ordenadas pelo dano.
  */
 function WengineComparePanel({ ev }: { ev: Evaluation }) {
-  const discs = useStore((s) => s.discs)
+  const evalKey = useStore((s) => evaluationKey(s, ev.agentKey))
   const agent = AGENT_BY_KEY[ev.agentKey]
   const refine = ev.progress?.wenginePhase ?? 1
   const options = useMemo(() => wengineOptions(ev.agentKey, ev.wengineKey, refine), [ev.agentKey, ev.wengineKey, refine])
@@ -916,7 +937,7 @@ function WengineComparePanel({ ev }: { ev: Evaluation }) {
     return () => {
       cancelled = true
     }
-  }, [ev.agentKey, options, discs])
+  }, [ev.agentKey, options, evalKey])
   const team = !!ev.teamValue
   const sorted = [...rows].sort((a, b) => b.value - a.value)
   if (state === 'none') return <p className="hint">Equipe os discos do agente para comparar W-Engines.</p>
@@ -1318,7 +1339,7 @@ function AnomalyPanel({ ev }: { ev: Evaluation }) {
         <ul className="waste-list" aria-label="Buffs de acúmulo">
           {a.buffs.map((b, i) => (
             <li key={i} className="waste-info">
-              <b>{b.kind === 'rate' ? `+${fmtPct(b.value)}` : `${b.value > 0 ? '−' : '+'}${fmtPct(Math.abs(b.value))} de resistência`}</b> de acúmulo: {b.label}
+              <b>{b.kind === 'rate' ? `+${fmtPct(b.value)}` : `${b.value < 0 ? '−' : '+'}${fmtPct(Math.abs(b.value))} de resistência`}</b> de acúmulo: {b.label}
             </li>
           ))}
         </ul>
@@ -1351,7 +1372,7 @@ function Explainer() {
     <div className="explain-body">
       <p>
         A <b>nota da build é composta</b> (a HoYoverse não tem nota oficial; os sites usam Crit Value, rolls úteis e, só o Fribbels, o dano contra um
-        benchmark). Média ponderada de quatro eixos: <b>Dano</b> (45%, descrito abaixo), <b>Discos</b> (10%, nota média das peças pelo dano dos substats, com a peça de benchmark realista valendo 100%),{' '}
+        benchmark). Média ponderada de quatro eixos: <b>Dano</b> (45%, descrito abaixo — ou <b>Valor no time</b> com o mesmo peso para agentes de Suporte, Atordoamento e Defesa), <b>Discos</b> (10%, nota média das peças pelo ganho dos substats, com a peça de benchmark realista valendo 100%),{' '}
         <b>Metas de stat</b> (25%, o &quot;Best Endgame Stats&quot; do Prydwen) e <b>Build recomendada</b> (20%: sets pela performance relativa do Prydwen, mains dos discos 4/5/6 pela
         ordem dele e W-Engine pela performance na lista). Dados da aba Build de cada agente no Prydwen, lidos em 12/11/2026. Se um eixo não tem dados, os outros se renormalizam.
       </p>
