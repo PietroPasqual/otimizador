@@ -1,7 +1,6 @@
 import { runSolver } from '../core/solver/pool'
-import type { SolverProblem } from '../core/types'
+import type { BuildResult, SearchProgress, SearchStats, SolverProblem } from '../core/types'
 import { countBuilds, pruneDominated, sortCandidates, topPerSlot } from '../core/solver/reduce'
-import type { SearchProgress, SearchStats } from '../core/types'
 import { type BuildDetail, compileZzz, surrogatePoint } from '../games/zzz/calc'
 import { disorderRow } from '../games/zzz/anomaly'
 import { AGENT_BY_KEY } from '../games/zzz/data'
@@ -15,9 +14,12 @@ import { applyRowLines, resolveKit } from '../games/zzz/kit'
 import type { ComboRow, Disc } from '../games/zzz/types'
 import { DISC_SETS } from '../games/zzz/sets'
 import type { AppState } from '../state/store'
-import { TEAM_VALUE_SPECIALTIES, teamValue, teamValueWeights } from './teamValue'
+import { TEAM_VALUE_SPECIALTIES, teamValueEvaluator, teamValueWeights } from './teamValue'
 
 export const FAST_PER_SLOT = 60
+/** Acima disso, uma busca rápida antes da exata dá um piso de poda (o top-K da rápida já é alcançável). */
+export const SEED_PER_SLOT = 30
+export const SEED_MIN_COMBINATIONS = 2_000_000
 
 export interface TeamContext {
   infos: TeammateInfo[]
@@ -211,7 +213,31 @@ async function optimizeSelf(state: AppState, onProgress: (p: SearchProgress) => 
   const evaluator = compileZzz(prep.config)
   let problem = pruneDominated(sortCandidates(prep.problem, evaluator)).problem
   if (state.filters.fast) problem = topPerSlot(problem, FAST_PER_SLOT)
-  const out = await runSolver({ gameId: 'zzz', config: prep.config, problem, onProgress, signal })
+  let seed: BuildResult[] | undefined
+  if (!state.filters.fast && countBuilds(problem) >= SEED_MIN_COMBINATIONS) {
+    // topPerSlot só corta o fim das listas ordenadas, então os índices da busca rápida valem no problema completo
+    const quick = await runSolver({ gameId: 'zzz', config: prep.config, problem: topPerSlot(problem, SEED_PER_SLOT), onProgress, signal })
+    if (quick.cancelled) {
+      return {
+        agentKey: state.agentKey,
+        prep,
+        results: quick.results.map((r) => {
+          const discs = r.picks.map((i, s) => prep.discById.get(problem.slots[s].ids[i])!)
+          return { value: r.value, discs, detail: describeDiscs(prep, discs) }
+        }),
+        current: currentBuild(prep, state),
+        stats: quick.stats,
+        elapsedMs: quick.elapsedMs,
+        cancelled: true,
+        combinations: countBuilds(prep.problem),
+        candidates: problem.slots.map((s) => s.ids.length),
+        fast: state.filters.fast,
+        objective: { kind: 'self' },
+      }
+    }
+    seed = quick.results
+  }
+  const out = await runSolver({ gameId: 'zzz', config: prep.config, problem, onProgress, signal, seed })
   const results = out.results.map((r) => {
     const discs = r.picks.map((i, s) => prep.discById.get(problem.slots[s].ids[i])!)
     const detail = describeDiscs(prep, discs)
@@ -286,9 +312,11 @@ async function optimizeTeam(
   }
   if (!main) throw new Error('Busca sem resultado.')
 
-  // etapa 2: o Valor no time exato dos finalistas (o atacante do time que está na tela)
+  // etapa 2: o Valor no time exato dos finalistas (cenário do atacante e Aftershock pré-computados uma vez só)
   // o preparo completo (com os stats do combo) é o dos detalhes de cada build; o da etapa 1 só tem os stats do objetivo substituto
   const prep = prepareZzz(buildInput(state, team))
+  const evalTv = teamValueEvaluator(state, state.agentKey)
+  if (!evalTv) return optimizeSelf(state, onProgress, signal)
   const scored: ResultRow[] = []
   // a build atual sempre entra: o resultado nunca fica abaixo dela só porque a etapa 1 não a viu
   const cur = currentBuild(prep, state)
@@ -296,12 +324,12 @@ async function optimizeTeam(
   const list = [...finalists.values()]
   let carryName = AGENT_BY_KEY[tw.carryKey]?.name ?? tw.carryKey
   for (let i = 0; i < list.length && !signal.aborted; i++) {
-    const tv = teamValue(state, state.agentKey, list[i])
+    const tv = evalTv(list[i])
     if (tv) {
       carryName = tv.carryName
       scored.push({ value: tv.player, discs: list[i], detail: describeDiscs(prep, list[i]) })
     }
-    if (i % 6 === 5) {
+    if (i % 24 === 23) {
       onProgress({ ...stats, tasksDone: STAGE1 + Math.round(((i + 1) / list.length) * (100 - STAGE1)), tasksTotal: 100, elapsedMs: performance.now() - start, best: scored.reduce((a, x) => Math.max(a, x.value), 0), threshold: 0 })
       await tick()
     }
@@ -310,7 +338,7 @@ async function optimizeTeam(
   if (!scored.length) return optimizeSelf(state, onProgress, signal)
   scored.sort((a, b) => b.value - a.value)
   // a build atual no mesmo objetivo, para a comparação do ranking ser justa
-  const curTv = cur ? teamValue(state, state.agentKey, cur.discs) : null
+  const curTv = cur ? evalTv(cur.discs) : null
   return {
     agentKey: state.agentKey,
     prep,

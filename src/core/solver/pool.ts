@@ -11,6 +11,8 @@ export interface RunOptions {
   workers?: number
   onProgress?: (p: SearchProgress) => void
   signal?: AbortSignal
+  /** Builds já conhecidas (mesmos índices de `problem`): servem de piso para a poda e entram no resultado. */
+  seed?: BuildResult[]
 }
 
 export interface RunOutput {
@@ -71,7 +73,7 @@ export function runSolver(opts: RunOptions): Promise<RunOutput> {
     let next = 0
     let done = 0
     let finished = false
-    let merged: BuildResult[] = []
+    let merged: BuildResult[] = opts.seed?.length ? mergeResults([opts.seed], problem.topK) : []
 
     const threshold = () => (merged.length >= problem.topK ? merged[merged.length - 1].value : -Infinity)
 

@@ -10,6 +10,10 @@ export interface SetFilter {
   maxPerSet?: number
   maxOther?: number
   allowed?: number[]
+  /** Cada set da lista precisa de pelo menos 2 peças (e o bônus de 2 peças dela vale sempre). */
+  need2?: number[]
+  /** Sets que, com 2 ou mais peças, ativariam um bônus que esta variante não conta: no máximo 1 peça cada. */
+  limited?: number[]
 }
 
 export interface SolverProblem {

@@ -1,6 +1,6 @@
 import { type KeyboardEvent, useEffect, useMemo, useReducer, useRef, useState } from 'react'
 import { evaluateWengine, wengineOptions, wengineRow, type WengineRow } from '../app/wengineCompare'
-import { equippedAgents, type Evaluation, evaluateAgentCached, peekEvaluation, stateFor } from '../app/evaluate'
+import { equippedAgents, type Evaluation, evaluateAgentCached, evaluationKey, peekEvaluation, stateFor } from '../app/evaluate'
 import { kitFor } from '../app/optimize'
 import { agentAccent, agentPortrait } from '../games/zzz/assets'
 import { F } from '../games/zzz/calc'
@@ -885,7 +885,7 @@ const signedPct = (x: number) => `${x > 0.00005 ? '+' : ''}${fmtPct(x)}`
  * discos, time e cenário. As linhas chegam uma a uma (cada avaliação custa dezenas de milissegundos) e ficam ordenadas pelo dano.
  */
 function WengineComparePanel({ ev }: { ev: Evaluation }) {
-  const discs = useStore((s) => s.discs)
+  const evalKey = useStore((s) => evaluationKey(s, ev.agentKey))
   const agent = AGENT_BY_KEY[ev.agentKey]
   const refine = ev.progress?.wenginePhase ?? 1
   const options = useMemo(() => wengineOptions(ev.agentKey, ev.wengineKey, refine), [ev.agentKey, ev.wengineKey, refine])
@@ -916,7 +916,7 @@ function WengineComparePanel({ ev }: { ev: Evaluation }) {
     return () => {
       cancelled = true
     }
-  }, [ev.agentKey, options, discs])
+  }, [ev.agentKey, options, evalKey])
   const team = !!ev.teamValue
   const sorted = [...rows].sort((a, b) => b.value - a.value)
   if (state === 'none') return <p className="hint">Equipe os discos do agente para comparar W-Engines.</p>

@@ -708,8 +708,8 @@ function uselessMoveGain(evaluate: EvalFn, cur: Float64Array, value: number, was
   return Math.max(0, evaluate(work) / value - 1)
 }
 
-/** Discos importados do jogo pelo UID (id enka_*): contam como verificados, como no Fribbels. */
-export const isVerified = (discs: Disc[]) => discs.length === 6 && discs.every((d) => d.id.startsWith('enka_'))
+/** Discos importados do jogo pelo UID (id enka_* sem origem de arquivo editável): contam como verificados, como no Fribbels. */
+export const isVerified = (discs: Disc[]) => discs.length === 6 && discs.every((d) => d.id.startsWith('enka_') && !d.fromFile)
 
 /** Referências calculadas uma vez e reaproveitadas entre builds do mesmo agente e configuração. */
 export interface ScoreCache {

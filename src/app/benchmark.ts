@@ -47,12 +47,17 @@ const finalStats = (fin: Float64Array): TeammateStats => ({
  * (ex.: Maestria em Impacto da Nangong Yu) e o 4p próprio, fora os buffs de time. Sem isso o jogador ficava abaixo do benchmark só por
  * a conversão faltar do lado dele.
  */
-export function playerStatsFor(state: AppState, agentKey: string, wengineKey: string | null, discs: Disc[], progress?: AgentProgress): TeammateStats {
+/** Prepara o cálculo dos stats finais do agente em solo (com conversões e 4p próprio) para avaliar várias builds sem refazer o preparo. */
+export function preparePlayerStats(state: AppState, agentKey: string, wengineKey: string | null, progress?: AgentProgress): (discs: Disc[]) => TeammateStats {
   const prog = progress ?? state.progressByAgent[agentKey]
   const solo: AppState = { ...state, mode: 'solo', manualBuffs: [], enemy: benchEnemy(state), progressByAgent: prog ? { ...state.progressByAgent, [agentKey]: prog } : state.progressByAgent }
   const s = { ...stateFor(solo, agentKey), wengineKey }
   const prep = prepareZzz({ ...buildInput(s, teamContext(s)), discs: [] })
-  return finalStats(describeDiscs(prep, discs).finals)
+  return (discs: Disc[]) => finalStats(describeDiscs(prep, discs).finals)
+}
+
+export function playerStatsFor(state: AppState, agentKey: string, wengineKey: string | null, discs: Disc[], progress?: AgentProgress): TeammateStats {
+  return preparePlayerStats(state, agentKey, wengineKey, progress)(discs)
 }
 
 const cache = new Map<string, BenchStats>()

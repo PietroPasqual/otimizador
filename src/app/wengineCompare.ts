@@ -1,8 +1,13 @@
 import { AGENT_BY_KEY, WENGINES, WENGINE_BY_KEY } from '../games/zzz/data'
 import { signatureWengine } from '../games/zzz/assets'
 import { MAX_PROGRESS } from '../games/zzz/level'
+import { describeDiscs, prepareZzz } from '../games/zzz/problem'
+import { equippedDiscs } from '../games/zzz/team'
 import type { AppState } from '../state/store'
-import { evaluateAgent } from './evaluate'
+import { benchmarkScenario } from './benchmark'
+import { stateFor } from './evaluate'
+import { buildInput, teamContext } from './optimize'
+import { teamValue } from './teamValue'
 
 /** Refino usado na comparação: S-Rank no R1 (o que quase todo mundo tem), A-Rank e B-Rank no R5 (o que se consegue juntando cópias). */
 export const COMPARE_REFINE = { S: 1, A: 5, B: 5 } as const
@@ -46,8 +51,10 @@ export function wengineOptions(agentKey: string, equippedKey: string | null, equ
   return out
 }
 
-/** Avalia o agente com um W-Engine e refino no lugar do equipado, com os mesmos discos, time e cenário. Não mexe no estado do site. */
+/** Avalia o agente com um W-Engine e refino no lugar do equipado, com os mesmos discos, time e cenário (sem rodar scoreBuild/lookahead). */
 export function evaluateWengine(state: AppState, agentKey: string, o: WengineOption) {
+  const discs = equippedDiscs(agentKey, state.discs)
+  if (!discs.length) return null
   const prog = state.progressByAgent[agentKey] ?? MAX_PROGRESS
   const next: AppState = {
     ...state,
@@ -55,9 +62,11 @@ export function evaluateWengine(state: AppState, agentKey: string, o: WengineOpt
     wengineByAgent: { ...state.wengineByAgent, [agentKey]: o.key },
     progressByAgent: { ...state.progressByAgent, [agentKey]: { ...prog, wenginePhase: o.refine } },
   }
-  const ev = evaluateAgent(next, agentKey)
-  if (!ev.detail) return null
-  return { value: ev.teamValue ? ev.teamValue.player : ev.detail.total }
+  const tv = teamValue(next, agentKey, discs)
+  if (tv) return { value: tv.player }
+  const s = benchmarkScenario(stateFor(next, agentKey), agentKey)
+  const prep = prepareZzz({ ...buildInput(s, teamContext(s)), discs: [] })
+  return { value: describeDiscs(prep, discs).total }
 }
 
 export type WengineEval = NonNullable<ReturnType<typeof evaluateWengine>>

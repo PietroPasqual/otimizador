@@ -54,6 +54,8 @@ export interface Disc {
   substats: { key: DiscSubKey; upgrades: number }[]
   location: string
   lock?: boolean
+  /** Importado de arquivo JSON com id `enka_*`: não conta como verificado pelo UID, salvo se idêntico ao que já veio do Enka. */
+  fromFile?: boolean
 }
 
 export interface AgentData {
