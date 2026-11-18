@@ -243,8 +243,11 @@ body[data-game='endfield']::after {
   }
 
   .ef .ef-nav a {
+    flex: 1;
+    justify-content: center;
+    gap: 8px;
     white-space: nowrap;
-    padding: 12px 14px;
+    padding: 12px 6px;
     border-bottom: 0;
     font-size: 13px;
   }
@@ -658,8 +661,11 @@ body[data-game='endfield']::after {
 
 .ef-card-index {
   position: absolute;
-  top: 8px;
-  left: 9px;
+  z-index: 1;
+  top: 6px;
+  left: 6px;
+  padding: 3px 4px;
+  background: var(--ef-paper);
   font: 700 12px/1 var(--ef-mono);
   color: var(--ef-ink-3);
 }
@@ -1167,6 +1173,33 @@ body[data-game='endfield']::after {
   .ef-teams {
     grid-template-columns: 1fr;
   }
+
+  /* no celular os quatro do time ficam em 2 × 2: retratos maiores e o nome inteiro numa linha */
+  .ef .ef-team ul {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 10px;
+  }
+
+  .ef .ef-team li a {
+    display: grid;
+    grid-template-columns: 52px minmax(0, 1fr);
+    grid-template-rows: auto auto;
+    column-gap: 10px;
+    align-items: end;
+  }
+
+  .ef .ef-team-art {
+    grid-row: span 2;
+  }
+
+  .ef .ef-team li b {
+    align-self: end;
+    margin: 0;
+  }
+
+  .ef .ef-team li small {
+    align-self: start;
+  }
 }
 
 .ef-team {
@@ -1233,10 +1266,13 @@ body[data-game='endfield']::after {
   background: var(--ef-yellow);
 }
 
+/* nome inteiro em até duas linhas (Endministrator, Chen Qianyu) em vez de cortado com reticências */
 .ef-team li b {
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
   overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
+  overflow-wrap: anywhere;
   margin-top: 4px;
   font-size: 12.5px;
   line-height: 1.15;
@@ -1421,5 +1457,52 @@ body[data-game='endfield']::after {
   .ef-card:hover,
   .ef-card:hover .ef-card-art img {
     transform: none;
+  }
+}
+
+/* ------------------------------------------------------------------ acabamento no celular */
+@media (max-width: 760px) {
+  /* os cinco elementos numa linha só: ícone, nome e quantos, empilhados */
+  .ef-elements {
+    grid-template-columns: repeat(5, minmax(0, 1fr));
+    gap: 6px;
+  }
+
+  .ef-elements li {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 6px;
+    padding: 10px 4px 8px;
+    text-align: center;
+  }
+
+  .ef-elements b {
+    font-size: 12px;
+  }
+
+  .ef-elements span {
+    font-size: 10.5px;
+  }
+
+  /* elemento, classe e arma lado a lado em vez de a arma sozinha numa linha */
+  .ef-op-kind {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 6px;
+  }
+
+  .ef-op-kind li {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 6px;
+    padding: 8px;
+    font-size: 14px;
+  }
+
+  .ef-op-art {
+    max-width: none;
+    margin: 0 auto;
+    width: min(100%, 320px);
   }
 }

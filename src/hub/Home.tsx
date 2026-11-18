@@ -139,8 +139,10 @@ function GamePoster({ game }: { game: GameEntry }) {
           <img key={src} src={src} alt="" loading="lazy" decoding="async" />
         ))}
       </span>
+      <span className="home-poster-deco" aria-hidden />
       {game.launch && <LaunchBadge iso={game.launch} />}
       <span className="home-poster-text">
+        <span className="home-poster-tag">{game.tag}</span>
         <span className="home-poster-name">{game.name}</span>
         <span className="home-poster-line">{game.line}</span>
         <span className="home-poster-cast">

@@ -1495,9 +1495,10 @@ body[data-page='home']::after {
   font-stretch: 112%;
 }
 
+/* três banners lado a lado no desktop (nenhum fica sozinho numa linha), um embaixo do outro no celular */
 .home-games {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(min(100%, 420px), 1fr));
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 340px), 1fr));
   gap: 20px;
   margin: 0;
   padding: 0;
@@ -1539,19 +1540,62 @@ body[data-page='home']::after {
   box-shadow: inset 0 0 0 1px rgb(255 255 255 / 0.26);
 }
 
+/*
+ * Os três personagens do banner em grupo: o do meio na frente e um pouco maior, os dos lados atrás. Cada arte some
+ * nas laterais (máscara), então elas se misturam em vez de terminar num corte reto.
+ */
 .home-poster-art {
   position: absolute;
   z-index: -2;
-  inset: 0 0 24%;
-  display: grid;
-  grid-template-columns: repeat(3, 1fr);
+  inset: 0 0 22%;
+  overflow: hidden;
 }
 
 .home-poster-art img {
-  width: 100%;
-  height: 100%;
+  position: absolute;
+  bottom: 0;
+  width: 46%;
+  height: 92%;
   object-fit: cover;
-  object-position: 50% 6%;
+  object-position: 50% 4%;
+  -webkit-mask-image: linear-gradient(90deg, transparent, #000 22%, #000 78%, transparent);
+  mask-image: linear-gradient(90deg, transparent, #000 22%, #000 78%, transparent);
+}
+
+.home-poster-art img:nth-child(1) {
+  left: -2%;
+}
+
+.home-poster-art img:nth-child(2) {
+  z-index: 1;
+  left: 24%;
+  width: 52%;
+  height: 100%;
+}
+
+.home-poster-art img:nth-child(3) {
+  right: -2%;
+}
+
+/* a arte do ZZZ e do Silver Palace é de corpo inteiro: amplia para mostrar da cabeça à cintura */
+.home-poster-zzz .home-poster-art img,
+.home-poster-silver-palace .home-poster-art img {
+  top: 0;
+  bottom: auto;
+  height: 150%;
+}
+
+.home-poster-zzz .home-poster-art img:nth-child(2),
+.home-poster-silver-palace .home-poster-art img:nth-child(2) {
+  height: 165%;
+}
+
+.home-poster-silver-palace .home-poster-art img {
+  height: 125%;
+}
+
+.home-poster-silver-palace .home-poster-art img:nth-child(2) {
+  height: 135%;
 }
 
 .home-poster::after {
@@ -1638,14 +1682,6 @@ body[data-page='home']::after {
   --poster-muted: #b8b9b2;
 }
 
-.home-poster-zzz .home-poster-text::before {
-  content: '';
-  width: 40px;
-  height: 5px;
-  border-radius: 2px;
-  background: #d4ff2a;
-}
-
 .home-poster-zzz .home-poster-name {
   color: #f2f2ee;
   font: 900 italic 46px/0.95 'Barlow Condensed', var(--font);
@@ -1664,19 +1700,14 @@ body[data-page='home']::after {
   --poster-bg: #edede7;
   --poster-muted: #45453f;
   color: #121212;
-  background:
-    radial-gradient(circle at 1px 1px, rgb(18 18 18 / 0.14) 1px, transparent 1.4px) 0 0 / 22px 22px,
-    #edede7;
 }
 
 /* o bloco amarelo do site oficial, atrás dos retratos */
-.home-poster-endfield .home-poster-art {
-  background: linear-gradient(115deg, transparent 38%, #fff200 38%);
-}
-
-.home-poster-endfield .home-poster-art img {
-  object-fit: contain;
-  object-position: 50% 100%;
+.home-poster-endfield {
+  background:
+    linear-gradient(115deg, transparent 40%, #fff200 40%) 0 0 / 100% 78% no-repeat,
+    radial-gradient(circle at 1px 1px, rgb(18 18 18 / 0.14) 1px, transparent 1.4px) 0 0 / 22px 22px,
+    #edede7;
 }
 
 .home-poster-endfield::before {
@@ -1702,6 +1733,181 @@ body[data-page='home']::after {
   font: 600 38px/1 'Bodoni Moda', Georgia, serif;
   letter-spacing: 0.08em;
   text-transform: uppercase;
+}
+
+/* ---------- cada banner com o desenho do seu jogo */
+
+.home-poster-tag {
+  align-self: flex-start;
+}
+
+.home-poster-deco {
+  position: absolute;
+  z-index: 3;
+  pointer-events: none;
+}
+
+/* ZZZ: fita de advertência no canto, retícula de pontos, selo inclinado e barra de raridade em blocos */
+.home-poster-zzz {
+  border-radius: 6px;
+  background:
+    radial-gradient(circle, rgb(212 255 42 / 0.09) 1.2px, transparent 1.6px) 0 0 / 9px 9px,
+    var(--poster-bg);
+}
+
+.home-poster-zzz .home-poster-deco {
+  top: 26px;
+  right: -64px;
+  width: 260px;
+  height: 22px;
+  transform: rotate(38deg);
+  border-block: 2px solid #d4ff2a;
+  background: repeating-linear-gradient(45deg, #d4ff2a 0 11px, #111 11px 22px);
+  box-shadow: 0 0 0 2px #111;
+}
+
+.home-poster-zzz .home-poster-tag {
+  padding: 3px 10px 2px;
+  transform: skewX(-12deg);
+  background: #d4ff2a;
+  color: #0b0b0d;
+  font: 800 italic 14px/1.1 'Barlow Condensed', var(--font);
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+}
+
+.home-poster-zzz .cast-bar {
+  height: 7px;
+  gap: 4px;
+  transform: skewX(-20deg);
+}
+
+.home-poster-zzz .cast-bar i {
+  border-radius: 0;
+}
+
+.home-poster-zzz .home-poster-cast > span:last-child {
+  font: 600 italic 14px/1 'Barlow Condensed', var(--font);
+  letter-spacing: 0.03em;
+  text-transform: uppercase;
+}
+
+/* Silver Palace: moldura dourada dupla com losangos nos cantos, tudo no eixo central, como um quadro */
+.home-poster-silver-palace .home-poster-deco {
+  inset: 10px;
+  border: 1px solid rgb(220 187 108 / 0.42);
+  border-radius: 8px;
+  box-shadow: inset 0 0 0 4px rgb(15 18 48 / 0.55), inset 0 0 0 5px rgb(220 187 108 / 0.2);
+  background:
+    linear-gradient(45deg, transparent 45%, #dcbb6c 45% 55%, transparent 55%) 0 0 / 9px 9px no-repeat,
+    linear-gradient(45deg, transparent 45%, #dcbb6c 45% 55%, transparent 55%) 100% 0 / 9px 9px no-repeat,
+    linear-gradient(45deg, transparent 45%, #dcbb6c 45% 55%, transparent 55%) 0 100% / 9px 9px no-repeat,
+    linear-gradient(45deg, transparent 45%, #dcbb6c 45% 55%, transparent 55%) 100% 100% / 9px 9px no-repeat;
+}
+
+.home-poster-silver-palace .home-poster-text {
+  align-items: center;
+  text-align: center;
+}
+
+.home-poster-silver-palace .home-poster-tag {
+  align-self: center;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  color: #dcbb6c;
+  font: italic 500 14px/1 'Bodoni Moda', Georgia, serif;
+  letter-spacing: 0.08em;
+}
+
+.home-poster-silver-palace .home-poster-tag::before,
+.home-poster-silver-palace .home-poster-tag::after {
+  content: '';
+  width: 5px;
+  height: 5px;
+  background: #dcbb6c;
+  transform: rotate(45deg);
+}
+
+.home-poster-silver-palace .home-poster-name {
+  align-self: center;
+}
+
+.home-poster-silver-palace .home-poster-cast {
+  align-items: center;
+}
+
+.home-poster-silver-palace .home-launch {
+  top: 24px;
+  right: 24px;
+}
+
+/* Endfield: cartão de terminal com canto cortado, etiqueta preta de painel e o elenco numa leitura preta em mono */
+.home-poster-endfield {
+  border-radius: 0;
+  clip-path: polygon(0 0, calc(100% - 26px) 0, 100% 26px, 100% 100%, 0 100%);
+}
+
+.home-poster-endfield .home-poster-deco {
+  top: 0;
+  right: 0;
+  width: 37px;
+  height: 37px;
+  background: linear-gradient(225deg, transparent 50%, #121212 50% calc(50% + 2px), transparent calc(50% + 2px));
+}
+
+.home-poster-endfield .home-poster-tag {
+  padding: 4px 8px;
+  background: #121212;
+  color: #fff200;
+  font: 700 11px/1 ui-monospace, 'SFMono-Regular', Menlo, Consolas, monospace;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+}
+
+.home-poster-endfield .home-poster-cast {
+  align-self: stretch;
+  max-width: 360px;
+  font-size: 10.5px !important;
+  letter-spacing: -0.03em;
+  padding: 10px 12px;
+  background: #121212;
+  color: #fff200;
+  font: 600 12px/1.2 ui-monospace, 'SFMono-Regular', Menlo, Consolas, monospace;
+}
+
+.home-poster-endfield .cast-bar {
+  height: 5px;
+}
+
+.home-poster-endfield .cast-bar i {
+  border-radius: 0;
+}
+
+/* tablet: dois por linha, e o banner que sobrar ocupa a linha inteira em vez de ficar sozinho pela metade */
+@media (min-width: 700px) and (max-width: 1099px) {
+  .home-games {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .home-games li:last-child:nth-child(odd) {
+    grid-column: 1 / -1;
+  }
+}
+
+/* três banners lado a lado: os nomes um pouco menores para caber em uma ou duas linhas */
+@media (min-width: 1100px) {
+  .home-poster-zzz .home-poster-name {
+    font-size: 42px;
+  }
+
+  .home-poster-silver-palace .home-poster-name {
+    font-size: 32px;
+  }
+
+  .home-poster-endfield .home-poster-name {
+    font-size: 30px;
+  }
 }
 
 @media (prefers-reduced-motion: no-preference) {
@@ -1789,7 +1995,11 @@ body[data-page='home']::after {
   }
 
   .home-poster {
-    height: 380px;
+    height: 340px;
+  }
+
+  .home-poster-art {
+    inset: 0 0 34%;
   }
 
   .home-poster-text {
@@ -1806,5 +2016,16 @@ body[data-page='home']::after {
 
   .home-poster-endfield .home-poster-name {
     font-size: 27px;
+  }
+
+  .home-poster-zzz .home-poster-deco {
+    top: 12px;
+    right: -86px;
+    height: 16px;
+  }
+
+  .home-poster-endfield .home-poster-cast {
+    font-size: 10.5px;
+    letter-spacing: -0.02em;
   }
 }

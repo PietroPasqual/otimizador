@@ -192,6 +192,7 @@ body[data-game='silver-palace']::after {
 .pal .pal-nav a {
   position: relative;
   display: inline-block;
+  white-space: nowrap;
   padding: 6px 0;
   color: var(--pal-text-2);
   font: 500 17px/1.2 var(--pal-serif);
@@ -224,7 +225,7 @@ body[data-game='silver-palace']::after {
   letter-spacing: 0;
 }
 
-@media (max-width: 760px) {
+@media (max-width: 900px) {
   .pal-crest {
     display: flex;
     flex-wrap: wrap;
@@ -607,6 +608,30 @@ body[data-game='silver-palace']::after {
   margin-top: -70px;
 }
 
+/* até o tablet, o eco do título passaria das bordas */
+@media (max-width: 900px) {
+  .pal-hero .pal-title::before,
+  .pal-pagehead .pal-title::before {
+    display: none;
+  }
+}
+
+@media (max-width: 560px) {
+  /* no celular o título começa logo abaixo da janela, sem cruzar a moldura */
+  .pal-hero-text {
+    margin-top: 18px;
+  }
+
+  /* o eco do título passaria das bordas da tela */
+  .pal-hero .pal-title::before {
+    display: none;
+  }
+
+  .pal-hero-art {
+    width: min(86%, 320px);
+  }
+}
+
 .pal-wordmark {
   font-size: clamp(48px, 8.4vw, 108px);
   line-height: 0.92;
@@ -679,13 +704,19 @@ body[data-game='silver-palace']::after {
 }
 
 /* ---------- galeria de retratos da visão geral */
+/* galeria centrada: a última fileira fica no meio, como o resto da página, e não encostada à esquerda */
 .pal-roster {
-  display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(118px, 1fr));
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
   gap: 30px 22px;
   margin: 26px 0 0;
   padding: 0;
   list-style: none;
+}
+
+.pal-roster li {
+  width: 122px;
 }
 
 .pal .pal-roster a {
@@ -712,8 +743,11 @@ body[data-game='silver-palace']::after {
 
 @media (max-width: 520px) {
   .pal-roster {
-    grid-template-columns: repeat(3, minmax(0, 1fr));
     gap: 22px 14px;
+  }
+
+  .pal-roster li {
+    width: calc((100% - 28px) / 3);
   }
 }
 
@@ -1147,6 +1181,27 @@ body[data-game='silver-palace']::after {
 
   .pal-facts div {
     padding: 0 16px;
+  }
+}
+
+/* celular: os fatos da ficha numa grade de três, sem os filetes que sobravam na quebra de linha */
+@media (max-width: 560px) {
+  .pal-facts {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 16px 12px;
+    padding-top: 16px;
+    border-top: 1px solid var(--pal-line);
+  }
+
+  .pal-facts div,
+  .pal-facts div:first-child {
+    padding: 0;
+    border-left: 0;
+  }
+
+  .pal-facts dd {
+    font-size: 19px;
   }
 }
 
@@ -1601,6 +1656,36 @@ body[data-game='silver-palace']::after {
 .pal-table td {
   color: var(--pal-text-2);
   line-height: 1.5;
+}
+
+/* celular: cada linha da tabela vira um bloco (nome em cima, o resto embaixo) em vez de três colunas espremidas */
+@media (max-width: 560px) {
+  .pal-table thead {
+    display: none;
+  }
+
+  .pal-table tr {
+    display: grid;
+    gap: 3px;
+    padding: 12px 0;
+    border-bottom: 1px solid var(--pal-line);
+  }
+
+  .pal-table th,
+  .pal-table td {
+    padding: 0;
+    border: 0;
+  }
+
+  .pal-table tbody th {
+    min-width: 0;
+    font-size: 18px;
+  }
+
+  .pal-table td:first-of-type {
+    color: var(--pal-gilt);
+    font: italic 500 14px/1.3 var(--pal-serif);
+  }
 }
 
 .pal-src {
