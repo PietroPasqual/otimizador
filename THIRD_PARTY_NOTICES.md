@@ -67,6 +67,23 @@ São arte do jogo, da Elementa.
 
 Silver Palace, seus nomes e sua arte são da Elementa. Este é um projeto de fã, sem afiliação.
 
+## Endfield Hub (endfieldhub.org)
+
+As fichas de operador, as builds, os times e os atributos de Arknights: Endfield em `src/games/endfield/` são resumo e
+tradução nossos dos dados reunidos pelo Endfield Hub (https://endfieldhub.org/tools/operator-builds e
+https://endfieldhub.org/database/operators). Nenhum texto foi copiado literalmente, e nenhuma imagem vem desse site.
+Cada ficha leva o link da página do operador no Endfield Hub.
+
+## Imagens de Arknights: Endfield (site oficial)
+
+Os retratos dos operadores e os ícones de elemento e de classe em `public/endfield/` vêm do site oficial do jogo
+(https://endfield.gryphline.com/en-us/operator), baixados e convertidos para WebP por `scripts/fetch-endfield-images.py`.
+São arte do jogo, da GRYPHLINE / Hypergryph.
+
+## Arknights: Endfield
+
+Arknights: Endfield, seus nomes e sua arte são da GRYPHLINE e da Hypergryph. Este é um projeto de fã, sem afiliação.
+
 ## Fontes (Archivo, Barlow Condensed e Bodoni Moda)
 
 As fontes em `src/fonts/` são a Archivo (Omnibus-Type), a Barlow Condensed (Jeremy Tribby) e a Bodoni Moda (Owen Earl), nos

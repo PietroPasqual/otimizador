@@ -16,7 +16,7 @@ export interface GameEntry {
   art: string[]
   /** página do jogo */
   href: string
-  /** como o jogo chama o elenco e as duas raridades */
+  /** como o jogo chama o elenco e as duas faixas de raridade da tiragem (dourada e roxa) */
   noun: string
   five: string
   four: string
@@ -52,6 +52,17 @@ export const GAMES: GameEntry[] = [
     five: 'de 5★',
     four: 'de 4★',
     launch: SILVER_PALACE_LAUNCH,
+  },
+  {
+    id: 'endfield',
+    name: 'Arknights: Endfield',
+    short: 'EF',
+    line: 'Build, times e atributos de cada operador, e guias do combate.',
+    art: ['argent-flow', 'laevatain', 'si'].map((k) => `${BASE}endfield/operators/${k}.webp`),
+    href: '#/endfield',
+    noun: 'operadores',
+    five: 'de 6★',
+    four: 'de 5★ e 4★',
   },
 ]
 

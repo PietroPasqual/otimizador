@@ -81,18 +81,22 @@ export function Home({ missing }: { missing?: string }) {
       </main>
 
       <footer className="home-foot">
-        Helper é um projeto de fã, sem afiliação com os estúdios. Zenless Zone Zero é da HoYoverse e Silver Palace é da Elementa. Os guias de Silver Palace resumem os
-        dados do{' '}
+        Helper é um projeto de fã, sem afiliação com os estúdios. Zenless Zone Zero é da HoYoverse, Silver Palace é da Elementa e Arknights: Endfield é da GRYPHLINE e da
+        Hypergryph. Os guias de Silver Palace resumem os dados do{' '}
         <a href="https://www.silverpalacemeta.com/guides" target="_blank" rel="noreferrer">
           Silver Palace Meta
+        </a>{' '}
+        e os de Endfield, os do{' '}
+        <a href="https://endfieldhub.org/tools/operator-builds" target="_blank" rel="noreferrer">
+          Endfield Hub
         </a>
-        , e a arte vem do site oficial de cada jogo.
+        . A arte vem do site oficial de cada jogo.
       </footer>
     </div>
   )
 }
 
-/** Carta da tiragem: a arte, a sigla do jogo e a raridade e o nome do jeito do jogo (rank S/A no ZZZ, estrelas no SP). */
+/** Carta da tiragem: a arte, a sigla do jogo e a raridade e o nome do jeito do jogo (rank S/A no ZZZ, estrelas nos outros). */
 function PullCard({ r }: { r: RosterEntry }) {
   const game = GAME_BY_ID[r.game]
   const plain = r.name.replace(/"/g, '')
@@ -108,7 +112,7 @@ function PullCard({ r }: { r: RosterEntry }) {
         {r.game === 'zzz' ? (
           <img className="pull-rank" src={`${BASE}zzz/ui/rank/${r.mark}.webp`} alt="" width={24} height={24} />
         ) : (
-          <span className="pull-stars">{'★'.repeat(r.rarity)}</span>
+          <span className="pull-stars">{'★'.repeat(Number.parseInt(r.mark, 10))}</span>
         )}
         <span className="pull-name">{r.name}</span>
       </span>

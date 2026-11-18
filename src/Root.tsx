@@ -7,6 +7,7 @@ import { sectionFromHash, useHash } from './hub/route'
 const ZzzSection = lazy(() => import('./ZzzSection'))
 const SilverPalace = lazy(() => import('./games/silverpalace/ui/SilverPalaceSection'))
 const ZzzGuide = lazy(() => import('./games/zzz/guide/ZzzGuideSection'))
+const Endfield = lazy(() => import('./games/endfield/ui/EndfieldSection'))
 
 export function Root() {
   const hash = useHash()
@@ -28,6 +29,7 @@ export function Root() {
   else if (section.kind === 'zzz') page = <ZzzSection />
   else if (section.game === 'silver-palace') page = <SilverPalace path={section.path} />
   else if (section.game === 'zzz') page = <ZzzGuide path={section.path} />
+  else if (section.game === 'endfield') page = <Endfield path={section.path} />
   else page = <Home missing={GAME_BY_ID[section.game] ? undefined : section.game} />
 
   return <Suspense fallback={<div className="hub-loading" role="status">Carregando…</div>}>{page}</Suspense>

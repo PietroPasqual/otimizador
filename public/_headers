@@ -11,3 +11,7 @@
 # Arte de Silver Palace (nomes fixos): mesma regra da arte do ZZZ
 /silverpalace/*
   Cache-Control: public, max-age=86400, stale-while-revalidate=604800
+
+# Arte de Arknights: Endfield (nomes fixos): mesma regra
+/endfield/*
+  Cache-Control: public, max-age=86400, stale-while-revalidate=604800

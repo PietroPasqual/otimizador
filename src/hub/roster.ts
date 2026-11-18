@@ -4,17 +4,17 @@
  * confere que a lista bate com os dados de cada jogo.
  */
 
-export type RosterGame = 'zzz' | 'silver-palace'
+export type RosterGame = 'zzz' | 'silver-palace' | 'endfield'
 
 export interface RosterEntry {
   game: RosterGame
-  /** chave do agente (ZZZ) ou slug da ficha (Silver Palace) */
+  /** chave do agente (ZZZ) ou slug da ficha (Silver Palace, Endfield) */
   id: string
   name: string
-  /** 5 = 5★ / rank S, 4 = 4★ / rank A */
+  /** a faixa na tiragem: 5 = dourada (rank S, 5★ no Silver Palace, 6★ no Endfield), 4 = roxa (o resto) */
   rarity: 4 | 5
-  /** como o jogo mostra a raridade: rank S/A no ZZZ, estrelas no Silver Palace */
-  mark: 'S' | 'A' | '5★' | '4★'
+  /** como o jogo mostra a raridade: rank S/A no ZZZ, estrelas nos outros */
+  mark: 'S' | 'A' | '6★' | '5★' | '4★'
   href: string
   img: string
 }
@@ -106,6 +106,44 @@ const SILVER_PALACE: [string, string, 4 | 5][] = [
   ['grimm', 'Grimm', 4],
 ]
 
+/** [slug, nome, estrelas] dos operadores de Arknights: Endfield (o 6★ é o dourado da tiragem) */
+const ENDFIELD: [string, string, 4 | 5 | 6][] = [
+  ['arcane', 'Arcane', 6],
+  ['ardelia', 'Ardelia', 6],
+  ['argent-flow', 'Argent Flow', 6],
+  ['camille', 'Camille', 6],
+  ['ember', 'Ember', 6],
+  ['endministrator', 'Endministrator', 6],
+  ['gilberta', 'Gilberta', 6],
+  ['laevatain', 'Laevatain', 6],
+  ['last-rite', 'Last Rite', 6],
+  ['lifeng', 'Lifeng', 6],
+  ['liino', 'Liino', 6],
+  ['mi-fu', 'Mi Fu', 6],
+  ['pogranichnik', 'Pogranichnik', 6],
+  ['rossi', 'Rossi', 6],
+  ['si', 'Si', 6],
+  ['tangtang', 'Tangtang', 6],
+  ['typhoeus', 'Typhoeus', 6],
+  ['yvonne', 'Yvonne', 6],
+  ['zhuang-fangyi', 'Zhuang Fangyi', 6],
+  ['alesh', 'Alesh', 5],
+  ['arclight', 'Arclight', 5],
+  ['avywenna', 'Avywenna', 5],
+  ['chen-qianyu', 'Chen Qianyu', 5],
+  ['da-pan', 'Da Pan', 5],
+  ['perlica', 'Perlica', 5],
+  ['purrchena', 'Purrchena', 5],
+  ['snowshine', 'Snowshine', 5],
+  ['wulfgard', 'Wulfgard', 5],
+  ['xaihi', 'Xaihi', 5],
+  ['akekuri', 'Akekuri', 4],
+  ['antal', 'Antal', 4],
+  ['catcher', 'Catcher', 4],
+  ['estella', 'Estella', 4],
+  ['fluorite', 'Fluorite', 4],
+]
+
 export const ROSTER: RosterEntry[] = [
   ...ZZZ.map(([key, name, rank]): RosterEntry => ({
     game: 'zzz',
@@ -124,5 +162,14 @@ export const ROSTER: RosterEntry[] = [
     mark: stars === 5 ? '5★' : '4★',
     href: `#/silver-palace/personagens/${slug}`,
     img: `${BASE}silverpalace/art/${slug}.webp`,
+  })),
+  ...ENDFIELD.map(([slug, name, stars]): RosterEntry => ({
+    game: 'endfield',
+    id: slug,
+    name,
+    rarity: stars === 6 ? 5 : 4,
+    mark: `${stars}★` as RosterEntry['mark'],
+    href: `#/endfield/operadores/${slug}`,
+    img: `${BASE}endfield/operators/${slug}.webp`,
   })),
 ]

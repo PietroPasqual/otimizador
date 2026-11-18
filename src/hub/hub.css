@@ -1362,6 +1362,23 @@ body[data-page='home']::after {
   font: 600 13px/1.1 'Bodoni Moda', Georgia, serif;
 }
 
+.g-endfield .pull-game {
+  background: #fff200;
+  color: #121212;
+  border-radius: 0;
+}
+
+.g-endfield .pull-name {
+  font: 800 12px/1.1 'Archivo', var(--font);
+  font-stretch: 125%;
+  text-transform: uppercase;
+}
+
+/* os retratos do Endfield têm fundo transparente: ganham o papel claro do site oficial */
+.g-endfield .pull-art {
+  background: linear-gradient(180deg, #f4f4ef, #d9d9d1);
+}
+
 .pull-foot {
   display: flex;
   flex-wrap: wrap;
@@ -1630,6 +1647,39 @@ body[data-page='home']::after {
     linear-gradient(180deg, #1c1f52 0%, #0f1230 70%);
 }
 
+.home-poster-endfield {
+  --poster-bg: #edede7;
+  --poster-muted: #45453f;
+  color: #121212;
+  background:
+    radial-gradient(circle at 1px 1px, rgb(18 18 18 / 0.14) 1px, transparent 1.4px) 0 0 / 22px 22px,
+    #edede7;
+}
+
+/* o bloco amarelo do site oficial, atrás dos retratos */
+.home-poster-endfield .home-poster-art {
+  background: linear-gradient(115deg, transparent 38%, #fff200 38%);
+}
+
+.home-poster-endfield .home-poster-art img {
+  object-fit: contain;
+  object-position: 50% 100%;
+}
+
+.home-poster-endfield::before {
+  box-shadow: inset 0 0 0 1px rgb(18 18 18 / 0.2);
+}
+
+.home-poster-endfield:hover::before {
+  box-shadow: inset 0 0 0 1px #121212;
+}
+
+.home-poster-endfield .home-poster-name {
+  font: 900 34px/0.95 'Archivo', var(--font);
+  font-stretch: 125%;
+  text-transform: uppercase;
+}
+
 .home-poster-silver-palace .home-poster-name {
   align-self: flex-start;
   color: transparent;
@@ -1734,5 +1784,9 @@ body[data-page='home']::after {
 
   .home-poster-silver-palace .home-poster-name {
     font-size: 31px;
+  }
+
+  .home-poster-endfield .home-poster-name {
+    font-size: 27px;
   }
 }

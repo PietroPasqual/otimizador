@@ -1,6 +1,7 @@
 import { existsSync } from 'node:fs'
 import { resolve } from 'node:path'
 import { describe, expect, it } from 'vitest'
+import { OPERATORS } from '../games/endfield/operators'
 import { CHARACTERS } from '../games/silverpalace/characters'
 import { AGENTS } from '../games/zzz/data'
 import { drawPull } from './pull'
@@ -30,29 +31,41 @@ describe('elenco da página inicial', () => {
     }
   })
 
+  it('tem todos os operadores do Endfield, com o mesmo nome, e o 6★ na faixa dourada', () => {
+    const ef = ROSTER.filter((r) => r.game === 'endfield')
+    expect(ef.map((r) => r.id).sort()).toEqual(OPERATORS.map((o) => o.slug).sort())
+    for (const o of OPERATORS) {
+      const r = ef.find((x) => x.id === o.slug)!
+      expect(r.name).toBe(o.name)
+      expect(r.mark).toBe(`${o.rarity}★`)
+      expect(r.rarity).toBe(o.rarity === 6 ? 5 : 4)
+    }
+  })
+
   it('aponta para imagens que existem e para fichas no formato certo', () => {
     for (const r of ROSTER) {
       expect(existsSync(resolve(PUBLIC, r.img.replace(/^\//, '')))).toBe(true)
-      expect(r.href).toMatch(r.game === 'zzz' ? /^#\/zzz\/agentes\/[a-z0-9]+$/ : /^#\/silver-palace\/personagens\/[a-z0-9-]+$/)
+      const page = { zzz: /^#\/zzz\/agentes\/[a-z0-9]+$/, 'silver-palace': /^#\/silver-palace\/personagens\/[a-z0-9-]+$/, endfield: /^#\/endfield\/operadores\/[a-z0-9-]+$/ }
+      expect(r.href).toMatch(page[r.game])
     }
   })
 })
 
 describe('tiragem da página inicial', () => {
-  const games = ['zzz', 'silver-palace']
+  const games = ['zzz', 'silver-palace', 'endfield']
   // gerador previsível, para o teste não depender da sorte
   const seeded = (seed: number) => () => {
     seed = (seed * 1664525 + 1013904223) % 4294967296
     return seed / 4294967296
   }
 
-  it('tem 10 personagens diferentes, metade de cada jogo, um ou dois 5★ e os 5★ primeiro', () => {
+  it('tem 10 personagens diferentes, 4, 3 e 3 dos jogos, um ou dois dourados e os dourados primeiro', () => {
     for (let s = 1; s <= 300; s++) {
       const pull = drawPull(ROSTER, games, seeded(s))
       expect(pull).toHaveLength(10)
       expect(new Set(pull.map((r) => `${r.game}-${r.id}`)).size).toBe(10)
-      expect(pull.filter((r) => r.game === 'zzz')).toHaveLength(5)
-      expect(pull.filter((r) => r.game === 'silver-palace')).toHaveLength(5)
+      const per = games.map((g) => pull.filter((r) => r.game === g).length).sort()
+      expect(per).toEqual([3, 3, 4])
       const gold = pull.filter((r) => r.rarity === 5).length
       expect(gold).toBeGreaterThanOrEqual(1)
       expect(gold).toBeLessThanOrEqual(2)
