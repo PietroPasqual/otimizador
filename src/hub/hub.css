@@ -841,6 +841,68 @@ a.snav-item {
   color: var(--ink-3);
 }
 
+/* filtros da lista de agentes com os ícones originais: atributo (na cor dele), especialidade e rank */
+.zg .sp-filter {
+  grid-template-columns: 118px minmax(0, 1fr);
+}
+
+@media (max-width: 560px) {
+  .zg .sp-filter {
+    grid-template-columns: 1fr;
+  }
+}
+
+.zg .sp-filter > span {
+  color: var(--ink-2);
+  font: 800 italic 15px/1 'Barlow Condensed', var(--font);
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+}
+
+.zg .zg-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  padding: 5px 13px 5px 8px;
+}
+
+.zg .zg-chip img {
+  flex: none;
+  object-fit: contain;
+}
+
+/* atributo: anel na cor do atributo; selecionado, o fundo ganha a cor */
+.zg .zg-chip[style] {
+  border-color: color-mix(in srgb, var(--attr) 45%, var(--line));
+}
+
+.zg .zg-chip[style]:hover {
+  border-color: var(--attr);
+}
+
+.zg .zg-chip[style][aria-pressed='true'] {
+  border-color: var(--attr);
+  background: color-mix(in srgb, var(--attr) 26%, var(--panel-2));
+  color: var(--ink);
+  box-shadow: 0 0 0 1px var(--attr), 0 0 14px -4px var(--attr);
+}
+
+/* especialidade: o ícone branco fica preto sobre o verde-limão quando selecionado */
+.zg .sp-filter:not(.zg-filter-rank) .zg-chip:not([style])[aria-pressed='true'] img {
+  filter: brightness(0);
+}
+
+/* rank: só o emblema S/A, grande */
+.zg .zg-filter-rank .zg-chip {
+  padding: 3px 10px;
+}
+
+.zg .zg-filter-rank .zg-chip[aria-pressed='true'] {
+  background: color-mix(in srgb, var(--label) 22%, var(--panel-2));
+  border-color: var(--label);
+  box-shadow: 0 0 0 1px var(--label);
+}
+
 .zg-search {
   width: min(100%, 320px);
   padding: 6px 12px;

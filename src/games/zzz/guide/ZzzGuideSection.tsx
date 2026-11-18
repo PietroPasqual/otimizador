@@ -314,14 +314,25 @@ function AgentList() {
             <input className="zg-search" type="search" placeholder="Buscar agente…" value={f.q} onChange={(e) => setF({ ...f, q: e.target.value })} aria-label="Buscar agente" />
           </div>
         </div>
-        <FilterRow label="Atributo" value={f.attr} options={(Object.keys(ATTRIBUTE_LABELS) as Attribute[]).map((a) => [a, ATTRIBUTE_LABELS[a]])} onChange={(attr) => setF({ ...f, attr })} />
-        <FilterRow label="Especialidade" value={f.spec} options={(Object.keys(SPECIALTY_LABELS) as Specialty[]).map((s) => [s, SPECIALTY_LABELS[s]])} onChange={(spec) => setF({ ...f, spec })} />
+        <FilterRow
+          label="Atributo"
+          value={f.attr}
+          options={(Object.keys(ATTRIBUTE_LABELS) as Attribute[]).map((a) => [a, ATTRIBUTE_LABELS[a], elementIcon(a), attrStyle(a)])}
+          onChange={(attr) => setF({ ...f, attr })}
+        />
+        <FilterRow
+          label="Especialidade"
+          value={f.spec}
+          options={(Object.keys(SPECIALTY_LABELS) as Specialty[]).map((s) => [s, SPECIALTY_LABELS[s], specialtyIcon(s)])}
+          onChange={(spec) => setF({ ...f, spec })}
+        />
         <FilterRow
           label="Rank"
           value={f.rank}
+          rank
           options={[
-            ['S', 'S'],
-            ['A', 'A'],
+            ['S', 'Rank S', rankIcon('S')],
+            ['A', 'Rank A', rankIcon('A')],
           ]}
           onChange={(rank) => setF({ ...f, rank })}
         />
@@ -349,18 +360,35 @@ function AgentList() {
   )
 }
 
-function FilterRow<T extends string>({ label, value, options, onChange }: { label: string; value: T | null; options: [T, string][]; onChange: (v: T | null) => void }) {
+/**
+ * Uma linha de filtros. Cada opção pode levar o ícone original do jogo (atributo, especialidade, rank) e a cor do
+ * atributo; no rank, o ícone basta e o nome fica só para leitores de tela.
+ */
+function FilterRow<T extends string>({
+  label,
+  value,
+  options,
+  onChange,
+  rank,
+}: {
+  label: string
+  value: T | null
+  options: [T, string, (string | null)?, CSSProperties?][]
+  onChange: (v: T | null) => void
+  rank?: boolean
+}) {
   const labelId = `zg-filter-${label.toLowerCase().replace(/[^a-z0-9]/g, '')}`
   return (
-    <div className="sp-filter" role="group" aria-labelledby={labelId}>
+    <div className={`sp-filter${rank ? ' zg-filter-rank' : ''}`} role="group" aria-labelledby={labelId}>
       <span id={labelId}>{label}</span>
       <div>
         <button type="button" aria-pressed={value === null} onClick={() => onChange(null)}>
           Todos
         </button>
-        {options.map(([v, l]) => (
-          <button key={v} type="button" aria-pressed={value === v} onClick={() => onChange(value === v ? null : v)}>
-            {l}
+        {options.map(([v, l, icon, style]) => (
+          <button key={v} type="button" className={icon ? 'zg-chip' : undefined} style={style} aria-pressed={value === v} onClick={() => onChange(value === v ? null : v)}>
+            {icon && <img src={icon} alt="" width={rank ? 26 : 18} height={rank ? 26 : 18} loading="lazy" decoding="async" />}
+            <span className={rank ? 'sr-only' : undefined}>{l}</span>
           </button>
         ))}
       </div>
