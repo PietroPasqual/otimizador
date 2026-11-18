@@ -1,5 +1,5 @@
 import { type KeyboardEvent, useEffect, useMemo, useReducer, useRef, useState } from 'react'
-import { evaluateWengine, wengineOptions, wengineRow, type WengineRow } from '../app/wengineCompare'
+import { prepareWengineEvaluator, wengineOptions, wengineRow, type WengineRow } from '../app/wengineCompare'
 import { equippedAgents, type Evaluation, evaluateAgentCached, evaluationKey, peekEvaluation, stateFor } from '../app/evaluate'
 import { kitFor } from '../app/optimize'
 import { agentAccent, agentPortrait } from '../games/zzz/assets'
@@ -80,17 +80,23 @@ function pendingEvaluation(state: AppState, agentKey: string): Evaluation {
  * cada uma numa tarefa separada, para a página continuar respondendo (na primeira carga são vários agentes).
  */
 function useRosterEvals(state: AppState, roster: string[]): RosterEntry[] {
-  const [, bump] = useReducer((x: number) => x + 1, 0)
-  const entries = roster.map((k) => ({ agentKey: k, ev: peekEvaluation(state, k) ?? null }))
-  const missing = entries.find((e) => !e.ev)?.agentKey
+  const [tickCount, bump] = useReducer((x: number) => x + 1, 0)
+  const keysSig = roster.map((k) => `${k}:${evaluationKey(state, k)}`).join('||')
+  const entries = useMemo(() => roster.map((k) => ({ agentKey: k, ev: peekEvaluation(state, k) ?? null })), [keysSig, tickCount])
+  const missing = entries.filter((e) => !e.ev).map((e) => e.agentKey)
   useEffect(() => {
-    if (!missing) return
+    if (!missing.length) return
     const id = setTimeout(() => {
-      evaluateAgentCached(useStore.getState(), missing)
+      const deadline = performance.now() + 10
+      const cur = useStore.getState()
+      for (const k of missing) {
+        evaluateAgentCached(cur, k)
+        if (performance.now() >= deadline) break
+      }
       bump()
     }, 0)
     return () => clearTimeout(id)
-  })
+  }, [keysSig, missing.length])
   return entries
 }
 
@@ -918,19 +924,22 @@ function WengineComparePanel({ ev }: { ev: Evaluation }) {
     setState('loading')
     const app = useStore.getState()
     const run = async () => {
-      const base = options[0] && evaluateWengine(app, ev.agentKey, options[0])
-      if (!base || !(base.value > 0)) return setState('none')
+      const evalFn = options.length ? prepareWengineEvaluator(app, ev.agentKey) : null
+      const base = evalFn ? evalFn(options[0]) : null
+      if (!evalFn || !base || !(base.value > 0)) return setState('none')
       const acc: WengineRow[] = [wengineRow(options[0], base, base)]
-      setRows(acc.slice())
-      for (const o of options.slice(1)) {
-        await new Promise((r) => setTimeout(r, 0))
-        if (cancelled) return
-        const r = evaluateWengine(app, ev.agentKey, o)
-        if (r) {
-          acc.push(wengineRow(o, r, base))
+      let deadline = performance.now() + 10
+      for (let i = 1; i < options.length; i++) {
+        if (performance.now() >= deadline) {
           setRows(acc.slice())
+          await new Promise((r) => setTimeout(r, 0))
+          if (cancelled) return
+          deadline = performance.now() + 10
         }
+        const r = evalFn(options[i])
+        if (r) acc.push(wengineRow(options[i], r, base))
       }
+      setRows(acc.slice())
       setState('done')
     }
     void run()

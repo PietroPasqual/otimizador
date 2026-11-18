@@ -282,20 +282,30 @@ const rowGrade = (r: ResultRow, sc: Score | undefined) => (r.ofBench !== undefin
  */
 function useProgressiveScores(outcome: OptimizeOutcome, rows: ResultRow[], priority: number): (Score | undefined)[] {
   const ref = useRef<{ outcome: OptimizeOutcome; cache: ReturnType<typeof newScoreCache>; scores: (Score | undefined)[] } | null>(null)
-  if (!ref.current || ref.current.outcome !== outcome) ref.current = { outcome, cache: newScoreCache(), scores: rows.map(() => undefined) }
-  const [, bump] = useReducer((x: number) => x + 1, 0)
+  if (!ref.current || ref.current.outcome !== outcome || ref.current.scores.length !== rows.length) {
+    ref.current = { outcome, cache: newScoreCache(), scores: rows.map(() => undefined) }
+  }
+  const [tickCount, bump] = useReducer((x: number) => x + 1, 0)
   const st = ref.current
-  const next = st.scores[priority] === undefined && priority >= 0 && priority < rows.length ? priority : st.scores.findIndex((x) => x === undefined)
+  const pickNext = () => (st.scores[priority] === undefined && priority >= 0 && priority < rows.length ? priority : st.scores.findIndex((x) => x === undefined))
+  const next = pickNext()
   useEffect(() => {
     if (next < 0) return
     const id = setTimeout(() => {
-      const r = rows[next]
+      const deadline = performance.now() + 10
+      const rec = recommendedFor(outcome.agentKey)
       const teamTerms = outcome.objective.kind === 'team' ? outcome.objective.teamTerms : undefined
-      st.scores[next] = scoreBuild(outcome.prep, r.discs, st.cache, recommendedFor(outcome.agentKey), { verified: isVerified(r.discs), teamTerms })
+      let idx = pickNext()
+      while (idx >= 0) {
+        const r = rows[idx]
+        st.scores[idx] = scoreBuild(outcome.prep, r.discs, st.cache, rec, { verified: isVerified(r.discs), teamTerms })
+        if (performance.now() >= deadline) break
+        idx = pickNext()
+      }
       bump()
     }, 0)
     return () => clearTimeout(id)
-  })
+  }, [outcome, next, tickCount])
   return st.scores
 }
 
@@ -336,67 +346,77 @@ function ResultsTable({
   onSelect: (i: number) => void
 }) {
   const [sort, setSort] = useState<{ id: string; desc: boolean }>({ id: 'total', desc: true })
-  const byId = new Map(config.map((r) => [r.id, r]))
-  const fin = (k: number) => (r: ResultRow) => r.detail.finals[k]
-  const stat = (id: string, label: string, title: string, k: number, icon: string, kind: 'int' | 'pct' | 'one'): Col => ({
-    id,
-    label,
-    title,
-    icon: <StatIcon stat={icon} size={12} />,
-    value: fin(k),
-    fmt: kind === 'pct' ? fmtPct : kind === 'one' ? fmtOne : fmtInt,
-    heat: true,
-  })
-  const hitIds = rows[0]?.detail.rows.map((h) => h.id) ?? []
-  const cols: Col[] = [
-    { id: 'score', label: 'Nota', title: team ? 'Nota no time (100% = ganho do benchmark)' : 'Nota da build (100% = benchmark)', value: (r, i) => rowScore(r, scores[i]), fmt: fmtPct, heat: true },
-    stat('atk', 'ATK', 'ATK em combate', F.atk, 'atk', 'int'),
-    stat('hp', 'HP', 'HP em combate', F.hp, 'hp', 'int'),
-    stat('def', 'DEF', 'DEF em combate', F.def, 'def', 'int'),
-    stat('cr', 'Tx. Crít.', 'Taxa Crít. em combate', F.crit_, 'crit_', 'pct'),
-    stat('cd', 'D. Crít.', 'Dano Crít. em combate', F.crit_dmg_, 'crit_dmg_', 'pct'),
-    stat('penr', 'PEN%', 'PEN Ratio', F.pen_, 'pen_', 'pct'),
-    stat('pen', 'PEN', 'PEN', F.pen, 'pen', 'int'),
-    ...(team ? [stat('imp', 'Impacto', 'Impacto em combate', F.impact, 'impact', 'int'), stat('er', 'Regen.', 'Regeneração de Energia em combate', F.enerRegen, 'enerRegen', 'one')] : []),
-    ...(anomaly ? [stat('ap', 'Prof. An.', 'Proficiência de Anomalia', F.anomProf, 'anomProf', 'int'), stat('am', 'Maestria', 'Maestria de Anomalia', F.anomMas, 'anomMas', 'int')] : []),
-    ...hitIds.map((id, j): Col => {
-      const cfg = byId.get(id)
-      const elemental = cfg && (cfg.kind === 'anomaly' || cfg.kind === 'disorder')
-      return {
-        id: `hit-${id}`,
-        label: rows[0].detail.rows[j].label,
-        title: `Dano de ${rows[0].detail.rows[j].label}`,
-        icon: cfg ? elemental ? <ElementIcon attr={cfg.attribute} size={14} /> : <img src={skillIcon(cfg.damageType)} alt="" width={15} height={15} className="ico" /> : undefined,
-        value: (r) => r.detail.rows.find((h) => h.id === id)?.total ?? null,
-        fmt: fmtInt,
-        heat: true,
-      }
-    }),
-    { id: 'total', label: team ? 'Atacante' : 'Total', title: team ? `Dano do combo de ${team.carryName} com os buffs deste agente (Valor no time)` : 'Dano total do combo', value: (r) => r.value, fmt: fmtInt, heat: true },
-    {
-      id: 'vs',
-      label: 'vs. atual',
-      title: 'Dano em relação à build equipada hoje',
-      value: (r) => (current && current.value > 0 ? r.value / current.value - 1 : null),
-      fmt: signedPct,
-    },
-    { id: 'swaps', label: 'Trocas', title: 'Discos que o agente ainda não tem equipados', value: (r) => swapsOf(r.discs, agentKey).length, fmt: (v) => String(v) },
-  ]
-  // faixa de cada coluna para o mapa de calor
-  const range = new Map<string, [number, number]>()
-  for (const c of cols) {
-    if (!c.heat) continue
-    const vs = rows.map((r, i) => c.value(r, i)).filter((v): v is number => v !== null && Number.isFinite(v))
-    if (vs.length) range.set(c.id, [Math.min(...vs), Math.max(...vs)])
-  }
-  const sortCol = cols.find((c) => c.id === sort.id) ?? cols[cols.length - 3]
-  const order = rows
-    .map((r, i) => ({ r, i, v: sortCol.value(r, i) }))
-    .sort((a, b) => {
-      const av = a.v ?? -Infinity
-      const bv = b.v ?? -Infinity
-      return (sort.desc ? bv - av : av - bv) || a.i - b.i
+  const scoredCount = scores.reduce((a, s) => a + (s ? 1 : 0), 0)
+  const cols: Col[] = useMemo(() => {
+    const byId = new Map(config.map((r) => [r.id, r]))
+    const fin = (k: number) => (r: ResultRow) => r.detail.finals[k]
+    const stat = (id: string, label: string, title: string, k: number, icon: string, kind: 'int' | 'pct' | 'one'): Col => ({
+      id,
+      label,
+      title,
+      icon: <StatIcon stat={icon} size={12} />,
+      value: fin(k),
+      fmt: kind === 'pct' ? fmtPct : kind === 'one' ? fmtOne : fmtInt,
+      heat: true,
     })
+    const hitIds = rows[0]?.detail.rows.map((h) => h.id) ?? []
+    return [
+      { id: 'score', label: 'Nota', title: team ? 'Nota no time (100% = ganho do benchmark)' : 'Nota da build (100% = benchmark)', value: (r, i) => rowScore(r, scores[i]), fmt: fmtPct, heat: true },
+      stat('atk', 'ATK', 'ATK em combate', F.atk, 'atk', 'int'),
+      stat('hp', 'HP', 'HP em combate', F.hp, 'hp', 'int'),
+      stat('def', 'DEF', 'DEF em combate', F.def, 'def', 'int'),
+      stat('cr', 'Tx. Crít.', 'Taxa Crít. em combate', F.crit_, 'crit_', 'pct'),
+      stat('cd', 'D. Crít.', 'Dano Crít. em combate', F.crit_dmg_, 'crit_dmg_', 'pct'),
+      stat('penr', 'PEN%', 'PEN Ratio', F.pen_, 'pen_', 'pct'),
+      stat('pen', 'PEN', 'PEN', F.pen, 'pen', 'int'),
+      ...(team ? [stat('imp', 'Impacto', 'Impacto em combate', F.impact, 'impact', 'int'), stat('er', 'Regen.', 'Regeneração de Energia em combate', F.enerRegen, 'enerRegen', 'one')] : []),
+      ...(anomaly ? [stat('ap', 'Prof. An.', 'Proficiência de Anomalia', F.anomProf, 'anomProf', 'int'), stat('am', 'Maestria', 'Maestria de Anomalia', F.anomMas, 'anomMas', 'int')] : []),
+      ...hitIds.map((id, j): Col => {
+        const cfg = byId.get(id)
+        const elemental = cfg && (cfg.kind === 'anomaly' || cfg.kind === 'disorder')
+        return {
+          id: `hit-${id}`,
+          label: rows[0].detail.rows[j].label,
+          title: `Dano de ${rows[0].detail.rows[j].label}`,
+          icon: cfg ? elemental ? <ElementIcon attr={cfg.attribute} size={14} /> : <img src={skillIcon(cfg.damageType)} alt="" width={15} height={15} className="ico" /> : undefined,
+          value: (r) => r.detail.rows.find((h) => h.id === id)?.total ?? null,
+          fmt: fmtInt,
+          heat: true,
+        }
+      }),
+      { id: 'total', label: team ? 'Atacante' : 'Total', title: team ? `Dano do combo de ${team.carryName} com os buffs deste agente (Valor no time)` : 'Dano total do combo', value: (r) => r.value, fmt: fmtInt, heat: true },
+      {
+        id: 'vs',
+        label: 'vs. atual',
+        title: 'Dano em relação à build equipada hoje',
+        value: (r) => (current && current.value > 0 ? r.value / current.value - 1 : null),
+        fmt: signedPct,
+      },
+      { id: 'swaps', label: 'Trocas', title: 'Discos que o agente ainda não tem equipados', value: (r) => swapsOf(r.discs, agentKey).length, fmt: (v) => String(v) },
+    ]
+  }, [rows, config, team, anomaly, current, agentKey, scores, scoredCount])
+  // faixa de cada coluna para o mapa de calor
+  const range = useMemo(() => {
+    const m = new Map<string, [number, number]>()
+    for (const c of cols) {
+      if (!c.heat) continue
+      const vs = rows.map((r, i) => c.value(r, i)).filter((v): v is number => v !== null && Number.isFinite(v))
+      if (vs.length) m.set(c.id, [Math.min(...vs), Math.max(...vs)])
+    }
+    return m
+  }, [cols, rows])
+  const sortCol = cols.find((c) => c.id === sort.id) ?? cols[cols.length - 3]
+  const order = useMemo(
+    () =>
+      rows
+        .map((r, i) => ({ r, i, v: sortCol.value(r, i) }))
+        .sort((a, b) => {
+          const av = a.v ?? -Infinity
+          const bv = b.v ?? -Infinity
+          return (sort.desc ? bv - av : av - bv) || a.i - b.i
+        }),
+    [rows, sortCol, sort.desc],
+  )
 
   return (
     <div className="rtable-wrap">
@@ -490,12 +510,14 @@ export function Results({ outcome }: { outcome: OptimizeOutcome }) {
   // onde cada disco está agora: a build pode ter sido equipada no site depois da busca (as trocas e etiquetas acompanham)
   const live = useStore((s) => s.discs)
   const liveLoc = useMemo(() => new Map(live.map((d) => [d.id, d.location])), [live])
-  const relocate = (r: ResultRow): ResultRow => {
-    if (r.discs.every((d) => (liveLoc.get(d.id) ?? d.location) === d.location)) return r
-    return { ...r, discs: r.discs.map((d) => (liveLoc.has(d.id) && liveLoc.get(d.id) !== d.location ? { ...d, location: liveLoc.get(d.id)! } : d)) }
-  }
-  const rows: (ResultRow & { label: string })[] = results.map((r, i) => ({ ...relocate(r), label: String(i + 1) }))
-  const all = current ? [...rows, { ...relocate(current), label: 'Atual' }] : rows
+  const all = useMemo(() => {
+    const relocate = (r: ResultRow): ResultRow => {
+      if (r.discs.every((d) => (liveLoc.get(d.id) ?? d.location) === d.location)) return r
+      return { ...r, discs: r.discs.map((d) => (liveLoc.has(d.id) && liveLoc.get(d.id) !== d.location ? { ...d, location: liveLoc.get(d.id)! } : d)) }
+    }
+    const rows: (ResultRow & { label: string })[] = results.map((r, i) => ({ ...relocate(r), label: String(i + 1) }))
+    return current ? [...rows, { ...relocate(current), label: 'Atual' }] : rows
+  }, [results, current, liveLoc])
   const scores = useProgressiveScores(outcome, all, selected)
   const [mode, setModeState] = useState<'list' | 'table'>(() => {
     try {

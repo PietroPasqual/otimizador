@@ -107,10 +107,17 @@ export function App() {
   const discs = useStore((s) => s.discs)
   const profile = useStore((s) => s.profile)
   const pfp = profilePicture(profile?.profileId)
-  const emptySearch = useStore((s) => s.view === 'optimizer' && s.discs.length > 0 && searchSize(s).total === 0)
+  const view = useStore((s) => s.view)
+  const agentKey = useStore((s) => s.agentKey)
+  const mode = useStore((s) => s.mode)
+  const teammates = useStore((s) => s.teammates)
+  const filters = useStore((s) => s.filters)
+  const emptySearch = useMemo(
+    () => view === 'optimizer' && discs.length > 0 && searchSize(useStore.getState()).total === 0,
+    [view, discs, filters, agentKey, mode, teammates],
+  )
   const discCount = discs.length
   const agentCount = useMemo(() => equippedAgents(discs).length, [discs])
-  const view = useStore((s) => s.view)
   const setView = useStore((s) => s.setView)
   const [showKeys, setShowKeys] = useState(false)
   const openKeys = useCallback(() => setShowKeys(true), [])
