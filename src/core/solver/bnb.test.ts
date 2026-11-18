@@ -1,7 +1,8 @@
 import { describe, expect, it } from 'vitest'
 import type { Evaluator, SetFilter, SolverProblem } from '../types'
 import { searchAll } from './bnb'
-import { pruneDominated, SET_QUOTA, sortCandidates, topPerSlot } from './reduce'
+import { pruneDominated, remapResults, SET_QUOTA, sortCandidates, topPerSlot } from './reduce'
+import { mergeResults } from './topk'
 
 function rng(seed: number) {
   let s = seed >>> 0 || 1
@@ -153,4 +154,30 @@ describe('topPerSlot (busca rápida)', () => {
     for (const set of [1, 2, 3]) expect(kept.filter((x) => x === set).length).toBe(SET_QUOTA)
     expect(out.slots[0].ids.length).toBe(5 + 3 * SET_QUOTA)
   })
+
+  it('remapResults preserva os discos certos quando SET_QUOTA resgata peças fora de ordem para a semente', () => {
+    const base = makeProblem(1, [8, 8, 8, 8, 8, 8], 1, 3, { four: null, two: [] }, 3)
+    // Em cada slot: 0..2 set 0 (stat 1.0), 3..6 set 1 (stat 0.9, 4 peças -> pula o índice 6), 7 set 2 (stat 0.8, mas 4p vale +50)
+    const slots = base.slots.map((_, s) => ({
+      ids: [...Array(8).keys()].map((i) => `s${s}-d${i}`),
+      sets: Uint8Array.from([0, 0, 0, 1, 1, 1, 1, 2]),
+      stats: Float64Array.from([1.0, 1.0, 1.0, 0.9, 0.9, 0.9, 0.9, 0.8]),
+    }))
+    const full = { ...base, slots, twoBonus: new Float64Array(3), fourBonus: Float64Array.from([0, 0, 50]) }
+    const sub = topPerSlot(full, 3)
+    // No subproblema, a peça do set 2 cai no índice 6 (enquanto em `full` ela está no índice 7)
+    expect(sub.slots[0].ids[6]).toBe('s0-d7')
+    const ev = monotoneEvaluator(1)
+    const quick = searchAll(sub, ev)
+    const mapped = remapResults(quick.results, sub, full)
+    const exact = searchAll(full, ev)
+    const merged = mergeResults([mapped, exact.results], full.topK)
+    expect(merged[0].value).toBeCloseTo(exact.results[0].value, 9)
+    for (let s = 0; s < 6; s++) {
+      expect(full.slots[s].ids[mapped[0].picks[s]]).toBe(sub.slots[s].ids[quick.results[0].picks[s]])
+    }
+    // Os 4 discos do set 2 no melhor resultado apontam para o índice 7 de `full` (e não para o índice 6, que seria set 1)
+    expect(mapped[0].picks.filter((idx) => idx === 7).length).toBe(4)
+  })
 })
+

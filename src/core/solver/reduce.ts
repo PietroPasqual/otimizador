@@ -1,4 +1,4 @@
-import type { Evaluator, SlotCandidates, SolverProblem } from '../types'
+import type { BuildResult, Evaluator, SlotCandidates, SolverProblem } from '../types'
 
 function pick(slot: SlotCandidates, dims: number, keep: number[]): SlotCandidates {
   const stats = new Float64Array(keep.length * dims)
@@ -124,3 +124,13 @@ export function topPerSlot(problem: SolverProblem, perSlot: number): SolverProbl
   })
   return { ...problem, slots }
 }
+
+/** Converte `picks` de um subproblema reduzido (como `topPerSlot` com `SET_QUOTA`) para os índices correspondentes em `full`. */
+export function remapResults(results: BuildResult[], sub: SolverProblem, full: SolverProblem): BuildResult[] {
+  const indexBySlot = full.slots.map((slot) => new Map(slot.ids.map((id, idx) => [id, idx])))
+  return results.map((r) => ({
+    value: r.value,
+    picks: r.picks.map((i, s) => indexBySlot[s].get(sub.slots[s].ids[i])!),
+  }))
+}
+

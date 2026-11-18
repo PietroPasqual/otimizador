@@ -1,6 +1,6 @@
 import { runSolver } from '../core/solver/pool'
 import type { BuildResult, SearchProgress, SearchStats, SolverProblem } from '../core/types'
-import { countBuilds, pruneDominated, sortCandidates, topPerSlot } from '../core/solver/reduce'
+import { countBuilds, pruneDominated, remapResults, sortCandidates, topPerSlot } from '../core/solver/reduce'
 import { type BuildDetail, compileZzz, surrogatePoint } from '../games/zzz/calc'
 import { disorderRow } from '../games/zzz/anomaly'
 import { AGENT_BY_KEY } from '../games/zzz/data'
@@ -259,13 +259,15 @@ async function optimizeSelf(state: AppState, onProgress: (p: SearchProgress) => 
   if (state.filters.fast) problem = topPerSlot(problem, FAST_PER_SLOT)
   let seed: BuildResult[] | undefined
   if (!state.filters.fast && countBuilds(problem) >= SEED_MIN_COMBINATIONS) {
-    // topPerSlot só corta o fim das listas ordenadas, então os índices da busca rápida valem no problema completo
-    const quick = await runSolver({ gameId: 'zzz', config: prep.config, problem: topPerSlot(problem, SEED_PER_SLOT), onProgress, signal })
+    // topPerSlot pode resgatar peças além do corte via SET_QUOTA, então remapeamos os índices de volta para `problem`
+    const sub = topPerSlot(problem, SEED_PER_SLOT)
+    const quick = await runSolver({ gameId: 'zzz', config: prep.config, problem: sub, onProgress, signal })
+    const mapped = remapResults(quick.results, sub, problem)
     if (quick.cancelled) {
       return {
         agentKey: state.agentKey,
         prep,
-        results: quick.results.map((r) => {
+        results: mapped.map((r) => {
           const discs = r.picks.map((i, s) => prep.discById.get(problem.slots[s].ids[i])!)
           return { value: r.value, discs, detail: describeDiscs(prep, discs) }
         }),
@@ -279,7 +281,7 @@ async function optimizeSelf(state: AppState, onProgress: (p: SearchProgress) => 
         objective: { kind: 'self' },
       }
     }
-    seed = quick.results
+    seed = mapped
   }
   const out = await runSolver({ gameId: 'zzz', config: prep.config, problem, onProgress, signal, seed })
   const results = out.results.map((r) => {
