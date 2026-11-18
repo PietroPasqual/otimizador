@@ -33,7 +33,7 @@ export const ZZZ_GUIDES: ZzzGuide[] = [
           'Ataque: DPS de dano direto que escala com ATK, Taxa Crítica, Dano Crítico e Bônus Elemental ou PEN Ratio.',
           'Anomalia: enche a barra elemental do inimigo até disparar Assalto, Choque, Queimadura, Congelamento/Estilhaço, Corrupção, Windswept ou Luminize. Escala com Maestria e Proficiência de Anomalia.',
           'Ruptura: causa dano Sheer, que ignora a DEF do inimigo; a maior parte desse atributo vem convertida de HP Máx. (por exemplo, Yixuan, Yidhari, Manato e Starlight - Billy), usando Adrenalina no lugar da barra comum de energia.',
-          'Armorer (Claret): especialidade própria baseada em Sharpness (no lugar de energia comum) e escalonamento em DEF.',
+          'Armeiro (Armorer, especialidade da Claret): baseada em Sharpness (no lugar de energia comum) e escalonamento em DEF.',
           'Atordoamento: gera Daze para encher a barra sob a vida do chefe. Quando o chefe atordoa, entra na janela de Chain Attack e sofre o multiplicador de atordoamento (150% base, podendo passar disso com kits como o da Lycaon e da Norma).',
           'Suporte e Defesa: entregam buffs de ATK, Sheer Force, Dano Crítico, Bônus de Dano, Redução de DEF/RES ou escudos e proteção para o resto do trio.',
         ],

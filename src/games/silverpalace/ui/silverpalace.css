@@ -290,6 +290,11 @@ body[data-game='silver-palace']::after {
   overflow-wrap: break-word;
 }
 
+.pal-pagehead .pal-title,
+.pal-guide .pal-title {
+  line-height: 1.08;
+}
+
 .pal-title span {
   color: transparent;
   background: linear-gradient(180deg, #ffffff 0%, #dde1f3 42%, #9ca1c9 74%, #cfcbf6 100%);
@@ -311,6 +316,12 @@ body[data-game='silver-palace']::after {
   -webkit-text-stroke: 1px rgb(201 206 244 / 0.16);
   pointer-events: none;
   user-select: none;
+}
+
+.pal-dossier .pal-title::before {
+  font-size: 1.08em;
+  top: -0.18em;
+  left: -0.02em;
 }
 
 .pal-plain-title {
@@ -617,14 +628,19 @@ body[data-game='silver-palace']::after {
 }
 
 @media (max-width: 560px) {
+  .pal-h2 {
+    font-size: 24px;
+    gap: 10px;
+  }
+
+  .pal-h2::before,
+  .pal-h2::after {
+    min-width: 14px;
+  }
+
   /* no celular o título começa logo abaixo da janela, sem cruzar a moldura */
   .pal-hero-text {
     margin-top: 18px;
-  }
-
-  /* o eco do título passaria das bordas da tela */
-  .pal-hero .pal-title::before {
-    display: none;
   }
 
   .pal-hero-art {

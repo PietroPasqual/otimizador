@@ -156,10 +156,10 @@ export const AGENT_GUIDES: AgentPlaybook[] = [
   {
     key: 'Claret',
     provisional: false,
-    role: 'DPS Elétrica da especialidade Armorer (escala em DEF e Sharpness)',
-    abilityCondition: 'Ativa com colega Atordoador, outro Armorer ou Elétrico.',
+    role: 'DPS Elétrica da especialidade Armeiro (Armorer; escala em DEF e Sharpness)',
+    abilityCondition: 'Ativa com colega Atordoador, outro Armeiro (Armorer) ou Elétrico.',
     coreMechanic:
-      'Única especialidade Armorer do catálogo atual: usa Sharpness (não entra na conta de energia), converte núcleo + DEF alta (2.300–2.600) em Taxa Crítica massiva e turbina Básico e Laceration.',
+      'Única agente da especialidade Armeiro (Armorer) no catálogo atual: usa Sharpness (não entra na conta de energia), converte núcleo + DEF alta (2.300–2.600) em Taxa Crítica massiva e turbina Básico e Laceration.',
     howToPlay:
       'Aproveite esquivas perfeitas (Perfect Dodge) e o combo de Sharpness para manter Crimson Inscription ativa e descarregar o Básico Bloodbloom Oath dentro das janelas da Roxy/Rina.',
     buildWhy:
@@ -277,7 +277,7 @@ export const AGENT_GUIDES: AgentPlaybook[] = [
     key: 'Koleda',
     provisional: false,
     role: 'Atordoadora de Fogo explosiva (Daze concentrado no EX e buff de Cadeia)',
-    abilityCondition: 'Ativa com colega de Fogo, Belobog Heavy Industries, Ruptura ou Armorer.',
+    abilityCondition: 'Ativa com colega de Fogo, Belobog Heavy Industries, Ruptura ou Armeiro.',
     coreMechanic:
       'Núcleo multiplica muito o Daze do EX Boiling Furnace (especialmente após o Básico Enhanced com carga da Furnace Fire), e o adicional dobra o buff de dano de Chain Attack para o time.',
     howToPlay:
@@ -528,8 +528,8 @@ export const AGENT_GUIDES: AgentPlaybook[] = [
   {
     key: 'Roxy',
     provisional: false,
-    role: 'Atordoadora de Vento para times de Crítico / Armorer com buff de Dano Crít. e Windswept',
-    abilityCondition: 'Ativa com colega de Ataque, Ruptura ou Armorer.',
+    role: 'Atordoadora de Vento para times de Crítico / Armeiro com buff de Dano Crít. e Windswept',
+    abilityCondition: 'Ativa com colega de Ataque, Ruptura ou Armeiro.',
     coreMechanic:
       'Núcleo entrega ATK, Impacto, Dano Crítico ao time e Laceration DMG; o adicional aumenta o multiplicador de atordoamento e o dano direto/Windswept, escalando muito bem com Taxa Crítica.',
     howToPlay:
