@@ -96,6 +96,37 @@ export function Home({ missing }: { missing?: string }) {
   )
 }
 
+/**
+ * Onde cada nome longo pode quebrar, por sílaba ("Endmi-nistrator"), quando nem com a fonte reduzida ele cabe na
+ * carta. Vira hífen opcional (U+00AD), que só aparece se a quebra acontecer. Toda palavra do elenco com 8 letras ou
+ * mais precisa estar aqui (o teste `roster.test.ts` confere), para nenhuma quebrar num ponto qualquer.
+ */
+export const SYLLABLES: Record<string, string> = {
+  Arclight: 'Arc-light',
+  Avywenna: 'Avy-wenna',
+  Cinderella: 'Cinde-rella',
+  Endministrator: 'Endmi-nistra-tor',
+  Fluorite: 'Fluo-rite',
+  Gilberta: 'Gil-berta',
+  Harumasa: 'Haru-masa',
+  Laevatain: 'Laeva-tain',
+  Nekomata: 'Neko-mata',
+  Pogranichnik: 'Pogra-nichnik',
+  Purrchena: 'Purr-chena',
+  Remielle: 'Re-mielle',
+  Severian: 'Seve-rian',
+  Shunguang: 'Shun-guang',
+  Snowshine: 'Snow-shine',
+  Starlight: 'Star-light',
+  Tangtang: 'Tang-tang',
+  Typhoeus: 'Ty-phoeus',
+  Wulfgard: 'Wulf-gard',
+}
+
+export function softHyphens(name: string): string {
+  return name.replace(/[A-Za-z]{8,}/g, (w) => (SYLLABLES[w] ? SYLLABLES[w].replace(/-/g, '\u00AD') : w))
+}
+
 /** Carta da tiragem: a arte, a sigla do jogo e a raridade e o nome do jeito do jogo (rank S/A no ZZZ, estrelas nos outros). */
 function PullCard({ r }: { r: RosterEntry }) {
   const game = GAME_BY_ID[r.game]
@@ -114,7 +145,10 @@ function PullCard({ r }: { r: RosterEntry }) {
         ) : (
           <span className="pull-stars">{'★'.repeat(Number.parseInt(r.mark, 10))}</span>
         )}
-        <span className="pull-name">{r.name}</span>
+        {/* --len: a palavra mais longa; o CSS reduz a fonte para ela caber inteira na carta, sem quebrar no meio */}
+        <span className="pull-name" style={{ '--len': Math.max(...r.name.split(/\s+/).map((w) => w.length)) } as CSSProperties}>
+          {softHyphens(r.name)}
+        </span>
       </span>
     </a>
   )
