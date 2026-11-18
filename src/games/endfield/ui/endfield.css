@@ -1587,3 +1587,9 @@ body[data-game='endfield']::after {
     scroll-margin-top: 110px;
   }
 }
+
+/* ícone num botão selecionado (fundo amarelo): contorno preto para o quadrado amarelo (Elétrico) ou verde-claro
+   (Natureza) não sumir no fundo */
+.ef-filter button[aria-pressed='true'] .ef-icon {
+  box-shadow: 0 0 0 2px var(--ef-ink);
+}
