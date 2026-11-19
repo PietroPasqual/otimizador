@@ -3020,3 +3020,64 @@ body[data-page='home']::after {
 }
 
 
+
+/* ---------- tela de erro de uma seção (ErrorBoundary): página em branco nunca */
+.hub-error {
+  max-width: 520px;
+  margin: 0 auto;
+  padding: 28vh 20px 40px;
+  text-align: center;
+}
+
+.hub-error-title {
+  margin: 0;
+  color: var(--ink);
+  font: 800 italic 26px/1.1 var(--display);
+  text-transform: uppercase;
+}
+
+.hub-error-text {
+  margin: 12px 0 0;
+  color: var(--ink-2);
+  font-size: 15px;
+  line-height: 1.55;
+}
+
+.hub-error-actions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 10px;
+  margin-top: 22px;
+}
+
+.hub-error-btn {
+  padding: 10px 20px;
+  border: 0;
+  border-radius: 999px;
+  background: var(--label);
+  color: var(--label-ink);
+  font-weight: 800;
+  font-size: 15px;
+  cursor: pointer;
+}
+
+.hub-error-link {
+  padding: 10px 16px;
+  color: var(--ink-2);
+  font-size: 15px;
+}
+
+/* sobre o tema claro do Endfield, o texto da tela de erro precisa ser escuro */
+body[data-game='endfield'] .hub-error-title {
+  color: #121212;
+}
+
+body[data-game='endfield'] .hub-error-text,
+body[data-game='endfield'] .hub-error-link {
+  color: #45453f;
+}
+
+body[data-game='endfield'] .hub-loading {
+  color: #45453f;
+}

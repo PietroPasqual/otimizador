@@ -1,4 +1,5 @@
-import { lazy, Suspense, useEffect } from 'react'
+import { lazy, Suspense, useEffect, useLayoutEffect } from 'react'
+import { ErrorBoundary } from './hub/ErrorBoundary'
 import { GAME_BY_ID } from './hub/games'
 import { GlobalSearch } from './hub/GlobalSearch'
 import { Home } from './hub/Home'
@@ -14,6 +15,17 @@ export function Root() {
   const hash = useHash()
   const section = sectionFromHash(hash)
   const key = section.kind === 'game' ? `jogo:${section.game}` : section.kind
+
+  // Tema da página inteira (body), aplicado antes de desenhar a tela: assim a troca entre o Endfield (claro) e as
+  // páginas escuras não pisca, e a tela de "Carregando…" de uma seção ainda não baixada já sai com o fundo dela.
+  const theme = section.kind === 'home' ? { page: 'home' } : section.kind === 'game' && section.game !== 'zzz' && Object.hasOwn(GAME_BY_ID, section.game) ? { game: section.game } : {}
+  useLayoutEffect(() => {
+    const { body } = document
+    if (theme.page) body.dataset.page = theme.page
+    else delete body.dataset.page
+    if (theme.game) body.dataset.game = theme.game
+    else delete body.dataset.game
+  }, [theme.page, theme.game])
 
   // trocar de seção começa a página do topo
   useEffect(() => {
@@ -38,7 +50,10 @@ export function Root() {
 
   return (
     <>
-      <Suspense fallback={<div className="hub-loading" role="status">Carregando…</div>}>{page}</Suspense>
+      {/* a chave reinicia a proteção ao trocar de seção, para um erro numa página não prender as outras */}
+      <ErrorBoundary key={key}>
+        <Suspense fallback={<div className="hub-loading" role="status">Carregando…</div>}>{page}</Suspense>
+      </ErrorBoundary>
       <GlobalSearch />
     </>
   )

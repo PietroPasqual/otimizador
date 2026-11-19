@@ -80,13 +80,6 @@ export default function SilverPalaceSection({ path }: { path: string[] }) {
   useEffect(() => {
     document.title = title
   }, [title])
-  // o fundo azul-noite da página inteira (body) é do jogo: some quando sai da seção
-  useEffect(() => {
-    document.body.dataset.game = GAME
-    return () => {
-      delete document.body.dataset.game
-    }
-  }, [])
   // cada página nova começa do topo (a troca de seção já faz isso em Root; aqui é a troca dentro do jogo)
   const pathKey = path.join('/')
   useEffect(() => {

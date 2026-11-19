@@ -89,6 +89,8 @@ export function enkaErrorMessage(status: number): string {
       return 'O jogo está em manutenção ou acabou de atualizar. Tente de novo mais tarde.'
     case 429:
       return 'Muitas consultas seguidas. Espere um minuto e tente de novo.'
+    case 504:
+      return 'O Enka.Network demorou demais para responder. Tente de novo em alguns instantes.'
     default:
       return `O Enka.Network não respondeu (erro ${status}). Tente de novo em alguns minutos.`
   }

@@ -1,5 +1,14 @@
 # Cabeçalhos da Cloudflare Pages (https://developers.cloudflare.com/pages/configuration/headers/)
 
+# Segurança básica em todas as respostas: o navegador não "adivinha" o tipo de um arquivo (nosniff), o site não pode
+# ser embutido em iframe de outro site (contra clickjacking) e links para fora só levam a origem, não o endereço
+# completo com o hash da página.
+/*
+  X-Content-Type-Options: nosniff
+  X-Frame-Options: DENY
+  Referrer-Policy: strict-origin-when-cross-origin
+  Permissions-Policy: camera=(), microphone=(), geolocation=()
+
 # JS, CSS e fontes do build têm um hash no nome: um arquivo novo ganha outro nome, então o navegador pode guardar por um ano
 /assets/*
   Cache-Control: public, max-age=31536000, immutable
