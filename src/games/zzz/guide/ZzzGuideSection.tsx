@@ -6,6 +6,8 @@ import { focusMainContent, normSearch, scrollToTop, setPrefillSearch, takePrefil
 import { useStore } from '../../../state/store'
 import { ATTRIBUTE_COLOR } from '../../../ui/format'
 import { agentIcon, agentPortrait, discSetImage, elementIcon, rankIcon, signatureWengine, specialtyIcon, wengineImage } from '../assets'
+// tema do ZZZ: baixado só quando uma página do ZZZ abre
+import '../../../zzz.css'
 import { AGENT_BY_KEY, AGENTS, ATTRIBUTE_LABELS, SPECIALTY_LABELS, WENGINE_BY_KEY, WENGINES } from '../data'
 import guia from '../data/guiaV33.json'
 import prydwen from '../data/prydwenBuilds.json'

@@ -13,6 +13,8 @@ interface Ctx {
 }
 
 const UA = 'otimizador-zzz/1.0 (+https://github.com/PietroPasqual/otimizador)'
+/** tempo máximo de espera pelo Enka.Network */
+const UPSTREAM_TIMEOUT_MS = 8000
 
 const json = (body: unknown, status: number, maxAge = 0) =>
   new Response(JSON.stringify(body), {
@@ -31,9 +33,16 @@ export async function onRequestGet({ params, request, waitUntil }: Ctx): Promise
 
   let upstream: Response
   try {
-    upstream = await fetch(`https://enka.network/api/zzz/uid/${uid}`, { headers: { 'User-Agent': UA, accept: 'application/json' } })
-  } catch {
-    return json({ message: 'Enka.Network indisponível', code: 'upstream' }, 502)
+    // limite de tempo: se o Enka travar, a pessoa recebe um erro em vez de esperar indefinidamente
+    upstream = await fetch(`https://enka.network/api/zzz/uid/${uid}`, {
+      headers: { 'User-Agent': UA, accept: 'application/json' },
+      signal: AbortSignal.timeout(UPSTREAM_TIMEOUT_MS),
+    })
+  } catch (e) {
+    const timeout = e instanceof Error && (e.name === 'TimeoutError' || e.name === 'AbortError')
+    return timeout
+      ? json({ message: 'Enka.Network demorou demais para responder', code: 'timeout' }, 504)
+      : json({ message: 'Enka.Network indisponível', code: 'upstream' }, 502)
   }
   const body = await upstream.text()
   if (!upstream.ok) return json({ message: 'Erro no Enka.Network', code: 'upstream', status: upstream.status }, upstream.status)

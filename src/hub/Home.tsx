@@ -1,4 +1,4 @@
-import { type CSSProperties, useEffect, useId, useState } from 'react'
+import { type CSSProperties, useId, useState } from 'react'
 import { GAME_BY_ID, GAMES, type GameEntry } from './games'
 import { openGlobalSearch } from './GlobalSearch'
 import { countdown, daysUntil, longDate, shortDate } from './launch'
@@ -14,14 +14,6 @@ const GAME_IDS = GAMES.map((g) => g.id)
  * mostra a raridade e o nome do jeito do seu jogo. Os banners de cada jogo levam à página dele.
  */
 export function Home({ missing }: { missing?: string }) {
-  // fundo próprio da página inicial, sem as listras e as linhas de CRT do tema do ZZZ
-  useEffect(() => {
-    document.body.dataset.page = 'home'
-    return () => {
-      delete document.body.dataset.page
-    }
-  }, [])
-
   const [pulls, setPulls] = useState(0)
   const [pull, setPull] = useState(() => drawPull(ROSTER, GAME_IDS))
   const again = () => {

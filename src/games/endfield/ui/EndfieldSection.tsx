@@ -123,13 +123,6 @@ export default function EndfieldSection({ path }: { path: string[] }) {
   useEffect(() => {
     document.title = title
   }, [title])
-  // o fundo claro da página inteira (body) é do jogo: some quando sai da seção
-  useEffect(() => {
-    document.body.dataset.game = GAME
-    return () => {
-      delete document.body.dataset.game
-    }
-  }, [])
   const pathKey = path.join('/')
   useEffect(() => {
     window.scrollTo(0, 0)

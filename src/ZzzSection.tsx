@@ -1,5 +1,7 @@
 import { useState } from 'react'
 import { App } from './App'
+// tema do ZZZ: baixado só quando uma página do ZZZ abre (a página inicial e os outros jogos não precisam dele)
+import './zzz.css'
 import { useStore } from './state/store'
 import { viewFromHash } from './ui/routes'
 

@@ -14,13 +14,55 @@
   color: inherit;
 }
 
+/* carregando uma seção: barra fina no topo, na cor do jogo de destino, que corre até a seção chegar */
 .hub-loading {
-  padding: 40vh 16px 0;
-  text-align: center;
-  color: var(--ink-3);
-  font: 700 italic 18px/1 var(--display);
-  letter-spacing: 0.06em;
-  text-transform: uppercase;
+  --load: #d4ff2a;
+  position: fixed;
+  inset: 0 0 auto;
+  z-index: 60;
+  height: 3px;
+  overflow: hidden;
+  pointer-events: none;
+}
+
+.hub-loading::before {
+  content: '';
+  position: absolute;
+  inset: 0 auto 0 0;
+  width: 40%;
+  background: var(--load);
+  box-shadow: 0 0 10px var(--load);
+  animation: hub-load 1.1s ease-in-out infinite;
+}
+
+body[data-page='home'] .hub-loading {
+  --load: #b884ff;
+}
+
+body[data-game='silver-palace'] .hub-loading {
+  --load: #dcbb6c;
+}
+
+body[data-game='endfield'] .hub-loading {
+  --load: #121212;
+}
+
+@keyframes hub-load {
+  from {
+    transform: translateX(-100%);
+  }
+
+  to {
+    transform: translateX(260%);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .hub-loading::before {
+    width: 100%;
+    animation: none;
+    opacity: 0.7;
+  }
 }
 
 /* ---------- topo */
@@ -1409,9 +1451,16 @@ body[data-page='home'] {
 
 
 /* no lugar das listras do ZZZ: a escala de raridade, de ponta a ponta */
+/* faixa da escala de raridade no topo da página inicial; completa aqui, sem depender do CSS do ZZZ (que a página
+   inicial não carrega) */
 body[data-page='home']::before {
+  content: '';
+  position: fixed;
+  inset: 0 0 auto 0;
+  z-index: 45;
   height: 3px;
   background: linear-gradient(90deg, #5aa8ff 0%, #b884ff 50%, #ffc95c 100%);
+  pointer-events: none;
 }
 
 
@@ -2384,18 +2433,40 @@ body[data-page='home']::after {
     padding-top: 36px;
   }
 
+  /* celular: em vez de espremer 5 × 2 cartas na largura da tela (textos de 7 a 9 px), a tiragem vira duas fileiras
+     que deslizam para o lado, com cartas de ~108 px; os textos voltam a 11–13 px e a arte aparece de verdade */
   .pull {
-    gap: 6px;
-    margin-top: 26px;
+    grid-template-columns: none;
+    grid-template-rows: repeat(2, auto);
+    grid-auto-flow: column;
+    grid-auto-columns: 108px;
+    gap: 8px;
+    margin: 26px -16px 0;
+    padding: 4px 16px 10px;
+    overflow-x: auto;
+    overscroll-behavior-x: contain;
+    scroll-snap-type: x mandatory;
+    scroll-padding-inline: 16px;
+    scrollbar-width: none;
+    /* as bordas esmaecem para indicar que há mais cartas para o lado */
+    -webkit-mask-image: linear-gradient(90deg, transparent 0, #000 14px, #000 calc(100% - 22px), transparent);
+    mask-image: linear-gradient(90deg, transparent 0, #000 14px, #000 calc(100% - 22px), transparent);
+  }
+
+  .pull::-webkit-scrollbar {
+    display: none;
+  }
+
+  .pull > li {
+    scroll-snap-align: start;
   }
 
   .pull-card {
-    height: 168px;
-    border-radius: 8px;
+    height: 196px;
+    border-radius: 10px;
   }
 
-  /* nome inteiro em até duas linhas (Endministrator, Captain Kaboom), sem cortar com reticências; o tamanho de
-     cada jogo vem logo abaixo, porque as regras de fonte de cada jogo são mais específicas que esta */
+  /* nome inteiro em até duas linhas, sem cortar com reticências */
   .pull-name {
     display: -webkit-box;
     -webkit-box-orient: vertical;
@@ -2409,40 +2480,40 @@ body[data-page='home']::after {
   }
 
   .g-zzz .pull-name {
-    font-size: clamp(10px, 100cqi / (var(--len) * 0.5), 13px);
+    font-size: clamp(12px, 100cqi / (var(--len) * 0.5), 15px);
   }
 
   .g-silver-palace .pull-name {
-    font-size: clamp(9.5px, 100cqi / (var(--len) * 0.62), 11.5px);
+    font-size: clamp(11px, 100cqi / (var(--len) * 0.62), 13px);
     line-height: 1.05;
   }
 
   .g-endfield .pull-name {
-    font-size: clamp(7.5px, 100cqi / (var(--len) * 0.72), 9px);
+    font-size: clamp(10px, 100cqi / (var(--len) * 0.72), 11.5px);
     font-stretch: 100%;
     line-height: 1.1;
     letter-spacing: 0;
   }
 
   .pull-info {
-    padding: 0 5px 7px;
+    padding: 0 6px 9px;
   }
 
   .pull-rank {
-    width: 18px;
-    height: 18px;
+    width: 22px;
+    height: 22px;
   }
 
   .pull-stars {
-    font-size: 7px;
+    font-size: 10px;
     letter-spacing: 0;
   }
 
   .pull-game {
-    top: 7px;
-    left: 5px;
-    padding: 2px 3px;
-    font-size: 7.5px;
+    top: 8px;
+    left: 7px;
+    padding: 2px 5px;
+    font-size: 10px;
   }
 
   .home-games-sec {
@@ -2776,6 +2847,158 @@ body[data-page='home']::after {
   font-size: 11.5px;
 }
 
+/* ---------- a busca global com o tema do jogo aberto (pelos atributos do body) */
+
+/* Endfield: painel de papel claro, borda preta, filtro ativo em amarelo-neon, contagens em mono */
+body[data-game='endfield'] .gsearch-dialog {
+  border: 2px solid #121212;
+  border-radius: 0;
+  background: #fbfbf8;
+  color: #121212;
+  box-shadow: 10px 10px 0 #121212;
+}
+
+body[data-game='endfield'] .gsearch-dialog::backdrop {
+  background: rgb(237 237 231 / 0.78);
+}
+
+body[data-game='endfield'] .gsearch-head,
+body[data-game='endfield'] .gsearch-filters {
+  border-color: #d3d3cb;
+}
+
+body[data-game='endfield'] .gsearch-filters {
+  background: #f1f1ea;
+}
+
+body[data-game='endfield'] .gsearch-input {
+  color: #121212;
+  font-weight: 600;
+}
+
+body[data-game='endfield'] .gsearch-input::placeholder,
+body[data-game='endfield'] .gsearch-ico,
+body[data-game='endfield'] .gsearch-copy small,
+body[data-game='endfield'] .gsearch-empty {
+  color: #6d6d66;
+}
+
+body[data-game='endfield'] .gsearch-close,
+body[data-game='endfield'] .gsearch-chip {
+  border-radius: 0;
+  border-color: #b9b9b0;
+  background: transparent;
+  color: #45453f;
+}
+
+body[data-game='endfield'] .gsearch-chip.on {
+  border-color: #121212;
+  background: #fff200;
+  color: #121212;
+}
+
+body[data-game='endfield'] .gsearch-count,
+body[data-game='endfield'] .gsearch-foot {
+  font-family: ui-monospace, 'SFMono-Regular', Menlo, Consolas, monospace;
+}
+
+body[data-game='endfield'] .gsearch-count {
+  color: #45453f;
+}
+
+body[data-game='endfield'] .gsearch-row {
+  border-radius: 0;
+}
+
+body[data-game='endfield'] .gsearch-row.active,
+body[data-game='endfield'] .gsearch-row:hover {
+  background: #fff200;
+  box-shadow: inset 3px 0 0 #121212;
+}
+
+body[data-game='endfield'] .gsearch-copy strong {
+  color: #121212;
+}
+
+body[data-game='endfield'] .gsearch-thumb,
+body[data-game='endfield'] .gsearch-dot {
+  border-radius: 0;
+  background: #e6e6df;
+}
+
+/* as etiquetas de jogo ficam em preto, para o texto colorido de cada jogo continuar legível no papel */
+body[data-game='endfield'] .gsearch-tag {
+  border-radius: 0;
+  background: #121212;
+}
+
+body[data-game='endfield'] .gsearch-foot {
+  border-color: #121212;
+  background: #121212;
+  color: #c9c9c1;
+}
+
+/* Silver Palace: azul-noite com filete dourado, títulos em serifa prateada, filtro ativo em cartela creme */
+body[data-game='silver-palace'] .gsearch-dialog {
+  border: 1px solid rgb(220 187 108 / 0.55);
+  border-radius: 14px;
+  background: linear-gradient(180deg, #1b1f4a, #10132c 60%);
+  color: #e7e8f4;
+  box-shadow:
+    0 0 0 5px rgb(12 14 34),
+    0 0 0 6px rgb(220 187 108 / 0.25),
+    0 28px 80px rgb(0 0 0 / 0.72);
+}
+
+body[data-game='silver-palace'] .gsearch-dialog::backdrop {
+  background: rgb(8 10 28 / 0.78);
+}
+
+body[data-game='silver-palace'] .gsearch-head,
+body[data-game='silver-palace'] .gsearch-filters,
+body[data-game='silver-palace'] .gsearch-foot {
+  border-color: rgb(169 175 230 / 0.16);
+}
+
+body[data-game='silver-palace'] .gsearch-input {
+  font-family: 'Bodoni Moda', Georgia, serif;
+  font-size: 17px;
+}
+
+body[data-game='silver-palace'] .gsearch-ico {
+  color: #dcbb6c;
+}
+
+body[data-game='silver-palace'] .gsearch-chip.on {
+  border-color: #f1e6c7;
+  background: #f1e6c7;
+  color: #2b2311;
+}
+
+body[data-game='silver-palace'] .gsearch-row.active,
+body[data-game='silver-palace'] .gsearch-row:hover {
+  background: rgb(177 171 250 / 0.12);
+  box-shadow: inset 2px 0 0 #dcbb6c;
+}
+
+body[data-game='silver-palace'] .gsearch-copy strong {
+  color: #e1e4f4;
+  font-family: 'Bodoni Moda', Georgia, serif;
+  font-size: 15px;
+}
+
+body[data-game='silver-palace'] .gsearch-copy small,
+body[data-game='silver-palace'] .gsearch-empty,
+body[data-game='silver-palace'] .gsearch-count {
+  color: #b0b4d3;
+}
+
+body[data-game='silver-palace'] .gsearch-thumb {
+  border-radius: 50%;
+  background: #1b2046;
+}
+
+
 .zzz-search-trigger {
   display: inline-flex;
   align-items: center;
@@ -3019,4 +3242,62 @@ body[data-page='home']::after {
   }
 }
 
+
+
+/* ---------- tela de erro de uma seção (ErrorBoundary): página em branco nunca */
+.hub-error {
+  max-width: 520px;
+  margin: 0 auto;
+  padding: 28vh 20px 40px;
+  text-align: center;
+}
+
+.hub-error-title {
+  margin: 0;
+  color: var(--ink);
+  font: 800 italic 26px/1.1 var(--display);
+  text-transform: uppercase;
+}
+
+.hub-error-text {
+  margin: 12px 0 0;
+  color: var(--ink-2);
+  font-size: 15px;
+  line-height: 1.55;
+}
+
+.hub-error-actions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 10px;
+  margin-top: 22px;
+}
+
+.hub-error-btn {
+  padding: 10px 20px;
+  border: 0;
+  border-radius: 999px;
+  background: var(--label);
+  color: var(--label-ink);
+  font-weight: 800;
+  font-size: 15px;
+  cursor: pointer;
+}
+
+.hub-error-link {
+  padding: 10px 16px;
+  color: var(--ink-2);
+  font-size: 15px;
+}
+
+/* sobre o tema claro do Endfield, o texto da tela de erro precisa ser escuro */
+body[data-game='endfield'] .hub-error-title {
+  color: #121212;
+}
+
+body[data-game='endfield'] .hub-error-text,
+body[data-game='endfield'] .hub-error-link {
+  color: #45453f;
+}
 

@@ -1,4 +1,5 @@
-import { lazy, Suspense, useEffect } from 'react'
+import { lazy, Suspense, useEffect, useLayoutEffect } from 'react'
+import { ErrorBoundary } from './hub/ErrorBoundary'
 import { GAME_BY_ID } from './hub/games'
 import { GlobalSearch } from './hub/GlobalSearch'
 import { Home } from './hub/Home'
@@ -14,6 +15,20 @@ export function Root() {
   const hash = useHash()
   const section = sectionFromHash(hash)
   const key = section.kind === 'game' ? `jogo:${section.game}` : section.kind
+
+  // Tema da página inteira (body), aplicado antes de desenhar a tela: assim a troca entre o Endfield (claro) e as
+  // páginas escuras não pisca, e a tela de "Carregando…" de uma seção ainda não baixada já sai com o fundo dela.
+  // (endereço de jogo que não existe também mostra a página inicial, com o aviso, então leva o tema dela)
+  const unknownGame = section.kind === 'game' && !Object.hasOwn(GAME_BY_ID, section.game)
+  const theme =
+    section.kind === 'home' || unknownGame ? { page: 'home' } : section.kind === 'game' && section.game !== 'zzz' ? { game: section.game } : {}
+  useLayoutEffect(() => {
+    const { body } = document
+    if (theme.page) body.dataset.page = theme.page
+    else delete body.dataset.page
+    if (theme.game) body.dataset.game = theme.game
+    else delete body.dataset.game
+  }, [theme.page, theme.game])
 
   // trocar de seção começa a página do topo
   useEffect(() => {
@@ -38,7 +53,19 @@ export function Root() {
 
   return (
     <>
-      <Suspense fallback={<div className="hub-loading" role="status">Carregando…</div>}>{page}</Suspense>
+      {/* a chave reinicia a proteção ao trocar de seção, para um erro numa página não prender as outras */}
+      <ErrorBoundary key={key}>
+        <Suspense
+          fallback={
+            // barra fina no topo, na cor do jogo de destino (o tema do body já está aplicado); o texto é para leitores de tela
+            <div className="hub-loading" role="status">
+              <span className="sr-only">Carregando…</span>
+            </div>
+          }
+        >
+          {page}
+        </Suspense>
+      </ErrorBoundary>
       <GlobalSearch />
     </>
   )
