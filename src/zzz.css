@@ -8987,3 +8987,41 @@ body::before {
   right: 50%;
   background: var(--bad, #ff7a7a);
 }
+
+/* Cartão do agente (Avaliar): os botões Ver guia / Copiar resumo / Salvar PNG não tinham lugar na grade e caíam na
+   primeira célula livre. Com um agente só, iam para a coluna da posição e esticavam a linha do nível, e a pílula
+   "Nv. 60 · Núcleo F" (cantos de 999px) virava um círculo enorme; com vários agentes, a dica "2 de 7 · deslize o
+   retrato" ficava espremida numa coluna estreita. Agora cada parte tem a sua linha, e a pílula não estica. */
+.sc-portrait-info {
+  grid-template-areas:
+    'tags tags'
+    'name name'
+    'level pos'
+    'actions actions'
+    'we we';
+}
+
+.sc-level {
+  align-self: center;
+}
+
+.sc-pos {
+  align-self: center;
+}
+
+.sc-portrait-actions {
+  grid-area: actions;
+}
+
+/* cartão estreito (celular): nível e posição na lista em linhas próprias */
+@container showcase (max-width: 760px) {
+  .sc-portrait-info {
+    grid-template-areas:
+      'tags tags'
+      'name name'
+      'level level'
+      'pos pos'
+      'actions actions'
+      'we we';
+  }
+}
