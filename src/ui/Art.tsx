@@ -79,7 +79,7 @@ export function RankIcon({ rank, size = 22 }: { rank: string; size?: number }) {
 /** Ícone monocromático de stat (ATK, Taxa Crít....), na cor do texto; bônus de dano de atributo usam o ícone colorido do atributo. */
 export function StatIcon({ stat, size = 14 }: { stat: string; size?: number }) {
   const ic = statIcon(stat)
-  if (!ic) return <span className="ico ico-stat empty" style={{ width: size, height: size }} aria-hidden />
+  if (!ic) return <span className="ico ico-stat ico-stat-empty" style={{ width: size, height: size }} aria-hidden />
   if (ic.element) return <img className="ico ico-stat-el" src={ic.src} alt="" width={size} height={size} decoding="async" />
   return <span className="ico ico-stat" style={{ width: size, height: size, ['--ico' as string]: `url("${ic.src}")` }} aria-hidden />
 }

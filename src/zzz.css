@@ -3029,7 +3029,7 @@ body::before {
   opacity: 0.8;
 }
 
-.ico-stat.empty {
+.ico-stat.ico-stat-empty {
   background: none;
 }
 
@@ -6158,6 +6158,9 @@ body::after {
 }
 
 .rtable-wrap {
+  /* contém os elementos posicionados de dentro (ex.: o .sr-only do cabeçalho "Ação"), que senão escapavam da caixa
+     que rola e alargavam a página no celular */
+  position: relative;
   border: 1.5px solid var(--line);
   border-radius: var(--radius-m);
   background: var(--panel);
@@ -6469,11 +6472,11 @@ body::after {
   font: italic 900 16px/1 var(--display);
 }
 
-.ssize.empty {
+.ssize.ssize-empty {
   border-color: rgb(255 91 91 / 0.5);
 }
 
-.ssize.empty p {
+.ssize.ssize-empty p {
   color: var(--danger);
 }
 

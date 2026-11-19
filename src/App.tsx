@@ -712,7 +712,7 @@ function SearchSize() {
   const size = useMemo(() => searchSize(useStore.getState()), [discs, filters, agentKey, mode, teammates])
   const empty = Object.entries(size.perSlot).filter(([, n]) => n === 0).map(([k]) => k)
   return (
-    <div className={`ssize${empty.length ? ' empty' : ''}`}>
+    <div className={`ssize${empty.length ? ' ssize-empty' : ''}`}>
       <ul aria-label="Discos por slot que passam nos filtros">
         {Object.entries(size.perSlot).map(([slot, n]) => (
           <li key={slot} className={n === 0 ? 'zero' : undefined} title={`Slot ${slot}: ${fmtInt(n)} discos`}>
