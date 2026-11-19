@@ -8947,3 +8947,43 @@ body::before {
     grid-template-columns: 1fr;
   }
 }
+
+/* barra da diferença nos comparadores de W-Engine e Mindscape: parte do centro, verde para a direita quando ganha,
+   vermelha para a esquerda quando perde, no tamanho relativo à maior diferença da tabela */
+.dbar {
+  position: relative;
+  display: block;
+  width: 72px;
+  height: 5px;
+  margin: 5px 0 0 auto;
+  border-radius: 3px;
+  background: rgb(255 255 255 / 0.08);
+}
+
+.dbar::before {
+  content: '';
+  position: absolute;
+  top: -2px;
+  bottom: -2px;
+  left: 50%;
+  width: 1px;
+  background: rgb(255 255 255 / 0.35);
+}
+
+.dbar i {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  width: calc(var(--w) * 50%);
+  border-radius: 3px;
+}
+
+.dbar.up i {
+  left: 50%;
+  background: var(--ok, #7bd88f);
+}
+
+.dbar.down i {
+  right: 50%;
+  background: var(--bad, #ff7a7a);
+}

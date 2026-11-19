@@ -1,4 +1,4 @@
-import { type KeyboardEvent, useEffect, useMemo, useReducer, useRef, useState } from 'react'
+import { type CSSProperties, type KeyboardEvent, useEffect, useMemo, useReducer, useRef, useState } from 'react'
 import { compareMindscapes, type MindscapeRow } from '../app/mindscapeCompare'
 import { prepareWengineEvaluator, wengineOptions, wengineRow, type WengineRow } from '../app/wengineCompare'
 import { equippedAgents, type Evaluation, evaluateAgentCached, evaluationKey, peekEvaluation, stateFor } from '../app/evaluate'
@@ -1127,6 +1127,7 @@ function WengineComparePanel({ ev }: { ev: Evaluation }) {
   }, [ev.agentKey, options, evalKey])
   const team = !!ev.teamValue
   const sorted = [...rows].sort((a, b) => b.value - a.value)
+  const maxDiff = Math.max(0, ...rows.map((r) => Math.abs(r.diff)))
   if (state === 'none') return <p className="hint">Equipe os discos do agente para comparar W-Engines.</p>
 
   const applyWengine = (row: WengineRow) => {
@@ -1198,7 +1199,10 @@ function WengineComparePanel({ ev }: { ev: Evaluation }) {
                   </td>
                   <td>{isEmpty ? '—' : `R${r.refine}`}</td>
                   <td>{fmtDmg(r.value)}</td>
-                  <td className={r.diff > 0.0005 ? 'up' : r.diff < -0.0005 ? 'down' : undefined}>{r.kind === 'equipped' ? 'base' : signedPct(r.diff)}</td>
+                  <td className={r.diff > 0.0005 ? 'up' : r.diff < -0.0005 ? 'down' : undefined}>
+                    {r.kind === 'equipped' ? 'base' : signedPct(r.diff)}
+                    {r.kind !== 'equipped' && <DiffBar diff={r.diff} max={maxDiff} />}
+                  </td>
                   <td>
                     {r.kind !== 'equipped' && (
                       <button type="button" className="btn small" onClick={() => applyWengine(r)}>
@@ -1214,6 +1218,21 @@ function WengineComparePanel({ ev }: { ev: Evaluation }) {
       </div>
       {state === 'loading' && <p className="hint">Calculando as outras opções… ({rows.length} de {options.length})</p>}
     </section>
+  )
+}
+
+/**
+ * Barra da diferença para a referência (o equipado ou o Mindscape atual): parte do centro, para a direita em verde
+ * quando ganha e para a esquerda em vermelho quando perde, no tamanho relativo à maior diferença da tabela. Só
+ * desenho: o número ao lado é o que leitores de tela leem.
+ */
+function DiffBar({ diff, max }: { diff: number; max: number }) {
+  const w = max > 0 ? Math.min(1, Math.abs(diff) / max) : 0
+  const dir = diff > 0.0005 ? 'up' : diff < -0.0005 ? 'down' : 'flat'
+  return (
+    <span className={`dbar ${dir}`} aria-hidden>
+      <i style={{ '--w': w } as CSSProperties} />
+    </span>
   )
 }
 
@@ -1242,6 +1261,7 @@ function MindscapeComparePanel({ ev }: { ev: Evaluation }) {
 
   if (loading && !rows) return <p className="hint">Calculando Mindscapes M0 a M6…</p>
   if (!rows) return <p className="hint">Equipe os discos do agente para comparar os Mindscapes.</p>
+  const maxMsDiff = Math.max(0, ...rows.filter((r) => !r.isCurrent).map((r) => Math.abs(r.diffFromCurrent)))
 
   const team = !!ev.teamValue
   const maxVal = Math.max(...rows.map((r) => r.value))
@@ -1289,6 +1309,7 @@ function MindscapeComparePanel({ ev }: { ev: Evaluation }) {
                 <td className={r.diffFromM0 > 0.0005 ? 'up' : undefined}>{r.mindscape === 0 ? 'base' : signedPct(r.diffFromM0)}</td>
                 <td className={r.diffFromCurrent > 0.0005 ? 'up' : r.diffFromCurrent < -0.0005 ? 'down' : undefined}>
                   {r.isCurrent ? 'atual' : signedPct(r.diffFromCurrent)}
+                  {!r.isCurrent && <DiffBar diff={r.diffFromCurrent} max={maxMsDiff} />}
                 </td>
                 <td>
                   {!r.isCurrent && (

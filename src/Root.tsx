@@ -55,7 +55,16 @@ export function Root() {
     <>
       {/* a chave reinicia a proteção ao trocar de seção, para um erro numa página não prender as outras */}
       <ErrorBoundary key={key}>
-        <Suspense fallback={<div className="hub-loading" role="status">Carregando…</div>}>{page}</Suspense>
+        <Suspense
+          fallback={
+            // barra fina no topo, na cor do jogo de destino (o tema do body já está aplicado); o texto é para leitores de tela
+            <div className="hub-loading" role="status">
+              <span className="sr-only">Carregando…</span>
+            </div>
+          }
+        >
+          {page}
+        </Suspense>
       </ErrorBoundary>
       <GlobalSearch />
     </>
