@@ -1,16 +1,20 @@
 import { describe, expect, it } from 'vitest'
-import { normalizeQuery, SEARCH_INDEX, searchCatalog } from './search'
+import { loadExtendedCatalog, normalizeQuery, SEARCH_INDEX, searchCatalog } from './search'
 
 describe('busca global do hub', () => {
-  it('normalizeQuery remove acentos, maiúsculas e espaços extras', () => {
+  it('normalizeQuery remove acentos, ligaduras, maiúsculas e espaços extras', () => {
     expect(normalizeQuery('  Anomalia e Dano Crítico!  ')).toBe('anomalia e dano critico!')
     expect(normalizeQuery('ÁGUA · FÍSICO · ETÉREO')).toBe('agua · fisico · etereo')
+    expect(normalizeQuery('Æthertech')).toBe('aethertech')
+    expect(normalizeQuery('Œuvre · ß')).toBe('oeuvre · ss')
   })
 
   it('indexa ferramentas, guias e personagens dos 3 jogos', () => {
     expect(SEARCH_INDEX.some((i) => i.game === 'zzz' && i.kind === 'tool')).toBe(true)
+    expect(SEARCH_INDEX.some((i) => i.game === 'zzz' && i.href === '#/zzz/w-engines')).toBe(true)
     expect(SEARCH_INDEX.some((i) => i.game === 'zzz' && i.kind === 'character')).toBe(true)
     expect(SEARCH_INDEX.some((i) => i.game === 'silver-palace' && i.kind === 'character')).toBe(true)
+    expect(SEARCH_INDEX.some((i) => i.game === 'silver-palace' && i.href === '#/silver-palace/times')).toBe(true)
     expect(SEARCH_INDEX.some((i) => i.game === 'endfield' && i.kind === 'character')).toBe(true)
     expect(SEARCH_INDEX.some((i) => i.game === 'endfield' && i.href === '#/endfield/times')).toBe(true)
   })
@@ -25,6 +29,9 @@ describe('busca global do hub', () => {
     const spEquip = searchCatalog('implementos', 'silver-palace')
     expect(spEquip.some((r) => r.href === '#/silver-palace/guias/equipamentos')).toBe(true)
 
+    const spTimes = searchCatalog('reator', 'silver-palace')
+    expect(spTimes.some((r) => r.href === '#/silver-palace/times')).toBe(true)
+
     const efTimes = searchCatalog('times', 'endfield')
     expect(efTimes.some((r) => r.href === '#/endfield/times')).toBe(true)
   })
@@ -37,5 +44,26 @@ describe('busca global do hub', () => {
     const onlySp = searchCatalog('guia', 'silver-palace', 10)
     expect(onlySp.length).toBeGreaterThan(0)
     expect(onlySp.every((r) => r.game === 'silver-palace')).toBe(true)
+  })
+
+  it('loadExtendedCatalog indexa W-Engines, sets ZZZ, armas/sets T4/times do Endfield e Implementos/Epifanias do Silver Palace', async () => {
+    const extra = await loadExtendedCatalog()
+    expect(extra.length).toBeGreaterThan(200)
+
+    const aether = searchCatalog('aethertech', 'all', 10, extra)
+    expect(aether.some((r) => r.href === '#/endfield/guias/equipamentos-e-artificing' && r.prefill === 'Æthertech')).toBe(true)
+
+    const dsv = searchCatalog('deep sea visitor', 'zzz', 10, extra)
+    expect(dsv[0]?.href).toBe('#/zzz/w-engines')
+    expect(dsv[0]?.prefill).toBe('Deep Sea Visitor')
+
+    const woodpecker = searchCatalog('woodpecker electro', 'zzz', 10, extra)
+    expect(woodpecker.some((r) => r.href === '#/zzz/guias/discos-e-sets' && r.prefill === 'Woodpecker Electro')).toBe(true)
+
+    const meltQueen = searchCatalog('melt queen', 'endfield', 10, extra)
+    expect(meltQueen.some((r) => r.href === '#/endfield/times' && r.prefill === 'Melt Queen')).toBe(true)
+
+    const crown = searchCatalog('villainous crown', 'silver-palace', 10, extra)
+    expect(crown.some((r) => r.href === '#/silver-palace/guias/equipamentos' && r.prefill === 'Villainous Crown')).toBe(true)
   })
 })

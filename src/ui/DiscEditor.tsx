@@ -26,13 +26,19 @@ export function validateDiscDraft(draft: {
   const maxLvl = DISC_MAX_LEVEL[draft.rarity]
   if (draft.level < 0 || draft.level > maxLvl) return `O nível deve ficar entre 0 e ${maxLvl} para rank ${draft.rarity}.`
   if (draft.substats.length > 4) return 'Um disco pode ter no máximo 4 substats.'
+  const maxSubRolls = Math.min(6, 1 + Math.floor(draft.level / 3))
   const seen = new Set<DiscSubKey>()
   let totalRolls = 0
   for (const s of draft.substats) {
     if ((s.key as string) === (draft.mainStatKey as string)) return `O substat ${SUB_LABELS[s.key]} não pode repetir a main stat.`
     if (seen.has(s.key)) return `O substat ${SUB_LABELS[s.key]} está duplicado.`
     seen.add(s.key)
-    if (s.upgrades < 1 || s.upgrades > 6) return `Cada substat precisa ter entre 1 e 6 rolls.`
+    if (s.upgrades < 1) {
+      return `Cada substat precisa de pelo menos 1 roll.`
+    }
+    if (s.upgrades > maxSubRolls) {
+      return `Substat ${SUB_LABELS[s.key]} (${s.upgrades}) acima do limite de ${maxSubRolls} ${maxSubRolls === 1 ? 'roll' : 'rolls'} para nível +${draft.level}.`
+    }
     totalRolls += s.upgrades
   }
   const maxRolls = 4 + Math.floor(draft.level / 3)
@@ -152,9 +158,11 @@ export function DiscEditor({
     setSubstats((list) => list.map((s, i) => (i === index ? { ...s, key } : s)))
   }
 
+  const maxSubRolls = Math.min(6, 1 + Math.floor(level / 3))
+
   const changeSubRolls = (index: number, delta: number) => {
     setSubstats((list) =>
-      list.map((s, i) => (i === index ? { ...s, upgrades: Math.max(1, Math.min(6, s.upgrades + delta)) } : s)),
+      list.map((s, i) => (i === index ? { ...s, upgrades: Math.max(1, Math.min(maxSubRolls, s.upgrades + delta)) } : s)),
     )
   }
 
@@ -167,6 +175,14 @@ export function DiscEditor({
     if (err) return
     const cleanSubs = substats.map((s) => ({ key: s.key, upgrades: s.upgrades }))
     if (disc) {
+      const statsChanged =
+        disc.setKey !== setKey ||
+        disc.slotKey !== slotKey ||
+        disc.rarity !== rarity ||
+        disc.level !== level ||
+        disc.mainStatKey !== mainStatKey ||
+        disc.substats.length !== cleanSubs.length ||
+        disc.substats.some((s, idx) => s.key !== cleanSubs[idx]?.key || s.upgrades !== cleanSubs[idx]?.upgrades)
       const patch: Omit<Disc, 'id'> = {
         setKey,
         slotKey,
@@ -176,7 +192,7 @@ export function DiscEditor({
         substats: cleanSubs,
         location,
         lock,
-        fromFile: disc.fromFile,
+        fromFile: statsChanged ? true : disc.fromFile,
       }
       updateDisc(disc.id, patch)
       const saved: Disc = { ...patch, id: disc.id }
@@ -359,7 +375,7 @@ export function DiscEditor({
                       <span className="de-rolls-num" title="1 inicial + upgrades">
                         ×{sub.upgrades}
                       </span>
-                      <button type="button" className="btn small" disabled={sub.upgrades >= 6} onClick={() => changeSubRolls(i, 1)} aria-label="Aumentar rolls">
+                      <button type="button" className="btn small" disabled={sub.upgrades >= maxSubRolls} onClick={() => changeSubRolls(i, 1)} aria-label="Aumentar rolls">
                         +
                       </button>
                     </div>

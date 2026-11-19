@@ -1,6 +1,7 @@
 import { type CSSProperties, type MouseEvent, type ReactNode, useEffect, useMemo, useState } from 'react'
 import { openGlobalSearch } from '../../../hub/GlobalSearch'
 import { href } from '../../../hub/route'
+import { focusMainContent, normSearch, scrollToTop, takePrefillSearch } from '../../../hub/text'
 import {
   GEAR_BY_NAME,
   GEAR_SETS,
@@ -29,6 +30,7 @@ import {
   type WeaponId,
 } from '../meta'
 import { type EfOperator, type GearSet, OPERATOR_BY_SLUG, OPERATORS } from '../operators'
+import { analyzeEndfieldTeam } from '../teamAnalyzer'
 import { type EfTeam, STARTER_TEAMS, TEAM_BY_NAME, TEAMS, teamsOf } from '../teams'
 import './endfield.css'
 
@@ -135,7 +137,14 @@ export default function EndfieldSection({ path }: { path: string[] }) {
 
   return (
     <div className="ef">
-      <a className="hub-skip-link" href="#ef-main">
+      <a
+        className="hub-skip-link"
+        href="#ef-main"
+        onClick={(e) => {
+          e.preventDefault()
+          focusMainContent('ef-main')
+        }}
+      >
         Pular para o conteúdo
       </a>
       {/* barra lateral de terminal, como o menu do site oficial: o nome, o menu numerado e o estado do sistema */}
@@ -171,7 +180,7 @@ export default function EndfieldSection({ path }: { path: string[] }) {
         </a>
       </header>
       <div className="ef-body">
-        <main className="ef-main" id="ef-main">
+        <main className="ef-main" id="ef-main" tabIndex={-1}>
           {page}
         </main>
         <footer className="ef-foot">
@@ -450,15 +459,16 @@ function OperatorList() {
     sessionSet('ef:filters', JSON.stringify(f))
   }, [f])
   const list = useMemo(() => {
-    const q = (f.q ?? '').trim().toLowerCase()
+    const q = normSearch(f.q ?? '')
     return OPERATORS.filter((o) => {
       const normalizedWeapon = o.weapon === 'funnel' ? 'arts-unit' : o.weapon
+      const hay = normSearch(`${o.name} ${o.role} ${WEAPONS[o.weapon]} ${ELEMENTS[o.element].label} ${CLASSES[o.cls].label}`)
       return (
         (!f.el || o.element === f.el) &&
         (!f.cls || o.cls === f.cls) &&
         (!f.weapon || normalizedWeapon === f.weapon) &&
         (!f.rarity || o.rarity === f.rarity) &&
-        (!q || o.name.toLowerCase().includes(q) || o.role.toLowerCase().includes(q) || WEAPONS[o.weapon].toLowerCase().includes(q))
+        (!q || hay.includes(q))
       )
     })
   }, [f])
@@ -545,20 +555,209 @@ function isBudgetTeam(t: EfTeam): boolean {
   return paidSix <= 1
 }
 
+const DEFAULT_EF_SLOTS: (string | null)[] = (() => {
+  const starter = TEAM_BY_NAME[STARTER_TEAMS[0]] ?? TEAMS[0]
+  return starter ? starter.members.map(([s]) => s) : [null, null, null, null]
+})()
+
+const EF_BUILDER_KEY = 'ef:team-builder'
+
+function loadEfBuilderSlots(): (string | null)[] {
+  const raw = sessionGet(EF_BUILDER_KEY)
+  if (!raw) return DEFAULT_EF_SLOTS
+  try {
+    const arr = JSON.parse(raw) as unknown
+    if (Array.isArray(arr) && arr.length === 4) return arr.map((v) => (typeof v === 'string' && OPERATOR_BY_SLUG[v] ? v : null))
+  } catch {
+    /* usa padrão */
+  }
+  return DEFAULT_EF_SLOTS
+}
+
+function EndfieldTeamBuilder({
+  slots,
+  onChangeSlots,
+}: {
+  slots: (string | null)[]
+  onChangeSlots: (next: (string | null)[]) => void
+}) {
+  const analysis = useMemo(() => analyzeEndfieldTeam(slots), [slots])
+  const chosenSet = useMemo(() => new Set(slots.filter((s): s is string => Boolean(s))), [slots])
+
+  const setSlot = (index: number, slug: string) => {
+    const next = [...slots]
+    if (!slug) {
+      next[index] = null
+      onChangeSlots(next)
+      return
+    }
+    const dup = next.findIndex((s, i) => i !== index && s === slug)
+    if (dup >= 0) next[dup] = next[index]
+    next[index] = slug
+    onChangeSlots(next)
+  }
+
+  return (
+    <section className="ef-builder" aria-labelledby="ef-builder-title">
+      <div className="ef-builder-head">
+        <div>
+          <Hud count={[analysis.members.length, 4]}>Simulador de time</Hud>
+          <h2 id="ef-builder-title" className="ef-h2">
+            Monte e analise seu quarteto
+          </h2>
+        </div>
+        <div className="ef-builder-actions">
+          <button
+            type="button"
+            className="ef-clear"
+            onClick={() => onChangeSlots(DEFAULT_EF_SLOTS)}
+            title="Carregar o time inicial gratuito de Talos-II"
+          >
+            Time inicial gratuito
+          </button>
+          <button type="button" className="ef-clear" onClick={() => onChangeSlots([null, null, null, null])}>
+            Limpar slots
+          </button>
+        </div>
+      </div>
+
+      <div className="ef-builder-slots">
+        {[0, 1, 2, 3].map((idx) => {
+          const slug = slots[idx]
+          const op = slug ? OPERATOR_BY_SLUG[slug] : null
+          return (
+            <div key={idx} className={`ef-bslot${idx === 0 ? ' is-lead' : ''}${op ? ` r${op.rarity}` : ''}`} style={op ? elStyle(op.element) : undefined}>
+              <div className="ef-bslot-top">
+                <span className="ef-bslot-pos">
+                  Posição {pad(idx + 1)}
+                  {idx === 0 && <em> · Líder</em>}
+                </span>
+                {op && (
+                  <button type="button" className="ef-bslot-rm" onClick={() => setSlot(idx, '')} aria-label={`Remover ${op.name} da posição ${idx + 1}`}>
+                    ✕
+                  </button>
+                )}
+              </div>
+              {op ? (
+                <a className="ef-bslot-preview" href={href(GAME, 'operadores', op.slug)}>
+                  <span className="ef-bslot-art" aria-hidden>
+                    <Portrait slug={op.slug} />
+                  </span>
+                  <span className="ef-bslot-info">
+                    <b>{op.name}</b>
+                    <small>
+                      {ELEMENTS[op.element].label} · {CLASSES[op.cls].label}
+                    </small>
+                    <small className="ef-bslot-role">{op.role}</small>
+                  </span>
+                </a>
+              ) : (
+                <div className="ef-bslot-empty">Slot vazio</div>
+              )}
+              <select
+                className="ef-bslot-select"
+                aria-label={`Operador na posição ${idx + 1}`}
+                value={slug ?? ''}
+                onChange={(e) => setSlot(idx, e.target.value)}
+              >
+                <option value="">Selecionar operador…</option>
+                {OPERATORS.map((o) => (
+                  <option key={o.slug} value={o.slug}>
+                    {o.name} ({o.rarity}★ · {ELEMENTS[o.element].label} · {CLASSES[o.cls].label}){chosenSet.has(o.slug) && o.slug !== slug ? ' · trocar' : ''}
+                  </option>
+                ))}
+              </select>
+            </div>
+          )
+        })}
+      </div>
+
+      {analysis.members.length > 0 && (
+        <div className="ef-builder-report">
+          <div className="ef-builder-col">
+            <h3>Reações e elementos</h3>
+            <div className="ef-builder-els">
+              {analysis.elementCounts.map(({ element, count }) => (
+                <span key={element} className="ef-el-pill" style={elStyle(element)}>
+                  <Icon id={element} label="" size={18} />
+                  <b>{ELEMENTS[element].label}</b>
+                  <i>×{count}</i>
+                </span>
+              ))}
+            </div>
+            {analysis.reactions.length > 0 ? (
+              <ul className="ef-builder-reactions">
+                {analysis.reactions.map((r) => (
+                  <li key={r.name} style={elStyle(r.element)}>
+                    <b>{r.name}</b>
+                    <span>{r.detail}</span>
+                  </li>
+                ))}
+              </ul>
+            ) : (
+              <p className="ef-muted">Adicione mais operadores para liberar reações Arts ou cadeias Físicas.</p>
+            )}
+          </div>
+
+          <div className="ef-builder-col">
+            <h3>Diagnóstico de combate</h3>
+            <ul className="ef-builder-checks">
+              {analysis.checks.map((c) => (
+                <li key={c.title} className={`is-${c.kind}`}>
+                  <b>{c.title}</b>
+                  <span>{c.detail}</span>
+                </li>
+              ))}
+            </ul>
+          </div>
+        </div>
+      )}
+
+      {analysis.matches.length > 0 && (
+        <div className="ef-builder-matches">
+          <h3>Times testados mais próximos</h3>
+          <ul>
+            {analysis.matches.map(({ team, overlap, missing }) => (
+              <li key={team.name} style={elStyle(team.element)}>
+                <div>
+                  <b>{team.name}</b>
+                  <small>
+                    {overlap}/4 em comum
+                    {missing.length > 0 ? ` · falta: ${missing.map((s) => OPERATOR_BY_SLUG[s]?.name ?? s).join(', ')}` : ' · composição completa!'}
+                  </small>
+                </div>
+                <button type="button" className="ef-clear" onClick={() => onChangeSlots(team.members.map(([s]) => s))}>
+                  Carregar time
+                </button>
+              </li>
+            ))}
+          </ul>
+        </div>
+      )}
+    </section>
+  )
+}
+
 function TeamsPage() {
+  const [slots, setSlots] = useState<(string | null)[]>(loadEfBuilderSlots)
   const [el, setEl] = useState<ElementId | undefined>()
   const [budgetOnly, setBudgetOnly] = useState(false)
-  const [q, setQ] = useState('')
+  const [q, setQ] = useState(() => takePrefillSearch('#/endfield/times') ?? '')
+
+  useEffect(() => {
+    sessionSet(EF_BUILDER_KEY, JSON.stringify(slots))
+  }, [slots])
+
   const list = useMemo(() => {
-    const term = q.trim().toLowerCase()
+    const term = normSearch(q)
     return TEAMS.filter((t) => {
       if (el && t.element !== el) return false
       if (budgetOnly && !isBudgetTeam(t)) return false
       if (!term) return true
-      if (t.name.toLowerCase().includes(term) || t.why.toLowerCase().includes(term)) return true
+      if (normSearch(`${t.name} ${t.why} ${ELEMENTS[t.element].label}`).includes(term)) return true
       return t.members.some(([slug, role]) => {
         const op = OPERATOR_BY_SLUG[slug]
-        return (op && op.name.toLowerCase().includes(term)) || role.toLowerCase().includes(term)
+        return normSearch(`${op?.name ?? ''} ${role}`).includes(term)
       })
     })
   }, [el, budgetOnly, q])
@@ -570,8 +769,11 @@ function TeamsPage() {
         Times ({TEAMS.length})
       </h1>
       <p className="ef-lead">
-        Todos os {TEAMS.length} times testados em Talos-II. Filtre por elemento, opções econômicas (até um 6★ além do Endministrator) ou pelo nome de um operador.
+        Monte seu próprio quarteto no simulador abaixo ou filtre os {TEAMS.length} times testados em Talos-II por elemento, opções econômicas ou operador.
       </p>
+
+      <EndfieldTeamBuilder slots={slots} onChangeSlots={setSlots} />
+
       <div className="ef-filters" role="group" aria-label="Filtros de times">
         <input
           className="ef-search"
@@ -991,10 +1193,15 @@ function GuidePage({ g }: { g: Guide }) {
       ))}
       {g.slug === 'times' && (
         <p className="ef-source">
-          Quer filtrar todos os {TEAMS.length} times testados por elemento ou operador?{' '}
-          <a href={href(GAME, 'times')}>Abrir o catálogo completo de times →</a>
+          Quer montar um quarteto no simulador ou filtrar todos os {TEAMS.length} times testados?{' '}
+          <a href={href(GAME, 'times')}>Abrir o simulador e catálogo de times →</a>
         </p>
       )}
+      <div className="ef-guide-top">
+        <button type="button" className="ef-clear" onClick={scrollToTop}>
+          ↑ Voltar ao topo
+        </button>
+      </div>
       <nav className="ef-pager" aria-label="Outros guias">
         <a href={href(GAME, 'guias', prev.slug)}>
           <small>← Anterior</small>
@@ -1039,20 +1246,16 @@ const OPERATORS_BY_WEAPON = (() => {
 
 /** Catálogo completo dos 16 sets T4 de Talos-II com filtro, busca e operadores que usam cada set. */
 function GearSetsShowcase() {
-  const [q, setQ] = useState('')
+  const [q, setQ] = useState(() => takePrefillSearch('#/endfield/guias/equipamentos-e-artificing') ?? '')
   const [lvl, setLvl] = useState<60 | 70 | undefined>()
   const list = useMemo(() => {
-    const term = q.trim().toLowerCase()
+    const term = normSearch(q)
     return GEAR_SETS.filter((s) => {
       if (lvl && s.level !== lvl) return false
       if (!term) return true
       const ops = OPERATORS_BY_GEAR.get(s.name) ?? []
-      return (
-        s.name.toLowerCase().includes(term) ||
-        s.effect.toLowerCase().includes(term) ||
-        s.manufacturer.toLowerCase().includes(term) ||
-        ops.some((o) => o.name.toLowerCase().includes(term))
-      )
+      const hay = normSearch(`${s.name} ${s.effect} ${s.manufacturer}`)
+      return hay.includes(term) || ops.some((o) => normSearch(o.name).includes(term))
     })
   }, [q, lvl])
   return (
@@ -1123,22 +1326,16 @@ const WEAPON_TYPE_NOTES: Record<Exclude<WeaponId, 'funnel'>, string> = {
 function WeaponTypesShowcase() {
   const [type, setType] = useState<Exclude<WeaponId, 'funnel'> | undefined>()
   const [rarity, setRarity] = useState<4 | 5 | 6 | undefined>()
-  const [q, setQ] = useState('')
+  const [q, setQ] = useState(() => takePrefillSearch('#/endfield/guias/armas-e-essencias') ?? '')
   const list = useMemo(() => {
-    const term = q.trim().toLowerCase()
+    const term = normSearch(q)
     return WEAPONS_CATALOG.filter((w) => {
       if (type && w.type !== type) return false
       if (rarity && w.rarity !== rarity) return false
       if (!term) return true
       const ops = OPERATORS_BY_WEAPON.get(w.name) ?? []
-      return (
-        w.name.toLowerCase().includes(term) ||
-        w.sub.toLowerCase().includes(term) ||
-        w.sec.toLowerCase().includes(term) ||
-        w.passiveName.toLowerCase().includes(term) ||
-        w.passiveR1.toLowerCase().includes(term) ||
-        ops.some((o) => o.name.toLowerCase().includes(term))
-      )
+      const hay = normSearch(`${w.name} ${w.sub} ${w.sec} ${w.passiveName} ${w.passiveR1} ${WEAPONS[w.type]}`)
+      return hay.includes(term) || ops.some((o) => normSearch(o.name).includes(term))
     })
   }, [type, rarity, q])
   const any = Boolean(type || rarity || q.trim())

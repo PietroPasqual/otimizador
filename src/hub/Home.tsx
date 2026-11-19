@@ -4,6 +4,7 @@ import { openGlobalSearch } from './GlobalSearch'
 import { countdown, daysUntil, longDate, shortDate } from './launch'
 import { drawPull } from './pull'
 import { ROSTER, type RosterEntry } from './roster'
+import { focusMainContent } from './text'
 
 const BASE = import.meta.env?.BASE_URL ?? '/'
 const GAME_IDS = GAMES.map((g) => g.id)
@@ -30,7 +31,14 @@ export function Home({ missing }: { missing?: string }) {
 
   return (
     <div className="home">
-      <a className="hub-skip-link" href="#home-main">
+      <a
+        className="hub-skip-link"
+        href="#home-main"
+        onClick={(e) => {
+          e.preventDefault()
+          focusMainContent('home-main')
+        }}
+      >
         Pular para o conteúdo
       </a>
       <header className="home-top">
@@ -45,7 +53,7 @@ export function Home({ missing }: { missing?: string }) {
         </button>
       </header>
 
-      <main className="home-main" id="home-main">
+      <main className="home-main" id="home-main" tabIndex={-1}>
         {missing && (
           <p className="home-missing" role="alert">
             Não existe nenhum jogo em <code>#/{missing}</code>. Escolha um dos jogos abaixo.

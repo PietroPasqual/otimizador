@@ -7,6 +7,7 @@ import { profilePicture } from './games/zzz/assets'
 import { AGENT_BY_KEY, DATA_META } from './games/zzz/data'
 import { SET_BY_KEY } from './games/zzz/sets'
 import { openGlobalSearch } from './hub/GlobalSearch'
+import { focusMainContent } from './hub/text'
 import { type AppState, useRows, useStore, type View } from './state/store'
 import { AgentIcon, AgentTags } from './ui/Art'
 import { AgentPanel } from './ui/AgentPanel'
@@ -25,13 +26,28 @@ import { pathOf, viewFromHash } from './ui/routes'
 import { Toaster } from './ui/Toaster'
 import { TvScreen } from './ui/TvScreen'
 
+function discsSigFor(s: AppState): string {
+  const locked = s.filters.lockedAgents.length ? new Set(s.filters.lockedAgents) : null
+  const locMatters = !s.filters.allowEquippedByOthers
+  return s.discs
+    .map((d) => {
+      const loc = locMatters ? d.location : locked?.has(d.location) ? d.location : ''
+      const subs = d.substats.map((x) => `${x.key}${x.upgrades}`).join(',')
+      return `${d.id}:${d.setKey}:${d.slotKey}:${d.rarity}:${d.level}:${d.mainStatKey}:${subs}:${loc}`
+    })
+    .join(';')
+}
+
 function optimizerConfigSig(s: AppState): string {
   const prog = s.progressByAgent[s.agentKey]
   return [
     s.agentKey,
     s.wengineKey ?? '',
     prog ? `${prog.mindscape ?? 0}:${prog.wenginePhase ?? 1}` : '',
-    refId(s.discs),
+    refId(s.progressByAgent),
+    refId(s.benchByAgent),
+    refId(s.teammatePresets),
+    discsSigFor(s),
     refId(s.filters),
     refId(s.rowsByAgent[s.agentKey]),
     s.mode,
@@ -303,11 +319,13 @@ export function App() {
   // Ctrl+Enter (ou ⌘+Enter) dispara a busca de qualquer campo do otimizador
   const runRef = useRef(run)
   runRef.current = run
+  const emptySearchRef = useRef(emptySearch)
+  emptySearchRef.current = emptySearch
   useEffect(() => {
     if (view !== 'optimizer') return
     const onKey = (e: KeyboardEvent) => {
       if (e.key !== 'Enter' || !(e.ctrlKey || e.metaKey) || e.repeat) return
-      if (abortRef.current || !useStore.getState().discs.length) return
+      if (abortRef.current || !useStore.getState().discs.length || emptySearchRef.current) return
       e.preventDefault()
       void runRef.current()
     }
@@ -348,7 +366,14 @@ export function App() {
 
   return (
     <div className={`shell${navCollapsed ? ' nav-collapsed' : ''}`}>
-      <a className="skip-link" href="#main-content">
+      <a
+        className="skip-link"
+        href="#main-content"
+        onClick={(e) => {
+          e.preventDefault()
+          focusMainContent('main-content')
+        }}
+      >
         Pular para o conteúdo
       </a>
       <aside className="sidenav" aria-label="Navegação">
@@ -461,7 +486,7 @@ export function App() {
         </div>
       </header>
 
-      <div className="main" id="main-content">
+      <div className="main" id="main-content" tabIndex={-1}>
         <Ticker />
         <div className="pagehead">
           <h1>{PAGE_TITLES[view][0]}</h1>

@@ -28,6 +28,8 @@ import { Inventory } from './Inventory'
 import { openDiscsFor } from './DiscsPage'
 import { KitPanel } from './KitPanel'
 import { toast } from './Toaster'
+import { downloadBuildCardPng } from './BuildCardExport'
+import { normSearch } from '../hub/text'
 
 /** A barra vai até 200% (perfeição), com marca no benchmark (100%). */
 const METER_MAX = 2
@@ -157,47 +159,101 @@ interface RosterEntry {
   ev: Evaluation | null
 }
 
+type RosterSort = 'default' | 'score-desc' | 'score-asc' | 'name'
+
 function Roster({ evals, selected, onSelect }: { evals: RosterEntry[]; selected: string; onSelect: (k: string) => void }) {
+  const [query, setQuery] = useState('')
+  const [sort, setSort] = useState<RosterSort>('default')
+
+  const visible = useMemo(() => {
+    const q = normSearch(query)
+    let list = q
+      ? evals.filter(({ agentKey }) => {
+          const a = AGENT_BY_KEY[agentKey]
+          const hay = normSearch(`${a?.name ?? agentKey} ${a ? ATTRIBUTE_LABELS[a.attribute] : ''}`)
+          return hay.includes(q)
+        })
+      : [...evals]
+    if (sort === 'score-desc') {
+      list.sort((a, b) => (b.ev?.composite?.overall ?? b.ev?.score?.normalized ?? -1) - (a.ev?.composite?.overall ?? a.ev?.score?.normalized ?? -1))
+    } else if (sort === 'score-asc') {
+      list.sort((a, b) => (a.ev?.composite?.overall ?? a.ev?.score?.normalized ?? 99) - (b.ev?.composite?.overall ?? b.ev?.score?.normalized ?? 99))
+    } else if (sort === 'name') {
+      list.sort((a, b) => (AGENT_BY_KEY[a.agentKey]?.name ?? a.agentKey).localeCompare(AGENT_BY_KEY[b.agentKey]?.name ?? b.agentKey))
+    }
+    return list
+  }, [evals, query, sort])
+
   return (
     <section className="section roster-section" aria-labelledby="roster-title">
       <h2 id="roster-title">
         Agentes <small>{evals.length ? `${evals.length} com discos` : 'nenhum com discos'}</small>
       </h2>
+      {evals.length >= 2 && (
+        <div className="roster-tools">
+          <input
+            type="search"
+            className="roster-search"
+            placeholder="Filtrar agente…"
+            aria-label="Filtrar agentes com discos"
+            value={query}
+            onChange={(e) => setQuery(e.target.value)}
+          />
+          <select
+            className="roster-sort"
+            aria-label="Ordenar agentes"
+            value={sort}
+            onChange={(e) => setSort(e.target.value as RosterSort)}
+          >
+            <option value="default">Ordem padrão</option>
+            <option value="score-desc">Maior nota</option>
+            <option value="score-asc">Menor nota</option>
+            <option value="name">Nome (A–Z)</option>
+          </select>
+        </div>
+      )}
       {evals.length > 0 && (
-        <ul className="roster">
-          {evals.map(({ agentKey: key, ev: e }) => {
-            const agent = AGENT_BY_KEY[key]
-            return (
-              <li key={key}>
-                <button
-                  className="roster-item"
-                  aria-pressed={key === selected}
-                  onClick={() => onSelect(key)}
-                  style={{ ['--accent' as string]: agentAccent(key) }}
-                >
-                  <span className="roster-avatar" style={{ ['--el' as string]: ATTRIBUTE_COLOR[agent?.attribute ?? ''] }}>
-                    <AgentIcon agentKey={key} size={44} decorative />
-                    {agent && (
-                      <span className="roster-el">
-                        <ElementIcon attr={agent.attribute} size={16} />
-                      </span>
-                    )}
-                  </span>
-                  <span className="roster-name">
-                    <span className="roster-title">
-                      {agent?.name ?? key}
-                      {agent && <SpecialtyIcon spec={agent.specialty} size={14} title />}
+        visible.length > 0 ? (
+          <ul className="roster">
+            {visible.map(({ agentKey: key, ev: e }) => {
+              const agent = AGENT_BY_KEY[key]
+              return (
+                <li key={key}>
+                  <button
+                    type="button"
+                    className="roster-item"
+                    aria-pressed={key === selected}
+                    onClick={() => onSelect(key)}
+                    style={{ ['--accent' as string]: agentAccent(key) }}
+                  >
+                    <span className="roster-avatar" style={{ ['--el' as string]: ATTRIBUTE_COLOR[agent?.attribute ?? ''] }}>
+                      <AgentIcon agentKey={key} size={44} decorative />
+                      {agent && (
+                        <span className="roster-el">
+                          <ElementIcon attr={agent.attribute} size={16} />
+                        </span>
+                      )}
                     </span>
-                    <small title={e?.score && !e.score.verified ? 'Discos não verificados (fora do UID)' : undefined}>
-                      {!e ? 'calculando…' : e.score ? `${fmtPct(e.composite?.overall ?? e.score.normalized)}${e.score.verified ? '' : ' · não verificado'}` : '—'}
-                    </small>
-                  </span>
-                  {!e ? <span className="grade grade-s grade-pending" aria-hidden /> : e.score && <GradeBadge grade={e.composite?.grade ?? e.score.grade} size="s" />}
-                </button>
-              </li>
-            )
-          })}
-        </ul>
+                    <span className="roster-name">
+                      <span className="roster-title">
+                        {agent?.name ?? key}
+                        {agent && <SpecialtyIcon spec={agent.specialty} size={14} title />}
+                      </span>
+                      <small title={e?.score && !e.score.verified ? 'Discos não verificados (fora do UID)' : undefined}>
+                        {!e ? 'calculando…' : e.score ? `${fmtPct(e.composite?.overall ?? e.score.normalized)}${e.score.verified ? '' : ' · não verificado'}` : '—'}
+                      </small>
+                    </span>
+                    {!e ? <span className="grade grade-s grade-pending" aria-hidden /> : e.score && <GradeBadge grade={e.composite?.grade ?? e.score.grade} size="s" />}
+                  </button>
+                </li>
+              )
+            })}
+          </ul>
+        ) : (
+          <p className="hint" style={{ margin: '8px 0 0' }}>
+            Nenhum agente encontrado para “{query}”.
+          </p>
+        )
       )}
       <div style={{ marginTop: evals.length ? 12 : 0 }}>
         <AgentPicker label="Ver outro agente" value={selected} onChange={(k) => k && onSelect(k)} highlight={new Set(evals.map((e) => e.agentKey))} />
@@ -209,6 +265,7 @@ function Roster({ evals, selected, onSelect }: { evals: RosterEntry[]; selected:
 function Portrait({ ev, onPrev, onNext, roster }: { ev: Evaluation; onPrev?: () => void; onNext?: () => void; roster?: string[] }) {
   const agent = AGENT_BY_KEY[ev.agentKey]
   const setWengine = useStore((s) => s.setWengine)
+  const [exporting, setExporting] = useState(false)
   const wengine = ev.wengineKey ? WENGINE_BY_KEY[ev.wengineKey] : null
   const src = agentPortrait(ev.agentKey)
   const prog = progressText(ev.progress)
@@ -256,22 +313,43 @@ function Portrait({ ev, onPrev, onNext, roster }: { ev: Evaluation; onPrev?: () 
             Ver guia →
           </a>
           {ev.score && ev.detail && (
-            <button
-              type="button"
-              className="btn small"
-              onClick={async () => {
-                const text = formatBuildSummary(ev)
-                try {
-                  await navigator.clipboard.writeText(text)
-                  toast('ok', `Resumo da build de ${agent.name} copiado.`)
-                } catch {
-                  toast('error', 'Não foi possível copiar para a área de transferência.')
-                }
-              }}
-              title="Copia um resumo em texto com nota, stats, sets e discos para compartilhar"
-            >
-              Copiar resumo
-            </button>
+            <>
+              <button
+                type="button"
+                className="btn small"
+                onClick={async () => {
+                  const text = formatBuildSummary(ev)
+                  try {
+                    await navigator.clipboard.writeText(text)
+                    toast('ok', `Resumo da build de ${agent.name} copiado.`)
+                  } catch {
+                    toast('error', 'Não foi possível copiar para a área de transferência.')
+                  }
+                }}
+                title="Copia um resumo em texto com nota, stats, sets e discos para compartilhar"
+              >
+                Copiar resumo
+              </button>
+              <button
+                type="button"
+                className="btn small"
+                disabled={exporting}
+                onClick={async () => {
+                  setExporting(true)
+                  try {
+                    await downloadBuildCardPng(ev)
+                    toast('ok', `Cartão PNG da build de ${agent.name} baixado.`)
+                  } catch {
+                    toast('error', 'Não foi possível gerar o cartão PNG.')
+                  } finally {
+                    setExporting(false)
+                  }
+                }}
+                title="Gera e baixa um cartão visual PNG (1440×820) com retrato, nota, stats e os 6 discos"
+              >
+                {exporting ? 'Gerando…' : 'Salvar PNG'}
+              </button>
+            </>
           )}
         </div>
         {roster && roster.length > 1 && (
@@ -344,7 +422,20 @@ function StatsPanel({ ev }: { ev: Evaluation }) {
   const f = ev.detail.finals
   const i = ev.initial
   const full = ev.detail.full
-  const dmg = full[IDX.dmg_] + full[IDX[attrDmgKey(agent.attribute)]]
+  const attrKey = attrDmgKey(agent.attribute)
+  const dmg = full[IDX.dmg_] + full[IDX[attrKey]]
+  const setCounts = new Map<string, number>()
+  let sheetDmg = 0
+  for (const d of ev.discs) {
+    if (d.mainStatKey === attrKey) sheetDmg += mainStatValue(d.rarity, d.mainStatKey, d.level)
+    setCounts.set(d.setKey, (setCounts.get(d.setKey) ?? 0) + 1)
+  }
+  for (const [k, n] of setCounts) {
+    if (n >= 2) {
+      const two = SET_BY_KEY[k]?.two
+      if (two && two[attrKey]) sheetDmg += two[attrKey]!
+    }
+  }
   const anomaly = agent.specialty === 'anomaly'
   const armorer = agent.specialty === 'armorer'
   // [rótulo, formatação, stat em combate, stat da ficha (sem bônus de combate), importante para o agente]
@@ -354,7 +445,7 @@ function StatsPanel({ ev }: { ev: Evaluation }) {
     ['DEF', fmtInt, f[F.def], i.def, agent.specialty === 'defense' || armorer, 'def'],
     ['Taxa Crít.', fmtPct, f[F.crit_], i.crit_, !anomaly, 'crit_'],
     ['Dano Crít.', fmtPct, f[F.crit_dmg_], i.crit_dmg_, !anomaly && !armorer, 'crit_dmg_'],
-    [`Dano ${ATTRIBUTE_LABELS[agent.attribute]}`, fmtPct, dmg, dmg, true, `${agent.attribute}_dmg_`],
+    [`Dano ${ATTRIBUTE_LABELS[agent.attribute]}`, fmtPct, dmg, sheetDmg, true, `${agent.attribute}_dmg_`],
     ['PEN Ratio', fmtPct, f[F.pen_], i.pen_, agent.specialty !== 'rupture', 'pen_'],
     ['PEN', fmtInt, f[F.pen], i.pen, false, 'pen'],
     ['Impacto', fmtInt, f[F.impact], i.impact, agent.specialty === 'stun', 'impact'],

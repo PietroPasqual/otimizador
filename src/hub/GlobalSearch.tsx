@@ -1,5 +1,6 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
-import { searchCatalog, type SearchGameFilter, type SearchItem } from './search'
+import { loadExtendedCatalog, searchCatalog, type SearchGameFilter, type SearchItem } from './search'
+import { setPrefillSearch } from './text'
 
 const EVENT_NAME = 'helper:open-search'
 
@@ -19,6 +20,7 @@ const KIND_LABEL = {
   tool: 'Ferramenta',
   character: 'Personagem',
   guide: 'Guia',
+  item: 'Item',
 } as const
 
 export function GlobalSearch() {
@@ -26,8 +28,24 @@ export function GlobalSearch() {
   const [query, setQuery] = useState('')
   const [game, setGame] = useState<SearchGameFilter>('all')
   const [active, setActive] = useState(0)
+  const [extra, setExtra] = useState<SearchItem[]>([])
   const dialogRef = useRef<HTMLDialogElement>(null)
   const inputRef = useRef<HTMLInputElement>(null)
+
+  useEffect(() => {
+    if (!open || extra.length > 0) return
+    let alive = true
+    loadExtendedCatalog()
+      .then((items) => {
+        if (alive) setExtra(items)
+      })
+      .catch(() => {
+        /* mantém índice base caso algum chunk falhe */
+      })
+    return () => {
+      alive = false
+    }
+  }, [open, extra.length])
 
   useEffect(() => {
     const onOpen = () => {
@@ -74,10 +92,20 @@ export function GlobalSearch() {
     }
   }, [open])
 
-  const results = useMemo(() => searchCatalog(query, game, 24), [query, game])
+  const listId = 'global-search-listbox'
+  const listRef = useRef<HTMLUListElement>(null)
+  const results = useMemo(() => searchCatalog(query, game, 24, extra), [query, game, extra])
   const safeActive = results.length ? Math.min(active, results.length - 1) : 0
+  const activeOptionId = results[safeActive] ? `gsearch-opt-${safeActive}` : undefined
+
+  useEffect(() => {
+    if (!open || !listRef.current) return
+    const el = listRef.current.querySelector<HTMLElement>(`#gsearch-opt-${safeActive}`)
+    el?.scrollIntoView({ block: 'nearest' })
+  }, [open, safeActive, results.length])
 
   const go = (item: SearchItem) => {
+    if (item.prefill) setPrefillSearch(item.href, item.prefill)
     setOpen(false)
     setQuery('')
     window.location.hash = item.href.replace(/^#/, '')
@@ -105,8 +133,13 @@ export function GlobalSearch() {
             <input
               ref={inputRef}
               type="search"
+              role="combobox"
+              aria-expanded={results.length > 0}
+              aria-controls={listId}
+              aria-activedescendant={activeOptionId}
+              aria-autocomplete="list"
               className="gsearch-input"
-              placeholder="Buscar personagem, agente, operador, guia ou ferramenta…"
+              placeholder="Buscar personagem, agente, operador, set, arma, W-Engine, guia ou ferramenta…"
               aria-label="Buscar no Helper"
               value={query}
               onChange={(e) => {
@@ -146,16 +179,19 @@ export function GlobalSearch() {
                 {f.label}
               </button>
             ))}
-            <span className="gsearch-count">
+            <span className="gsearch-count" aria-live="polite">
               {query.trim() ? `${results.length} resultado${results.length === 1 ? '' : 's'}` : 'Atalhos rápidos'}
             </span>
           </div>
 
           {results.length > 0 ? (
-            <ul className="gsearch-list" role="listbox" aria-label="Resultados da busca">
+            <ul ref={listRef} id={listId} className="gsearch-list" role="listbox" aria-label="Resultados da busca">
               {results.map((item, idx) => (
-                <li key={item.id} role="option" aria-selected={idx === safeActive}>
+                <li key={item.id} role="presentation">
                   <a
+                    id={`gsearch-opt-${idx}`}
+                    role="option"
+                    aria-selected={idx === safeActive}
                     href={item.href}
                     className={`gsearch-row gsearch-${item.game}${idx === safeActive ? ' active' : ''}`}
                     onMouseEnter={() => setActive(idx)}
@@ -168,7 +204,7 @@ export function GlobalSearch() {
                       <img className="gsearch-thumb" src={item.img} alt="" width={34} height={34} loading="lazy" decoding="async" />
                     ) : (
                       <span className={`gsearch-dot gsearch-dot-${item.kind}`} aria-hidden>
-                        {item.kind === 'tool' ? '⚡' : '§'}
+                        {item.kind === 'tool' ? '⚡' : item.kind === 'item' ? '◈' : '§'}
                       </span>
                     )}
                     <span className="gsearch-copy">
@@ -183,8 +219,8 @@ export function GlobalSearch() {
               ))}
             </ul>
           ) : (
-            <p className="gsearch-empty">
-              Nenhum resultado para “{query}”. Tente o nome de um agente, operador, personagem ou tema de guia.
+            <p className="gsearch-empty" role="status">
+              Nenhum resultado para “{query}”. Tente o nome de um agente, operador, personagem, set, arma ou guia.
             </p>
           )}
 

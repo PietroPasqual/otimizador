@@ -46,6 +46,8 @@ interface Prefs {
   maxed: boolean
   /** Discos 4, 5 e 6 só com as mains recomendadas para o agente. */
   guide: boolean
+  /** Candidatos a reciclar: livres, destravados e com potencial máximo baixo (< 50%) ou main fora do guia. */
+  recycle: boolean
   sort: SortKey
   desc: boolean
 }
@@ -64,7 +66,7 @@ const loadPrefs = (): Partial<Prefs> => {
  * Os outros filtros voltam ao padrão para nada ficar escondido sem a pessoa saber.
  */
 export function openDiscsFor(agentKey: string, slot: string) {
-  const next: Partial<Prefs> = { ...loadPrefs(), agent: agentKey, slot, main: '', set: '', owner: 'all', locked: 'all', maxed: false, guide: false, sort: 'now', desc: true }
+  const next: Partial<Prefs> = { ...loadPrefs(), agent: agentKey, slot, main: '', set: '', owner: 'all', locked: 'all', maxed: false, guide: false, recycle: false, sort: 'now', desc: true }
   try {
     localStorage.setItem(PREFS_KEY, JSON.stringify(next))
   } catch {
@@ -109,9 +111,11 @@ export function DiscsPage() {
   const storeAgent = useStore((s) => s.agentKey)
   const setAgent = useStore((s) => s.setAgent)
   const setView = useStore((s) => s.setView)
-  const [prefs, setPrefs] = useState<Prefs>(() => ({ agent: null, set: '', slot: '', main: '', owner: 'all', locked: 'all', maxed: false, guide: true, sort: 'now', desc: true, ...loadPrefs() }))
+  const setDiscs = useStore((s) => s.setDiscs)
+  const [prefs, setPrefs] = useState<Prefs>(() => ({ agent: null, set: '', slot: '', main: '', owner: 'all', locked: 'all', maxed: false, guide: true, recycle: false, sort: 'now', desc: true, ...loadPrefs() }))
   const [page, setPage] = useState(0)
   const [selected, setSelected] = useState<string | null>(null)
+  const [checked, setChecked] = useState<Set<string>>(() => new Set())
   const [editor, setEditor] = useState<{ open: boolean; disc: Disc | null }>({ open: false, disc: null })
   // no celular os filtros além de agente e slot ficam recolhidos
   const [moreFilters, setMoreFilters] = useState(false)
@@ -124,6 +128,21 @@ export function DiscsPage() {
     window.addEventListener('keydown', onKey)
     return () => window.removeEventListener('keydown', onKey)
   }, [selected])
+  // limpa IDs que não existem mais no inventário
+  useEffect(() => {
+    setChecked((prev) => {
+      if (!prev.size) return prev
+      const valid = new Set(discs.map((d) => d.id))
+      let changed = false
+      const next = new Set<string>()
+      for (const id of prev) {
+        if (valid.has(id)) next.add(id)
+        else changed = true
+      }
+      return changed ? next : prev
+    })
+  }, [discs])
+
   const agentKey = prefs.agent && AGENT_BY_KEY[prefs.agent] ? prefs.agent : storeAgent
   const weights = useWeights(agentKey)
   const roster = useMemo(() => equippedAgents(discs), [discs])
@@ -147,6 +166,13 @@ export function DiscsPage() {
     return m
   }, [discs, weights])
 
+  const isRecycleCandidate = (d: Disc): boolean => {
+    if (d.location || d.lock) return false
+    const p = pots.get(d.id)
+    if (!p) return false
+    return !p.mainOk || p.max < 0.5
+  }
+
   const rows = useMemo(() => {
     const list = discs.filter(
       (d) =>
@@ -156,7 +182,7 @@ export function DiscsPage() {
         (prefs.owner === 'all' || (prefs.owner === 'free' ? !d.location : !!d.location)) &&
         (prefs.locked === 'all' || (prefs.locked === 'locked' ? !!d.lock : !d.lock)) &&
         (!prefs.maxed || d.level >= DISC_MAX_LEVEL[d.rarity]) &&
-        (!prefs.guide || pots.get(d.id)?.mainOk !== false),
+        (prefs.recycle ? isRecycleCandidate(d) : !prefs.guide || pots.get(d.id)?.mainOk !== false),
     )
     const val = (d: Disc): number | string => {
       switch (prefs.sort) {
@@ -187,8 +213,9 @@ export function DiscsPage() {
       .map((x) => x.d)
   }, [discs, prefs, pots])
 
-  const hiddenByGuide = useMemo(() => (prefs.guide ? discs.filter((d) => pots.get(d.id)?.mainOk === false).length : 0), [discs, pots, prefs.guide])
-  const activeFilters = [prefs.set, prefs.main, prefs.owner !== 'all', prefs.locked !== 'all', prefs.maxed].filter(Boolean).length
+  const hiddenByGuide = useMemo(() => (!prefs.recycle && prefs.guide ? discs.filter((d) => pots.get(d.id)?.mainOk === false).length : 0), [discs, pots, prefs.guide, prefs.recycle])
+  const recycleCount = useMemo(() => (weights ? discs.filter(isRecycleCandidate).length : 0), [discs, pots, weights])
+  const activeFilters = [prefs.set, prefs.main, prefs.owner !== 'all', prefs.locked !== 'all', prefs.maxed, prefs.recycle].filter(Boolean).length
   const pages = Math.max(1, Math.ceil(rows.length / PAGE))
   const cur = Math.min(page, pages - 1)
   const shown = rows.slice(cur * PAGE, cur * PAGE + PAGE)
@@ -200,6 +227,50 @@ export function DiscsPage() {
   const basePot = baseline ? pots.get(baseline.id) : undefined
   const better = basePot ? rows.filter((d) => d.id !== baseline!.id && (pots.get(d.id)?.now ?? 0) > basePot.now + 0.005).length : 0
   const agentName = AGENT_BY_KEY[agentKey]?.name ?? agentKey
+
+  const toggleCheck = (id: string) => {
+    setChecked((prev) => {
+      const next = new Set(prev)
+      if (next.has(id)) next.delete(id)
+      else next.add(id)
+      return next
+    })
+  }
+  const allShownChecked = shown.length > 0 && shown.every((d) => checked.has(d.id))
+  const toggleAllShown = () => {
+    setChecked((prev) => {
+      const next = new Set(prev)
+      if (allShownChecked) {
+        for (const d of shown) next.delete(d.id)
+      } else {
+        for (const d of shown) next.add(d.id)
+      }
+      return next
+    })
+  }
+  const bulkLock = (lockVal: boolean) => {
+    const ids = new Set(checked)
+    if (!ids.size) return
+    const prevDiscs = discs
+    setDiscs(discs.map((d) => (ids.has(d.id) ? { ...d, lock: lockVal } : d)))
+    setChecked(new Set())
+    toast('ok', `${ids.size} ${ids.size === 1 ? 'disco' : 'discos'} ${lockVal ? 'travados' : 'destravados'}.`, {
+      label: 'Desfazer',
+      run: () => setDiscs(prevDiscs),
+    })
+  }
+  const bulkDelete = () => {
+    const ids = new Set(checked)
+    if (!ids.size) return
+    const prevDiscs = discs
+    setDiscs(discs.filter((d) => !ids.has(d.id)))
+    if (selected && ids.has(selected)) setSelected(null)
+    setChecked(new Set())
+    toast('ok', `${ids.size} ${ids.size === 1 ? 'disco excluído' : 'discos excluídos'}.`, {
+      label: 'Desfazer',
+      run: () => setDiscs(prevDiscs),
+    })
+  }
 
   if (!discs.length) {
     return (
@@ -315,12 +386,16 @@ export function DiscsPage() {
         </div>
         <div className="dfilters-checks dsec">
           <label className="check" title="Esconde discos 4, 5 e 6 com main fora das recomendadas para o agente">
-            <input type="checkbox" checked={prefs.guide} onChange={(e) => update({ guide: e.target.checked })} />
+            <input type="checkbox" checked={prefs.guide} disabled={prefs.recycle} onChange={(e) => update({ guide: e.target.checked })} />
             <span>Só mains do guia</span>
           </label>
           <label className="check">
             <input type="checkbox" checked={prefs.maxed} onChange={(e) => update({ maxed: e.target.checked })} />
             <span>Só nível máximo</span>
+          </label>
+          <label className="check dcheck-recycle" title="Mostra só discos livres e destravados com main fora do guia ou potencial máximo abaixo de 50% para o agente">
+            <input type="checkbox" checked={prefs.recycle} onChange={(e) => update({ recycle: e.target.checked })} />
+            <span>Para reciclar{weights ? ` (${fmtInt(recycleCount)})` : ''}</span>
           </label>
         </div>
         <label className="field dsort-mobile dsec">
@@ -375,7 +450,11 @@ export function DiscsPage() {
       <div className="dsummary" aria-live="polite">
         <span>
           <b>{fmtInt(rows.length)}</b> de {fmtInt(discs.length)} discos
-          {prefs.guide && hiddenByGuide > 0 && <small className="muted"> ({fmtInt(hiddenByGuide)} com main fora do guia escondidos)</small>}
+          {prefs.recycle ? (
+            <small className="muted"> (livres e destravados com main fora do guia ou teto &lt; 50%)</small>
+          ) : (
+            prefs.guide && hiddenByGuide > 0 && <small className="muted"> ({fmtInt(hiddenByGuide)} com main fora do guia escondidos)</small>
+          )}
         </span>
         {weights ? (
           <span>
@@ -398,11 +477,41 @@ export function DiscsPage() {
         )}
       </div>
 
+      {checked.size > 0 && (
+        <div className="dbulk-bar" role="region" aria-label="Ações em lote nos discos selecionados">
+          <span>
+            <b>{fmtInt(checked.size)}</b> {checked.size === 1 ? 'disco selecionado' : 'discos selecionados'}
+          </span>
+          <div className="dbulk-actions">
+            <button type="button" className="btn small" onClick={() => bulkLock(true)}>
+              Travar
+            </button>
+            <button type="button" className="btn small" onClick={() => bulkLock(false)}>
+              Destravar
+            </button>
+            <button type="button" className="btn small danger" onClick={bulkDelete}>
+              Excluir ({fmtInt(checked.size)})
+            </button>
+            <button type="button" className="btn ghost small" onClick={() => setChecked(new Set())}>
+              Limpar
+            </button>
+          </div>
+        </div>
+      )}
+
       <div className={`dlayout${sel ? ' has-sel' : ''}`}>
         <div className="dtable-wrap">
           <table className="dtable">
             <thead>
               <tr>
+                <th scope="col" className="c-check">
+                  <input
+                    type="checkbox"
+                    aria-label={allShownChecked ? 'Desmarcar discos desta página' : 'Selecionar discos desta página'}
+                    checked={allShownChecked}
+                    onChange={toggleAllShown}
+                  />
+                </th>
                 {th('owner', 'Em', 'c-owner', 'Agente que está com o disco')}
                 {th('set', 'Disco', 'c-disc')}
                 {th('level', 'Nível', 'c-lvl')}
@@ -432,10 +541,11 @@ export function DiscsPage() {
               {shown.map((d) => {
                 const p = pots.get(d.id)
                 const owner = d.location && AGENT_BY_KEY[d.location] ? d.location : null
+                const isChecked = checked.has(d.id)
                 return (
                   <tr
                     key={d.id}
-                    className={selected === d.id ? 'sel' : undefined}
+                    className={`${selected === d.id ? 'sel' : ''}${isChecked ? ' bulk-on' : ''}`.trim() || undefined}
                     tabIndex={0}
                     onClick={() => setSelected(selected === d.id ? null : d.id)}
                     onKeyDown={(e) => {
@@ -445,6 +555,14 @@ export function DiscsPage() {
                       }
                     }}
                   >
+                    <td className="c-check" onClick={(e) => e.stopPropagation()}>
+                      <input
+                        type="checkbox"
+                        aria-label={`Selecionar ${SET_BY_KEY[d.setKey]?.name ?? d.setKey} slot ${d.slotKey}`}
+                        checked={isChecked}
+                        onChange={() => toggleCheck(d.id)}
+                      />
+                    </td>
                     <td className="c-owner">{owner ? <AgentIcon agentKey={owner} size={28} /> : <span className="muted">—</span>}</td>
                     <td className="c-disc">
                       <span className="dset">
