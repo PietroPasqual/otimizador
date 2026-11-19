@@ -18,7 +18,10 @@ export function Root() {
 
   // Tema da página inteira (body), aplicado antes de desenhar a tela: assim a troca entre o Endfield (claro) e as
   // páginas escuras não pisca, e a tela de "Carregando…" de uma seção ainda não baixada já sai com o fundo dela.
-  const theme = section.kind === 'home' ? { page: 'home' } : section.kind === 'game' && section.game !== 'zzz' && Object.hasOwn(GAME_BY_ID, section.game) ? { game: section.game } : {}
+  // (endereço de jogo que não existe também mostra a página inicial, com o aviso, então leva o tema dela)
+  const unknownGame = section.kind === 'game' && !Object.hasOwn(GAME_BY_ID, section.game)
+  const theme =
+    section.kind === 'home' || unknownGame ? { page: 'home' } : section.kind === 'game' && section.game !== 'zzz' ? { game: section.game } : {}
   useLayoutEffect(() => {
     const { body } = document
     if (theme.page) body.dataset.page = theme.page

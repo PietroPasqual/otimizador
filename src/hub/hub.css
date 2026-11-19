@@ -1409,9 +1409,16 @@ body[data-page='home'] {
 
 
 /* no lugar das listras do ZZZ: a escala de raridade, de ponta a ponta */
+/* faixa da escala de raridade no topo da página inicial; completa aqui, sem depender do CSS do ZZZ (que a página
+   inicial não carrega) */
 body[data-page='home']::before {
+  content: '';
+  position: fixed;
+  inset: 0 0 auto 0;
+  z-index: 45;
   height: 3px;
   background: linear-gradient(90deg, #5aa8ff 0%, #b884ff 50%, #ffc95c 100%);
+  pointer-events: none;
 }
 
 

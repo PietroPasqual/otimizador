@@ -1,53 +1,7 @@
-:root {
-  --bg: #1c1a33;
-  --panel: #262344;
-  --panel-2: #2e2a52;
-  --line: #3a3660;
-  --ink: #e9e6f2;
-  --ink-2: #b4afcc;
-  --ink-3: #8a85a8;
-  --label: #ffd447;
-  --label-ink: #1c1a33;
-  --danger: #ff7a7a;
-  --ok: #7be495;
-  --radius-s: 6px;
-  --radius-m: 10px;
-  --font: 'Archivo', system-ui, sans-serif;
-  color-scheme: dark;
-}
-
-* {
-  box-sizing: border-box;
-}
-
-html,
-body {
-  margin: 0;
-  background: var(--bg);
-  color: var(--ink);
-  font-family: var(--font);
-  font-size: 15px;
-  line-height: 1.45;
-  font-variant-numeric: tabular-nums;
-  -webkit-font-smoothing: antialiased;
-}
-
-button,
-input,
-select,
-textarea {
-  font: inherit;
-  color: inherit;
-}
-
-:focus-visible {
-  outline: 2px solid var(--label);
-  outline-offset: 2px;
-}
-
-a {
-  color: var(--label);
-}
+/*
+ * Tema do ZZZ (otimizador e guia): carregado só quando uma página do ZZZ abre.
+ * Gerado a partir do antigo styles.css: cada regra ficou no arquivo de quem a usa, na ordem original.
+ */
 
 .app {
   max-width: 1440px;
@@ -130,18 +84,6 @@ a {
   color: var(--ink-2);
 }
 
-input[type='number'],
-input[type='text'],
-select,
-textarea {
-  width: 100%;
-  background: var(--bg);
-  border: 1px solid var(--line);
-  border-radius: var(--radius-s);
-  padding: 7px 9px;
-  min-height: 36px;
-}
-
 input[type='number'] {
   font-variant-numeric: tabular-nums;
 }
@@ -150,15 +92,6 @@ textarea {
   min-height: 120px;
   resize: vertical;
   font-size: 12px;
-}
-
-select {
-  appearance: none;
-  background-image: linear-gradient(45deg, transparent 50%, var(--ink-3) 50%), linear-gradient(135deg, var(--ink-3) 50%, transparent 50%);
-  background-position: calc(100% - 15px) 52%, calc(100% - 10px) 52%;
-  background-size: 5px 5px;
-  background-repeat: no-repeat;
-  padding-right: 26px;
 }
 
 .btn {
@@ -1806,14 +1739,6 @@ details.disclosure > summary {
   }
 }
 
-.sr-only {
-  position: absolute;
-  width: 1px;
-  height: 1px;
-  overflow: hidden;
-  clip: rect(0 0 0 0);
-}
-
 @media (max-width: 980px) {
   .workspace {
     grid-template-columns: minmax(0, 1fr);
@@ -1845,12 +1770,6 @@ details.disclosure > summary {
   }
   .combo-row .wide {
     grid-column: 1 / -1;
-  }
-}
-
-@media (prefers-reduced-motion: reduce) {
-  * {
-    transition: none !important;
   }
 }
 
@@ -2025,43 +1944,6 @@ details.disclosure > summary {
   color: var(--ink-2);
 }
 
-/* ==========================================================================
-   Tema "Temporada 1": New Eridu à noite. Preto com retícula, verde-limão neon,
-   faixas de aviso das Hollows, títulos condensados em itálico e botões em pílula.
-   ========================================================================== */
-:root {
-  --bg: #0b0b0d;
-  --panel: #141418;
-  --panel-2: #1c1c22;
-  --line: #2b2b33;
-  --ink: #f2f2ee;
-  --ink-2: #b9b9b2;
-  --ink-3: #85857f;
-  --label: #d4ff2a;
-  --label-ink: #0b0b0d;
-  --hot: #ff6b1a;
-  --danger: #ff5b5b;
-  --ok: #8dff6a;
-  --radius-s: 10px;
-  --radius-m: 16px;
-  --display: 'Barlow Condensed', 'Archivo', system-ui, sans-serif;
-  --stripes: repeating-linear-gradient(-45deg, var(--label) 0 10px, #0b0b0d 10px 20px);
-}
-
-html,
-body {
-  background-color: var(--bg);
-}
-
-body {
-  background-image:
-    radial-gradient(circle at 1px 1px, rgb(255 255 255 / 0.05) 1px, transparent 1.4px),
-    radial-gradient(1200px 600px at 85% -10%, rgb(212 255 42 / 0.07), transparent 60%),
-    radial-gradient(900px 600px at -10% 30%, rgb(140 70 255 / 0.08), transparent 60%);
-  background-size: 6px 6px, auto, auto;
-  background-attachment: fixed;
-}
-
 body::before {
   content: '';
   position: fixed;
@@ -2070,11 +1952,6 @@ body::before {
   background: var(--stripes);
   z-index: 5;
   pointer-events: none;
-}
-
-::selection {
-  background: var(--label);
-  color: var(--label-ink);
 }
 
 /* Abas e botões */
@@ -2166,24 +2043,6 @@ body::before {
 .segmented button[aria-pressed='true'] {
   background: var(--label);
   color: var(--label-ink);
-}
-
-input[type='number'],
-input[type='text'],
-select,
-textarea {
-  background-color: #0e0e11;
-  border: 1.5px solid var(--line);
-  border-radius: var(--radius-s);
-}
-
-input[type='number']:focus,
-input[type='text']:focus,
-select:focus,
-textarea:focus {
-  border-color: var(--label);
-  outline: 2px solid transparent;
-  box-shadow: 0 0 0 3px rgb(212 255 42 / 0.15);
 }
 
 /* Painéis: borda fina com a "etiqueta" limão no canto, como as janelas do Inter-Knot */
@@ -3117,17 +2976,6 @@ textarea:focus {
   border-color: var(--label);
 }
 
-/* ==========================================================================
-   Tema "Temporada 2": barra de topo fixa, ícones do jogo (atributo, especialidade,
-   rank, stat, habilidade), passos numerados no otimizador e cartões
-   com cara de menu do ZZZ (contorno grosso, etiqueta limão, sombra deslocada).
-   ========================================================================== */
-:root {
-  --line-2: #3a3a44;
-  --shadow-hard: 0 4px 0 rgb(0 0 0 / 0.55);
-  --topbar-h: 64px;
-}
-
 /* Barra de topo: marca, abas e créditos; fica presa no topo para trocar de aba de qualquer lugar */
 .app {
   padding-top: 0;
@@ -3784,17 +3632,6 @@ body::before {
   font-style: italic;
 }
 
-/* ==========================================================================
-   Tema "Temporada 3" (ZZZ Optimizer): letreiro adesivo, vinil girando, faixa de
-   notícias, painéis de TV com linhas de varredura, botões e notas de adesivo.
-   ========================================================================== */
-:root {
-  --sticker: 0 4px 0 #000;
-  --magenta: #ff3ea5;
-  --cyan: #3ee6ff;
-  --scan: repeating-linear-gradient(180deg, rgb(255 255 255 / 0.018) 0 1px, transparent 1px 3px);
-}
-
 /* linhas de varredura de CRT sobre a página inteira, bem fracas */
 body::after {
   content: '';
@@ -4429,18 +4266,6 @@ body::after {
   .sc-portrait {
     padding-top: 44px;
   }
-}
-
-/* ==========================================================================
-   Tema "Temporada 4": seletor de canais no otimizador, resultados sempre à vista,
-   TV de tubo na busca, ranking em chips, combo compacto e topo enxuto no celular.
-   ========================================================================== */
-:root {
-  --chnav-h: 42px;
-}
-
-html {
-  scrollbar-color: #45454f #0b0b0d;
 }
 
 /* Troca de canal: a página entra com um clarão curto, como uma TV sintonizando */
@@ -5497,11 +5322,6 @@ html {
    o navegador a misturar a página inteira a cada quadro de rolagem */
 body::after {
   mix-blend-mode: normal;
-}
-
-/* Fundo da página numa camada fixa própria: com background-attachment: fixed, cada quadro de rolagem repintava o fundo */
-body {
-  background-image: none;
 }
 
 .app::before {
@@ -6673,22 +6493,6 @@ body {
   color: #000;
 }
 
-/* ==========================================================================
-   Layout do Fribbels com as cores ZZZ: menu lateral fixo, painéis planos e densos,
-   títulos retos, menos enfeite. Os números grandes, notas e nomes mantêm a fonte condensada.
-   ========================================================================== */
-:root {
-  --side-w: 236px;
-  --topbar-h: 0px;
-  --chnav-h: 0px;
-}
-
-html,
-body {
-  background: var(--bg);
-  font-size: 14px;
-}
-
 /* ---------- estrutura ---------- */
 .shell {
   display: grid;
@@ -6985,9 +6789,6 @@ body {
 }
 
 @media (min-width: 981px) and (max-width: 1240px) {
-  :root {
-    --side-w: 200px;
-  }
 
   .main {
     padding-left: 18px;
@@ -6997,9 +6798,6 @@ body {
 
 /* ---------- celular e tablet: barra fina em cima e navegação embaixo ---------- */
 @media (max-width: 980px) {
-  :root {
-    --chnav-h: 42px;
-  }
 
   .shell {
     grid-template-columns: minmax(0, 1fr);
@@ -8177,22 +7975,6 @@ body::before {
   letter-spacing: 0.03em;
 }
 
-/* ==========================================================================
-   Atalhos, achar substituto e ajustes de leitura
-   ========================================================================== */
-kbd {
-  display: inline-block;
-  min-width: 20px;
-  padding: 1px 6px;
-  border-radius: 5px;
-  border: 1px solid var(--line-2);
-  border-bottom-width: 2px;
-  background: #0d0d10;
-  color: var(--ink);
-  font: 700 11.5px/1.5 var(--font);
-  text-align: center;
-}
-
 .kbd-list {
   list-style: none;
   margin: 0;
@@ -9165,4 +8947,3 @@ kbd {
     grid-template-columns: 1fr;
   }
 }
-
