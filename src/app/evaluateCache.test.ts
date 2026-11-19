@@ -58,4 +58,25 @@ describe('cache da avaliação de agentes', () => {
       expect(evaluationKey({ ...s, ...patch }, a)).not.toBe(keyA)
     }
   })
+
+  it('mudar filtros do otimizador não invalida evaluationKey', () => {
+    const [a] = agents
+    const s = base()
+    const keyBefore = evaluationKey(s, a)
+    const changedFilters = { ...s, filters: { ...s.filters, onlyS: !s.filters.onlyS, minLevel: 15, setFour: 'WoodpeckerElectro' } }
+    expect(evaluationKey(changedFilters, a)).toBe(keyBefore)
+  })
+
+  it('benchStatsFor não devolve referência obsoleta quando critMode ou condValues mudam', async () => {
+    const { benchStatsFor } = await import('./benchmark')
+    const s = base()
+    const b1 = benchStatsFor(s, 'Ellen', 'DeepSeaVisitor')
+    const b2 = benchStatsFor({ ...s, critMode: 'crit' }, 'Ellen', 'DeepSeaVisitor')
+    const b3 = benchStatsFor({ ...s, condValues: { ...s.condValues, customFlag: 1 } }, 'Ellen', 'DeepSeaVisitor')
+    expect(b2).not.toBe(b1)
+    expect(b3).not.toBe(b1)
+    // mesma entrada volta o mesmo objeto em cache
+    expect(benchStatsFor(s, 'Ellen', 'DeepSeaVisitor')).toBe(b1)
+  })
 })
+

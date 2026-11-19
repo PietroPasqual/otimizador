@@ -162,14 +162,14 @@ export const GUIDES: Guide[] = [
         title: 'Como funcionam os quatro espaços',
         body: [
           'Cada operador equipa quatro peças: Corpo (Armadura), Luvas e dois Kits. Ao contrário da maioria dos gachas, o bônus de conjunto em Arknights: Endfield ativa com apenas 3 peças do mesmo set — deixando o quarto espaço livre para uma peça avulsa.',
-          'Por isso quase todas as builds nas fichas aparecem como “3 pç de um set + 1 pç avulsa”: as três peças fecham o efeito principal do conjunto, enquanto a quarta peça pode vir de qualquer outro set que traga exatamente o atributo principal (FOR, AGI, INT ou VON) e o substatus secundário (Dano de Habilidade, Taxa Crítica, Eficiência de Ultimate, Eficiência de Cura etc.) que faltam ao operador.',
+          'Por isso quase todas as builds nas fichas aparecem como “3 pç de um set + 1 pç avulsa”: as três peças fecham o efeito principal do conjunto, enquanto a quarta peça pode vir de qualquer outro set que traga exatamente o atributo principal (FOR, AGI, INT ou VON) e o substat secundário (Dano de Habilidade, Taxa Crítica, Eficiência de Ultimate, Eficiência de Cura etc.) que faltam ao operador.',
         ],
       },
       {
         title: 'Nível de tier e Artificing',
         body: [
           'Os equipamentos de topo (Tier T4 dourado) são forjados no sistema AIC em dois patamares: AIC Fieldwork em nível 60 (ótimo conjunto inicial universal com +20% de dano e Eficiência de Ultimate +10%) e os outros quinze conjuntos especializados em nível 70.',
-          'Em vez de depender de sorte cega em rolagens aleatórias de substatus do zero, os valores das peças são fixos por modelo de set e melhorados via Artificing no AIC, fundindo duplicatas de equipamento para evoluir os atributos das peças por estágios até o máximo.',
+          'Em vez de depender de sorte cega em rolagens aleatórias de substats do zero, os valores das peças são fixos por modelo de set e melhorados via Artificing no AIC, fundindo duplicatas de equipamento para evoluir os atributos das peças por estágios até o máximo.',
         ],
       },
       {
@@ -212,7 +212,7 @@ export const GUIDES: Guide[] = [
       {
         title: 'Essências e encaixes',
         body: [
-          'Cada arma possui três linhas de atributos passivos que podem ser potenciadas ao encaixar uma Essência compatível. Uma Essência perfeita espelha os mesmos três traços da arma (Atributo, Status secundário e família da Passiva, como Flow, Suppression, Infliction, Detonate, Twilight, Efficacy ou Medicant).',
+          'Cada arma possui três linhas de atributos passivos que podem ser potencializadas ao encaixar uma Essência compatível. Uma Essência perfeita espelha os mesmos três traços da arma (Atributo, Status secundário e família da Passiva, como Flow, Suppression, Infliction, Detonate, Twilight, Efficacy ou Medicant).',
           'Antes de gastar recursos gravando Essências, confirme qual arma 6★ ou 5★ vai ficar definitiva naquele operador — trocar de arma exige outra Essência com o conjunto correspondente de três traços.',
         ],
       },

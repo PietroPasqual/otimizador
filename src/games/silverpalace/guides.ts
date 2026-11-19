@@ -132,7 +132,7 @@ export const GUIDES: Guide[] = [
         list: [
           'Filtre primeiro pelo Estilo: cubra dano, atordoamento, buff e sustento.',
           'Depois alinhe o Atributo para somar bônus de ressonância e efeitos de mesmo atributo.',
-          'Olhe a Identidade só ao escolher Motives e ao planejar a farm de materiais.',
+          'Olhe a Identidade só ao escolher Motives e ao planejar o farm de materiais.',
         ],
       },
     ],

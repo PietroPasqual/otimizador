@@ -1,16 +1,18 @@
-import { type CSSProperties, type ReactNode, useEffect, useMemo, useState } from 'react'
+import { type CSSProperties, type MouseEvent, type ReactNode, useEffect, useMemo, useState } from 'react'
+import { openGlobalSearch } from '../../../hub/GlobalSearch'
 import { HelperMark } from '../../../hub/Home'
 import { href } from '../../../hub/route'
+import { focusMainContent, normSearch, scrollToTop, setPrefillSearch, takePrefillSearch } from '../../../hub/text'
 import { useStore } from '../../../state/store'
 import { ATTRIBUTE_COLOR } from '../../../ui/format'
-import { agentIcon, agentPortrait, discSetImage, elementIcon, rankIcon, specialtyIcon, wengineImage } from '../assets'
-import { AGENT_BY_KEY, AGENTS, ATTRIBUTE_LABELS, SPECIALTY_LABELS, WENGINE_BY_KEY } from '../data'
+import { agentIcon, agentPortrait, discSetImage, elementIcon, rankIcon, signatureWengine, specialtyIcon, wengineImage } from '../assets'
+import { AGENT_BY_KEY, AGENTS, ATTRIBUTE_LABELS, SPECIALTY_LABELS, WENGINE_BY_KEY, WENGINES } from '../data'
 import guia from '../data/guiaV33.json'
 import prydwen from '../data/prydwenBuilds.json'
 import recommended from '../data/recommended.json'
 import { MAIN_LABELS, SUB_LABELS } from '../discs'
 import { SET_BY_KEY } from '../sets'
-import type { AgentData, Attribute, Specialty } from '../types'
+import type { AgentData, Attribute, Specialty, WengineData } from '../types'
 import { AGENT_GUIDE_BY_KEY } from './agentGuides'
 import { ZZZ_GUIDE_BY_SLUG, ZZZ_GUIDES, type ZzzGuide } from './guides'
 
@@ -93,7 +95,53 @@ const fmtNum = (v: number, pct: boolean) =>
   pct ? `${Math.round(v * 1000) / 10}%` : Math.abs(v) > 0 && Math.abs(v) < 10 ? Number(v.toFixed(2)).toLocaleString('pt-BR') : Math.round(v).toLocaleString('pt-BR')
 const attrStyle = (a: Attribute) => ({ '--attr': ATTRIBUTE_COLOR[a] ?? '#d4ff2a' }) as CSSProperties
 const ORDERED_AGENTS = [...AGENTS].sort((a, b) => (a.rarity === b.rarity ? a.name.localeCompare(b.name) : a.rarity === 'S' ? -1 : 1))
+const RARITY_ORDER: Record<WengineData['rarity'], number> = { S: 0, A: 1, B: 2 }
+const ORDERED_WENGINES = [...WENGINES].sort((a, b) => RARITY_ORDER[a.rarity] - RARITY_ORDER[b.rarity] || a.name.localeCompare(b.name))
 const pad = (n: number) => String(n).padStart(2, '0')
+
+const SIGNATURE_OWNER: Record<string, AgentData> = (() => {
+  const map: Record<string, AgentData> = {}
+  for (const a of AGENTS) {
+    const sig = signatureWengine(a.key)
+    if (sig) map[sig] = a
+  }
+  return map
+})()
+
+const AGENTS_BY_WENGINE = (() => {
+  const map = new Map<string, { agent: AgentData; perf: number; refine: number }[]>()
+  for (const a of ORDERED_AGENTS) {
+    const b = PRYDWEN[a.key]
+    if (!b) continue
+    const bestByKey = new Map<string, { perf: number; refine: number }>()
+    for (const e of b.engines) {
+      const prev = bestByKey.get(e.key)
+      if (!prev || e.perf > prev.perf) bestByKey.set(e.key, { perf: e.perf, refine: e.refine })
+    }
+    for (const [key, info] of bestByKey) {
+      const arr = map.get(key) ?? []
+      arr.push({ agent: a, perf: info.perf, refine: info.refine })
+      map.set(key, arr)
+    }
+  }
+  for (const arr of map.values()) arr.sort((a, b) => b.perf - a.perf || a.agent.name.localeCompare(b.agent.name))
+  return map
+})()
+
+const AGENTS_BY_SET = (() => {
+  const map = new Map<string, AgentData[]>()
+  for (const a of ORDERED_AGENTS) {
+    const b = PRYDWEN[a.key]
+    if (!b) continue
+    const keys = new Set<string>([...b.sets.map((s) => s.key), ...b.twoPc.map((s) => s.key)])
+    for (const k of keys) {
+      const arr = map.get(k) ?? []
+      arr.push(a)
+      map.set(k, arr)
+    }
+  }
+  return map
+})()
 
 function formatTwoPiece(setKey: string, two: Partial<Record<string, number>>): string {
   if (setKey === 'ProtoPunk') return 'Escudo criado +15% (defensivo)'
@@ -113,11 +161,12 @@ function formatRichText(text: string): ReactNode {
   return parts.length === 1 ? text : parts.map((part, i) => (i % 2 === 1 ? <strong key={i}>{part}</strong> : part))
 }
 
-type Tab = 'inicio' | 'agentes' | 'guias'
+type Tab = 'inicio' | 'agentes' | 'w-engines' | 'guias'
 
 const TABS: { id: Tab; label: string; to: string }[] = [
   { id: 'inicio', label: 'Visão geral', to: href(GAME) },
   { id: 'agentes', label: 'Agentes', to: href(GAME, 'agentes') },
+  { id: 'w-engines', label: 'W-Engines', to: href(GAME, 'w-engines') },
   { id: 'guias', label: 'Guias', to: href(GAME, 'guias') },
 ]
 
@@ -142,6 +191,10 @@ export default function ZzzGuideSection({ path }: { path: string[] }) {
     tab = 'agentes'
     title = `${BY_SLUG[second].name} · Zenless Zone Zero`
     page = <AgentPage key={second} a={BY_SLUG[second]} />
+  } else if (first === 'w-engines' && !second) {
+    tab = 'w-engines'
+    title = 'W-Engines · Zenless Zone Zero'
+    page = <WenginesCatalog />
   } else if (first === 'guias' && !second) {
     tab = 'guias'
     title = 'Guias · Zenless Zone Zero'
@@ -162,6 +215,16 @@ export default function ZzzGuideSection({ path }: { path: string[] }) {
 
   return (
     <div className="hub zg">
+      <a
+        className="hub-skip-link"
+        href="#zg-main"
+        onClick={(e) => {
+          e.preventDefault()
+          focusMainContent('zg-main')
+        }}
+      >
+        Pular para o conteúdo
+      </a>
       <header className="hub-top sp-top">
         <a className="hub-brand" href="#/" title="Voltar para a página inicial do Helper">
           <HelperMark />
@@ -182,9 +245,14 @@ export default function ZzzGuideSection({ path }: { path: string[] }) {
           <a className="zg-tab-tool" href="#/avaliar">
             Otimizador ↗
           </a>
+          <button type="button" className="zzz-search-trigger" onClick={openGlobalSearch} aria-label="Buscar no Helper (Ctrl+K)">
+            ⌕ Buscar
+          </button>
         </nav>
       </header>
-      <main className="hub-main sp-main">{page}</main>
+      <main className="hub-main sp-main" id="zg-main" tabIndex={-1}>
+        {page}
+      </main>
       <footer className="hub-foot">
         Builds recomendadas do{' '}
         <a href="https://www.prydwen.gg/zenless/characters" target="_blank" rel="noreferrer">
@@ -276,6 +344,9 @@ function Overview() {
             </a>
             <a className="sp-btn" href={href(GAME, 'agentes')}>
               Ver os agentes
+            </a>
+            <a className="sp-btn" href={href(GAME, 'w-engines')}>
+              Catálogo de W-Engines
             </a>
             <a className="sp-btn" href={href(GAME, 'guias')}>
               Guias do jogo
@@ -371,6 +442,21 @@ function sessionTake(k: string): string | null {
   }
 }
 
+function sessionGet(k: string): string | null {
+  try {
+    return sessionStorage.getItem(k)
+  } catch {
+    return null
+  }
+}
+
+function jumpTo(e: MouseEvent, id: string) {
+  const el = document.getElementById(id)
+  if (!el) return
+  e.preventDefault()
+  el.scrollIntoView({ behavior: window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth', block: 'start' })
+}
+
 /* ------------------------------------------------------------------ guias do sistema */
 
 function GuideList() {
@@ -388,6 +474,39 @@ function GuidePage({ g }: { g: ZzzGuide }) {
   const idx = ZZZ_GUIDES.indexOf(g)
   const prev = ZZZ_GUIDES[(idx - 1 + ZZZ_GUIDES.length) % ZZZ_GUIDES.length]
   const next = ZZZ_GUIDES[(idx + 1) % ZZZ_GUIDES.length]
+  const [setQuery, setSetQuery] = useState(() => (g.slug === 'discos-e-sets' ? (takePrefillSearch('#/zzz/guias/discos-e-sets') ?? '') : ''))
+  const [expandedSets, setExpandedSets] = useState<Set<string>>(() => new Set())
+  const hasSets = g.sections.some((s) => s.sets && s.sets.length > 0)
+  const normSetQ = normSearch(setQuery)
+
+  const filteredSections = useMemo(
+    () =>
+      g.sections.map((s) => {
+        if (!s.sets) return { section: s, filteredSets: undefined as string[] | undefined }
+        const filteredSets = s.sets.filter((key) => {
+          if (!normSetQ) return true
+          const set = SET_BY_KEY[key]
+          if (!set) return false
+          const users = AGENTS_BY_SET.get(key) ?? []
+          const hay = normSearch(`${set.name} ${set.fourSummary} ${formatTwoPiece(key, set.two)}`)
+          return hay.includes(normSetQ) || users.some((u) => normSearch(u.name).includes(normSetQ))
+        })
+        return { section: s, filteredSets }
+      }),
+    [g.sections, normSetQ],
+  )
+
+  const totalMatchingSets = hasSets ? filteredSections.reduce((sum, x) => sum + (x.filteredSets?.length ?? 0), 0) : 0
+
+  const toggleExpandSet = (key: string) => {
+    setExpandedSets((prevSet) => {
+      const nextSet = new Set(prevSet)
+      if (nextSet.has(key)) nextSet.delete(key)
+      else nextSet.add(key)
+      return nextSet
+    })
+  }
+
   return (
     <article className="sp-char zg-guide-page">
       <nav className="sp-crumbs" aria-label="Caminho">
@@ -397,41 +516,115 @@ function GuidePage({ g }: { g: ZzzGuide }) {
         <p>{g.lead}</p>
       </PageHead>
 
-      {g.sections.map((s) => (
-        <section key={s.title} className="sp-sec zg-guide-sec">
-          <h2>{s.title}</h2>
-          {s.body.map((p) => (
-            <p key={p.slice(0, 40)}>{p}</p>
+      {g.sections.length > 1 && (
+        <nav className="guide-toc" aria-label="Neste guia">
+          <span className="guide-toc-title">Neste guia</span>
+          {g.sections.map((s, i) => (
+            <a key={s.title} href={`#/zzz/guias/${g.slug}`} onClick={(e) => jumpTo(e, `zg-sec-${i}`)}>
+              {pad(i + 1)} · {s.title}
+            </a>
           ))}
-          {s.list && (
-            <ul className="zg-guide-list">
-              {s.list.map((li) => (
-                <li key={li.slice(0, 40)}>{li}</li>
-              ))}
-            </ul>
-          )}
-          {s.sets && s.sets.length > 0 && (
-            <ul className="zg-guide-sets">
-              {s.sets.map((key) => {
-                const set = SET_BY_KEY[key]
-                if (!set) return null
-                return (
-                  <li key={key}>
-                    <img src={discSetImage(key) ?? ''} alt="" width={46} height={46} loading="lazy" decoding="async" />
-                    <div>
-                      <b>{set.name}</b>
-                      <small className="zg-set-two">2p: {formatTwoPiece(key, set.two)}</small>
-                      <p className="zg-set-four">
-                        <b>4p:</b> {set.fourSummary}
-                      </p>
-                    </div>
-                  </li>
-                )
-              })}
-            </ul>
-          )}
-        </section>
-      ))}
+        </nav>
+      )}
+
+      {hasSets && (
+        <div className="sp-filters" role="group" aria-label="Filtrar catálogo de sets">
+          <div className="sp-filter">
+            <span>Filtrar sets</span>
+            <div>
+              <input
+                className="zg-search"
+                type="search"
+                placeholder="Buscar set, bônus ou nome de agente…"
+                value={setQuery}
+                onChange={(e) => setSetQuery(e.target.value)}
+                aria-label="Filtrar sets de Drive Discs"
+              />
+              {normSetQ && (
+                <button type="button" className="linkish" style={{ marginLeft: 10 }} onClick={() => setSetQuery('')}>
+                  Limpar
+                </button>
+              )}
+            </div>
+          </div>
+        </div>
+      )}
+
+      {hasSets && normSetQ && totalMatchingSets === 0 && (
+        <p className="sp-empty" role="status">
+          Nenhum set encontrado para “{setQuery.trim()}”.{' '}
+          <button type="button" className="linkish" onClick={() => setSetQuery('')}>
+            Limpar busca
+          </button>
+        </p>
+      )}
+
+      {filteredSections.map(({ section: s, filteredSets }, i) => {
+        if (normSetQ && s.sets && (!filteredSets || !filteredSets.length)) return null
+        return (
+          <section key={s.title} id={`zg-sec-${i}`} className="sp-sec zg-guide-sec">
+            <h2>{s.title}</h2>
+            {s.body.map((p) => (
+              <p key={p.slice(0, 40)}>{p}</p>
+            ))}
+            {s.list && (
+              <ul className="zg-guide-list">
+                {s.list.map((li) => (
+                  <li key={li.slice(0, 40)}>{li}</li>
+                ))}
+              </ul>
+            )}
+            {filteredSets && filteredSets.length > 0 && (
+              <ul className="zg-guide-sets">
+                {filteredSets.map((key) => {
+                  const set = SET_BY_KEY[key]
+                  if (!set) return null
+                  const rawUsers = AGENTS_BY_SET.get(key) ?? []
+                  // Prioriza agentes que correspondem à busca para nunca ficarem ocultos atrás do "+N"
+                  const users = normSetQ
+                    ? [...rawUsers].sort((a, b) => Number(normSearch(b.name).includes(normSetQ)) - Number(normSearch(a.name).includes(normSetQ)))
+                    : rawUsers
+                  const expanded = expandedSets.has(key)
+                  const visibleUsers = expanded ? users : users.slice(0, 8)
+                  return (
+                    <li key={key}>
+                      <img src={discSetImage(key) ?? ''} alt="" width={46} height={46} loading="lazy" decoding="async" />
+                      <div>
+                        <b>{set.name}</b>
+                        <small className="zg-set-two">2p: {formatTwoPiece(key, set.two)}</small>
+                        <p className="zg-set-four">
+                          <b>4p:</b> {set.fourSummary}
+                        </p>
+                        {users.length > 0 && (
+                          <div className="zzz-set-usedby">
+                            <span>Recomendado para:</span>
+                            {visibleUsers.map((u) => (
+                              <a key={u.key} href={href(GAME, 'agentes', slugOf(u))}>
+                                {u.name}
+                              </a>
+                            ))}
+                            {users.length > 8 && (
+                              <button type="button" className="zzz-set-more" onClick={() => toggleExpandSet(key)}>
+                                {expanded ? 'Mostrar menos' : `+${users.length - 8} mais`}
+                              </button>
+                            )}
+                          </div>
+                        )}
+                      </div>
+                    </li>
+                  )
+                })}
+              </ul>
+            )}
+          </section>
+        )
+      })}
+
+      <div style={{ margin: '18px 0 8px' }}>
+        <button type="button" className="guide-top-btn" onClick={scrollToTop}>
+          ↑ Voltar ao topo
+        </button>
+      </div>
 
       <nav className="sp-pager" aria-label="Outros guias">
         <a href={href(GAME, 'guias', prev.slug)}>
@@ -447,18 +640,216 @@ function GuidePage({ g }: { g: ZzzGuide }) {
   )
 }
 
+/* ------------------------------------------------------------------ catálogo de W-Engines */
+
+const WENGINE_SECOND_STATS = Array.from(new Set(WENGINES.map((w) => w.secondStat))).sort((a, b) =>
+  statLabel(a).localeCompare(statLabel(b), 'pt-BR'),
+)
+
+function WenginesCatalog() {
+  const [q, setQ] = useState(() => takePrefillSearch('#/zzz/w-engines') ?? '')
+  const [rank, setRank] = useState<'S' | 'A' | 'B' | null>(null)
+  const [spec, setSpec] = useState<Specialty | null>(null)
+  const [secondStat, setSecondStat] = useState('')
+
+  const list = useMemo(() => {
+    const term = normSearch(q)
+    return ORDERED_WENGINES.filter((w) => {
+      if (rank && w.rarity !== rank) return false
+      if (spec && w.type !== spec) return false
+      if (secondStat && w.secondStat !== secondStat) return false
+      if (!term) return true
+      const owner = SIGNATURE_OWNER[w.key]
+      const users = AGENTS_BY_WENGINE.get(w.key) ?? []
+      const hay = normSearch(
+        `${w.name} ${w.key} ${SPECIALTY_LABELS[w.type]} ${statLabel(w.secondStat)} ${owner?.name ?? ''}`,
+      )
+      return hay.includes(term) || users.some((u) => normSearch(u.agent.name).includes(term))
+    })
+  }, [q, rank, spec, secondStat])
+
+  const hasFilter = Boolean(rank || spec || secondStat || q.trim())
+  const clearAll = () => {
+    setQ('')
+    setRank(null)
+    setSpec(null)
+    setSecondStat('')
+  }
+
+  return (
+    <>
+      <PageHead kicker="Zenless Zone Zero" title={`W-Engines (${WENGINES.length})`}>
+        <p>
+          Catálogo completo das {WENGINES.length} W-Engines do jogo com stats base no nível 60, atributo secundário, dono da assinatura e quais agentes mais aproveitam cada uma.
+        </p>
+      </PageHead>
+
+      <div className="sp-filters" role="group" aria-label="Filtros de W-Engines">
+        <div className="sp-filter">
+          <span>Busca</span>
+          <div>
+            <input
+              className="zg-search"
+              type="search"
+              placeholder="Nome da W-Engine, stat ou agente…"
+              value={q}
+              onChange={(e) => setQ(e.target.value)}
+              aria-label="Buscar W-Engine por nome, stat ou agente"
+            />
+          </div>
+        </div>
+        <div className="sp-filter">
+          <label htmlFor="zg-we-sec">Secundário</label>
+          <div>
+            <select id="zg-we-sec" className="zg-search" value={secondStat} onChange={(e) => setSecondStat(e.target.value)}>
+              <option value="">Todos os stats secundários</option>
+              {WENGINE_SECOND_STATS.map((st) => (
+                <option key={st} value={st}>
+                  {statLabel(st)}
+                </option>
+              ))}
+            </select>
+          </div>
+        </div>
+        <FilterRow
+          label="Especialidade"
+          value={spec}
+          options={(Object.keys(SPECIALTY_LABELS) as Specialty[]).map((s) => [s, SPECIALTY_LABELS[s], specialtyIcon(s)])}
+          onChange={setSpec}
+        />
+        <FilterRow
+          label="Rank"
+          value={rank}
+          rank
+          options={[
+            ['S', 'Rank S', rankIcon('S')],
+            ['A', 'Rank A', rankIcon('A')],
+            ['B', 'Rank B', rankIcon('B')],
+          ]}
+          onChange={setRank}
+        />
+      </div>
+
+      <p className="sp-count" aria-live="polite">
+        {list.length} {list.length === 1 ? 'W-Engine' : 'W-Engines'}
+        {hasFilter && (
+          <>
+            {' · '}
+            <button type="button" className="linkish" onClick={clearAll}>
+              Limpar filtros
+            </button>
+          </>
+        )}
+      </p>
+
+      {list.length ? (
+        <ul className="zg-we-grid">
+          {list.map((w) => {
+            const owner = SIGNATURE_OWNER[w.key]
+            const users = AGENTS_BY_WENGINE.get(w.key) ?? []
+            return (
+              <li key={w.key} className={`zg-we-card r-${w.rarity.toLowerCase()}`}>
+                <div className="zg-we-head">
+                  <span className="zg-we-thumb">
+                    <Icon src={wengineImage(w.key)} alt="" size={52} />
+                  </span>
+                  <div className="zg-we-title">
+                    <span className="zg-we-badges">
+                      <Icon src={rankIcon(w.rarity)} alt={`Rank ${w.rarity}`} size={20} />
+                      <span className="sp-chip">
+                        <Icon src={specialtyIcon(w.type)} alt="" size={13} />
+                        {SPECIALTY_LABELS[w.type]}
+                      </span>
+                      {owner && (
+                        <a className="zg-we-sig" href={href(GAME, 'agentes', slugOf(owner))}>
+                          Assinatura · {owner.name}
+                        </a>
+                      )}
+                    </span>
+                    <b>{w.name}</b>
+                  </div>
+                </div>
+                <dl className="zg-we-stats">
+                  <div>
+                    <dt>{w.baseStat.toUpperCase()} base (nv. 60)</dt>
+                    <dd>{Math.round(w.baseValue).toLocaleString('pt-BR')}</dd>
+                  </div>
+                  <div>
+                    <dt>{statLabel(w.secondStat)}</dt>
+                    <dd>{fmtNum(w.secondValue, w.secondStat.endsWith('_'))}</dd>
+                  </div>
+                </dl>
+                {users.length > 0 && (
+                  <div className="zzz-set-usedby">
+                    <span>Usado por:</span>
+                    {users.slice(0, 6).map(({ agent, perf, refine }) => (
+                      <a key={agent.key} href={href(GAME, 'agentes', slugOf(agent))} title={`${Math.round(perf)}% (R${refine})`}>
+                        {agent.name}
+                      </a>
+                    ))}
+                    {users.length > 6 && <span>+{users.length - 6}</span>}
+                  </div>
+                )}
+              </li>
+            )
+          })}
+        </ul>
+      ) : (
+        <p className="sp-empty" role="status">
+          Nenhuma W-Engine com esses filtros.{' '}
+          <button type="button" className="linkish" onClick={clearAll}>
+            Limpar filtros
+          </button>
+        </p>
+      )}
+    </>
+  )
+}
+
 /* ------------------------------------------------------------------ lista de agentes */
 
-type Filter = { attr: Attribute | null; spec: Specialty | null; rank: 'S' | 'A' | null; q: string }
+type Filter = { attr: Attribute | null; spec: Specialty | null; rank: 'S' | 'A' | null; faction: string; q: string }
+const EMPTY_ZZZ_FILTER: Filter = { attr: null, spec: null, rank: null, faction: '', q: '' }
+const ZZZ_FACTION_OPTIONS = Array.from(new Set(ORDERED_AGENTS.map((a) => a.faction))).sort((a, b) =>
+  (FACTIONS[a] ?? a).localeCompare(FACTIONS[b] ?? b, 'pt-BR'),
+)
+
+function loadZzzFilters(): Filter {
+  const oneShot = sessionTake('zg:attr') as Attribute | null
+  if (oneShot) {
+    const next = { ...EMPTY_ZZZ_FILTER, attr: oneShot }
+    sessionSet('zg:filters', JSON.stringify(next))
+    return next
+  }
+  const raw = sessionGet('zg:filters')
+  if (!raw) return EMPTY_ZZZ_FILTER
+  try {
+    return { ...EMPTY_ZZZ_FILTER, ...JSON.parse(raw) }
+  } catch {
+    return EMPTY_ZZZ_FILTER
+  }
+}
 
 function AgentList() {
-  const [f, setF] = useState<Filter>(() => ({ attr: (sessionTake('zg:attr') as Attribute | null) ?? null, spec: null, rank: null, q: '' }))
-  const list = useMemo(() => {
-    const q = f.q.trim().toLowerCase()
-    return ORDERED_AGENTS.filter(
-      (a) => (!f.attr || a.attribute === f.attr) && (!f.spec || a.specialty === f.spec) && (!f.rank || a.rarity === f.rank) && (!q || a.name.toLowerCase().includes(q)),
-    )
+  const [f, setF] = useState<Filter>(loadZzzFilters)
+  useEffect(() => {
+    sessionSet('zg:filters', JSON.stringify(f))
   }, [f])
+  const list = useMemo(() => {
+    const q = normSearch(f.q)
+    return ORDERED_AGENTS.filter((a) => {
+      if (f.attr && a.attribute !== f.attr) return false
+      if (f.spec && a.specialty !== f.spec) return false
+      if (f.rank && a.rarity !== f.rank) return false
+      if (f.faction && a.faction !== f.faction) return false
+      if (!q) return true
+      const hay = normSearch(
+        `${a.name} ${FACTIONS[a.faction] ?? a.faction} ${AGENT_GUIDE_BY_KEY[a.key]?.role ?? ''} ${ATTRIBUTE_LABELS[a.attribute]} ${SPECIALTY_LABELS[a.specialty]}`,
+      )
+      return hay.includes(q)
+    })
+  }, [f])
+  const hasFilter = Boolean(f.attr || f.spec || f.rank || f.faction || f.q.trim())
   return (
     <>
       <PageHead kicker="Zenless Zone Zero" title="Agentes">
@@ -466,9 +857,29 @@ function AgentList() {
       </PageHead>
       <div className="sp-filters" role="group" aria-label="Filtros">
         <div className="sp-filter">
-          <span>Nome</span>
+          <span>Busca</span>
           <div>
-            <input className="zg-search" type="search" placeholder="Buscar agente…" value={f.q} onChange={(e) => setF({ ...f, q: e.target.value })} aria-label="Buscar agente" />
+            <input
+              className="zg-search"
+              type="search"
+              placeholder="Nome, facção ou função…"
+              value={f.q}
+              onChange={(e) => setF({ ...f, q: e.target.value })}
+              aria-label="Buscar agente por nome, facção ou função"
+            />
+          </div>
+        </div>
+        <div className="sp-filter">
+          <label htmlFor="zg-faction">Facção</label>
+          <div>
+            <select id="zg-faction" className="zg-search" value={f.faction} onChange={(e) => setF({ ...f, faction: e.target.value })}>
+              <option value="">Todas as facções</option>
+              {ZZZ_FACTION_OPTIONS.map((fac) => (
+                <option key={fac} value={fac}>
+                  {FACTIONS[fac] ?? fac}
+                </option>
+              ))}
+            </select>
           </div>
         </div>
         <FilterRow
@@ -496,6 +907,14 @@ function AgentList() {
       </div>
       <p className="sp-count" aria-live="polite">
         {list.length} {list.length === 1 ? 'agente' : 'agentes'}
+        {hasFilter && (
+          <>
+            {' · '}
+            <button type="button" className="linkish" onClick={() => setF(EMPTY_ZZZ_FILTER)}>
+              Limpar filtros
+            </button>
+          </>
+        )}
       </p>
       {list.length ? (
         <ul className="sp-grid">
@@ -508,7 +927,7 @@ function AgentList() {
       ) : (
         <p className="sp-empty">
           Nenhum agente com esses filtros.{' '}
-          <button type="button" className="linkish" onClick={() => setF({ attr: null, spec: null, rank: null, q: '' })}>
+          <button type="button" className="linkish" onClick={() => setF(EMPTY_ZZZ_FILTER)}>
             Limpar filtros
           </button>
         </p>
@@ -569,6 +988,10 @@ function Priority({ alts }: { alts: string[][] }) {
 }
 
 function AgentPage({ a }: { a: AgentData }) {
+  const [portraitBroken, setPortraitBroken] = useState(false)
+  useEffect(() => {
+    setPortraitBroken(false)
+  }, [a.key])
   const build = PRYDWEN[a.key]
   const playbook = AGENT_GUIDE_BY_KEY[a.key]
   const teams = TEAMS[a.key]?.teams ?? []
@@ -578,6 +1001,7 @@ function AgentPage({ a }: { a: AgentData }) {
   const prev = ORDERED_AGENTS[(idx - 1 + ORDERED_AGENTS.length) % ORDERED_AGENTS.length]
   const next = ORDERED_AGENTS[(idx + 1) % ORDERED_AGENTS.length]
   const coreBonus = Object.entries(a.core ?? {})
+  const portraitSrc = agentPortrait(a.key)
   return (
     <article className="sp-char zg-agent" style={attrStyle(a.attribute)}>
       <nav className="sp-crumbs" aria-label="Caminho">
@@ -585,8 +1009,12 @@ function AgentPage({ a }: { a: AgentData }) {
       </nav>
 
       <header className="zg-agent-head">
-        <div className="zg-agent-art">
-          <img src={agentPortrait(a.key) ?? ''} alt={a.name} decoding="async" />
+        <div className="zg-agent-art" aria-hidden>
+          {!portraitBroken && portraitSrc ? (
+            <img src={portraitSrc} alt="" decoding="async" onError={() => setPortraitBroken(true)} />
+          ) : (
+            <img src={agentIcon(a.key) ?? ''} alt="" decoding="async" />
+          )}
         </div>
         <div className="sp-char-id">
           <p className="hub-kicker">{FACTIONS[a.faction] ?? a.faction}</p>
@@ -614,7 +1042,7 @@ function AgentPage({ a }: { a: AgentData }) {
             <a className="sp-btn primary" href="#/otimizar" onClick={() => useStore.getState().setAgent(a.key)}>
               Otimizar {a.name}
             </a>
-            <a className="sp-btn" href="#/avaliar">
+            <a className="sp-btn" href="#/avaliar" onClick={() => useStore.getState().setAgent(a.key)}>
               Avaliar a minha build
             </a>
           </div>
@@ -685,13 +1113,27 @@ function AgentPage({ a }: { a: AgentData }) {
             <ul className="zg-rank">
               {engines.map((e) => {
                 const w = WENGINE_BY_KEY[e.key]
+                const label = w?.name ?? e.name
                 return (
                   <li key={`${e.key}-${e.refine}`}>
                     <Icon src={wengineImage(e.key)} alt="" size={40} />
                     <span className="zg-rank-name">
-                      <b>{w?.name ?? e.name}</b>
+                      <b>
+                        <a
+                          className="zg-we-inline"
+                          href={href(GAME, 'w-engines')}
+                          onClick={(ev) => {
+                            if (!ev.metaKey && !ev.ctrlKey && !ev.shiftKey && !ev.altKey && ev.button === 0) {
+                              setPrefillSearch('#/zzz/w-engines', label)
+                            }
+                          }}
+                        >
+                          {label}
+                        </a>
+                      </b>
                       <small>
                         {w ? `Rank ${w.rarity} · ` : ''}R{e.refine}
+                        {w ? ` · ${w.baseStat.toUpperCase()} ${Math.round(w.baseValue)} · ${statLabel(w.secondStat)} ${fmtNum(w.secondValue, w.secondStat.endsWith('_'))}` : ''}
                       </small>
                     </span>
                     <Bar value={e.perf} />
@@ -707,27 +1149,37 @@ function AgentPage({ a }: { a: AgentData }) {
               <div className="sp-gear">
                 <h3>Set de 4 peças</h3>
                 <ul className="zg-rank">
-                  {build.sets.map((s) => (
-                    <li key={s.key}>
-                      <Icon src={discSetImage(s.key)} alt="" size={40} />
-                      <span className="zg-rank-name">
-                        <b>{SET_BY_KEY[s.key]?.name ?? s.name}</b>
-                        <small>4 peças</small>
-                      </span>
-                      <Bar value={s.perf} />
-                    </li>
-                  ))}
+                  {build.sets.map((s) => {
+                    const set = SET_BY_KEY[s.key]
+                    return (
+                      <li key={s.key}>
+                        <Icon src={discSetImage(s.key)} alt="" size={40} />
+                        <span className="zg-rank-name">
+                          <b>{set?.name ?? s.name}</b>
+                          <small>4 peças{set ? ` · 2p: ${formatTwoPiece(s.key, set.two)}` : ''}</small>
+                          {set?.fourSummary && <span className="zzz-item-meta">4p: {set.fourSummary}</span>}
+                        </span>
+                        <Bar value={s.perf} />
+                      </li>
+                    )
+                  })}
                 </ul>
                 {build.twoPc.length > 0 && (
                   <>
                     <h3>Set de 2 peças</h3>
                     <ul className="zg-two">
-                      {build.twoPc.map((s) => (
-                        <li key={s.key}>
-                          <Icon src={discSetImage(s.key)} alt="" size={28} />
-                          {SET_BY_KEY[s.key]?.name ?? s.name}
-                        </li>
-                      ))}
+                      {build.twoPc.map((s) => {
+                        const set = SET_BY_KEY[s.key]
+                        return (
+                          <li key={s.key} title={set ? formatTwoPiece(s.key, set.two) : undefined}>
+                            <Icon src={discSetImage(s.key)} alt="" size={28} />
+                            <span>
+                              {set?.name ?? s.name}
+                              {set && <small className="zzz-item-meta">{formatTwoPiece(s.key, set.two)}</small>}
+                            </span>
+                          </li>
+                        )
+                      })}
                     </ul>
                   </>
                 )}

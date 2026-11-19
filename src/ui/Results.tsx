@@ -486,7 +486,6 @@ function ResultsTable({
                 key={r.label}
                 className={`${i === selected ? 'sel' : ''}${isCurrent ? ' current' : ''}`}
                 tabIndex={0}
-                aria-selected={i === selected}
                 onClick={() => onSelect(i)}
                 onKeyDown={(e) => {
                   if (e.key === 'Enter' || e.key === ' ') {
@@ -536,9 +535,195 @@ function ResultsTable({
   )
 }
 
+function SideBySideCompare({
+  rows,
+  aIdx,
+  bIdx,
+  onChangeA,
+  onChangeB,
+  onSwap,
+  onClose,
+  agentKey,
+  rupture,
+  anomaly,
+  team,
+}: {
+  rows: (ResultRow & { label: string })[]
+  aIdx: number
+  bIdx: number
+  onChangeA: (i: number) => void
+  onChangeB: (i: number) => void
+  onSwap: () => void
+  onClose: () => void
+  agentKey: string
+  rupture: boolean
+  anomaly: boolean
+  team: { carryName: string } | null
+}) {
+  const a = rows[aIdx]
+  const b = rows[bIdx]
+  if (!a || !b) return null
+  const diff = a.value > 0 ? b.value / a.value - 1 : 0
+  const swapsA = swapsOf(a.discs, agentKey).length
+  const swapsB = swapsOf(b.discs, agentKey).length
+  const fa = a.detail.finals
+  const fb = b.detail.finals
+
+  const statRows: { label: string; stat: string; aVal: number; bVal: number; fmt: (n: number) => string; pct?: boolean }[] = [
+    { label: 'ATK', stat: 'atk', aVal: fa[F.atk], bVal: fb[F.atk], fmt: fmtInt },
+    ...(rupture ? [{ label: 'Sheer Force', stat: 'sheerForce', aVal: fa[F.sheerForce], bVal: fb[F.sheerForce], fmt: fmtInt }] : []),
+    { label: 'HP', stat: 'hp', aVal: fa[F.hp], bVal: fb[F.hp], fmt: fmtInt },
+    { label: 'DEF', stat: 'def', aVal: fa[F.def], bVal: fb[F.def], fmt: fmtInt },
+    { label: 'Taxa Crít.', stat: 'crit_', aVal: fa[F.crit_], bVal: fb[F.crit_], fmt: fmtPct, pct: true },
+    { label: 'Dano Crít.', stat: 'crit_dmg_', aVal: fa[F.crit_dmg_], bVal: fb[F.crit_dmg_], fmt: fmtPct, pct: true },
+    { label: 'PEN Ratio', stat: 'pen_', aVal: fa[F.pen_], bVal: fb[F.pen_], fmt: fmtPct, pct: true },
+    { label: 'PEN', stat: 'pen', aVal: fa[F.pen], bVal: fb[F.pen], fmt: fmtInt },
+    ...(anomaly ? [{ label: 'Prof. Anomalia', stat: 'anomProf', aVal: fa[F.anomProf], bVal: fb[F.anomProf], fmt: fmtInt }] : []),
+    { label: 'Impacto', stat: 'impact', aVal: fa[F.impact], bVal: fb[F.impact], fmt: fmtInt },
+    { label: 'Regen. Energia', stat: 'enerRegen', aVal: fa[F.enerRegen], bVal: fb[F.enerRegen], fmt: fmtOne },
+  ]
+
+  const aBySlot = new Map(a.discs.map((d) => [d.slotKey, d]))
+  const bBySlot = new Map(b.discs.map((d) => [d.slotKey, d]))
+  const changedSlots = (['1', '2', '3', '4', '5', '6'] as const).filter((s) => aBySlot.get(s)?.id !== bBySlot.get(s)?.id)
+
+  return (
+    <section className="sbs-compare" aria-label="Comparação lado a lado de builds">
+      <div className="sbs-head">
+        <h3>Comparação lado a lado</h3>
+        <div className="sbs-pickers">
+          <label className="sbs-pick">
+            <span>Build A</span>
+            <select value={aIdx} onChange={(e) => onChangeA(Number(e.target.value))}>
+              {rows.map((r, i) => (
+                <option key={r.label} value={i}>
+                  {r.label === 'Atual' || r.label === 'Anterior' ? r.label : `#${r.label}`} · {fmtInt(r.value)}
+                </option>
+              ))}
+            </select>
+          </label>
+          <button type="button" className="btn small" onClick={onSwap} title="Inverter Build A e Build B" aria-label="Inverter Build A e Build B">
+            ⇄
+          </button>
+          <label className="sbs-pick">
+            <span>Build B</span>
+            <select value={bIdx} onChange={(e) => onChangeB(Number(e.target.value))}>
+              {rows.map((r, i) => (
+                <option key={r.label} value={i}>
+                  {r.label === 'Atual' || r.label === 'Anterior' ? r.label : `#${r.label}`} · {fmtInt(r.value)}
+                </option>
+              ))}
+            </select>
+          </label>
+        </div>
+        <button type="button" className="btn ghost small" onClick={onClose} aria-label="Fechar comparação">
+          ✕
+        </button>
+      </div>
+
+      <div className="sbs-summary">
+        <div className="sbs-card">
+          <span className="sbs-tag">A · {a.label === 'Atual' || a.label === 'Anterior' ? a.label : `#${a.label}`}</span>
+          <strong>{fmtInt(a.value)}</strong>
+          <small>{setSummary(a.discs)}</small>
+          <small className="muted">
+            {team ? `Valor no time (${team.carryName})` : 'Dano do combo'} · {swapsA === 0 ? 'já equipada' : `${swapsA} ${swapsA === 1 ? 'troca' : 'trocas'}`}
+          </small>
+        </div>
+        <div className={`sbs-delta${diff > 0.0005 ? ' pos' : diff < -0.0005 ? ' neg' : ''}`}>
+          <b>{Math.abs(diff) < 0.0005 ? '0,0%' : signedPct(diff)}</b>
+          <small>B vs. A</small>
+          <small className="muted">
+            {changedSlots.length} {changedSlots.length === 1 ? 'disco diferente' : 'discos diferentes'}
+          </small>
+        </div>
+        <div className="sbs-card">
+          <span className="sbs-tag">B · {b.label === 'Atual' || b.label === 'Anterior' ? b.label : `#${b.label}`}</span>
+          <strong>{fmtInt(b.value)}</strong>
+          <small>{setSummary(b.discs)}</small>
+          <small className="muted">
+            {team ? `Valor no time (${team.carryName})` : 'Dano do combo'} · {swapsB === 0 ? 'já equipada' : `${swapsB} ${swapsB === 1 ? 'troca' : 'trocas'}`}
+          </small>
+        </div>
+      </div>
+
+      <div className="sbs-grid">
+        <table className="sbs-table">
+          <thead>
+            <tr>
+              <th scope="col">Stat (combate)</th>
+              <th scope="col" className="num">
+                A
+              </th>
+              <th scope="col" className="num">
+                B
+              </th>
+              <th scope="col" className="num">
+                Δ (B − A)
+              </th>
+            </tr>
+          </thead>
+          <tbody>
+            {statRows.map((row) => {
+              const d = row.bVal - row.aVal
+              const eps = row.pct ? 5e-4 : 0.5
+              const cls = d > eps ? 'pos' : d < -eps ? 'neg' : 'muted'
+              const deltaText = Math.abs(d) <= eps ? '—' : `${d > 0 ? '+' : '−'}${row.fmt(Math.abs(d))}`
+              return (
+                <tr key={row.label}>
+                  <td>
+                    <StatIcon stat={row.stat} size={13} /> {row.label}
+                  </td>
+                  <td className="num">{row.fmt(row.aVal)}</td>
+                  <td className="num">{row.fmt(row.bVal)}</td>
+                  <td className={`num ${cls}`}>{deltaText}</td>
+                </tr>
+              )
+            })}
+          </tbody>
+        </table>
+
+        <div className="sbs-slots">
+          <h4>Diferença por slot</h4>
+          <ul>
+            {(['1', '2', '3', '4', '5', '6'] as const).map((slot) => {
+              const da = aBySlot.get(slot)
+              const db = bBySlot.get(slot)
+              const same = da?.id === db?.id
+              return (
+                <li key={slot} className={same ? 'same' : 'diff'}>
+                  <span className="sbs-slot-num">{slot}</span>
+                  {same && da ? (
+                    <span className="sbs-same-txt">
+                      Mesmo disco: <b>{SET_BY_KEY[da.setKey]?.name ?? da.setKey}</b> ({MAIN_LABELS[da.mainStatKey]})
+                    </span>
+                  ) : (
+                    <span className="sbs-diff-txt">
+                      <span>
+                        <small>A:</small> {da ? `${SET_ABBR[da.setKey] ?? da.setKey} · ${MAIN_LABELS[da.mainStatKey]}` : '—'}
+                      </span>
+                      <span aria-hidden>→</span>
+                      <span>
+                        <small>B:</small> <b>{db ? `${SET_ABBR[db.setKey] ?? db.setKey} · ${MAIN_LABELS[db.mainStatKey]}` : '—'}</b>
+                      </span>
+                    </span>
+                  )}
+                </li>
+              )
+            })}
+          </ul>
+        </div>
+      </div>
+    </section>
+  )
+}
+
 export function Results({ outcome }: { outcome: OptimizeOutcome }) {
   // a build aberta mostra os discos, os stats e o dano por golpe logo abaixo da linha; -1 fecha todas
   const [selected, setSelected] = useState(0)
+  const [compareOpen, setCompareOpen] = useState(false)
+  const [compareA, setCompareA] = useState(0)
+  const [compareB, setCompareB] = useState(1)
   const { results, current, agentKey } = outcome
   const best = results[0]?.value ?? 0
   const rupture = outcome.prep.config.rupture
@@ -594,8 +779,10 @@ export function Results({ outcome }: { outcome: OptimizeOutcome }) {
   }
 
   const gain = current && current.value > 0 ? best / current.value - 1 : null
-  const bestSwaps = swapsOf(results[0].discs, agentKey).length
+  const bestSwaps = swapsOf(all[0].discs, agentKey).length
   const focusRow = (li: Element | null) => (li?.querySelector('.track') as HTMLElement | null)?.focus()
+  const safeA = Math.min(compareA, Math.max(0, all.length - 1))
+  const safeB = Math.min(compareB, Math.max(0, all.length - 1))
 
   return (
     <>
@@ -646,15 +833,50 @@ export function Results({ outcome }: { outcome: OptimizeOutcome }) {
       )}
       <div className="results-mode">
         <div className="segmented" role="group" aria-label="Ver resultados como">
-          <button aria-pressed={mode === 'list'} onClick={() => setMode('list')}>
+          <button type="button" aria-pressed={mode === 'list'} onClick={() => setMode('list')}>
             Lista
           </button>
-          <button aria-pressed={mode === 'table'} onClick={() => setMode('table')}>
+          <button type="button" aria-pressed={mode === 'table'} onClick={() => setMode('table')}>
             Tabela
           </button>
         </div>
+        {all.length >= 2 && (
+          <button
+            type="button"
+            className={`btn small${compareOpen ? ' primary' : ''}`}
+            aria-pressed={compareOpen}
+            onClick={() => {
+              if (!compareOpen) {
+                setCompareA(selected >= 0 && selected < all.length ? selected : 0)
+                const other = current ? all.length - 1 : selected === 0 ? 1 : 0
+                setCompareB(other === (selected >= 0 ? selected : 0) ? (other === 0 ? 1 : 0) : other)
+              }
+              setCompareOpen((v) => !v)
+            }}
+          >
+            {compareOpen ? 'Ocultar comparação' : 'Comparar builds'}
+          </button>
+        )}
         <span className="muted">{mode === 'table' ? 'Clique num título para ordenar e numa linha para abrir a build. Nota: 100% = build de benchmark.' : 'Clique numa build para ver discos, trocas e stats.'}</span>
       </div>
+      {compareOpen && all.length >= 2 && (
+        <SideBySideCompare
+          rows={all}
+          aIdx={safeA}
+          bIdx={safeB}
+          onChangeA={setCompareA}
+          onChangeB={setCompareB}
+          onSwap={() => {
+            setCompareA(safeB)
+            setCompareB(safeA)
+          }}
+          onClose={() => setCompareOpen(false)}
+          agentKey={agentKey}
+          rupture={rupture}
+          anomaly={anomaly}
+          team={team}
+        />
+      )}
       {mode === 'table' ? (
         <>
           <ResultsTable

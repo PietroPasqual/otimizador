@@ -189,7 +189,7 @@ export function equippedAgents(discs: Disc[]): string[] {
 /** Identidade de um objeto do estado como número (o Zustand troca a referência só quando o conteúdo muda). */
 const refIds = new WeakMap<object, number>()
 let refCounter = 0
-const refId = (o: object | null | undefined) => {
+export const refId = (o: object | null | undefined) => {
   if (!o) return 0
   let id = refIds.get(o)
   if (!id) refIds.set(o, (id = ++refCounter))
@@ -205,9 +205,9 @@ const rowsSignature = (state: AppState, agentKey: string) => {
 
 /**
  * Chave do que muda a avaliação de um agente. A avaliação usa o cenário de referência (inimigo e time fixos), então o
- * time, os buffs extras e o inimigo do otimizador não entram; dos dados por agente, só os do próprio agente entram
- * (os colegas do time de referência têm stats fixos, sem os discos da conta). O que é global e muda pouco (kit
- * desligado, condicionais, presets dos colegas, filtros) entra pela identidade do objeto.
+ * time, os buffs extras, os filtros do otimizador e o inimigo do otimizador não entram; dos dados por agente, só os do
+ * próprio agente entram (os colegas do time de referência têm stats fixos, sem os discos da conta). O que é global e
+ * muda pouco (kit desligado, condicionais, presets dos colegas) entra pela identidade do objeto.
  */
 export function evaluationKey(state: AppState, agentKey: string): string {
   const agent = AGENT_BY_KEY[agentKey]
@@ -231,7 +231,6 @@ export function evaluationKey(state: AppState, agentKey: string): string {
     refId(state.setControls),
     refId(state.kitControls),
     refId(state.teammatePresets),
-    refId(state.filters),
   ])
 }
 

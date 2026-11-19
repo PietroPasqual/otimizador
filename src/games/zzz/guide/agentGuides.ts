@@ -61,11 +61,11 @@ export const AGENT_GUIDES: AgentPlaybook[] = [
     key: 'Aria',
     provisional: true,
     role: 'DPS de Anomalia Etérea com explosões de Abloom',
-    abilityCondition: 'Sem trava registrada no JSON provisório; gira muito bem com Sunna e Nangong Yu.',
+    abilityCondition: 'Kit provisório (sinergia sem trava fixa); gira muito bem com Sunna e Nangong Yu.',
     coreMechanic:
       'O núcleo soma até +90 de Proficiência; o 3º golpe do Básico Perfect Pitch dispara um Abloom extra que escala com Maestria de Anomalia inicial (+50% com alvo atordoado).',
     howToPlay:
-      'Encaixe o 3º golpe do Básico Perfect Pitch sempre que possível, use o EX Instantly Hooked e Chain/Ult (100% Energy) dentro das janelas de buf e atordoamento para turbinar o Abloom.',
+      'Encaixe o 3º golpe do Básico Perfect Pitch sempre que possível, use o EX Instantly Hooked e Chain/Ult (100% Energy) dentro das janelas de buff e atordoamento para turbinar o Abloom.',
     buildWhy:
       'Phaethon’s Melody 4p (ou Shining Aria 4p em janelas de atordoamento) aproveita muito os EX do time. Disco 4 Proficiência (330–420), Disco 5 Etéreo/ATK/PEN e Disco 6 Maestria (meta 184–244).',
   },
@@ -73,7 +73,7 @@ export const AGENT_GUIDES: AgentPlaybook[] = [
     key: 'AstraYao',
     provisional: false,
     role: 'Suporte Etérea off-field de ATK, Dano Crítico e Quick Assist',
-    abilityCondition: 'Encaixa em qualquer trio com Atacante/Anomalia que consuma Quick Assists (sem restrição restrita no kit).',
+    abilityCondition: 'Encaixa em qualquer trio com Atacante/Anomalia que consuma Quick Assists (sem trava rígida no kit).',
     coreMechanic:
       'Na postura Idyllic Cadenza fora de campo, entrega ATK para o time proporcional ao ATK inicial dela, além de Bônus de Dano e Dano Crítico ao time com gastos de 25 de energia.',
     howToPlay:
@@ -145,7 +145,7 @@ export const AGENT_GUIDES: AgentPlaybook[] = [
     key: 'Cissia',
     provisional: true,
     role: 'Atacante Elétrica centrada em Venom e ignoração de DEF',
-    abilityCondition: 'Sem trava registrada no JSON provisório; combina muito com Seed e Sunna.',
+    abilityCondition: 'Kit provisório (sinergia sem trava fixa); combina muito com Seed e Sunna.',
     coreMechanic:
       'Consome Venom no kit para dar ao time ignoração de DEF (6%+ com Venom) e +40% de Dano Crítico coletivo (+50% para ela própria), reforçando ataques Serpent Kiss e Corrode Bone.',
     howToPlay:
@@ -337,7 +337,7 @@ export const AGENT_GUIDES: AgentPlaybook[] = [
     key: 'Manato',
     provisional: false,
     role: 'DPS de Ruptura de Fogo que sacrifica HP para buffar Crítico e Básico',
-    abilityCondition: 'Funciona sem trava restrita no JSON; fecha ótimo trio com Lucia e Pan Yinhu.',
+    abilityCondition: 'Sem trava rígida de equipe; fecha ótimo trio com Lucia e Pan Yinhu.',
     coreMechanic:
       'Converte HP Máx. em Sheer Force (via núcleo) e ganha bônus fortes de Taxa Crít., Dano Crít. de Básico/Assistência e Dano de Fogo ao entrar no estado Molten Edge consumindo vida.',
     howToPlay:
@@ -361,7 +361,7 @@ export const AGENT_GUIDES: AgentPlaybook[] = [
     key: 'NangongYu',
     provisional: true,
     role: 'Atordoadora Etérea híbrida que converte Maestria em Impacto para times de Anomalia',
-    abilityCondition: 'Sem trava registrada no JSON provisório; brilha com carries de Anomalia e Abloom.',
+    abilityCondition: 'Kit provisório (sinergia sem trava fixa); brilha com carries de Anomalia e Abloom.',
     coreMechanic:
       'Núcleo Prodigious Idol dá até +120 de Proficiência e converte cada ponto de Maestria inicial acima de 110 em +1 de Impacto sem limite! Vibrato também interage com explosões de Abloom.',
     howToPlay:
@@ -456,8 +456,8 @@ export const AGENT_GUIDES: AgentPlaybook[] = [
   {
     key: 'Promeia',
     provisional: true,
-    role: 'DPS e enablers de Gelo / Abloom que faz o Abloom do time ignorar 40% de DEF',
-    abilityCondition: 'Sem trava registrada no JSON provisório; indispensável ao lado de agentes de Abloom.',
+    role: 'DPS e habilitadora de Gelo / Abloom que faz o Abloom do time ignorar 40% de DEF',
+    abilityCondition: 'Kit provisório (sinergia sem trava fixa); indispensável ao lado de agentes de Abloom.',
     coreMechanic:
       'Converte Maestria inicial acima de 150 em +1,5 de Proficiência e +0,35% de Dano de Abloom para ela e o time. No fim do EX, gasta Trial by Cold para soltar Abloom maciço que ignora 40% de DEF — bônus que vale para TODOS os Abloom dos colegas!',
     howToPlay:
@@ -569,14 +569,14 @@ export const AGENT_GUIDES: AgentPlaybook[] = [
     coreMechanic:
       'Núcleo entrega Dano Crítico e Dano Comum altos; o adicional injeta ATK em combate enquanto aplica golpes em sequência de Esquiva-Básico e EX Swiftwind Rupture.',
     howToPlay:
-      'Mantenha o ritmo ofensivo em campo com Básico Azure Wind’s Shadow e dodgeBasic em contra-ataques, encaixando EX Swiftwind Rupture sempre que disponível dentro dos buffs de Norma e Astra.',
+      'Mantenha o ritmo ofensivo em campo com Básico Azure Wind’s Shadow e Esquiva seguida de Básico em contra-ataques, encaixando EX Swiftwind Rupture sempre que disponível dentro dos buffs de Norma e Astra.',
     buildWhy:
       'Dawn’s Bloom 4p (Dano Básico) ou Woodpecker Electro 4p + Puffer/Branch 2p; Disco 4 Taxa Crítica (~80% na ficha), Disco 5 PEN Ratio e Disco 6 ATK%.',
   },
   {
     key: 'Sigrid',
     provisional: true,
-    role: 'Atacante de Gelo de lancea aérea que ganha +66% de Taxa Crítica grátis do núcleo',
+    role: 'Atacante de Gelo de lança aérea que ganha +66% de Taxa Crítica grátis do núcleo',
     abilityCondition: 'Ativa com colega Atordoador ou de Suporte.',
     coreMechanic:
       'No estado Aerial Patrol Spear o núcleo injeta **+66% de Taxa Crítica direto em combate**, enquanto o adicional adiciona +840 de ATK e +15% de dano contra alvos com Contaminação!',
@@ -591,7 +591,7 @@ export const AGENT_GUIDES: AgentPlaybook[] = [
     role: 'DPS Elétrica de campo baseada em marcas Silver Star e explosões de Aftershock',
     abilityCondition: 'Ativa com colega Atordoador ou de Suporte.',
     coreMechanic:
-      'Aplica marca White Thunder / Silver Star com Básicos e gasta até 3 stacks dando E Specials rápidos que contam como Aftershock, transferindo +Dano Crítico extra do próprio kit para os Aftershocks do time (Trigger/Orphie!).',
+      'Aplica marca White Thunder / Silver Star com Básicos e gasta até 3 stacks dando Especiais rápidos que contam como Aftershock, transferindo +Dano Crítico extra do próprio kit para os Aftershocks do time (Trigger/Orphie!).',
     howToPlay:
       'Bata em sequência de Básicos para encher o símbolo de Silver Star no inimigo, dê 3 toques no Special (Thunder Smite) antes que acabe e repita dentro das janelas de EX/Ultimate Voidstrike.',
     buildWhy:
@@ -625,7 +625,7 @@ export const AGENT_GUIDES: AgentPlaybook[] = [
     key: 'StarlightBilly',
     provisional: true,
     role: 'Hypercarry de Ruptura Física (escala HP → Sheer Force e Dano Crítico alto)',
-    abilityCondition: 'Sem trava registrada no JSON provisório; gira ótimo com Lucia e Norma.',
+    abilityCondition: 'Kit provisório (sinergia sem trava fixa); gira ótimo com Lucia e Norma.',
     coreMechanic:
       'Especialidade Ruptura que usa Adrenalina (sem barra de energia comum), soma +0,1 de Sheer Force por ponto de HP e ganha **+90% de Dano Crítico** após Drive Suppression além de +40% de dano em Cadeia, EX e Ultimate com 2 stacks de Starlight.',
     howToPlay:
@@ -661,7 +661,7 @@ export const AGENT_GUIDES: AgentPlaybook[] = [
     key: 'Velina',
     provisional: true,
     role: 'DPS de Anomalia de Vento com explosões Windswept + Abloom e conversão de Regen. de Energia',
-    abilityCondition: 'Sem trava registrada no JSON provisório; brilha muito em dupla de Vento/Anomalia com Promeia e Yuzuha.',
+    abilityCondition: 'Kit provisório (sinergia sem trava fixa); brilha muito em dupla de Vento/Anomalia com Promeia e Yuzuha.',
     coreMechanic:
       'O dano central vem de Windswept e das explosões Abloom dos ciclones Condensed (1,45×), Sweeping (2,55×) e Ultimate (6,8×). A passiva Breeze in Bloom converte **Regen. de Energia inicial acima de 1,2** em até +35% de Dano e +84 de Maestria!',
     howToPlay:
@@ -697,7 +697,7 @@ export const AGENT_GUIDES: AgentPlaybook[] = [
     key: 'YeShunguang',
     provisional: false,
     role: 'Atacante Física de Enlightened Mind e Ether Veil (+30% Taxa Crít. grátis no núcleo)',
-    abilityCondition: 'Sem trava registrada no JSON; forma o trio meta Físico com Dialyn e Sunna (ou Zhao/Caesar).',
+    abilityCondition: 'Sem trava rígida de equipe; forma o trio meta Físico com Dialyn e Sunna (ou Zhao/Caesar).',
     coreMechanic:
       'Ao entrar em campo recebe **+30% de Taxa Crítica e +25% de Dano** pelo núcleo Unity; concentra dano pesado de corte Físico no estado Enlightened Mind e aproveita bônus do Ether Veil.',
     howToPlay:

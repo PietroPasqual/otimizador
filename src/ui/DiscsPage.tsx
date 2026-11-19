@@ -4,14 +4,16 @@ import { equippedAgents } from '../app/evaluate'
 import { AGENT_BY_KEY } from '../games/zzz/data'
 import { DISC_MAX_LEVEL, MAIN_LABELS, mainStatValue, SLOT_MAIN_KEYS, SUB_LABELS, subStatValue } from '../games/zzz/discs'
 import { DISC_SETS, SET_BY_KEY } from '../games/zzz/sets'
-import { DISC_SLOTS, DISC_SUB_KEYS, type Disc, type DiscMainKey, type DiscSubKey } from '../games/zzz/types'
+import { DISC_SLOTS, DISC_SUB_KEYS, type Disc, type DiscMainKey, type DiscSlot, type DiscSubKey } from '../games/zzz/types'
 import { useStore } from '../state/store'
 import { AgentIcon, SetIcon, StatIcon } from './Art'
 import { AgentPicker } from './AgentPicker'
+import { DiscEditor } from './DiscEditor'
 import { fmtInt, fmtPct } from './format'
 import { Inventory } from './Inventory'
 import { ResultDisc } from './Results'
 import { equipWithUndo } from './equip'
+import { toast } from './Toaster'
 
 type SortKey = 'now' | 'max' | 'level' | 'set' | 'slot' | 'main' | 'owner' | DiscSubKey
 type Owner = 'all' | 'free' | 'equipped'
@@ -44,6 +46,8 @@ interface Prefs {
   maxed: boolean
   /** Discos 4, 5 e 6 só com as mains recomendadas para o agente. */
   guide: boolean
+  /** Candidatos a reciclar: livres, destravados e com potencial máximo baixo (< 50%) ou main fora do guia. */
+  recycle: boolean
   sort: SortKey
   desc: boolean
 }
@@ -62,7 +66,7 @@ const loadPrefs = (): Partial<Prefs> => {
  * Os outros filtros voltam ao padrão para nada ficar escondido sem a pessoa saber.
  */
 export function openDiscsFor(agentKey: string, slot: string) {
-  const next: Partial<Prefs> = { ...loadPrefs(), agent: agentKey, slot, main: '', set: '', owner: 'all', locked: 'all', maxed: false, guide: false, sort: 'now', desc: true }
+  const next: Partial<Prefs> = { ...loadPrefs(), agent: agentKey, slot, main: '', set: '', owner: 'all', locked: 'all', maxed: false, guide: false, recycle: false, sort: 'now', desc: true }
   try {
     localStorage.setItem(PREFS_KEY, JSON.stringify(next))
   } catch {
@@ -107,9 +111,12 @@ export function DiscsPage() {
   const storeAgent = useStore((s) => s.agentKey)
   const setAgent = useStore((s) => s.setAgent)
   const setView = useStore((s) => s.setView)
-  const [prefs, setPrefs] = useState<Prefs>(() => ({ agent: null, set: '', slot: '', main: '', owner: 'all', locked: 'all', maxed: false, guide: true, sort: 'now', desc: true, ...loadPrefs() }))
+  const setDiscs = useStore((s) => s.setDiscs)
+  const [prefs, setPrefs] = useState<Prefs>(() => ({ agent: null, set: '', slot: '', main: '', owner: 'all', locked: 'all', maxed: false, guide: true, recycle: false, sort: 'now', desc: true, ...loadPrefs() }))
   const [page, setPage] = useState(0)
   const [selected, setSelected] = useState<string | null>(null)
+  const [checked, setChecked] = useState<Set<string>>(() => new Set())
+  const [editor, setEditor] = useState<{ open: boolean; disc: Disc | null }>({ open: false, disc: null })
   // no celular os filtros além de agente e slot ficam recolhidos
   const [moreFilters, setMoreFilters] = useState(false)
   // Esc fecha o disco escolhido (no celular e no tablet ele cobre parte da tabela)
@@ -121,6 +128,21 @@ export function DiscsPage() {
     window.addEventListener('keydown', onKey)
     return () => window.removeEventListener('keydown', onKey)
   }, [selected])
+  // limpa IDs que não existem mais no inventário
+  useEffect(() => {
+    setChecked((prev) => {
+      if (!prev.size) return prev
+      const valid = new Set(discs.map((d) => d.id))
+      let changed = false
+      const next = new Set<string>()
+      for (const id of prev) {
+        if (valid.has(id)) next.add(id)
+        else changed = true
+      }
+      return changed ? next : prev
+    })
+  }, [discs])
+
   const agentKey = prefs.agent && AGENT_BY_KEY[prefs.agent] ? prefs.agent : storeAgent
   const weights = useWeights(agentKey)
   const roster = useMemo(() => equippedAgents(discs), [discs])
@@ -144,6 +166,13 @@ export function DiscsPage() {
     return m
   }, [discs, weights])
 
+  const isRecycleCandidate = (d: Disc): boolean => {
+    if (d.location || d.lock) return false
+    const p = pots.get(d.id)
+    if (!p) return false
+    return !p.mainOk || p.max < 0.5
+  }
+
   const rows = useMemo(() => {
     const list = discs.filter(
       (d) =>
@@ -153,7 +182,7 @@ export function DiscsPage() {
         (prefs.owner === 'all' || (prefs.owner === 'free' ? !d.location : !!d.location)) &&
         (prefs.locked === 'all' || (prefs.locked === 'locked' ? !!d.lock : !d.lock)) &&
         (!prefs.maxed || d.level >= DISC_MAX_LEVEL[d.rarity]) &&
-        (!prefs.guide || pots.get(d.id)?.mainOk !== false),
+        (prefs.recycle ? isRecycleCandidate(d) : !prefs.guide || pots.get(d.id)?.mainOk !== false),
     )
     const val = (d: Disc): number | string => {
       switch (prefs.sort) {
@@ -184,8 +213,9 @@ export function DiscsPage() {
       .map((x) => x.d)
   }, [discs, prefs, pots])
 
-  const hiddenByGuide = useMemo(() => (prefs.guide ? discs.filter((d) => pots.get(d.id)?.mainOk === false).length : 0), [discs, pots, prefs.guide])
-  const activeFilters = [prefs.set, prefs.main, prefs.owner !== 'all', prefs.locked !== 'all', prefs.maxed].filter(Boolean).length
+  const hiddenByGuide = useMemo(() => (!prefs.recycle && prefs.guide ? discs.filter((d) => pots.get(d.id)?.mainOk === false).length : 0), [discs, pots, prefs.guide, prefs.recycle])
+  const recycleCount = useMemo(() => (weights ? discs.filter(isRecycleCandidate).length : 0), [discs, pots, weights])
+  const activeFilters = [prefs.set, prefs.main, prefs.owner !== 'all', prefs.locked !== 'all', prefs.maxed, prefs.recycle].filter(Boolean).length
   const pages = Math.max(1, Math.ceil(rows.length / PAGE))
   const cur = Math.min(page, pages - 1)
   const shown = rows.slice(cur * PAGE, cur * PAGE + PAGE)
@@ -198,14 +228,69 @@ export function DiscsPage() {
   const better = basePot ? rows.filter((d) => d.id !== baseline!.id && (pots.get(d.id)?.now ?? 0) > basePot.now + 0.005).length : 0
   const agentName = AGENT_BY_KEY[agentKey]?.name ?? agentKey
 
+  const toggleCheck = (id: string) => {
+    setChecked((prev) => {
+      const next = new Set(prev)
+      if (next.has(id)) next.delete(id)
+      else next.add(id)
+      return next
+    })
+  }
+  const allShownChecked = shown.length > 0 && shown.every((d) => checked.has(d.id))
+  const toggleAllShown = () => {
+    setChecked((prev) => {
+      const next = new Set(prev)
+      if (allShownChecked) {
+        for (const d of shown) next.delete(d.id)
+      } else {
+        for (const d of shown) next.add(d.id)
+      }
+      return next
+    })
+  }
+  const bulkLock = (lockVal: boolean) => {
+    const ids = new Set(checked)
+    if (!ids.size) return
+    const prevDiscs = discs
+    setDiscs(discs.map((d) => (ids.has(d.id) ? { ...d, lock: lockVal } : d)))
+    setChecked(new Set())
+    toast('ok', `${ids.size} ${ids.size === 1 ? 'disco' : 'discos'} ${lockVal ? 'travados' : 'destravados'}.`, {
+      label: 'Desfazer',
+      run: () => setDiscs(prevDiscs),
+    })
+  }
+  const bulkDelete = () => {
+    const ids = new Set(checked)
+    if (!ids.size) return
+    const prevDiscs = discs
+    setDiscs(discs.filter((d) => !ids.has(d.id)))
+    if (selected && ids.has(selected)) setSelected(null)
+    setChecked(new Set())
+    toast('ok', `${ids.size} ${ids.size === 1 ? 'disco excluído' : 'discos excluídos'}.`, {
+      label: 'Desfazer',
+      run: () => setDiscs(prevDiscs),
+    })
+  }
+
   if (!discs.length) {
     return (
       <div className="discs-empty">
         <div className="empty">
           <h2>Nenhum disco ainda</h2>
-          <p>Traga o seu inventário para ver todos os discos numa tabela, com o potencial de cada um para o agente que você escolher.</p>
+          <p>Traga o seu inventário para ver todos os discos numa tabela, com o potencial de cada um para o agente que você escolher, ou cadastre discos manualmente.</p>
+          <button type="button" className="btn primary small" onClick={() => setEditor({ open: true, disc: null })}>
+            + Novo disco
+          </button>
         </div>
         <Inventory />
+        <DiscEditor
+          open={editor.open}
+          disc={editor.disc}
+          defaultSlot={(prefs.slot || '4') as DiscSlot}
+          defaultAgent={agentKey}
+          onClose={() => setEditor({ open: false, disc: null })}
+          onSaved={(saved) => setSelected(saved.id)}
+        />
       </div>
     )
   }
@@ -226,6 +311,9 @@ export function DiscsPage() {
           <AgentIcon agentKey={agentKey} size={40} decorative />
           <AgentPicker label="Potencial para" value={agentKey} onChange={(k) => k && update({ agent: k })} highlight={new Set(roster)} />
         </div>
+        <button type="button" className="btn primary small dnew-btn" onClick={() => setEditor({ open: true, disc: null })}>
+          + Novo disco
+        </button>
         <button type="button" className="btn small dmore" aria-expanded={moreFilters} onClick={() => setMoreFilters((v) => !v)}>
           {moreFilters ? 'Menos filtros' : `Mais filtros${activeFilters ? ` (${activeFilters})` : ''}`}
         </button>
@@ -243,11 +331,11 @@ export function DiscsPage() {
         <div className="field">
           <span>Slot</span>
           <div className="segmented dslots" role="group" aria-label="Slot">
-            <button aria-pressed={!prefs.slot} onClick={() => update({ slot: '', main: '' })}>
+            <button type="button" aria-pressed={!prefs.slot} onClick={() => update({ slot: '', main: '' })}>
               Todos
             </button>
             {DISC_SLOTS.map((s) => (
-              <button key={s} aria-pressed={prefs.slot === s} onClick={() => update({ slot: s, main: prefs.main && SLOT_MAIN_KEYS[s].includes(prefs.main as DiscMainKey) ? prefs.main : '' })}>
+              <button type="button" key={s} aria-pressed={prefs.slot === s} onClick={() => update({ slot: s, main: prefs.main && SLOT_MAIN_KEYS[s].includes(prefs.main as DiscMainKey) ? prefs.main : '' })}>
                 {s}
               </button>
             ))}
@@ -274,7 +362,7 @@ export function DiscsPage() {
                 ['equipped', 'Equipados'],
               ] as const
             ).map(([k, l]) => (
-              <button key={k} aria-pressed={prefs.owner === k} onClick={() => update({ owner: k })}>
+              <button type="button" key={k} aria-pressed={prefs.owner === k} onClick={() => update({ owner: k })}>
                 {l}
               </button>
             ))}
@@ -290,7 +378,7 @@ export function DiscsPage() {
                 ['unlocked', 'Soltos'],
               ] as const
             ).map(([k, l]) => (
-              <button key={k} aria-pressed={prefs.locked === k} onClick={() => update({ locked: k })}>
+              <button type="button" key={k} aria-pressed={prefs.locked === k} onClick={() => update({ locked: k })}>
                 {l}
               </button>
             ))}
@@ -298,12 +386,16 @@ export function DiscsPage() {
         </div>
         <div className="dfilters-checks dsec">
           <label className="check" title="Esconde discos 4, 5 e 6 com main fora das recomendadas para o agente">
-            <input type="checkbox" checked={prefs.guide} onChange={(e) => update({ guide: e.target.checked })} />
+            <input type="checkbox" checked={prefs.guide} disabled={prefs.recycle} onChange={(e) => update({ guide: e.target.checked })} />
             <span>Só mains do guia</span>
           </label>
           <label className="check">
             <input type="checkbox" checked={prefs.maxed} onChange={(e) => update({ maxed: e.target.checked })} />
             <span>Só nível máximo</span>
+          </label>
+          <label className="check dcheck-recycle" title="Mostra só discos livres e destravados com main fora do guia ou potencial máximo abaixo de 50% para o agente">
+            <input type="checkbox" checked={prefs.recycle} onChange={(e) => update({ recycle: e.target.checked })} />
+            <span>Para reciclar{weights ? ` (${fmtInt(recycleCount)})` : ''}</span>
           </label>
         </div>
         <label className="field dsort-mobile dsec">
@@ -358,7 +450,11 @@ export function DiscsPage() {
       <div className="dsummary" aria-live="polite">
         <span>
           <b>{fmtInt(rows.length)}</b> de {fmtInt(discs.length)} discos
-          {prefs.guide && hiddenByGuide > 0 && <small className="muted"> ({fmtInt(hiddenByGuide)} com main fora do guia escondidos)</small>}
+          {prefs.recycle ? (
+            <small className="muted"> (livres e destravados com main fora do guia ou teto &lt; 50%)</small>
+          ) : (
+            prefs.guide && hiddenByGuide > 0 && <small className="muted"> ({fmtInt(hiddenByGuide)} com main fora do guia escondidos)</small>
+          )}
         </span>
         {weights ? (
           <span>
@@ -381,11 +477,41 @@ export function DiscsPage() {
         )}
       </div>
 
+      {checked.size > 0 && (
+        <div className="dbulk-bar" role="region" aria-label="Ações em lote nos discos selecionados">
+          <span>
+            <b>{fmtInt(checked.size)}</b> {checked.size === 1 ? 'disco selecionado' : 'discos selecionados'}
+          </span>
+          <div className="dbulk-actions">
+            <button type="button" className="btn small" onClick={() => bulkLock(true)}>
+              Travar
+            </button>
+            <button type="button" className="btn small" onClick={() => bulkLock(false)}>
+              Destravar
+            </button>
+            <button type="button" className="btn small danger" onClick={bulkDelete}>
+              Excluir ({fmtInt(checked.size)})
+            </button>
+            <button type="button" className="btn ghost small" onClick={() => setChecked(new Set())}>
+              Limpar
+            </button>
+          </div>
+        </div>
+      )}
+
       <div className={`dlayout${sel ? ' has-sel' : ''}`}>
         <div className="dtable-wrap">
           <table className="dtable">
             <thead>
               <tr>
+                <th scope="col" className="c-check">
+                  <input
+                    type="checkbox"
+                    aria-label={allShownChecked ? 'Desmarcar discos desta página' : 'Selecionar discos desta página'}
+                    checked={allShownChecked}
+                    onChange={toggleAllShown}
+                  />
+                </th>
                 {th('owner', 'Em', 'c-owner', 'Agente que está com o disco')}
                 {th('set', 'Disco', 'c-disc')}
                 {th('level', 'Nível', 'c-lvl')}
@@ -415,12 +541,12 @@ export function DiscsPage() {
               {shown.map((d) => {
                 const p = pots.get(d.id)
                 const owner = d.location && AGENT_BY_KEY[d.location] ? d.location : null
+                const isChecked = checked.has(d.id)
                 return (
                   <tr
                     key={d.id}
-                    className={selected === d.id ? 'sel' : undefined}
+                    className={`${selected === d.id ? 'sel' : ''}${isChecked ? ' bulk-on' : ''}`.trim() || undefined}
                     tabIndex={0}
-                    aria-selected={selected === d.id}
                     onClick={() => setSelected(selected === d.id ? null : d.id)}
                     onKeyDown={(e) => {
                       if (e.key === 'Enter' || e.key === ' ') {
@@ -429,6 +555,14 @@ export function DiscsPage() {
                       }
                     }}
                   >
+                    <td className="c-check" onClick={(e) => e.stopPropagation()}>
+                      <input
+                        type="checkbox"
+                        aria-label={`Selecionar ${SET_BY_KEY[d.setKey]?.name ?? d.setKey} slot ${d.slotKey}`}
+                        checked={isChecked}
+                        onChange={() => toggleCheck(d.id)}
+                      />
+                    </td>
                     <td className="c-owner">{owner ? <AgentIcon agentKey={owner} size={28} /> : <span className="muted">—</span>}</td>
                     <td className="c-disc">
                       <span className="dset">
@@ -526,13 +660,13 @@ export function DiscsPage() {
           </table>
           {pages > 1 && (
             <nav className="dpager" aria-label="Páginas">
-              <button className="btn small" disabled={cur === 0} onClick={() => setPage(cur - 1)}>
+              <button type="button" className="btn small" disabled={cur === 0} onClick={() => setPage(cur - 1)}>
                 ‹ Anterior
               </button>
               <span>
                 {fmtInt(cur * PAGE + 1)}–{fmtInt(Math.min(rows.length, (cur + 1) * PAGE))} de {fmtInt(rows.length)}
               </span>
-              <button className="btn small" disabled={cur >= pages - 1} onClick={() => setPage(cur + 1)}>
+              <button type="button" className="btn small" disabled={cur >= pages - 1} onClick={() => setPage(cur + 1)}>
                 Próxima ›
               </button>
             </nav>
@@ -545,6 +679,7 @@ export function DiscsPage() {
             agentKey={agentKey}
             candidates={[...new Set([agentKey, ...roster])]}
             onClose={() => setSelected(null)}
+            onEdit={() => setEditor({ open: true, disc: sel })}
             onOpen={(k) => {
               setAgent(k)
               setView('builds')
@@ -552,13 +687,38 @@ export function DiscsPage() {
           />
         )}
       </div>
+      <DiscEditor
+        open={editor.open}
+        disc={editor.disc}
+        defaultSlot={(prefs.slot || '4') as DiscSlot}
+        defaultAgent={''}
+        onClose={() => setEditor({ open: false, disc: null })}
+        onSaved={(saved) => setSelected(saved.id)}
+      />
     </div>
   )
 }
 
 /** Disco escolhido e quem aproveita ele: o potencial para cada agente com discos (e o agente do filtro). */
-function DiscInsight({ disc, agentKey, candidates, onClose, onOpen }: { disc: Disc; agentKey: string; candidates: string[]; onClose: () => void; onOpen: (k: string) => void }) {
+function DiscInsight({
+  disc,
+  agentKey,
+  candidates,
+  onClose,
+  onEdit,
+  onOpen,
+}: {
+  disc: Disc
+  agentKey: string
+  candidates: string[]
+  onClose: () => void
+  onEdit: () => void
+  onOpen: (k: string) => void
+}) {
   const state = useStore()
+  const toggleLockDisc = useStore((s) => s.toggleLockDisc)
+  const unequipDisc = useStore((s) => s.unequipDisc)
+  const deleteDisc = useStore((s) => s.deleteDisc)
   const [, bump] = useReducer((x: number) => x + 1, 0)
   const ready = candidates.map((k) => ({ k, w: peekWeights(state, k) }))
   const missing = ready.find((r) => !r.w)?.k
@@ -575,6 +735,26 @@ function DiscInsight({ disc, agentKey, candidates, onClose, onOpen }: { disc: Di
     .map((r) => ({ k: r.k, p: discPotential(disc, r.w) }))
     .sort((a, b) => b.p.now - a.p.now)
   const w = peekWeights(state, agentKey)
+
+  const handleUnequip = () => {
+    const prevOwner = disc.location
+    unequipDisc(disc.id)
+    toast('ok', `Disco ${disc.slotKey} desequipado.`, {
+      label: 'Desfazer',
+      run: () => useStore.getState().equipDiscs(prevOwner, [disc.id]),
+    })
+  }
+
+  const handleDelete = () => {
+    const snapshot = { ...disc, substats: disc.substats.map((s) => ({ ...s })) }
+    deleteDisc(disc.id)
+    onClose()
+    toast('ok', `Disco ${snapshot.slotKey} excluído.`, {
+      label: 'Desfazer',
+      run: () => useStore.getState().addDisc(snapshot),
+    })
+  }
+
   return (
     <aside className="dinsight" aria-label="Disco escolhido">
       <div className="dinsight-head">
@@ -589,6 +769,30 @@ function DiscInsight({ disc, agentKey, candidates, onClose, onOpen }: { disc: Di
           Equipar em {AGENT_BY_KEY[agentKey]?.name ?? agentKey}
         </button>
       )}
+      <div className="dinsight-actions">
+        <button type="button" className="btn small" onClick={onEdit}>
+          Editar
+        </button>
+        <button
+          type="button"
+          className="btn small"
+          aria-pressed={!!disc.lock}
+          onClick={() => {
+            toggleLockDisc(disc.id)
+            toast('ok', disc.lock ? `Disco ${disc.slotKey} destravado.` : `Disco ${disc.slotKey} travado.`)
+          }}
+        >
+          {disc.lock ? 'Destravar' : 'Travar'}
+        </button>
+        {disc.location && (
+          <button type="button" className="btn small" onClick={handleUnequip}>
+            Desequipar
+          </button>
+        )}
+        <button type="button" className="btn ghost danger small" onClick={handleDelete}>
+          Excluir
+        </button>
+      </div>
       <p className="hint">
         Main {MAIN_LABELS[disc.mainStatKey]} {fmtVal(disc.mainStatKey, mainStatValue(disc.rarity, disc.mainStatKey, disc.level))}. Substats em verde-limão contam para{' '}
         {AGENT_BY_KEY[agentKey]?.name ?? agentKey}.

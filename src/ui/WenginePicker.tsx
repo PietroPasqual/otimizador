@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useRef, useState } from 'react'
+import { useEffect, useId, useMemo, useRef, useState } from 'react'
 import { signatureWengine, wengineImage } from '../games/zzz/assets'
 import { SPECIALTY_LABELS, WENGINE_BY_KEY, WENGINES } from '../games/zzz/data'
 import { prydwenEntry } from '../games/zzz/prydwenScore'
@@ -21,6 +21,7 @@ export function WenginePicker({
   onChange: (key: string | null) => void
   label: string
 }) {
+  const titleId = useId()
   const dialogRef = useRef<HTMLDialogElement>(null)
   const searchRef = useRef<HTMLInputElement>(null)
   const [open, setOpen] = useState(false)
@@ -86,11 +87,11 @@ export function WenginePicker({
       </button>
       {offSpec && <small className="we-warn">De outra especialidade: só ATK base e stat secundário (a passiva não ativa).</small>}
 
-      <dialog ref={dialogRef} className="we-dialog" onClose={(e) => e.target === e.currentTarget && setOpen(false)} onClick={(e) => e.target === dialogRef.current && setOpen(false)}>
+      <dialog ref={dialogRef} className="we-dialog" aria-labelledby={titleId} onClose={(e) => e.target === e.currentTarget && setOpen(false)} onClick={(e) => e.target === dialogRef.current && setOpen(false)}>
         {open && (
           <div className="we-panel">
             <div className="we-head">
-              <h2>Selecione um W-Engine</h2>
+              <h2 id={titleId}>Selecione um W-Engine</h2>
               <button type="button" className="btn ghost small" onClick={() => setOpen(false)} aria-label="Fechar">
                 ✕
               </button>

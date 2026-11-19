@@ -16,9 +16,10 @@ function initials(name: string) {
 }
 
 function Art({ src, label, size, className, fallbackColor }: { src: string | null; label: string; size: number; className: string; fallbackColor?: string }) {
-  const [failed, setFailed] = useState(false)
+  const [failedSrc, setFailedSrc] = useState<string | null>(null)
+  const failed = !src || failedSrc === src
   const style = { width: size, height: size, ['--fb' as string]: fallbackColor }
-  if (!src || failed) {
+  if (failed) {
     return (
       <span className={`${className} art-fallback`} style={style} role="img" aria-label={label}>
         {initials(label)}
@@ -26,7 +27,7 @@ function Art({ src, label, size, className, fallbackColor }: { src: string | nul
     )
   }
   return (
-    <img className={className} src={src} alt={label} width={size} height={size} loading="lazy" decoding="async" style={style} onError={() => setFailed(true)} />
+    <img className={className} src={src} alt={label} width={size} height={size} loading="lazy" decoding="async" style={style} onError={() => setFailedSrc(src)} />
   )
 }
 

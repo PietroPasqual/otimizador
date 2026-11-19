@@ -494,7 +494,7 @@ export function teamValueByCarry(state: AppState, agentKey: string, discs: Disc[
  * Avaliador rápido do `player` de Valor no time para o comparador de W-Engines: instancia o cenário do atacante uma única vez
  * e troca apenas o W-Engine/refino do agente nos mesmos discos equipados (sem rodar `benchmarkReference` para cada arma).
  */
-export function prepareWengineTeamValue(state: AppState, agentKey: string, discs: Disc[]): ((wengineKey: string, refine: number) => number | null) | null {
+export function prepareWengineTeamValue(state: AppState, agentKey: string, discs: Disc[]): ((wengineKey: string | null, refine: number) => number | null) | null {
   const agent = AGENT_BY_KEY[agentKey]
   if (!agent || !TEAM_VALUE_SPECIALTIES.includes(agent.specialty) || !discs.length) return null
   const mates = carryAndOther(state, agentKey)
@@ -528,9 +528,9 @@ export function prepareWengineTeamValue(state: AppState, agentKey: string, discs
   const fin = new Float64Array(FINAL_COUNT)
   const rupture = agent.specialty === 'rupture'
 
-  return (wengineKey: string, refine: number) => {
+  return (wengineKey: string | null, refine: number) => {
     const prog = accountProgress(mindscape, refine)
-    const we = WENGINE_BY_KEY[wengineKey] ?? null
+    const we = wengineKey ? (WENGINE_BY_KEY[wengineKey] ?? null) : null
     const { base, constants } = agentBase(agent, we, prog)
     const kit = resolveKit(agentKey, wengineKey, prog, kitOpts)
     const full = Float64Array.from(constants, (c, i) => c + (kit.buffs[STAT_KEYS[i]] ?? 0) + discDelta[i])

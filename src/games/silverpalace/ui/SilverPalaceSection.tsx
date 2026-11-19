@@ -1,12 +1,21 @@
-import { type CSSProperties, type ReactNode, useEffect, useMemo, useState } from 'react'
+import { type CSSProperties, type MouseEvent, type ReactNode, useEffect, useMemo, useState } from 'react'
 import { SILVER_PALACE_LAUNCH } from '../../../hub/games'
+import { openGlobalSearch } from '../../../hub/GlobalSearch'
 import { countdown, daysUntil, longDate } from '../../../hub/launch'
 import { href } from '../../../hub/route'
+import { focusMainContent, normSearch, scrollToTop, takePrefillSearch } from '../../../hub/text'
 import { CHARACTER_BY_SLUG, CHARACTERS, type GearPick, type SpCharacter } from '../characters'
 import { EPIPHANIES, type GearInfo, IMPLEMENTS } from '../gear'
 import { GUIDE_BY_SLUG, GUIDES, type Guide } from '../guides'
 import { CHARACTER_LINKS, type ExternalLink, ROSTER_LINKS } from '../links'
 import { type Attribute, ATTRIBUTES, type CombatStyle, IDENTITIES, SKILL_KINDS, SOURCE, STYLES } from '../meta'
+import {
+  analyzeSilverPalaceTeam,
+  REACTOR_POWER_CAP,
+  reactorPowerCost,
+  type ReactorSlotCount,
+  suggestReactorSplit,
+} from '../teamAnalyzer'
 import './silverpalace.css'
 
 /*
@@ -22,11 +31,12 @@ const BASE = import.meta.env?.BASE_URL ?? '/'
 const avatarOf = (slug: string) => `${BASE}silverpalace/avatars/${slug}.webp`
 const artOf = (slug: string) => `${BASE}silverpalace/art/${slug}.webp`
 
-type Tab = 'inicio' | 'personagens' | 'guias'
+type Tab = 'inicio' | 'personagens' | 'times' | 'guias'
 
 const TABS: { id: Tab; label: string; to: string }[] = [
   { id: 'inicio', label: 'Visão geral', to: href(GAME) },
   { id: 'personagens', label: 'Personagens', to: href(GAME, 'personagens') },
+  { id: 'times', label: 'Times', to: href(GAME, 'times') },
   { id: 'guias', label: 'Guias', to: href(GAME, 'guias') },
 ]
 
@@ -36,8 +46,9 @@ const ROMAN = ['I', 'II', 'III', 'IV', 'V', 'VI', 'VII', 'VIII', 'IX', 'X']
 
 /** 5★ primeiro, depois em ordem alfabética (sem as aspas de "Cinderella") */
 const byRarityName = (a: SpCharacter, b: SpCharacter) => b.rarity - a.rarity || plainName(a).localeCompare(plainName(b))
+const ORDERED_CHARACTERS = [...CHARACTERS].sort(byRarityName)
 
-/** Silver Palace: visão geral, personagens e guias. `path` é o que vem depois de `#/silver-palace/`. */
+/** Silver Palace: visão geral, personagens, planejador de times e guias. `path` é o que vem depois de `#/silver-palace/`. */
 export default function SilverPalaceSection({ path }: { path: string[] }) {
   const [first, second] = path
   let tab: Tab = 'inicio'
@@ -52,6 +63,10 @@ export default function SilverPalaceSection({ path }: { path: string[] }) {
     tab = 'personagens'
     title = `${plainName(CHARACTER_BY_SLUG[second])} · Silver Palace`
     page = <CharacterPage key={second} c={CHARACTER_BY_SLUG[second]} />
+  } else if (first === 'times' && !second) {
+    tab = 'times'
+    title = 'Times e Reator · Silver Palace'
+    page = <TeamPlanner />
   } else if (first === 'guias' && !second) {
     tab = 'guias'
     title = 'Guias · Silver Palace'
@@ -80,6 +95,16 @@ export default function SilverPalaceSection({ path }: { path: string[] }) {
 
   return (
     <div className="pal">
+      <a
+        className="hub-skip-link"
+        href="#pal-main"
+        onClick={(e) => {
+          e.preventDefault()
+          focusMainContent('pal-main')
+        }}
+      >
+        Pular para o conteúdo
+      </a>
       <LaunchStrip />
       {/* brasão: o nome no centro e o menu dividido dos dois lados, simétrico como a fachada de um palácio */}
       <header className="pal-top">
@@ -107,6 +132,11 @@ export default function SilverPalaceSection({ path }: { path: string[] }) {
               </li>
             ))}
             <li>
+              <button type="button" className="pal-search-btn" onClick={openGlobalSearch} aria-label="Buscar no Helper (Ctrl+K)">
+                ⌕ Buscar
+              </button>
+            </li>
+            <li>
               <a className="pal-back" href="#/">
                 Todos os jogos
               </a>
@@ -114,7 +144,9 @@ export default function SilverPalaceSection({ path }: { path: string[] }) {
           </ul>
         </nav>
       </header>
-      <main className="pal-main">{page}</main>
+      <main className="pal-main" id="pal-main" tabIndex={-1}>
+        {page}
+      </main>
       <footer className="pal-foot">
         <p>
           Dados do beta fechado "Dichotomy" (2026), resumidos e traduzidos do{' '}
@@ -290,6 +322,9 @@ function Overview() {
             <a className="pal-btn primary" href={href(GAME, 'personagens')}>
               Ver os personagens
             </a>
+            <a className="pal-btn" href={href(GAME, 'times')}>
+              Planejar time e Reator
+            </a>
             <a className="pal-btn" href={href(GAME, 'guias', 'visao-geral')}>
               Começar pelo básico
             </a>
@@ -384,14 +419,14 @@ function CharacterList() {
     }
   }, [f])
   const list = useMemo(() => {
-    const q = f.q.trim().toLowerCase()
+    const q = normSearch(f.q)
     return CHARACTERS.filter(
       (c) =>
         (!f.attr || c.attribute === f.attr) &&
         (!f.style || c.style === f.style) &&
         (!f.identity || c.identity === f.identity) &&
         (!f.rarity || c.rarity === f.rarity) &&
-        (!q || `${c.name} ${c.epithet} ${c.faction} ${c.weapon}`.toLowerCase().includes(q)),
+        (!q || normSearch(`${c.name} ${c.epithet} ${c.faction} ${c.weapon} ${c.attribute} ${STYLES[c.style].label}`).includes(q)),
     ).sort(byRarityName)
   }, [f])
   const attrs = (Object.keys(ATTRIBUTES) as Attribute[]).filter((a) => CHARACTERS.some((c) => c.attribute === a))
@@ -442,6 +477,11 @@ function CharacterList() {
       </div>
       <p className="pal-count" aria-live="polite">
         {list.length} {list.length === 1 ? 'personagem' : 'personagens'}
+        {(f.attr || f.style || f.identity || f.rarity || f.q.trim()) && (
+          <button type="button" className="pal-clear-btn" onClick={() => setF(EMPTY_FILTER)}>
+            Limpar filtros
+          </button>
+        )}
       </p>
       {list.length ? (
         <ul className="pal-cards">
@@ -505,9 +545,9 @@ function FilterRow<T extends string | number>({ label, value, options, onChange 
 /* ------------------------------------------------------------------ ficha do personagem */
 
 function CharacterPage({ c }: { c: SpCharacter }) {
-  const idx = CHARACTERS.indexOf(c)
-  const prev = CHARACTERS[(idx - 1 + CHARACTERS.length) % CHARACTERS.length]
-  const next = CHARACTERS[(idx + 1) % CHARACTERS.length]
+  const idx = ORDERED_CHARACTERS.indexOf(c)
+  const prev = ORDERED_CHARACTERS[(idx - 1 + ORDERED_CHARACTERS.length) % ORDERED_CHARACTERS.length]
+  const next = ORDERED_CHARACTERS[(idx + 1) % ORDERED_CHARACTERS.length]
   const twin = c.sameKitAs ? CHARACTER_BY_SLUG[c.sameKitAs] : CHARACTERS.find((o) => o.sameKitAs === c.slug)
   return (
     <article className="pal-char" style={attrStyle(c.attribute)}>
@@ -777,9 +817,431 @@ function GuideList() {
   )
 }
 
+function jumpToPal(e: MouseEvent, id: string) {
+  const el = document.getElementById(id)
+  if (!el) return
+  e.preventDefault()
+  el.scrollIntoView({ behavior: window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth', block: 'start' })
+}
+
+const SP_USERS_BY_GEAR = (() => {
+  const map = new Map<string, SpCharacter[]>()
+  for (const ch of ORDERED_CHARACTERS) {
+    const names = new Set<string>([...ch.implementsPicks.map((p) => p.name), ...ch.epiphanyPicks.map((p) => p.name)])
+    for (const n of names) {
+      const arr = map.get(n) ?? []
+      arr.push(ch)
+      map.set(n, arr)
+    }
+  }
+  return map
+})()
+
+interface SpCatalogEntry {
+  name: string
+  kind: 'implement' | 'epiphany'
+  info: GearInfo
+}
+
+const SP_GEAR_CATALOG: SpCatalogEntry[] = [
+  ...Object.entries(IMPLEMENTS).map(([name, info]) => ({ name, kind: 'implement' as const, info })),
+  ...Object.entries(EPIPHANIES).map(([name, info]) => ({ name, kind: 'epiphany' as const, info })),
+]
+
+function GearCatalog() {
+  const [kind, setKind] = useState<'all' | 'implement' | 'epiphany'>('all')
+  const [q, setQ] = useState(() => takePrefillSearch('#/silver-palace/guias/equipamentos') ?? '')
+  const list = useMemo(() => {
+    const term = normSearch(q)
+    return SP_GEAR_CATALOG.filter((item) => {
+      if (kind !== 'all' && item.kind !== kind) return false
+      if (!term) return true
+      const users = SP_USERS_BY_GEAR.get(item.name) ?? []
+      const hay = normSearch(`${item.name} ${item.info.main} ${item.info.effect}`)
+      return hay.includes(term) || users.some((u) => normSearch(plainName(u)).includes(term))
+    })
+  }, [kind, q])
+
+  return (
+    <section id="pal-sec-catalog" className="pal-block pal-gcat" aria-labelledby="pal-gcat-title">
+      <h2 id="pal-gcat-title" className="pal-h2">
+        Catálogo completo de Implementos ({Object.keys(IMPLEMENTS).length}) e Epifanias ({Object.keys(EPIPHANIES).length})
+      </h2>
+      <p>Filtre por tipo, efeito ou pelo nome de um personagem para ver quais conjuntos e Epifanias combinam com o seu elenco.</p>
+      <div className="pal-gcat-bar" role="group" aria-label="Filtrar equipamentos de Silver Palace">
+        <div className="pal-gcat-tabs" role="group" aria-label="Categoria">
+          {(
+            [
+              ['all', `Todos (${SP_GEAR_CATALOG.length})`],
+              ['implement', `Implementos (${Object.keys(IMPLEMENTS).length})`],
+              ['epiphany', `Epifanias (${Object.keys(EPIPHANIES).length})`],
+            ] as const
+          ).map(([id, label]) => (
+            <button key={id} type="button" aria-pressed={kind === id} onClick={() => setKind(id)}>
+              {label}
+            </button>
+          ))}
+        </div>
+        <input
+          className="pal-search"
+          type="search"
+          placeholder="Buscar nome, stat, efeito ou personagem…"
+          value={q}
+          onChange={(e) => setQ(e.target.value)}
+          aria-label="Buscar Implementos e Epifanias"
+        />
+        {(kind !== 'all' || q.trim()) && (
+          <button
+            type="button"
+            className="pal-clear-btn"
+            onClick={() => {
+              setKind('all')
+              setQ('')
+            }}
+          >
+            Limpar
+          </button>
+        )}
+      </div>
+      {list.length ? (
+        <ul className="pal-gcat-grid">
+          {list.map((item) => {
+            const users = SP_USERS_BY_GEAR.get(item.name) ?? []
+            return (
+              <li key={`${item.kind}:${item.name}`} className="pal-gcat-card">
+                <div className="pal-gcat-head">
+                  <b>{item.name}</b>
+                  <span className="pal-gcat-kind">{item.kind === 'implement' ? 'Implemento 4p' : `Epifania${item.info.level ? ` · nv. ${item.info.level}` : ''}`}</span>
+                </div>
+                <p className="pal-gcat-main">{item.info.main}</p>
+                <p className="pal-gcat-eff">{item.info.effect}</p>
+                {users.length > 0 && (
+                  <div className="pal-gcat-who">
+                    <span>Usado por:</span>
+                    {users.map((u) => (
+                      <a key={u.slug} href={href(GAME, 'personagens', u.slug)}>
+                        {u.name}
+                      </a>
+                    ))}
+                  </div>
+                )}
+              </li>
+            )
+          })}
+        </ul>
+      ) : (
+        <p className="pal-empty">Nenhum Implemento ou Epifania encontrado para esse filtro.</p>
+      )}
+    </section>
+  )
+}
+
+/* ------------------------------------------------------------------ planejador de times e Reator */
+
+const SP_TEAM_PRESETS: { label: string; slots: (string | null)[]; reactors: ReactorSlotCount[] }[] = [
+  { label: 'Núcleo Glacies (Bentham)', slots: ['bentham', 'argos', 'gratia', 'gucia'], reactors: [3, 3, 0, 0] },
+  { label: 'Núcleo Ignis ("Cinderella")', slots: ['cinderella', 'red-rose', 'alf', 'firtho'], reactors: [3, 3, 0, 0] },
+  { label: 'Núcleo Fulmen (Rex)', slots: ['rex', 'grimm', 'lorin', 'gucia'], reactors: [3, 0, 0, 3] },
+  { label: 'Núcleo Gravitas (Hugin)', slots: ['hugin', 'captain-kaboom', 'argos', 'gratia'], reactors: [3, 0, 3, 0] },
+]
+
+const SP_PLANNER_KEY = 'sp:team-planner'
+
+function loadSpPlanner(): { slots: (string | null)[]; reactors: ReactorSlotCount[] } {
+  try {
+    const raw = sessionStorage.getItem(SP_PLANNER_KEY)
+    if (raw) {
+      const parsed = JSON.parse(raw) as { slots?: unknown; reactors?: unknown }
+      if (Array.isArray(parsed.slots) && parsed.slots.length === 4 && Array.isArray(parsed.reactors) && parsed.reactors.length === 4) {
+        return {
+          slots: parsed.slots.map((s) => (typeof s === 'string' && CHARACTER_BY_SLUG[s] ? s : null)),
+          reactors: parsed.reactors.map((n) => (n === 1 || n === 2 || n === 3 ? n : 0) as ReactorSlotCount),
+        }
+      }
+    }
+  } catch {
+    /* usa preset padrão */
+  }
+  return { slots: [...SP_TEAM_PRESETS[0].slots], reactors: [...SP_TEAM_PRESETS[0].reactors] }
+}
+
+function TeamPlanner() {
+  const initial = useMemo(() => loadSpPlanner(), [])
+  const [slots, setSlots] = useState<(string | null)[]>(initial.slots)
+  const [reactors, setReactors] = useState<ReactorSlotCount[]>(initial.reactors)
+
+  useEffect(() => {
+    try {
+      sessionStorage.setItem(SP_PLANNER_KEY, JSON.stringify({ slots, reactors }))
+    } catch {
+      /* sem armazenamento */
+    }
+  }, [slots, reactors])
+
+  const analysis = useMemo(() => analyzeSilverPalaceTeam(slots, reactors), [slots, reactors])
+  const chosenSet = useMemo(() => new Set(slots.filter((s): s is string => Boolean(s))), [slots])
+
+  const setSlot = (idx: number, slug: string) => {
+    const nextSlots = [...slots]
+    const nextReactors = [...reactors]
+    if (!slug) {
+      nextSlots[idx] = null
+      nextReactors[idx] = 0
+      setSlots(nextSlots)
+      setReactors(nextReactors)
+      return
+    }
+    const dup = nextSlots.findIndex((s, i) => i !== idx && s === slug)
+    if (dup >= 0) {
+      const prevSlug = nextSlots[idx]
+      const prevR = nextReactors[idx]
+      nextSlots[dup] = prevSlug
+      nextReactors[dup] = prevR
+      nextSlots[idx] = slug
+      nextReactors[idx] = reactors[dup]
+    } else {
+      nextSlots[idx] = slug
+    }
+    setSlots(nextSlots)
+    setReactors(nextReactors)
+  }
+
+  const setReactor = (idx: number, count: ReactorSlotCount) => {
+    const next = [...reactors]
+    next[idx] = count
+    setReactors(next)
+  }
+
+  const reactorPct = Math.min(100, Math.round((analysis.reactorTotal / REACTOR_POWER_CAP) * 100))
+
+  return (
+    <>
+      <header className="pal-pagehead">
+        <EchoTitle text="Times e Reator" />
+        <p className="pal-lead">
+          Planeje seu quarteto de Silvernia: teste alinhamento de Atributo de Reator, sinergias e conflitos entre personagens e distribua o limite de {REACTOR_POWER_CAP} pontos
+          de Poder do Reator (1 + 2 + 4 = 7 por Reator completo).
+        </p>
+      </header>
+      <BetaNote />
+
+      <div className="pal-presets" role="group" aria-label="Núcleos prontos">
+        <span className="pal-presets-label">Núcleos do beta:</span>
+        {SP_TEAM_PRESETS.map((p) => (
+          <button
+            key={p.label}
+            type="button"
+            className="pal-preset-btn"
+            onClick={() => {
+              setSlots([...p.slots])
+              setReactors([...p.reactors])
+            }}
+          >
+            {p.label}
+          </button>
+        ))}
+        <button
+          type="button"
+          className="pal-preset-btn accent"
+          onClick={() => setReactors(suggestReactorSplit(slots))}
+          title="Distribui automaticamente os 14 pontos priorizando DPS e buffer de kit base"
+        >
+          Auto-distribuir Reator (14 pts)
+        </button>
+        <button
+          type="button"
+          className="pal-clear-btn"
+          style={{ marginLeft: 0 }}
+          onClick={() => {
+            setSlots([null, null, null, null])
+            setReactors([0, 0, 0, 0])
+          }}
+        >
+          Limpar
+        </button>
+      </div>
+
+      <section className={`pal-reactor-bar${analysis.reactorOver ? ' is-over' : ''}`} aria-label="Orçamento de Poder do Reator">
+        <div className="pal-reactor-top">
+          <div>
+            <b>Orçamento de Poder do Reator</b>
+            <small>1º Catalisador = 1 pt · 2º = +2 pts (3) · 3º = +4 pts (7) · Limite do time: {REACTOR_POWER_CAP} pts</small>
+          </div>
+          <span className="pal-reactor-total">
+            <strong>{analysis.reactorTotal}</strong> / {REACTOR_POWER_CAP} pts
+            {analysis.reactorOver ? (
+              <em> ({Math.abs(analysis.reactorRemaining)} acima do limite!)</em>
+            ) : (
+              <em> ({analysis.reactorRemaining} livre{analysis.reactorRemaining === 1 ? '' : 's'})</em>
+            )}
+          </span>
+        </div>
+        <div className="pal-reactor-meter" aria-hidden>
+          <i style={{ width: `${reactorPct}%` }} />
+        </div>
+      </section>
+
+      <div className="pal-tp-slots">
+        {[0, 1, 2, 3].map((idx) => {
+          const slug = slots[idx]
+          const ch = slug ? CHARACTER_BY_SLUG[slug] : null
+          const catCount = ch ? reactors[idx] : 0
+          const cost = analysis.reactorCosts[idx]
+          return (
+            <div key={idx} className="pal-tp-slot" style={ch ? attrStyle(ch.attribute) : undefined}>
+              <div className="pal-tp-slot-head">
+                <span className="pal-tp-numeral">{ROMAN[idx]}</span>
+                {ch && (
+                  <button type="button" className="pal-tp-rm" onClick={() => setSlot(idx, '')} aria-label={`Remover ${plainName(ch)} do espaço ${idx + 1}`}>
+                    ✕
+                  </button>
+                )}
+              </div>
+
+              {ch ? (
+                <a className="pal-tp-char" href={href(GAME, 'personagens', ch.slug)}>
+                  <Avatar c={ch} size={52} />
+                  <span>
+                    <b>{ch.name}</b>
+                    <small className="pal-tp-meta">
+                      <AttrTag a={ch.attribute} /> · {STYLES[ch.style].label}
+                    </small>
+                  </span>
+                </a>
+              ) : (
+                <div className="pal-tp-empty">Espaço vazio</div>
+              )}
+
+              <select
+                className="pal-tp-select"
+                aria-label={`Personagem no espaço ${idx + 1}`}
+                value={slug ?? ''}
+                onChange={(e) => setSlot(idx, e.target.value)}
+              >
+                <option value="">Selecionar personagem…</option>
+                {ORDERED_CHARACTERS.map((c) => (
+                  <option key={c.slug} value={c.slug}>
+                    {c.name} ({c.rarity}★ · {c.attribute} · {STYLES[c.style].label}){chosenSet.has(c.slug) && c.slug !== slug ? ' · trocar' : ''}
+                  </option>
+                ))}
+              </select>
+
+              <div className="pal-tp-reactor" role="group" aria-label={`Catalisadores no Reator do espaço ${idx + 1}`}>
+                <span className="pal-tp-rlabel">
+                  Reator: <b>{cost} pt{cost === 1 ? '' : 's'}</b>
+                </span>
+                <div className="pal-tp-rbtns">
+                  {([0, 1, 2, 3] as ReactorSlotCount[]).map((n) => (
+                    <button
+                      key={n}
+                      type="button"
+                      disabled={!ch}
+                      aria-pressed={catCount === n}
+                      onClick={() => setReactor(idx, n)}
+                      title={`${n} Catalisador${n === 1 ? '' : 'es'} (${reactorPowerCost(n)} pt${reactorPowerCost(n) === 1 ? '' : 's'})`}
+                    >
+                      {n === 0 ? '0' : ROMAN[n - 1]}
+                    </button>
+                  ))}
+                </div>
+              </div>
+            </div>
+          )
+        })}
+      </div>
+
+      {analysis.members.length > 0 && (
+        <div className="pal-tp-report">
+          <section className="pal-tp-panel" aria-labelledby="pal-tp-diag">
+            <h2 id="pal-tp-diag" className="pal-h2">
+              Alinhamento e papéis
+            </h2>
+            <div className="pal-tp-attrs">
+              {analysis.attributeCounts.map(({ attribute, count }) => (
+                <span key={attribute} className="pal-tp-attr-pill" style={attrStyle(attribute)}>
+                  <AttrTag a={attribute} />
+                  <em>
+                    ×{count} · {ATTRIBUTES[attribute].effect}
+                  </em>
+                </span>
+              ))}
+            </div>
+            <ul className="pal-tp-checks">
+              {analysis.checks.map((c) => (
+                <li key={c.title} className={`is-${c.kind}`}>
+                  <b>{c.title}</b>
+                  <span>{c.detail}</span>
+                </li>
+              ))}
+            </ul>
+            {analysis.baseBuffers.length > 0 && (
+              <div className="pal-tp-buffers">
+                <h3>Buffs ativos na janela de 40 s (kit base)</h3>
+                <ul>
+                  {analysis.baseBuffers.map(({ char, buff }) => (
+                    <li key={char.slug}>
+                      <b>{char.name}:</b> {buff}
+                    </li>
+                  ))}
+                </ul>
+              </div>
+            )}
+          </section>
+
+          <section className="pal-tp-panel" aria-labelledby="pal-tp-syn">
+            <h2 id="pal-tp-syn" className="pal-h2">
+              Sinergias e conflitos do quarteto
+            </h2>
+            {analysis.synergies.length > 0 ? (
+              <ul className="pal-tp-pairs">
+                {analysis.synergies.map((s) => (
+                  <li key={`${s.from.slug}-${s.to.slug}`}>
+                    <b>
+                      {s.from.name} + {s.to.name}
+                    </b>
+                    <span>{s.why}</span>
+                  </li>
+                ))}
+              </ul>
+            ) : (
+              <p className="pal-tp-muted">Nenhuma sinergia direta catalogada entre os membros selecionados ainda.</p>
+            )}
+
+            {analysis.conflicts.length > 0 && (
+              <>
+                <h3 className="pal-tp-warn-h">Atenção: combinações com atrito</h3>
+                <ul className="pal-tp-pairs is-bad">
+                  {analysis.conflicts.map((c) => (
+                    <li key={`${c.from.slug}-${c.to.slug}`}>
+                      <b>
+                        {c.from.name} × {c.to.name}
+                      </b>
+                      <span>{c.why}</span>
+                    </li>
+                  ))}
+                </ul>
+              </>
+            )}
+          </section>
+        </div>
+      )}
+
+      <p className="pal-src">
+        Quer entender a janela de 40 segundos, os 6 equipamentos de mesmo Atributo de Reator e a matemática do limite de 14 pontos?{' '}
+        <a href={href(GAME, 'guias', 'montagem-de-time')}>Ler o guia completo de Montagem de time →</a>
+      </p>
+    </>
+  )
+}
+
 function GuidePage({ g }: { g: Guide }) {
   const idx = GUIDES.indexOf(g)
+  const prev = GUIDES[idx - 1]
   const next = GUIDES[idx + 1]
+  const tocItems = [
+    ...g.blocks.map((b, i) => (b.h ? { id: `pal-sec-${i}`, label: b.h } : null)).filter((x): x is { id: string; label: string } => Boolean(x)),
+    ...(g.slug === 'equipamentos' ? [{ id: 'pal-sec-catalog', label: 'Catálogo de Implementos e Epifanias' }] : []),
+  ]
   return (
     <article className="pal-guide">
       <nav className="pal-crumbs" aria-label="Caminho">
@@ -794,8 +1256,22 @@ function GuidePage({ g }: { g: Guide }) {
           {g.tag}, {g.minutes} min de leitura
         </p>
       </header>
+      {tocItems.length > 1 && (
+        <nav className="pal-toc" aria-label="Neste guia">
+          <p>Neste guia</p>
+          <ol>
+            {tocItems.map((it) => (
+              <li key={it.id}>
+                <a href={`#/silver-palace/guias/${g.slug}`} onClick={(e) => jumpToPal(e, it.id)}>
+                  {it.label}
+                </a>
+              </li>
+            ))}
+          </ol>
+        </nav>
+      )}
       {g.blocks.map((b, i) => (
-        <section key={b.h ?? i} className="pal-block">
+        <section key={b.h ?? i} id={`pal-sec-${i}`} className="pal-block">
           {b.h && <h2 className="pal-h2">{b.h}</h2>}
           {b.p?.map((t) => (
             <p key={t.slice(0, 40)}>{t}</p>
@@ -839,6 +1315,18 @@ function GuidePage({ g }: { g: Guide }) {
           )}
         </section>
       ))}
+      {g.slug === 'equipamentos' && <GearCatalog />}
+      {g.slug === 'montagem-de-time' && (
+        <p className="pal-aside">
+          Quer testar composições e simular o orçamento de 14 pontos do Reator?{' '}
+          <a href={href(GAME, 'times')}>Abrir o planejador interativo de Times e Reator →</a>
+        </p>
+      )}
+      <div style={{ margin: '20px 0 6px' }}>
+        <button type="button" className="pal-clear-btn" style={{ marginLeft: 0 }} onClick={scrollToTop}>
+          ↑ Voltar ao topo
+        </button>
+      </div>
       <p className="pal-src">
         Baseado em{' '}
         <a href={`${SOURCE.url}${g.source}`} target="_blank" rel="noreferrer">
@@ -847,12 +1335,21 @@ function GuidePage({ g }: { g: Guide }) {
         , resumido e traduzido.
       </p>
       <nav className="pal-pager" aria-label="Outros guias">
-        <a href={href(GAME, 'guias')}>
-          <span>
-            <small>Voltar</small>
-            <b>Todos os guias</b>
-          </span>
-        </a>
+        {prev ? (
+          <a href={href(GAME, 'guias', prev.slug)}>
+            <span>
+              <small>Guia anterior</small>
+              <b>{prev.title}</b>
+            </span>
+          </a>
+        ) : (
+          <a href={href(GAME, 'guias')}>
+            <span>
+              <small>Voltar</small>
+              <b>Todos os guias</b>
+            </span>
+          </a>
+        )}
         {next ? (
           <a href={href(GAME, 'guias', next.slug)}>
             <span>

@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useRef, useState } from 'react'
+import { useEffect, useId, useMemo, useRef, useState } from 'react'
 import { agentIcon } from '../games/zzz/assets'
 import { AGENT_BY_KEY, AGENTS, ATTRIBUTE_LABELS, SPECIALTY_LABELS } from '../games/zzz/data'
 import { ATTRIBUTES, type Attribute, SPECIALTIES, type Specialty } from '../games/zzz/types'
@@ -25,6 +25,7 @@ export function AgentPicker({
   /** Agentes para destacar (ex.: os que têm discos equipados). */
   highlight?: Set<string>
 }) {
+  const titleId = useId()
   const dialogRef = useRef<HTMLDialogElement>(null)
   const searchRef = useRef<HTMLInputElement>(null)
   const [open, setOpen] = useState(false)
@@ -78,11 +79,11 @@ export function AgentPicker({
         </span>
       </button>
 
-      <dialog ref={dialogRef} className="we-dialog" onClose={(e) => e.target === e.currentTarget && setOpen(false)} onClick={(e) => e.target === dialogRef.current && setOpen(false)}>
+      <dialog ref={dialogRef} className="we-dialog" aria-labelledby={titleId} onClose={(e) => e.target === e.currentTarget && setOpen(false)} onClick={(e) => e.target === dialogRef.current && setOpen(false)}>
         {open && (
           <div className="we-panel">
             <div className="we-head">
-              <h2>Selecione um agente</h2>
+              <h2 id={titleId}>Selecione um agente</h2>
               <button type="button" className="btn ghost small" onClick={() => setOpen(false)} aria-label="Fechar">
                 ✕
               </button>

@@ -1,6 +1,7 @@
 import { useEffect, useRef } from 'react'
 
 const KEYS: [string[], string][] = [
+  [['Ctrl', 'K'], 'Abre a busca global em qualquer página (ou /)'],
   [['?'], 'Abre esta lista de atalhos'],
   [['Ctrl', 'B'], 'Fecha e abre o menu lateral'],
   [['Ctrl', 'Enter'], 'Roda a busca no otimizador'],
@@ -44,13 +45,14 @@ export function Shortcuts({ open, onClose }: { open: boolean; onClose: () => voi
   )
 }
 
-/** Abre os atalhos com "?" (fora de campos de texto). */
+/** Abre os atalhos com "?" (fora de campos de texto e de modais abertos). */
 export function useShortcutsKey(open: () => void) {
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
       if (e.key !== '?' || e.ctrlKey || e.metaKey || e.altKey) return
       const t = e.target as HTMLElement | null
       if (t?.closest('input, select, textarea, [contenteditable]')) return
+      if (document.querySelector('dialog[open]')) return
       e.preventDefault()
       open()
     }

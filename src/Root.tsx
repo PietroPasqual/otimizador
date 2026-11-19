@@ -1,5 +1,6 @@
 import { lazy, Suspense, useEffect } from 'react'
 import { GAME_BY_ID } from './hub/games'
+import { GlobalSearch } from './hub/GlobalSearch'
 import { Home } from './hub/Home'
 import { sectionFromHash, useHash } from './hub/route'
 
@@ -21,7 +22,7 @@ export function Root() {
 
   useEffect(() => {
     if (section.kind === 'home' || (section.kind === 'game' && !Object.hasOwn(GAME_BY_ID, section.game))) {
-      document.title = 'Helper: guias e ferramentas para gachas'
+      document.title = 'Helper — Guias e otimizador para gachas'
     } else if (section.kind === 'zzz') {
       document.title = 'ZZZ Optimizer'
     }
@@ -35,5 +36,10 @@ export function Root() {
   else if (section.game === 'endfield') page = <Endfield path={section.path} />
   else page = <Home missing={Object.hasOwn(GAME_BY_ID, section.game) ? undefined : section.game} />
 
-  return <Suspense fallback={<div className="hub-loading" role="status">Carregando…</div>}>{page}</Suspense>
+  return (
+    <>
+      <Suspense fallback={<div className="hub-loading" role="status">Carregando…</div>}>{page}</Suspense>
+      <GlobalSearch />
+    </>
+  )
 }

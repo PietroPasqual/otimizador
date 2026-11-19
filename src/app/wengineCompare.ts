@@ -28,20 +28,25 @@ export interface WengineRow extends WengineOption {
 }
 
 /**
- * Os W-Engines a comparar para o agente: o equipado (base, no refino em uso), a assinatura no R1, os outros S-Rank da especialidade no R1 e os
+ * Os W-Engines a comparar para o agente: o equipado (base, no refino em uso — ou "Sem W-Engine" quando vazio),
+ * a assinatura no refino escolhido (R1 padrão, ou R5), os outros S-Rank da especialidade no mesmo refino e os
  * A-Rank e B-Rank no R5. A assinatura equipada no mesmo refino não repete; a mesma arma em outro refino entra como opção à parte.
  */
-export function wengineOptions(agentKey: string, equippedKey: string | null, equippedRefine: number): WengineOption[] {
+export function wengineOptions(agentKey: string, equippedKey: string | null, equippedRefine: number, sRefine: number = COMPARE_REFINE.S): WengineOption[] {
   const agent = AGENT_BY_KEY[agentKey]
   if (!agent) return []
   const out: WengineOption[] = []
-  if (equippedKey && WENGINE_BY_KEY[equippedKey]) out.push({ key: equippedKey, refine: equippedRefine, kind: 'equipped' })
+  if (equippedKey && WENGINE_BY_KEY[equippedKey]) {
+    out.push({ key: equippedKey, refine: equippedRefine, kind: 'equipped' })
+  } else if (equippedKey === null) {
+    out.push({ key: '', refine: 1, kind: 'equipped' })
+  }
   const sig = signatureWengine(agentKey)
   const seen = new Set(out.map((o) => `${o.key}:${o.refine}`))
   const add = (key: string, kind: WengineKind) => {
     const w = WENGINE_BY_KEY[key]
     if (!w) return
-    const refine = COMPARE_REFINE[w.rarity]
+    const refine = w.rarity === 'S' ? sRefine : COMPARE_REFINE[w.rarity]
     if (seen.has(`${key}:${refine}`)) return
     seen.add(`${key}:${refine}`)
     out.push({ key, refine, kind })
@@ -51,20 +56,29 @@ export function wengineOptions(agentKey: string, equippedKey: string | null, equ
   return out
 }
 
+function withWengineMap(map: Record<string, string>, agentKey: string, wkey: string | null): Record<string, string> {
+  const out = { ...map }
+  if (wkey) out[agentKey] = wkey
+  else delete out[agentKey]
+  return out
+}
+
 /** Avalia o agente com um W-Engine e refino no lugar do equipado, com os mesmos discos, time e cenário (sem rodar scoreBuild/lookahead). */
 export function evaluateWengine(state: AppState, agentKey: string, o: WengineOption) {
   const discs = equippedDiscs(agentKey, state.discs)
   if (!discs.length) return null
+  const wkey = o.key || null
   const prog = state.progressByAgent[agentKey] ?? MAX_PROGRESS
   const next: AppState = {
     ...state,
-    wengineKey: agentKey === state.agentKey ? o.key : state.wengineKey,
-    wengineByAgent: { ...state.wengineByAgent, [agentKey]: o.key },
+    agentKey,
+    wengineKey: wkey,
+    wengineByAgent: withWengineMap(state.wengineByAgent, agentKey, wkey),
     progressByAgent: { ...state.progressByAgent, [agentKey]: { ...prog, wenginePhase: o.refine } },
   }
   const tv = teamValue(next, agentKey, discs)
   if (tv) return { value: tv.player }
-  const s = benchmarkScenario(stateFor(next, agentKey), agentKey)
+  const s = { ...benchmarkScenario(stateFor(next, agentKey), agentKey), wengineKey: wkey }
   const prep = prepareZzz({ ...buildInput(s, teamContext(s)), discs: [] })
   return { value: describeDiscs(prep, discs).total }
 }
@@ -83,14 +97,16 @@ export function prepareWengineEvaluator(state: AppState, agentKey: string): ((o:
   const baseSc = benchmarkScenario(stateFor(state, agentKey), agentKey)
   const baseCtx = teamContext(baseSc)
   return (o: WengineOption) => {
+    const wkey = o.key || null
     if (fastTv) {
       if (checkedTv === null) {
         const first = evaluateWengine(state, agentKey, o)
         checkedTv = !!first && !!teamValue(
           {
             ...state,
-            wengineKey: agentKey === state.agentKey ? o.key : state.wengineKey,
-            wengineByAgent: { ...state.wengineByAgent, [agentKey]: o.key },
+            agentKey,
+            wengineKey: wkey,
+            wengineByAgent: withWengineMap(state.wengineByAgent, agentKey, wkey),
             progressByAgent: { ...state.progressByAgent, [agentKey]: { ...prog, wenginePhase: o.refine } },
           },
           agentKey,
@@ -98,14 +114,14 @@ export function prepareWengineEvaluator(state: AppState, agentKey: string): ((o:
         )
         if (checkedTv && first) return first
       } else if (checkedTv) {
-        const v = fastTv(o.key, o.refine)
+        const v = fastTv(wkey, o.refine)
         if (v !== null) return { value: v }
       }
     }
     const s: AppState = {
       ...baseSc,
-      wengineKey: o.key,
-      wengineByAgent: { ...baseSc.wengineByAgent, [agentKey]: o.key },
+      wengineKey: wkey,
+      wengineByAgent: withWengineMap(baseSc.wengineByAgent, agentKey, wkey),
       progressByAgent: { ...baseSc.progressByAgent, [agentKey]: { ...prog, wenginePhase: o.refine } },
     }
     const prep = prepareZzz({ ...buildInput(s, baseCtx), discs: [] })

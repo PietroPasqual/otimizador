@@ -2,11 +2,13 @@ import { useMemo } from 'react'
 import { equippedAgents } from '../app/evaluate'
 import { MAIN_LABELS, SLOT_MAIN_KEYS } from '../games/zzz/discs'
 import { AGENT_BY_KEY, ATTRIBUTE_LABELS } from '../games/zzz/data'
+import { recommendedFor } from '../games/zzz/kit'
 import { DISC_SETS, SET_BY_KEY, type SetControl } from '../games/zzz/sets'
 import { FINAL_STATS, type DiscMainKey, type FinalStat } from '../games/zzz/types'
 import { useStore } from '../state/store'
 import { TEAM_VALUE_SPECIALTIES } from '../app/teamValue'
 import { NumberField } from './NumberField'
+import { toast } from './Toaster'
 
 export const FINAL_LABELS: Record<FinalStat, string> = {
   atk: 'ATK',
@@ -55,9 +57,11 @@ function SetControls({ controls }: { controls: SetControl[] }) {
 export function FiltersPanel() {
   const f = useStore((s) => s.filters)
   const setFilters = useStore((s) => s.setFilters)
+  const resetFilters = useStore((s) => s.resetFilters)
   const agentKey = useStore((s) => s.agentKey)
   const discs = useStore((s) => s.discs)
   const agent = AGENT_BY_KEY[agentKey]
+  const rec = useMemo(() => recommendedFor(agentKey), [agentKey])
   const four = f.setFour ? SET_BY_KEY[f.setFour] : null
   const otherOwners = useMemo(() => equippedAgents(discs).filter((k) => k !== agentKey), [discs, agentKey])
   const lockedAgents = f.lockedAgents ?? []
@@ -71,9 +75,41 @@ export function FiltersPanel() {
 
   const toggleTwo = (key: string) => setFilters({ setTwo: f.setTwo.includes(key) ? f.setTwo.filter((k) => k !== key) : [...f.setTwo, key] })
 
+  const applyGuidePreset = () => {
+    if (!rec) return
+    const firstFour = rec.four[0] && SET_BY_KEY[rec.four[0]] ? rec.four[0] : null
+    const mains: Partial<Record<'4' | '5' | '6', DiscMainKey[]>> = {
+      '4': [...(rec.mains['4'] ?? [])],
+      '5': [...(rec.mains['5'] ?? [])],
+      '6': [...(rec.mains['6'] ?? [])],
+    }
+    setFilters({ setFour: firstFour, setTwo: [], mains })
+    toast('ok', `Filtros recomendados aplicados para ${agent?.name ?? agentKey}.`)
+  }
+
+  const handleReset = () => {
+    resetFilters()
+    toast('ok', `Filtros restaurados para ${agent?.name ?? agentKey}.`)
+  }
+
   return (
     <section className="section" aria-labelledby="filters-title">
       <h2 id="filters-title">Sets e filtros</h2>
+      <div className="filters-presets">
+        {rec && (
+          <button
+            type="button"
+            className="btn small"
+            onClick={applyGuidePreset}
+            title="Preenche o set de 4 peças e as mains 4/5/6 recomendadas para este agente"
+          >
+            Aplicar recomendado do guia
+          </button>
+        )}
+        <button type="button" className="btn ghost small" onClick={handleReset}>
+          Restaurar filtros
+        </button>
+      </div>
       <label className="field">
         <span>Objetivo da busca</span>
         <select value={f.objective ?? 'auto'} onChange={(e) => setFilters({ objective: e.target.value as 'auto' | 'self' | 'team' })}>
@@ -108,7 +144,7 @@ export function FiltersPanel() {
             <span>Set de 2 peças {f.setTwo.length ? '' : '(qualquer)'}</span>
             <div className="chips">
               {DISC_SETS.filter((s) => s.key !== four.key).map((s) => (
-                <button key={s.key} className="chip" aria-pressed={f.setTwo.includes(s.key)} onClick={() => toggleTwo(s.key)}>
+                <button key={s.key} type="button" className="chip" aria-pressed={f.setTwo.includes(s.key)} onClick={() => toggleTwo(s.key)}>
                   {s.name}
                 </button>
               ))}
@@ -143,7 +179,7 @@ export function FiltersPanel() {
             {SLOT_MAIN_KEYS[slot].map((k) => {
               const attr = k.endsWith('_dmg_') && k !== 'crit_dmg_' ? (k.replace('_dmg_', '') as keyof typeof ATTRIBUTE_LABELS) : null
               return (
-                <button key={k} className="chip" aria-pressed={(f.mains[slot] ?? []).includes(k)} onClick={() => toggleMain(slot, k)}>
+                <button key={k} type="button" className="chip" aria-pressed={(f.mains[slot] ?? []).includes(k)} onClick={() => toggleMain(slot, k)}>
                   {attr ? `Dano ${ATTRIBUTE_LABELS[attr]}` : MAIN_LABELS[k]}
                 </button>
               )
@@ -173,14 +209,14 @@ export function FiltersPanel() {
                 value={c.min}
                 onChange={(v) => setFilters({ constraints: f.constraints.map((x, j) => (j === i ? { ...x, min: v } : x)) })}
               />
-              <button className="btn ghost danger small" style={{ alignSelf: 'end' }} onClick={() => setFilters({ constraints: f.constraints.filter((_, j) => j !== i) })}>
+              <button type="button" className="btn ghost danger small" style={{ alignSelf: 'end' }} onClick={() => setFilters({ constraints: f.constraints.filter((_, j) => j !== i) })}>
                 Remover
               </button>
             </div>
           </div>
         ))}
         <div>
-          <button className="btn small" onClick={() => setFilters({ constraints: [...f.constraints, { stat: agent?.specialty === 'stun' ? 'impact' : 'crit_', min: agent?.specialty === 'stun' ? 200 : 0.5 }] })}>
+          <button type="button" className="btn small" onClick={() => setFilters({ constraints: [...f.constraints, { stat: agent?.specialty === 'stun' ? 'impact' : 'crit_', min: agent?.specialty === 'stun' ? 200 : 0.5 }] })}>
             Adicionar mínimo
           </button>
         </div>

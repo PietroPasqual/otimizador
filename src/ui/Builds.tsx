@@ -1,4 +1,5 @@
 import { type KeyboardEvent, useEffect, useMemo, useReducer, useRef, useState } from 'react'
+import { compareMindscapes, type MindscapeRow } from '../app/mindscapeCompare'
 import { prepareWengineEvaluator, wengineOptions, wengineRow, type WengineRow } from '../app/wengineCompare'
 import { equippedAgents, type Evaluation, evaluateAgentCached, evaluationKey, peekEvaluation, stateFor } from '../app/evaluate'
 import { kitFor } from '../app/optimize'
@@ -7,6 +8,7 @@ import { F } from '../games/zzz/calc'
 import { AGENT_BY_KEY, ATTRIBUTE_LABELS, WENGINE_BY_KEY } from '../games/zzz/data'
 import { DISC_MAX_LEVEL, MAIN_LABELS, mainStatValue, SUB_LABELS, subStatValue, SUB_ROLL } from '../games/zzz/discs'
 import { attrDmgKey, IDX } from '../games/zzz/layout'
+import { accountProgress } from '../games/zzz/level'
 import { type CompositeAxis, prydwenEntry, type TargetItem } from '../games/zzz/prydwenScore'
 import { BUILD_GRADES, type DiscScore, gradeOf, MAIN_EQUIVALENT, BENCH_EFFICIENCY, BENCH_USEFUL_ROLLS, ROLLS_PER_DISC, type SetCombo } from '../games/zzz/score'
 
@@ -25,12 +27,64 @@ import { STUN_PRESETS } from '../games/zzz/stun'
 import { Inventory } from './Inventory'
 import { openDiscsFor } from './DiscsPage'
 import { KitPanel } from './KitPanel'
+import { toast } from './Toaster'
+import { downloadBuildCardPng } from './BuildCardExport'
+import { normSearch } from '../hub/text'
 
 /** A barra vai até 200% (perfeição), com marca no benchmark (100%). */
 const METER_MAX = 2
 
 const isPct = (k: string) => k.endsWith('_')
 const fmtVal = (k: string, v: number) => (isPct(k) ? fmtPct(v) : fmtInt(v))
+
+function formatBuildSummary(ev: Evaluation): string {
+  const agent = AGENT_BY_KEY[ev.agentKey]
+  const wengine = ev.wengineKey ? WENGINE_BY_KEY[ev.wengineKey] : null
+  const m = ev.progress?.mindscape ?? 0
+  const r = ev.progress?.wenginePhase ?? 1
+  const lines: string[] = []
+  const weaponText = wengine ? `${wengine.name} (R${r})` : 'Sem W-Engine'
+  lines.push(`${agent?.name ?? ev.agentKey} · M${m} · ${weaponText}`)
+  if (ev.score) {
+    const overall = ev.composite?.overall ?? ev.score.normalized
+    const grade = ev.composite?.grade ?? ev.score.grade
+    const metric = ev.teamValue
+      ? `Valor no time (${ev.teamValue.carryName}): ${fmtDmg(ev.teamValue.player)} (+${fmtPct(ev.teamValue.gainPlayer)})`
+      : `Dano do combo: ${fmtDmg(ev.score.value)}`
+    lines.push(`Nota: ${grade} (${fmtPct(overall)}) · ${metric}`)
+    const setParts: string[] = []
+    if (ev.score.sameSets.sets.four) setParts.push(`4p ${SET_BY_KEY[ev.score.sameSets.sets.four]?.name ?? ev.score.sameSets.sets.four}`)
+    for (const t of ev.score.sameSets.sets.two) setParts.push(`2p ${SET_BY_KEY[t]?.name ?? t}`)
+    lines.push(`Sets: ${setParts.length ? setParts.join(' + ') : 'Sem bônus de set'}`)
+  }
+  if (ev.detail) {
+    const f = ev.detail.finals
+    const stats: string[] = [`ATK ${fmtInt(f[F.atk])}`]
+    if (agent?.specialty === 'rupture' || agent?.specialty === 'defense') stats.push(`HP ${fmtInt(f[F.hp])}`)
+    if (agent?.specialty === 'defense' || agent?.specialty === 'armorer') stats.push(`DEF ${fmtInt(f[F.def])}`)
+    if (agent?.specialty === 'anomaly') {
+      stats.push(`Prof. Anomalia ${fmtInt(f[F.anomProf])}`, `Maestria ${fmtInt(f[F.anomMas])}`)
+    } else {
+      stats.push(`Taxa Crít. ${fmtPct(f[F.crit_])}`, `Dano Crít. ${fmtPct(f[F.crit_dmg_])}`)
+    }
+    if (agent?.specialty === 'stun') stats.push(`Impacto ${fmtInt(f[F.impact])}`)
+    lines.push(`Stats (combate): ${stats.join(' · ')}`)
+  }
+  if (ev.discs.length) {
+    lines.push('Drive Discs:')
+    for (const slot of DISC_SLOTS) {
+      const d = ev.discs.find((x) => x.slotKey === slot)
+      if (!d) {
+        lines.push(`  [${slot}] Vazio`)
+        continue
+      }
+      const setName = SET_BY_KEY[d.setKey]?.name ?? d.setKey
+      const subs = d.substats.map((s) => `${SUB_LABELS[s.key]} ${fmtVal(s.key, subStatValue(d.rarity, s.key, s.upgrades))}`).join(', ')
+      lines.push(`  [${slot}] ${setName} (${d.rarity} +${d.level}) · ${MAIN_LABELS[d.mainStatKey]} | ${subs || 'sem substats'}`)
+    }
+  }
+  return lines.join('\n')
+}
 
 function SetsLine({ sets }: { sets: SetCombo }) {
   const parts: [string, string][] = []
@@ -105,47 +159,101 @@ interface RosterEntry {
   ev: Evaluation | null
 }
 
+type RosterSort = 'default' | 'score-desc' | 'score-asc' | 'name'
+
 function Roster({ evals, selected, onSelect }: { evals: RosterEntry[]; selected: string; onSelect: (k: string) => void }) {
+  const [query, setQuery] = useState('')
+  const [sort, setSort] = useState<RosterSort>('default')
+
+  const visible = useMemo(() => {
+    const q = normSearch(query)
+    let list = q
+      ? evals.filter(({ agentKey }) => {
+          const a = AGENT_BY_KEY[agentKey]
+          const hay = normSearch(`${a?.name ?? agentKey} ${a ? ATTRIBUTE_LABELS[a.attribute] : ''}`)
+          return hay.includes(q)
+        })
+      : [...evals]
+    if (sort === 'score-desc') {
+      list.sort((a, b) => (b.ev?.composite?.overall ?? b.ev?.score?.normalized ?? -1) - (a.ev?.composite?.overall ?? a.ev?.score?.normalized ?? -1))
+    } else if (sort === 'score-asc') {
+      list.sort((a, b) => (a.ev?.composite?.overall ?? a.ev?.score?.normalized ?? 99) - (b.ev?.composite?.overall ?? b.ev?.score?.normalized ?? 99))
+    } else if (sort === 'name') {
+      list.sort((a, b) => (AGENT_BY_KEY[a.agentKey]?.name ?? a.agentKey).localeCompare(AGENT_BY_KEY[b.agentKey]?.name ?? b.agentKey))
+    }
+    return list
+  }, [evals, query, sort])
+
   return (
     <section className="section roster-section" aria-labelledby="roster-title">
       <h2 id="roster-title">
         Agentes <small>{evals.length ? `${evals.length} com discos` : 'nenhum com discos'}</small>
       </h2>
+      {evals.length >= 2 && (
+        <div className="roster-tools">
+          <input
+            type="search"
+            className="roster-search"
+            placeholder="Filtrar agente…"
+            aria-label="Filtrar agentes com discos"
+            value={query}
+            onChange={(e) => setQuery(e.target.value)}
+          />
+          <select
+            className="roster-sort"
+            aria-label="Ordenar agentes"
+            value={sort}
+            onChange={(e) => setSort(e.target.value as RosterSort)}
+          >
+            <option value="default">Ordem padrão</option>
+            <option value="score-desc">Maior nota</option>
+            <option value="score-asc">Menor nota</option>
+            <option value="name">Nome (A–Z)</option>
+          </select>
+        </div>
+      )}
       {evals.length > 0 && (
-        <ul className="roster">
-          {evals.map(({ agentKey: key, ev: e }) => {
-            const agent = AGENT_BY_KEY[key]
-            return (
-              <li key={key}>
-                <button
-                  className="roster-item"
-                  aria-pressed={key === selected}
-                  onClick={() => onSelect(key)}
-                  style={{ ['--accent' as string]: agentAccent(key) }}
-                >
-                  <span className="roster-avatar" style={{ ['--el' as string]: ATTRIBUTE_COLOR[agent?.attribute ?? ''] }}>
-                    <AgentIcon agentKey={key} size={44} decorative />
-                    {agent && (
-                      <span className="roster-el">
-                        <ElementIcon attr={agent.attribute} size={16} />
-                      </span>
-                    )}
-                  </span>
-                  <span className="roster-name">
-                    <span className="roster-title">
-                      {agent?.name ?? key}
-                      {agent && <SpecialtyIcon spec={agent.specialty} size={14} title />}
+        visible.length > 0 ? (
+          <ul className="roster">
+            {visible.map(({ agentKey: key, ev: e }) => {
+              const agent = AGENT_BY_KEY[key]
+              return (
+                <li key={key}>
+                  <button
+                    type="button"
+                    className="roster-item"
+                    aria-pressed={key === selected}
+                    onClick={() => onSelect(key)}
+                    style={{ ['--accent' as string]: agentAccent(key) }}
+                  >
+                    <span className="roster-avatar" style={{ ['--el' as string]: ATTRIBUTE_COLOR[agent?.attribute ?? ''] }}>
+                      <AgentIcon agentKey={key} size={44} decorative />
+                      {agent && (
+                        <span className="roster-el">
+                          <ElementIcon attr={agent.attribute} size={16} />
+                        </span>
+                      )}
                     </span>
-                    <small title={e?.score && !e.score.verified ? 'Discos não verificados (fora do UID)' : undefined}>
-                      {!e ? 'calculando…' : e.score ? `${fmtPct(e.composite?.overall ?? e.score.normalized)}${e.score.verified ? '' : ' · não verificado'}` : '—'}
-                    </small>
-                  </span>
-                  {!e ? <span className="grade grade-s grade-pending" aria-hidden /> : e.score && <GradeBadge grade={e.composite?.grade ?? e.score.grade} size="s" />}
-                </button>
-              </li>
-            )
-          })}
-        </ul>
+                    <span className="roster-name">
+                      <span className="roster-title">
+                        {agent?.name ?? key}
+                        {agent && <SpecialtyIcon spec={agent.specialty} size={14} title />}
+                      </span>
+                      <small title={e?.score && !e.score.verified ? 'Discos não verificados (fora do UID)' : undefined}>
+                        {!e ? 'calculando…' : e.score ? `${fmtPct(e.composite?.overall ?? e.score.normalized)}${e.score.verified ? '' : ' · não verificado'}` : '—'}
+                      </small>
+                    </span>
+                    {!e ? <span className="grade grade-s grade-pending" aria-hidden /> : e.score && <GradeBadge grade={e.composite?.grade ?? e.score.grade} size="s" />}
+                  </button>
+                </li>
+              )
+            })}
+          </ul>
+        ) : (
+          <p className="hint" style={{ margin: '8px 0 0' }}>
+            Nenhum agente encontrado para “{query}”.
+          </p>
+        )
       )}
       <div style={{ marginTop: evals.length ? 12 : 0 }}>
         <AgentPicker label="Ver outro agente" value={selected} onChange={(k) => k && onSelect(k)} highlight={new Set(evals.map((e) => e.agentKey))} />
@@ -157,6 +265,7 @@ function Roster({ evals, selected, onSelect }: { evals: RosterEntry[]; selected:
 function Portrait({ ev, onPrev, onNext, roster }: { ev: Evaluation; onPrev?: () => void; onNext?: () => void; roster?: string[] }) {
   const agent = AGENT_BY_KEY[ev.agentKey]
   const setWengine = useStore((s) => s.setWengine)
+  const [exporting, setExporting] = useState(false)
   const wengine = ev.wengineKey ? WENGINE_BY_KEY[ev.wengineKey] : null
   const src = agentPortrait(ev.agentKey)
   const prog = progressText(ev.progress)
@@ -185,10 +294,10 @@ function Portrait({ ev, onPrev, onNext, roster }: { ev: Evaluation; onPrev?: () 
       {src && <img src={src} alt="" className="sc-portrait-img" decoding="async" />}
       {onPrev && onNext && (
         <div className="sc-nav">
-          <button onClick={onPrev} aria-label="Agente anterior" title="Agente anterior (←)">
+          <button type="button" onClick={onPrev} aria-label="Agente anterior" title="Agente anterior (←)">
             ❮
           </button>
-          <button onClick={onNext} aria-label="Próximo agente" title="Próximo agente (→)">
+          <button type="button" onClick={onNext} aria-label="Próximo agente" title="Próximo agente (→)">
             ❯
           </button>
         </div>
@@ -199,6 +308,50 @@ function Portrait({ ev, onPrev, onNext, roster }: { ev: Evaluation; onPrev?: () 
         </p>
         <h2 className="sc-name">{agent.name}</h2>
         <p className="sc-level">{prog.agent}</p>
+        <div className="sc-portrait-actions">
+          <a className="btn small guide-link-btn" href={`#/zzz/agentes/${ev.agentKey.toLowerCase()}`}>
+            Ver guia →
+          </a>
+          {ev.score && ev.detail && (
+            <>
+              <button
+                type="button"
+                className="btn small"
+                onClick={async () => {
+                  const text = formatBuildSummary(ev)
+                  try {
+                    await navigator.clipboard.writeText(text)
+                    toast('ok', `Resumo da build de ${agent.name} copiado.`)
+                  } catch {
+                    toast('error', 'Não foi possível copiar para a área de transferência.')
+                  }
+                }}
+                title="Copia um resumo em texto com nota, stats, sets e discos para compartilhar"
+              >
+                Copiar resumo
+              </button>
+              <button
+                type="button"
+                className="btn small"
+                disabled={exporting}
+                onClick={async () => {
+                  setExporting(true)
+                  try {
+                    await downloadBuildCardPng(ev)
+                    toast('ok', `Cartão PNG da build de ${agent.name} baixado.`)
+                  } catch {
+                    toast('error', 'Não foi possível gerar o cartão PNG.')
+                  } finally {
+                    setExporting(false)
+                  }
+                }}
+                title="Gera e baixa um cartão visual PNG (1440×820) com retrato, nota, stats e os 6 discos"
+              >
+                {exporting ? 'Gerando…' : 'Salvar PNG'}
+              </button>
+            </>
+          )}
+        </div>
         {roster && roster.length > 1 && (
           <p className="sc-pos" aria-hidden data-pos={`${Math.max(0, roster.indexOf(ev.agentKey)) + 1} de ${roster.length} · deslize o retrato`}>
             {Math.max(0, roster.indexOf(ev.agentKey)) + 1}/{roster.length} · ← → troca de agente
@@ -269,7 +422,20 @@ function StatsPanel({ ev }: { ev: Evaluation }) {
   const f = ev.detail.finals
   const i = ev.initial
   const full = ev.detail.full
-  const dmg = full[IDX.dmg_] + full[IDX[attrDmgKey(agent.attribute)]]
+  const attrKey = attrDmgKey(agent.attribute)
+  const dmg = full[IDX.dmg_] + full[IDX[attrKey]]
+  const setCounts = new Map<string, number>()
+  let sheetDmg = 0
+  for (const d of ev.discs) {
+    if (d.mainStatKey === attrKey) sheetDmg += mainStatValue(d.rarity, d.mainStatKey, d.level)
+    setCounts.set(d.setKey, (setCounts.get(d.setKey) ?? 0) + 1)
+  }
+  for (const [k, n] of setCounts) {
+    if (n >= 2) {
+      const two = SET_BY_KEY[k]?.two
+      if (two && two[attrKey]) sheetDmg += two[attrKey]!
+    }
+  }
   const anomaly = agent.specialty === 'anomaly'
   const armorer = agent.specialty === 'armorer'
   // [rótulo, formatação, stat em combate, stat da ficha (sem bônus de combate), importante para o agente]
@@ -279,7 +445,7 @@ function StatsPanel({ ev }: { ev: Evaluation }) {
     ['DEF', fmtInt, f[F.def], i.def, agent.specialty === 'defense' || armorer, 'def'],
     ['Taxa Crít.', fmtPct, f[F.crit_], i.crit_, !anomaly, 'crit_'],
     ['Dano Crít.', fmtPct, f[F.crit_dmg_], i.crit_dmg_, !anomaly && !armorer, 'crit_dmg_'],
-    [`Dano ${ATTRIBUTE_LABELS[agent.attribute]}`, fmtPct, dmg, dmg, true, `${agent.attribute}_dmg_`],
+    [`Dano ${ATTRIBUTE_LABELS[agent.attribute]}`, fmtPct, dmg, sheetDmg, true, `${agent.attribute}_dmg_`],
     ['PEN Ratio', fmtPct, f[F.pen_], i.pen_, agent.specialty !== 'rupture', 'pen_'],
     ['PEN', fmtInt, f[F.pen], i.pen, false, 'pen'],
     ['Impacto', fmtInt, f[F.impact], i.impact, agent.specialty === 'stun', 'impact'],
@@ -659,11 +825,19 @@ function DiscCard({ ds, weights, capped, top }: { ds: DiscScore; weights: Record
   )
 }
 
-function EmptySlot({ slot }: { slot: string }) {
+function EmptySlot({ slot, agentKey }: { slot: string; agentKey: string }) {
   return (
     <article className="dcard empty-slot" aria-label={`Slot ${slot} vazio`}>
       <p>Slot {slot}</p>
       <p className="muted">sem disco equipado</p>
+      <button
+        type="button"
+        className="btn small"
+        onClick={() => openDiscsFor(agentKey, slot)}
+        title={`Abre a aba Discos filtrada no slot ${slot} para ${AGENT_BY_KEY[agentKey]?.name ?? agentKey}`}
+      >
+        Escolher disco →
+      </button>
     </article>
   )
 }
@@ -908,14 +1082,18 @@ const KIND_LABEL: Record<WengineRow['kind'], string> = { equipped: 'equipado', s
 const signedPct = (x: number) => `${x > 0.00005 ? '+' : ''}${fmtPct(x)}`
 
 /**
- * Compara o W-Engine equipado (base, 0%) com a assinatura no R1, os outros S-Rank da especialidade no R1 e os A/B-Rank no R5, com os mesmos
- * discos, time e cenário. As linhas chegam uma a uma (cada avaliação custa dezenas de milissegundos) e ficam ordenadas pelo dano.
+ * Compara o W-Engine equipado (base, 0%) com a assinatura no refino S escolhido (R1 ou R5), os outros S-Rank da especialidade no mesmo refino
+ * e os A/B-Rank no R5, com os mesmos discos, time e cenário. As linhas chegam uma a uma e ficam ordenadas pelo dano.
  */
 function WengineComparePanel({ ev }: { ev: Evaluation }) {
   const evalKey = useStore((s) => evaluationKey(s, ev.agentKey))
+  const setWengine = useStore((s) => s.setWengine)
+  const setProgress = useStore((s) => s.setProgress)
   const agent = AGENT_BY_KEY[ev.agentKey]
   const refine = ev.progress?.wenginePhase ?? 1
-  const options = useMemo(() => wengineOptions(ev.agentKey, ev.wengineKey, refine), [ev.agentKey, ev.wengineKey, refine])
+  const mindscape = ev.progress?.mindscape ?? 0
+  const [sRefine, setSRefine] = useState<1 | 5>(1)
+  const options = useMemo(() => wengineOptions(ev.agentKey, ev.wengineKey, refine, sRefine), [ev.agentKey, ev.wengineKey, refine, sRefine])
   const [rows, setRows] = useState<WengineRow[]>([])
   const [state, setState] = useState<'loading' | 'done' | 'none'>('loading')
   useEffect(() => {
@@ -950,12 +1128,42 @@ function WengineComparePanel({ ev }: { ev: Evaluation }) {
   const team = !!ev.teamValue
   const sorted = [...rows].sort((a, b) => b.value - a.value)
   if (state === 'none') return <p className="hint">Equipe os discos do agente para comparar W-Engines.</p>
+
+  const applyWengine = (row: WengineRow) => {
+    const prevKey = ev.wengineKey
+    const prevProg = useStore.getState().progressByAgent[ev.agentKey] ?? null
+    const nextKey = row.key || null
+    setWengine(nextKey)
+    setProgress(ev.agentKey, mindscape === 0 && row.refine === 1 ? null : accountProgress(mindscape, row.refine))
+    const label = nextKey ? `${WENGINE_BY_KEY[nextKey]?.name ?? nextKey} (R${row.refine})` : 'Sem W-Engine'
+    toast('ok', `${label} aplicado em ${agent?.name ?? ev.agentKey}.`, {
+      label: 'Desfazer',
+      run: () => {
+        useStore.getState().setWengine(prevKey)
+        useStore.getState().setProgress(ev.agentKey, prevProg)
+      },
+    })
+  }
+
   return (
     <section className="sc-wengines" aria-label="Comparar W-Engines">
-      <p className="hint" style={{ marginTop: 0 }}>
-        Os mesmos discos, time e cenário, trocando só o W-Engine de {agent?.name}. A base é o equipado, no refino em uso (R{refine}); as outras opções vão no R1 (S-Rank) e no R5 (A e B-Rank).{' '}
-        {team ? <>A coluna de dano é o <b>Valor no time</b>: o dano de {ev.teamValue!.carryName} com os buffs dele.</> : 'A coluna de dano é o dano do combo do agente.'}
-      </p>
+      <div className="we-refine-bar">
+        <p className="hint" style={{ margin: 0 }}>
+          Os mesmos discos, time e cenário, trocando só o W-Engine de {agent?.name}. A base é o {ev.wengineKey ? `equipado (R${refine})` : 'estado atual (sem W-Engine)'}; os S-Rank comparam em R{sRefine} e A/B-Rank em R5.{' '}
+          {team ? <>A coluna de dano é o <b>Valor no time</b>: o dano de {ev.teamValue!.carryName} com os buffs dele.</> : 'A coluna de dano é o dano do combo do agente.'}
+        </p>
+        <div className="we-refine-toggle">
+          <span>Refino S-Rank</span>
+          <div className="segmented" role="group" aria-label="Refino dos W-Engines S-Rank na comparação">
+            <button type="button" aria-pressed={sRefine === 1} onClick={() => setSRefine(1)}>
+              R1
+            </button>
+            <button type="button" aria-pressed={sRefine === 5} onClick={() => setSRefine(5)}>
+              R5
+            </button>
+          </div>
+        </div>
+      </div>
       <p className="hint">
         Não há coluna de nota de propósito: ela é relativa ao benchmark de cada W-Engine e pode subir mesmo quando o dano cai. Para escolher a arma vale o {team ? 'Valor no time' : 'dano'} e a diferença para o equipado.
       </p>
@@ -967,24 +1175,37 @@ function WengineComparePanel({ ev }: { ev: Evaluation }) {
               <th scope="col">Refino</th>
               <th scope="col">{team ? 'Valor no time' : 'Dano'}</th>
               <th scope="col">vs. equipado</th>
+              <th scope="col"><span className="sr-only">Ação</span></th>
             </tr>
           </thead>
           <tbody>
             {sorted.map((r) => {
-              const w = WENGINE_BY_KEY[r.key]
+              const w = r.key ? WENGINE_BY_KEY[r.key] : null
+              const isEmpty = !r.key
               return (
-                <tr key={`${r.key}:${r.refine}`} className={r.kind === 'equipped' ? 'current' : undefined}>
+                <tr key={`${r.key || 'none'}:${r.refine}`} className={r.kind === 'equipped' ? 'current' : undefined}>
                   <td style={{ textAlign: 'left' }}>
                     <span className="wcmp-name">
-                      <WengineIcon wengineKey={r.key} size={30} />
-                      <b>{w?.name ?? r.key}</b>
+                      {isEmpty ? (
+                        <span className="art art-wengine art-fallback" style={{ width: 30, height: 30 }} aria-hidden />
+                      ) : (
+                        <WengineIcon wengineKey={r.key} size={30} />
+                      )}
+                      <b>{isEmpty ? 'Sem W-Engine' : (w?.name ?? r.key)}</b>
                       {w && <RankIcon rank={w.rarity} size={16} />}
                       <small>{KIND_LABEL[r.kind]}</small>
                     </span>
                   </td>
-                  <td>R{r.refine}</td>
+                  <td>{isEmpty ? '—' : `R${r.refine}`}</td>
                   <td>{fmtDmg(r.value)}</td>
                   <td className={r.diff > 0.0005 ? 'up' : r.diff < -0.0005 ? 'down' : undefined}>{r.kind === 'equipped' ? 'base' : signedPct(r.diff)}</td>
+                  <td>
+                    {r.kind !== 'equipped' && (
+                      <button type="button" className="btn small" onClick={() => applyWengine(r)}>
+                        Usar
+                      </button>
+                    )}
+                  </td>
                 </tr>
               )
             })}
@@ -992,6 +1213,95 @@ function WengineComparePanel({ ev }: { ev: Evaluation }) {
         </table>
       </div>
       {state === 'loading' && <p className="hint">Calculando as outras opções… ({rows.length} de {options.length})</p>}
+    </section>
+  )
+}
+
+/** Compara os Mindscapes M0 a M6 do agente com os mesmos discos, W-Engine, time e cenário. */
+function MindscapeComparePanel({ ev }: { ev: Evaluation }) {
+  const evalKey = useStore((s) => evaluationKey(s, ev.agentKey))
+  const setProgress = useStore((s) => s.setProgress)
+  const agent = AGENT_BY_KEY[ev.agentKey]
+  const refine = ev.progress?.wenginePhase ?? 1
+  const [rows, setRows] = useState<MindscapeRow[] | null>(null)
+  const [loading, setLoading] = useState(true)
+  useEffect(() => {
+    let cancelled = false
+    setLoading(true)
+    const id = setTimeout(() => {
+      const res = compareMindscapes(useStore.getState(), ev.agentKey)
+      if (cancelled) return
+      setRows(res)
+      setLoading(false)
+    }, 0)
+    return () => {
+      cancelled = true
+      clearTimeout(id)
+    }
+  }, [ev.agentKey, evalKey])
+
+  if (loading && !rows) return <p className="hint">Calculando Mindscapes M0 a M6…</p>
+  if (!rows) return <p className="hint">Equipe os discos do agente para comparar os Mindscapes.</p>
+
+  const team = !!ev.teamValue
+  const maxVal = Math.max(...rows.map((r) => r.value))
+
+  const applyMindscape = (m: number) => {
+    const prevProg = useStore.getState().progressByAgent[ev.agentKey] ?? null
+    setProgress(ev.agentKey, m === 0 && refine === 1 ? null : accountProgress(m, refine))
+    toast('ok', `Mindscape M${m} aplicado em ${agent?.name ?? ev.agentKey}.`, {
+      label: 'Desfazer',
+      run: () => useStore.getState().setProgress(ev.agentKey, prevProg),
+    })
+  }
+
+  return (
+    <section className="sc-mindscapes" aria-label="Comparar Mindscapes M0 a M6">
+      <p className="hint" style={{ marginTop: 0 }}>
+        Os mesmos discos, W-Engine (R{refine}), time e cenário de {agent?.name}, variando só o Mindscape de M0 a M6.{' '}
+        {team ? <>Medido pelo <b>Valor no time</b> ({ev.teamValue!.carryName}).</> : 'Medido pelo dano total do combo do agente.'}{' '}
+        Níveis sem aumento no dano costumam melhorar conforto de rotação, duração ou mecânicas fora da fórmula.
+      </p>
+      <div className="rtable-wrap">
+        <table className="rtable wcmp ms-table">
+          <thead>
+            <tr>
+              <th scope="col" style={{ textAlign: 'left' }}>Mindscape</th>
+              <th scope="col">{team ? 'Valor no time' : 'Dano'}</th>
+              <th scope="col">vs. M0</th>
+              <th scope="col">vs. atual</th>
+              <th scope="col"><span className="sr-only">Ação</span></th>
+            </tr>
+          </thead>
+          <tbody>
+            {rows.map((r) => (
+              <tr key={r.mindscape} className={r.isCurrent ? 'current' : undefined}>
+                <td style={{ textAlign: 'left' }}>
+                  <span className="ms-cell">
+                    <b>M{r.mindscape}</b>
+                    {r.isCurrent && <small className="ms-badge">atual</small>}
+                    <span className="ms-bar" aria-hidden>
+                      <i style={{ width: `${maxVal > 0 ? (r.value / maxVal) * 100 : 0}%` }} />
+                    </span>
+                  </span>
+                </td>
+                <td>{fmtDmg(r.value)}</td>
+                <td className={r.diffFromM0 > 0.0005 ? 'up' : undefined}>{r.mindscape === 0 ? 'base' : signedPct(r.diffFromM0)}</td>
+                <td className={r.diffFromCurrent > 0.0005 ? 'up' : r.diffFromCurrent < -0.0005 ? 'down' : undefined}>
+                  {r.isCurrent ? 'atual' : signedPct(r.diffFromCurrent)}
+                </td>
+                <td>
+                  {!r.isCurrent && (
+                    <button type="button" className="btn small" onClick={() => applyMindscape(r.mindscape)}>
+                      Testar M{r.mindscape}
+                    </button>
+                  )}
+                </td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
     </section>
   )
 }
@@ -1420,7 +1730,7 @@ function Explainer() {
   )
 }
 
-type TabId = 'ganho' | 'rolls' | 'sobra' | 'anomalia' | 'energia' | 'atordoamento' | 'time' | 'wengine' | 'kit' | 'nota'
+type TabId = 'ganho' | 'rolls' | 'sobra' | 'anomalia' | 'energia' | 'atordoamento' | 'time' | 'wengine' | 'mindscape' | 'kit' | 'nota'
 
 /** Análises abaixo dos discos, em abas, para a página não virar um rolo comprido. */
 function AnalysisTabs({ ev, tab, onTab }: { ev: Evaluation; tab: TabId; onTab: (t: TabId) => void }) {
@@ -1435,6 +1745,7 @@ function AnalysisTabs({ ev, tab, onTab }: { ev: Evaluation; tab: TabId; onTab: (
     ...(ev.stun ? [{ id: 'atordoamento' as const, label: 'Atordoamento' }] : []),
     ...(ev.teamValue ? [{ id: 'time' as const, label: 'Valor no time' }] : []),
     { id: 'wengine', label: 'W-Engines' },
+    { id: 'mindscape', label: 'Mindscapes' },
     { id: 'kit', label: 'Kit' },
     { id: 'nota', label: 'Como funciona' },
   ]
@@ -1476,6 +1787,7 @@ function AnalysisTabs({ ev, tab, onTab }: { ev: Evaluation; tab: TabId; onTab: (
         {current === 'atordoamento' && ev.stun && <StunPanel ev={ev} />}
         {current === 'time' && ev.teamValue && <TeamValuePanel ev={ev} />}
         {current === 'wengine' && <WengineComparePanel ev={ev} />}
+        {current === 'mindscape' && <MindscapeComparePanel ev={ev} />}
         {current === 'kit' && <KitPanel agentKey={ev.agentKey} wengineKey={ev.wengineKey} kit={ev.kit} />}
         {current === 'nota' && <Explainer />}
       </div>
@@ -1549,7 +1861,7 @@ export function BuildsPage({ onOptimize }: { onOptimize: () => void }) {
           <Inventory />
         </div>
       </aside>
-      <main className={`showcase${pending ? ' stale' : ''}`} style={{ ['--accent' as string]: accent }} aria-live="polite" aria-busy={pending}>
+      <main className={`showcase${pending ? ' stale' : ''}`} style={{ ['--accent' as string]: accent }} aria-busy={pending}>
         <div className="sc-top">
           <Portrait ev={ev} roster={roster} onPrev={roster.length > 1 ? () => step(-1) : undefined} onNext={roster.length > 1 ? () => step(1) : undefined} />
           {ev.detail ? (
@@ -1590,7 +1902,7 @@ export function BuildsPage({ onOptimize }: { onOptimize: () => void }) {
                           Digite o UID do jogo no painel Inventário. Vêm os agentes da vitrine do perfil (até 6), com W-Engine, mindscape e discos.
                         </span>
                         <span className="es-actions">
-                          <button className="btn primary small" onClick={focusUid}>
+                          <button type="button" className="btn primary small" onClick={focusUid}>
                             Digitar meu UID
                           </button>
                         </span>
@@ -1617,7 +1929,7 @@ export function BuildsPage({ onOptimize }: { onOptimize: () => void }) {
                   </ol>
                 </>
               )}
-              <button className="btn" onClick={onOptimize}>
+              <button type="button" className="btn" onClick={onOptimize}>
                 Otimizar uma build para {AGENT_BY_KEY[agentKey]?.name ?? agentKey}
               </button>
             </div>
@@ -1645,7 +1957,7 @@ export function BuildsPage({ onOptimize }: { onOptimize: () => void }) {
             <div className="sc-discs">
               {DISC_SLOTS.map((slot) => {
                 const ds = ev.score!.discs.find((d) => d.disc.slotKey === slot)
-                return ds ? <DiscCard key={slot} ds={ds} weights={ev.score!.weights} capped={capKeys} top={ds === topGain} /> : <EmptySlot key={slot} slot={slot} />
+                return ds ? <DiscCard key={slot} ds={ds} weights={ev.score!.weights} capped={capKeys} top={ds === topGain} /> : <EmptySlot key={slot} slot={slot} agentKey={ev.agentKey} />
               })}
             </div>
             <AnalysisTabs ev={ev} tab={tab} onTab={setTab} />

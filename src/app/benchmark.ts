@@ -8,7 +8,7 @@ import { emptyManualStats, equippedDiscs, type TeammateConfig } from '../games/z
 import type { Disc, EnemyConfig } from '../games/zzz/types'
 import { accountProgress, type AgentProgress } from '../games/zzz/level'
 import { type AppState, benchFor, useStore } from '../state/store'
-import { stateFor } from './evaluate'
+import { refId, stateFor } from './evaluate'
 import { buildInput, teamContext } from './optimize'
 
 /**
@@ -64,6 +64,7 @@ export function playerStatsFor(state: AppState, agentKey: string, wengineKey: st
 }
 
 const cache = new Map<string, BenchStats>()
+const BENCH_CACHE_MAX = 200
 
 /** Stats do agente com a sua build de benchmark (100%): igual para qualquer conta; só mindscape e refino vêm da conta. */
 export function benchStatsFor(
@@ -74,9 +75,31 @@ export function benchStatsFor(
   sets?: { four?: string | null; two?: string | null },
 ): BenchStats {
   const prog = progress ?? state.progressByAgent[agentKey]
-  const key = `${agentKey}|${wengineKey}|${prog?.mindscape ?? 0}|${prog?.wenginePhase ?? 1}|${sets?.four ?? ''}|${sets?.two ?? ''}|${state.anomalyRotation}|${state.energyLimit}|${state.stunModel}|${state.stunBar}|${state.stunWindow}`
+  const key = [
+    agentKey,
+    wengineKey ?? '',
+    prog?.mindscape ?? 0,
+    prog?.wenginePhase ?? 1,
+    sets?.four ?? '',
+    sets?.two ?? '',
+    state.anomalyRotation,
+    state.energyLimit,
+    state.stunModel,
+    state.stunBar,
+    state.stunWindow,
+    state.critMode,
+    refId(state.kitDisabled),
+    refId(state.condValues),
+    refId(state.setControls),
+    refId(state.kitControls),
+    refId(state.rowsByAgent[agentKey]),
+  ].join('|')
   const hit = cache.get(key)
-  if (hit) return hit
+  if (hit) {
+    cache.delete(key)
+    cache.set(key, hit)
+    return hit
+  }
   const solo: AppState = { ...state, mode: 'solo', manualBuffs: [], enemy: benchEnemy(state), progressByAgent: prog ? { ...state.progressByAgent, [agentKey]: prog } : state.progressByAgent }
   const s = { ...stateFor(solo, agentKey), wengineKey }
   const prep = prepareZzz({ ...buildInput(s, teamContext(s)), discs: [] })
@@ -88,6 +111,10 @@ export function benchStatsFor(
     fourSet: ideal.sets.four && TEAM_SETS.has(ideal.sets.four) ? ideal.sets.four : null,
   }
   cache.set(key, out)
+  if (cache.size > BENCH_CACHE_MAX) {
+    const oldest = cache.keys().next().value
+    if (oldest !== undefined) cache.delete(oldest)
+  }
   return out
 }
 
