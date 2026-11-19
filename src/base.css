@@ -75,12 +75,20 @@ select {
   padding-right: 26px;
 }
 
+/* Texto só para leitores de tela. A margem negativa e o white-space mantêm a caixa de 1px de fato; sem um ancestral
+   posicionado, o elemento é posicionado pela página, e dentro de uma tabela que rola para o lado ele ia parar na
+   ponta direita dela e alargava a página inteira (rolagem lateral no celular). O "position: relative" nas caixas
+   que rolam (abaixo) o mantém preso a elas. */
 .sr-only {
   position: absolute;
   width: 1px;
   height: 1px;
+  margin: -1px;
+  padding: 0;
   overflow: hidden;
   clip: rect(0 0 0 0);
+  white-space: nowrap;
+  border: 0;
 }
 
 @media (prefers-reduced-motion: reduce) {

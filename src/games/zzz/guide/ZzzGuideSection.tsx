@@ -2,6 +2,7 @@ import { type CSSProperties, type MouseEvent, type ReactNode, useEffect, useMemo
 import { openGlobalSearch } from '../../../hub/GlobalSearch'
 import { HelperMark } from '../../../hub/Home'
 import { href } from '../../../hub/route'
+import { GameSwitcher } from '../../../hub/GameSwitcher'
 import { focusMainContent, normSearch, scrollToTop, setPrefillSearch, takePrefillSearch } from '../../../hub/text'
 import { useStore } from '../../../state/store'
 import { ATTRIBUTE_COLOR } from '../../../ui/format'
@@ -235,6 +236,7 @@ export default function ZzzGuideSection({ path }: { path: string[] }) {
             <small>← todos os jogos</small>
           </span>
         </a>
+        <GameSwitcher className="zg-switch" current="zzz" label="Jogos" />
         <a className="sp-logo zg-logo" href={href(GAME)}>
           <span>ZZZ</span> Zenless Zone Zero
         </a>

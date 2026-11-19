@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
-import { loadExtendedCatalog, searchCatalog, type SearchGameFilter, type SearchItem } from './search'
+import { loadExtendedCatalog, quickWithRecent, readRecent, recordRecent, searchCatalog, type SearchGameFilter, type SearchItem } from './search'
 import { setPrefillSearch } from './text'
 
 const EVENT_NAME = 'helper:open-search'
@@ -29,6 +29,8 @@ export function GlobalSearch() {
   const [game, setGame] = useState<SearchGameFilter>('all')
   const [active, setActive] = useState(0)
   const [extra, setExtra] = useState<SearchItem[]>([])
+  // itens abertos por último, mostrados primeiro com o campo vazio (guardados só neste navegador)
+  const [recent, setRecent] = useState<string[]>(() => readRecent())
   const dialogRef = useRef<HTMLDialogElement>(null)
   const inputRef = useRef<HTMLInputElement>(null)
 
@@ -94,7 +96,8 @@ export function GlobalSearch() {
 
   const listId = 'global-search-listbox'
   const listRef = useRef<HTMLUListElement>(null)
-  const results = useMemo(() => searchCatalog(query, game, 24, extra), [query, game, extra])
+  const results = useMemo(() => (query.trim() ? searchCatalog(query, game, 24, extra) : quickWithRecent(recent, game, 18, extra)), [query, game, extra, recent])
+  const recentSet = useMemo(() => new Set(recent), [recent])
   const safeActive = results.length ? Math.min(active, results.length - 1) : 0
   const activeOptionId = results[safeActive] ? `gsearch-opt-${safeActive}` : undefined
 
@@ -106,6 +109,7 @@ export function GlobalSearch() {
 
   const go = (item: SearchItem) => {
     if (item.prefill) setPrefillSearch(item.href, item.prefill)
+    setRecent(recordRecent(item.id))
     setOpen(false)
     setQuery('')
     window.location.hash = item.href.replace(/^#/, '')
@@ -180,7 +184,7 @@ export function GlobalSearch() {
               </button>
             ))}
             <span className="gsearch-count" aria-live="polite">
-              {query.trim() ? `${results.length} resultado${results.length === 1 ? '' : 's'}` : 'Atalhos rápidos'}
+              {query.trim() ? `${results.length} resultado${results.length === 1 ? '' : 's'}` : recent.length ? 'Recentes e atalhos' : 'Atalhos rápidos'}
             </span>
           </div>
 
@@ -212,6 +216,7 @@ export function GlobalSearch() {
                       <small>{item.subtitle}</small>
                     </span>
                     <span className="gsearch-meta">
+                      {!query.trim() && recentSet.has(item.id) && <span className="gsearch-recent">Recente</span>}
                       <span className="gsearch-tag">{item.badge ?? KIND_LABEL[item.kind]}</span>
                     </span>
                   </a>
