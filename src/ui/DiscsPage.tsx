@@ -4,14 +4,16 @@ import { equippedAgents } from '../app/evaluate'
 import { AGENT_BY_KEY } from '../games/zzz/data'
 import { DISC_MAX_LEVEL, MAIN_LABELS, mainStatValue, SLOT_MAIN_KEYS, SUB_LABELS, subStatValue } from '../games/zzz/discs'
 import { DISC_SETS, SET_BY_KEY } from '../games/zzz/sets'
-import { DISC_SLOTS, DISC_SUB_KEYS, type Disc, type DiscMainKey, type DiscSubKey } from '../games/zzz/types'
+import { DISC_SLOTS, DISC_SUB_KEYS, type Disc, type DiscMainKey, type DiscSlot, type DiscSubKey } from '../games/zzz/types'
 import { useStore } from '../state/store'
 import { AgentIcon, SetIcon, StatIcon } from './Art'
 import { AgentPicker } from './AgentPicker'
+import { DiscEditor } from './DiscEditor'
 import { fmtInt, fmtPct } from './format'
 import { Inventory } from './Inventory'
 import { ResultDisc } from './Results'
 import { equipWithUndo } from './equip'
+import { toast } from './Toaster'
 
 type SortKey = 'now' | 'max' | 'level' | 'set' | 'slot' | 'main' | 'owner' | DiscSubKey
 type Owner = 'all' | 'free' | 'equipped'
@@ -110,6 +112,7 @@ export function DiscsPage() {
   const [prefs, setPrefs] = useState<Prefs>(() => ({ agent: null, set: '', slot: '', main: '', owner: 'all', locked: 'all', maxed: false, guide: true, sort: 'now', desc: true, ...loadPrefs() }))
   const [page, setPage] = useState(0)
   const [selected, setSelected] = useState<string | null>(null)
+  const [editor, setEditor] = useState<{ open: boolean; disc: Disc | null }>({ open: false, disc: null })
   // no celular os filtros além de agente e slot ficam recolhidos
   const [moreFilters, setMoreFilters] = useState(false)
   // Esc fecha o disco escolhido (no celular e no tablet ele cobre parte da tabela)
@@ -203,9 +206,20 @@ export function DiscsPage() {
       <div className="discs-empty">
         <div className="empty">
           <h2>Nenhum disco ainda</h2>
-          <p>Traga o seu inventário para ver todos os discos numa tabela, com o potencial de cada um para o agente que você escolher.</p>
+          <p>Traga o seu inventário para ver todos os discos numa tabela, com o potencial de cada um para o agente que você escolher, ou cadastre discos manualmente.</p>
+          <button type="button" className="btn primary small" onClick={() => setEditor({ open: true, disc: null })}>
+            + Novo disco
+          </button>
         </div>
         <Inventory />
+        <DiscEditor
+          open={editor.open}
+          disc={editor.disc}
+          defaultSlot={(prefs.slot || '4') as DiscSlot}
+          defaultAgent={agentKey}
+          onClose={() => setEditor({ open: false, disc: null })}
+          onSaved={(saved) => setSelected(saved.id)}
+        />
       </div>
     )
   }
@@ -226,6 +240,9 @@ export function DiscsPage() {
           <AgentIcon agentKey={agentKey} size={40} decorative />
           <AgentPicker label="Potencial para" value={agentKey} onChange={(k) => k && update({ agent: k })} highlight={new Set(roster)} />
         </div>
+        <button type="button" className="btn primary small dnew-btn" onClick={() => setEditor({ open: true, disc: null })}>
+          + Novo disco
+        </button>
         <button type="button" className="btn small dmore" aria-expanded={moreFilters} onClick={() => setMoreFilters((v) => !v)}>
           {moreFilters ? 'Menos filtros' : `Mais filtros${activeFilters ? ` (${activeFilters})` : ''}`}
         </button>
@@ -243,11 +260,11 @@ export function DiscsPage() {
         <div className="field">
           <span>Slot</span>
           <div className="segmented dslots" role="group" aria-label="Slot">
-            <button aria-pressed={!prefs.slot} onClick={() => update({ slot: '', main: '' })}>
+            <button type="button" aria-pressed={!prefs.slot} onClick={() => update({ slot: '', main: '' })}>
               Todos
             </button>
             {DISC_SLOTS.map((s) => (
-              <button key={s} aria-pressed={prefs.slot === s} onClick={() => update({ slot: s, main: prefs.main && SLOT_MAIN_KEYS[s].includes(prefs.main as DiscMainKey) ? prefs.main : '' })}>
+              <button type="button" key={s} aria-pressed={prefs.slot === s} onClick={() => update({ slot: s, main: prefs.main && SLOT_MAIN_KEYS[s].includes(prefs.main as DiscMainKey) ? prefs.main : '' })}>
                 {s}
               </button>
             ))}
@@ -274,7 +291,7 @@ export function DiscsPage() {
                 ['equipped', 'Equipados'],
               ] as const
             ).map(([k, l]) => (
-              <button key={k} aria-pressed={prefs.owner === k} onClick={() => update({ owner: k })}>
+              <button type="button" key={k} aria-pressed={prefs.owner === k} onClick={() => update({ owner: k })}>
                 {l}
               </button>
             ))}
@@ -290,7 +307,7 @@ export function DiscsPage() {
                 ['unlocked', 'Soltos'],
               ] as const
             ).map(([k, l]) => (
-              <button key={k} aria-pressed={prefs.locked === k} onClick={() => update({ locked: k })}>
+              <button type="button" key={k} aria-pressed={prefs.locked === k} onClick={() => update({ locked: k })}>
                 {l}
               </button>
             ))}
@@ -420,7 +437,6 @@ export function DiscsPage() {
                     key={d.id}
                     className={selected === d.id ? 'sel' : undefined}
                     tabIndex={0}
-                    aria-selected={selected === d.id}
                     onClick={() => setSelected(selected === d.id ? null : d.id)}
                     onKeyDown={(e) => {
                       if (e.key === 'Enter' || e.key === ' ') {
@@ -526,13 +542,13 @@ export function DiscsPage() {
           </table>
           {pages > 1 && (
             <nav className="dpager" aria-label="Páginas">
-              <button className="btn small" disabled={cur === 0} onClick={() => setPage(cur - 1)}>
+              <button type="button" className="btn small" disabled={cur === 0} onClick={() => setPage(cur - 1)}>
                 ‹ Anterior
               </button>
               <span>
                 {fmtInt(cur * PAGE + 1)}–{fmtInt(Math.min(rows.length, (cur + 1) * PAGE))} de {fmtInt(rows.length)}
               </span>
-              <button className="btn small" disabled={cur >= pages - 1} onClick={() => setPage(cur + 1)}>
+              <button type="button" className="btn small" disabled={cur >= pages - 1} onClick={() => setPage(cur + 1)}>
                 Próxima ›
               </button>
             </nav>
@@ -545,6 +561,7 @@ export function DiscsPage() {
             agentKey={agentKey}
             candidates={[...new Set([agentKey, ...roster])]}
             onClose={() => setSelected(null)}
+            onEdit={() => setEditor({ open: true, disc: sel })}
             onOpen={(k) => {
               setAgent(k)
               setView('builds')
@@ -552,13 +569,38 @@ export function DiscsPage() {
           />
         )}
       </div>
+      <DiscEditor
+        open={editor.open}
+        disc={editor.disc}
+        defaultSlot={(prefs.slot || '4') as DiscSlot}
+        defaultAgent={''}
+        onClose={() => setEditor({ open: false, disc: null })}
+        onSaved={(saved) => setSelected(saved.id)}
+      />
     </div>
   )
 }
 
 /** Disco escolhido e quem aproveita ele: o potencial para cada agente com discos (e o agente do filtro). */
-function DiscInsight({ disc, agentKey, candidates, onClose, onOpen }: { disc: Disc; agentKey: string; candidates: string[]; onClose: () => void; onOpen: (k: string) => void }) {
+function DiscInsight({
+  disc,
+  agentKey,
+  candidates,
+  onClose,
+  onEdit,
+  onOpen,
+}: {
+  disc: Disc
+  agentKey: string
+  candidates: string[]
+  onClose: () => void
+  onEdit: () => void
+  onOpen: (k: string) => void
+}) {
   const state = useStore()
+  const toggleLockDisc = useStore((s) => s.toggleLockDisc)
+  const unequipDisc = useStore((s) => s.unequipDisc)
+  const deleteDisc = useStore((s) => s.deleteDisc)
   const [, bump] = useReducer((x: number) => x + 1, 0)
   const ready = candidates.map((k) => ({ k, w: peekWeights(state, k) }))
   const missing = ready.find((r) => !r.w)?.k
@@ -575,6 +617,26 @@ function DiscInsight({ disc, agentKey, candidates, onClose, onOpen }: { disc: Di
     .map((r) => ({ k: r.k, p: discPotential(disc, r.w) }))
     .sort((a, b) => b.p.now - a.p.now)
   const w = peekWeights(state, agentKey)
+
+  const handleUnequip = () => {
+    const prevOwner = disc.location
+    unequipDisc(disc.id)
+    toast('ok', `Disco ${disc.slotKey} desequipado.`, {
+      label: 'Desfazer',
+      run: () => useStore.getState().equipDiscs(prevOwner, [disc.id]),
+    })
+  }
+
+  const handleDelete = () => {
+    const snapshot = { ...disc, substats: disc.substats.map((s) => ({ ...s })) }
+    deleteDisc(disc.id)
+    onClose()
+    toast('ok', `Disco ${snapshot.slotKey} excluído.`, {
+      label: 'Desfazer',
+      run: () => useStore.getState().addDisc(snapshot),
+    })
+  }
+
   return (
     <aside className="dinsight" aria-label="Disco escolhido">
       <div className="dinsight-head">
@@ -589,6 +651,30 @@ function DiscInsight({ disc, agentKey, candidates, onClose, onOpen }: { disc: Di
           Equipar em {AGENT_BY_KEY[agentKey]?.name ?? agentKey}
         </button>
       )}
+      <div className="dinsight-actions">
+        <button type="button" className="btn small" onClick={onEdit}>
+          Editar
+        </button>
+        <button
+          type="button"
+          className="btn small"
+          aria-pressed={!!disc.lock}
+          onClick={() => {
+            toggleLockDisc(disc.id)
+            toast('ok', disc.lock ? `Disco ${disc.slotKey} destravado.` : `Disco ${disc.slotKey} travado.`)
+          }}
+        >
+          {disc.lock ? 'Destravar' : 'Travar'}
+        </button>
+        {disc.location && (
+          <button type="button" className="btn small" onClick={handleUnequip}>
+            Desequipar
+          </button>
+        )}
+        <button type="button" className="btn ghost danger small" onClick={handleDelete}>
+          Excluir
+        </button>
+      </div>
       <p className="hint">
         Main {MAIN_LABELS[disc.mainStatKey]} {fmtVal(disc.mainStatKey, mainStatValue(disc.rarity, disc.mainStatKey, disc.level))}. Substats em verde-limão contam para{' '}
         {AGENT_BY_KEY[agentKey]?.name ?? agentKey}.

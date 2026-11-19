@@ -1,12 +1,13 @@
 import { type ReactNode, useCallback, useEffect, useMemo, useRef, useState } from 'react'
-import { equippedAgents } from './app/evaluate'
+import { equippedAgents, refId } from './app/evaluate'
 import { syncTeamFromBench } from './app/benchmark'
 import { optimize, type OptimizeOutcome, searchSize } from './app/optimize'
 import type { SearchProgress } from './core/types'
 import { profilePicture } from './games/zzz/assets'
 import { AGENT_BY_KEY, DATA_META } from './games/zzz/data'
 import { SET_BY_KEY } from './games/zzz/sets'
-import { useRows, useStore, type View } from './state/store'
+import { openGlobalSearch } from './hub/GlobalSearch'
+import { type AppState, useRows, useStore, type View } from './state/store'
 import { AgentIcon, AgentTags } from './ui/Art'
 import { AgentPanel } from './ui/AgentPanel'
 import { BuildsPage } from './ui/Builds'
@@ -23,6 +24,39 @@ import { Shortcuts, useShortcutsKey } from './ui/Shortcuts'
 import { pathOf, viewFromHash } from './ui/routes'
 import { Toaster } from './ui/Toaster'
 import { TvScreen } from './ui/TvScreen'
+
+function optimizerConfigSig(s: AppState): string {
+  const prog = s.progressByAgent[s.agentKey]
+  return [
+    s.agentKey,
+    s.wengineKey ?? '',
+    prog ? `${prog.mindscape ?? 0}:${prog.wenginePhase ?? 1}` : '',
+    refId(s.discs),
+    refId(s.filters),
+    refId(s.rowsByAgent[s.agentKey]),
+    s.mode,
+    refId(s.teammates),
+    refId(s.enemy),
+    s.critMode,
+    refId(s.manualBuffs),
+    refId(s.setControls),
+    refId(s.kitControls),
+    refId(s.kitDisabled),
+    refId(s.condValues),
+    s.energyLimit ? 1 : 0,
+    s.stunModel ? 1 : 0,
+    s.stunBar,
+    s.stunWindow,
+    s.anomalyRotation,
+  ].join('|')
+}
+
+const SEARCH_ICON = (
+  <svg viewBox="0 0 24 24" aria-hidden>
+    <circle cx="11" cy="11" r="7" fill="none" stroke="currentColor" strokeWidth="2.2" />
+    <path d="M16.5 16.5 21 21" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" />
+  </svg>
+)
 
 const CHANNELS: Channel[] = [
   { id: 'inventory', label: 'Inventário' },
@@ -151,9 +185,11 @@ export function App() {
     window.addEventListener('keydown', onKey)
     return () => window.removeEventListener('keydown', onKey)
   }, [setView])
+  const configSig = useStore(optimizerConfigSig)
   const [running, setRunning] = useState(false)
   const [progress, setProgress] = useState<SearchProgress | null>(null)
   const [outcome, setOutcome] = useState<OptimizeOutcome | null>(null)
+  const [outcomeSig, setOutcomeSig] = useState<string | null>(null)
   const [runId, setRunId] = useState(0)
   const [error, setError] = useState<string | null>(null)
   const abortRef = useRef<AbortController | null>(null)
@@ -241,10 +277,13 @@ export function App() {
       // deixa a tela mostrar que a busca começou (botão de parar, TV gravando) antes da preparação, que é pesada
       await new Promise((r) => requestAnimationFrame(() => setTimeout(r, 0)))
       if (controller.signal.aborted) return
-      const result = await optimize(useStore.getState(), onProgress, controller.signal)
+      const snap = useStore.getState()
+      const sig = optimizerConfigSig(snap)
+      const result = await optimize(snap, onProgress, controller.signal)
       if (timer) clearTimeout(timer)
       flush()
       setOutcome(result)
+      setOutcomeSig(sig)
       setRunId((n) => n + 1)
       // resultado novo: volta o painel ao topo e, quando ele fica abaixo da configuração (uma coluna), rola até ele
       requestAnimationFrame(() => {
@@ -305,9 +344,13 @@ export function App() {
   )
 
   const pct = progress && progress.tasksTotal ? Math.round((progress.tasksDone / progress.tasksTotal) * 100) : 0
+  const staleOutcome = !!outcome && !running && !!outcomeSig && outcomeSig !== configSig
 
   return (
     <div className={`shell${navCollapsed ? ' nav-collapsed' : ''}`}>
+      <a className="skip-link" href="#main-content">
+        Pular para o conteúdo
+      </a>
       <aside className="sidenav" aria-label="Navegação">
         <button
           type="button"
@@ -337,6 +380,12 @@ export function App() {
             {HOME_ICON}
             <span>Página do jogo</span>
           </a>
+          <button type="button" className="snav-item snav-search" onClick={openGlobalSearch} title="Busca global em todos os jogos (Ctrl+K)">
+            {SEARCH_ICON}
+            <span>
+              Buscar <kbd>Ctrl+K</kbd>
+            </span>
+          </button>
           {NAV.map((n) => (
             <div key={n.id} className="snav-group">
               <button type="button" className="snav-item" aria-current={view === n.id ? 'page' : undefined} onClick={() => setView(n.id)} title={navCollapsed ? n.label : undefined}>
@@ -401,13 +450,18 @@ export function App() {
             </span>
           </p>
         </div>
-        <button type="button" className={`status-chip${discCount ? '' : ' is-empty'}`} onClick={goToInventory} title="Ir para o inventário">
-          {pfp ? <img className="status-pfp" src={pfp} alt="" width={22} height={22} decoding="async" /> : <span className="status-led" aria-hidden />}
-          {discCount ? <span>{fmtInt(discCount)} discos</span> : <span>Puxar UID</span>}
-        </button>
+        <div className="mobilebar-right">
+          <button type="button" className="opt-search-btn" onClick={openGlobalSearch} aria-label="Busca global (Ctrl+K)" title="Busca global (Ctrl+K)">
+            {SEARCH_ICON}
+          </button>
+          <button type="button" className={`status-chip${discCount ? '' : ' is-empty'}`} onClick={goToInventory} title="Ir para o inventário">
+            {pfp ? <img className="status-pfp" src={pfp} alt="" width={22} height={22} decoding="async" /> : <span className="status-led" aria-hidden />}
+            {discCount ? <span>{fmtInt(discCount)} discos</span> : <span>Puxar UID</span>}
+          </button>
+        </div>
       </header>
 
-      <div className="main">
+      <div className="main" id="main-content">
         <Ticker />
         <div className="pagehead">
           <h1>{PAGE_TITLES[view][0]}</h1>
@@ -434,13 +488,13 @@ export function App() {
               {panels}
               <div className="runbar">
                 {running ? (
-                  <button className="btn primary" onClick={() => abortRef.current?.abort()}>
+                  <button type="button" className="btn primary" onClick={() => abortRef.current?.abort()}>
                     Parar busca
                   </button>
                 ) : (
                   <>
                     {discCount > 0 && <SearchSize />}
-                    <button className="btn primary" onClick={run} disabled={!discCount || emptySearch} title="Ctrl+Enter">
+                    <button type="button" className="btn primary" onClick={run} disabled={!discCount || emptySearch} title="Ctrl+Enter">
                       {!discCount ? 'Importe discos para otimizar' : emptySearch ? 'Nenhuma combinação nos filtros' : 'Otimizar build'}
                     </button>
                   </>
@@ -465,7 +519,7 @@ export function App() {
               </div>
             </div>
 
-            <main className={`chart${running && outcome ? ' searching' : ''}`} id="ch-results" aria-live="polite">
+            <main className={`chart${running && outcome ? ' searching' : ''}`} id="ch-results">
               {running && outcome && (
                 <div className="chart-busy" aria-hidden>
                   <b>{pct}%</b>
@@ -475,11 +529,20 @@ export function App() {
                   <span>Buscando de novo… o ranking abaixo é da busca anterior.</span>
                 </div>
               )}
+              {staleOutcome && (
+                <div className="stale-banner" role="status">
+                  <span>As configurações mudaram desde a última busca. O ranking abaixo pode estar desatualizado.</span>
+                  <button type="button" className="btn primary small" onClick={run} disabled={!discCount || emptySearch}>
+                    {emptySearch ? 'Sem combinações' : 'Rodar de novo'}
+                  </button>
+                </div>
+              )}
               {outcome ? (
                 <Results key={runId} outcome={outcome} />
               ) : (
                 <EmptyState
                   discCount={discCount}
+                  emptySearch={emptySearch}
                   running={running}
                   onRun={run}
                   pct={pct}
@@ -523,7 +586,21 @@ export function App() {
 }
 
 /** Antes da primeira busca: o que já está pronto (inventário, agente, combo) e o botão de otimizar. */
-function EmptyState({ discCount, running, onRun, pct, progressText }: { discCount: number; running: boolean; onRun: () => void; pct: number; progressText: string }) {
+function EmptyState({
+  discCount,
+  emptySearch,
+  running,
+  onRun,
+  pct,
+  progressText,
+}: {
+  discCount: number
+  emptySearch: boolean
+  running: boolean
+  onRun: () => void
+  pct: number
+  progressText: string
+}) {
   const agentKey = useStore((s) => s.agentKey)
   const teamMode = useStore((s) => s.mode)
   const rows = useRows()
@@ -571,11 +648,11 @@ function EmptyState({ discCount, running, onRun, pct, progressText }: { discCoun
           )}
           {!running &&
             (discCount > 0 ? (
-              <button className="btn primary" onClick={onRun}>
-                Otimizar build
+              <button type="button" className="btn primary" onClick={onRun} disabled={emptySearch}>
+                {emptySearch ? 'Nenhuma combinação nos filtros' : 'Otimizar build'}
               </button>
             ) : (
-              <button className="btn primary" onClick={() => goToChannel('inventory')}>
+              <button type="button" className="btn primary" onClick={() => goToChannel('inventory')}>
                 Ir para o inventário
               </button>
             ))}

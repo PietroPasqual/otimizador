@@ -1,5 +1,6 @@
 import { type CSSProperties, useEffect, useId, useState } from 'react'
 import { GAME_BY_ID, GAMES, type GameEntry } from './games'
+import { openGlobalSearch } from './GlobalSearch'
 import { countdown, daysUntil, longDate, shortDate } from './launch'
 import { drawPull } from './pull'
 import { ROSTER, type RosterEntry } from './roster'
@@ -29,14 +30,22 @@ export function Home({ missing }: { missing?: string }) {
 
   return (
     <div className="home">
+      <a className="hub-skip-link" href="#home-main">
+        Pular para o conteúdo
+      </a>
       <header className="home-top">
         <a className="home-brand" href="#/" aria-label="Helper, página inicial">
           <HelperMark />
           <span>Helper</span>
         </a>
+        <button type="button" className="home-search-btn" onClick={openGlobalSearch} aria-label="Buscar personagens, guias e ferramentas (Ctrl+K)">
+          <span aria-hidden>⌕</span>
+          <span>Buscar no Helper</span>
+          <kbd>Ctrl K</kbd>
+        </button>
       </header>
 
-      <main className="home-main">
+      <main className="home-main" id="home-main">
         {missing && (
           <p className="home-missing" role="alert">
             Não existe nenhum jogo em <code>#/{missing}</code>. Escolha um dos jogos abaixo.

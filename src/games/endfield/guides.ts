@@ -212,7 +212,7 @@ export const GUIDES: Guide[] = [
       {
         title: 'Essências e encaixes',
         body: [
-          'Cada arma possui três linhas de atributos passivos que podem ser potenciadas ao encaixar uma Essência compatível. Uma Essência perfeita espelha os mesmos três traços da arma (Atributo, Status secundário e família da Passiva, como Flow, Suppression, Infliction, Detonate, Twilight, Efficacy ou Medicant).',
+          'Cada arma possui três linhas de atributos passivos que podem ser potencializadas ao encaixar uma Essência compatível. Uma Essência perfeita espelha os mesmos três traços da arma (Atributo, Status secundário e família da Passiva, como Flow, Suppression, Infliction, Detonate, Twilight, Efficacy ou Medicant).',
           'Antes de gastar recursos gravando Essências, confirme qual arma 6★ ou 5★ vai ficar definitiva naquele operador — trocar de arma exige outra Essência com o conjunto correspondente de três traços.',
         ],
       },

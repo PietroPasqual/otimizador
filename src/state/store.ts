@@ -100,10 +100,22 @@ export interface AppState {
   enemy: EnemyConfig
   critMode: CritMode
   filters: FilterState
+  /** Filtros salvos por agente para não perder a configuração ao trocar quem otimizar. */
+  filtersByAgent: Record<string, FilterState>
   setControls: Record<string, number>
   kitControls: Record<string, number>
   setView: (view: View) => void
   setDiscs: (discs: Disc[], wengineByAgent?: Record<string, string>, progressByAgent?: Record<string, AgentProgress>) => void
+  /** Adiciona um disco manualmente ao inventário (desequipa o slot anterior do mesmo agente, se houver). */
+  addDisc: (disc: Disc) => void
+  /** Atualiza um disco existente mantendo a unicidade de slot por agente. */
+  updateDisc: (id: string, patch: Partial<Omit<Disc, 'id'>>) => void
+  /** Remove um disco do inventário. */
+  deleteDisc: (id: string) => void
+  /** Desequipa um disco (deixa livre no inventário). */
+  unequipDisc: (id: string) => void
+  /** Alterna o cadeado (lock) de um disco. */
+  toggleLockDisc: (id: string) => void
   /**
    * Equipa estes discos no agente, como no jogo: se o disco estava em outro agente, esse agente recebe o disco que o
    * agente tinha naquele slot (troca); se estava livre, o disco antigo fica livre.
@@ -133,6 +145,7 @@ export interface AppState {
   setEnemy: (patch: Partial<EnemyConfig>) => void
   setCritMode: (mode: CritMode) => void
   setFilters: (patch: Partial<FilterState>) => void
+  resetFilters: () => void
   setSetControl: (id: string, value: number) => void
   setKitControl: (id: string, value: number) => void
 }
@@ -247,9 +260,33 @@ export const useStore = create<AppState>()(
       enemy: { def: 953, res: 0, stunned: true, stunMultiplier: 150 },
       critMode: 'avg',
       filters: defaultFilters(),
+      filtersByAgent: {},
       setControls: defaultSetControls(),
       kitControls: {},
       setView: (view) => set({ view }),
+      addDisc: (disc) =>
+        set((s) => {
+          const base = disc.location
+            ? s.discs.map((d) => (d.location === disc.location && d.slotKey === disc.slotKey ? { ...d, location: '' } : d))
+            : s.discs
+          return { discs: [...base, disc] }
+        }),
+      updateDisc: (id, patch) =>
+        set((s) => {
+          const cur = s.discs.find((d) => d.id === id)
+          if (!cur) return {}
+          const updated: Disc = { ...cur, ...patch, id }
+          return {
+            discs: s.discs.map((d) => {
+              if (d.id === id) return updated
+              if (updated.location && d.location === updated.location && d.slotKey === updated.slotKey) return { ...d, location: '' }
+              return d
+            }),
+          }
+        }),
+      deleteDisc: (id) => set((s) => ({ discs: s.discs.filter((d) => d.id !== id) })),
+      unequipDisc: (id) => set((s) => ({ discs: s.discs.map((d) => (d.id === id ? { ...d, location: '' } : d)) })),
+      toggleLockDisc: (id) => set((s) => ({ discs: s.discs.map((d) => (d.id === id ? { ...d, lock: !d.lock } : d)) })),
       equipDiscs: (agentKey, discIds) =>
         set((s) => ({ discs: equipDiscs(s.discs, agentKey, discIds) })),
       setDiscs: (discs, wengineByAgent, progressByAgent) =>
@@ -296,6 +333,8 @@ export const useStore = create<AppState>()(
           const first = data.agents.find((k) => owners.has(k)) ?? data.agents[0]
           const agentKey = (fresh || !s.discs.length) && first && AGENT_BY_KEY[first] ? first : s.agentKey
           const agent = AGENT_BY_KEY[agentKey]
+          const filtersByAgent = fresh ? {} : { ...s.filtersByAgent, [s.agentKey]: s.filters }
+          const filters = agentKey === s.agentKey && !fresh ? s.filters : filtersByAgent[agentKey] ? { ...defaultFilters(), ...filtersByAgent[agentKey] } : defaultFilters()
           return {
             discs,
             wengineByAgent,
@@ -303,6 +342,8 @@ export const useStore = create<AppState>()(
             userEdits,
             profile: { uid: data.uid, nickname: data.nickname, profileId: data.profileId, level: data.level, fetchedAt: Date.now(), agents: data.agents, real: { ...(fresh ? {} : s.profile?.real), ...data.realByAgent } },
             agentKey,
+            filters,
+            filtersByAgent,
             wengineKey: wengineByAgent[agentKey] ?? defaultWengineFor(agent),
             rowsByAgent: s.rowsByAgent[agentKey] ? s.rowsByAgent : { ...s.rowsByAgent, [agentKey]: defaultRows(agent) },
             view: fresh || !s.discs.length ? 'builds' : s.view,
@@ -333,8 +374,12 @@ export const useStore = create<AppState>()(
         set((s) => {
           const agent = AGENT_BY_KEY[key]
           if (!agent) return {}
+          const filtersByAgent = { ...s.filtersByAgent, [s.agentKey]: s.filters }
+          const filters = key === s.agentKey ? s.filters : filtersByAgent[key] ? { ...defaultFilters(), ...filtersByAgent[key] } : defaultFilters()
           return {
             agentKey: key,
+            filters,
+            filtersByAgent,
             wengineKey: s.wengineByAgent[key] ?? defaultWengineFor(agent),
             rowsByAgent: s.rowsByAgent[key] ? s.rowsByAgent : { ...s.rowsByAgent, [key]: defaultRows(agent) },
           }
@@ -395,13 +440,22 @@ export const useStore = create<AppState>()(
       setManualBuffs: (manualBuffs) => set({ manualBuffs }),
       setEnemy: (patch) => set((s) => ({ enemy: { ...s.enemy, ...patch } })),
       setCritMode: (critMode) => set({ critMode }),
-      setFilters: (patch) => set((s) => ({ filters: { ...s.filters, ...patch } })),
+      setFilters: (patch) =>
+        set((s) => {
+          const filters = { ...s.filters, ...patch }
+          return { filters, filtersByAgent: { ...s.filtersByAgent, [s.agentKey]: filters } }
+        }),
+      resetFilters: () =>
+        set((s) => {
+          const filters = defaultFilters()
+          return { filters, filtersByAgent: { ...s.filtersByAgent, [s.agentKey]: filters } }
+        }),
       setSetControl: (id, value) => set((s) => ({ setControls: { ...s.setControls, [id]: value } })),
       setKitControl: (id, value) => set((s) => ({ kitControls: { ...s.kitControls, [id]: value } })),
     }),
     {
       name: 'otimizador-zzz',
-      version: 6,
+      version: 7,
       // v2: agentes com preset de kit trocam o combo genérico salvo pelo do preset.
       migrate: (persisted, version) => {
         const p = (persisted ?? {}) as Partial<AppState>
@@ -430,6 +484,10 @@ export const useStore = create<AppState>()(
           p.rowsByAgent = cur ? { [cur.key]: defaultRows(cur) } : {}
           p.anomalyRotation = ROTATION_SECONDS
         }
+        // v7: filtros salvos por agente (filtersByAgent), preservando o filtro atual do agente selecionado.
+        if (version < 7) {
+          p.filtersByAgent = p.filtersByAgent ?? (p.agentKey && p.filters ? { [p.agentKey]: { ...defaultFilters(), ...p.filters } } : {})
+        }
         return p as AppState
       },
       storage: createJSONStorage(() => localStorage),
@@ -450,6 +508,7 @@ export const useStore = create<AppState>()(
           userEdits: { progress: {}, wengine: {}, ...(p.userEdits ?? {}) },
           teammatePresets: p.teammatePresets ?? {},
           filters: { ...defaultFilters(), ...(p.filters ?? {}) },
+          filtersByAgent: p.filtersByAgent ?? {},
           setControls: { ...defaultSetControls(), ...(p.setControls ?? {}) },
         }
       },

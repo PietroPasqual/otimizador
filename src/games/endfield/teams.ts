@@ -29,7 +29,7 @@ export const TEAM_PER_ELEMENT: Record<ElementId, string> = {
   physical: 'Sundered Crush',
   heat: 'Ink Melt',
   cryo: 'Ink Lung Cryo',
-  electric: 'Budget Electric',
+  electric: 'Dawnstar Authority',
   nature: 'Winter Hunt',
 }
 

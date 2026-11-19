@@ -78,11 +78,11 @@ export function AgentPicker({
         </span>
       </button>
 
-      <dialog ref={dialogRef} className="we-dialog" onClose={(e) => e.target === e.currentTarget && setOpen(false)} onClick={(e) => e.target === dialogRef.current && setOpen(false)}>
+      <dialog ref={dialogRef} className="we-dialog" aria-labelledby="agent-picker-title" onClose={(e) => e.target === e.currentTarget && setOpen(false)} onClick={(e) => e.target === dialogRef.current && setOpen(false)}>
         {open && (
           <div className="we-panel">
             <div className="we-head">
-              <h2>Selecione um agente</h2>
+              <h2 id="agent-picker-title">Selecione um agente</h2>
               <button type="button" className="btn ghost small" onClick={() => setOpen(false)} aria-label="Fechar">
                 ✕
               </button>

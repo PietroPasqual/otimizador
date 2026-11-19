@@ -486,7 +486,6 @@ function ResultsTable({
                 key={r.label}
                 className={`${i === selected ? 'sel' : ''}${isCurrent ? ' current' : ''}`}
                 tabIndex={0}
-                aria-selected={i === selected}
                 onClick={() => onSelect(i)}
                 onKeyDown={(e) => {
                   if (e.key === 'Enter' || e.key === ' ') {

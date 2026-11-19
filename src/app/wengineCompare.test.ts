@@ -63,4 +63,24 @@ describe('comparador de W-Engines', () => {
     compareWengines(st, 'Ellen', wengineOptions('Ellen', signatureWengine('Ellen')!, 1))
     expect(JSON.stringify([st.wengineKey, st.wengineByAgent, st.progressByAgent])).toBe(before)
   })
+
+  it('quando não há W-Engine equipado, usa "sem arma" como base (0%) e todas as armas reais melhoram o resultado', () => {
+    const st = { ...stateFor('Ellen'), wengineKey: null, wengineByAgent: {} }
+    const opts = wengineOptions('Ellen', null, 1)
+    expect(opts[0]).toEqual({ key: '', refine: 1, kind: 'equipped' })
+    const rows = compareWengines(st, 'Ellen', opts)!
+    expect(rows.length).toBe(opts.length)
+    expect(rows[0].diff).toBe(0)
+    expect(rows.slice(1).every((r) => r.diff > 0)).toBe(true)
+  })
+
+  it('suporta sRefine=5 para comparar W-Engines S-Rank no refino máximo', () => {
+    const sig = signatureWengine('Ellen')!
+    const opts = wengineOptions('Ellen', sig, 1, 5)
+    const sOptions = opts.slice(1).filter((o) => WENGINE_BY_KEY[o.key].rarity === 'S')
+    expect(sOptions.length).toBeGreaterThan(0)
+    expect(sOptions.every((o) => o.refine === 5)).toBe(true)
+    expect(opts.some((o) => o.key === sig && o.refine === 5)).toBe(true)
+  })
 })
+

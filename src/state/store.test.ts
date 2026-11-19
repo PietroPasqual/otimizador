@@ -208,3 +208,85 @@ describe('reimportação na mesma conta e sincronização Avaliar ↔ Otimizar',
     expect(s.teammates[1]).toMatchObject({ agentKey: 'AstraYao', source: 'manual', mindscape: 2, refine: 3 })
   })
 })
+
+describe('CRUD manual de discos e filtros por agente', () => {
+  beforeEach(() => {
+    useStore.setState({
+      agentKey: 'Ellen',
+      discs: [],
+      filtersByAgent: {},
+      filters: {
+        setFour: null,
+        setTwo: [],
+        mains: {},
+        minLevel: 0,
+        onlyS: false,
+        allowEquippedByOthers: false,
+        lockedAgents: [],
+        includeNoFour: true,
+        constraints: [],
+        topK: 10,
+        fast: true,
+        objective: 'auto',
+      },
+    })
+  })
+
+  it('addDisc equipa o novo disco e desequipa qualquer disco anterior no mesmo agente e slot', () => {
+    const d1 = disc('d1', 'Ellen', '4')
+    useStore.setState({ discs: [d1] })
+    const d2 = disc('d2', 'Ellen', '4')
+    useStore.getState().addDisc(d2)
+    const discs = useStore.getState().discs
+    expect(discs).toHaveLength(2)
+    expect(discs.find((d) => d.id === 'd2')?.location).toBe('Ellen')
+    expect(discs.find((d) => d.id === 'd1')?.location).toBe('')
+  })
+
+  it('updateDisc, toggleLockDisc, unequipDisc e deleteDisc atualizam o inventário corretamente', () => {
+    const d1 = disc('d1', 'Ellen', '1')
+    const d2 = disc('d2', 'Soukaku', '1')
+    useStore.setState({ discs: [d1, d2] })
+
+    useStore.getState().toggleLockDisc('d1')
+    expect(useStore.getState().discs.find((d) => d.id === 'd1')?.lock).toBe(true)
+
+    useStore.getState().updateDisc('d2', { location: 'Ellen', level: 12 })
+    expect(useStore.getState().discs.find((d) => d.id === 'd2')?.location).toBe('Ellen')
+    expect(useStore.getState().discs.find((d) => d.id === 'd2')?.level).toBe(12)
+    expect(useStore.getState().discs.find((d) => d.id === 'd1')?.location).toBe('')
+
+    useStore.getState().unequipDisc('d2')
+    expect(useStore.getState().discs.find((d) => d.id === 'd2')?.location).toBe('')
+
+    useStore.getState().deleteDisc('d1')
+    expect(useStore.getState().discs.map((d) => d.id)).toEqual(['d2'])
+  })
+
+  it('setAgent salva e restaura filtros por agente e resetFilters limpa os filtros do agente atual', () => {
+    useStore.getState().setFilters({ setFour: 'PolarMetal', minLevel: 12, onlyS: false })
+    expect(useStore.getState().filtersByAgent.Ellen?.setFour).toBe('PolarMetal')
+    expect(useStore.getState().filtersByAgent.Ellen?.minLevel).toBe(12)
+
+    useStore.getState().setAgent('Miyabi')
+    expect(useStore.getState().filters.setFour).toBeNull()
+    expect(useStore.getState().filters.minLevel).toBe(15)
+    expect(useStore.getState().filters.onlyS).toBe(true)
+
+    useStore.getState().setFilters({ setFour: 'BranchBladeSong', objective: 'self' })
+    useStore.getState().setAgent('Ellen')
+    expect(useStore.getState().filters.setFour).toBe('PolarMetal')
+    expect(useStore.getState().filters.minLevel).toBe(12)
+    expect(useStore.getState().filters.onlyS).toBe(false)
+
+    useStore.getState().resetFilters()
+    expect(useStore.getState().filters.setFour).toBeNull()
+    expect(useStore.getState().filters.minLevel).toBe(15)
+    expect(useStore.getState().filtersByAgent.Ellen?.setFour).toBeNull()
+
+    useStore.getState().setAgent('Miyabi')
+    expect(useStore.getState().filters.setFour).toBe('BranchBladeSong')
+    expect(useStore.getState().filters.objective).toBe('self')
+  })
+})
+

@@ -34,7 +34,7 @@ export const ZZZ_GUIDES: ZzzGuide[] = [
           'Anomalia: enche a barra elemental do inimigo até disparar Assalto, Choque, Queimadura, Congelamento/Estilhaço, Corrupção, Windswept ou Luminize. Escala com Maestria e Proficiência de Anomalia.',
           'Ruptura: causa dano Sheer, que ignora a DEF do inimigo; a maior parte desse atributo vem convertida de HP Máx. (por exemplo, Yixuan, Yidhari, Manato e Starlight - Billy), usando Adrenalina no lugar da barra comum de energia.',
           'Armeiro (Armorer, especialidade da Claret): baseada em Sharpness (no lugar de energia comum) e escalonamento em DEF.',
-          'Atordoamento: gera Daze para encher a barra sob a vida do chefe. Quando o chefe atordoa, entra na janela de Chain Attack e sofre o multiplicador de atordoamento (150% base, podendo passar disso com kits como o da Lycaon e da Norma).',
+          'Atordoamento: gera Daze para encher a barra sob a vida do chefe. Quando o chefe atordoa, entra na janela de Chain Attack e sofre o multiplicador de atordoamento (150% base, podendo passar disso com kits como o do Lycaon e da Norma).',
           'Suporte e Defesa: entregam buffs de ATK, Sheer Force, Dano Crítico, Bônus de Dano, Redução de DEF/RES ou escudos e proteção para o resto do trio.',
         ],
       },
@@ -194,7 +194,7 @@ export const ZZZ_GUIDES: ZzzGuide[] = [
         title: '3. Buscar a melhor combinação (#/otimizar)',
         body: [
           'Escolha o agente, W-Engine, nível do alvo e filtros (set de 4 peças, opções de 2 peças, mains dos slots 4/5/6 e mínimos de atributo final). Se quiser evitar roubar peças dos colegas já equipados, reserve os discos deles antes de rodar.',
-          'O solver exacto em Web Workers compara todas as combinações válidas usando o combo real do agente e mostra os ganhos percentuais em tabela ordenável, permitindo equipar a nova build com um clique e desfazer se precisar.',
+          'O solver exato em Web Workers compara todas as combinações válidas usando o combo real do agente e mostra os ganhos percentuais em tabela ordenável, permitindo equipar a nova build com um clique e desfazer se precisar.',
         ],
       },
       {

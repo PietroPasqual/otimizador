@@ -1,4 +1,5 @@
 import { type CSSProperties, type MouseEvent, type ReactNode, useEffect, useMemo, useState } from 'react'
+import { openGlobalSearch } from '../../../hub/GlobalSearch'
 import { href } from '../../../hub/route'
 import {
   GEAR_BY_NAME,
@@ -28,7 +29,7 @@ import {
   type WeaponId,
 } from '../meta'
 import { type EfOperator, type GearSet, OPERATOR_BY_SLUG, OPERATORS } from '../operators'
-import { type EfTeam, TEAM_BY_NAME, teamsOf } from '../teams'
+import { type EfTeam, STARTER_TEAMS, TEAM_BY_NAME, TEAMS, teamsOf } from '../teams'
 import './endfield.css'
 
 /*
@@ -44,13 +45,16 @@ const BASE = import.meta.env?.BASE_URL ?? '/'
 const portraitOf = (slug: string) => `${BASE}endfield/operators/${slug}.webp`
 const iconOf = (id: string) => `${BASE}endfield/icons/${id}.webp`
 
-type Tab = 'inicio' | 'operadores' | 'guias'
+type Tab = 'inicio' | 'operadores' | 'times' | 'guias'
 
 const TABS: { id: Tab; label: string; to: string }[] = [
   { id: 'inicio', label: 'Visão geral', to: href(GAME) },
   { id: 'operadores', label: 'Operadores', to: href(GAME, 'operadores') },
+  { id: 'times', label: 'Times', to: href(GAME, 'times') },
   { id: 'guias', label: 'Guias', to: href(GAME, 'guias') },
 ]
+
+const WEAPON_FILTER_IDS: Exclude<WeaponId, 'funnel'>[] = ['sword', 'great-sword', 'polearm', 'handcannon', 'arts-unit']
 
 const elStyle = (e: ElementId) => ({ '--el': ELEMENTS[e].color }) as CSSProperties
 const pad = (n: number) => String(n).padStart(2, '0')
@@ -77,7 +81,15 @@ function sessionTake(k: string): string | null {
   }
 }
 
-/** Arknights: Endfield: visão geral, operadores e guias. `path` é o que vem depois de `#/endfield/`. */
+function sessionGet(k: string): string | null {
+  try {
+    return sessionStorage.getItem(k)
+  } catch {
+    return null
+  }
+}
+
+/** Arknights: Endfield: visão geral, operadores, times e guias. `path` é o que vem depois de `#/endfield/`. */
 export default function EndfieldSection({ path }: { path: string[] }) {
   const [first, second] = path
   let tab: Tab = 'inicio'
@@ -92,6 +104,10 @@ export default function EndfieldSection({ path }: { path: string[] }) {
     tab = 'operadores'
     title = `${OPERATOR_BY_SLUG[second].name} · Endfield`
     page = <OperatorPage key={second} o={OPERATOR_BY_SLUG[second]} />
+  } else if (first === 'times' && !second) {
+    tab = 'times'
+    title = 'Times · Endfield'
+    page = <TeamsPage />
   } else if (first === 'guias' && !second) {
     tab = 'guias'
     title = 'Guias · Endfield'
@@ -119,6 +135,9 @@ export default function EndfieldSection({ path }: { path: string[] }) {
 
   return (
     <div className="ef">
+      <a className="hub-skip-link" href="#ef-main">
+        Pular para o conteúdo
+      </a>
       {/* barra lateral de terminal, como o menu do site oficial: o nome, o menu numerado e o estado do sistema */}
       <header className="ef-side">
         <a className="ef-logo" href={href(GAME)} aria-label="Arknights: Endfield, visão geral">
@@ -133,6 +152,10 @@ export default function EndfieldSection({ path }: { path: string[] }) {
             </a>
           ))}
         </nav>
+        <button type="button" className="ef-search-btn" onClick={openGlobalSearch} aria-label="Buscar no Helper (Ctrl+K)">
+          <span>⌕ Buscar</span>
+          <kbd>Ctrl K</kbd>
+        </button>
         <dl className="ef-status" aria-label="Estado">
           <div>
             <dt>Versão</dt>
@@ -148,7 +171,9 @@ export default function EndfieldSection({ path }: { path: string[] }) {
         </a>
       </header>
       <div className="ef-body">
-        <main className="ef-main">{page}</main>
+        <main className="ef-main" id="ef-main">
+          {page}
+        </main>
         <footer className="ef-foot">
           <p>
             Builds, times e atributos resumidos e traduzidos do{' '}
@@ -185,8 +210,8 @@ function Hud({ children, count }: { children: ReactNode; count?: [number, number
 
 function Stars({ n }: { n: number }) {
   return (
-    <span className={`ef-stars r${n}`} aria-label={`${n} estrelas`}>
-      {'★'.repeat(n)}
+    <span className={`ef-stars r${n}`} role="img" aria-label={`${n} estrelas`}>
+      <span aria-hidden>{'★'.repeat(n)}</span>
     </span>
   )
 }
@@ -401,22 +426,44 @@ function Overview() {
   )
 }
 
-type Filter = { el?: ElementId; cls?: ClassId; rarity?: number; q?: string }
+type Filter = { el?: ElementId; cls?: ClassId; weapon?: Exclude<WeaponId, 'funnel'>; rarity?: number; q?: string }
+
+function loadEfFilters(): Filter {
+  const oneShotEl = sessionTake('ef:el') as ElementId | null
+  if (oneShotEl) {
+    const next: Filter = { el: oneShotEl }
+    sessionSet('ef:filters', JSON.stringify(next))
+    return next
+  }
+  const raw = sessionGet('ef:filters')
+  if (!raw) return {}
+  try {
+    return JSON.parse(raw) as Filter
+  } catch {
+    return {}
+  }
+}
 
 function OperatorList() {
-  const [f, setF] = useState<Filter>(() => ({ el: (sessionTake('ef:el') as ElementId | null) ?? undefined }))
+  const [f, setF] = useState<Filter>(loadEfFilters)
+  useEffect(() => {
+    sessionSet('ef:filters', JSON.stringify(f))
+  }, [f])
   const list = useMemo(() => {
     const q = (f.q ?? '').trim().toLowerCase()
-    return OPERATORS.filter(
-      (o) =>
+    return OPERATORS.filter((o) => {
+      const normalizedWeapon = o.weapon === 'funnel' ? 'arts-unit' : o.weapon
+      return (
         (!f.el || o.element === f.el) &&
         (!f.cls || o.cls === f.cls) &&
+        (!f.weapon || normalizedWeapon === f.weapon) &&
         (!f.rarity || o.rarity === f.rarity) &&
-        (!q || o.name.toLowerCase().includes(q) || o.role.toLowerCase().includes(q)),
-    )
+        (!q || o.name.toLowerCase().includes(q) || o.role.toLowerCase().includes(q) || WEAPONS[o.weapon].toLowerCase().includes(q))
+      )
+    })
   }, [f])
-  const toggle = <K extends 'el' | 'cls' | 'rarity'>(k: K, v: Filter[K]) => setF((p) => ({ ...p, [k]: p[k] === v ? undefined : v }))
-  const any = Boolean(f.el || f.cls || f.rarity || (f.q ?? '').trim())
+  const toggle = <K extends 'el' | 'cls' | 'weapon' | 'rarity'>(k: K, v: Filter[K]) => setF((p) => ({ ...p, [k]: p[k] === v ? undefined : v }))
+  const any = Boolean(f.el || f.cls || f.weapon || f.rarity || (f.q ?? '').trim())
   return (
     <section aria-labelledby="ef-ops">
       <Hud count={[list.length, OPERATORS.length]}>Operadores</Hud>
@@ -427,7 +474,7 @@ function OperatorList() {
         <input
           className="ef-search"
           type="search"
-          placeholder="Buscar operador…"
+          placeholder="Buscar operador, função ou arma…"
           value={f.q ?? ''}
           onChange={(e) => setF((p) => ({ ...p, q: e.target.value }))}
           aria-label="Buscar operador"
@@ -455,6 +502,14 @@ function OperatorList() {
             </button>
           ))}
         </div>
+        <div className="ef-filter" role="group" aria-label="Tipo de arma">
+          {WEAPON_FILTER_IDS.map((w) => (
+            <button key={w} type="button" aria-pressed={f.weapon === w} onClick={() => toggle('weapon', w)} title={WEAPONS[w]}>
+              <WeaponTypeIcon weapon={w} size={20} />
+              <span>{w === 'arts-unit' ? 'Arts / Funil' : WEAPONS[w]}</span>
+            </button>
+          ))}
+        </div>
         {any && (
           <button type="button" className="ef-clear" onClick={() => setF({})}>
             Limpar filtros
@@ -474,6 +529,96 @@ function OperatorList() {
         </ul>
       ) : (
         <p className="ef-empty">Nenhum operador com esses filtros.</p>
+      )}
+    </section>
+  )
+}
+
+const STARTER_SET = new Set(STARTER_TEAMS)
+
+function isBudgetTeam(t: EfTeam): boolean {
+  if (STARTER_SET.has(t.name)) return true
+  const paidSix = t.members.filter(([slug]) => {
+    const op = OPERATOR_BY_SLUG[slug]
+    return op && op.rarity === 6 && slug !== 'endministrator'
+  }).length
+  return paidSix <= 1
+}
+
+function TeamsPage() {
+  const [el, setEl] = useState<ElementId | undefined>()
+  const [budgetOnly, setBudgetOnly] = useState(false)
+  const [q, setQ] = useState('')
+  const list = useMemo(() => {
+    const term = q.trim().toLowerCase()
+    return TEAMS.filter((t) => {
+      if (el && t.element !== el) return false
+      if (budgetOnly && !isBudgetTeam(t)) return false
+      if (!term) return true
+      if (t.name.toLowerCase().includes(term) || t.why.toLowerCase().includes(term)) return true
+      return t.members.some(([slug, role]) => {
+        const op = OPERATOR_BY_SLUG[slug]
+        return (op && op.name.toLowerCase().includes(term)) || role.toLowerCase().includes(term)
+      })
+    })
+  }, [el, budgetOnly, q])
+  const any = Boolean(el || budgetOnly || q.trim())
+  return (
+    <section aria-labelledby="ef-teams-title">
+      <Hud count={[list.length, TEAMS.length]}>Catálogo de times</Hud>
+      <h1 id="ef-teams-title" className="ef-title small">
+        Times ({TEAMS.length})
+      </h1>
+      <p className="ef-lead">
+        Todos os {TEAMS.length} times testados em Talos-II. Filtre por elemento, opções econômicas (até um 6★ além do Endministrator) ou pelo nome de um operador.
+      </p>
+      <div className="ef-filters" role="group" aria-label="Filtros de times">
+        <input
+          className="ef-search"
+          type="search"
+          placeholder="Buscar por time ou operador…"
+          value={q}
+          onChange={(e) => setQ(e.target.value)}
+          aria-label="Buscar time ou operador"
+        />
+        <div className="ef-filter" role="group" aria-label="Elemento do time">
+          {ELEMENT_IDS.map((e) => (
+            <button key={e} type="button" aria-pressed={el === e} onClick={() => setEl(el === e ? undefined : e)} title={ELEMENTS[e].label}>
+              <Icon id={e} label="" size={22} />
+              <span>{ELEMENTS[e].label}</span>
+            </button>
+          ))}
+        </div>
+        <div className="ef-filter" role="group" aria-label="Custo">
+          <button type="button" aria-pressed={budgetOnly} onClick={() => setBudgetOnly((v) => !v)}>
+            Econômicos (4★/5★)
+          </button>
+        </div>
+        {any && (
+          <button
+            type="button"
+            className="ef-clear"
+            onClick={() => {
+              setEl(undefined)
+              setBudgetOnly(false)
+              setQ('')
+            }}
+          >
+            Limpar filtros
+          </button>
+        )}
+      </div>
+      <p className="sr-only" aria-live="polite">
+        {list.length} times encontrados
+      </p>
+      {list.length ? (
+        <div className="ef-teams">
+          {list.map((t) => (
+            <TeamCard key={t.name} t={t} />
+          ))}
+        </div>
+      ) : (
+        <p className="ef-empty">Nenhum time com esses filtros.</p>
       )}
     </section>
   )
@@ -844,6 +989,12 @@ function GuidePage({ g }: { g: Guide }) {
           )}
         </section>
       ))}
+      {g.slug === 'times' && (
+        <p className="ef-source">
+          Quer filtrar todos os {TEAMS.length} times testados por elemento ou operador?{' '}
+          <a href={href(GAME, 'times')}>Abrir o catálogo completo de times →</a>
+        </p>
+      )}
       <nav className="ef-pager" aria-label="Outros guias">
         <a href={href(GAME, 'guias', prev.slug)}>
           <small>← Anterior</small>
@@ -858,57 +1009,248 @@ function GuidePage({ g }: { g: Guide }) {
   )
 }
 
-/** Catálogo completo dos 16 sets T4 de Talos-II com suas 3 peças canônicas e efeitos. */
+const OPERATORS_BY_GEAR = (() => {
+  const map = new Map<string, EfOperator[]>()
+  for (const op of OPERATORS) {
+    const names = new Set<string>()
+    for (const [n] of op.gear.sets) names.add(n)
+    for (const alt of op.alts) for (const [n] of alt.sets) names.add(n)
+    for (const n of names) {
+      const list = map.get(n) ?? []
+      list.push(op)
+      map.set(n, list)
+    }
+  }
+  return map
+})()
+
+const OPERATORS_BY_WEAPON = (() => {
+  const map = new Map<string, EfOperator[]>()
+  for (const op of OPERATORS) {
+    const names = new Set<string>([op.bestWeapon.name, ...op.otherWeapons])
+    for (const n of names) {
+      const list = map.get(n) ?? []
+      list.push(op)
+      map.set(n, list)
+    }
+  }
+  return map
+})()
+
+/** Catálogo completo dos 16 sets T4 de Talos-II com filtro, busca e operadores que usam cada set. */
 function GearSetsShowcase() {
+  const [q, setQ] = useState('')
+  const [lvl, setLvl] = useState<60 | 70 | undefined>()
+  const list = useMemo(() => {
+    const term = q.trim().toLowerCase()
+    return GEAR_SETS.filter((s) => {
+      if (lvl && s.level !== lvl) return false
+      if (!term) return true
+      const ops = OPERATORS_BY_GEAR.get(s.name) ?? []
+      return (
+        s.name.toLowerCase().includes(term) ||
+        s.effect.toLowerCase().includes(term) ||
+        s.manufacturer.toLowerCase().includes(term) ||
+        ops.some((o) => o.name.toLowerCase().includes(term))
+      )
+    })
+  }, [q, lvl])
   return (
-    <div className="ef-showcase-sets" aria-label="Catálogo de sets T4">
-      {GEAR_SETS.map((s) => (
-        <GearSetVisual key={s.slug} info={s} compact />
-      ))}
+    <div>
+      <div className="ef-catalog-bar" role="group" aria-label="Filtrar sets T4">
+        <input
+          className="ef-search"
+          type="search"
+          placeholder="Buscar set, efeito ou operador…"
+          value={q}
+          onChange={(e) => setQ(e.target.value)}
+          aria-label="Buscar set T4"
+        />
+        <div className="ef-filter" role="group" aria-label="Nível do set">
+          {([70, 60] as const).map((n) => (
+            <button key={n} type="button" aria-pressed={lvl === n} onClick={() => setLvl(lvl === n ? undefined : n)}>
+              Nível {n}
+            </button>
+          ))}
+        </div>
+        {(q.trim() || lvl) && (
+          <button
+            type="button"
+            className="ef-clear"
+            onClick={() => {
+              setQ('')
+              setLvl(undefined)
+            }}
+          >
+            Limpar
+          </button>
+        )}
+      </div>
+      <div className="ef-showcase-sets" aria-label="Catálogo de sets T4">
+        {list.map((s) => {
+          const ops = OPERATORS_BY_GEAR.get(s.name) ?? []
+          return (
+            <div key={s.slug}>
+              <GearSetVisual info={s} compact />
+              {ops.length > 0 && (
+                <div className="ef-usedby">
+                  <span>Usado por:</span>
+                  {ops.map((o) => (
+                    <a key={o.slug} href={href(GAME, 'operadores', o.slug)}>
+                      {o.name}
+                    </a>
+                  ))}
+                </div>
+              )}
+            </div>
+          )
+        })}
+      </div>
+      {!list.length && <p className="ef-empty">Nenhum set T4 com esse filtro.</p>}
     </div>
   )
 }
 
 const WEAPON_TYPE_NOTES: Record<Exclude<WeaponId, 'funnel'>, string> = {
-  sword: 'Ataques rápidos e janela segura para desviar; concentra opções de dano Físico, Crio, calor e cura.',
+  sword: 'Ataques rápidos e janela segura para desviar; concentra opções de dano Físico, Crio, Calor e cura.',
   'great-sword': 'Golpes pesados com alto Stagger e escalonamento em Força, Vontade, escudos ou Final Strike.',
   polearm: 'Alcance médio e boa geração de combo/Ultimate; forte presença entre Vanguardas e Guardas.',
   handcannon: 'Ataque à distância focado em Crítico, explosões Arts ou manutenção de Calor e Crio.',
   'arts-unit': 'Conjuração de infusões, Arts Intensity e suporte de dano ou cura (inclui Funis como o da Arcane).',
 }
 
-/** As 5 famílias de arma (mais Funil), com ícone oficial da categoria e exemplos 6★. */
+/** As 5 famílias de arma (mais Funil) e catálogo filtrável de todas as 72 armas com operadores que as usam. */
 function WeaponTypesShowcase() {
-  const types: Exclude<WeaponId, 'funnel'>[] = ['sword', 'great-sword', 'polearm', 'handcannon', 'arts-unit']
+  const [type, setType] = useState<Exclude<WeaponId, 'funnel'> | undefined>()
+  const [rarity, setRarity] = useState<4 | 5 | 6 | undefined>()
+  const [q, setQ] = useState('')
+  const list = useMemo(() => {
+    const term = q.trim().toLowerCase()
+    return WEAPONS_CATALOG.filter((w) => {
+      if (type && w.type !== type) return false
+      if (rarity && w.rarity !== rarity) return false
+      if (!term) return true
+      const ops = OPERATORS_BY_WEAPON.get(w.name) ?? []
+      return (
+        w.name.toLowerCase().includes(term) ||
+        w.sub.toLowerCase().includes(term) ||
+        w.sec.toLowerCase().includes(term) ||
+        w.passiveName.toLowerCase().includes(term) ||
+        w.passiveR1.toLowerCase().includes(term) ||
+        ops.some((o) => o.name.toLowerCase().includes(term))
+      )
+    })
+  }, [type, rarity, q])
+  const any = Boolean(type || rarity || q.trim())
+
   return (
-    <ul className="ef-showcase-wtypes" aria-label="Tipos de arma">
-      {types.map((type) => {
-        const examples = WEAPONS_CATALOG.filter((w) => w.type === type && w.rarity === 6).slice(0, 4)
-        return (
-          <li key={type} className="ef-wtype-card">
-            <div className="ef-wtype-head">
-              <WeaponTypeIcon weapon={type} size={36} />
-              <div>
-                <b>{type === 'arts-unit' ? `${WEAPONS[type]} / Funil` : WEAPONS[type]}</b>
-                <small>{WEAPONS_CATALOG.filter((w) => w.type === type).length} armas catalogadas</small>
+    <div>
+      <ul className="ef-showcase-wtypes" aria-label="Tipos de arma">
+        {WEAPON_FILTER_IDS.map((t) => {
+          const examples = WEAPONS_CATALOG.filter((w) => w.type === t && w.rarity === 6).slice(0, 4)
+          return (
+            <li key={t} className="ef-wtype-card">
+              <div className="ef-wtype-head">
+                <WeaponTypeIcon weapon={t} size={36} />
+                <div>
+                  <b>{t === 'arts-unit' ? `${WEAPONS[t]} / Funil` : WEAPONS[t]}</b>
+                  <small>{WEAPONS_CATALOG.filter((w) => w.type === t).length} armas catalogadas</small>
+                </div>
               </div>
-            </div>
-            <p>{WEAPON_TYPE_NOTES[type]}</p>
-            <ul className="ef-wtype-examples">
-              {examples.map((w) => (
-                <li key={w.slug}>
-                  <img src={weaponImageOf(w.name)} alt="" width={36} height={36} loading="lazy" decoding="async" />
-                  <span>
+              <p>{WEAPON_TYPE_NOTES[t]}</p>
+              <ul className="ef-wtype-examples">
+                {examples.map((w) => (
+                  <li key={w.slug}>
+                    <img src={weaponImageOf(w.name)} alt="" width={36} height={36} loading="lazy" decoding="async" />
+                    <span>
+                      <b>{w.name}</b>
+                      <small>{w.sec}</small>
+                    </span>
+                  </li>
+                ))}
+              </ul>
+            </li>
+          )
+        })}
+      </ul>
+
+      <Hud count={[list.length, WEAPONS_CATALOG.length]}>Catálogo completo de armas</Hud>
+      <div className="ef-catalog-bar" role="group" aria-label="Filtrar armas">
+        <input
+          className="ef-search"
+          type="search"
+          placeholder="Buscar arma, atributo, passiva ou operador…"
+          value={q}
+          onChange={(e) => setQ(e.target.value)}
+          aria-label="Buscar arma no catálogo"
+        />
+        <div className="ef-filter" role="group" aria-label="Raridade da arma">
+          {([6, 5, 4] as const).map((r) => (
+            <button key={r} type="button" aria-pressed={rarity === r} onClick={() => setRarity(rarity === r ? undefined : r)}>
+              {r}★
+            </button>
+          ))}
+        </div>
+        <div className="ef-filter" role="group" aria-label="Tipo de arma">
+          {WEAPON_FILTER_IDS.map((t) => (
+            <button key={t} type="button" aria-pressed={type === t} onClick={() => setType(type === t ? undefined : t)}>
+              <WeaponTypeIcon weapon={t} size={18} />
+              <span>{t === 'arts-unit' ? 'Arts / Funil' : WEAPONS[t]}</span>
+            </button>
+          ))}
+        </div>
+        {any && (
+          <button
+            type="button"
+            className="ef-clear"
+            onClick={() => {
+              setType(undefined)
+              setRarity(undefined)
+              setQ('')
+            }}
+          >
+            Limpar
+          </button>
+        )}
+      </div>
+
+      {list.length ? (
+        <ul className="ef-weapons-catalog" aria-label="Todas as armas">
+          {list.map((w) => {
+            const ops = OPERATORS_BY_WEAPON.get(w.name) ?? []
+            return (
+              <li key={w.slug} className={`ef-wcat-card r${w.rarity}`}>
+                <div className="ef-wcat-head">
+                  <img src={weaponImageOf(w.name)} alt="" width={48} height={48} loading="lazy" decoding="async" />
+                  <div className="ef-wcat-title">
+                    <Stars n={w.rarity} />
                     <b>{w.name}</b>
-                    <small>{w.sec}</small>
-                  </span>
-                </li>
-              ))}
-            </ul>
-          </li>
-        )
-      })}
-    </ul>
+                    <small>
+                      {WEAPONS[w.type]} · ATK {w.baseAtk} · {w.sub} · {w.sec}
+                    </small>
+                  </div>
+                </div>
+                <p className="ef-wcat-passive">
+                  <b>{w.passiveName}:</b> {w.passiveR1}
+                </p>
+                {ops.length > 0 && (
+                  <div className="ef-usedby">
+                    <span>Operadores:</span>
+                    {ops.map((o) => (
+                      <a key={o.slug} href={href(GAME, 'operadores', o.slug)}>
+                        {o.name}
+                      </a>
+                    ))}
+                  </div>
+                )}
+              </li>
+            )
+          })}
+        </ul>
+      ) : (
+        <p className="ef-empty">Nenhuma arma com esses filtros.</p>
+      )}
+    </div>
   )
 }
 

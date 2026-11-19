@@ -1,5 +1,6 @@
-import { type CSSProperties, type ReactNode, useEffect, useMemo, useState } from 'react'
+import { type CSSProperties, type MouseEvent, type ReactNode, useEffect, useMemo, useState } from 'react'
 import { SILVER_PALACE_LAUNCH } from '../../../hub/games'
+import { openGlobalSearch } from '../../../hub/GlobalSearch'
 import { countdown, daysUntil, longDate } from '../../../hub/launch'
 import { href } from '../../../hub/route'
 import { CHARACTER_BY_SLUG, CHARACTERS, type GearPick, type SpCharacter } from '../characters'
@@ -36,6 +37,7 @@ const ROMAN = ['I', 'II', 'III', 'IV', 'V', 'VI', 'VII', 'VIII', 'IX', 'X']
 
 /** 5★ primeiro, depois em ordem alfabética (sem as aspas de "Cinderella") */
 const byRarityName = (a: SpCharacter, b: SpCharacter) => b.rarity - a.rarity || plainName(a).localeCompare(plainName(b))
+const ORDERED_CHARACTERS = [...CHARACTERS].sort(byRarityName)
 
 /** Silver Palace: visão geral, personagens e guias. `path` é o que vem depois de `#/silver-palace/`. */
 export default function SilverPalaceSection({ path }: { path: string[] }) {
@@ -80,6 +82,9 @@ export default function SilverPalaceSection({ path }: { path: string[] }) {
 
   return (
     <div className="pal">
+      <a className="hub-skip-link" href="#pal-main">
+        Pular para o conteúdo
+      </a>
       <LaunchStrip />
       {/* brasão: o nome no centro e o menu dividido dos dois lados, simétrico como a fachada de um palácio */}
       <header className="pal-top">
@@ -107,6 +112,11 @@ export default function SilverPalaceSection({ path }: { path: string[] }) {
               </li>
             ))}
             <li>
+              <button type="button" className="pal-search-btn" onClick={openGlobalSearch} aria-label="Buscar no Helper (Ctrl+K)">
+                ⌕ Buscar
+              </button>
+            </li>
+            <li>
               <a className="pal-back" href="#/">
                 Todos os jogos
               </a>
@@ -114,7 +124,9 @@ export default function SilverPalaceSection({ path }: { path: string[] }) {
           </ul>
         </nav>
       </header>
-      <main className="pal-main">{page}</main>
+      <main className="pal-main" id="pal-main">
+        {page}
+      </main>
       <footer className="pal-foot">
         <p>
           Dados do beta fechado "Dichotomy" (2026), resumidos e traduzidos do{' '}
@@ -442,6 +454,11 @@ function CharacterList() {
       </div>
       <p className="pal-count" aria-live="polite">
         {list.length} {list.length === 1 ? 'personagem' : 'personagens'}
+        {(f.attr || f.style || f.identity || f.rarity || f.q.trim()) && (
+          <button type="button" className="pal-clear-btn" onClick={() => setF(EMPTY_FILTER)}>
+            Limpar filtros
+          </button>
+        )}
       </p>
       {list.length ? (
         <ul className="pal-cards">
@@ -505,9 +522,9 @@ function FilterRow<T extends string | number>({ label, value, options, onChange 
 /* ------------------------------------------------------------------ ficha do personagem */
 
 function CharacterPage({ c }: { c: SpCharacter }) {
-  const idx = CHARACTERS.indexOf(c)
-  const prev = CHARACTERS[(idx - 1 + CHARACTERS.length) % CHARACTERS.length]
-  const next = CHARACTERS[(idx + 1) % CHARACTERS.length]
+  const idx = ORDERED_CHARACTERS.indexOf(c)
+  const prev = ORDERED_CHARACTERS[(idx - 1 + ORDERED_CHARACTERS.length) % ORDERED_CHARACTERS.length]
+  const next = ORDERED_CHARACTERS[(idx + 1) % ORDERED_CHARACTERS.length]
   const twin = c.sameKitAs ? CHARACTER_BY_SLUG[c.sameKitAs] : CHARACTERS.find((o) => o.sameKitAs === c.slug)
   return (
     <article className="pal-char" style={attrStyle(c.attribute)}>
@@ -777,9 +794,137 @@ function GuideList() {
   )
 }
 
+function jumpToPal(e: MouseEvent, id: string) {
+  const el = document.getElementById(id)
+  if (!el) return
+  e.preventDefault()
+  el.scrollIntoView({ behavior: window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth', block: 'start' })
+}
+
+const SP_USERS_BY_GEAR = (() => {
+  const map = new Map<string, SpCharacter[]>()
+  for (const ch of ORDERED_CHARACTERS) {
+    const names = new Set<string>([...ch.implementsPicks.map((p) => p.name), ...ch.epiphanyPicks.map((p) => p.name)])
+    for (const n of names) {
+      const arr = map.get(n) ?? []
+      arr.push(ch)
+      map.set(n, arr)
+    }
+  }
+  return map
+})()
+
+interface SpCatalogEntry {
+  name: string
+  kind: 'implement' | 'epiphany'
+  info: GearInfo
+}
+
+const SP_GEAR_CATALOG: SpCatalogEntry[] = [
+  ...Object.entries(IMPLEMENTS).map(([name, info]) => ({ name, kind: 'implement' as const, info })),
+  ...Object.entries(EPIPHANIES).map(([name, info]) => ({ name, kind: 'epiphany' as const, info })),
+]
+
+function GearCatalog() {
+  const [kind, setKind] = useState<'all' | 'implement' | 'epiphany'>('all')
+  const [q, setQ] = useState('')
+  const list = useMemo(() => {
+    const term = q.trim().toLowerCase()
+    return SP_GEAR_CATALOG.filter((item) => {
+      if (kind !== 'all' && item.kind !== kind) return false
+      if (!term) return true
+      const users = SP_USERS_BY_GEAR.get(item.name) ?? []
+      return (
+        item.name.toLowerCase().includes(term) ||
+        item.info.main.toLowerCase().includes(term) ||
+        item.info.effect.toLowerCase().includes(term) ||
+        users.some((u) => plainName(u).toLowerCase().includes(term))
+      )
+    })
+  }, [kind, q])
+
+  return (
+    <section id="pal-sec-catalog" className="pal-block pal-gcat" aria-labelledby="pal-gcat-title">
+      <h2 id="pal-gcat-title" className="pal-h2">
+        Catálogo completo de Implementos ({Object.keys(IMPLEMENTS).length}) e Epifanias ({Object.keys(EPIPHANIES).length})
+      </h2>
+      <p>Filtre por tipo, efeito ou pelo nome de um personagem para ver quais conjuntos e Epifanias combinam com o seu elenco.</p>
+      <div className="pal-gcat-bar" role="group" aria-label="Filtrar equipamentos de Silver Palace">
+        <div className="pal-gcat-tabs" role="group" aria-label="Categoria">
+          {(
+            [
+              ['all', `Todos (${SP_GEAR_CATALOG.length})`],
+              ['implement', `Implementos (${Object.keys(IMPLEMENTS).length})`],
+              ['epiphany', `Epifanias (${Object.keys(EPIPHANIES).length})`],
+            ] as const
+          ).map(([id, label]) => (
+            <button key={id} type="button" aria-pressed={kind === id} onClick={() => setKind(id)}>
+              {label}
+            </button>
+          ))}
+        </div>
+        <input
+          className="pal-search"
+          type="search"
+          placeholder="Buscar nome, stat, efeito ou personagem…"
+          value={q}
+          onChange={(e) => setQ(e.target.value)}
+          aria-label="Buscar Implementos e Epifanias"
+        />
+        {(kind !== 'all' || q.trim()) && (
+          <button
+            type="button"
+            className="pal-clear-btn"
+            onClick={() => {
+              setKind('all')
+              setQ('')
+            }}
+          >
+            Limpar
+          </button>
+        )}
+      </div>
+      {list.length ? (
+        <ul className="pal-gcat-grid">
+          {list.map((item) => {
+            const users = SP_USERS_BY_GEAR.get(item.name) ?? []
+            return (
+              <li key={`${item.kind}:${item.name}`} className="pal-gcat-card">
+                <div className="pal-gcat-head">
+                  <b>{item.name}</b>
+                  <span className="pal-gcat-kind">{item.kind === 'implement' ? 'Implemento 4p' : `Epifania${item.info.level ? ` · nv. ${item.info.level}` : ''}`}</span>
+                </div>
+                <p className="pal-gcat-main">{item.info.main}</p>
+                <p className="pal-gcat-eff">{item.info.effect}</p>
+                {users.length > 0 && (
+                  <div className="pal-gcat-who">
+                    <span>Usado por:</span>
+                    {users.map((u) => (
+                      <a key={u.slug} href={href(GAME, 'personagens', u.slug)}>
+                        {u.name}
+                      </a>
+                    ))}
+                  </div>
+                )}
+              </li>
+            )
+          })}
+        </ul>
+      ) : (
+        <p className="pal-empty">Nenhum Implemento ou Epifania encontrado para esse filtro.</p>
+      )}
+    </section>
+  )
+}
+
 function GuidePage({ g }: { g: Guide }) {
   const idx = GUIDES.indexOf(g)
+  const prev = GUIDES[idx - 1]
   const next = GUIDES[idx + 1]
+  const tocItems = [
+    ...g.blocks.map((b, i) => (b.h ? { id: `pal-sec-${i}`, label: b.h } : null)).filter((x): x is { id: string; label: string } => Boolean(x)),
+    ...(g.slug === 'equipamentos' ? [{ id: 'pal-sec-catalog', label: 'Catálogo de Implementos e Epifanias' }] : []),
+  ]
   return (
     <article className="pal-guide">
       <nav className="pal-crumbs" aria-label="Caminho">
@@ -794,8 +939,22 @@ function GuidePage({ g }: { g: Guide }) {
           {g.tag}, {g.minutes} min de leitura
         </p>
       </header>
+      {tocItems.length > 1 && (
+        <nav className="pal-toc" aria-label="Neste guia">
+          <p>Neste guia</p>
+          <ol>
+            {tocItems.map((it) => (
+              <li key={it.id}>
+                <a href={`#/silver-palace/guias/${g.slug}`} onClick={(e) => jumpToPal(e, it.id)}>
+                  {it.label}
+                </a>
+              </li>
+            ))}
+          </ol>
+        </nav>
+      )}
       {g.blocks.map((b, i) => (
-        <section key={b.h ?? i} className="pal-block">
+        <section key={b.h ?? i} id={`pal-sec-${i}`} className="pal-block">
           {b.h && <h2 className="pal-h2">{b.h}</h2>}
           {b.p?.map((t) => (
             <p key={t.slice(0, 40)}>{t}</p>
@@ -839,6 +998,12 @@ function GuidePage({ g }: { g: Guide }) {
           )}
         </section>
       ))}
+      {g.slug === 'equipamentos' && <GearCatalog />}
+      <div style={{ margin: '20px 0 6px' }}>
+        <button type="button" className="pal-clear-btn" style={{ marginLeft: 0 }} onClick={() => window.scrollTo({ top: 0, behavior: 'smooth' })}>
+          ↑ Voltar ao topo
+        </button>
+      </div>
       <p className="pal-src">
         Baseado em{' '}
         <a href={`${SOURCE.url}${g.source}`} target="_blank" rel="noreferrer">
@@ -847,12 +1012,21 @@ function GuidePage({ g }: { g: Guide }) {
         , resumido e traduzido.
       </p>
       <nav className="pal-pager" aria-label="Outros guias">
-        <a href={href(GAME, 'guias')}>
-          <span>
-            <small>Voltar</small>
-            <b>Todos os guias</b>
-          </span>
-        </a>
+        {prev ? (
+          <a href={href(GAME, 'guias', prev.slug)}>
+            <span>
+              <small>Guia anterior</small>
+              <b>{prev.title}</b>
+            </span>
+          </a>
+        ) : (
+          <a href={href(GAME, 'guias')}>
+            <span>
+              <small>Voltar</small>
+              <b>Todos os guias</b>
+            </span>
+          </a>
+        )}
         {next ? (
           <a href={href(GAME, 'guias', next.slug)}>
             <span>
