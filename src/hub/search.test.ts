@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { loadExtendedCatalog, normalizeQuery, SEARCH_INDEX, searchCatalog } from './search'
+import { loadExtendedCatalog, normalizeQuery, quickWithRecent, readRecent, recordRecent, SEARCH_INDEX, searchCatalog } from './search'
 
 describe('busca global do hub', () => {
   it('normalizeQuery remove acentos, ligaduras, maiúsculas e espaços extras', () => {
@@ -65,5 +65,30 @@ describe('busca global do hub', () => {
 
     const crown = searchCatalog('villainous crown', 'silver-palace', 10, extra)
     expect(crown.some((r) => r.href === '#/silver-palace/guias/equipamentos' && r.prefill === 'Villainous Crown')).toBe(true)
+  })
+})
+
+describe('buscas recentes', () => {
+  const mem = () => {
+    const m = new Map<string, string>()
+    return { getItem: (k: string) => m.get(k) ?? null, setItem: (k: string, v: string) => void m.set(k, v) }
+  }
+
+  it('guarda os últimos 5, o mais novo primeiro, sem repetir', () => {
+    const s = mem()
+    for (const id of ['a', 'b', 'c', 'a', 'd', 'e', 'f']) recordRecent(id, s)
+    expect(readRecent(s)).toEqual(['f', 'e', 'd', 'a', 'c'])
+    expect(readRecent(null)).toEqual([])
+  })
+
+  it('com o campo vazio, mostra os recentes primeiro e depois os atalhos, respeitando o filtro de jogo', () => {
+    const [first, second] = SEARCH_INDEX.filter((i) => i.kind === 'character')
+    const res = quickWithRecent([second.id, 'nao-existe', first.id], 'all', 18)
+    expect(res.slice(0, 2).map((i) => i.id)).toEqual([second.id, first.id])
+    expect(new Set(res.map((i) => i.id)).size).toBe(res.length)
+    const other = SEARCH_INDEX.find((i) => i.game !== first.game && i.kind === 'character')!
+    const filtered = quickWithRecent([other.id, first.id], first.game, 18)
+    expect(filtered[0].id).toBe(first.id)
+    expect(filtered.every((i) => i.game === first.game)).toBe(true)
   })
 })

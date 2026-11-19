@@ -68,6 +68,8 @@ export function Home({ missing }: { missing?: string }) {
             <button type="button" className="pull-again" onClick={again}>
               <HelperMark />
               Puxar de novo
+              {/* anel que sai do botão a cada tiragem: a chave nova faz a animação rodar de novo, sem tirar o foco */}
+              {pulls > 0 && <span key={pulls} className="pull-again-burst" aria-hidden />}
             </button>
           </div>
           <p className="sr-only" aria-live="polite">
@@ -175,7 +177,7 @@ function GamePoster({ game }: { game: GameEntry }) {
         { key: 'c4', n: four, color: undefined, label: game.four },
       ]
   const counts = tiers.map((t) => `${t.n} ${t.label}`)
-  return (
+  const poster = (
     <a className={`home-poster home-poster-${game.id}`} href={game.href}>
       <span className="home-poster-art" aria-hidden>
         {game.art.map((src) => (
@@ -205,6 +207,18 @@ function GamePoster({ game }: { game: GameEntry }) {
         </span>
       </span>
     </a>
+  )
+  if (!game.extra) return poster
+  // atalho extra (ex.: o otimizador do ZZZ) como link irmão do banner, posto por cima dele na linha do botão de
+  // entrada: link dentro de link não é permitido
+  return (
+    <div className={`home-poster-wrap home-poster-wrap-${game.id}`}>
+      {poster}
+      <a className="home-poster-extra" href={game.extra.href}>
+        {game.extra.label}
+        <i aria-hidden>↗</i>
+      </a>
+    </div>
   )
 }
 

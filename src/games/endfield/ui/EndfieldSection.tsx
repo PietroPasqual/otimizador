@@ -1,6 +1,7 @@
 import { type CSSProperties, type MouseEvent, type ReactNode, useEffect, useMemo, useState } from 'react'
 import { openGlobalSearch } from '../../../hub/GlobalSearch'
 import { href } from '../../../hub/route'
+import { GameSwitcher } from '../../../hub/GameSwitcher'
 import { focusMainContent, normSearch, scrollToTop, takePrefillSearch } from '../../../hub/text'
 import {
   GEAR_BY_NAME,
@@ -168,9 +169,7 @@ export default function EndfieldSection({ path }: { path: string[] }) {
             <dd>{OPERATORS.length}</dd>
           </div>
         </dl>
-        <a className="ef-back" href="#/">
-          ← Todos os jogos
-        </a>
+        <GameSwitcher className="ef-back" current="endfield" label="← Todos os jogos" />
       </header>
       <div className="ef-body">
         <main className="ef-main" id="ef-main" tabIndex={-1}>

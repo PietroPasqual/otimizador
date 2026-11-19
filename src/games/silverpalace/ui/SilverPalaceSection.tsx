@@ -3,6 +3,7 @@ import { SILVER_PALACE_LAUNCH } from '../../../hub/games'
 import { openGlobalSearch } from '../../../hub/GlobalSearch'
 import { countdown, daysUntil, longDate } from '../../../hub/launch'
 import { href } from '../../../hub/route'
+import { GameSwitcher } from '../../../hub/GameSwitcher'
 import { focusMainContent, normSearch, scrollToTop, takePrefillSearch } from '../../../hub/text'
 import { CHARACTER_BY_SLUG, CHARACTERS, type GearPick, type SpCharacter } from '../characters'
 import { EPIPHANIES, type GearInfo, IMPLEMENTS } from '../gear'
@@ -130,9 +131,7 @@ export default function SilverPalaceSection({ path }: { path: string[] }) {
               </button>
             </li>
             <li>
-              <a className="pal-back" href="#/">
-                Todos os jogos
-              </a>
+              <GameSwitcher className="pal-back" current="silver-palace" />
             </li>
           </ul>
         </nav>

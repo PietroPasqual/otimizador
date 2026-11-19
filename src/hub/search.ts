@@ -493,3 +493,53 @@ export function searchCatalog(
   scored.sort((a, b) => b.score - a.score || a.item.title.localeCompare(b.item.title, 'pt-BR'))
   return scored.slice(0, limit).map((s) => s.item)
 }
+
+/* ---------- buscas recentes: os últimos itens abertos pela busca, guardados só neste navegador */
+
+const RECENT_KEY = 'helper:recent-search'
+export const RECENT_MAX = 5
+
+type MiniStorage = Pick<Storage, 'getItem' | 'setItem'>
+
+function safeLocal(): MiniStorage | null {
+  try {
+    return window.localStorage
+  } catch {
+    return null
+  }
+}
+
+/** Ids dos itens abertos por último (o mais recente primeiro). Sem armazenamento disponível, devolve lista vazia. */
+export function readRecent(storage: MiniStorage | null = safeLocal()): string[] {
+  if (!storage) return []
+  try {
+    const v = JSON.parse(storage.getItem(RECENT_KEY) ?? '[]')
+    return Array.isArray(v) ? v.filter((x): x is string => typeof x === 'string').slice(0, RECENT_MAX) : []
+  } catch {
+    return []
+  }
+}
+
+/** Registra um item aberto: vai para o topo, sem repetir, e a lista guarda no máximo 5. */
+export function recordRecent(id: string, storage: MiniStorage | null = safeLocal()): string[] {
+  const next = [id, ...readRecent(storage).filter((x) => x !== id)].slice(0, RECENT_MAX)
+  try {
+    storage?.setItem(RECENT_KEY, JSON.stringify(next))
+  } catch {
+    // armazenamento cheio ou bloqueado: a busca continua funcionando, só sem recentes
+  }
+  return next
+}
+
+/**
+ * Resultados da busca com o campo vazio: primeiro os itens abertos por último (que ainda existem e são do jogo
+ * filtrado), depois os atalhos rápidos de sempre, sem repetir.
+ */
+export function quickWithRecent(recentIds: readonly string[], gameFilter: SearchGameFilter, limit: number, extraItems: readonly SearchItem[] = []): SearchItem[] {
+  const all = extraItems.length ? [...SEARCH_INDEX, ...extraItems] : SEARCH_INDEX
+  const byId = new Map(all.map((i) => [i.id, i]))
+  const recent = recentIds.map((id) => byId.get(id)).filter((i): i is SearchItem => !!i && (gameFilter === 'all' || i.game === gameFilter))
+  const seen = new Set(recent.map((i) => i.id))
+  const quick = searchCatalog('', gameFilter, limit, extraItems).filter((i) => !seen.has(i.id))
+  return [...recent, ...quick].slice(0, limit)
+}

@@ -14,6 +14,8 @@ export interface GameEntry {
   tag: string
   /** texto do botão de entrada do banner */
   cta: string
+  /** atalho extra no banner, ao lado do botão de entrada (o ZZZ leva direto ao otimizador) */
+  extra?: { label: string; href: string }
   /** o que a página do jogo tem, numa frase */
   line: string
   /** arte do banner (caminhos dentro de `public/`) */
@@ -45,6 +47,7 @@ export const GAMES: GameEntry[] = [
     short: 'ZZZ',
     tag: 'Guia + otimizador',
     cta: 'Entrar no ZZZ',
+    extra: { label: 'Otimizador', href: '#/otimizar' },
     line: 'Build recomendada de cada agente e o otimizador de discos.',
     art: ['Miyabi', 'Ellen', 'Jane'].map((k) => `${BASE}zzz/agents/${k}.webp`),
     href: '#/zzz',

@@ -1789,6 +1789,24 @@ body[data-page='home']::after {
     pointer-events: none;
   }
 
+  /* carta rara (S, 5★, 6★ do Endfield): logo depois de virar, uma onda de luz na cor da raridade dela */
+  .pull-card.r5 {
+    animation: pull-aura 1.3s ease-out;
+    animation-delay: calc(var(--i) * 60ms + 560ms);
+  }
+
+  .pull-again {
+    position: relative;
+  }
+
+  .pull-again-burst {
+    position: absolute;
+    inset: -1px;
+    border-radius: inherit;
+    pointer-events: none;
+    animation: pull-burst 0.7s ease-out both;
+  }
+
   .pull-again .helper-mark {
     transition: transform 0.4s ease;
   }
@@ -1814,6 +1832,26 @@ body[data-page='home']::after {
 }
 
 
+
+@keyframes pull-aura {
+  0% {
+    box-shadow: 0 0 0 0 color-mix(in srgb, var(--rc) 85%, transparent);
+  }
+
+  100% {
+    box-shadow: 0 0 0 18px transparent;
+  }
+}
+
+@keyframes pull-burst {
+  from {
+    box-shadow: 0 0 0 0 rgb(255 201 92 / 0.7);
+  }
+
+  to {
+    box-shadow: 0 0 0 16px rgb(184 132 255 / 0);
+  }
+}
 
 @keyframes pull-shine {
   to {
@@ -2804,6 +2842,30 @@ body[data-page='home']::after {
 
 .gsearch-meta {
   flex: none;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+/* marca dos itens abertos por último (aparecem primeiro com o campo vazio) */
+.gsearch-recent {
+  font-size: 11px;
+  font-weight: 600;
+  color: #9ba0b2;
+}
+
+.gsearch-recent::before {
+  content: '↺ ';
+}
+
+body[data-game='endfield'] .gsearch-recent {
+  color: #6d6d66;
+  font-family: ui-monospace, 'SFMono-Regular', Menlo, Consolas, monospace;
+}
+
+body[data-game='silver-palace'] .gsearch-recent {
+  color: #dcbb6c;
+  font-style: italic;
 }
 
 .gsearch-tag {
@@ -3301,3 +3363,226 @@ body[data-game='endfield'] .hub-error-link {
   color: #45453f;
 }
 
+
+/* ---------- seletor rápido de jogos (GameSwitcher): botão no lugar do antigo link "Todos os jogos" + menu popover */
+.game-switch-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 0;
+  border: 0;
+  background: none;
+  font: inherit;
+  color: inherit;
+  cursor: pointer;
+}
+
+.game-switch-caret {
+  font-size: 0.8em;
+  opacity: 0.75;
+}
+
+.game-switch {
+  position: fixed;
+  /* a posição (top/left) vem do GameSwitcher ao abrir, pelo lugar do botão */
+  inset: auto;
+  width: min(280px, calc(100vw - 32px));
+  margin: 0;
+  padding: 10px;
+  border: 1px solid rgb(255 255 255 / 0.18);
+  border-radius: 12px;
+  background: #13151d;
+  color: #f2f3f7;
+  box-shadow: 0 18px 50px rgb(0 0 0 / 0.6);
+}
+
+.game-switch-title {
+  margin: 2px 8px 6px;
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: #9ba0b2;
+}
+
+.game-switch ul {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.game-switch a {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 9px 10px;
+  border-radius: 8px;
+  color: inherit;
+  font-size: 14.5px;
+  font-weight: 600;
+  text-decoration: none;
+}
+
+.game-switch a:hover,
+.game-switch a:focus-visible {
+  background: rgb(255 255 255 / 0.09);
+}
+
+.game-switch a[aria-current='page'] {
+  background: rgb(255 255 255 / 0.06);
+}
+
+.game-switch a[aria-current='page']::after {
+  content: 'aqui';
+  margin-left: auto;
+  font-size: 11px;
+  font-weight: 600;
+  color: #9ba0b2;
+}
+
+.game-switch-dot {
+  flex: none;
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  box-shadow: 0 0 0 2px rgb(0 0 0 / 0.35);
+}
+
+.game-switch-dot-home {
+  background: conic-gradient(#5aa8ff, #b884ff, #ffc95c, #5aa8ff);
+}
+
+/* Endfield: papel claro, borda preta, sem cantos; no desktop o botão fica no pé da barra lateral, então o menu
+   abre ao lado dela */
+body[data-game='endfield'] .game-switch {
+  border: 2px solid #121212;
+  border-radius: 0;
+  background: #fbfbf8;
+  color: #121212;
+  box-shadow: 8px 8px 0 #121212;
+}
+
+body[data-game='endfield'] .game-switch-title {
+  color: #6d6d66;
+  font-family: ui-monospace, 'SFMono-Regular', Menlo, Consolas, monospace;
+}
+
+body[data-game='endfield'] .game-switch a {
+  border-radius: 0;
+}
+
+body[data-game='endfield'] .game-switch a:hover,
+body[data-game='endfield'] .game-switch a:focus-visible {
+  background: #fff200;
+}
+
+body[data-game='endfield'] .game-switch-dot {
+  border-radius: 0;
+  box-shadow: 0 0 0 1px #121212;
+}
+
+
+/* Silver Palace: azul-noite com filete dourado e serifa */
+body[data-game='silver-palace'] .game-switch {
+  border-color: rgb(220 187 108 / 0.5);
+  background: linear-gradient(180deg, #1b1f4a, #10132c);
+  color: #e7e8f4;
+}
+
+body[data-game='silver-palace'] .game-switch-title {
+  color: #dcbb6c;
+  font: italic 500 13px/1 'Bodoni Moda', Georgia, serif;
+  letter-spacing: 0.06em;
+  text-transform: none;
+}
+
+body[data-game='silver-palace'] .game-switch a {
+  font-family: 'Bodoni Moda', Georgia, serif;
+  font-size: 16px;
+}
+
+body[data-game='silver-palace'] .game-switch a:hover,
+body[data-game='silver-palace'] .game-switch a:focus-visible {
+  background: rgb(177 171 250 / 0.12);
+}
+
+
+/* ---------- atalho extra no banner (ZZZ: direto ao otimizador), na mesma linha do botão de entrada */
+.home-poster-wrap {
+  position: relative;
+  container-type: inline-size;
+}
+
+.home-poster-extra {
+  position: absolute;
+  z-index: 4;
+  right: 28px;
+  bottom: 26px;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  text-decoration: none;
+}
+
+.home-poster-extra i {
+  font-style: normal;
+}
+
+.home-poster-wrap-zzz .home-poster-extra {
+  padding: 9px 16px 8px;
+  border: 2px solid #0b0b0d;
+  background: #d4ff2a;
+  color: #0b0b0d;
+  font: 800 italic 17px/1 'Barlow Condensed', var(--font);
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+  transform: skewX(-12deg);
+  transition:
+    box-shadow 0.18s,
+    background 0.18s;
+}
+
+.home-poster-wrap-zzz .home-poster-extra:hover,
+.home-poster-wrap-zzz .home-poster-extra:focus-visible {
+  box-shadow: 4px 4px 0 #0b0b0d, 6px 6px 0 #d4ff2a;
+}
+
+.home-poster-extra:focus-visible {
+  outline: 2px solid var(--h-text, #fff);
+  outline-offset: 4px;
+}
+
+@media (max-width: 640px) {
+  .home-poster-extra {
+    right: 22px;
+    bottom: 22px;
+  }
+}
+
+/* no banner do ZZZ cabem dois botões lado a lado: os dois um pouco menores, para sobrar folga mesmo no celular */
+.home-poster-wrap-zzz .home-poster-cta,
+.home-poster-wrap-zzz .home-poster-extra {
+  padding: 8px 12px 7px;
+  font-size: 15px;
+}
+
+/* banner estreito (celular pequeno, duas colunas no tablet): os dois não cabem lado a lado; o atalho desce para a
+   linha de baixo, alinhado à esquerda, e o botão de entrada sobe para dar lugar a ele */
+@container (max-width: 360px) {
+  .home-poster-wrap-zzz .home-poster-cta {
+    margin-bottom: 44px;
+  }
+
+  .home-poster-wrap-zzz .home-poster-extra {
+    right: auto;
+    left: 28px;
+  }
+}
+
+@media (max-width: 640px) {
+  @container (max-width: 360px) {
+    .home-poster-wrap-zzz .home-poster-extra {
+      left: 22px;
+    }
+  }
+}
