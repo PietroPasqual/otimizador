@@ -1,5 +1,5 @@
 import type { Evaluation } from '../app/evaluate'
-import { agentAccent, agentPortrait, discSetImage, wengineImage } from '../games/zzz/assets'
+import { agentAccent, agentPortrait, discSetImage, elementIcon, rankIcon, specialtyIcon, wengineImage } from '../games/zzz/assets'
 import { F } from '../games/zzz/calc'
 import { AGENT_BY_KEY, ATTRIBUTE_LABELS, SPECIALTY_LABELS, WENGINE_BY_KEY } from '../games/zzz/data'
 import { MAIN_LABELS, mainStatValue, SUB_LABELS, subStatValue } from '../games/zzz/discs'
@@ -154,6 +154,8 @@ export async function renderBuildCardPng(ev: Evaluation): Promise<Blob> {
   ctx.textBaseline = 'alphabetic'
 
   const accent = agentAccent(ev.agentKey) || ATTRIBUTE_COLOR[agent.attribute] || '#c7f41f'
+  // cor do atributo (Gelo ciano, Fogo laranja…): faixa do topo e etiqueta; a do agente fica no brilho e no eco
+  const attrColor = ATTRIBUTE_COLOR[agent.attribute] || accent
   const wengine = ev.wengineKey ? WENGINE_BY_KEY[ev.wengineKey] : null
   const prog = progressText(ev.progress)
   const overall = ev.composite?.overall ?? ev.score.normalized
@@ -162,10 +164,13 @@ export async function renderBuildCardPng(ev: Evaluation): Promise<Blob> {
 
   // Carrega fontes e imagens em paralelo (com fallback silencioso)
   const uniqueSets = [...new Set(ev.discs.map((d) => d.setKey))]
-  const [, portraitImg, weImg, ...setImgs] = await Promise.all([
+  const [, portraitImg, weImg, elemImg, specImg, rankImg, ...setImgs] = await Promise.all([
     loadFonts(),
     loadImg(agentPortrait(ev.agentKey)),
     loadImg(wengine ? wengineImage(wengine.key) : null),
+    loadImg(elementIcon(agent.attribute)),
+    loadImg(specialtyIcon(agent.specialty)),
+    loadImg(rankIcon(agent.rarity)),
     ...uniqueSets.map((k) => loadImg(discSetImage(k))),
   ])
   const setImgMap = new Map<string, HTMLImageElement | null>()
@@ -186,9 +191,9 @@ export async function renderBuildCardPng(ev: Evaluation): Promise<Blob> {
   ctx.fillStyle = glow
   ctx.fillRect(0, 0, 620, 640)
 
-  // Faixa de aviso ZZZ no topo
+  // Faixa de aviso no topo, na cor do atributo do agente (antes era sempre verde-limão)
   ctx.save()
-  ctx.fillStyle = LIME
+  ctx.fillStyle = attrColor
   ctx.fillRect(0, 0, W, 8)
   ctx.fillStyle = '#111316'
   for (let sx = -20; sx < W + 40; sx += 36) {
@@ -229,6 +234,11 @@ export async function renderBuildCardPng(ev: Evaluation): Promise<Blob> {
     ctx.closePath()
     ctx.fill()
   }
+  // eco do nome: o nome enorme só no contorno, atrás do retrato, como os títulos do site
+  ctx.font = `italic 900 150px ${DISPLAY}`
+  ctx.strokeStyle = `${accent}59`
+  ctx.lineWidth = 1.5
+  ctx.strokeText(agent.name.toUpperCase(), leftX + 14, leftY + 150)
   if (portraitImg) {
     const scale = Math.max(leftW / portraitImg.width, portraitH / portraitImg.height) * 1.04
     const dw = portraitImg.width * scale
@@ -248,10 +258,29 @@ export async function renderBuildCardPng(ev: Evaluation): Promise<Blob> {
   ctx.fillRect(leftX, leftY + portraitH - 200, leftW, 202)
   ctx.restore()
 
-  // Tags, nome e pílula de progresso, por cima do fim do retrato
-  ctx.fillStyle = accent
-  ctx.font = `italic 800 17px ${DISPLAY}`
-  ctx.fillText(`${agent.rarity}-RANK · ${ATTRIBUTE_LABELS[agent.attribute].toUpperCase()} · ${SPECIALTY_LABELS[agent.specialty].toUpperCase()}`, leftX + 22, leftY + 316)
+  // Etiquetas do jogo (rank, atributo e especialidade com os ícones originais), nome e pílula de progresso
+  let tx = leftX + 22
+  const tagY = leftY + 296
+  if (rankImg) {
+    ctx.drawImage(rankImg, tx, tagY, 26, 26)
+    tx += 32
+  }
+  const tag = (img: HTMLImageElement | null, label: string, color: string) => {
+    ctx.font = `italic 800 15px ${DISPLAY}`
+    const w = ctx.measureText(label).width + (img ? 34 : 18)
+    roundRect(ctx, tx, tagY + 1, w, 24, 12)
+    ctx.fillStyle = 'rgba(8, 9, 12, 0.72)'
+    ctx.fill()
+    ctx.strokeStyle = `${color}99`
+    ctx.lineWidth = 1.2
+    ctx.stroke()
+    if (img) ctx.drawImage(img, tx + 6, tagY + 4, 18, 18)
+    ctx.fillStyle = color
+    ctx.fillText(label, tx + (img ? 28 : 9), tagY + 18)
+    tx += w + 6
+  }
+  tag(elemImg as HTMLImageElement | null, ATTRIBUTE_LABELS[agent.attribute].toUpperCase(), attrColor)
+  tag(specImg as HTMLImageElement | null, SPECIALTY_LABELS[agent.specialty].toUpperCase(), '#e6ecf5')
   ctx.fillStyle = '#ffffff'
   let nameSize = 56
   ctx.font = `italic 900 ${nameSize}px ${DISPLAY}`
@@ -259,7 +288,14 @@ export async function renderBuildCardPng(ev: Evaluation): Promise<Blob> {
     nameSize -= 2
     ctx.font = `italic 900 ${nameSize}px ${DISPLAY}`
   }
-  ctx.fillText(agent.name.toUpperCase(), leftX + 20, leftY + 366)
+  // nome com o desvio de cor dos títulos do ZZZ (rosa e ciano deslocados), branco por cima
+  const nm = agent.name.toUpperCase()
+  ctx.fillStyle = 'rgba(255, 60, 140, 0.75)'
+  ctx.fillText(nm, leftX + 17, leftY + 366)
+  ctx.fillStyle = 'rgba(40, 220, 255, 0.75)'
+  ctx.fillText(nm, leftX + 23, leftY + 366)
+  ctx.fillStyle = '#ffffff'
+  ctx.fillText(nm, leftX + 20, leftY + 366)
   ctx.font = `italic 800 15px ${DISPLAY}`
   const progLabel = prog.agent.toUpperCase()
   const progW = ctx.measureText(progLabel).width + 28
@@ -284,6 +320,28 @@ export async function renderBuildCardPng(ev: Evaluation): Promise<Blob> {
   ctx.strokeStyle = `${gc}aa`
   ctx.lineWidth = 1.5
   ctx.stroke()
+  // notas do topo (SS ou acima) ganham brilho em volta e um reflexo diagonal
+  const topTier = ['PHAETHON', 'WTF+', 'WTF', 'SSS+', 'SSS', 'SS+', 'SS'].includes(grade)
+  if (topTier) {
+    ctx.save()
+    ctx.shadowColor = gc
+    ctx.shadowBlur = 22
+    roundRect(ctx, leftX + 20, gradeY, leftW - 40, 124, 12)
+    ctx.strokeStyle = gc
+    ctx.lineWidth = 2
+    ctx.stroke()
+    ctx.restore()
+    ctx.save()
+    roundRect(ctx, leftX + 20, gradeY, leftW - 40, 124, 12)
+    ctx.clip()
+    const sh = ctx.createLinearGradient(leftX + 120, gradeY, leftX + 220, gradeY + 124)
+    sh.addColorStop(0, 'rgba(255,255,255,0)')
+    sh.addColorStop(0.5, 'rgba(255,255,255,0.10)')
+    sh.addColorStop(1, 'rgba(255,255,255,0)')
+    ctx.fillStyle = sh
+    ctx.fillRect(leftX + 20, gradeY, leftW - 40, 124)
+    ctx.restore()
+  }
   ctx.fillStyle = '#8b95a5'
   ctx.font = `italic 700 13px ${DISPLAY}`
   ctx.fillText('NOTA DA BUILD', leftX + 36, gradeY + 24)
@@ -456,6 +514,15 @@ export async function renderBuildCardPng(ev: Evaluation): Promise<Blob> {
     ctx.strokeStyle = d ? 'rgba(255,255,255,0.1)' : 'rgba(255,255,255,0.05)'
     ctx.lineWidth = 1.2
     ctx.stroke()
+    // filete no topo do disco na cor da nota dele
+    if (d && ds) {
+      ctx.save()
+      roundRect(ctx, x, y, discW, discH, 14)
+      ctx.clip()
+      ctx.fillStyle = gradeColor(ds.grade)
+      ctx.fillRect(x, y, discW, 3)
+      ctx.restore()
+    }
 
     if (!d) {
       ctx.fillStyle = '#626c7a'
