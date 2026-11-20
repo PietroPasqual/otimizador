@@ -176,7 +176,6 @@ function GamePoster({ game }: { game: GameEntry }) {
         { key: 'c5', n: five, color: undefined, label: game.five },
         { key: 'c4', n: four, color: undefined, label: game.four },
       ]
-  const counts = tiers.map((t) => `${t.n} ${t.label}`)
   const poster = (
     <a className={`home-poster home-poster-${game.id}`} href={game.href}>
       <span className="home-poster-art" aria-hidden>
@@ -196,8 +195,20 @@ function GamePoster({ game }: { game: GameEntry }) {
               <i key={t.key} className={t.color ? undefined : t.key} style={{ flexGrow: t.n, background: t.color }} />
             ))}
           </span>
-          <span>
-            {cast.length} {game.noun}: {counts.slice(0, -1).join(', ')} e {counts[counts.length - 1]}
+          {/* cada contagem num bloco que não quebra no meio ("5 de" numa linha e "4★" na outra), com a cor da faixa */}
+          <span className="cast-count">
+            <span className="cast-total">
+              {cast.length} {game.noun}:
+            </span>{' '}
+            {tiers.map((t, i) => (
+              <span key={t.key}>
+                {i > 0 && <span className="cast-sep">{i === tiers.length - 1 ? ' e ' : ', '}</span>}
+                <span className="cast-n">
+                  <i className={t.color ? undefined : t.key} style={{ background: t.color }} aria-hidden />
+                  {t.n} {t.label}
+                </span>
+              </span>
+            ))}
           </span>
         </span>
         {/* o banner inteiro é o link; o botão é a indicação visível de para onde ele leva */}

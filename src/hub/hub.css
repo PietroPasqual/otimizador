@@ -2025,6 +2025,7 @@ body[data-page='home']::after {
 
 .home-poster-line {
   max-width: 44ch;
+  text-wrap: balance;
   color: var(--poster-muted);
   font-size: 15px;
   line-height: 1.5;
@@ -2078,6 +2079,15 @@ body[data-page='home']::after {
 
 .cast-bar i {
   border-radius: 2px;
+}
+
+.cast-n {
+  white-space: nowrap;
+}
+
+/* o quadradinho da cor da faixa só aparece no terminal do Endfield (nos outros a barra já mostra as cores) */
+.cast-n i {
+  display: none;
 }
 
 .cast-bar .c5 {
@@ -2175,6 +2185,20 @@ body[data-page='home']::after {
   border-block: 2px solid #d4ff2a;
   background: repeating-linear-gradient(45deg, #d4ff2a 0 11px, #111 11px 22px);
   box-shadow: 0 0 0 2px #111;
+}
+
+/* o "Z" do logo do jogo (site oficial) colado como adesivo no canto de cima, com contorno verde */
+.home-poster-zzz .home-poster-art::after {
+  content: '';
+  position: absolute;
+  z-index: 2;
+  top: 18px;
+  left: 20px;
+  width: 52px;
+  aspect-ratio: 229 / 244;
+  background: url('/zzz/site/logo-z.webp') center / contain no-repeat;
+  transform: rotate(-8deg);
+  filter: drop-shadow(0 0 1px #d4ff2a) drop-shadow(0 3px 0 #0b0b0d);
 }
 
 .home-poster-zzz .home-poster-tag {
@@ -2323,6 +2347,35 @@ body[data-page='home']::after {
   height: 5px;
 }
 
+/* leitura de painel: o total numa linha, as faixas na de baixo, cada uma com o quadradinho da cor (sem vírgulas) */
+.home-poster-endfield .cast-count {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 5px 14px;
+}
+
+.home-poster-endfield .cast-total {
+  flex-basis: 100%;
+}
+
+.home-poster-endfield .cast-total::before {
+  content: '> ';
+  color: #8a8a82;
+}
+
+.home-poster-endfield .cast-sep {
+  display: none;
+}
+
+.home-poster-endfield .cast-n i {
+  display: inline-block;
+  width: 7px;
+  height: 7px;
+  margin-right: 5px;
+  vertical-align: 0.05em;
+}
+
+
 .home-poster-endfield .cast-bar i {
   border-radius: 0;
 }
@@ -2454,6 +2507,24 @@ body[data-page='home']::after {
 
   .home-games li:last-child:nth-child(odd) {
     grid-column: 1 / -1;
+  }
+
+  /* esse banner de linha inteira fica deitado: texto à esquerda e a arte na metade direita, em vez de ampliar os
+     retratos na largura toda */
+  .home-games li:last-child:nth-child(odd) .home-poster {
+    height: 400px;
+  }
+
+  .home-games li:last-child:nth-child(odd) .home-poster-art {
+    inset: 0 0 0 36%;
+  }
+
+  .home-games li:last-child:nth-child(odd) .home-poster::after {
+    background: linear-gradient(90deg, var(--poster-bg) 36%, transparent 60%);
+  }
+
+  .home-games li:last-child:nth-child(odd) .home-poster-text {
+    max-width: 52%;
   }
 }
 
@@ -3741,6 +3812,13 @@ body[data-game='silver-palace'] .game-switch a:focus-visible {
 @container (max-width: 360px) {
   .home-poster-wrap-zzz .home-poster-cta {
     margin-bottom: 44px;
+  }
+
+  /* um embaixo do outro, com a mesma largura */
+  .home-poster-wrap-zzz .home-poster-cta,
+  .home-poster-wrap-zzz .home-poster-extra {
+    justify-content: space-between;
+    min-width: 168px;
   }
 
   .home-poster-wrap-zzz .home-poster-extra {
