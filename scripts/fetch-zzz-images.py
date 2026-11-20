@@ -39,6 +39,7 @@ def get_json(name: str):
 
 
 FORCE = "--force" in sys.argv
+AGENT_BOX = (1000, 1500)
 
 
 def save(url: str, dest: Path, box: tuple[int, int], quality: int) -> int:
@@ -166,7 +167,8 @@ def main() -> int:
         if not av:
             missing.append(f"agente {a['key']}")
             continue
-        jobs.append((UI + av["Image"], OUT / "agents" / f"{a['key']}.webp", (560, 760), 82))
+        # o retrato só aparece grande (ficha, cartão do Avaliar, painel do otimizador): 1000x1500 para ficar nítido em tela 2x
+        jobs.append((UI + av["Image"], OUT / "agents" / f"{a['key']}.webp", AGENT_BOX, 80))
         jobs.append((UI + av["CircleIcon"], OUT / "icons" / f"{a['key']}.webp", (128, 128), 85))
         growth[a["key"]] = growth_of(av)
         colors = av.get("Colors") or {}

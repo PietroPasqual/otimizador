@@ -53,12 +53,13 @@ DECOR = {
     "news_stamp": ("stamp", (160, 160)),
     # a moldura vai inteira, sem perda: o banner a usa em 9 fatias (border-image), com os cantos no tamanho real
     "frame": ("frame", (1440, 1440)),
-    "official-title-frame": ("cartouche", (600, 140)),
+    "official-title-frame": ("cartouche", (743, 143)),  # inteiro: o CSS usa as pontas em 9 fatias
 }
 
 KINDS = {
     # tipo no site -> (pasta, caixa máxima, qualidade)
-    "char_2d_img": ("art", (720, 720), 82),
+    # a arte aparece em tamanho real nas listas e fichas: perto do original (1392) para ficar nítida em tela 2x
+    "char_2d_img": ("art", (1300, 1300), 80),
     "char_avatar": ("avatars", (128, 128), 88),
 }
 

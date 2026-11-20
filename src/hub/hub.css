@@ -1683,8 +1683,11 @@ body[data-page='home']::after {
 }
 
 .pull-rank {
+  flex: none;
   width: 24px;
   height: 24px;
+  /* a arte do rank não é exatamente quadrada (94x96): sem esticar */
+  object-fit: contain;
 }
 
 .pull-stars {

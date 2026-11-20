@@ -25,8 +25,8 @@ from PIL import Image
 REPO = Path(__file__).resolve().parent.parent
 OUT = REPO / "public" / "home"
 UA = "otimizador-home/1.0 (fan site; image fetch)"
-SIZE = 820  # lado maior; o banner mostra a arte com até ~410 px de largura, então sobra nitidez em tela 2x
-QUALITY = 84
+SIZE = 1100  # lado maior; no tablet o banner de linha inteira mostra a arte com ~550 px de largura (2x = 1100)
+QUALITY = 80
 
 
 def get(url: str) -> bytes:

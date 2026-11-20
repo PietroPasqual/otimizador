@@ -46,6 +46,8 @@ const BASE = import.meta.env?.BASE_URL ?? '/'
 
 /** arte oficial (scripts/fetch-endfield-images.py) */
 const portraitOf = (slug: string) => `${BASE}endfield/operators/${slug}.webp`
+/** plano médio do operador recortado da splash art (scripts/fetch-endfield-images.py), para onde ele aparece grande */
+const splashOf = (slug: string) => `${BASE}endfield/splash/${slug}.webp`
 const iconOf = (id: string) => `${BASE}endfield/icons/${id}.webp`
 
 type Tab = 'inicio' | 'operadores' | 'times' | 'guias'
@@ -226,13 +228,28 @@ function WeaponTypeIcon({ weapon, size = 28 }: { weapon: WeaponId; size?: number
   return <img className="ef-weapon-type" src={weaponTypeImageOf(weapon)} alt="" width={size} height={size} loading="lazy" decoding="async" />
 }
 
-function Portrait({ slug, eager }: { slug: string; eager?: boolean }) {
-  const [broken, setBroken] = useState(false)
+/**
+ * Retrato do operador. `big`: o mesmo enquadramento em alta resolução, recortado da splash art, para a ficha e a visão
+ * geral (o retrato oficial, ampliado ali, ficava borrado); se faltar, volta para o oficial e, sem ele, ao espaço vazio.
+ */
+function Portrait({ slug, eager, big }: { slug: string; eager?: boolean; big?: boolean }) {
+  const [step, setStep] = useState(big ? 0 : 1)
   useEffect(() => {
-    setBroken(false)
-  }, [slug])
-  if (broken) return <span className="ef-portrait-missing" aria-hidden />
-  return <img src={portraitOf(slug)} alt="" width={303} height={386} loading={eager ? 'eager' : 'lazy'} decoding="async" onError={() => setBroken(true)} />
+    setStep(big ? 0 : 1)
+  }, [slug, big])
+  if (step > 1) return <span className="ef-portrait-missing" aria-hidden />
+  const splash = step === 0
+  return (
+    <img
+      src={splash ? splashOf(slug) : portraitOf(slug)}
+      alt=""
+      width={splash ? 720 : 303}
+      height={splash ? 917 : 386}
+      loading={eager ? 'eager' : 'lazy'}
+      decoding="async"
+      onError={() => setStep((n) => n + 1)}
+    />
+  )
 }
 
 /** Cartão do operador, como os da página oficial: retrato, barra da raridade, ícones de classe e elemento e o nome. */
@@ -389,7 +406,7 @@ function Overview() {
         <div className="ef-hero-art" aria-hidden>
           {['argent-flow', 'laevatain', 'si'].map((s) => (
             <span key={s}>
-              <img src={portraitOf(s)} alt="" width={303} height={386} decoding="async" />
+              <Portrait slug={s} big eager />
             </span>
           ))}
         </div>
@@ -858,7 +875,7 @@ function OperatorPage({ o }: { o: EfOperator }) {
       </a>
       <header className="ef-op-head">
         <div className="ef-op-art" aria-hidden>
-          <Portrait slug={o.slug} eager />
+          <Portrait slug={o.slug} eager big />
         </div>
         <div className="ef-op-id">
           <Hud>Operador · versão {o.version}</Hud>

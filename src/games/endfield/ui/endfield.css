@@ -518,6 +518,7 @@ body[data-game='endfield']::after {
   object-position: 50% 0;
 }
 
+
 @media (max-width: 820px) {
   .ef-hero {
     grid-template-columns: 1fr;
@@ -860,6 +861,7 @@ body[data-game='endfield']::after {
   width: 100%;
   height: auto;
 }
+
 
 .ef-op-id .ef-stars {
   font-size: 18px;

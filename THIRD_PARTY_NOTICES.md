@@ -99,6 +99,10 @@ para WebP por `scripts/fetch-endfield-images.py`. São arte do jogo, da GRYPHLIN
 O mesmo script baixa, da página inicial do site oficial, as paisagens de Talos-II e o emblema do jogo em
 `public/endfield/ui/`, também arte da GRYPHLINE / Hypergryph.
 
+Os retratos grandes da ficha e da visão geral (`public/endfield/splash/`) são recortes das splash arts dos operadores
+na Endfield Talos Wiki (arquivos `<Nome>_Splash_Art.png`), no mesmo enquadramento do retrato oficial (a posição
+está em `scripts/data/endfield-splash-frames.json`, achada por `scripts/match-endfield-splash.py`).
+
 ## Arknights: Endfield
 
 Arknights: Endfield, seus nomes e sua arte são da GRYPHLINE e da Hypergryph. Este é um projeto de fã, sem afiliação.
