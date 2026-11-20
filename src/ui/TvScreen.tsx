@@ -10,7 +10,8 @@ export function TvScreen({ state, pct, caption }: { state: 'nosignal' | 'ready' 
         <span className="tv-noise" />
         <span className="tv-ch">{state === 'searching' ? '● REC' : state === 'ready' ? 'CH 00' : 'CH --'}</span>
         <span className="tv-big">{big}</span>
-        {caption && <span className="tv-cap">{caption}</span>}
+        {/* buscando: o Bangboo "NOW LOADING" do site oficial do jogo corre na tela, no lugar da legenda */}
+        {state === 'searching' ? <span className="tv-bangboo" /> : caption && <span className="tv-cap">{caption}</span>}
         {state === 'searching' && (
           <span className="tv-bar">
             <i style={{ width: `${pct ?? 0}%` }} />

@@ -68,7 +68,7 @@ export class ErrorBoundary extends Component<Props, State> {
     if (!error) return this.props.children
     const chunk = isChunkLoadError(error)
     return (
-      <div className="hub-error" role="alert">
+      <div className={chunk ? 'hub-error' : 'hub-error hub-error-crash'} role="alert">
         <p className="hub-error-title">{chunk ? 'O site foi atualizado' : 'Algo deu errado nesta página'}</p>
         <p className="hub-error-text">
           {chunk

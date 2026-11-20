@@ -6,7 +6,7 @@ import { GameSwitcher } from '../../../hub/GameSwitcher'
 import { focusMainContent, normSearch, scrollToTop, setPrefillSearch, takePrefillSearch } from '../../../hub/text'
 import { useStore } from '../../../state/store'
 import { ATTRIBUTE_COLOR } from '../../../ui/format'
-import { agentIcon, agentPortrait, discSetImage, elementIcon, rankIcon, signatureWengine, specialtyIcon, wengineImage } from '../assets'
+import { agentIcon, agentPortrait, discSetImage, elementIcon, rankIcon, signatureWengine, siteArt, specialtyIcon, wengineImage } from '../assets'
 // tema do ZZZ: baixado só quando uma página do ZZZ abre
 import '../../../zzz.css'
 import { AGENT_BY_KEY, AGENTS, ATTRIBUTE_LABELS, SPECIALTY_LABELS, WENGINE_BY_KEY, WENGINES } from '../data'
@@ -238,7 +238,8 @@ export default function ZzzGuideSection({ path }: { path: string[] }) {
         </a>
         <GameSwitcher className="zg-switch" current="zzz" label="Jogos" />
         <a className="sp-logo zg-logo" href={href(GAME)}>
-          <span>ZZZ</span> Zenless Zone Zero
+          {/* o "Z" do logo do jogo, do site oficial */}
+          <img className="zg-logo-z" src={siteArt('logo-z')} alt="" width={229} height={244} decoding="async" /> Zenless Zone Zero
         </a>
         <nav className="sp-tabs" aria-label="Zenless Zone Zero">
           {TABS.map((t) => (
@@ -788,6 +789,7 @@ function WenginesCatalog() {
                     <span>Usado por:</span>
                     {users.slice(0, 6).map(({ agent, perf, refine }) => (
                       <a key={agent.key} href={href(GAME, 'agentes', slugOf(agent))} title={`${Math.round(perf)}% (R${refine})`}>
+                        <img src={agentIcon(agent.key) ?? ''} alt="" width={20} height={20} loading="lazy" decoding="async" />
                         {agent.name}
                       </a>
                     ))}
@@ -1327,6 +1329,8 @@ function TeamMember({ a, link }: { a: AgentData; link?: boolean }) {
 function NotFound() {
   return (
     <PageHead kicker="Zenless Zone Zero" title="Página não encontrada">
+      {/* o Bangboo do "404 · Page not found" do site oficial do jogo */}
+      <img className="zg-404" src={siteArt('bangboo-404')} alt="" width={461} height={580} decoding="async" />
       <p>
         Esse endereço não existe. Volte para a <a href={href(GAME)}>visão geral</a> ou veja os <a href={href(GAME, 'agentes')}>agentes</a> e{' '}
         <a href={href(GAME, 'guias')}>guias</a>.

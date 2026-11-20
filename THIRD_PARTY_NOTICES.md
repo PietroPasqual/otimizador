@@ -38,13 +38,19 @@ condicionais de time) foi estudada em https://github.com/fribbels/hsr-optimizer 
 
 ## Imagens (Enka.Network)
 
-As imagens em `public/zzz/` e as cores e W-Engines de assinatura em `src/games/zzz/data/assets.json` vêm dos dados
+As imagens em `public/zzz/` (menos `public/zzz/site/`, abaixo) e as cores e W-Engines de assinatura em `src/games/zzz/data/assets.json` vêm dos dados
 públicos do Enka.Network (https://github.com/EnkaNetwork/API-docs, pasta `store/zzz`) e das imagens servidas em
 https://enka.network/ui/zzz/, baixadas e convertidas para WebP por `scripts/fetch-zzz-images.py`. As fotos de perfil do Inter-Knot (`public/zzz/pfps/`)
 vêm da mesma fonte (`store/zzz/pfps.json`); quatro ids da tabela não têm imagem no servidor e ficam sem foto.
 As imagens são arte do jogo, da HoYoverse. A tabela de crescimento dos agentes (`growth.json`) e os IDs do jogo usados
 para ler perfis também vêm desses dados. A busca por UID usa a API pública do Enka.Network
 (https://github.com/EnkaNetwork/API-docs/blob/master/docs/zzz/api.md), com User-Agent próprio e cache pelo `ttl`.
+
+## Imagens de Zenless Zone Zero (site oficial)
+
+Os ornamentos em `public/zzz/site/` (a animação "NOW LOADING · BANGBOO N.E.T.", os Bangboos das páginas de erro e o
+"Z" do logo) vêm do site oficial do jogo (https://zenless.hoyoverse.com), baixados e convertidos para WebP por
+`scripts/fetch-zzz-site-images.py`. São arte da HoYoverse.
 
 ## Zenless Zone Zero
 
@@ -60,7 +66,8 @@ literalmente, e nenhuma imagem vem desse site. Cada página leva o link da fonte
 ## Imagens de Silver Palace (site oficial)
 
 Os avatares e as artes de corpo inteiro em `public/silverpalace/` vêm do site oficial do jogo
-(https://silverpalace.elementagames.com), baixados e convertidos para WebP por `scripts/fetch-silverpalace-images.py`.
+(https://silverpalace.elementagames.com), baixados e convertidos para WebP por `scripts/fetch-silverpalace-images.py`. O mesmo script baixa, do mesmo site,
+os ornamentos em `public/silverpalace/ui/` (brasão dos corvos, flores, selo da pomba, moldura dourada e cartela).
 São arte do jogo, da Elementa.
 
 ## Silver Palace
@@ -81,6 +88,9 @@ Os retratos dos operadores e os ícones de elemento e de classe em `public/endfi
 arma (`public/endfield/weapon-types/`) e peças de equipamento T4 (`public/endfield/gear/`) catalogados em
 `src/games/endfield/equipment.ts` foram conferidos na Endfield Talos Wiki (https://endfield.wiki.gg) e convertidos
 para WebP por `scripts/fetch-endfield-images.py`. São arte do jogo, da GRYPHLINE / Hypergryph.
+
+O mesmo script baixa, da página inicial do site oficial, as paisagens de Talos-II e o emblema do jogo em
+`public/endfield/ui/`, também arte da GRYPHLINE / Hypergryph.
 
 ## Arknights: Endfield
 

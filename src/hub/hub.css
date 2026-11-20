@@ -797,11 +797,18 @@ a.snav-item {
   --gold: #ffcf5a;
 }
 
-.zg-logo span {
-  color: var(--label);
-  background: none;
-  -webkit-background-clip: initial;
-  background-clip: initial;
+/* "Z" do logo do jogo antes do nome: face branca com a sombra preta do site oficial, contorno no verde do tema */
+.zg-logo {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.zg-logo-z {
+  width: auto;
+  height: 30px;
+  filter: drop-shadow(0 0 1px var(--label)) drop-shadow(0 0 6px rgb(212 255 42 / 0.35));
+  transform: rotate(-6deg);
 }
 
 .sp-tabs a.zg-tab-tool {
@@ -821,6 +828,33 @@ a.snav-item {
   background: none;
   -webkit-background-clip: initial;
   background-clip: initial;
+}
+
+/* página não encontrada do guia: o Bangboo do 404 do site oficial, invertido para branco no fundo escuro */
+.zg-404 {
+  display: block;
+  width: min(170px, 42vw);
+  height: auto;
+  margin: 6px 0 18px;
+  filter: invert(1) drop-shadow(0 0 14px rgb(212 255 42 / 0.35));
+  transform: rotate(-4deg);
+}
+
+/* em tela larga ele vai para a direita da seção, ao lado do título */
+@media (min-width: 1000px) {
+  .sp-head:has(.zg-404) {
+    position: relative;
+    min-height: 250px;
+    padding-right: 260px;
+  }
+
+  .zg-404 {
+    position: absolute;
+    top: 0;
+    right: 40px;
+    width: 190px;
+    margin: 0;
+  }
 }
 
 .zg-hero-art {
@@ -2170,16 +2204,23 @@ body[data-page='home']::after {
 }
 
 /* Silver Palace: moldura dourada dupla com losangos nos cantos, tudo no eixo central, como um quadro */
+/* a moldura dourada art nouveau do site oficial em volta do banner, e o brasão dos corvos no alto */
 .home-poster-silver-palace .home-poster-deco {
-  inset: 10px;
-  border: 1px solid rgb(220 187 108 / 0.42);
-  border-radius: 8px;
-  box-shadow: inset 0 0 0 4px rgb(15 18 48 / 0.55), inset 0 0 0 5px rgb(220 187 108 / 0.2);
-  background:
-    linear-gradient(45deg, transparent 45%, #dcbb6c 45% 55%, transparent 55%) 0 0 / 9px 9px no-repeat,
-    linear-gradient(45deg, transparent 45%, #dcbb6c 45% 55%, transparent 55%) 100% 0 / 9px 9px no-repeat,
-    linear-gradient(45deg, transparent 45%, #dcbb6c 45% 55%, transparent 55%) 0 100% / 9px 9px no-repeat,
-    linear-gradient(45deg, transparent 45%, #dcbb6c 45% 55%, transparent 55%) 100% 100% / 9px 9px no-repeat;
+  inset: 8px;
+  background: url('/silverpalace/ui/frame.webp') center / 100% 100% no-repeat;
+}
+
+.home-poster-silver-palace .home-poster-deco::after {
+  content: '';
+  position: absolute;
+  top: 14px;
+  left: 50%;
+  width: 40px;
+  height: 38px;
+  transform: translateX(-50%);
+  background: url('/silverpalace/ui/crest.webp') center / contain no-repeat;
+  opacity: 0.85;
+  filter: drop-shadow(0 2px 6px rgb(0 0 0 / 0.6));
 }
 
 .home-poster-silver-palace .home-poster-text {
@@ -3297,6 +3338,119 @@ body[data-game='silver-palace'] .gsearch-thumb {
   color: var(--ink);
 }
 
+/* ---------- catálogo de W-Engines com a cara do ZZZ: canto listrado na cor do rank, miniatura com brilho do rank,
+   assinatura em etiqueta inclinada, números grandes na condensada e o rosto de quem usa */
+.zg-we-card {
+  --rk: #f6b93b;
+  position: relative;
+  overflow: hidden;
+  border-radius: 6px;
+  background:
+    radial-gradient(circle, rgb(255 255 255 / 0.035) 1px, transparent 1.4px) 0 0 / 8px 8px,
+    var(--panel);
+  transition:
+    border-color 0.15s,
+    transform 0.15s;
+}
+
+.zg-we-card.r-a {
+  --rk: #b884ff;
+}
+
+.zg-we-card.r-b {
+  --rk: #5aa8ff;
+}
+
+.zg-we-card::before {
+  content: '';
+  position: absolute;
+  top: 12px;
+  right: -36px;
+  width: 120px;
+  height: 12px;
+  transform: rotate(38deg);
+  background: repeating-linear-gradient(45deg, var(--rk) 0 7px, #0b0b0d 7px 14px);
+  opacity: 0.9;
+  pointer-events: none;
+}
+
+.zg-we-card:hover {
+  border-color: var(--rk);
+  transform: translateY(-2px);
+}
+
+.zg-we-card .zg-we-title {
+  padding-right: 34px;
+}
+
+.zg-we-thumb {
+  width: 60px;
+  height: 60px;
+  border-color: color-mix(in srgb, var(--rk) 50%, var(--line));
+  background: radial-gradient(circle at 50% 60%, color-mix(in srgb, var(--rk) 28%, transparent), #101014 70%);
+}
+
+.zg-we-title b {
+  font-size: 21px;
+}
+
+.zg .zg-we-sig {
+  padding: 2px 9px;
+  border: 0;
+  border-radius: 0;
+  background: var(--label);
+  color: #0b0b0d;
+  font: 800 italic 12px/1.4 var(--display);
+  letter-spacing: 0.03em;
+  text-transform: uppercase;
+  transform: skewX(-12deg);
+}
+
+.zg .zg-we-sig:hover {
+  background: #fff;
+  color: #0b0b0d;
+}
+
+.zg-we-stats {
+  border-radius: 4px;
+  border-left: 3px solid var(--rk);
+}
+
+.zg-we-stats dt {
+  font: 700 italic 11.5px/1.2 var(--display);
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+
+.zg-we-stats dd {
+  font: 900 italic 22px/1 var(--display);
+}
+
+.zg-we-card .zzz-set-usedby a {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding-left: 2px;
+}
+
+.zg-we-card .zzz-set-usedby img {
+  width: 20px;
+  height: 20px;
+  border-radius: 50%;
+  background: #101014;
+  object-fit: cover;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .zg-we-card {
+    transition: none;
+  }
+
+  .zg-we-card:hover {
+    transform: none;
+  }
+}
+
 @media (max-width: 640px) {
   .home-search-btn span:nth-child(2),
   .home-search-btn kbd {
@@ -3351,6 +3505,22 @@ body[data-game='silver-palace'] .gsearch-thumb {
   padding: 10px 16px;
   color: var(--ink-2);
   font-size: 15px;
+}
+
+/* no ZZZ (guia e otimizador: o body fica sem tema de outro jogo), um erro de verdade ganha o "5 0 0" com o Bangboo do
+   site oficial em cima (a falha de download depois de uma versão nova não é erro do site, fica sem) */
+body:not([data-page]):not([data-game]) .hub-error-crash {
+  padding-top: 18vh;
+}
+
+body:not([data-page]):not([data-game]) .hub-error-crash::before {
+  content: '';
+  display: block;
+  width: min(300px, 80%);
+  aspect-ratio: 976 / 310;
+  margin: 0 auto 26px;
+  background: url('/zzz/site/bangboo-500.webp') center / contain no-repeat;
+  filter: invert(1) drop-shadow(0 0 14px rgb(212 255 42 / 0.3));
 }
 
 /* sobre o tema claro do Endfield, o texto da tela de erro precisa ser escuro */

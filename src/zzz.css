@@ -7544,6 +7544,23 @@ body::after {
   text-transform: uppercase;
 }
 
+/* a animação "NOW LOADING · BANGBOO N.E.T." do site oficial: 30 quadros empilhados, desenho preto invertido para branco */
+.tv-bangboo {
+  position: relative;
+  z-index: 1;
+  width: 150px;
+  aspect-ratio: 318 / 90;
+  background: url('/zzz/site/loading.webp') 0 0 / 100% 3000% no-repeat;
+  filter: invert(1) drop-shadow(0 0 5px rgb(212 255 42 / 0.55));
+  animation: tv-bangboo 1.5s steps(30, jump-none) infinite;
+}
+
+@keyframes tv-bangboo {
+  to {
+    background-position-y: 100%;
+  }
+}
+
 .tv-bar {
   position: absolute;
   left: 12px;
@@ -7747,6 +7764,7 @@ body::after {
 @media (prefers-reduced-motion: reduce) {
   .view,
   .tv-noise,
+  .tv-bangboo,
   .tv-searching .tv-ch {
     animation: none;
   }
