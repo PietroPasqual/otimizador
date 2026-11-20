@@ -797,11 +797,18 @@ a.snav-item {
   --gold: #ffcf5a;
 }
 
-.zg-logo span {
-  color: var(--label);
-  background: none;
-  -webkit-background-clip: initial;
-  background-clip: initial;
+/* "Z" do logo do jogo antes do nome: face branca com a sombra preta do site oficial, contorno no verde do tema */
+.zg-logo {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.zg-logo-z {
+  width: auto;
+  height: 30px;
+  filter: drop-shadow(0 0 1px var(--label)) drop-shadow(0 0 6px rgb(212 255 42 / 0.35));
+  transform: rotate(-6deg);
 }
 
 .sp-tabs a.zg-tab-tool {
@@ -821,6 +828,33 @@ a.snav-item {
   background: none;
   -webkit-background-clip: initial;
   background-clip: initial;
+}
+
+/* página não encontrada do guia: o Bangboo do 404 do site oficial, invertido para branco no fundo escuro */
+.zg-404 {
+  display: block;
+  width: min(170px, 42vw);
+  height: auto;
+  margin: 6px 0 18px;
+  filter: invert(1) drop-shadow(0 0 14px rgb(212 255 42 / 0.35));
+  transform: rotate(-4deg);
+}
+
+/* em tela larga ele vai para a direita da seção, ao lado do título */
+@media (min-width: 1000px) {
+  .sp-head:has(.zg-404) {
+    position: relative;
+    min-height: 250px;
+    padding-right: 260px;
+  }
+
+  .zg-404 {
+    position: absolute;
+    top: 0;
+    right: 40px;
+    width: 190px;
+    margin: 0;
+  }
 }
 
 .zg-hero-art {
@@ -3471,6 +3505,22 @@ body[data-game='silver-palace'] .gsearch-thumb {
   padding: 10px 16px;
   color: var(--ink-2);
   font-size: 15px;
+}
+
+/* no ZZZ (guia e otimizador: o body fica sem tema de outro jogo), um erro de verdade ganha o "5 0 0" com o Bangboo do
+   site oficial em cima (a falha de download depois de uma versão nova não é erro do site, fica sem) */
+body:not([data-page]):not([data-game]) .hub-error-crash {
+  padding-top: 18vh;
+}
+
+body:not([data-page]):not([data-game]) .hub-error-crash::before {
+  content: '';
+  display: block;
+  width: min(300px, 80%);
+  aspect-ratio: 976 / 310;
+  margin: 0 auto 26px;
+  background: url('/zzz/site/bangboo-500.webp') center / contain no-repeat;
+  filter: invert(1) drop-shadow(0 0 14px rgb(212 255 42 / 0.3));
 }
 
 /* sobre o tema claro do Endfield, o texto da tela de erro precisa ser escuro */

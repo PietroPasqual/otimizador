@@ -38,13 +38,19 @@ condicionais de time) foi estudada em https://github.com/fribbels/hsr-optimizer 
 
 ## Imagens (Enka.Network)
 
-As imagens em `public/zzz/` e as cores e W-Engines de assinatura em `src/games/zzz/data/assets.json` vêm dos dados
+As imagens em `public/zzz/` (menos `public/zzz/site/`, abaixo) e as cores e W-Engines de assinatura em `src/games/zzz/data/assets.json` vêm dos dados
 públicos do Enka.Network (https://github.com/EnkaNetwork/API-docs, pasta `store/zzz`) e das imagens servidas em
 https://enka.network/ui/zzz/, baixadas e convertidas para WebP por `scripts/fetch-zzz-images.py`. As fotos de perfil do Inter-Knot (`public/zzz/pfps/`)
 vêm da mesma fonte (`store/zzz/pfps.json`); quatro ids da tabela não têm imagem no servidor e ficam sem foto.
 As imagens são arte do jogo, da HoYoverse. A tabela de crescimento dos agentes (`growth.json`) e os IDs do jogo usados
 para ler perfis também vêm desses dados. A busca por UID usa a API pública do Enka.Network
 (https://github.com/EnkaNetwork/API-docs/blob/master/docs/zzz/api.md), com User-Agent próprio e cache pelo `ttl`.
+
+## Imagens de Zenless Zone Zero (site oficial)
+
+Os ornamentos em `public/zzz/site/` (a animação "NOW LOADING · BANGBOO N.E.T.", os Bangboos das páginas de erro e o
+"Z" do logo) vêm do site oficial do jogo (https://zenless.hoyoverse.com), baixados e convertidos para WebP por
+`scripts/fetch-zzz-site-images.py`. São arte da HoYoverse.
 
 ## Zenless Zone Zero
 

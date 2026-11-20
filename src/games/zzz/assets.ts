@@ -14,6 +14,8 @@ const BASE = import.meta.env?.BASE_URL ?? '/'
 export const agentPortrait = (key: string): string | null => (AGENTS[key] ? `${BASE}zzz/agents/${key}.webp` : null)
 export const agentIcon = (key: string): string | null => (AGENTS[key] ? `${BASE}zzz/icons/${key}.webp` : null)
 export const wengineImage = (key: string): string | null => (WENGINES.has(key) ? `${BASE}zzz/wengines/${key}.webp` : null)
+/** Ornamentos do site oficial do jogo (scripts/fetch-zzz-site-images.py): Bangboos das páginas de erro, o "Z" do logo. */
+export const siteArt = (name: 'bangboo-404' | 'bangboo-500' | 'logo-z'): string => `${BASE}zzz/site/${name}.webp`
 export const discSetImage = (key: string): string | null => (DISCS.has(key) ? `${BASE}zzz/discs/${key}.webp` : null)
 const PFPS = new Set((assets as { pfps?: string[] }).pfps ?? [])
 /** Foto de perfil do Inter-Knot (ProfileId da API do Enka), guardada em public/zzz/pfps; null se o site não tem essa foto. */
