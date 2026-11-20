@@ -101,7 +101,9 @@ O mesmo script baixa, da página inicial do site oficial, as paisagens de Talos-
 
 Os retratos grandes da ficha e da visão geral (`public/endfield/splash/`) são recortes das splash arts dos operadores
 na Endfield Talos Wiki (arquivos `<Nome>_Splash_Art.png`), no mesmo enquadramento do retrato oficial (a posição
-está em `scripts/data/endfield-splash-frames.json`, achada por `scripts/match-endfield-splash.py`).
+está em `scripts/data/endfield-splash-frames.json`, achada por `scripts/match-endfield-splash.py`). As cartas da
+tiragem da página inicial usam o personagem recortado dessas mesmas splash arts, sem o fundo
+(`public/endfield/cutout/`, feito por `scripts/build-endfield-cutouts.py` com o modelo isnet-anime do rembg).
 
 ## Arknights: Endfield
 

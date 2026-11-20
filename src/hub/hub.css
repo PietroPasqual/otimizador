@@ -1762,11 +1762,6 @@ body[data-page='home']::after {
   --rc: #e5312b;
 }
 
-/* os retratos do Endfield têm fundo transparente: ganham o papel claro do site oficial */
-.g-endfield .pull-art {
-  background: linear-gradient(180deg, #f4f4ef, #d9d9d1);
-}
-
 .pull-foot {
   display: flex;
   flex-wrap: wrap;
