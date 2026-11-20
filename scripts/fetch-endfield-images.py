@@ -31,6 +31,18 @@ ICONS = ROOT / "icons"
 WEAPON_TYPES_DIR = ROOT / "weapon-types"
 WEAPONS_DIR = ROOT / "weapons"
 GEAR_DIR = ROOT / "gear"
+UI_DIR = ROOT / "ui"
+
+# Ornamentos do site oficial (página inicial), com o nome do arquivo com hash conferido em novembro de 2026:
+# as cinco paisagens de Talos-II e o emblema do jogo (já desfocado no site). Saem como WebP em public/endfield/ui/.
+DECOR = {
+    "01.aae95e75.png": ("scene-1", 1280),
+    "02.e58f9497.png": ("scene-2", 1280),
+    "03.722342c9.png": ("scene-3", 1280),
+    "04.924992fa.png": ("scene-4", 1280),
+    "05.bc9f3f37.png": ("scene-5", 1280),
+    "blurred_logo.eccbe4f3.png": ("emblem", 480),
+}
 OPS_DATA = REPO / "src" / "games" / "endfield" / "operators.data.ts"
 
 # ícones de elemento e de classe do site oficial -> nome usado nas fichas
@@ -234,9 +246,23 @@ def fetch_equipment_assets(force: bool) -> int:
     return 0
 
 
+def fetch_decor(force: bool) -> int:
+    UI_DIR.mkdir(parents=True, exist_ok=True)
+    for fname, (out, width) in DECOR.items():
+        dest = UI_DIR / f"{out}.webp"
+        if dest.exists() and not force:
+            continue
+        im = Image.open(io.BytesIO(get(f"{MEDIA}{fname}")))
+        im = im.convert("RGBA" if out == "emblem" else "RGB")
+        im.thumbnail((width, width), Image.LANCZOS)
+        im.save(dest, "WEBP", quality=80 if out.startswith("scene") else 88, method=6)
+        print(f"ui/{out}.webp: {im.width}x{im.height} {dest.stat().st_size // 1024} KB")
+    return 0
+
+
 def main() -> int:
     force = "--force" in sys.argv
-    rc = fetch_official_assets(force)
+    rc = fetch_official_assets(force) or fetch_decor(force)
     if rc != 0:
         return rc
     return fetch_equipment_assets(force)

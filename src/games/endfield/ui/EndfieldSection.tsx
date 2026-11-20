@@ -332,6 +332,22 @@ function TeamCard({ t, highlight }: { t: EfTeam; highlight?: string }) {
 
 /* ------------------------------------------------------------------ páginas */
 
+/**
+ * Paisagem de Talos-II do site oficial (public/endfield/ui/scene-1..5), como um quadro de câmera de vigilância:
+ * moldura preta, marcas de canto e um rótulo de painel em mono. `n` escolhe a paisagem (dá a volta nas cinco).
+ */
+function Scene({ n, label, wide }: { n: number; label: string; wide?: boolean }) {
+  return (
+    <figure className={`ef-scene${wide ? ' wide' : ''}`} aria-hidden>
+      <img src={`${BASE}endfield/ui/scene-${(n % 5) + 1}.webp`} alt="" loading="lazy" decoding="async" width={1280} height={720} />
+      <figcaption>
+        <span>// {label}</span>
+        <span className="ef-scene-rec">● REC</span>
+      </figcaption>
+    </figure>
+  )
+}
+
 function Overview() {
   const newest = [...OPERATORS].filter((o) => o.version === CURRENT_VERSION || o.version === '1.5')
   const by = (r: number) => OPERATORS.filter((o) => o.rarity === r).length
@@ -378,6 +394,8 @@ function Overview() {
           ))}
         </div>
       </section>
+
+      <Scene n={0} label="Talos-II · Vale IV · posto avançado" wide />
 
       <section className="ef-sec" aria-labelledby="ef-roster">
         <Hud count={[OPERATORS.length, OPERATORS.length]}>Elenco</Hud>
@@ -1142,6 +1160,7 @@ function GuidePage({ g }: { g: Guide }) {
       <a className="ef-crumb" href={href(GAME, 'guias')}>
         ← Guias
       </a>
+      <Scene n={idx + 1} label={`Talos-II · registro ${pad(n)}`} />
       <Hud count={[n, GUIDES.length]}>Guia</Hud>
       <h1 id="ef-guide-title" className="ef-title small">
         {g.title}

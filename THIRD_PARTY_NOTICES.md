@@ -83,6 +83,9 @@ arma (`public/endfield/weapon-types/`) e peças de equipamento T4 (`public/endfi
 `src/games/endfield/equipment.ts` foram conferidos na Endfield Talos Wiki (https://endfield.wiki.gg) e convertidos
 para WebP por `scripts/fetch-endfield-images.py`. São arte do jogo, da GRYPHLINE / Hypergryph.
 
+O mesmo script baixa, da página inicial do site oficial, as paisagens de Talos-II e o emblema do jogo em
+`public/endfield/ui/`, também arte da GRYPHLINE / Hypergryph.
+
 ## Arknights: Endfield
 
 Arknights: Endfield, seus nomes e sua arte são da GRYPHLINE e da Hypergryph. Este é um projeto de fã, sem afiliação.

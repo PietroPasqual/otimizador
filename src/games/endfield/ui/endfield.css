@@ -2678,3 +2678,103 @@ body[data-game='endfield']::after {
 .ef .ef-builder-reactions li > span {
   grid-column: 2;
 }
+
+/* ---------- ornamentos do site oficial (public/endfield/ui/): paisagens de Talos-II e o emblema do jogo */
+
+/* paisagem como quadro de câmera: moldura preta, marcas de canto amarelas e rótulo de painel em mono */
+.ef-scene {
+  position: relative;
+  margin: 0 0 22px;
+  aspect-ratio: 16 / 5;
+  overflow: hidden;
+  border: 2px solid var(--ef-ink);
+  background: var(--ef-ink);
+}
+
+.ef-scene.wide {
+  margin-top: 40px;
+  aspect-ratio: 16 / 4;
+}
+
+.ef-scene img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  filter: saturate(0.9) contrast(1.05);
+}
+
+/* marcas de canto, como o visor de uma câmera */
+.ef-scene::before {
+  content: '';
+  position: absolute;
+  inset: 10px;
+  pointer-events: none;
+  background:
+    linear-gradient(var(--ef-yellow), var(--ef-yellow)) 0 0 / 22px 3px no-repeat,
+    linear-gradient(var(--ef-yellow), var(--ef-yellow)) 0 0 / 3px 22px no-repeat,
+    linear-gradient(var(--ef-yellow), var(--ef-yellow)) 100% 0 / 22px 3px no-repeat,
+    linear-gradient(var(--ef-yellow), var(--ef-yellow)) 100% 0 / 3px 22px no-repeat,
+    linear-gradient(var(--ef-yellow), var(--ef-yellow)) 0 100% / 22px 3px no-repeat,
+    linear-gradient(var(--ef-yellow), var(--ef-yellow)) 0 100% / 3px 22px no-repeat,
+    linear-gradient(var(--ef-yellow), var(--ef-yellow)) 100% 100% / 22px 3px no-repeat,
+    linear-gradient(var(--ef-yellow), var(--ef-yellow)) 100% 100% / 3px 22px no-repeat;
+}
+
+.ef-scene figcaption {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 26px 18px 12px;
+  background: linear-gradient(180deg, transparent, rgb(18 18 18 / 0.85));
+  color: #f2f2ec;
+  font: 700 12px/1.2 var(--ef-mono);
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+}
+
+.ef-scene-rec {
+  color: #ff5b4a;
+}
+
+@media (max-width: 760px) {
+  .ef-scene,
+  .ef-scene.wide {
+    aspect-ratio: 16 / 7;
+  }
+
+  .ef-scene figcaption {
+    font-size: 10.5px;
+    padding: 20px 12px 10px;
+  }
+}
+
+/* emblema do jogo como marca d'água no pé da barra lateral */
+.ef-side {
+  isolation: isolate;
+}
+
+.ef-side::after {
+  content: '';
+  position: absolute;
+  z-index: -1;
+  left: 50%;
+  bottom: 70px;
+  width: 190px;
+  height: 165px;
+  transform: translateX(-50%);
+  background: url('/endfield/ui/emblem.webp') center / contain no-repeat;
+  opacity: 0.22;
+  filter: invert(1);
+  pointer-events: none;
+}
+
+@media (max-width: 900px) {
+  .ef-side::after {
+    display: none;
+  }
+}
