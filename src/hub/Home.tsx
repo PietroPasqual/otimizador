@@ -4,6 +4,7 @@ import { openGlobalSearch } from './GlobalSearch'
 import { countdown, daysUntil, longDate, shortDate } from './launch'
 import { drawPull } from './pull'
 import { ROSTER, type RosterEntry } from './roster'
+import { GUIDES, TOOLS } from './search'
 import { focusMainContent } from './text'
 
 const BASE = import.meta.env?.BASE_URL ?? '/'
@@ -53,9 +54,28 @@ export function Home({ missing }: { missing?: string }) {
         )}
 
         <section className="home-hero" aria-labelledby="home-title">
-          <h1 id="home-title" className="home-title">
-            Guias e ferramentas para os seus gachas.
-          </h1>
+          <div className="home-intro">
+            <h1 id="home-title" className="home-title">
+              Guias e ferramentas para os seus gachas.
+            </h1>
+            <div className="home-lead">
+              <p>
+                Fichas, builds, times e guias em português de {GAMES.map((g) => g.name).join(', ').replace(/, ([^,]*)$/, ' e $1')}, e um otimizador que acha a melhor build
+                do seu inventário.
+              </p>
+              <ul className="home-stats">
+                <li>
+                  <b>{GAMES.length}</b> jogos
+                </li>
+                <li>
+                  <b>{ROSTER.length}</b> personagens
+                </li>
+                <li>
+                  <b>{GUIDES.length}</b> guias
+                </li>
+              </ul>
+            </div>
+          </div>
           <ol className="pull" key={pulls} aria-label="Tiragem de 10 personagens">
             {pull.map((r, i) => (
               <li key={`${r.game}-${r.id}`} style={{ '--i': i } as CSSProperties}>
@@ -88,6 +108,52 @@ export function Home({ missing }: { missing?: string }) {
               </li>
             ))}
           </ul>
+        </section>
+
+        <section className="home-sec" aria-labelledby="home-tools-title">
+          <h2 id="home-tools-title" className="home-h2">
+            Ferramentas e catálogos
+          </h2>
+          <ul className="home-tools">
+            {TOOLS.map((t) => (
+              <li key={t.id}>
+                <a className="home-tool" href={t.href} style={{ '--gc': GAME_BY_ID[t.game].accent } as CSSProperties}>
+                  <span className="home-tool-head">
+                    <span className="home-tool-game">{GAME_BY_ID[t.game].short}</span>
+                    <span className="home-tool-badge">{t.badge}</span>
+                  </span>
+                  {/* a sigla do jogo já está no selo: tira o "(ZZZ)" do fim do título */}
+                  <b>{t.title.replace(/ \([^)]*\)$/, '')}</b>
+                  <span className="home-tool-sub">{t.subtitle}</span>
+                </a>
+              </li>
+            ))}
+          </ul>
+        </section>
+
+        <section className="home-sec" aria-labelledby="home-guides-title">
+          <h2 id="home-guides-title" className="home-h2">
+            Guias em português
+          </h2>
+          <div className="home-guides">
+            {GAMES.map((g) => (
+              <section key={g.id} className="home-guide-col" style={{ '--gc': g.accent } as CSSProperties} aria-labelledby={`home-guides-${g.id}`}>
+                <h3 id={`home-guides-${g.id}`}>
+                  <a href={g.href}>{g.name}</a>
+                </h3>
+                <ol>
+                  {GUIDES.filter((x) => x.game === g.id).map((x) => (
+                    <li key={x.id}>
+                      <a href={x.href}>
+                        <b>{x.title}</b>
+                        <span>{x.subtitle}</span>
+                      </a>
+                    </li>
+                  ))}
+                </ol>
+              </section>
+            ))}
+          </div>
         </section>
       </main>
 

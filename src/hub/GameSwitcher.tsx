@@ -1,13 +1,6 @@
 import { type SyntheticEvent, useId, useRef } from 'react'
 import { createPortal } from 'react-dom'
-import { GAMES } from './games'
-
-/** Cor de identidade de cada jogo, no ponto ao lado do nome. */
-const DOT: Record<string, string> = {
-  zzz: '#d4ff2a',
-  'silver-palace': '#dcbb6c',
-  endfield: '#fff200',
-}
+import { GAME_BY_ID, GAMES } from './games'
 
 /**
  * Seletor rápido de jogos: um botão que abre um menu pequeno com a página inicial, cada jogo e o otimizador do ZZZ,
@@ -57,14 +50,14 @@ export function GameSwitcher({ className = '', label = 'Todos os jogos', current
             {GAMES.map((g) => (
               <li key={g.id}>
                 <a href={g.href} onClick={close} aria-current={current === g.id ? 'page' : undefined}>
-                  <span className="game-switch-dot" style={{ background: DOT[g.id] }} aria-hidden />
+                  <span className="game-switch-dot" style={{ background: g.accent }} aria-hidden />
                   {g.name}
                 </a>
               </li>
             ))}
             <li>
               <a href="#/otimizar" onClick={close}>
-                <span className="game-switch-dot" style={{ background: DOT.zzz }} aria-hidden />
+                <span className="game-switch-dot" style={{ background: GAME_BY_ID.zzz.accent }} aria-hidden />
                 Otimizador de builds (ZZZ)
               </a>
             </li>

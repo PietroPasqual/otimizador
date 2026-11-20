@@ -10,6 +10,8 @@ export interface GameEntry {
   name: string
   /** sigla curta, no canto das cartas da tiragem */
   short: string
+  /** cor de identidade do jogo (seletor de jogos, atalhos e guias da página inicial) */
+  accent: string
   /** selo curto no banner, no estilo do jogo */
   tag: string
   /** texto do botão de entrada do banner */
@@ -45,6 +47,7 @@ export const GAMES: GameEntry[] = [
     id: 'zzz',
     name: 'Zenless Zone Zero',
     short: 'ZZZ',
+    accent: '#d4ff2a',
     tag: 'Guia + otimizador',
     cta: 'Entrar no ZZZ',
     extra: { label: 'Otimizador', href: '#/otimizar' },
@@ -59,6 +62,7 @@ export const GAMES: GameEntry[] = [
     id: 'silver-palace',
     name: 'Silver Palace',
     short: 'SP',
+    accent: '#dcbb6c',
     tag: 'Edição do beta',
     cta: 'Entrar no palácio',
     line: 'Fichas dos personagens do beta e guias do jogo.',
@@ -73,6 +77,7 @@ export const GAMES: GameEntry[] = [
     id: 'endfield',
     name: 'Arknights: Endfield',
     short: 'EF',
+    accent: '#fff200',
     tag: '// Talos-II',
     cta: 'Acessar terminal',
     line: 'Build, times e atributos de cada operador, e guias do combate.',
