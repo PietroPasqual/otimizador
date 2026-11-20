@@ -2085,6 +2085,15 @@ body[data-page='home']::after {
   white-space: nowrap;
 }
 
+/* o número de cada raridade na cor da sua faixa na barra (dourado e roxo) */
+.cast-n.c5 {
+  color: #ffd47e;
+}
+
+.cast-n.c4 {
+  color: #c9a2ff;
+}
+
 /* o quadradinho da cor da faixa só aparece no terminal do Endfield (nos outros a barra já mostra as cores) */
 .cast-n i {
   display: none;
@@ -2137,6 +2146,11 @@ body[data-page='home']::after {
 
 .home-poster-endfield:hover::before {
   box-shadow: inset 0 0 0 1px #121212;
+}
+
+/* os retratos dos lados vão até o topo do cartão (com 92% de altura, o cabelo terminava numa linha reta) */
+.home-poster-endfield .home-poster-art img {
+  height: 100%;
 }
 
 .home-poster-endfield .home-poster-name {
@@ -2550,6 +2564,53 @@ body[data-page='home']::after {
 
   .home-poster:hover .home-poster-art img {
     transform: scale(1.03);
+  }
+
+  /* reação de cada banner ao passar o mouse ou focar, no jeito do jogo */
+  /* ZZZ: a fita de advertência corre */
+  .home-poster-zzz:is(:hover, :focus-visible) .home-poster-deco {
+    animation: poster-tape 0.7s linear infinite;
+  }
+
+  /* Silver Palace: a moldura dourada acende */
+  .home-poster-silver-palace .home-poster-deco {
+    transition: filter 0.3s;
+  }
+
+  .home-poster-silver-palace:is(:hover, :focus-visible) .home-poster-deco {
+    filter: brightness(1.25) drop-shadow(0 0 6px rgb(220 187 108 / 0.55));
+  }
+
+  /* Endfield: uma linha de varredura amarela desce pelo cartão */
+  .home-poster-endfield:is(:hover, :focus-visible) .home-poster-text::before {
+    content: '';
+    position: absolute;
+    z-index: 1;
+    inset: 0 0 auto;
+    height: 2px;
+    background: #121212;
+    box-shadow: 0 0 0 1px rgb(255 242 0 / 0.8);
+    pointer-events: none;
+    animation: poster-scan 1.4s ease-in-out;
+    animation-fill-mode: forwards;
+  }
+}
+
+@keyframes poster-tape {
+  to {
+    background-position: 31.1px 0;
+  }
+}
+
+@keyframes poster-scan {
+  from {
+    transform: translateY(0);
+    opacity: 1;
+  }
+
+  to {
+    transform: translateY(470px);
+    opacity: 0;
   }
 }
 

@@ -203,7 +203,7 @@ function GamePoster({ game }: { game: GameEntry }) {
             {tiers.map((t, i) => (
               <span key={t.key}>
                 {i > 0 && <span className="cast-sep">{i === tiers.length - 1 ? ' e ' : ', '}</span>}
-                <span className="cast-n">
+                <span className={t.color ? 'cast-n' : `cast-n ${t.key}`}>
                   <i className={t.color ? undefined : t.key} style={{ background: t.color }} aria-hidden />
                   {t.n} {t.label}
                 </span>
