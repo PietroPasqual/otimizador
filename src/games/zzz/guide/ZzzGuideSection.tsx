@@ -788,6 +788,7 @@ function WenginesCatalog() {
                     <span>Usado por:</span>
                     {users.slice(0, 6).map(({ agent, perf, refine }) => (
                       <a key={agent.key} href={href(GAME, 'agentes', slugOf(agent))} title={`${Math.round(perf)}% (R${refine})`}>
+                        <img src={agentIcon(agent.key) ?? ''} alt="" width={20} height={20} loading="lazy" decoding="async" />
                         {agent.name}
                       </a>
                     ))}

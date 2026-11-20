@@ -187,6 +187,16 @@ function Arch({ c }: { c: SpCharacter }) {
   )
 }
 
+/** Dois retratos redondos sobrepostos, como um par de camafeus, para as sinergias do quarteto. */
+function PairFaces({ a, b }: { a: SpCharacter; b: SpCharacter }) {
+  return (
+    <span className="pal-pair-faces" aria-hidden>
+      <img src={avatarOf(a.slug)} alt="" width={36} height={36} loading="lazy" decoding="async" style={attrStyle(a.attribute)} />
+      <img src={avatarOf(b.slug)} alt="" width={36} height={36} loading="lazy" decoding="async" style={attrStyle(b.attribute)} />
+    </span>
+  )
+}
+
 /** Etiqueta creme com losangos nas pontas, como "The Raven's Claws" no site oficial. */
 function Cartouche({ children }: { children: ReactNode }) {
   return <span className="pal-cartouche">{children}</span>
@@ -1188,10 +1198,14 @@ function TeamPlanner() {
               <ul className="pal-tp-pairs">
                 {analysis.synergies.map((s) => (
                   <li key={`${s.from.slug}-${s.to.slug}`}>
-                    <b>
-                      {s.from.name} + {s.to.name}
-                    </b>
-                    <span>{s.why}</span>
+                    <PairFaces a={s.from} b={s.to} />
+                    <div>
+                      <b>
+                        {s.from.name} <i aria-hidden>◆</i>
+                        <span className="sr-only">e</span> {s.to.name}
+                      </b>
+                      <span>{s.why}</span>
+                    </div>
                   </li>
                 ))}
               </ul>
@@ -1205,10 +1219,13 @@ function TeamPlanner() {
                 <ul className="pal-tp-pairs is-bad">
                   {analysis.conflicts.map((c) => (
                     <li key={`${c.from.slug}-${c.to.slug}`}>
-                      <b>
-                        {c.from.name} × {c.to.name}
-                      </b>
-                      <span>{c.why}</span>
+                      <PairFaces a={c.from} b={c.to} />
+                      <div>
+                        <b>
+                          {c.from.name} × {c.to.name}
+                        </b>
+                        <span>{c.why}</span>
+                      </div>
                     </li>
                   ))}
                 </ul>

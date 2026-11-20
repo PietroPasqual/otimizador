@@ -2386,4 +2386,87 @@ body[data-game='silver-palace']::after {
   }
 }
 
+/* ---------- Times e Reator no estilo do palácio: pares como camafeus, itens marcados por losangos dourados */
+.pal .pal-tp-checks li,
+.pal .pal-tp-pairs li {
+  border: 0;
+  border-bottom: 1px solid var(--pal-line);
+  border-radius: 0;
+  background: none;
+  padding: 12px 4px 12px 26px;
+  position: relative;
+}
+
+.pal .pal-tp-checks li::before {
+  content: '';
+  position: absolute;
+  left: 6px;
+  top: 18px;
+  width: 7px;
+  height: 7px;
+  background: var(--pal-gilt);
+  transform: rotate(45deg);
+}
+
+.pal .pal-tp-checks li.is-ok::before {
+  background: #7ee08f;
+}
+
+.pal .pal-tp-checks li.is-warn::before {
+  background: #ff8080;
+}
+
+.pal .pal-tp-checks li.is-info::before {
+  background: var(--pal-lavender);
+}
+
+.pal .pal-tp-checks li b,
+.pal .pal-tp-pairs li b {
+  font: 600 16px/1.25 var(--pal-serif);
+}
+
+.pal .pal-tp-pairs li {
+  display: flex;
+  align-items: flex-start;
+  gap: 14px;
+  padding-left: 4px;
+}
+
+.pal .pal-tp-pairs li b i {
+  margin: 0 4px;
+  color: var(--pal-gilt);
+  font-size: 10px;
+  font-style: normal;
+  vertical-align: 2px;
+}
+
+.pal-pair-faces {
+  flex: none;
+  display: flex;
+  padding-top: 2px;
+}
+
+.pal-pair-faces img {
+  --attr: var(--pal-silver);
+  width: 36px;
+  height: 36px;
+  border-radius: 50%;
+  object-fit: cover;
+  background: #1b2046;
+  box-shadow:
+    0 0 0 2px color-mix(in srgb, var(--attr) 60%, transparent),
+    0 0 0 4px #10132c;
+}
+
+.pal-pair-faces img + img {
+  margin-left: -10px;
+}
+
+.pal .pal-tp-pairs.is-bad li {
+  background: rgb(255 88 88 / 0.06);
+}
+
+.pal .pal-tp-pairs.is-bad li b {
+  color: #ffb3b3;
+}
 

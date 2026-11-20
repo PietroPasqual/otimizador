@@ -2601,3 +2601,80 @@ body[data-game='endfield']::after {
   }
 }
 
+
+/* ---------- simulador de times como painel de terminal: diagnóstico em linhas de registro com etiqueta mono
+   ([OK] / [ALERTA] / [INFO]), reações com o ícone oficial do elemento */
+.ef .ef-builder-checks {
+  gap: 0;
+  padding: 6px 0;
+  background: var(--ef-ink);
+  color: #e6e6df;
+}
+
+.ef .ef-builder-checks li {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  column-gap: 10px;
+  padding: 9px 12px;
+  border-left: 0;
+  border-bottom: 1px dashed #3a3a37;
+  background: none;
+  color: #c9c9c1;
+}
+
+.ef .ef-builder-checks li:last-child {
+  border-bottom: 0;
+}
+
+.ef .ef-builder-checks li b {
+  grid-column: 2;
+  color: #fff;
+}
+
+.ef .ef-builder-checks li > span:last-child {
+  grid-column: 2;
+}
+
+.ef-log-tag {
+  grid-row: span 2;
+  align-self: start;
+  min-width: 64px;
+  padding: 2px 6px;
+  font: 700 11px/1.4 var(--ef-mono);
+  font-style: normal;
+  letter-spacing: 0.08em;
+  text-align: center;
+  color: var(--ef-ink);
+  background: #9fe2a8;
+}
+
+.ef .ef-builder-checks li.is-warn .ef-log-tag {
+  background: #ff8a6b;
+}
+
+.ef .ef-builder-checks li.is-info .ef-log-tag {
+  background: var(--ef-yellow);
+}
+
+.ef .ef-builder-checks li.is-warn {
+  background: rgb(255 138 107 / 0.08);
+}
+
+.ef .ef-builder-reactions li {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  column-gap: 10px;
+  align-items: start;
+  background: var(--ef-paper);
+  border: 1px solid var(--ef-line);
+  border-left: 4px solid var(--el);
+}
+
+.ef .ef-builder-reactions li .ef-icon {
+  grid-row: span 2;
+}
+
+.ef .ef-builder-reactions li b,
+.ef .ef-builder-reactions li > span {
+  grid-column: 2;
+}

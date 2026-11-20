@@ -3297,6 +3297,119 @@ body[data-game='silver-palace'] .gsearch-thumb {
   color: var(--ink);
 }
 
+/* ---------- catálogo de W-Engines com a cara do ZZZ: canto listrado na cor do rank, miniatura com brilho do rank,
+   assinatura em etiqueta inclinada, números grandes na condensada e o rosto de quem usa */
+.zg-we-card {
+  --rk: #f6b93b;
+  position: relative;
+  overflow: hidden;
+  border-radius: 6px;
+  background:
+    radial-gradient(circle, rgb(255 255 255 / 0.035) 1px, transparent 1.4px) 0 0 / 8px 8px,
+    var(--panel);
+  transition:
+    border-color 0.15s,
+    transform 0.15s;
+}
+
+.zg-we-card.r-a {
+  --rk: #b884ff;
+}
+
+.zg-we-card.r-b {
+  --rk: #5aa8ff;
+}
+
+.zg-we-card::before {
+  content: '';
+  position: absolute;
+  top: 12px;
+  right: -36px;
+  width: 120px;
+  height: 12px;
+  transform: rotate(38deg);
+  background: repeating-linear-gradient(45deg, var(--rk) 0 7px, #0b0b0d 7px 14px);
+  opacity: 0.9;
+  pointer-events: none;
+}
+
+.zg-we-card:hover {
+  border-color: var(--rk);
+  transform: translateY(-2px);
+}
+
+.zg-we-card .zg-we-title {
+  padding-right: 34px;
+}
+
+.zg-we-thumb {
+  width: 60px;
+  height: 60px;
+  border-color: color-mix(in srgb, var(--rk) 50%, var(--line));
+  background: radial-gradient(circle at 50% 60%, color-mix(in srgb, var(--rk) 28%, transparent), #101014 70%);
+}
+
+.zg-we-title b {
+  font-size: 21px;
+}
+
+.zg .zg-we-sig {
+  padding: 2px 9px;
+  border: 0;
+  border-radius: 0;
+  background: var(--label);
+  color: #0b0b0d;
+  font: 800 italic 12px/1.4 var(--display);
+  letter-spacing: 0.03em;
+  text-transform: uppercase;
+  transform: skewX(-12deg);
+}
+
+.zg .zg-we-sig:hover {
+  background: #fff;
+  color: #0b0b0d;
+}
+
+.zg-we-stats {
+  border-radius: 4px;
+  border-left: 3px solid var(--rk);
+}
+
+.zg-we-stats dt {
+  font: 700 italic 11.5px/1.2 var(--display);
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+
+.zg-we-stats dd {
+  font: 900 italic 22px/1 var(--display);
+}
+
+.zg-we-card .zzz-set-usedby a {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding-left: 2px;
+}
+
+.zg-we-card .zzz-set-usedby img {
+  width: 20px;
+  height: 20px;
+  border-radius: 50%;
+  background: #101014;
+  object-fit: cover;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .zg-we-card {
+    transition: none;
+  }
+
+  .zg-we-card:hover {
+    transform: none;
+  }
+}
+
 @media (max-width: 640px) {
   .home-search-btn span:nth-child(2),
   .home-search-btn kbd {

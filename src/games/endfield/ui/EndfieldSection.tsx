@@ -681,6 +681,7 @@ function EndfieldTeamBuilder({
               <ul className="ef-builder-reactions">
                 {analysis.reactions.map((r) => (
                   <li key={r.name} style={elStyle(r.element)}>
+                    <Icon id={r.element} label="" size={22} />
                     <b>{r.name}</b>
                     <span>{r.detail}</span>
                   </li>
@@ -696,6 +697,11 @@ function EndfieldTeamBuilder({
             <ul className="ef-builder-checks">
               {analysis.checks.map((c) => (
                 <li key={c.title} className={`is-${c.kind}`}>
+                  {/* etiqueta de registro de terminal; o texto completo do tipo fica para leitores de tela */}
+                  <i className="ef-log-tag" aria-hidden>
+                    {c.kind === 'ok' ? 'OK' : c.kind === 'warn' ? 'ALERTA' : 'INFO'}
+                  </i>
+                  <span className="sr-only">{c.kind === 'ok' ? 'Ponto forte: ' : c.kind === 'warn' ? 'Atenção: ' : 'Nota: '}</span>
                   <b>{c.title}</b>
                   <span>{c.detail}</span>
                 </li>
