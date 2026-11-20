@@ -170,6 +170,7 @@ export const ROSTER: RosterEntry[] = [
     rarity: stars === 6 ? 5 : 4,
     mark: `${stars}★` as RosterEntry['mark'],
     href: `#/endfield/operadores/${slug}`,
-    img: `${BASE}endfield/operators/${slug}.webp`,
+    // o recorte da splash art em versão leve (o retrato oficial tem 303 px e fica borrado na carta alta da tiragem)
+    img: `${BASE}endfield/splash/${slug}-card.webp`,
   })),
 ]

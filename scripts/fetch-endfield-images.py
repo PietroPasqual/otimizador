@@ -44,6 +44,7 @@ FRAMES = REPO / "scripts" / "data" / "endfield-splash-frames.json"
 # O arquivo na wiki é "<Nome>_Splash_Art.png"; o Endministrator do retrato oficial ("endministrator2") é a versão feminina.
 SPLASH_NAME_OVERRIDES = {"endministrator": "Endministrator_(Female)"}
 SPLASH_W = 720  # 2x da maior largura em que a ficha mostra o retrato (~360 px)
+SPLASH_CARD_W = 420  # versão leve para os cartões da lista de operadores (até ~205 px de largura)
 
 # Ornamentos do site oficial (página inicial), com o nome do arquivo com hash conferido em novembro de 2026 (as
 # paisagens vão no tamanho original, 1600 px, porque aparecem numa faixa larga):
@@ -290,7 +291,7 @@ def fetch_splash(force: bool) -> int:
     no_frame = [s for s in sorted(set(FILE_TO_SLUG.values())) if s not in frames]
     if no_frame:
         print("sem enquadramento (rode scripts/match-endfield-splash.py):", ", ".join(no_frame), file=sys.stderr)
-    jobs = [s for s in sorted(frames) if force or not (SPLASH_DIR / f"{s}.webp").exists()]
+    jobs = [s for s in sorted(frames) if force or not (SPLASH_DIR / f"{s}.webp").exists() or not (SPLASH_DIR / f"{s}-card.webp").exists()]
     if not jobs:
         return 1 if no_frame else 0
     urls = resolve_wiki_urls([splash_title(s, names) for s in jobs])
@@ -309,10 +310,13 @@ def fetch_splash(force: bool) -> int:
         left = min(max(0.0, (x0 + x1) / 2 - fw / 2), im.width - fw)
         top = min(max(0.0, y0 - 0.12 * h), im.height - fh)  # um pouco de espaço acima da cabeça
         im = im.crop((round(left), round(top), round(left + fw), round(top + fh)))
-        im = im.resize((SPLASH_W, round(SPLASH_W / ratio)), Image.LANCZOS)
+        big = im.resize((SPLASH_W, round(SPLASH_W / ratio)), Image.LANCZOS)
         dest = SPLASH_DIR / f"{slug}.webp"
-        im.save(dest, "WEBP", quality=80, method=6)
-        return f"splash/{dest.name}: {im.width}x{im.height} {dest.stat().st_size // 1024} KB"
+        big.save(dest, "WEBP", quality=80, method=6)
+        card = im.resize((SPLASH_CARD_W, round(SPLASH_CARD_W / ratio)), Image.LANCZOS)
+        card_dest = SPLASH_DIR / f"{slug}-card.webp"
+        card.save(card_dest, "WEBP", quality=78, method=6)
+        return f"splash/{dest.name}: {big.width}x{big.height} {dest.stat().st_size // 1024} KB (cartão {card_dest.stat().st_size // 1024} KB)"
 
     with ThreadPoolExecutor(max_workers=6) as pool:
         for msg in pool.map(worker, jobs):
