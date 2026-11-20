@@ -2219,11 +2219,17 @@ body[data-page='home']::after {
   text-transform: uppercase;
 }
 
-/* Silver Palace: moldura dourada dupla com losangos nos cantos, tudo no eixo central, como um quadro */
-/* a moldura dourada art nouveau do site oficial em volta do banner, e o brasão dos corvos no alto */
+/*
+ * Silver Palace: a moldura dourada art nouveau do site oficial em volta do banner, e o brasão dos corvos no alto.
+ * A moldura é paisagem (1439x822) e o banner é retrato: esticada inteira, as flores saíam deformadas e borradas.
+ * Em 9 fatias (border-image), os cantos com flores ficam na proporção certa, a 40% do tamanho original (nítidos até
+ * em tela 2x), e só os trechos de linha reta entre eles se esticam. Fatias, em px do arquivo: até o fim das flores
+ * do alto à direita (y 370, x 1009) e do arabesco de baixo à esquerda (y 490, x 230).
+ */
 .home-poster-silver-palace .home-poster-deco {
   inset: 8px;
-  background: url('/silverpalace/ui/frame.webp') center / 100% 100% no-repeat;
+  border: 0 solid transparent;
+  border-image: url('/silverpalace/ui/frame.webp') 370 430 332 230 / 148px 172px 133px 92px stretch;
 }
 
 .home-poster-silver-palace .home-poster-deco::after {
@@ -3871,5 +3877,12 @@ body[data-game='silver-palace'] .game-switch a:focus-visible {
     .home-poster-wrap-zzz .home-poster-extra {
       left: 22px;
     }
+  }
+}
+
+/* celular estreito: o nome em serifa larga encostava nas linhas da moldura */
+@media (max-width: 400px) {
+  .home-poster-silver-palace .home-poster-name {
+    font-size: 26px;
   }
 }

@@ -51,7 +51,8 @@ DECOR = {
     "home_flower1": ("flower", (128, 128)),
     "flower-active": ("flower-blue", (96, 96)),
     "news_stamp": ("stamp", (160, 160)),
-    "frame": ("frame", (900, 900)),
+    # a moldura vai inteira, sem perda: o banner a usa em 9 fatias (border-image), com os cantos no tamanho real
+    "frame": ("frame", (1440, 1440)),
     "official-title-frame": ("cartouche", (600, 140)),
 }
 
@@ -88,7 +89,8 @@ def fetch_decor(force: bool) -> int:
             continue
         best.thumbnail(box, Image.LANCZOS)
         dest.parent.mkdir(parents=True, exist_ok=True)
-        best.save(dest, "WEBP", quality=88, method=6)
+        opts = {"lossless": True} if out == "frame" else {"quality": 88}
+        best.save(dest, "WEBP", method=6, **opts)
         total += dest.stat().st_size
         print(f"  ui/{out}.webp  {best.width}x{best.height}  {dest.stat().st_size // 1024} KB")
     return total
