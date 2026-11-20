@@ -1575,57 +1575,14 @@ body[data-page='home']::after {
   text-wrap: balance;
 }
 
-/* topo: o título e, ao lado, o que o site tem, em uma frase e três números */
-.home-intro {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr) minmax(0, 400px);
-  gap: 20px 48px;
-  align-items: end;
-}
-
-.home-lead p {
-  margin: 0;
-  color: var(--h-muted);
-  font-size: 15.5px;
-  line-height: 1.55;
-  text-wrap: pretty;
-}
-
-.home-stats {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 8px 22px;
+/* uma frase sob o título dizendo o que o site tem */
+.home-lead {
+  max-width: 60ch;
   margin: 14px 0 0;
-  padding: 0;
-  list-style: none;
   color: var(--h-muted);
-  font-size: 13.5px;
-}
-
-.home-stats b {
-  margin-right: 4px;
-  color: var(--h-text);
-  font: 700 22px/1 var(--font);
-  font-stretch: 112%;
-  font-variant-numeric: tabular-nums;
-}
-
-.home-stats li:nth-child(1) b {
-  color: var(--r3);
-}
-
-.home-stats li:nth-child(2) b {
-  color: var(--r4);
-}
-
-.home-stats li:nth-child(3) b {
-  color: var(--r5);
-}
-
-@media (max-width: 860px) {
-  .home-intro {
-    grid-template-columns: 1fr;
-  }
+  font-size: 16px;
+  line-height: 1.5;
+  text-wrap: pretty;
 }
 
 .home-missing {
@@ -1950,64 +1907,34 @@ body[data-page='home']::after {
   margin-top: 72px;
 }
 
-/* ---------- atalhos para as ferramentas e catálogos: um cartão por item, com a sigla e a cor do jogo */
+/* ---------- atalhos: uma linha de botões compactos, com a sigla e a cor do jogo (a descrição fica no title) */
 .home-tools {
-  display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: 12px;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
   margin: 0;
   padding: 0;
   list-style: none;
 }
 
-/* tablet: duas colunas, e o atalho que sobrar ocupa a linha inteira; celular: uma */
-@media (max-width: 999px) {
-  .home-tools {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-  }
-
-  .home-tools li:last-child:nth-child(odd) {
-    grid-column: 1 / -1;
-  }
-}
-
-@media (max-width: 640px) {
-  .home-tools {
-    grid-template-columns: 1fr;
-  }
-}
-
 .home-tool {
-  position: relative;
-  display: flex;
-  flex-direction: column;
-  gap: 6px;
-  height: 100%;
-  padding: 14px 16px 16px;
-  overflow: hidden;
+  display: inline-flex;
+  align-items: center;
+  gap: 9px;
+  padding: 8px 14px 8px 8px;
   border: 1px solid var(--h-line);
-  border-radius: 10px;
+  border-radius: 999px;
   background: var(--h-surface);
   color: var(--h-text);
+  font-size: 14.5px;
+  font-weight: 600;
   text-decoration: none;
-  transition:
-    border-color 0.15s,
-    transform 0.15s;
-}
-
-/* filete da cor do jogo à esquerda */
-.home-tool::before {
-  content: '';
-  position: absolute;
-  inset: 0 auto 0 0;
-  width: 3px;
-  background: var(--gc);
-  opacity: 0.85;
+  transition: border-color 0.15s;
 }
 
 .home-tool:hover,
 .home-tool:focus-visible {
-  border-color: color-mix(in srgb, var(--gc) 60%, var(--h-line));
+  border-color: var(--gc);
 }
 
 .home-tool:focus-visible {
@@ -2015,112 +1942,13 @@ body[data-page='home']::after {
   outline-offset: 3px;
 }
 
-.home-tool-head {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 8px;
-}
-
 .home-tool-game {
-  padding: 2px 6px;
-  border-radius: 4px;
+  padding: 3px 7px;
+  border-radius: 999px;
   background: var(--gc);
   color: #101119;
-  font: 800 11px/1.2 var(--font);
+  font: 800 10.5px/1.2 var(--font);
   letter-spacing: 0.06em;
-}
-
-.home-tool-badge {
-  color: var(--h-faint);
-  font-size: 12px;
-  font-weight: 600;
-  letter-spacing: 0.04em;
-  text-transform: uppercase;
-}
-
-.home-tool b {
-  margin-top: 2px;
-  font: 700 16.5px/1.25 var(--font);
-}
-
-.home-tool-sub {
-  color: var(--h-muted);
-  font-size: 13.5px;
-  line-height: 1.45;
-}
-
-@media (prefers-reduced-motion: no-preference) {
-  .home-tool:hover {
-    transform: translateY(-2px);
-  }
-}
-
-/* ---------- guias: uma coluna por jogo, com o nome do jogo na cor dele */
-.home-guides {
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(min(100%, 240px), 1fr));
-  gap: 28px 24px;
-}
-
-.home-guide-col h3 {
-  margin: 0 0 10px;
-  padding-bottom: 10px;
-  border-bottom: 2px solid var(--gc);
-  font: 700 15px/1.2 var(--font);
-  font-stretch: 112%;
-  letter-spacing: 0.02em;
-  text-transform: uppercase;
-}
-
-.home-guide-col h3 a {
-  color: var(--gc);
-  text-decoration: none;
-}
-
-.home-guide-col h3 a:hover {
-  text-decoration: underline;
-}
-
-.home-guide-col ol {
-  margin: 0;
-  padding: 0;
-  list-style: none;
-}
-
-.home-guide-col li + li {
-  border-top: 1px solid var(--h-line);
-}
-
-.home-guide-col li a {
-  display: flex;
-  flex-direction: column;
-  gap: 3px;
-  padding: 10px 0;
-  color: var(--h-text);
-  text-decoration: none;
-}
-
-.home-guide-col li a b {
-  font-size: 15px;
-  font-weight: 650;
-  line-height: 1.3;
-}
-
-.home-guide-col li a span {
-  color: var(--h-muted);
-  font-size: 13px;
-  line-height: 1.45;
-}
-
-.home-guide-col li a:hover b {
-  color: var(--gc);
-}
-
-.home-guide-col li a:focus-visible {
-  outline: 2px solid var(--h-text);
-  outline-offset: 2px;
-  border-radius: 4px;
 }
 
 .home-h2 {
@@ -4109,30 +3937,5 @@ body[data-game='silver-palace'] .game-switch a:focus-visible {
 @media (max-width: 400px) {
   .home-poster-silver-palace .home-poster-name {
     font-size: 26px;
-  }
-}
-
-/* celular: atalhos e guias compactos, só com o título (o resumo de cada um alongava a página demais) */
-@media (max-width: 640px) {
-  .home-sec {
-    margin-top: 52px;
-  }
-
-  .home-tools {
-    gap: 8px;
-  }
-
-  .home-tool {
-    gap: 4px;
-    padding: 11px 14px 12px;
-  }
-
-  .home-tool-sub,
-  .home-guide-col li a span {
-    display: none;
-  }
-
-  .home-guide-col li a {
-    padding: 9px 0;
   }
 }
