@@ -18,8 +18,8 @@ export interface GameEntry {
   extra?: { label: string; href: string }
   /** o que a página do jogo tem, numa frase */
   line: string
-  /** arte do banner (caminhos dentro de `public/`) */
-  art: string[]
+  /** arte principal do banner: um personagem recortado da arte original (scripts/build-home-banners.py) */
+  art: string
   /** página do jogo */
   href: string
   /** como o jogo chama o elenco e as duas faixas de raridade da tiragem (dourada e roxa) */
@@ -49,7 +49,7 @@ export const GAMES: GameEntry[] = [
     cta: 'Entrar no ZZZ',
     extra: { label: 'Otimizador', href: '#/otimizar' },
     line: 'Build recomendada de cada agente e o otimizador de discos.',
-    art: ['Miyabi', 'Ellen', 'Jane'].map((k) => `${BASE}zzz/agents/${k}.webp`),
+    art: `${BASE}home/banner-zzz.webp`,
     href: '#/zzz',
     noun: 'agentes',
     five: 'de rank S',
@@ -62,7 +62,7 @@ export const GAMES: GameEntry[] = [
     tag: 'Edição do beta',
     cta: 'Entrar no palácio',
     line: 'Fichas dos personagens do beta e guias do jogo.',
-    art: ['munin', 'cinderella', 'red-rose'].map((k) => `${BASE}silverpalace/art/${k}.webp`),
+    art: `${BASE}home/banner-silver-palace.webp`,
     href: '#/silver-palace',
     noun: 'personagens',
     five: 'de 5★',
@@ -76,7 +76,7 @@ export const GAMES: GameEntry[] = [
     tag: '// Talos-II',
     cta: 'Acessar terminal',
     line: 'Build, times e atributos de cada operador, e guias do combate.',
-    art: ['argent-flow', 'laevatain', 'si'].map((k) => `${BASE}endfield/operators/${k}.webp`),
+    art: `${BASE}home/banner-endfield.webp`,
     href: '#/endfield',
     noun: 'operadores',
     five: 'de 6★',

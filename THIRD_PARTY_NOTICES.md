@@ -52,6 +52,13 @@ Os ornamentos em `public/zzz/site/` (a animação "NOW LOADING · BANGBOO N.E.T.
 "Z" do logo) vêm do site oficial do jogo (https://zenless.hoyoverse.com), baixados e convertidos para WebP por
 `scripts/fetch-zzz-site-images.py`. São arte da HoYoverse.
 
+## Arte dos banners da página inicial
+
+`public/home/banner-*.webp` são recortes (da cabeça à cintura) feitos por `scripts/build-home-banners.py` a partir das
+artes originais em alta resolução: Miyabi (Zenless Zone Zero, retrato servido pelo Enka.Network, arte da HoYoverse),
+Cinderella (Silver Palace, site oficial do jogo, arte da Elementa) e Perlica (Arknights: Endfield, splash art do Endfield
+Talos Wiki em https://endfield.wiki.gg, arte da GRYPHLINE / Hypergryph).
+
 ## Zenless Zone Zero
 
 Zenless Zone Zero, seus nomes e sua arte são da HoYoverse. Este é um projeto de fã, sem afiliação.

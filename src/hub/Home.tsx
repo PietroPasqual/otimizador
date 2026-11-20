@@ -101,7 +101,7 @@ export function Home({ missing }: { missing?: string }) {
         <a href="https://endfieldhub.org/tools/operator-builds" target="_blank" rel="noreferrer">
           Endfield Hub
         </a>
-        . A arte vem do site oficial de cada jogo.
+        . A arte vem dos sites oficiais dos jogos, do Enka.Network e do Endfield Talos Wiki.
       </footer>
     </div>
   )
@@ -179,9 +179,7 @@ function GamePoster({ game }: { game: GameEntry }) {
   const poster = (
     <a className={`home-poster home-poster-${game.id}`} href={game.href}>
       <span className="home-poster-art" aria-hidden>
-        {game.art.map((src) => (
-          <img key={src} src={src} alt="" loading="lazy" decoding="async" />
-        ))}
+        <img src={game.art} alt="" width={820} height={820} loading="lazy" decoding="async" />
       </span>
       <span className="home-poster-deco" aria-hidden />
       {game.launch && <LaunchBadge iso={game.launch} />}
