@@ -60,7 +60,8 @@ literalmente, e nenhuma imagem vem desse site. Cada página leva o link da fonte
 ## Imagens de Silver Palace (site oficial)
 
 Os avatares e as artes de corpo inteiro em `public/silverpalace/` vêm do site oficial do jogo
-(https://silverpalace.elementagames.com), baixados e convertidos para WebP por `scripts/fetch-silverpalace-images.py`.
+(https://silverpalace.elementagames.com), baixados e convertidos para WebP por `scripts/fetch-silverpalace-images.py`. O mesmo script baixa, do mesmo site,
+os ornamentos em `public/silverpalace/ui/` (brasão dos corvos, flores, selo da pomba, moldura dourada e cartela).
 São arte do jogo, da Elementa.
 
 ## Silver Palace

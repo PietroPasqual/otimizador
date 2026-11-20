@@ -2170,16 +2170,23 @@ body[data-page='home']::after {
 }
 
 /* Silver Palace: moldura dourada dupla com losangos nos cantos, tudo no eixo central, como um quadro */
+/* a moldura dourada art nouveau do site oficial em volta do banner, e o brasão dos corvos no alto */
 .home-poster-silver-palace .home-poster-deco {
-  inset: 10px;
-  border: 1px solid rgb(220 187 108 / 0.42);
-  border-radius: 8px;
-  box-shadow: inset 0 0 0 4px rgb(15 18 48 / 0.55), inset 0 0 0 5px rgb(220 187 108 / 0.2);
-  background:
-    linear-gradient(45deg, transparent 45%, #dcbb6c 45% 55%, transparent 55%) 0 0 / 9px 9px no-repeat,
-    linear-gradient(45deg, transparent 45%, #dcbb6c 45% 55%, transparent 55%) 100% 0 / 9px 9px no-repeat,
-    linear-gradient(45deg, transparent 45%, #dcbb6c 45% 55%, transparent 55%) 0 100% / 9px 9px no-repeat,
-    linear-gradient(45deg, transparent 45%, #dcbb6c 45% 55%, transparent 55%) 100% 100% / 9px 9px no-repeat;
+  inset: 8px;
+  background: url('/silverpalace/ui/frame.webp') center / 100% 100% no-repeat;
+}
+
+.home-poster-silver-palace .home-poster-deco::after {
+  content: '';
+  position: absolute;
+  top: 14px;
+  left: 50%;
+  width: 40px;
+  height: 38px;
+  transform: translateX(-50%);
+  background: url('/silverpalace/ui/crest.webp') center / contain no-repeat;
+  opacity: 0.85;
+  filter: drop-shadow(0 2px 6px rgb(0 0 0 / 0.6));
 }
 
 .home-poster-silver-palace .home-poster-text {

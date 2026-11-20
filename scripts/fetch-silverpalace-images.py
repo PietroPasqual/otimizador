@@ -43,6 +43,18 @@ INDEX_TO_SLUG = {
     14: "gucia",
 }
 
+# Peças decorativas do site oficial -> nome em public/silverpalace/ui/. O site não tem ícones de atributo ou de estilo
+# (esses só existem no jogo); o que há são ornamentos: o brasão dos corvos, a flor prateada, o selo da pomba, a
+# moldura dourada e a cartela de pergaminho. Quando o site tem duas versões, fica a de maior área.
+DECOR = {
+    "camp_icon_0": ("crest", (256, 256)),
+    "home_flower1": ("flower", (128, 128)),
+    "flower-active": ("flower-blue", (96, 96)),
+    "news_stamp": ("stamp", (160, 160)),
+    "frame": ("frame", (900, 900)),
+    "official-title-frame": ("cartouche", (600, 140)),
+}
+
 KINDS = {
     # tipo no site -> (pasta, caixa máxima, qualidade)
     "char_2d_img": ("art", (720, 720), 82),
@@ -54,6 +66,32 @@ def get(url: str) -> bytes:
     req = urllib.request.Request(url, headers={"User-Agent": UA})
     with urllib.request.urlopen(req, timeout=60) as r:
         return r.read()
+
+
+DECOR_FOUND: dict[str, set[str]] = {}
+
+
+def fetch_decor(force: bool) -> int:
+    """Baixa as peças decorativas (a maior versão de cada uma) para public/silverpalace/ui/ como WebP."""
+    total = 0
+    for name, (out, box) in DECOR.items():
+        dest = OUT / "ui" / f"{out}.webp"
+        if dest.exists() and not force:
+            continue
+        best = None
+        for fname in sorted(DECOR_FOUND.get(name, ())):
+            img = Image.open(io.BytesIO(get(f"{SITE}/_nuxt/{fname}"))).convert("RGBA")
+            if best is None or img.width * img.height > best.width * best.height:
+                best = img
+        if best is None:
+            print(f"  aviso: {name} não encontrado no site", file=sys.stderr)
+            continue
+        best.thumbnail(box, Image.LANCZOS)
+        dest.parent.mkdir(parents=True, exist_ok=True)
+        best.save(dest, "WEBP", quality=88, method=6)
+        total += dest.stat().st_size
+        print(f"  ui/{out}.webp  {best.width}x{best.height}  {dest.stat().st_size // 1024} KB")
+    return total
 
 
 def find_assets() -> dict[tuple[str, int], str]:
@@ -75,9 +113,11 @@ def find_assets() -> dict[tuple[str, int], str]:
                 continue
             for kind, n, h in re.findall(r"(char_2d_img|char_avatar)_(\d+)\.([\w-]+)\.png", js):
                 found[(kind, int(n))] = f"{kind}_{n}.{h}.png"
+            for name, h in re.findall(r"(?<![\w-])(" + "|".join(map(re.escape, DECOR)) + r")\.([\w-]{6,})\.png", js):
+                DECOR_FOUND.setdefault(name, set()).add(f"{name}.{h}.png")
             nxt += re.findall(r'"\./([\w-]+\.js)"', js)
         queue = nxt
-        if len({n for _, n in found}) >= len(INDEX_TO_SLUG) and all((k, i) in found for k in KINDS for i in INDEX_TO_SLUG):
+        if all((k, i) in found for k in KINDS for i in INDEX_TO_SLUG) and all(n in DECOR_FOUND for n in DECOR):
             break
     return found
 
@@ -104,6 +144,7 @@ def main() -> None:
         size = dest.stat().st_size
         total += size
         print(f"  {folder}/{slug}.webp  {img.width}x{img.height}  {size // 1024} KB")
+    total += fetch_decor(force)
     print(f"Pronto: {total // 1024} KB gravados em {OUT}")
     if missing:
         sys.exit(1)
