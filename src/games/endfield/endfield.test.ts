@@ -1,6 +1,7 @@
 import { existsSync } from 'node:fs'
 import { resolve } from 'node:path'
 import { describe, expect, it } from 'vitest'
+import { parseRichTokens } from '../../hub/text'
 import { GEAR_SETS, WEAPON_BY_NAME, WEAPONS_CATALOG } from './equipment'
 import { GUIDES } from './guides'
 import { CLASS_IDS, ELEMENT_IDS, WEAPONS, type WeaponId } from './meta'
@@ -61,19 +62,92 @@ describe('dados de Endfield', () => {
     }
   })
 
-  it('os times usam operadores que existem, e os guias citam times e vitrines válidos', () => {
+  it('os times usam operadores que existem, e os guias têm highlights, comparativos, Q&A, tabelas, links inline e vitrines válidos', () => {
     expect(GUIDES).toHaveLength(6)
-    expect(new Set(GUIDES.map((g) => g.slug)).size).toBe(GUIDES.length)
+    const slugSet = new Set(GUIDES.map((g) => g.slug))
+    expect(slugSet.size).toBe(GUIDES.length)
+    const staticRoutes = new Set(['#/endfield', '#/endfield/operadores', '#/endfield/times', '#/endfield/guias'])
+    const checkHref = (href: string, label: string) => {
+      expect(href.startsWith('#/'), `${label} -> ${href}`).toBe(true)
+      if (staticRoutes.has(href)) return
+      const gm = href.match(/^#\/endfield\/guias\/([^/]+)$/)
+      if (gm) {
+        expect(slugSet.has(gm[1]), `${label} -> ${href}`).toBe(true)
+        return
+      }
+      const om = href.match(/^#\/endfield\/operadores\/([^/]+)$/)
+      if (om) {
+        expect(OPERATOR_BY_SLUG[om[1]], `${label} -> ${href}`).toBeDefined()
+        return
+      }
+      throw new Error(`Rota inline Endfield não reconhecida em ${label}: ${href}`)
+    }
     for (const t of TEAMS) {
       expect(t.members).toHaveLength(4)
       for (const [slug] of t.members) expect(OPERATOR_BY_SLUG[slug], `${t.name}: ${slug}`).toBeDefined()
     }
     for (const name of [...STARTER_TEAMS, ...Object.values(TEAM_PER_ELEMENT)]) expect(TEAM_BY_NAME[name], name).toBeDefined()
+    const checkInline = (text: string, label: string) => {
+      expect((text.match(/\*\*/g) ?? []).length % 2, `${label} ** desbalanceado`).toBe(0)
+      expect((text.match(/`/g) ?? []).length % 2, `${label} \` desbalanceado`).toBe(0)
+      const stripped = text.replace(/\[\[[^\]|]+\|#\/[^\]\s]+\]\]/g, '')
+      expect(stripped.includes('[[') || stripped.includes(']]'), `${label} [[...]] malformado: ${text}`).toBe(false)
+      for (const tok of parseRichTokens(text)) {
+        if (tok.kind === 'link') {
+          expect(tok.href, `${label} link sem href`).toBeTruthy()
+          checkHref(tok.href!, label)
+        }
+      }
+    }
     for (const g of GUIDES) {
+      expect(g.tag.trim().length, `${g.slug} tag`).toBeGreaterThan(2)
+      expect(g.minutes, `${g.slug} minutes`).toBeGreaterThanOrEqual(5)
+      expect(g.highlights.length, `${g.slug} highlights`).toBeGreaterThanOrEqual(3)
+      for (const h of g.highlights) {
+        expect(h.value.trim().length).toBeGreaterThan(0)
+        expect(h.label.trim().length).toBeGreaterThan(2)
+      }
+      expect(g.sections.length, `${g.slug} sections`).toBeGreaterThanOrEqual(4)
+      let compareCount = 0
+      let qaCount = 0
       for (const s of g.sections) {
+        expect(s.body.length, `${g.slug}/${s.title}`).toBeGreaterThan(0)
+        for (const p of s.body) checkInline(p, `${g.slug}/${s.title}`)
+        for (const li of s.list ?? []) checkInline(li, `${g.slug}/${s.title}`)
+        for (const st of s.steps ?? []) checkInline(st.text, `${g.slug}/${s.title}`)
+        if (s.table) {
+          expect(s.table.head.length).toBeGreaterThanOrEqual(2)
+          for (const row of s.table.rows) {
+            expect(row.length, `${g.slug}/${s.title} table row`).toBe(s.table.head.length)
+            for (const cell of row) checkInline(cell, `${g.slug}/${s.title} table`)
+          }
+          if (s.table.caption) checkInline(s.table.caption, `${g.slug}/${s.title} caption`)
+        }
+        if (s.compare) {
+          compareCount++
+          for (const side of [s.compare.left, s.compare.right]) {
+            expect(side.label.trim().length).toBeGreaterThan(2)
+            expect(side.points.length).toBeGreaterThanOrEqual(2)
+            for (const pt of side.points) checkInline(pt, `${g.slug}/${s.title} compare`)
+          }
+          if (s.compare.verdict) checkInline(s.compare.verdict, `${g.slug}/${s.title} verdict`)
+        }
+        for (const c of s.callouts ?? []) {
+          for (const bp of c.body) checkInline(bp, `${g.slug}/${c.title}`)
+          for (const item of c.list ?? []) checkInline(item, `${g.slug}/${c.title}`)
+        }
+        for (const q of s.qa ?? []) {
+          qaCount++
+          expect(q.q.trim().length).toBeGreaterThan(8)
+          expect(q.a.trim().length).toBeGreaterThan(20)
+          checkInline(q.a, `${g.slug}/${s.title} qa`)
+        }
+        for (const lk of s.links ?? []) checkHref(lk.to, `${g.slug}/${s.title} link`)
         for (const name of s.teams ?? []) expect(TEAM_BY_NAME[name], name).toBeDefined()
         if (s.showcase) expect(['gear-sets', 'weapon-types']).toContain(s.showcase)
       }
+      expect(compareCount, `${g.slug} precisa de pelo menos 1 comparativo`).toBeGreaterThanOrEqual(1)
+      expect(qaCount, `${g.slug} precisa de pelo menos 1 Q&A`).toBeGreaterThanOrEqual(1)
     }
   })
 })

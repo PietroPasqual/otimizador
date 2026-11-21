@@ -26,6 +26,12 @@ describe('busca global do hub', () => {
     const crit = searchCatalog('critico')
     expect(crit.some((r) => r.href === '#/zzz/guias/anomalia-e-dano')).toBe(true)
 
+    const bangboo = searchCatalog('bangboos', 'zzz')
+    expect(bangboo.some((r) => r.href === '#/zzz/guias/times-e-bangboos')).toBe(true)
+
+    const mindscape = searchCatalog('mindscapes', 'zzz')
+    expect(mindscape.some((r) => r.href === '#/zzz/guias/w-engines-e-progressao')).toBe(true)
+
     const spEquip = searchCatalog('implementos', 'silver-palace')
     expect(spEquip.some((r) => r.href === '#/silver-palace/guias/equipamentos')).toBe(true)
 

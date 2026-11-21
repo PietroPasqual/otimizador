@@ -59,3 +59,27 @@ export function takePrefillSearch(route: string): string | null {
   }
 }
 
+export interface RichToken {
+  kind: 'text' | 'strong' | 'em' | 'code' | 'link'
+  value: string
+  href?: string
+}
+
+/** Separa marcações inline simples (**negrito**, *itálico*, `fórmula/código` e [[rótulo|#/rota]]) usadas nos guias dos três jogos. */
+export function parseRichTokens(text: string): RichToken[] {
+  if (!text.includes('*') && !text.includes('`') && !text.includes('[[')) return [{ kind: 'text', value: text }]
+  const tokens: RichToken[] = []
+  const re = /\[\[([^|\]]+)\|(#\/[^\]]+)\]\]|\*\*(.+?)\*\*|`([^`]+)`|\*([^*\s](?:[^*]*?[^*\s])?)\*/g
+  let last = 0
+  for (const m of text.matchAll(re)) {
+    const idx = m.index ?? 0
+    if (idx > last) tokens.push({ kind: 'text', value: text.slice(last, idx) })
+    if (m[1] !== undefined && m[2] !== undefined) tokens.push({ kind: 'link', value: m[1], href: m[2] })
+    else if (m[3] !== undefined) tokens.push({ kind: 'strong', value: m[3] })
+    else if (m[4] !== undefined) tokens.push({ kind: 'code', value: m[4] })
+    else if (m[5] !== undefined) tokens.push({ kind: 'em', value: m[5] })
+    last = idx + m[0].length
+  }
+  if (last < text.length) tokens.push({ kind: 'text', value: text.slice(last) })
+  return tokens
+}

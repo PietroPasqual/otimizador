@@ -3,7 +3,7 @@ import { openGlobalSearch } from '../../../hub/GlobalSearch'
 import { HelperMark } from '../../../hub/Home'
 import { href } from '../../../hub/route'
 import { GameSwitcher } from '../../../hub/GameSwitcher'
-import { focusMainContent, normSearch, scrollToTop, setPrefillSearch, takePrefillSearch } from '../../../hub/text'
+import { focusMainContent, normSearch, parseRichTokens, scrollToTop, setPrefillSearch, takePrefillSearch } from '../../../hub/text'
 import { useStore } from '../../../state/store'
 import { ATTRIBUTE_COLOR } from '../../../ui/format'
 import { agentIcon, agentPortrait, discSetImage, elementIcon, rankIcon, signatureWengine, siteArt, specialtyIcon, wengineImage } from '../assets'
@@ -17,7 +17,7 @@ import { MAIN_LABELS, SUB_LABELS } from '../discs'
 import { SET_BY_KEY } from '../sets'
 import type { AgentData, Attribute, Specialty, WengineData } from '../types'
 import { AGENT_GUIDE_BY_KEY } from './agentGuides'
-import { ZZZ_GUIDE_BY_SLUG, ZZZ_GUIDES, type ZzzGuide } from './guides'
+import { ZZZ_GUIDE_BY_SLUG, ZZZ_GUIDES, type ZzzGuide, type ZzzGuideCallout } from './guides'
 
 const GAME = 'zzz'
 
@@ -160,8 +160,31 @@ function formatTwoPiece(setKey: string, two: Partial<Record<string, number>>): s
 }
 
 function formatRichText(text: string): ReactNode {
-  const parts = text.split(/\*\*(.+?)\*\*/g)
-  return parts.length === 1 ? text : parts.map((part, i) => (i % 2 === 1 ? <strong key={i}>{part}</strong> : part))
+  const tokens = parseRichTokens(text)
+  if (tokens.length === 1 && tokens[0].kind === 'text') return text
+  return tokens.map((tok, i) =>
+    tok.kind === 'link' && tok.href ? (
+      <a key={i} className="zg-ref" href={tok.href}>
+        {tok.value}
+      </a>
+    ) : tok.kind === 'strong' ? (
+      <strong key={i}>{tok.value}</strong>
+    ) : tok.kind === 'em' ? (
+      <em key={i}>{tok.value}</em>
+    ) : tok.kind === 'code' ? (
+      <code key={i} className="zg-code">
+        {tok.value}
+      </code>
+    ) : (
+      tok.value
+    ),
+  )
+}
+
+const CALLOUT_LABELS: Record<ZzzGuideCallout['kind'], string> = {
+  tip: 'Dica prática',
+  warn: 'Atenção · erro comum',
+  example: 'Na prática',
 }
 
 type Tab = 'inicio' | 'agentes' | 'w-engines' | 'guias'
@@ -307,7 +330,11 @@ function GuideCards() {
       {ZZZ_GUIDES.map((g, i) => (
         <li key={g.slug}>
           <a href={href(GAME, 'guias', g.slug)}>
-            <span className="sp-chip">Guia {pad(i + 1)}</span>
+            <span className="zg-guide-meta">
+              <span className="sp-chip">Guia {pad(i + 1)}</span>
+              <span className="sp-chip">{g.tag}</span>
+              <span className="zg-guide-min">{g.minutes} min</span>
+            </span>
             <b>{g.title}</b>
             <small>{g.lead}</small>
             <em>Ler guia →</em>
@@ -469,8 +496,11 @@ function jumpTo(e: MouseEvent, id: string) {
 function GuideList() {
   return (
     <>
-      <PageHead kicker="Zenless Zone Zero" title="Guias">
-        <p>Como funcionam as especialidades, os Drive Discs, o cálculo de Dano/Anomalia/Disorder e como tirar o máximo do otimizador.</p>
+      <PageHead kicker="Zenless Zone Zero" title={`Guias (${ZZZ_GUIDES.length})`}>
+        <p>
+          Especialidades e combate, Drive Discs e os 30 conjuntos, fórmula completa de Dano/Anomalia/Ruptura/Disorder, montagem de times e Bangboos, W-Engines/Mindscapes e como
+          extrair o máximo do otimizador.
+        </p>
       </PageHead>
       <GuideCards />
     </>
@@ -519,9 +549,21 @@ function GuidePage({ g }: { g: ZzzGuide }) {
       <nav className="sp-crumbs" aria-label="Caminho">
         <a href={href(GAME)}>Zenless Zone Zero</a> / <a href={href(GAME, 'guias')}>Guias</a> / <span>{g.title}</span>
       </nav>
-      <PageHead kicker={`Guia ${pad(idx + 1)} de ${pad(ZZZ_GUIDES.length)}`} title={g.title}>
+      <PageHead kicker={`Guia ${pad(idx + 1)} de ${pad(ZZZ_GUIDES.length)} · ${g.tag} · ~${g.minutes} min de leitura`} title={g.title}>
         <p>{g.lead}</p>
       </PageHead>
+
+      {g.highlights.length > 0 && (
+        <ul className="zg-highlights" aria-label="Números-chave deste guia">
+          {g.highlights.map((h) => (
+            <li key={h.label}>
+              <b>{h.value}</b>
+              <span>{h.label}</span>
+              {h.note && <small>{h.note}</small>}
+            </li>
+          ))}
+        </ul>
+      )}
 
       {g.sections.length > 1 && (
         <nav className="guide-toc" aria-label="Neste guia">
@@ -572,15 +614,103 @@ function GuidePage({ g }: { g: ZzzGuide }) {
           <section key={s.title} id={`zg-sec-${i}`} className="sp-sec zg-guide-sec">
             <h2>{s.title}</h2>
             {s.body.map((p) => (
-              <p key={p.slice(0, 40)}>{p}</p>
+              <p key={p.slice(0, 48)}>{formatRichText(p)}</p>
             ))}
+            {s.steps && s.steps.length > 0 && (
+              <ol className="zg-steps">
+                {s.steps.map((st, si) => (
+                  <li key={st.title}>
+                    <span className="zg-step-n" aria-hidden>
+                      {pad(si + 1)}
+                    </span>
+                    <div>
+                      <b>{st.title}</b>
+                      <p>{formatRichText(st.text)}</p>
+                    </div>
+                  </li>
+                ))}
+              </ol>
+            )}
             {s.list && (
               <ul className="zg-guide-list">
                 {s.list.map((li) => (
-                  <li key={li.slice(0, 40)}>{li}</li>
+                  <li key={li.slice(0, 48)}>{formatRichText(li)}</li>
                 ))}
               </ul>
             )}
+            {s.table && (
+              <div className="zg-table-wrap">
+                <table className="zg-guide-table">
+                  <thead>
+                    <tr>
+                      {s.table.head.map((h) => (
+                        <th key={h} scope="col">
+                          {h}
+                        </th>
+                      ))}
+                    </tr>
+                  </thead>
+                  <tbody>
+                    {s.table.rows.map((row) => (
+                      <tr key={row.join('|')}>
+                        {row.map((cell, j) =>
+                          j === 0 ? (
+                            <th key={j} scope="row">
+                              {formatRichText(cell)}
+                            </th>
+                          ) : (
+                            <td key={j}>{formatRichText(cell)}</td>
+                          ),
+                        )}
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
+                {s.table.caption && <p className="zg-table-cap">{formatRichText(s.table.caption)}</p>}
+              </div>
+            )}
+            {s.compare && (
+              <div className="zg-compare" aria-label={s.compare.title ?? 'Comparação'}>
+                {s.compare.title && <h3 className="zg-compare-title">{s.compare.title}</h3>}
+                <div className="zg-compare-grid">
+                  {[s.compare.left, s.compare.right].map((side, ci) => (
+                    <div key={side.label} className={`zg-compare-col ${ci === 1 ? 'is-alt' : ''}`}>
+                      <div className="zg-compare-head">
+                        <b>{side.label}</b>
+                        {side.badge && <span className="sp-chip">{side.badge}</span>}
+                      </div>
+                      <ul>
+                        {side.points.map((pt) => (
+                          <li key={pt.slice(0, 48)}>{formatRichText(pt)}</li>
+                        ))}
+                      </ul>
+                    </div>
+                  ))}
+                </div>
+                {s.compare.verdict && (
+                  <p className="zg-compare-verdict">
+                    <span>Veredito prático:</span> {formatRichText(s.compare.verdict)}
+                  </p>
+                )}
+              </div>
+            )}
+            {s.callouts &&
+              s.callouts.map((c) => (
+                <aside key={c.title} className={`zg-callout is-${c.kind}`} aria-label={`${CALLOUT_LABELS[c.kind]}: ${c.title}`}>
+                  <span className="zg-callout-tag">{CALLOUT_LABELS[c.kind]}</span>
+                  <h3>{c.title}</h3>
+                  {c.body.map((bp) => (
+                    <p key={bp.slice(0, 48)}>{formatRichText(bp)}</p>
+                  ))}
+                  {c.list && (
+                    <ul>
+                      {c.list.map((item) => (
+                        <li key={item.slice(0, 48)}>{formatRichText(item)}</li>
+                      ))}
+                    </ul>
+                  )}
+                </aside>
+              ))}
             {filteredSets && filteredSets.length > 0 && (
               <ul className="zg-guide-sets">
                 {filteredSets.map((key) => {
@@ -621,6 +751,30 @@ function GuidePage({ g }: { g: ZzzGuide }) {
                     </li>
                   )
                 })}
+              </ul>
+            )}
+            {s.qa && s.qa.length > 0 && (
+              <div className="zg-qa" aria-label="Dúvidas específicas">
+                <p className="zg-qa-head">Dúvidas específicas e casos de borda</p>
+                {s.qa.map((item) => (
+                  <details key={item.q}>
+                    <summary>{item.q}</summary>
+                    <p>{formatRichText(item.a)}</p>
+                  </details>
+                ))}
+              </div>
+            )}
+            {s.links && s.links.length > 0 && (
+              <ul className="zg-guide-links" aria-label="Links relacionados">
+                {s.links.map((lk) => (
+                  <li key={lk.to}>
+                    <a href={lk.to}>
+                      <b>{lk.label}</b>
+                      {lk.note && <small>{lk.note}</small>}
+                      <span aria-hidden>→</span>
+                    </a>
+                  </li>
+                ))}
               </ul>
             )}
           </section>

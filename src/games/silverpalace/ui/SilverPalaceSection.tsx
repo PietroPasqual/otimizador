@@ -4,10 +4,10 @@ import { openGlobalSearch } from '../../../hub/GlobalSearch'
 import { countdown, daysUntil, longDate } from '../../../hub/launch'
 import { href } from '../../../hub/route'
 import { GameSwitcher } from '../../../hub/GameSwitcher'
-import { focusMainContent, normSearch, scrollToTop, takePrefillSearch } from '../../../hub/text'
+import { focusMainContent, normSearch, parseRichTokens, scrollToTop, takePrefillSearch } from '../../../hub/text'
 import { CHARACTER_BY_SLUG, CHARACTERS, type GearPick, type SpCharacter } from '../characters'
 import { EPIPHANIES, type GearInfo, IMPLEMENTS } from '../gear'
-import { GUIDE_BY_SLUG, GUIDES, type Guide } from '../guides'
+import { GUIDE_BY_SLUG, GUIDES, type Guide, type GuideCallout } from '../guides'
 import { CHARACTER_LINKS, type ExternalLink, ROSTER_LINKS } from '../links'
 import { type Attribute, ATTRIBUTES, type CombatStyle, IDENTITIES, SKILL_KINDS, SOURCE, STYLES } from '../meta'
 import {
@@ -1243,6 +1243,34 @@ function TeamPlanner() {
   )
 }
 
+function formatPalRich(text: string): ReactNode {
+  const tokens = parseRichTokens(text)
+  if (tokens.length === 1 && tokens[0].kind === 'text') return text
+  return tokens.map((tok, i) =>
+    tok.kind === 'link' && tok.href ? (
+      <a key={i} className="pal-ref" href={tok.href}>
+        {tok.value}
+      </a>
+    ) : tok.kind === 'strong' ? (
+      <strong key={i}>{tok.value}</strong>
+    ) : tok.kind === 'em' ? (
+      <em key={i}>{tok.value}</em>
+    ) : tok.kind === 'code' ? (
+      <code key={i} className="pal-code">
+        {tok.value}
+      </code>
+    ) : (
+      tok.value
+    ),
+  )
+}
+
+const PAL_CALLOUT_LABELS: Record<GuideCallout['kind'], string> = {
+  tip: 'Nota de campo',
+  warn: 'Atenção · armadilha comum',
+  example: 'Na prática',
+}
+
 function GuidePage({ g }: { g: Guide }) {
   const idx = GUIDES.indexOf(g)
   const prev = GUIDES[idx - 1]
@@ -1262,9 +1290,20 @@ function GuidePage({ g }: { g: Guide }) {
         <h1 className="pal-plain-title">{g.title}</h1>
         <p className="pal-lead">{g.summary}</p>
         <p className="pal-meta">
-          {g.tag}, {g.minutes} min de leitura
+          {g.tag} · ~{g.minutes} min de leitura
         </p>
       </header>
+      {g.highlights.length > 0 && (
+        <ul className="pal-highlights" aria-label="Números-chave deste guia">
+          {g.highlights.map((h) => (
+            <li key={h.label}>
+              <b>{h.value}</b>
+              <span>{h.label}</span>
+              {h.note && <small>{h.note}</small>}
+            </li>
+          ))}
+        </ul>
+      )}
       {tocItems.length > 1 && (
         <nav className="pal-toc" aria-label="Neste guia">
           <p>Neste guia</p>
@@ -1283,8 +1322,21 @@ function GuidePage({ g }: { g: Guide }) {
         <section key={b.h ?? i} id={`pal-sec-${i}`} className="pal-block">
           {b.h && <h2 className="pal-h2">{b.h}</h2>}
           {b.p?.map((t) => (
-            <p key={t.slice(0, 40)}>{t}</p>
+            <p key={t.slice(0, 48)}>{formatPalRich(t)}</p>
           ))}
+          {b.steps && b.steps.length > 0 && (
+            <ol className="pal-steps pal-guide-steps">
+              {b.steps.map((st, si) => (
+                <li key={st.title}>
+                  <span className="pal-numeral" aria-hidden>
+                    {ROMAN[si] ?? String(si + 1)}
+                  </span>
+                  <b>{st.title}</b>
+                  <span>{formatPalRich(st.text)}</span>
+                </li>
+              ))}
+            </ol>
+          )}
           {b.table && (
             <div className="pal-table-wrap">
               <table className="pal-table">
@@ -1303,34 +1355,103 @@ function GuidePage({ g }: { g: Guide }) {
                       {r.map((cell, j) =>
                         j === 0 ? (
                           <th key={j} scope="row">
-                            {cell}
+                            {formatPalRich(cell)}
                           </th>
                         ) : (
-                          <td key={j}>{cell}</td>
+                          <td key={j}>{formatPalRich(cell)}</td>
                         ),
                       )}
                     </tr>
                   ))}
                 </tbody>
               </table>
+              {b.table.caption && <p className="pal-table-cap">{formatPalRich(b.table.caption)}</p>}
+            </div>
+          )}
+          {b.compare && (
+            <div className="pal-compare" aria-label={b.compare.title ?? 'Comparação'}>
+              {b.compare.title && (
+                <h3 className="pal-compare-title">
+                  <Diamond color="var(--pal-gilt)" />
+                  {b.compare.title}
+                </h3>
+              )}
+              <div className="pal-compare-grid">
+                {[b.compare.left, b.compare.right].map((side, ci) => (
+                  <div key={side.label} className={`pal-compare-col ${ci === 1 ? 'is-alt' : ''}`}>
+                    <div className="pal-compare-head">
+                      <b>{side.label}</b>
+                      {side.badge && <span className="pal-compare-badge">{side.badge}</span>}
+                    </div>
+                    <ul>
+                      {side.points.map((pt) => (
+                        <li key={pt.slice(0, 48)}>{formatPalRich(pt)}</li>
+                      ))}
+                    </ul>
+                  </div>
+                ))}
+              </div>
+              {b.compare.verdict && (
+                <p className="pal-compare-verdict">
+                  <span>Veredito</span> {formatPalRich(b.compare.verdict)}
+                </p>
+              )}
             </div>
           )}
           {b.list && (
             <ul className="pal-list">
               {b.list.map((t) => (
-                <li key={t.slice(0, 40)}>{t}</li>
+                <li key={t.slice(0, 48)}>{formatPalRich(t)}</li>
+              ))}
+            </ul>
+          )}
+          {b.callouts &&
+            b.callouts.map((c) => (
+              <aside key={c.title} className={`pal-callout is-${c.kind}`} aria-label={c.title}>
+                <p className="pal-callout-tag">
+                  <Diamond color={c.kind === 'warn' ? '#e57c6a' : c.kind === 'example' ? '#7fd6ff' : 'var(--pal-gilt)'} />
+                  {PAL_CALLOUT_LABELS[c.kind]}
+                </p>
+                <h3>{c.title}</h3>
+                {c.p.map((cp) => (
+                  <p key={cp.slice(0, 48)}>{formatPalRich(cp)}</p>
+                ))}
+                {c.list && (
+                  <ul className="pal-list">
+                    {c.list.map((item) => (
+                      <li key={item.slice(0, 48)}>{formatPalRich(item)}</li>
+                    ))}
+                  </ul>
+                )}
+              </aside>
+            ))}
+          {b.qa && b.qa.length > 0 && (
+            <div className="pal-qa" aria-label="Dúvidas frequentes">
+              <p className="pal-qa-head">Dúvidas específicas e casos de borda</p>
+              {b.qa.map((item) => (
+                <details key={item.q}>
+                  <summary>{item.q}</summary>
+                  <p>{formatPalRich(item.a)}</p>
+                </details>
+              ))}
+            </div>
+          )}
+          {b.links && b.links.length > 0 && (
+            <ul className="pal-guide-links" aria-label="Links relacionados">
+              {b.links.map((lk) => (
+                <li key={lk.to}>
+                  <a href={lk.to}>
+                    <b>{lk.label}</b>
+                    {lk.note && <small>{lk.note}</small>}
+                    <span aria-hidden>→</span>
+                  </a>
+                </li>
               ))}
             </ul>
           )}
         </section>
       ))}
       {g.slug === 'equipamentos' && <GearCatalog />}
-      {g.slug === 'montagem-de-time' && (
-        <p className="pal-aside">
-          Quer testar composições e simular o orçamento de 14 pontos do Reator?{' '}
-          <a href={href(GAME, 'times')}>Abrir o planejador interativo de Times e Reator →</a>
-        </p>
-      )}
       <div style={{ margin: '20px 0 6px' }}>
         <button type="button" className="pal-clear-btn" style={{ marginLeft: 0 }} onClick={scrollToTop}>
           ↑ Voltar ao topo
