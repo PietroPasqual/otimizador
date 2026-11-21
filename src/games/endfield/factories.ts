@@ -670,7 +670,7 @@ export const FACTORY_VERSIONS: FactoryVersion[] = [
       '**Backup Power:** ao faltar energia enquanto você joga, fornece energia ilimitada temporária (~30 min, recarga 12 h) e pode ser acionado livremente!',
       '**Multi-Clog Auto-Fix** no **Expanded Crucible**: limpa automaticamente travamentos quando todas as fórmulas entopem ao mesmo tempo.',
       '**Xiranite Pylons e Relays** dentro do Core AIC agora conectam direto aos que estão fora da área.',
-      '**Bulk Artificing** de equipamentos, **`[AIC Report]`** e **`[Regional Overview]`** direto na tela principal + teto maior em **Sky King Flats**.',
+      '**Bulk Artificing** de equipamentos, `[AIC Report]` e `[Regional Overview]` direto na tela principal + teto maior em **Sky King Flats**.',
     ],
     keepFromPrevious: [
       '**Toda a base da v1.2.2 pode continuar rodando sem desmontar uma única peça!**',

@@ -17,16 +17,25 @@ import {
   COMMUNITY_SCHEMATIC_COMPARISONS,
   getVisualBlueprintsForVersion,
 } from '../factoryBlueprints'
+import {
+  AIC_ITEMS,
+  FACTORY_WORLD_AREAS,
+  type FactorySiteGuide,
+  type FactoryWorldArea,
+  type WorldAreaId,
+} from '../factoryAreas'
 import { diffMapAreas, MAP_REGIONS, type MapAreaDiff, type MapRegionId } from '../factoryMapDiff'
 
 const pad = (n: number) => String(n).padStart(2, '0')
-const STORAGE_STATE = 'ef:factory-state'
+const STORAGE_STATE = 'ef:factory-state-v2'
 const STORAGE_CHECKS = 'ef:factory-checks'
 
-type FactoryView = 'versao' | 'migracao' | 'endgame'
+type FactoryView = 'areas' | 'versao' | 'migracao' | 'endgame'
 
 interface SavedFactoryState {
   view: FactoryView
+  area: WorldAreaId
+  siteId: string
   version: FactoryVersionId
   stage: FactoryStageId
   from: FactoryVersionId
@@ -34,7 +43,9 @@ interface SavedFactoryState {
 }
 
 const DEFAULT_STATE: SavedFactoryState = {
-  view: 'versao',
+  view: 'areas',
+  area: 'valley-iv',
+  siteId: 'v4-hub',
   version: '1.6',
   stage: 'pico',
   from: '1.0',
@@ -46,12 +57,18 @@ function loadFactoryState(): SavedFactoryState {
     const raw = sessionStorage.getItem(STORAGE_STATE)
     if (raw) {
       const p = JSON.parse(raw) as Partial<SavedFactoryState>
-      const validView = p.view === 'versao' || p.view === 'migracao' || p.view === 'endgame' ? p.view : DEFAULT_STATE.view
+      const validView: FactoryView =
+        p.view === 'areas' || p.view === 'versao' || p.view === 'migracao' || p.view === 'endgame' ? p.view : DEFAULT_STATE.view
+      const validArea: WorldAreaId = p.area === 'valley-iv' || p.area === 'wuling' ? p.area : DEFAULT_STATE.area
+      const areaObj = FACTORY_WORLD_AREAS.find((a) => a.id === validArea) ?? FACTORY_WORLD_AREAS[0]
+      const validSite = areaObj.sites.some((s) => s.id === p.siteId) ? (p.siteId as string) : areaObj.sites[0].id
       const validV = (id: unknown, fb: FactoryVersionId): FactoryVersionId =>
         typeof id === 'string' && Object.hasOwn(FACTORY_VERSION_BY_ID, id) ? (id as FactoryVersionId) : fb
       const validStage: FactoryStageId = p.stage === 'inicio' || p.stage === 'transicao' || p.stage === 'pico' ? p.stage : DEFAULT_STATE.stage
       return {
         view: validView,
+        area: validArea,
+        siteId: validSite,
         version: validV(p.version, DEFAULT_STATE.version),
         stage: validStage,
         from: validV(p.from, DEFAULT_STATE.from),
@@ -189,14 +206,27 @@ export function FactoryPlanner() {
     document.getElementById(id)?.scrollIntoView({ behavior: 'smooth', block: 'start' })
   }
 
+  const selectWorldArea = (areaId: WorldAreaId) => {
+    const areaObj = FACTORY_WORLD_AREAS.find((a) => a.id === areaId) ?? FACTORY_WORLD_AREAS[0]
+    setState((s) => ({ ...s, view: 'areas', area: areaId, siteId: areaObj.sites[0].id }))
+  }
+
+  const selectSite = (siteId: string) => {
+    setState((s) => ({ ...s, siteId }))
+  }
+
   const sceneInfo =
-    state.view === 'migracao'
-      ? { file: 'scene-3.webp', label: `Talos-II · AIC Migração · v${state.from} ⇄ v${state.to}` }
-      : state.view === 'endgame'
-        ? { file: 'scene-5.webp', label: `Talos-II · AIC Endgame v${ENDGAME_MASTER.version} · Valley IV · Wuling · Si's Painting` }
-        : current.id === '1.0'
-          ? { file: 'scene-1.webp', label: `Talos-II · AIC Terminal · v1.0 · Valley IV & Wuling I` }
-          : { file: 'scene-5.webp', label: `Talos-II · AIC Terminal · v${current.id} · ${current.regionFocus}` }
+    state.view === 'areas'
+      ? state.area === 'valley-iv'
+        ? { file: 'scene-1.webp', label: 'Talos-II · Área do Vale (Valley IV) · The Hub + 3 Sub-PACs' }
+        : { file: 'scene-5.webp', label: "Talos-II · Área de Wuling · Core AIC + 5 Sub-Bases & Si's Painting" }
+      : state.view === 'migracao'
+        ? { file: 'scene-3.webp', label: `Talos-II · AIC Migração · v${state.from} ⇄ v${state.to}` }
+        : state.view === 'endgame'
+          ? { file: 'scene-5.webp', label: `Talos-II · AIC Endgame v${ENDGAME_MASTER.version} · Valley IV · Wuling · Si's Painting` }
+          : current.id === '1.0'
+            ? { file: 'scene-1.webp', label: `Talos-II · AIC Terminal · v1.0 · Valley IV & Wuling I` }
+            : { file: 'scene-5.webp', label: `Talos-II · AIC Terminal · v${current.id} · ${current.regionFocus}` }
 
   return (
     <article className="ef-fac" aria-labelledby="ef-fac-title">
@@ -209,73 +239,28 @@ export function FactoryPlanner() {
       </figure>
 
       <p className="ef-hud">
-        <span>// Tutorial & Planejador de Fábricas AIC · v1.0 ↔ v1.6</span>
+        <span>// Guia &amp; Planejador de Fábricas AIC · Valley IV &amp; Wuling (v1.0 ↔ v1.6)</span>
         <span className="ef-hud-count">
-          {pad(currentIdx + 1)} <i>/</i> {pad(FACTORY_VERSIONS.length)}
+          02 <i>ÁREAS</i> · 10 <i>FÁBRICAS</i>
         </span>
       </p>
       <h1 id="ef-fac-title" className="ef-title small">
-        Fábricas AIC por versão e endgame
+        Fábricas AIC por área, versão e endgame
       </h1>
       <p className="ef-lead">
-        Tutorial passo a passo para montar, atualizar e nunca deixar apagar suas fábricas de <strong>Arknights: Endfield (v1.0 a v1.6)</strong> — com{' '}
-        <strong>plantas visuais em Vista Superior</strong>, <strong>códigos de Blueprint (ASIA e NA/EU)</strong>, <strong>validação das melhores schematics</strong> e{' '}
-        <strong>Antes × Depois em todas as 12 áreas do mapa</strong>.
+        Escolha entre a <strong>Área do Vale (Valley IV)</strong> ou <strong>Wuling (+ Pousada v1.6)</strong> e veja o melhor setup para cada fábrica (<strong>Principal</strong> e{' '}
+        <strong>Menores</strong>), <strong>recursos essenciais com ícones originais</strong>, <strong>o que cada item produz e para que serve</strong> e{' '}
+        <strong>blueprints pré-prontos (<code className="ef-code">EFO01...</code>)</strong>.
       </p>
 
-      {/* Guia rápido: Por onde começar? (Recolhido no celular para economizar espaço, aberto no desktop) */}
-      <details
-        key={`onboard-${isMobile}`}
-        className="ef-fac-onboard"
-        aria-label="Guia rápido: qual caminho seguir"
-        open={!isMobile}
-      >
-        <summary className="ef-fac-onboard-head">
-          <strong>// POR ONDE COMEÇAR? ESCOLHA SUA SITUAÇÃO ATUAL</strong>
-          <span className="ef-fac-onboard-hint">Toque para escolher seu perfil ▾</span>
-        </summary>
-        <div className="ef-fac-onboard-grid">
-          <button
-            type="button"
-            className="ef-fac-onboard-card"
-            onClick={() => {
-              setState((s) => ({ ...s, view: 'versao', version: '1.0', stage: 'pico' }))
-            }}
-          >
-            <span className="ef-fac-onboard-tag">CONTA NOVA / HISTÓRIA</span>
-            <b>1. Comecei agora (Valley IV → Wuling)</b>
-            <small>Monte a base 18/18 permanente da v1.0 em Valley IV e avance versão por versão.</small>
-          </button>
-          <button
-            type="button"
-            className="ef-fac-onboard-card"
-            onClick={() => openMigration('1.2', '1.6', false)}
-          >
-            <span className="ef-fac-onboard-tag">VOLTEI AO JOGO</span>
-            <b>2. Parei em patch antigo (ex.: v1.0–1.3 → v1.6)</b>
-            <small>Veja o que pular sem retrabalho e o Antes × Depois em cada área do mapa.</small>
-          </button>
-          <button
-            type="button"
-            className="ef-fac-onboard-card"
-            onClick={() => {
-              setState((s) => ({ ...s, view: 'endgame' }))
-            }}
-          >
-            <span className="ef-fac-onboard-tag">ENDGAME ATUAL (v1.6)</span>
-            <b>3. Quero o Setup Geral Final + Melhores Schematics</b>
-            <small>3 frentes 24/7 + plantas CAD + códigos ASIA/Global + solução anti-apagão.</small>
-          </button>
-        </div>
-      </details>
-
-      {/* Navegação principal dos 3 modos */}
-      <div className="ef-fac-modes" role="tablist" aria-label="Modos do planejador de fábricas">
+      {/* Navegação principal dos 4 modos */}
+      <div className="ef-fac-modes is-4" role="tablist" aria-label="Modos do planejador de fábricas">
         {(
           [
-            ['versao', '01', 'Tutorial por Versão (v1.0 ↔ v1.6)', '4 passos: Momento → Planta & Códigos → Vai e Volta → Mapa'],
-            ['migracao', '02', 'Simulador de Migração (De ⇄ Para)', 'Atalhos, o que pular/manter e Antes × Depois por área'],
-            ['endgame', '03', 'Plano Mestre Endgame & Schematics', '3 frentes v1.6 + Melhores Blueprints + Anti-Apagão'],
+            ['areas', '01', 'Por Área: Vale IV & Wuling', 'Principal + Menores · Recursos c/ Imagens · Blueprints'],
+            ['versao', '02', 'Por Versão (v1.0 ↔ v1.6)', 'Evolução patch a patch, momentos e checklists'],
+            ['migracao', '03', 'Migração (De ⇄ Para)', 'Atalhos vai-e-volta e Antes × Depois por área'],
+            ['endgame', '04', 'Schematics & Anti-Apagão', 'Comparativo da comunidade, Auto-Farmer e Dijiang'],
           ] as const
         ).map(([id, num, label, sub]) => (
           <button
@@ -295,7 +280,20 @@ export function FactoryPlanner() {
         ))}
       </div>
 
-      {/* ============================================================ MODO 01: POR VERSÃO */}
+      {/* ============================================================ MODO 01: POR ÁREA (VALE IV & WULING) */}
+      {state.view === 'areas' && (
+        <section id="ef-fac-panel-areas" role="tabpanel" aria-labelledby="ef-fac-tab-areas" className="ef-fac-pane">
+          <AreaFactoryExplorer
+            areaId={state.area}
+            siteId={state.siteId}
+            onSelectArea={selectWorldArea}
+            onSelectSite={selectSite}
+            onOpenMigration={() => openMigration('1.0', '1.6', true)}
+          />
+        </section>
+      )}
+
+      {/* ============================================================ MODO 02: POR VERSÃO */}
       {state.view === 'versao' && (
         <section id="ef-fac-panel-versao" role="tabpanel" aria-labelledby="ef-fac-tab-versao" className="ef-fac-pane">
           {/* Barra de linha do tempo com vai e volta */}
@@ -1044,6 +1042,399 @@ export function FactoryPlanner() {
   )
 }
 
+/* ------------------------------------------------------------------ Guia por Área (Valley IV & Wuling · Principal + Menores) */
+
+function AreaFactoryExplorer({
+  areaId,
+  siteId,
+  onSelectArea,
+  onSelectSite,
+  onOpenMigration,
+}: {
+  areaId: WorldAreaId
+  siteId: string
+  onSelectArea: (id: WorldAreaId) => void
+  onSelectSite: (id: string) => void
+  onOpenMigration: () => void
+}) {
+  const isMobile = useIsMobile(760)
+  const [serverFilter, setServerFilter] = useState<ServerRegionFilter>(() =>
+    typeof window !== 'undefined' && window.innerWidth <= 760 ? 'naEu' : 'both',
+  )
+  const [copiedCode, setCopiedCode] = useState<string | null>(null)
+
+  useEffect(() => {
+    setServerFilter(isMobile ? 'naEu' : 'both')
+  }, [isMobile])
+
+  const activeArea: FactoryWorldArea =
+    FACTORY_WORLD_AREAS.find((a) => a.id === areaId) ?? FACTORY_WORLD_AREAS[0]
+  const principalSites = activeArea.sites.filter((s) => s.tier === 'principal')
+  const minorSites = activeArea.sites.filter((s) => s.tier === 'menor')
+
+  const activeSite: FactorySiteGuide =
+    activeArea.sites.find((s) => s.id === siteId) ?? activeArea.sites[0]
+  const siteIndex = activeArea.sites.findIndex((s) => s.id === activeSite.id)
+  const prevSite = siteIndex > 0 ? activeArea.sites[siteIndex - 1] : null
+  const nextSite = siteIndex < activeArea.sites.length - 1 ? activeArea.sites[siteIndex + 1] : null
+
+  const v16Blueprints = useMemo(() => getVisualBlueprintsForVersion('1.6'), [])
+  const linkedCadBp = useMemo(
+    () => v16Blueprints.find((b) => b.areaId === activeSite.cadBlueprintId) ?? null,
+    [v16Blueprints, activeSite.cadBlueprintId],
+  )
+  const linkedCadIdx = linkedCadBp ? v16Blueprints.findIndex((b) => b.areaId === linkedCadBp.areaId) : 0
+
+  const showAsia = serverFilter === 'both' || serverFilter === 'asia'
+  const showNaEu = serverFilter === 'both' || serverFilter === 'naEu'
+
+  const copyBlueprint = (code: string) => {
+    const markCopied = () => {
+      setCopiedCode(code)
+      window.setTimeout(() => setCopiedCode((prev) => (prev === code ? null : prev)), 1800)
+    }
+    try {
+      const p = navigator.clipboard?.writeText(code)
+      if (p) p.then(markCopied, markCopied)
+      else markCopied()
+    } catch {
+      markCopied()
+    }
+  }
+
+  return (
+    <div className="ef-area-exp">
+      {/* 1. SELETOR DAS 2 GRANDES ÁREAS (VALE IV vs WULING) */}
+      <div className="ef-area-tabs" role="tablist" aria-label="Escolher área do mapa">
+        {FACTORY_WORLD_AREAS.map((area) => {
+          const active = area.id === activeArea.id
+          const minorCount = area.sites.filter((s) => s.tier === 'menor').length
+          return (
+            <button
+              key={area.id}
+              id={`ef-area-btn-${area.id}`}
+              type="button"
+              role="tab"
+              aria-selected={active}
+              className={`ef-area-tab${active ? ' is-active' : ''}`}
+              onClick={() => onSelectArea(area.id)}
+            >
+              <span className="ef-area-tab-code">{area.code}</span>
+              <strong>{area.name}</strong>
+              <small>1 Fábrica Principal + {minorCount} Menores</small>
+            </button>
+          )
+        })}
+      </div>
+
+      {/* Resumo compacto da Área selecionada */}
+      <div className="ef-area-summary">
+        <div className="ef-area-summary-head">
+          <div>
+            <p className="ef-fac-kicker">// {activeArea.code} · {activeArea.subtitle}</p>
+            <h2>{activeArea.name}</h2>
+          </div>
+          <button type="button" className="ef-btn ghost" onClick={onOpenMigration}>
+            Antes × Depois no mapa
+          </button>
+        </div>
+        <p className="ef-area-summary-prose">{renderRich(activeArea.summary)}</p>
+        <ul className="ef-highlights" aria-label={`Resumo de ${activeArea.name}`}>
+          {activeArea.metrics.map((m) => (
+            <li key={m.label}>
+              <b>{m.value}</b>
+              <span>{m.label}</span>
+            </li>
+          ))}
+        </ul>
+      </div>
+
+      {/* 2. SELETOR DE FÁBRICA DENTRO DA ÁREA (PRINCIPAL vs MENORES) */}
+      <div className="ef-site-picker" aria-label={`Escolher fábrica dentro de ${activeArea.name}`}>
+        <div className="ef-site-group">
+          <div className="ef-site-group-lbl">
+            <span className="ef-site-dot is-main">★</span>
+            <b>FÁBRICA PRINCIPAL (CORE AIC)</b>
+          </div>
+          <div className="ef-site-pills is-main">
+            {principalSites.map((site) => (
+              <button
+                key={site.id}
+                id={`ef-site-btn-${site.id}`}
+                type="button"
+                aria-pressed={site.id === activeSite.id}
+                className={`ef-site-pill is-principal${site.id === activeSite.id ? ' is-active' : ''}`}
+                onClick={() => onSelectSite(site.id)}
+              >
+                <span className="ef-site-pill-tag">PRINCIPAL</span>
+                <strong>{site.name}</strong>
+                <small>{site.location} · {site.versionSpan}</small>
+              </button>
+            ))}
+          </div>
+        </div>
+
+        <div className="ef-site-group">
+          <div className="ef-site-group-lbl">
+            <span className="ef-site-dot">●</span>
+            <b>FÁBRICAS MENORES / SUB-BASES ({minorSites.length})</b>
+          </div>
+          <div className="ef-site-pills is-minor">
+            {minorSites.map((site, idx) => (
+              <button
+                key={site.id}
+                id={`ef-site-btn-${site.id}`}
+                type="button"
+                aria-pressed={site.id === activeSite.id}
+                className={`ef-site-pill${site.id === activeSite.id ? ' is-active' : ''}`}
+                onClick={() => onSelectSite(site.id)}
+              >
+                <span className="ef-site-pill-tag">MENOR {pad(idx + 1)}</span>
+                <strong>{site.name}</strong>
+                <small>{site.location}</small>
+              </button>
+            ))}
+          </div>
+        </div>
+      </div>
+
+      {/* 3. PAINEL FOCADO DA FÁBRICA SELECIONADA */}
+      <article className="ef-site-panel" aria-labelledby="ef-active-site-title">
+        <header className="ef-site-head">
+          <div>
+            <div className="ef-site-badges">
+              <span className={`ef-site-tier is-${activeSite.tier}`}>
+                {activeSite.tier === 'principal' ? '★ ' : '● '}
+                {activeSite.tierLabel}
+              </span>
+              <span className="ef-site-ver">{activeSite.versionSpan}</span>
+              <span className="ef-site-loc">{activeSite.location}</span>
+            </div>
+            <h3 id="ef-active-site-title">{activeSite.name}</h3>
+            <p className="ef-site-hl">{activeSite.headline}</p>
+          </div>
+          <div className="ef-site-nav">
+            <button
+              type="button"
+              disabled={!prevSite}
+              onClick={() => prevSite && onSelectSite(prevSite.id)}
+              aria-label={prevSite ? `Ir para ${prevSite.name}` : 'Primeira fábrica da área'}
+            >
+              ← Anterior
+            </button>
+            <span className="ef-site-counter">
+              {pad(siteIndex + 1)}/{pad(activeArea.sites.length)}
+            </span>
+            <button
+              type="button"
+              disabled={!nextSite}
+              onClick={() => nextSite && onSelectSite(nextSite.id)}
+              aria-label={nextSite ? `Ir para ${nextSite.name}` : 'Última fábrica da área'}
+            >
+              Próxima →
+            </button>
+          </div>
+        </header>
+
+        {/* BLOCO 01: O QUE É MELHOR FAZER NESTA FÁBRICA */}
+        <section className="ef-site-block is-best" aria-label="O que é melhor fazer nesta fábrica">
+          <div className="ef-site-block-head">
+            <span className="ef-fac-step-pill">01 · MELHOR SETUP</span>
+            <h4>O que é melhor fazer em {activeSite.name}</h4>
+          </div>
+          <p className="ef-site-best-prose">{renderRich(activeSite.bestSetup)}</p>
+          <ul className="ef-site-tips">
+            {activeSite.quickTips.map((tip, i) => (
+              <li key={i}>{renderRich(tip)}</li>
+            ))}
+          </ul>
+        </section>
+
+        {/* BLOCO 02: RECURSOS ESSENCIAIS (O QUE ENTRA) — COM IMAGENS ORIGINAIS */}
+        <section className="ef-site-block" aria-label="Recursos essenciais desta fábrica">
+          <div className="ef-site-block-head">
+            <span className="ef-fac-step-pill">02 · ENTRA ({activeSite.essentialResources.length})</span>
+            <h4>Recursos Essenciais (com ícones originais do jogo)</h4>
+          </div>
+          <ul className="ef-item-grid">
+            {activeSite.essentialResources.map((res, idx) => {
+              const meta = AIC_ITEMS[res.item]
+              return (
+                <li key={`${res.item}-${idx}`} className="ef-item-card is-input">
+                  <div className="ef-item-thumb">
+                    <img
+                      src={`${BASE}${meta.image}`}
+                      alt={meta.name}
+                      width={64}
+                      height={64}
+                      loading="lazy"
+                      decoding="async"
+                    />
+                  </div>
+                  <div className="ef-item-body">
+                    <div className="ef-item-top">
+                      <span className="ef-item-cat">{meta.categoryLabel}</span>
+                      <span className="ef-item-qty">{res.amount}</span>
+                    </div>
+                    <strong className="ef-item-name">{meta.name}</strong>
+                    <small className="ef-item-hint">{meta.ptHint}</small>
+                    <p className="ef-item-desc">{renderRich(res.source)}</p>
+                  </div>
+                </li>
+              )
+            })}
+          </ul>
+        </section>
+
+        {/* BLOCO 03: O QUE É PRODUZIDO & PARA QUE SERVE (O QUE SAI) — COM IMAGENS ORIGINAIS */}
+        <section className="ef-site-block" aria-label="O que esta fábrica produz e para que serve">
+          <div className="ef-site-block-head">
+            <span className="ef-fac-step-pill">03 · PRODUZ ({activeSite.producedOutputs.length})</span>
+            <h4>O que é Produzido &amp; Para que Serve</h4>
+          </div>
+          <ul className="ef-item-grid is-output">
+            {activeSite.producedOutputs.map((out, idx) => {
+              const meta = AIC_ITEMS[out.item]
+              return (
+                <li key={`${out.item}-${idx}`} className="ef-item-card is-output">
+                  <div className="ef-item-thumb is-out">
+                    <img
+                      src={`${BASE}${meta.image}`}
+                      alt={meta.name}
+                      width={64}
+                      height={64}
+                      loading="lazy"
+                      decoding="async"
+                    />
+                  </div>
+                  <div className="ef-item-body">
+                    <div className="ef-item-top">
+                      <span className="ef-item-rate">{out.rate}</span>
+                      <span className="ef-item-use">{out.useTag}</span>
+                    </div>
+                    <strong className="ef-item-name">{meta.name}</strong>
+                    <p className="ef-item-purpose">
+                      <b>Para que serve:</b> {renderRich(out.purpose)}
+                    </p>
+                  </div>
+                </li>
+              )
+            })}
+          </ul>
+        </section>
+
+        {/* BLOCO 04: BLUEPRINTS PRÉ-PRONTOS DESTA FÁBRICA + PLANTA VISUAL CAD */}
+        <section className="ef-site-block is-bp" aria-label="Blueprints pré-prontos desta fábrica">
+          <div className="ef-site-block-head is-bp">
+            <div>
+              <span className="ef-fac-step-pill">04 · BLUEPRINTS ({activeSite.blueprints.length})</span>
+              <h4>Blueprints Pré-Prontos para Colar (F1 → Shared Blueprints → Import)</h4>
+            </div>
+            <div className="ef-bpserver-switch" role="group" aria-label="Filtrar códigos por servidor">
+              {(
+                [
+                  ['naEu', 'NA / EU (Global)'],
+                  ['asia', 'ASIA'],
+                  ['both', 'Ambos'],
+                ] as const
+              ).map(([id, label]) => (
+                <button
+                  key={id}
+                  type="button"
+                  className={serverFilter === id ? 'is-active' : undefined}
+                  aria-pressed={serverFilter === id}
+                  onClick={() => setServerFilter(id)}
+                >
+                  {label}
+                </button>
+              ))}
+            </div>
+          </div>
+
+          <p className="ef-site-bpnote">{activeSite.blueprintNote}</p>
+
+          <div className="ef-table-wrap">
+            <table className="ef-table ef-bpcodes-tbl">
+              <thead>
+                <tr>
+                  <th scope="col">Módulo</th>
+                  <th scope="col">Blueprint / O que faz</th>
+                  {showAsia && <th scope="col">Código ASIA</th>}
+                  {showNaEu && <th scope="col">Código NA / EU (Global)</th>}
+                </tr>
+              </thead>
+              <tbody>
+                {activeSite.blueprints.map((c, idx) => (
+                  <tr key={`${c.slot}-${c.asia}`}>
+                    <th scope="row">
+                      <span className="ef-bpslot-pill">
+                        #{pad(idx + 1)} · {c.slot}
+                      </span>
+                    </th>
+                    <td>
+                      <strong>{c.module}</strong>
+                      <small className="ef-bpcodes-sub">{c.purpose}</small>
+                    </td>
+                    {showAsia && (
+                      <td>
+                        <button
+                          type="button"
+                          className={`ef-bpcode-btn${copiedCode === c.asia ? ' is-copied' : ''}`}
+                          onClick={() => copyBlueprint(c.asia)}
+                          title="Copiar código ASIA"
+                        >
+                          <code>{c.asia}</code>
+                          <span>{copiedCode === c.asia ? '✓ Copiado' : 'Copiar ASIA'}</span>
+                        </button>
+                      </td>
+                    )}
+                    {showNaEu && (
+                      <td>
+                        <button
+                          type="button"
+                          className={`ef-bpcode-btn${copiedCode === c.naEu ? ' is-copied' : ''}`}
+                          onClick={() => copyBlueprint(c.naEu)}
+                          title="Copiar código NA/EU"
+                        >
+                          <code>{c.naEu}</code>
+                          <span>{copiedCode === c.naEu ? '✓ Copiado' : 'Copiar NA/EU'}</span>
+                        </button>
+                      </td>
+                    )}
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+
+          {linkedCadBp && (
+            <details
+              key={`cad-${activeSite.id}-${isMobile}`}
+              className="ef-site-cadfold"
+              open={!isMobile}
+            >
+              <summary className="ef-site-cadfold-sum">
+                <span>// Ver Planta Visual em Vista Superior (CAD 12×8) · {linkedCadBp.regionLabel}</span>
+                <i>Ver planta ▾</i>
+              </summary>
+              <VisualBlueprintBoard
+                bp={linkedCadBp}
+                partIndex={linkedCadIdx + 1}
+                totalParts={v16Blueprints.length}
+                serverFilter={serverFilter}
+                onServerFilter={setServerFilter}
+                copiedCode={copiedCode}
+                onCopy={copyBlueprint}
+                hideCodes
+              />
+            </details>
+          )}
+        </section>
+      </article>
+    </div>
+  )
+}
+
 /* ------------------------------------------------------------------ Divisão das Bases por Parte / Setor da Fábrica */
 
 const PART_REGION_META: Record<
@@ -1312,6 +1703,7 @@ function VisualBlueprintBoard({
   onServerFilter,
   copiedCode,
   onCopy,
+  hideCodes = false,
 }: {
   bp: AreaVisualBlueprint
   partIndex: number
@@ -1320,6 +1712,7 @@ function VisualBlueprintBoard({
   onServerFilter: (s: ServerRegionFilter) => void
   copiedCode: string | null
   onCopy: (code: string) => void
+  hideCodes?: boolean
 }) {
   const edgeOf = (side: 'north' | 'south' | 'east' | 'west') => bp.edges.find((e) => e.side === side)
   const north = edgeOf('north')
@@ -1413,7 +1806,7 @@ function VisualBlueprintBoard({
       </div>
 
       {/* SUB-SEÇÃO C: Tabela de códigos de Blueprint prontos para copiar (ASIA e NA/EU) */}
-      {bp.codes && bp.codes.length > 0 && (
+      {!hideCodes && bp.codes && bp.codes.length > 0 && (
         <div className="ef-bpcodes">
           <div className="ef-bpcodes-head">
             <div>
