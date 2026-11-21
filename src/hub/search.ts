@@ -25,7 +25,8 @@ const GAME_LABELS: Record<RosterGame, string> = {
   endfield: 'Arknights: Endfield',
 }
 
-const TOOLS: Omit<SearchItem, 'keywords'>[] = [
+/** Ferramentas e catálogos (também na página inicial). */
+export const TOOLS: Omit<SearchItem, 'keywords'>[] = [
   {
     id: 'tool:zzz-eval',
     kind: 'tool',
@@ -118,7 +119,8 @@ const TOOLS: Omit<SearchItem, 'keywords'>[] = [
   },
 ]
 
-const GUIDES: Omit<SearchItem, 'keywords'>[] = [
+/** Guias dos três jogos, só título, resumo e link (também na página inicial). */
+export const GUIDES: Omit<SearchItem, 'keywords'>[] = [
   // ZZZ
   {
     id: 'guide:zzz:primeiros-passos',

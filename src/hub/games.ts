@@ -10,6 +10,8 @@ export interface GameEntry {
   name: string
   /** sigla curta, no canto das cartas da tiragem */
   short: string
+  /** cor de identidade do jogo (seletor de jogos, atalhos e guias da página inicial) */
+  accent: string
   /** selo curto no banner, no estilo do jogo */
   tag: string
   /** texto do botão de entrada do banner */
@@ -18,8 +20,8 @@ export interface GameEntry {
   extra?: { label: string; href: string }
   /** o que a página do jogo tem, numa frase */
   line: string
-  /** arte do banner (caminhos dentro de `public/`) */
-  art: string[]
+  /** arte principal do banner: um personagem recortado da arte original (scripts/build-home-banners.py) */
+  art: string
   /** página do jogo */
   href: string
   /** como o jogo chama o elenco e as duas faixas de raridade da tiragem (dourada e roxa) */
@@ -45,11 +47,12 @@ export const GAMES: GameEntry[] = [
     id: 'zzz',
     name: 'Zenless Zone Zero',
     short: 'ZZZ',
+    accent: '#d4ff2a',
     tag: 'Guia + otimizador',
     cta: 'Entrar no ZZZ',
     extra: { label: 'Otimizador', href: '#/otimizar' },
     line: 'Build recomendada de cada agente e o otimizador de discos.',
-    art: ['Miyabi', 'Ellen', 'Jane'].map((k) => `${BASE}zzz/agents/${k}.webp`),
+    art: `${BASE}home/banner-zzz.webp`,
     href: '#/zzz',
     noun: 'agentes',
     five: 'de rank S',
@@ -59,10 +62,11 @@ export const GAMES: GameEntry[] = [
     id: 'silver-palace',
     name: 'Silver Palace',
     short: 'SP',
+    accent: '#dcbb6c',
     tag: 'Edição do beta',
     cta: 'Entrar no palácio',
     line: 'Fichas dos personagens do beta e guias do jogo.',
-    art: ['munin', 'cinderella', 'red-rose'].map((k) => `${BASE}silverpalace/art/${k}.webp`),
+    art: `${BASE}home/banner-silver-palace.webp`,
     href: '#/silver-palace',
     noun: 'personagens',
     five: 'de 5★',
@@ -73,10 +77,11 @@ export const GAMES: GameEntry[] = [
     id: 'endfield',
     name: 'Arknights: Endfield',
     short: 'EF',
+    accent: '#fff200',
     tag: '// Talos-II',
     cta: 'Acessar terminal',
     line: 'Build, times e atributos de cada operador, e guias do combate.',
-    art: ['argent-flow', 'laevatain', 'si'].map((k) => `${BASE}endfield/operators/${k}.webp`),
+    art: `${BASE}home/banner-endfield.webp`,
     href: '#/endfield',
     noun: 'operadores',
     five: 'de 6★',

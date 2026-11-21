@@ -170,6 +170,8 @@ export const ROSTER: RosterEntry[] = [
     rarity: stars === 6 ? 5 : 4,
     mark: `${stars}★` as RosterEntry['mark'],
     href: `#/endfield/operadores/${slug}`,
-    img: `${BASE}endfield/operators/${slug}.webp`,
+    // o personagem recortado da splash art, sem o fundo (scripts/build-endfield-cutouts.py): como as cartas do ZZZ e
+    // do Silver Palace, só o personagem sobre o fundo escuro da carta
+    img: `${BASE}endfield/cutout/${slug}.webp`,
   })),
 ]

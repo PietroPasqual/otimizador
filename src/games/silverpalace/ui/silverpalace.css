@@ -2489,10 +2489,15 @@ body[data-game='silver-palace']::after {
 }
 
 /* cartela de pergaminho do site (os losangos já vêm desenhados nas pontas) */
+/* cartela de pergaminho do site oficial (743x143). Esticada inteira ela saía espremida na largura; em 9 fatias, as
+   pontas recortadas com o quadrifólio (105 px de cada lado) ficam na proporção, escaladas pela altura da cartela
+   (105/143 da altura = 1,55em com esta fonte), e só o miolo de pergaminho estica */
 .pal-cartouche {
   padding: 5px 34px 6px;
   border-radius: 0;
-  background: url('/silverpalace/ui/cartouche.webp') center / 100% 100% no-repeat;
+  background: none;
+  border: 0 solid transparent;
+  border-image: url('/silverpalace/ui/cartouche.webp') 0 105 fill / 0 1.55em stretch;
 }
 
 .pal-cartouche::before,

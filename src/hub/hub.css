@@ -858,24 +858,57 @@ a.snav-item {
 }
 
 .zg-hero-art {
-  display: grid;
-  grid-template-columns: repeat(3, 120px);
-  height: 230px;
+  position: relative;
+  height: 300px;
   overflow: hidden;
+  border: 1.5px solid #2a2b31;
   border-radius: var(--radius-m);
-  mask-image: linear-gradient(180deg, #000 70%, transparent);
+  background:
+    radial-gradient(circle, rgb(212 255 42 / 0.1) 1.2px, transparent 1.6px) 0 0 / 9px 9px,
+    radial-gradient(70% 80% at 60% 30%, rgb(78 196 255 / 0.22), transparent 70%),
+    #121317;
 }
 
-.zg-hero-art img {
+.zg-hero-main {
+  position: absolute;
+  inset: 0;
   width: 100%;
   height: 100%;
   object-fit: cover;
-  object-position: 50% 10%;
+  object-position: 62% 12%;
+  -webkit-mask-image: linear-gradient(180deg, #000 72%, transparent);
+  mask-image: linear-gradient(180deg, #000 72%, transparent);
+}
+
+.zg-hero-z {
+  position: absolute;
+  top: 16px;
+  left: 16px;
+  width: 56px;
+  height: auto;
+  transform: rotate(-8deg);
+  filter: drop-shadow(0 0 1px var(--label)) drop-shadow(0 3px 0 #0b0b0d);
+}
+
+.zg-hero-tape {
+  position: absolute;
+  top: 30px;
+  right: -70px;
+  width: 240px;
+  height: 20px;
+  transform: rotate(38deg);
+  border-block: 2px solid var(--label);
+  background: repeating-linear-gradient(45deg, var(--label) 0 10px, #111 10px 20px);
+  box-shadow: 0 0 0 2px #111;
 }
 
 @media (max-width: 760px) {
   .zg-hero-art {
-    display: none;
+    height: 220px;
+  }
+
+  .zg-hero-main {
+    object-position: 62% 8%;
   }
 }
 
@@ -1575,6 +1608,16 @@ body[data-page='home']::after {
   text-wrap: balance;
 }
 
+/* uma frase sob o título dizendo o que o site tem */
+.home-lead {
+  max-width: 60ch;
+  margin: 14px 0 0;
+  color: var(--h-muted);
+  font-size: 16px;
+  line-height: 1.5;
+  text-wrap: pretty;
+}
+
 .home-missing {
   margin: 0 0 28px;
   padding: 10px 14px;
@@ -1683,8 +1726,11 @@ body[data-page='home']::after {
 }
 
 .pull-rank {
+  flex: none;
   width: 24px;
   height: 24px;
+  /* a arte do rank não é exatamente quadrada (94x96): sem esticar */
+  object-fit: contain;
 }
 
 .pull-stars {
@@ -1757,11 +1803,6 @@ body[data-page='home']::after {
 
 .pull-card.ef6 {
   --rc: #e5312b;
-}
-
-/* os retratos do Endfield têm fundo transparente: ganham o papel claro do site oficial */
-.g-endfield .pull-art {
-  background: linear-gradient(180deg, #f4f4ef, #d9d9d1);
 }
 
 .pull-foot {
@@ -1894,8 +1935,53 @@ body[data-page='home']::after {
 }
 
 /* ---------- banners dos jogos */
-.home-games-sec {
+.home-games-sec,
+.home-sec {
   margin-top: 72px;
+}
+
+/* ---------- atalhos: uma linha de botões compactos, com a sigla e a cor do jogo (a descrição fica no title) */
+.home-tools {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.home-tool {
+  display: inline-flex;
+  align-items: center;
+  gap: 9px;
+  padding: 8px 14px 8px 8px;
+  border: 1px solid var(--h-line);
+  border-radius: 999px;
+  background: var(--h-surface);
+  color: var(--h-text);
+  font-size: 14.5px;
+  font-weight: 600;
+  text-decoration: none;
+  transition: border-color 0.15s;
+}
+
+.home-tool:hover,
+.home-tool:focus-visible {
+  border-color: var(--gc);
+}
+
+.home-tool:focus-visible {
+  outline: 2px solid var(--h-text);
+  outline-offset: 3px;
+}
+
+.home-tool-game {
+  padding: 3px 7px;
+  border-radius: 999px;
+  background: var(--gc);
+  color: #101119;
+  font: 800 10.5px/1.2 var(--font);
+  letter-spacing: 0.06em;
 }
 
 .home-h2 {
@@ -1951,61 +2037,44 @@ body[data-page='home']::after {
 }
 
 /*
- * Os três personagens do banner em grupo: o do meio na frente e um pouco maior, os dos lados atrás. Cada arte some
- * nas laterais (máscara), então elas se misturam em vez de terminar num corte reto.
+ * A arte principal do banner: um personagem grande, recortado da cabeça à cintura da arte original em alta resolução
+ * (scripts/build-home-banners.py). Ocupa o alto do cartão e some no fundo atrás do texto.
  */
 .home-poster-art {
   position: absolute;
   z-index: -2;
-  inset: 0 0 40%;
+  inset: 0 0 34%;
   overflow: hidden;
 }
 
 .home-poster-art img {
-  position: absolute;
-  bottom: 0;
-  width: 46%;
-  height: 92%;
-  object-fit: cover;
-  object-position: 50% 4%;
-  -webkit-mask-image: linear-gradient(90deg, transparent, #000 22%, #000 78%, transparent);
-  mask-image: linear-gradient(90deg, transparent, #000 22%, #000 78%, transparent);
-}
-
-.home-poster-art img:nth-child(1) {
-  left: -2%;
-}
-
-.home-poster-art img:nth-child(2) {
-  z-index: 1;
-  left: 24%;
-  width: 52%;
+  display: block;
+  width: 100%;
   height: 100%;
+  object-fit: cover;
+  object-position: 50% 12%;
 }
 
-.home-poster-art img:nth-child(3) {
-  right: -2%;
+/* ZZZ: Miyabi um pouco à direita, para o adesivo do "Z" ficar livre no canto esquerdo */
+.home-poster-zzz .home-poster-art img {
+  object-position: 62% 10%;
 }
 
-/* a arte do ZZZ e do Silver Palace é de corpo inteiro: amplia para mostrar da cabeça à cintura */
-.home-poster-zzz .home-poster-art img,
-.home-poster-silver-palace .home-poster-art img {
-  top: 0;
-  bottom: auto;
-  height: 150%;
-}
-
-.home-poster-zzz .home-poster-art img:nth-child(2),
-.home-poster-silver-palace .home-poster-art img:nth-child(2) {
-  height: 165%;
+/* Silver Palace: Cinderella dentro da moldura, começando abaixo do brasão do alto */
+.home-poster-silver-palace .home-poster-art {
+  inset: 58px 18px 30%;
 }
 
 .home-poster-silver-palace .home-poster-art img {
-  height: 125%;
+  object-position: 50% 0;
+  /* a arte começa no meio do quadro: some aos poucos no alto, em vez de cortar o cabelo e a espada numa linha reta */
+  -webkit-mask-image: linear-gradient(180deg, transparent, #000 22%);
+  mask-image: linear-gradient(180deg, transparent, #000 22%);
 }
 
-.home-poster-silver-palace .home-poster-art img:nth-child(2) {
-  height: 135%;
+/* Endfield: Perlica sobre o bloco amarelo, com a luz azul da arte à direita */
+.home-poster-endfield .home-poster-art img {
+  object-position: 50% 8%;
 }
 
 .home-poster::after {
@@ -2025,6 +2094,7 @@ body[data-page='home']::after {
 
 .home-poster-line {
   max-width: 44ch;
+  text-wrap: balance;
   color: var(--poster-muted);
   font-size: 15px;
   line-height: 1.5;
@@ -2078,6 +2148,24 @@ body[data-page='home']::after {
 
 .cast-bar i {
   border-radius: 2px;
+}
+
+.cast-n {
+  white-space: nowrap;
+}
+
+/* o número de cada raridade na cor da sua faixa na barra (dourado e roxo) */
+.cast-n.c5 {
+  color: #ffd47e;
+}
+
+.cast-n.c4 {
+  color: #c9a2ff;
+}
+
+/* o quadradinho da cor da faixa só aparece no terminal do Endfield (nos outros a barra já mostra as cores) */
+.cast-n i {
+  display: none;
 }
 
 .cast-bar .c5 {
@@ -2177,6 +2265,20 @@ body[data-page='home']::after {
   box-shadow: 0 0 0 2px #111;
 }
 
+/* o "Z" do logo do jogo (site oficial) colado como adesivo no canto de cima, com contorno verde */
+.home-poster-zzz .home-poster-art::after {
+  content: '';
+  position: absolute;
+  z-index: 2;
+  top: 18px;
+  left: 20px;
+  width: 52px;
+  aspect-ratio: 229 / 244;
+  background: url('/zzz/site/logo-z.webp') center / contain no-repeat;
+  transform: rotate(-8deg);
+  filter: drop-shadow(0 0 1px #d4ff2a) drop-shadow(0 3px 0 #0b0b0d);
+}
+
 .home-poster-zzz .home-poster-tag {
   padding: 3px 10px 2px;
   transform: skewX(-12deg);
@@ -2203,11 +2305,17 @@ body[data-page='home']::after {
   text-transform: uppercase;
 }
 
-/* Silver Palace: moldura dourada dupla com losangos nos cantos, tudo no eixo central, como um quadro */
-/* a moldura dourada art nouveau do site oficial em volta do banner, e o brasão dos corvos no alto */
+/*
+ * Silver Palace: a moldura dourada art nouveau do site oficial em volta do banner, e o brasão dos corvos no alto.
+ * A moldura é paisagem (1439x822) e o banner é retrato: esticada inteira, as flores saíam deformadas e borradas.
+ * Em 9 fatias (border-image), os cantos com flores ficam na proporção certa, a 40% do tamanho original (nítidos até
+ * em tela 2x), e só os trechos de linha reta entre eles se esticam. Fatias, em px do arquivo: até o fim das flores
+ * do alto à direita (y 370, x 1009) e do arabesco de baixo à esquerda (y 490, x 230).
+ */
 .home-poster-silver-palace .home-poster-deco {
   inset: 8px;
-  background: url('/silverpalace/ui/frame.webp') center / 100% 100% no-repeat;
+  border: 0 solid transparent;
+  border-image: url('/silverpalace/ui/frame.webp') 370 430 332 230 / 148px 172px 133px 92px stretch;
 }
 
 .home-poster-silver-palace .home-poster-deco::after {
@@ -2322,6 +2430,35 @@ body[data-page='home']::after {
 .home-poster-endfield .cast-bar {
   height: 5px;
 }
+
+/* leitura de painel: o total numa linha, as faixas na de baixo, cada uma com o quadradinho da cor (sem vírgulas) */
+.home-poster-endfield .cast-count {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 5px 14px;
+}
+
+.home-poster-endfield .cast-total {
+  flex-basis: 100%;
+}
+
+.home-poster-endfield .cast-total::before {
+  content: '> ';
+  color: #8a8a82;
+}
+
+.home-poster-endfield .cast-sep {
+  display: none;
+}
+
+.home-poster-endfield .cast-n i {
+  display: inline-block;
+  width: 7px;
+  height: 7px;
+  margin-right: 5px;
+  vertical-align: 0.05em;
+}
+
 
 .home-poster-endfield .cast-bar i {
   border-radius: 0;
@@ -2455,6 +2592,24 @@ body[data-page='home']::after {
   .home-games li:last-child:nth-child(odd) {
     grid-column: 1 / -1;
   }
+
+  /* esse banner de linha inteira fica deitado: texto à esquerda e a arte na metade direita, em vez de ampliar os
+     retratos na largura toda */
+  .home-games li:last-child:nth-child(odd) .home-poster {
+    height: 400px;
+  }
+
+  .home-games li:last-child:nth-child(odd) .home-poster-art {
+    inset: 0 0 0 36%;
+  }
+
+  .home-games li:last-child:nth-child(odd) .home-poster::after {
+    background: linear-gradient(90deg, var(--poster-bg) 36%, transparent 60%);
+  }
+
+  .home-games li:last-child:nth-child(odd) .home-poster-text {
+    max-width: 52%;
+  }
 }
 
 /* três banners lado a lado: os nomes um pouco menores para caber em uma ou duas linhas */
@@ -2479,6 +2634,53 @@ body[data-page='home']::after {
 
   .home-poster:hover .home-poster-art img {
     transform: scale(1.03);
+  }
+
+  /* reação de cada banner ao passar o mouse ou focar, no jeito do jogo */
+  /* ZZZ: a fita de advertência corre */
+  .home-poster-zzz:is(:hover, :focus-visible) .home-poster-deco {
+    animation: poster-tape 0.7s linear infinite;
+  }
+
+  /* Silver Palace: a moldura dourada acende */
+  .home-poster-silver-palace .home-poster-deco {
+    transition: filter 0.3s;
+  }
+
+  .home-poster-silver-palace:is(:hover, :focus-visible) .home-poster-deco {
+    filter: brightness(1.25) drop-shadow(0 0 6px rgb(220 187 108 / 0.55));
+  }
+
+  /* Endfield: uma linha de varredura amarela desce pelo cartão */
+  .home-poster-endfield:is(:hover, :focus-visible) .home-poster-text::before {
+    content: '';
+    position: absolute;
+    z-index: 1;
+    inset: 0 0 auto;
+    height: 2px;
+    background: #121212;
+    box-shadow: 0 0 0 1px rgb(255 242 0 / 0.8);
+    pointer-events: none;
+    animation: poster-scan 1.4s ease-in-out;
+    animation-fill-mode: forwards;
+  }
+}
+
+@keyframes poster-tape {
+  to {
+    background-position: 31.1px 0;
+  }
+}
+
+@keyframes poster-scan {
+  from {
+    transform: translateY(0);
+    opacity: 1;
+  }
+
+  to {
+    transform: translateY(470px);
+    opacity: 0;
   }
 }
 
@@ -2604,7 +2806,7 @@ body[data-page='home']::after {
   }
 
   .home-poster-art {
-    inset: 0 0 46%;
+    inset: 0 0 40%;
   }
 
   .home-poster::after {
@@ -3743,6 +3945,13 @@ body[data-game='silver-palace'] .game-switch a:focus-visible {
     margin-bottom: 44px;
   }
 
+  /* um embaixo do outro, com a mesma largura */
+  .home-poster-wrap-zzz .home-poster-cta,
+  .home-poster-wrap-zzz .home-poster-extra {
+    justify-content: space-between;
+    min-width: 168px;
+  }
+
   .home-poster-wrap-zzz .home-poster-extra {
     right: auto;
     left: 28px;
@@ -3754,5 +3963,12 @@ body[data-game='silver-palace'] .game-switch a:focus-visible {
     .home-poster-wrap-zzz .home-poster-extra {
       left: 22px;
     }
+  }
+}
+
+/* celular estreito: o nome em serifa larga encostava nas linhas da moldura */
+@media (max-width: 400px) {
+  .home-poster-silver-palace .home-poster-name {
+    font-size: 26px;
   }
 }

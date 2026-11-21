@@ -46,6 +46,8 @@ const BASE = import.meta.env?.BASE_URL ?? '/'
 
 /** arte oficial (scripts/fetch-endfield-images.py) */
 const portraitOf = (slug: string) => `${BASE}endfield/operators/${slug}.webp`
+/** plano médio do operador recortado da splash art (scripts/fetch-endfield-images.py), para onde ele aparece grande */
+const splashOf = (slug: string, card?: boolean) => `${BASE}endfield/splash/${slug}${card ? '-card' : ''}.webp`
 const iconOf = (id: string) => `${BASE}endfield/icons/${id}.webp`
 
 type Tab = 'inicio' | 'operadores' | 'times' | 'guias'
@@ -226,13 +228,29 @@ function WeaponTypeIcon({ weapon, size = 28 }: { weapon: WeaponId; size?: number
   return <img className="ef-weapon-type" src={weaponTypeImageOf(weapon)} alt="" width={size} height={size} loading="lazy" decoding="async" />
 }
 
-function Portrait({ slug, eager }: { slug: string; eager?: boolean }) {
-  const [broken, setBroken] = useState(false)
+/**
+ * Retrato do operador. `art`: o mesmo enquadramento em alta resolução, recortado da splash art, para onde ele aparece
+ * grande ("big": ficha e visão geral; "card": versão leve para os cartões da lista); o retrato oficial, ampliado ali,
+ * ficava borrado. Se faltar, volta para o retrato oficial e, sem ele, para o espaço vazio.
+ */
+function Portrait({ slug, eager, art }: { slug: string; eager?: boolean; art?: 'big' | 'card' }) {
+  const [step, setStep] = useState(art ? 0 : 1)
   useEffect(() => {
-    setBroken(false)
-  }, [slug])
-  if (broken) return <span className="ef-portrait-missing" aria-hidden />
-  return <img src={portraitOf(slug)} alt="" width={303} height={386} loading={eager ? 'eager' : 'lazy'} decoding="async" onError={() => setBroken(true)} />
+    setStep(art ? 0 : 1)
+  }, [slug, art])
+  if (step > 1) return <span className="ef-portrait-missing" aria-hidden />
+  const splash = step === 0
+  return (
+    <img
+      src={splash ? splashOf(slug, art === 'card') : portraitOf(slug)}
+      alt=""
+      width={splash ? 720 : 303}
+      height={splash ? 917 : 386}
+      loading={eager ? 'eager' : 'lazy'}
+      decoding="async"
+      onError={() => setStep((n) => n + 1)}
+    />
+  )
 }
 
 /** Cartão do operador, como os da página oficial: retrato, barra da raridade, ícones de classe e elemento e o nome. */
@@ -240,7 +258,7 @@ function OperatorCard({ o, index }: { o: EfOperator; index?: number }) {
   return (
     <a className={`ef-card r${o.rarity}`} href={href(GAME, 'operadores', o.slug)} style={elStyle(o.element)}>
       <span className="ef-card-art" aria-hidden>
-        <Portrait slug={o.slug} />
+        <Portrait slug={o.slug} art="card" />
       </span>
       {index !== undefined && (
         <span className="ef-card-index" aria-hidden>
@@ -389,7 +407,7 @@ function Overview() {
         <div className="ef-hero-art" aria-hidden>
           {['argent-flow', 'laevatain', 'si'].map((s) => (
             <span key={s}>
-              <img src={portraitOf(s)} alt="" width={303} height={386} decoding="async" />
+              <Portrait slug={s} art="big" eager />
             </span>
           ))}
         </div>
@@ -858,7 +876,7 @@ function OperatorPage({ o }: { o: EfOperator }) {
       </a>
       <header className="ef-op-head">
         <div className="ef-op-art" aria-hidden>
-          <Portrait slug={o.slug} eager />
+          <Portrait slug={o.slug} eager art="big" />
         </div>
         <div className="ef-op-id">
           <Hud>Operador · versão {o.version}</Hud>

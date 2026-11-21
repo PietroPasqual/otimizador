@@ -32,15 +32,29 @@ WEAPON_TYPES_DIR = ROOT / "weapon-types"
 WEAPONS_DIR = ROOT / "weapons"
 GEAR_DIR = ROOT / "gear"
 UI_DIR = ROOT / "ui"
+SPLASH_DIR = ROOT / "splash"
+EQUIP_SIZE = 144  # armas e peças aparecem com até ~62 px: 144 deixa folga para tela 2x
 
-# Ornamentos do site oficial (página inicial), com o nome do arquivo com hash conferido em novembro de 2026:
+FRAMES = REPO / "scripts" / "data" / "endfield-splash-frames.json"
+
+# Retrato grande de cada operador (ficha e visão geral), recortado da splash art (Endfield Talos Wiki, 2048x2048): o
+# retrato oficial do site tem só 303 px e saía borrado ampliado. O recorte é um plano médio em volta do enquadramento
+# oficial (cuja posição dentro da splash está em FRAMES, achada por scripts/match-endfield-splash.py), aberto até ter
+# pelo menos SPLASH_W px de largura na origem, para nunca ampliar. Mesma proporção do retrato oficial (303:386).
+# O arquivo na wiki é "<Nome>_Splash_Art.png"; o Endministrator do retrato oficial ("endministrator2") é a versão feminina.
+SPLASH_NAME_OVERRIDES = {"endministrator": "Endministrator_(Female)"}
+SPLASH_W = 720  # 2x da maior largura em que a ficha mostra o retrato (~360 px)
+SPLASH_CARD_W = 420  # versão leve para os cartões da lista de operadores (até ~205 px de largura)
+
+# Ornamentos do site oficial (página inicial), com o nome do arquivo com hash conferido em novembro de 2026 (as
+# paisagens vão no tamanho original, 1600 px, porque aparecem numa faixa larga):
 # as cinco paisagens de Talos-II e o emblema do jogo (já desfocado no site). Saem como WebP em public/endfield/ui/.
 DECOR = {
-    "01.aae95e75.png": ("scene-1", 1280),
-    "02.e58f9497.png": ("scene-2", 1280),
-    "03.722342c9.png": ("scene-3", 1280),
-    "04.924992fa.png": ("scene-4", 1280),
-    "05.bc9f3f37.png": ("scene-5", 1280),
+    "01.aae95e75.png": ("scene-1", 1600),
+    "02.e58f9497.png": ("scene-2", 1600),
+    "03.722342c9.png": ("scene-3", 1600),
+    "04.924992fa.png": ("scene-4", 1600),
+    "05.bc9f3f37.png": ("scene-5", 1600),
     "blurred_logo.eccbe4f3.png": ("emblem", 480),
 }
 OPS_DATA = REPO / "src" / "games" / "endfield" / "operators.data.ts"
@@ -215,14 +229,14 @@ def fetch_equipment_assets(force: bool) -> int:
         dest = WEAPONS_DIR / f"{ascii_slug(wname)}.webp"
         if force or not dest.exists():
             fn = WEAPON_FILE_OVERRIDES.get(wname) or (wname.replace(":", "").replace(" ", "_") + "_icon.png")
-            jobs.append((f"File:{fn}", dest, 96))
+            jobs.append((f"File:{fn}", dest, EQUIP_SIZE))
 
     slots = ("body", "gloves", "kit")
     for set_slug, files in GEAR_SET_FILES.items():
         for slot, fn in zip(slots, files):
             dest = GEAR_DIR / f"{set_slug}-{slot}.webp"
             if force or not dest.exists():
-                jobs.append((f"File:{fn}", dest, 96))
+                jobs.append((f"File:{fn}", dest, EQUIP_SIZE))
 
     if not jobs:
         return 0
@@ -260,9 +274,59 @@ def fetch_decor(force: bool) -> int:
     return 0
 
 
+def operator_names() -> dict[str, str]:
+    text = OPS_DATA.read_text("utf-8")
+    return dict(re.findall(r'slug:\s*"([^"]+)",\s*name:\s*"([^"]+)"', text))
+
+
+def splash_title(slug: str, names: dict[str, str]) -> str:
+    return f"File:{SPLASH_NAME_OVERRIDES.get(slug) or names[slug].replace(' ', '_')}_Splash_Art.png"
+
+
+def fetch_splash(force: bool) -> int:
+    """Plano médio de cada operador, recortado da splash art, para public/endfield/splash/<slug>.webp."""
+    SPLASH_DIR.mkdir(parents=True, exist_ok=True)
+    names = operator_names()
+    frames = json.loads(FRAMES.read_text()) if FRAMES.exists() else {}
+    no_frame = [s for s in sorted(set(FILE_TO_SLUG.values())) if s not in frames]
+    if no_frame:
+        print("sem enquadramento (rode scripts/match-endfield-splash.py):", ", ".join(no_frame), file=sys.stderr)
+    jobs = [s for s in sorted(frames) if force or not (SPLASH_DIR / f"{s}.webp").exists() or not (SPLASH_DIR / f"{s}-card.webp").exists()]
+    if not jobs:
+        return 1 if no_frame else 0
+    urls = resolve_wiki_urls([splash_title(s, names) for s in jobs])
+    missing = [s for s in jobs if splash_title(s, names) not in urls]
+    if missing:
+        print("splash não achada na wiki:", ", ".join(missing), file=sys.stderr)
+        return 1
+    ratio = 303 / 386
+
+    def worker(slug: str) -> str:
+        im = Image.open(io.BytesIO(get(urls[splash_title(slug, names)]))).convert("RGBA")
+        x0, y0, x1, y1 = frames[slug]["rect"]
+        w, h = x1 - x0, y1 - y0
+        fw = min(max(2.4 * w, SPLASH_W), im.width, im.height * ratio)
+        fh = fw / ratio
+        left = min(max(0.0, (x0 + x1) / 2 - fw / 2), im.width - fw)
+        top = min(max(0.0, y0 - 0.12 * h), im.height - fh)  # um pouco de espaço acima da cabeça
+        im = im.crop((round(left), round(top), round(left + fw), round(top + fh)))
+        big = im.resize((SPLASH_W, round(SPLASH_W / ratio)), Image.LANCZOS)
+        dest = SPLASH_DIR / f"{slug}.webp"
+        big.save(dest, "WEBP", quality=80, method=6)
+        card = im.resize((SPLASH_CARD_W, round(SPLASH_CARD_W / ratio)), Image.LANCZOS)
+        card_dest = SPLASH_DIR / f"{slug}-card.webp"
+        card.save(card_dest, "WEBP", quality=78, method=6)
+        return f"splash/{dest.name}: {big.width}x{big.height} {dest.stat().st_size // 1024} KB (cartão {card_dest.stat().st_size // 1024} KB)"
+
+    with ThreadPoolExecutor(max_workers=6) as pool:
+        for msg in pool.map(worker, jobs):
+            print(msg)
+    return 1 if no_frame else 0
+
+
 def main() -> int:
     force = "--force" in sys.argv
-    rc = fetch_official_assets(force) or fetch_decor(force)
+    rc = fetch_official_assets(force) or fetch_decor(force) or fetch_splash(force)
     if rc != 0:
         return rc
     return fetch_equipment_assets(force)

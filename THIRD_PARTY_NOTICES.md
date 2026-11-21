@@ -52,6 +52,13 @@ Os ornamentos em `public/zzz/site/` (a animação "NOW LOADING · BANGBOO N.E.T.
 "Z" do logo) vêm do site oficial do jogo (https://zenless.hoyoverse.com), baixados e convertidos para WebP por
 `scripts/fetch-zzz-site-images.py`. São arte da HoYoverse.
 
+## Arte dos banners da página inicial
+
+`public/home/banner-*.webp` são recortes (da cabeça à cintura) feitos por `scripts/build-home-banners.py` a partir das
+artes originais em alta resolução: Miyabi (Zenless Zone Zero, retrato servido pelo Enka.Network, arte da HoYoverse),
+Cinderella (Silver Palace, site oficial do jogo, arte da Elementa) e Perlica (Arknights: Endfield, splash art do Endfield
+Talos Wiki em https://endfield.wiki.gg, arte da GRYPHLINE / Hypergryph).
+
 ## Zenless Zone Zero
 
 Zenless Zone Zero, seus nomes e sua arte são da HoYoverse. Este é um projeto de fã, sem afiliação.
@@ -91,6 +98,12 @@ para WebP por `scripts/fetch-endfield-images.py`. São arte do jogo, da GRYPHLIN
 
 O mesmo script baixa, da página inicial do site oficial, as paisagens de Talos-II e o emblema do jogo em
 `public/endfield/ui/`, também arte da GRYPHLINE / Hypergryph.
+
+Os retratos grandes da ficha e da visão geral (`public/endfield/splash/`) são recortes das splash arts dos operadores
+na Endfield Talos Wiki (arquivos `<Nome>_Splash_Art.png`), no mesmo enquadramento do retrato oficial (a posição
+está em `scripts/data/endfield-splash-frames.json`, achada por `scripts/match-endfield-splash.py`). As cartas da
+tiragem da página inicial usam o personagem recortado dessas mesmas splash arts, sem o fundo
+(`public/endfield/cutout/`, feito por `scripts/build-endfield-cutouts.py` com o modelo isnet-anime do rembg).
 
 ## Arknights: Endfield
 

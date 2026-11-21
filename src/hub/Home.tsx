@@ -4,6 +4,7 @@ import { openGlobalSearch } from './GlobalSearch'
 import { countdown, daysUntil, longDate, shortDate } from './launch'
 import { drawPull } from './pull'
 import { ROSTER, type RosterEntry } from './roster'
+import { TOOLS } from './search'
 import { focusMainContent } from './text'
 
 const BASE = import.meta.env?.BASE_URL ?? '/'
@@ -56,6 +57,7 @@ export function Home({ missing }: { missing?: string }) {
           <h1 id="home-title" className="home-title">
             Guias e ferramentas para os seus gachas.
           </h1>
+          <p className="home-lead">Fichas, builds, times e guias em português, e um otimizador que acha a melhor build do seu inventário.</p>
           <ol className="pull" key={pulls} aria-label="Tiragem de 10 personagens">
             {pull.map((r, i) => (
               <li key={`${r.game}-${r.id}`} style={{ '--i': i } as CSSProperties}>
@@ -89,6 +91,23 @@ export function Home({ missing }: { missing?: string }) {
             ))}
           </ul>
         </section>
+
+        <section className="home-sec" aria-labelledby="home-tools-title">
+          <h2 id="home-tools-title" className="home-h2">
+            Atalhos
+          </h2>
+          <ul className="home-tools">
+            {TOOLS.map((t) => (
+              <li key={t.id}>
+                <a className="home-tool" href={t.href} title={t.subtitle} style={{ '--gc': GAME_BY_ID[t.game].accent } as CSSProperties}>
+                  <span className="home-tool-game">{GAME_BY_ID[t.game].short}</span>
+                  {/* a sigla do jogo já está no selo: tira o "(ZZZ)" e o "de <jogo>" do nome */}
+                  {shortToolName(t.title)}
+                </a>
+              </li>
+            ))}
+          </ul>
+        </section>
       </main>
 
       <footer className="home-foot">
@@ -101,7 +120,7 @@ export function Home({ missing }: { missing?: string }) {
         <a href="https://endfieldhub.org/tools/operator-builds" target="_blank" rel="noreferrer">
           Endfield Hub
         </a>
-        . A arte vem do site oficial de cada jogo.
+        . A arte vem dos sites oficiais dos jogos, do Enka.Network e do Endfield Talos Wiki.
       </footer>
     </div>
   )
@@ -176,13 +195,10 @@ function GamePoster({ game }: { game: GameEntry }) {
         { key: 'c5', n: five, color: undefined, label: game.five },
         { key: 'c4', n: four, color: undefined, label: game.four },
       ]
-  const counts = tiers.map((t) => `${t.n} ${t.label}`)
   const poster = (
     <a className={`home-poster home-poster-${game.id}`} href={game.href}>
       <span className="home-poster-art" aria-hidden>
-        {game.art.map((src) => (
-          <img key={src} src={src} alt="" loading="lazy" decoding="async" />
-        ))}
+        <img src={game.art} alt="" width={820} height={820} loading="lazy" decoding="async" />
       </span>
       <span className="home-poster-deco" aria-hidden />
       {game.launch && <LaunchBadge iso={game.launch} />}
@@ -196,8 +212,20 @@ function GamePoster({ game }: { game: GameEntry }) {
               <i key={t.key} className={t.color ? undefined : t.key} style={{ flexGrow: t.n, background: t.color }} />
             ))}
           </span>
-          <span>
-            {cast.length} {game.noun}: {counts.slice(0, -1).join(', ')} e {counts[counts.length - 1]}
+          {/* cada contagem num bloco que não quebra no meio ("5 de" numa linha e "4★" na outra), com a cor da faixa */}
+          <span className="cast-count">
+            <span className="cast-total">
+              {cast.length} {game.noun}:
+            </span>{' '}
+            {tiers.map((t, i) => (
+              <span key={t.key}>
+                {i > 0 && <span className="cast-sep">{i === tiers.length - 1 ? ' e ' : ', '}</span>}
+                <span className={t.color ? 'cast-n' : `cast-n ${t.key}`}>
+                  <i className={t.color ? undefined : t.key} style={{ background: t.color }} aria-hidden />
+                  {t.n} {t.label}
+                </span>
+              </span>
+            ))}
           </span>
         </span>
         {/* o banner inteiro é o link; o botão é a indicação visível de para onde ele leva */}
@@ -220,6 +248,11 @@ function GamePoster({ game }: { game: GameEntry }) {
       </a>
     </div>
   )
+}
+
+/** Nome curto da ferramenta no atalho: sem o jogo, que já aparece no selo ("Agentes de Zenless Zone Zero" -> "Agentes"). */
+export function shortToolName(title: string): string {
+  return title.replace(/ \([^)]*\)$/, '').replace(/ de (Zenless Zone Zero|Silver Palace|Arknights: Endfield)$/, '')
 }
 
 /** Selo de lançamento no banner de um jogo que ainda vai sair: a data e quantos dias faltam. */
