@@ -1,3 +1,5 @@
+import fs from 'node:fs'
+import path from 'node:path'
 import { describe, expect, it } from 'vitest'
 import { parseRichTokens } from '../../hub/text'
 import {
@@ -8,6 +10,7 @@ import {
   FACTORY_VERSION_IDS,
   FACTORY_VERSIONS,
 } from './factories'
+import { AIC_ITEMS, FACTORY_WORLD_AREAS } from './factoryAreas'
 import { COMMUNITY_SCHEMATIC_COMPARISONS, getVisualBlueprintsForVersion } from './factoryBlueprints'
 import { diffMapAreas, FACTORY_MAP_AREAS, MAP_REGIONS } from './factoryMapDiff'
 import { OPERATOR_BY_SLUG } from './operators'
@@ -18,6 +21,9 @@ function assertRichValid(text: string, label: string) {
   const stripped = text.replace(/\[\[[^\]|]+\|#\/[^\]\s]+\]\]/g, '')
   expect(stripped.includes('[[') || stripped.includes(']]'), `${label} [[...]] malformado: ${text}`).toBe(false)
   for (const tok of parseRichTokens(text)) {
+    if (tok.kind !== 'code') {
+      expect(tok.value.includes('`'), `${label} backtick literal em token ${tok.kind}: ${tok.value}`).toBe(false)
+    }
     if (tok.kind === 'link') {
       const m = tok.href?.match(/^#\/endfield\/operadores\/([^/]+)$/)
       if (m) expect(OPERATOR_BY_SLUG[m[1]], `${label} -> ${tok.href}`).toBeDefined()
@@ -250,5 +256,48 @@ describe('planejador de fábricas AIC de Endfield (v1.0 a v1.6)', () => {
       expect(comp.alternatives.some((a) => a.verdict === 'recomendado')).toBe(true)
     }
   })
+
+  it('guia por área (Valley IV e Wuling) separa Principal + Menores com ícones originais em disco e códigos EFO01 válidos', () => {
+    expect(FACTORY_WORLD_AREAS.map((a) => a.id)).toEqual(['valley-iv', 'wuling'])
+
+    const publicDir = path.resolve(process.cwd(), 'public')
+    for (const item of Object.values(AIC_ITEMS)) {
+      const filePath = path.join(publicDir, item.image)
+      expect(fs.existsSync(filePath), `ícone ausente em disco: ${item.image}`).toBe(true)
+    }
+
+    const v16CadIds = new Set(getVisualBlueprintsForVersion('1.6').map((b) => b.areaId))
+
+    for (const area of FACTORY_WORLD_AREAS) {
+      assertRichValid(area.summary, `area/${area.id} summary`)
+      const principals = area.sites.filter((s) => s.tier === 'principal')
+      const minors = area.sites.filter((s) => s.tier === 'menor')
+      expect(principals, `area/${area.id} principal`).toHaveLength(1)
+      expect(minors.length, `area/${area.id} minors`).toBeGreaterThanOrEqual(3)
+
+      for (const site of area.sites) {
+        assertRichValid(site.bestSetup, `site/${site.id} bestSetup`)
+        for (const tip of site.quickTips) assertRichValid(tip, `site/${site.id} tip`)
+        expect(site.essentialResources.length, `site/${site.id} resources`).toBeGreaterThanOrEqual(2)
+        expect(site.producedOutputs.length, `site/${site.id} outputs`).toBeGreaterThanOrEqual(2)
+        expect(site.blueprints.length, `site/${site.id} blueprints`).toBeGreaterThanOrEqual(1)
+        expect(v16CadIds.has(site.cadBlueprintId), `site/${site.id} cadBlueprintId=${site.cadBlueprintId}`).toBe(true)
+
+        for (const r of site.essentialResources) {
+          expect(AIC_ITEMS[r.item], `resource ${r.item}`).toBeDefined()
+          assertRichValid(r.source, `site/${site.id} res ${r.item}`)
+        }
+        for (const o of site.producedOutputs) {
+          expect(AIC_ITEMS[o.item], `output ${o.item}`).toBeDefined()
+          assertRichValid(o.purpose, `site/${site.id} out ${o.item}`)
+        }
+        for (const bp of site.blueprints) {
+          expect(bp.asia).toMatch(/^EFO01[A-Za-z0-9]+$/)
+          expect(bp.naEu).toMatch(/^EFO01[A-Za-z0-9]+$/)
+        }
+      }
+    }
+  })
 })
+
 

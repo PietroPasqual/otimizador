@@ -92,9 +92,10 @@ Cada ficha leva o link da página do operador no Endfield Hub.
 
 Os retratos dos operadores e os ícones de elemento e de classe em `public/endfield/` vêm do site oficial do jogo
 (https://endfield.gryphline.com/en-us/operator). Os ícones e fichas de armas (`public/endfield/weapons/`), tipos de
-arma (`public/endfield/weapon-types/`) e peças de equipamento T4 (`public/endfield/gear/`) catalogados em
-`src/games/endfield/equipment.ts` foram conferidos na Endfield Talos Wiki (https://endfield.wiki.gg) e convertidos
-para WebP por `scripts/fetch-endfield-images.py`. São arte do jogo, da GRYPHLINE / Hypergryph.
+arma (`public/endfield/weapon-types/`), peças de equipamento T4 (`public/endfield/gear/`) e recursos/itens da fábrica AIC
+(`public/endfield/aic/`) catalogados em `src/games/endfield/equipment.ts` e `src/games/endfield/factoryAreas.ts` foram
+conferidos na Endfield Talos Wiki (https://endfield.wiki.gg) e convertidos para WebP. São arte do jogo, da GRYPHLINE /
+Hypergryph.
 
 O mesmo script baixa, da página inicial do site oficial, as paisagens de Talos-II e o emblema do jogo em
 `public/endfield/ui/`, também arte da GRYPHLINE / Hypergryph.
