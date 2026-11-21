@@ -8,6 +8,7 @@ import {
   FACTORY_VERSION_BY_ID,
   FACTORY_VERSION_IDS,
   FACTORY_VERSIONS,
+  type FactoryBaseSlot,
   type FactoryStageId,
   type FactoryVersionId,
 } from '../factories'
@@ -104,7 +105,23 @@ const MIGRATION_PRESETS: { label: string; from: FactoryVersionId; to: FactoryVer
   { label: 'Simplificar v1.6 → v1.2', from: '1.6', to: '1.2', hint: 'Recuo pré-Gás / rede sem Cuprium' },
 ]
 
+function useIsMobile(maxWidth = 760): boolean {
+  const [isMobile, setIsMobile] = useState<boolean>(() =>
+    typeof window !== 'undefined' ? window.matchMedia(`(max-width: ${maxWidth}px)`).matches : false,
+  )
+  useEffect(() => {
+    if (typeof window === 'undefined' || !window.matchMedia) return
+    const mq = window.matchMedia(`(max-width: ${maxWidth}px)`)
+    const update = () => setIsMobile(mq.matches)
+    update()
+    mq.addEventListener('change', update)
+    return () => mq.removeEventListener('change', update)
+  }, [maxWidth])
+  return isMobile
+}
+
 export function FactoryPlanner() {
+  const isMobile = useIsMobile(760)
   const [state, setState] = useState<SavedFactoryState>(loadFactoryState)
   const [checks, setChecks] = useState<Record<string, boolean>>(loadChecks)
 
@@ -206,9 +223,17 @@ export function FactoryPlanner() {
         <strong>Antes × Depois em todas as 12 áreas do mapa</strong>.
       </p>
 
-      {/* Guia rápido: Por onde começar? */}
-      <aside className="ef-fac-onboard" aria-label="Guia rápido: qual caminho seguir">
-        <p className="ef-fac-onboard-head">// POR ONDE COMEÇAR? ESCOLHA SUA SITUAÇÃO ATUAL:</p>
+      {/* Guia rápido: Por onde começar? (Recolhido no celular para economizar espaço, aberto no desktop) */}
+      <details
+        key={`onboard-${isMobile}`}
+        className="ef-fac-onboard"
+        aria-label="Guia rápido: qual caminho seguir"
+        open={!isMobile}
+      >
+        <summary className="ef-fac-onboard-head">
+          <strong>// POR ONDE COMEÇAR? ESCOLHA SUA SITUAÇÃO ATUAL</strong>
+          <span className="ef-fac-onboard-hint">Toque para escolher seu perfil ▾</span>
+        </summary>
         <div className="ef-fac-onboard-grid">
           <button
             type="button"
@@ -242,7 +267,7 @@ export function FactoryPlanner() {
             <small>3 frentes 24/7 + plantas CAD + códigos ASIA/Global + solução anti-apagão.</small>
           </button>
         </div>
-      </aside>
+      </details>
 
       {/* Navegação principal dos 3 modos */}
       <div className="ef-fac-modes" role="tablist" aria-label="Modos do planejador de fábricas">
@@ -410,26 +435,19 @@ export function FactoryPlanner() {
 
             <p className="ef-fac-prose">{renderRich(stagePlan.summary)}</p>
 
-            {/* Mapa de bases para este momento */}
-            <h4 className="ef-fac-subh">// 1.1 · Onde construir e o que cada base produz neste momento</h4>
-            <ul className="ef-fac-bases">
-              {stagePlan.bases.map((b, i) => (
-                <li key={`${i}-${b.base}-${b.role}`}>
-                  <div className="ef-fac-base-top">
-                    <b>{b.base}</b>
-                    <span className="ef-fac-region">{b.region}</span>
-                  </div>
-                  <p className="ef-fac-base-role">{b.role}</p>
-                  <p className="ef-fac-base-prod">
-                    <strong>Produz:</strong> {renderRich(b.produces)}
-                  </p>
-                  {b.note && <p className="ef-fac-base-note">{renderRich(b.note)}</p>}
-                </li>
-              ))}
-            </ul>
+            {/* Mapa de bases para este momento — dividido por Parte / Região da Fábrica */}
+            <h4 className="ef-fac-subh">// 1.1 · Divisão por Parte da Fábrica (Onde construir e o que cada setor produz)</h4>
+            <StageBasesByPart
+              bases={stagePlan.bases}
+              version={current.id}
+              onJumpToBlueprint={(areaId) => {
+                window.dispatchEvent(new CustomEvent('ef:select-bp', { detail: areaId }))
+                jumpToSection('ef-step2-blueprints')
+              }}
+            />
 
             {/* Passos práticos */}
-            <h4 className="ef-fac-subh">// 1.2 · Passo a passo na ordem certa (siga de 01 em diante)</h4>
+            <h4 className="ef-fac-subh">// 1.2 · Ordem de Construção Passo a Passo (siga de 01 em diante)</h4>
             <ol className="ef-steps">
               {stagePlan.steps.map((st, i) => (
                 <li key={`${i}-${st.title}`}>
@@ -444,46 +462,58 @@ export function FactoryPlanner() {
               ))}
             </ol>
 
-            {/* Checklist interativa + O que evitar */}
-            <div className="ef-fac-split">
-              <div className="ef-fac-box">
-                <div className="ef-fac-box-head">
-                  <b>
-                    // 1.3 · Checklist da fase ({doneChecks}/{stagePlan.checklist.length})
-                  </b>
-                  {doneChecks > 0 && (
-                    <button type="button" className="ef-fac-linkbtn" onClick={clearStageChecks}>
-                      Limpar
-                    </button>
-                  )}
+            {/* Checklist interativa + O que evitar (recolhível no celular para reduzir poluição visual) */}
+            <details
+              key={`chk-${isMobile}`}
+              className="ef-fac-mobfold"
+              open={!isMobile}
+            >
+              <summary className="ef-fac-mobfold-sum">
+                <span>
+                  // 1.3 &amp; 1.4 · Checklist da fase ({doneChecks}/{stagePlan.checklist.length}) + Erros comuns a evitar
+                </span>
+                <i>Expandir ▾</i>
+              </summary>
+              <div className="ef-fac-split">
+                <div className="ef-fac-box">
+                  <div className="ef-fac-box-head">
+                    <b>
+                      // 1.3 · Checklist da fase ({doneChecks}/{stagePlan.checklist.length})
+                    </b>
+                    {doneChecks > 0 && (
+                      <button type="button" className="ef-fac-linkbtn" onClick={clearStageChecks}>
+                        Limpar
+                      </button>
+                    )}
+                  </div>
+                  <ul className="ef-fac-checks">
+                    {stagePlan.checklist.map((item, i) => {
+                      const key = stageCheckKeys[i]
+                      const checked = Boolean(checks[key])
+                      return (
+                        <li key={key} className={checked ? 'is-done' : undefined}>
+                          <label>
+                            <input type="checkbox" checked={checked} onChange={() => toggleCheck(key)} />
+                            <span>{renderRich(item)}</span>
+                          </label>
+                        </li>
+                      )
+                    })}
+                  </ul>
                 </div>
-                <ul className="ef-fac-checks">
-                  {stagePlan.checklist.map((item, i) => {
-                    const key = stageCheckKeys[i]
-                    const checked = Boolean(checks[key])
-                    return (
-                      <li key={key} className={checked ? 'is-done' : undefined}>
-                        <label>
-                          <input type="checkbox" checked={checked} onChange={() => toggleCheck(key)} />
-                          <span>{renderRich(item)}</span>
-                        </label>
-                      </li>
-                    )
-                  })}
-                </ul>
-              </div>
 
-              <div className="ef-fac-box is-warn">
-                <div className="ef-fac-box-head">
-                  <b>// 1.4 · Erros comuns para evitar</b>
+                <div className="ef-fac-box is-warn">
+                  <div className="ef-fac-box-head">
+                    <b>// 1.4 · Erros comuns para evitar</b>
+                  </div>
+                  <ul className="ef-fac-avoid">
+                    {stagePlan.avoid.map((av, i) => (
+                      <li key={`${i}-${av}`}>{renderRich(av)}</li>
+                    ))}
+                  </ul>
                 </div>
-                <ul className="ef-fac-avoid">
-                  {stagePlan.avoid.map((av, i) => (
-                    <li key={`${i}-${av}`}>{renderRich(av)}</li>
-                  ))}
-                </ul>
               </div>
-            </div>
+            </details>
           </section>
 
           {/* PASSO 02: Planta Visual da Base (Vista Superior CAD) + Schematics / Códigos ASIA e NA/EU */}
@@ -501,38 +531,50 @@ export function FactoryPlanner() {
               <span className="ef-fac-step-pill">PASSO 03 / 04</span>
               <b>{prevVersion ? `Transição da v${prevVersion.id} para a v${current.id}: o que manter vs o que reformar` : `Resumo da fundação da v${current.id}`}</b>
             </div>
-            <div className="ef-compare" aria-label={`O que manter e o que mudar na versão ${current.id}`}>
-              <h3 className="ef-compare-title">
-                // Vai e volta · {prevVersion ? `Da v${prevVersion.id} para a v${current.id}` : `Fundação da v${current.id}`}
-              </h3>
-              <div className="ef-compare-grid">
-                <div className="ef-compare-col">
-                  <div className="ef-compare-head">
-                    <b>O que MANTER intacto</b>
-                    <span className="ef-compare-badge">Zero retrabalho</span>
+            <details
+              key={`keep-${isMobile}`}
+              className="ef-fac-mobfold"
+              open={!isMobile}
+            >
+              <summary className="ef-fac-mobfold-sum">
+                <span>
+                  // Ver lista do que MANTER ({current.keepFromPrevious.length}) vs o que REFORMAR ({current.rebuildOrAdjust.length})
+                </span>
+                <i>Expandir ▾</i>
+              </summary>
+              <div className="ef-compare" aria-label={`O que manter e o que mudar na versão ${current.id}`}>
+                <h3 className="ef-compare-title">
+                  // Vai e volta · {prevVersion ? `Da v${prevVersion.id} para a v${current.id}` : `Fundação da v${current.id}`}
+                </h3>
+                <div className="ef-compare-grid">
+                  <div className="ef-compare-col">
+                    <div className="ef-compare-head">
+                      <b>O que MANTER intacto</b>
+                      <span className="ef-compare-badge">Zero retrabalho</span>
+                    </div>
+                    <ul>
+                      {current.keepFromPrevious.map((k, i) => (
+                        <li key={`${i}-${k}`}>{renderRich(k)}</li>
+                      ))}
+                    </ul>
                   </div>
-                  <ul>
-                    {current.keepFromPrevious.map((k, i) => (
-                      <li key={`${i}-${k}`}>{renderRich(k)}</li>
-                    ))}
-                  </ul>
-                </div>
-                <div className="ef-compare-col is-alt">
-                  <div className="ef-compare-head">
-                    <b>O que ADICIONAR ou REFORMAR</b>
-                    <span className="ef-compare-badge">{current.rebuildLabel}</span>
+                  <div className="ef-compare-col is-alt">
+                    <div className="ef-compare-head">
+                      <b>O que ADICIONAR ou REFORMAR</b>
+                      <span className="ef-compare-badge">{current.rebuildLabel}</span>
+                    </div>
+                    <ul>
+                      {current.rebuildOrAdjust.map((r, i) => (
+                        <li key={`${i}-${r}`}>{renderRich(r)}</li>
+                      ))}
+                    </ul>
                   </div>
-                  <ul>
-                    {current.rebuildOrAdjust.map((r, i) => (
-                      <li key={`${i}-${r}`}>{renderRich(r)}</li>
-                    ))}
-                  </ul>
                 </div>
+                <p className="ef-compare-verdict">
+                  <span>// NOVIDADES DA v{current.id}:</span> {renderRich(current.newSystems.join(' · '))}
+                </p>
               </div>
-              <p className="ef-compare-verdict">
-                <span>// NOVIDADES DA v{current.id}:</span> {renderRich(current.newSystems.join(' · '))}
-              </p>
-            </div>
+            </details>
           </div>
 
           {/* Nota de evento vai-e-volta (1.2 e 1.5) */}
@@ -852,7 +894,7 @@ export function FactoryPlanner() {
             </ul>
           </div>
 
-          {/* As 3 frentes do Endgame */}
+          {/* As 3 frentes do Endgame — divididas por Parte da Fábrica */}
           <div id="ef-end-fronts" className="ef-fac-anchor">
             {ENDGAME_MASTER.fronts.map((front, fIdx) => (
               <section key={front.id} className="ef-fac-front" aria-labelledby={`ef-front-${front.id}`}>
@@ -869,21 +911,14 @@ export function FactoryPlanner() {
                     </li>
                   ))}
                 </ul>
-                <ul className="ef-fac-bases">
-                  {front.bases.map((b, i) => (
-                    <li key={`${i}-${b.base}-${b.role}`}>
-                      <div className="ef-fac-base-top">
-                        <b>{b.base}</b>
-                        <span className="ef-fac-region">{b.region}</span>
-                      </div>
-                      <p className="ef-fac-base-role">{b.role}</p>
-                      <p className="ef-fac-base-prod">
-                        <strong>Produz:</strong> {renderRich(b.produces)}
-                      </p>
-                      {b.note && <p className="ef-fac-base-note">{renderRich(b.note)}</p>}
-                    </li>
-                  ))}
-                </ul>
+                <StageBasesByPart
+                  bases={front.bases}
+                  version="1.6"
+                  onJumpToBlueprint={(areaId) => {
+                    window.dispatchEvent(new CustomEvent('ef:select-bp', { detail: areaId }))
+                    jumpToSection('ef-end-blueprints')
+                  }}
+                />
               </section>
             ))}
           </div>
@@ -1009,6 +1044,123 @@ export function FactoryPlanner() {
   )
 }
 
+/* ------------------------------------------------------------------ Divisão das Bases por Parte / Setor da Fábrica */
+
+const PART_REGION_META: Record<
+  FactoryBaseSlot['region'],
+  { badge: string; title: string; subtitle: string }
+> = {
+  'Valley IV': {
+    badge: 'PARTE A · VALLEY IV',
+    title: 'Valley IV — Hub Principal & 3 Outposts',
+    subtitle: 'Energia HC Battery (18/min) + Buck Capsule [A] (18/min) + Metastorage Transfer para Wuling',
+  },
+  Wuling: {
+    badge: 'PARTE B · WULING',
+    title: 'Wuling — Core AIC, Sub-Bases Industriais & Tratamento de Água/Gás',
+    subtitle: 'SC Wuling Battery + 12 Forges of the Sky (Xiranite) + Gás (Inergen/Xiragen) + Pyrrolite Parts',
+  },
+  "Si's Painting": {
+    badge: "PARTE C · SI'S PAINTING (v1.6)",
+    title: "Si's Painting — Pousada Yuanyuan & Auto-Farmer Nv. 4 (24 Slots)",
+    subtitle: 'Faixa de Xiragen (cultivos refináveis alternados) + 18 canteiros de Sprinkler (ciclo de 8 h)',
+  },
+}
+
+function resolveBlueprintAreaIdForBase(baseName: string, region: FactoryBaseSlot['region'], version: FactoryVersionId): string {
+  const b = baseName.toLowerCase()
+  if (region === 'Valley IV') return 'v4-hub'
+  if (region === "Si's Painting" || b.includes('painting') || b.includes('jingyu') || b.includes('agricultural')) {
+    return version === '1.6' ? 'sp-yuanyuan-farm' : 'wl-city-core'
+  }
+  if (b.includes('marker') || b.includes('yinglung') || b.includes('test area') || b.includes('treatment')) {
+    if (version === '1.0' || version === '1.1') return 'wl-city-core'
+    if (version === '1.2' || version === '1.3') return 'wl-marker-stone'
+    return 'wl-marker-yinglung'
+  }
+  return 'wl-city-core'
+}
+
+function StageBasesByPart({
+  bases,
+  version,
+  onJumpToBlueprint,
+}: {
+  bases: FactoryBaseSlot[]
+  version: FactoryVersionId
+  onJumpToBlueprint?: (areaId: string) => void
+}) {
+  const availableBlueprints = useMemo(() => getVisualBlueprintsForVersion(version), [version])
+  const groups = useMemo(() => {
+    const order: FactoryBaseSlot['region'][] = ['Valley IV', 'Wuling', "Si's Painting"]
+    return order
+      .map((reg) => ({
+        region: reg,
+        meta: PART_REGION_META[reg],
+        items: bases.filter((b) => b.region === reg),
+      }))
+      .filter((g) => g.items.length > 0)
+  }, [bases])
+
+  return (
+    <div className="ef-part-groups">
+      {groups.map((grp) => (
+        <div key={grp.region} className="ef-part-group">
+          <div className="ef-part-group-head">
+            <div>
+              <span className="ef-part-group-badge">{grp.meta.badge}</span>
+              <b>{grp.meta.title}</b>
+              <small>{grp.meta.subtitle}</small>
+            </div>
+            <span className="ef-part-group-count">
+              {grp.items.length} {grp.items.length === 1 ? 'setor' : 'setores'}
+            </span>
+          </div>
+          <ul className="ef-fac-bases">
+            {grp.items.map((b, i) => {
+              const targetBpId = resolveBlueprintAreaIdForBase(b.base, b.region, version)
+              const hasBp = availableBlueprints.some((bp) => bp.areaId === targetBpId)
+              return (
+                <li key={`${i}-${b.base}-${b.role}`} className="ef-part-card">
+                  <div className="ef-fac-base-top">
+                    <span className="ef-part-card-num">SETOR {pad(i + 1)}</span>
+                    <b>{b.base}</b>
+                    <span className="ef-fac-region">{b.region}</span>
+                  </div>
+                  <div className="ef-part-card-grid">
+                    <div className="ef-part-card-cell">
+                      <span className="ef-part-cell-lbl">// FUNÇÃO DESTA PARTE</span>
+                      <p className="ef-fac-base-role">{b.role}</p>
+                    </div>
+                    <div className="ef-part-card-cell">
+                      <span className="ef-part-cell-lbl">// O QUE PRODUZ</span>
+                      <p className="ef-fac-base-prod">{renderRich(b.produces)}</p>
+                    </div>
+                  </div>
+                  {(b.note || (hasBp && onJumpToBlueprint)) && (
+                    <div className="ef-part-card-foot">
+                      {b.note ? <p className="ef-fac-base-note">{renderRich(b.note)}</p> : <span />}
+                      {hasBp && onJumpToBlueprint && (
+                        <button
+                          type="button"
+                          className="ef-part-bpbtn"
+                          onClick={() => onJumpToBlueprint(targetBpId)}
+                        >
+                          Ver Planta CAD &amp; Códigos →
+                        </button>
+                      )}
+                    </div>
+                  )}
+                </li>
+              )
+            })}
+          </ul>
+        </div>
+      ))}
+    </div>
+  )
+}
+
 /* ------------------------------------------------------------------ Planta Visual da Base (Vista Superior CAD) + Códigos */
 
 type ServerRegionFilter = 'both' | 'naEu' | 'asia'
@@ -1022,10 +1174,17 @@ function VisualBlueprintGallery({
   title: string
   stepBadge?: string
 }) {
+  const isMobile = useIsMobile(760)
   const blueprints = useMemo(() => getVisualBlueprintsForVersion(version), [version])
   const [selectedId, setSelectedId] = useState<string>(() => blueprints[1]?.areaId ?? blueprints[0]?.areaId ?? 'v4-hub')
-  const [serverFilter, setServerFilter] = useState<ServerRegionFilter>('both')
+  const [serverFilter, setServerFilter] = useState<ServerRegionFilter>(() =>
+    typeof window !== 'undefined' && window.innerWidth <= 760 ? 'naEu' : 'both',
+  )
   const [copiedCode, setCopiedCode] = useState<string | null>(null)
+
+  useEffect(() => {
+    setServerFilter(isMobile ? 'naEu' : 'both')
+  }, [isMobile])
 
   useEffect(() => {
     if (!blueprints.some((b) => b.areaId === selectedId)) {
@@ -1033,7 +1192,19 @@ function VisualBlueprintGallery({
     }
   }, [blueprints, selectedId])
 
+  useEffect(() => {
+    const handler = (ev: Event) => {
+      const targetId = (ev as CustomEvent<string>).detail
+      if (targetId && blueprints.some((b) => b.areaId === targetId)) {
+        setSelectedId(targetId)
+      }
+    }
+    window.addEventListener('ef:select-bp', handler)
+    return () => window.removeEventListener('ef:select-bp', handler)
+  }, [blueprints])
+
   const activeBp = blueprints.find((b) => b.areaId === selectedId) ?? blueprints[0]
+  const activeIdx = blueprints.findIndex((b) => b.areaId === activeBp?.areaId)
   if (!activeBp) return null
 
   const copyBlueprint = (code: string) => {
@@ -1055,40 +1226,53 @@ function VisualBlueprintGallery({
       <div className="ef-bpgal-head">
         <div>
           <p className="ef-fac-kicker">
-            // {stepBadge ? `${stepBadge} · ` : ''}PLANTA VISUAL EM VISTA SUPERIOR (CAD) + CÓDIGOS VERIFICADOS
+            // {stepBadge ? `${stepBadge} · ` : ''}DIVISÃO POR PARTE DA FÁBRICA · PLANTA CAD 12×8 &amp; CÓDIGOS
           </p>
           <h3>{title}</h3>
         </div>
         <span className="ef-bpgal-tag">F1 → Shared Blueprints → Import</span>
       </div>
 
-      {/* Mini-tutorial em 3 passos de como importar e colar blueprints sem errar */}
-      <ol className="ef-bp-howto" aria-label="Como importar e colar uma blueprint no jogo">
-        <li>
-          <span>01 · CÂMERA</span>
-          <p>
-            Entre na base em <strong>Vista Superior (Top-Down)</strong> e gire a câmera exatamente para a referência abaixo (ex.: <em>Rio à direita</em> ou{' '}
-            <em>Água embaixo</em>).
-          </p>
-        </li>
-        <li>
-          <span>02 · IMPORTAR</span>
-          <p>
-            Aperte <code className="ef-code">F1</code> → <strong>Shared Blueprints</strong> → <strong>Import</strong> e cole o código do seu servidor (
-            <strong>NA/EU Global</strong> ou <strong>ASIA</strong>).
-          </p>
-        </li>
-        <li>
-          <span>03 · CONECTAR</span>
-          <p>
-            Alinhe o módulo ao <strong>Depot Bus / PAC</strong> como mostrado na grade 12×8, ligue as bombas de água/dutos externos e ative{' '}
-            <strong>Multi-Clog Auto-Fix</strong>.
-          </p>
-        </li>
-      </ol>
+      {/* Mini-tutorial em 3 passos de como importar e colar blueprints sem errar (recolhível no celular) */}
+      <details
+        key={`howto-${isMobile}`}
+        className="ef-bp-howto-wrap"
+        open={!isMobile}
+      >
+        <summary className="ef-bp-howto-sum">
+          <span>// Como importar códigos de Blueprint em 3 passos (Câmera → F1 → Conectar)</span>
+          <i>Ver passos ▾</i>
+        </summary>
+        <ol className="ef-bp-howto" aria-label="Como importar e colar uma blueprint no jogo">
+          <li>
+            <b>01 · CÂMERA</b>
+            <span>
+              Entre na base em <strong>Vista Superior (Top-Down)</strong> e gire a câmera exatamente para a referência abaixo (ex.: <em>Rio à direita</em> ou{' '}
+              <em>Água embaixo</em>).
+            </span>
+          </li>
+          <li>
+            <b>02 · IMPORTAR</b>
+            <span>
+              Aperte <code className="ef-code">F1</code> → <strong>Shared Blueprints</strong> → <strong>Import</strong> e cole o código do seu servidor (
+              <strong>NA/EU Global</strong> ou <strong>ASIA</strong>).
+            </span>
+          </li>
+          <li>
+            <b>03 · CONECTAR</b>
+            <span>
+              Alinhe o módulo ao <strong>Depot Bus / PAC</strong> como mostrado na grade 12×8, ligue as bombas de água/dutos externos e ative{' '}
+              <strong>Multi-Clog Auto-Fix</strong>.
+            </span>
+          </li>
+        </ol>
+      </details>
 
-      {/* Seletor de base para visualizar a planta */}
-      <div className="ef-bpgal-tabs" role="tablist" aria-label="Escolher área para ver a planta em vista superior">
+      {/* Seletor de Parte da Fábrica para visualizar a planta */}
+      <div className="ef-bpgal-partlabel">
+        <span>// ESCOLHA QUAL PARTE DA FÁBRICA DESEJA MONTAR AGORA ({activeIdx + 1} de {blueprints.length}):</span>
+      </div>
+      <div className="ef-bpgal-tabs" role="tablist" aria-label="Escolher parte da fábrica para ver a planta em vista superior">
         {blueprints.map((bp, i) => (
           <button
             key={bp.areaId}
@@ -1098,7 +1282,7 @@ function VisualBlueprintGallery({
             className={bp.areaId === activeBp.areaId ? 'is-active' : undefined}
             onClick={() => setSelectedId(bp.areaId)}
           >
-            <span className="ef-bpgal-tab-n">{pad(i + 1)}</span>
+            <span className="ef-bpgal-tab-n">PARTE {pad(i + 1)}</span>
             <span>
               <b>{bp.regionLabel}</b>
               <small>{bp.areaName.replace(/^[^—]+—\s*/, '')}</small>
@@ -1109,6 +1293,8 @@ function VisualBlueprintGallery({
 
       <VisualBlueprintBoard
         bp={activeBp}
+        partIndex={activeIdx + 1}
+        totalParts={blueprints.length}
         serverFilter={serverFilter}
         onServerFilter={setServerFilter}
         copiedCode={copiedCode}
@@ -1120,12 +1306,16 @@ function VisualBlueprintGallery({
 
 function VisualBlueprintBoard({
   bp,
+  partIndex,
+  totalParts,
   serverFilter,
   onServerFilter,
   copiedCode,
   onCopy,
 }: {
   bp: AreaVisualBlueprint
+  partIndex: number
+  totalParts: number
   serverFilter: ServerRegionFilter
   onServerFilter: (s: ServerRegionFilter) => void
   copiedCode: string | null
@@ -1142,33 +1332,52 @@ function VisualBlueprintBoard({
 
   return (
     <div className="ef-bpboard">
-      <div className="ef-bpboard-meta">
+      {/* Cabeçalho da Parte Selecionada */}
+      <div className="ef-bpboard-parthead">
         <div>
-          <span className="ef-bpboard-cam">// 1º GIRE A CÂMERA ASSIM:</span>
+          <span className="ef-bpboard-partpill">
+            PARTE {pad(partIndex)} / {pad(totalParts)} · {bp.regionLabel.toUpperCase()}
+          </span>
+          <h4>{bp.areaName}</h4>
+        </div>
+        <div className="ef-bpboard-partstats">
+          <span>{bp.blocks.length} setores na grade</span>
+          {bp.codes && bp.codes.length > 0 && <span>{bp.codes.length} códigos EFO01</span>}
+        </div>
+      </div>
+
+      {/* SUB-SEÇÃO A: Orientação de Câmera & Regra de Ouro */}
+      <div className="ef-bpboard-meta">
+        <div className="ef-bpboard-subtag">// A · ORIENTAÇÃO DE CÂMERA &amp; REGRA DE ENCAIXE DESTA PARTE</div>
+        <div>
+          <span className="ef-bpboard-cam">1º GIRE A CÂMERA ASSIM:</span>
           <strong>{bp.cameraRule}</strong>
         </div>
         <p className="ef-bpboard-notice">
-          <strong>// REGRA DE OURO DESTA PLANTA:</strong> {bp.gridNotice}
+          <strong>REGRA DE OURO:</strong> {bp.gridNotice}
         </p>
       </div>
 
-      {/* Quadro esquemático em Vista Superior (Norte / Oeste / Grade 12x8 / Leste / Sul) */}
+      {/* SUB-SEÇÃO B: Quadro esquemático em Vista Superior (Norte / Oeste / Grade 12x8 / Leste / Sul) */}
       <div className="ef-bpframe" role="img" aria-label={`Planta em vista superior de ${bp.areaName}`}>
+        <div className="ef-bpframe-subtag">
+          <span>// B · MAPA DE SETORES NA GRADE 12×8 ({bp.blocks.length} BLOCOS INTERNOS + 4 BORDAS)</span>
+        </div>
         {north && (
           <div className={`ef-bpedge is-north is-${north.tone}`}>
-            <span>▲ TOPO / NORTE ·</span> {north.label}
+            <span>▲ BORDA NORTE (TOPO) ·</span> {north.label}
           </div>
         )}
 
         <div className="ef-bpmid">
           {west && (
             <div className={`ef-bpedge is-side is-west is-${west.tone}`}>
-              <span>◀ ESQUERDA ·</span> {west.label}
+              <span>◀ BORDA OESTE (ESQUERDA) ·</span> {west.label}
             </div>
           )}
 
           <div className="ef-bpgrid">
-            {bp.blocks.map((blk) => (
+            {bp.blocks.map((blk, idx) => (
               <div
                 key={blk.code}
                 className={`ef-bpblock is-${blk.tone}`}
@@ -1178,7 +1387,9 @@ function VisualBlueprintBoard({
                 }}
               >
                 <div className="ef-bpblock-top">
-                  <span className="ef-bpblock-code">{blk.code}</span>
+                  <span className="ef-bpblock-code">
+                    #{pad(idx + 1)} · {blk.code}
+                  </span>
                   {blk.out && <span className="ef-bpblock-out">{blk.out}</span>}
                 </div>
                 <b className="ef-bpblock-name">{blk.name}</b>
@@ -1189,32 +1400,32 @@ function VisualBlueprintBoard({
 
           {east && (
             <div className={`ef-bpedge is-side is-east is-${east.tone}`}>
-              <span>▶ DIREITA ·</span> {east.label}
+              <span>▶ BORDA LESTE (DIREITA) ·</span> {east.label}
             </div>
           )}
         </div>
 
         {south && (
           <div className={`ef-bpedge is-south is-${south.tone}`}>
-            <span>▼ BASE / SUL ·</span> {south.label}
+            <span>▼ BORDA SUL (BASE) ·</span> {south.label}
           </div>
         )}
       </div>
 
-      {/* Tabela de códigos de Blueprint prontos para copiar (ASIA e NA/EU) */}
+      {/* SUB-SEÇÃO C: Tabela de códigos de Blueprint prontos para copiar (ASIA e NA/EU) */}
       {bp.codes && bp.codes.length > 0 && (
         <div className="ef-bpcodes">
           <div className="ef-bpcodes-head">
             <div>
-              <b>// Códigos de Blueprint Verificados para esta Base ({bp.codes.length} módulos)</b>
-              <span>Clique no código para copiar · Filtre pelo seu servidor para não importar o código da região errada:</span>
+              <b>// C · CÓDIGOS DE BLUEPRINT DESTA PARTE ({bp.codes.length} MÓDULOS)</b>
+              <span>Toque no código correspondente a cada bloco da planta acima para copiar:</span>
             </div>
             <div className="ef-bpserver-switch" role="group" aria-label="Filtrar códigos por servidor">
               {(
                 [
-                  ['both', 'Ambos (ASIA + NA/EU)'],
-                  ['naEu', 'Só NA / EU (Global)'],
-                  ['asia', 'Só ASIA'],
+                  ['naEu', 'NA / EU (Global)'],
+                  ['asia', 'ASIA'],
+                  ['both', 'Ambos'],
                 ] as const
               ).map(([id, label]) => (
                 <button
@@ -1233,17 +1444,19 @@ function VisualBlueprintBoard({
             <table className="ef-table ef-bpcodes-tbl">
               <thead>
                 <tr>
-                  <th scope="col">Posição na Grade</th>
-                  <th scope="col">Módulo / O que faz</th>
+                  <th scope="col">Setor na Planta</th>
+                  <th scope="col">Módulo / Função na Parte</th>
                   {showAsia && <th scope="col">Código Servidor ASIA</th>}
                   {showNaEu && <th scope="col">Código Servidor NA / EU (Global)</th>}
                 </tr>
               </thead>
               <tbody>
-                {bp.codes.map((c) => (
+                {bp.codes.map((c, idx) => (
                   <tr key={`${c.slot}-${c.asia}`}>
                     <th scope="row">
-                      <span className="ef-bpslot-pill">{c.slot}</span>
+                      <span className="ef-bpslot-pill">
+                        #{pad(idx + 1)} · {c.slot}
+                      </span>
                     </th>
                     <td>
                       <strong>{c.module}</strong>
@@ -1289,6 +1502,7 @@ function VisualBlueprintBoard({
 /* ------------------------------------------------------------------ Validação Comparativa de Schematics da Comunidade */
 
 function CommunitySchematicsValidation({ stepBadge }: { stepBadge?: string }) {
+  const isMobile = useIsMobile(760)
   return (
     <section className="ef-fac-front ef-schemval" aria-labelledby="ef-schemval-title">
       <p className="ef-fac-kicker">
@@ -1318,24 +1532,34 @@ function CommunitySchematicsValidation({ stepBadge }: { stepBadge?: string }) {
               <p>{renderRich(item.whyWinnerIsBetter)}</p>
             </div>
 
-            <ul className="ef-schemval-alts">
-              {item.alternatives.map((alt) => (
-                <li key={alt.name} className={`is-${alt.verdict}`}>
-                  <div className="ef-schemval-alt-head">
-                    <b>{alt.name}</b>
-                    <span className={`ef-schemval-pill is-${alt.verdict}`}>
-                      {alt.verdict === 'recomendado' ? '★ Recomendado' : alt.verdict === 'alternativa' ? 'Alternativa Viável' : '✕ Evitar no Endgame'}
-                    </span>
-                  </div>
-                  <p>
-                    <strong>Vantagem:</strong> {alt.pros}
-                  </p>
-                  <p>
-                    <strong>Ponto de atenção:</strong> {alt.cons}
-                  </p>
-                </li>
-              ))}
-            </ul>
+            <details
+              key={`alt-${item.id}-${isMobile}`}
+              className="ef-schemval-details"
+              open={!isMobile}
+            >
+              <summary className="ef-schemval-sum">
+                <span>Comparar {item.alternatives.length} alternativas testadas (Recomendado vs Alternativa vs Evitar)</span>
+                <i>Expandir ▾</i>
+              </summary>
+              <ul className="ef-schemval-alts">
+                {item.alternatives.map((alt) => (
+                  <li key={alt.name} className={`is-${alt.verdict}`}>
+                    <div className="ef-schemval-alt-head">
+                      <b>{alt.name}</b>
+                      <span className={`ef-schemval-pill is-${alt.verdict}`}>
+                        {alt.verdict === 'recomendado' ? '★ Recomendado' : alt.verdict === 'alternativa' ? 'Alternativa Viável' : '✕ Evitar no Endgame'}
+                      </span>
+                    </div>
+                    <p>
+                      <strong>Vantagem:</strong> {alt.pros}
+                    </p>
+                    <p>
+                      <strong>Ponto de atenção:</strong> {alt.cons}
+                    </p>
+                  </li>
+                ))}
+              </ul>
+            </details>
           </article>
         ))}
       </div>
@@ -1356,8 +1580,15 @@ function MapBeforeAfterBoard({
   title: string
   stepBadge?: string
 }) {
+  const isMobile = useIsMobile(760)
   const [regionFilter, setRegionFilter] = useState<'all' | MapRegionId>('all')
-  const [onlyChanged, setOnlyChanged] = useState(false)
+  const [onlyChanged, setOnlyChanged] = useState<boolean>(() =>
+    typeof window !== 'undefined' && window.innerWidth <= 760,
+  )
+
+  useEffect(() => {
+    setOnlyChanged(isMobile)
+  }, [isMobile])
 
   const diffs = useMemo(() => diffMapAreas(fromVersion, toVersion), [fromVersion, toVersion])
 

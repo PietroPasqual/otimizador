@@ -5238,19 +5238,35 @@ body[data-game='endfield']::after {
   align-items: center;
   justify-content: space-between;
   gap: 8px 16px;
+  cursor: pointer;
+  list-style: none;
+}
+
+.ef-fac-onboard-head::-webkit-details-marker {
+  display: none;
+}
+
+.ef-fac-onboard[open] .ef-fac-onboard-head {
   padding-bottom: 10px;
   border-bottom: 1px dashed var(--ef-line-2);
 }
 
 .ef-fac-onboard-head strong {
-  font-size: 16px;
+  font-size: 15px;
   font-weight: 800;
   color: var(--ef-ink);
 }
 
-.ef-fac-onboard-head span {
-  font-size: 13px;
-  color: var(--ef-muted);
+.ef-fac-onboard-hint {
+  font: 700 11px/1.2 var(--ef-mono);
+  color: var(--ef-ink-3);
+  background: var(--ef-paper);
+  border: 1px solid var(--ef-line-2);
+  padding: 3px 8px;
+}
+
+.ef-fac-onboard[open] .ef-fac-onboard-hint {
+  display: none;
 }
 
 .ef-fac-onboard-grid {
@@ -5397,14 +5413,26 @@ body[data-game='endfield']::after {
   white-space: nowrap;
 }
 
-.ef-fac-step-banner strong {
+.ef-fac-step-banner strong,
+.ef-fac-step-banner b {
   font-size: 15px;
   font-weight: 800;
   color: var(--ef-ink);
   line-height: 1.3;
 }
 
+/* Collapsible wrappers for mobile progressive disclosure */
+.ef-fac-mobfold > .ef-fac-mobfold-sum,
+.ef-bp-howto-wrap > .ef-bp-howto-sum,
+.ef-schemval-details > .ef-schemval-sum {
+  display: none;
+}
+
 /* 3-Step Import How-To inside Blueprint Gallery */
+.ef-bp-howto-wrap {
+  margin-top: 12px;
+}
+
 .ef-bp-howto {
   list-style: none;
   margin: 0;
@@ -5473,5 +5501,556 @@ body[data-game='endfield']::after {
 @media (max-width: 900px) {
   .ef-fac-anchor {
     scroll-margin-top: 124px;
+  }
+}
+
+/* =========================================================
+   MOBILE INFORMATION DENSITY & PROGRESSIVE DISCLOSURE (<= 760px)
+   ========================================================= */
+@media (max-width: 760px) {
+  /* Hide decorative scene banner on mobile to get straight to the interactive controls */
+  .ef-fac-scene {
+    display: none;
+  }
+
+  .ef-fac .ef-lead {
+    font-size: 13.5px;
+    line-height: 1.45;
+  }
+
+  /* Compact onboarding drawer */
+  .ef-fac-onboard {
+    padding: 11px 13px;
+  }
+
+  .ef-fac-onboard-head strong {
+    font-size: 13px;
+  }
+
+  .ef-fac-onboard-card {
+    padding: 10px 12px;
+    gap: 4px;
+  }
+
+  .ef-fac-onboard-card small {
+    display: none;
+  }
+
+  /* Compact 3-mode switcher: hide long subtitles on mobile */
+  .ef-fac-mode {
+    padding: 10px 12px;
+  }
+
+  .ef-fac-mode small {
+    display: none;
+  }
+
+  /* Single-line horizontally scrollable Roteiro Jumpbar */
+  .ef-fac-jumpbar {
+    flex-wrap: nowrap;
+    overflow-x: auto;
+    padding: 8px 10px;
+    scrollbar-width: none;
+  }
+
+  .ef-fac-jumpbar::-webkit-scrollbar {
+    display: none;
+  }
+
+  .ef-fac-jumpbar-label {
+    display: none;
+  }
+
+  .ef-fac-jumpbar button {
+    white-space: nowrap;
+    flex: 0 0 auto;
+    padding: 5px 9px;
+    font-size: 11.5px;
+  }
+
+  /* 2x2 compact KPI metrics grid instead of 4 tall stacked cards */
+  .ef-fac-hero .ef-highlights {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 8px;
+  }
+
+  .ef-fac-hero .ef-highlights li {
+    padding: 9px 10px;
+  }
+
+  .ef-fac-hero .ef-highlights li b {
+    font-size: 15px;
+  }
+
+  .ef-fac-hero .ef-highlights li small {
+    display: none;
+  }
+
+  /* Horizontal 3-column Stage selector on mobile */
+  .ef-fac-stages {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 6px;
+  }
+
+  .ef-fac-stage {
+    padding: 8px 9px;
+  }
+
+  .ef-fac-stage span {
+    font-size: 9.5px;
+  }
+
+  .ef-fac-stage b {
+    font-size: 12px;
+    line-height: 1.2;
+  }
+
+  /* Progressive disclosure accordions on mobile */
+  .ef-fac-mobfold,
+  .ef-bp-howto-wrap,
+  .ef-schemval-details {
+    border: 1.5px solid var(--ef-ink);
+    background: var(--ef-paper-2);
+  }
+
+  .ef-fac-mobfold > .ef-fac-mobfold-sum,
+  .ef-bp-howto-wrap > .ef-bp-howto-sum,
+  .ef-schemval-details > .ef-schemval-sum {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    padding: 10px 12px;
+    cursor: pointer;
+    list-style: none;
+    font: 800 12px/1.3 var(--ef-mono);
+    color: var(--ef-ink);
+    background: var(--ef-paper-3);
+  }
+
+  .ef-fac-mobfold > .ef-fac-mobfold-sum::-webkit-details-marker,
+  .ef-bp-howto-wrap > .ef-bp-howto-sum::-webkit-details-marker,
+  .ef-schemval-details > .ef-schemval-sum::-webkit-details-marker {
+    display: none;
+  }
+
+  .ef-fac-mobfold > .ef-fac-mobfold-sum i,
+  .ef-bp-howto-wrap > .ef-bp-howto-sum i,
+  .ef-schemval-details > .ef-schemval-sum i {
+    font-style: normal;
+    padding: 2px 7px;
+    background: var(--ef-yellow);
+    border: 1px solid var(--ef-ink);
+    font: 800 10.5px/1.2 var(--ef-mono);
+    white-space: nowrap;
+  }
+
+  .ef-fac-mobfold[open] > .ef-fac-mobfold-sum,
+  .ef-bp-howto-wrap[open] > .ef-bp-howto-sum,
+  .ef-schemval-details[open] > .ef-schemval-sum {
+    border-bottom: 1px solid var(--ef-ink);
+  }
+
+  .ef-fac-mobfold .ef-fac-split {
+    margin-top: 0;
+    padding: 10px;
+  }
+
+  .ef-bp-howto {
+    padding: 10px;
+  }
+
+  /* Horizontal scrollable Blueprint base selector tabs on mobile */
+  .ef-bpgal-tabs {
+    display: flex;
+    overflow-x: auto;
+    gap: 8px;
+    padding-bottom: 4px;
+    scrollbar-width: none;
+  }
+
+  .ef-bpgal-tabs::-webkit-scrollbar {
+    display: none;
+  }
+
+  .ef-bpgal-tabs button {
+    flex: 0 0 215px;
+    padding: 8px 10px;
+  }
+
+  .ef-bpgal-tabs button small {
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  /* Compact 2-column visual CAD grid on mobile instead of tall single column */
+  .ef-bpframe {
+    padding: 10px;
+    gap: 6px;
+  }
+
+  .ef-bpedge {
+    padding: 5px 8px;
+    font-size: 10.5px;
+  }
+
+  .ef-bpgrid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    grid-template-rows: auto;
+    gap: 6px;
+    padding: 8px;
+  }
+
+  .ef-bpblock {
+    grid-column: auto !important;
+    grid-row: auto !important;
+    padding: 8px 9px;
+    gap: 4px;
+  }
+
+  .ef-bpblock:first-child:nth-last-child(odd) {
+    grid-column: 1 / -1 !important;
+  }
+
+  .ef-bpblock-name {
+    font-size: 12px;
+  }
+
+  .ef-bpblock-desc {
+    font-size: 11px;
+    line-height: 1.32;
+    display: -webkit-box;
+    -webkit-line-clamp: 3;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+  }
+
+  /* Card-based Blueprint Codes on mobile (zero horizontal table scroll) */
+  .ef-bpcodes {
+    padding: 12px;
+  }
+
+  .ef-bpcodes-tbl,
+  .ef-bpcodes-tbl tbody,
+  .ef-bpcodes-tbl tr,
+  .ef-bpcodes-tbl th,
+  .ef-bpcodes-tbl td {
+    display: block;
+    width: 100%;
+  }
+
+  .ef-bpcodes-tbl thead {
+    display: none;
+  }
+
+  .ef-bpcodes-tbl tbody {
+    display: grid;
+    gap: 8px;
+  }
+
+  .ef-bpcodes-tbl tr {
+    border: 1px solid var(--ef-ink);
+    background: var(--ef-paper-2);
+    padding: 9px 10px;
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+  }
+
+  .ef-bpcodes-tbl th,
+  .ef-bpcodes-tbl td {
+    padding: 0;
+    border: 0;
+  }
+
+  .ef-bpcode-btn {
+    min-width: 0;
+    padding: 7px 10px;
+  }
+
+  /* Compact Before & After Map cards on mobile */
+  .ef-mapdiff-side {
+    padding: 10px 12px;
+  }
+
+  .ef-mapdiff-side p {
+    font-size: 12.5px;
+    line-height: 1.42;
+  }
+
+  .ef-mapdiff-action {
+    padding: 8px 12px;
+    font-size: 12.5px;
+  }
+}
+
+/* =========================================================
+   FACTORY PART DIVISION & SECTOR SUB-SECTIONS
+   ========================================================= */
+.ef-part-groups {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  margin-top: 10px;
+}
+
+.ef-part-group {
+  border: 2px solid var(--ef-ink);
+  background: var(--ef-paper);
+}
+
+.ef-part-group-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px 16px;
+  padding: 12px 16px;
+  background:
+    repeating-linear-gradient(0deg, transparent 0 3px, rgb(255 255 255 / 0.025) 3px 4px),
+    var(--ef-ink);
+  color: #f4f4ee;
+  border-bottom: 2px solid var(--ef-ink);
+}
+
+.ef-part-group-head > div {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+}
+
+.ef-part-group-badge {
+  align-self: flex-start;
+  padding: 2px 8px;
+  background: var(--ef-yellow);
+  color: var(--ef-ink);
+  font: 800 10.5px/1.2 var(--ef-mono);
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+
+.ef-part-group-head b {
+  font-size: 16px;
+  font-weight: 800;
+  color: #f4f4ee;
+  line-height: 1.25;
+}
+
+.ef-part-group-head small {
+  font-size: 12.5px;
+  color: #c9c9c1;
+  line-height: 1.35;
+}
+
+.ef-part-group-count {
+  padding: 4px 10px;
+  background: #272724;
+  border: 1px solid #575750;
+  font: 800 11px/1.2 var(--ef-mono);
+  text-transform: uppercase;
+  color: var(--ef-yellow);
+  white-space: nowrap;
+}
+
+.ef-part-group > .ef-fac-bases {
+  margin: 0;
+  padding: 14px;
+  background: var(--ef-paper-2);
+}
+
+.ef-part-card {
+  background: var(--ef-paper) !important;
+  border: 1.5px solid var(--ef-ink) !important;
+  border-left: 5px solid var(--ef-ink) !important;
+  padding: 12px 14px !important;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.ef-part-card-num {
+  padding: 2px 7px;
+  background: var(--ef-yellow);
+  border: 1px solid var(--ef-ink);
+  font: 800 10.5px/1.2 var(--ef-mono);
+  letter-spacing: 0.05em;
+  color: var(--ef-ink);
+  white-space: nowrap;
+}
+
+.ef-part-card-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+  gap: 10px;
+}
+
+.ef-part-card-cell {
+  background: var(--ef-paper-2);
+  border: 1px solid var(--ef-line-2);
+  padding: 8px 10px;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.ef-part-cell-lbl {
+  font: 800 10px/1.2 var(--ef-mono);
+  letter-spacing: 0.06em;
+  color: var(--ef-ink-3);
+  text-transform: uppercase;
+}
+
+.ef-part-card-cell .ef-fac-base-role,
+.ef-part-card-cell .ef-fac-base-prod {
+  margin: 0;
+  font-size: 13px;
+  line-height: 1.44;
+}
+
+.ef-part-card-foot {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px 12px;
+  padding-top: 8px;
+  border-top: 1px dashed var(--ef-line-2);
+}
+
+.ef-part-card-foot .ef-fac-base-note {
+  margin: 0;
+  flex: 1 1 240px;
+}
+
+.ef-part-bpbtn {
+  appearance: none;
+  background: var(--ef-ink);
+  color: var(--ef-yellow);
+  border: 1.5px solid var(--ef-ink);
+  padding: 6px 11px;
+  font: 800 11.5px/1.2 var(--ef-mono);
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  cursor: pointer;
+  white-space: nowrap;
+  transition: background 0.12s ease, color 0.12s ease;
+}
+
+.ef-part-bpbtn:hover {
+  background: var(--ef-yellow);
+  color: var(--ef-ink);
+}
+
+/* Blueprint Gallery Part Selector & Sub-Sections (A / B / C) */
+.ef-bpgal-partlabel {
+  margin-top: 14px;
+  font: 800 11.5px/1.3 var(--ef-mono);
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--ef-ink-2);
+}
+
+.ef-bpboard-parthead {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px 16px;
+  padding: 12px 16px;
+  background: var(--ef-ink);
+  color: #f4f4ee;
+  border-bottom: 2px solid var(--ef-yellow);
+}
+
+.ef-bpboard-parthead > div:first-child {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 12px;
+}
+
+.ef-bpboard-partpill {
+  padding: 3px 8px;
+  background: var(--ef-yellow);
+  color: var(--ef-ink);
+  font: 800 11px/1.2 var(--ef-mono);
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+}
+
+.ef-bpboard-parthead h4 {
+  margin: 0;
+  font-size: 16px;
+  font-weight: 800;
+  color: #f4f4ee;
+}
+
+.ef-bpboard-partstats {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.ef-bpboard-partstats span {
+  padding: 3px 8px;
+  background: #272724;
+  border: 1px solid #575750;
+  font: 700 11px/1.2 var(--ef-mono);
+  color: #e4e4dc;
+}
+
+.ef-bpboard-subtag {
+  font: 800 11px/1.2 var(--ef-mono);
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--ef-ink-3);
+  padding-bottom: 4px;
+  border-bottom: 1px dashed var(--ef-line-2);
+}
+
+.ef-bpframe-subtag {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 4px 8px;
+  background: rgba(255, 242, 0, 0.12);
+  border-left: 4px solid var(--ef-yellow);
+  font: 800 11px/1.2 var(--ef-mono);
+  letter-spacing: 0.06em;
+  color: var(--ef-yellow);
+  text-transform: uppercase;
+}
+
+@media (max-width: 760px) {
+  .ef-part-group-head {
+    padding: 10px 12px;
+  }
+
+  .ef-part-group-head small {
+    display: none;
+  }
+
+  .ef-part-group > .ef-fac-bases {
+    padding: 10px;
+  }
+
+  .ef-part-card-grid {
+    grid-template-columns: 1fr;
+    gap: 6px;
+  }
+
+  .ef-part-bpbtn {
+    width: 100%;
+    text-align: center;
+  }
+
+  .ef-bpboard-parthead {
+    padding: 10px 12px;
+  }
+
+  .ef-bpboard-parthead h4 {
+    font-size: 14px;
   }
 }
