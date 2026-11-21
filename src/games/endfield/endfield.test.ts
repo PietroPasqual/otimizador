@@ -66,7 +66,7 @@ describe('dados de Endfield', () => {
     expect(GUIDES).toHaveLength(6)
     const slugSet = new Set(GUIDES.map((g) => g.slug))
     expect(slugSet.size).toBe(GUIDES.length)
-    const staticRoutes = new Set(['#/endfield', '#/endfield/operadores', '#/endfield/times', '#/endfield/guias'])
+    const staticRoutes = new Set(['#/endfield', '#/endfield/operadores', '#/endfield/times', '#/endfield/fabricas', '#/endfield/guias'])
     const checkHref = (href: string, label: string) => {
       expect(href.startsWith('#/'), `${label} -> ${href}`).toBe(true)
       if (staticRoutes.has(href)) return

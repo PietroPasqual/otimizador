@@ -33,6 +33,7 @@ import {
 import { type EfOperator, type GearSet, OPERATOR_BY_SLUG, OPERATORS } from '../operators'
 import { analyzeEndfieldTeam } from '../teamAnalyzer'
 import { type EfTeam, STARTER_TEAMS, TEAM_BY_NAME, TEAMS, teamsOf } from '../teams'
+import { FactoryPlanner } from './FactoryPlanner'
 import './endfield.css'
 
 /*
@@ -50,12 +51,13 @@ const portraitOf = (slug: string) => `${BASE}endfield/operators/${slug}.webp`
 const splashOf = (slug: string, card?: boolean) => `${BASE}endfield/splash/${slug}${card ? '-card' : ''}.webp`
 const iconOf = (id: string) => `${BASE}endfield/icons/${id}.webp`
 
-type Tab = 'inicio' | 'operadores' | 'times' | 'guias'
+type Tab = 'inicio' | 'operadores' | 'times' | 'fabricas' | 'guias'
 
 const TABS: { id: Tab; label: string; to: string }[] = [
   { id: 'inicio', label: 'Visão geral', to: href(GAME) },
   { id: 'operadores', label: 'Operadores', to: href(GAME, 'operadores') },
   { id: 'times', label: 'Times', to: href(GAME, 'times') },
+  { id: 'fabricas', label: 'Fábricas AIC', to: href(GAME, 'fabricas') },
   { id: 'guias', label: 'Guias', to: href(GAME, 'guias') },
 ]
 
@@ -94,7 +96,7 @@ function sessionGet(k: string): string | null {
   }
 }
 
-/** Arknights: Endfield: visão geral, operadores, times e guias. `path` é o que vem depois de `#/endfield/`. */
+/** Arknights: Endfield: visão geral, operadores, times, fábricas AIC e guias. `path` é o que vem depois de `#/endfield/`. */
 export default function EndfieldSection({ path }: { path: string[] }) {
   const [first, second] = path
   let tab: Tab = 'inicio'
@@ -113,6 +115,10 @@ export default function EndfieldSection({ path }: { path: string[] }) {
     tab = 'times'
     title = 'Times · Endfield'
     page = <TeamsPage />
+  } else if (first === 'fabricas' && !second) {
+    tab = 'fabricas'
+    title = 'Fábricas AIC · Endfield'
+    page = <FactoryPlanner />
   } else if (first === 'guias' && !second) {
     tab = 'guias'
     title = 'Guias · Endfield'
@@ -129,6 +135,7 @@ export default function EndfieldSection({ path }: { path: string[] }) {
   const pathKey = path.join('/')
   useEffect(() => {
     window.scrollTo(0, 0)
+    document.querySelector('.ef-nav a[aria-current="page"]')?.scrollIntoView({ inline: 'center', block: 'nearest' })
   }, [pathKey])
 
   return (
@@ -398,6 +405,9 @@ function Overview() {
           <div className="ef-cta">
             <a className="ef-btn" href={href(GAME, 'operadores')}>
               Ver operadores
+            </a>
+            <a className="ef-btn ghost" href={href(GAME, 'fabricas')}>
+              Fábricas AIC (v1.0–1.6)
             </a>
             <a className="ef-btn ghost" href={href(GAME, 'guias', 'primeiros-passos')}>
               Primeiros passos

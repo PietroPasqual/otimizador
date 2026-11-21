@@ -117,6 +117,16 @@ export const TOOLS: Omit<SearchItem, 'keywords'>[] = [
     href: '#/endfield/times',
     badge: 'Ferramenta',
   },
+  {
+    id: 'tool:ef-factories',
+    kind: 'tool',
+    game: 'endfield',
+    gameLabel: GAME_LABELS.endfield,
+    title: 'Fábricas AIC de Arknights: Endfield',
+    subtitle: 'Guia e planejador vai-e-volta por versão (v1.0–v1.6), momento do jogo, migração, Valley IV, Wuling e Yuanyuan Manor',
+    href: '#/endfield/fabricas',
+    badge: 'Ferramenta',
+  },
 ]
 
 /** Guias dos três jogos, só título, resumo e link (também na página inicial). */
