@@ -358,10 +358,12 @@ function Overview() {
             </a>
           </div>
         </div>
+        {/* pôster do jogo: a Miyabi grande (a mesma arte nítida do banner da página inicial), o "Z" do logo oficial como
+            adesivo e a fita de advertência no canto */}
         <div className="zg-hero-art" aria-hidden>
-          {featured.slice(0, 3).map((a) => (
-            <img key={a.key} src={agentPortrait(a.key) ?? ''} alt="" loading="lazy" decoding="async" />
-          ))}
+          <img className="zg-hero-main" src={`${import.meta.env?.BASE_URL ?? '/'}home/banner-zzz.webp`} alt="" width={1094} height={1100} decoding="async" fetchPriority="high" />
+          <img className="zg-hero-z" src={siteArt('logo-z')} alt="" width={229} height={244} decoding="async" />
+          <span className="zg-hero-tape" />
         </div>
       </section>
 
