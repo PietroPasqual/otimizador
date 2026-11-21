@@ -1,11 +1,14 @@
-import { type CSSProperties, useId, useState } from 'react'
+import { type CSSProperties, useId, useRef, useState } from 'react'
 import { GAME_BY_ID, GAMES, type GameEntry } from './games'
 import { openGlobalSearch } from './GlobalSearch'
 import { countdown, daysUntil, longDate, shortDate } from './launch'
+import { useReveal } from './motion'
 import { drawPull } from './pull'
 import { ROSTER, type RosterEntry } from './roster'
 import { TOOLS } from './search'
 import { focusMainContent } from './text'
+import './motion.css'
+import './home-motion.css'
 
 const BASE = import.meta.env?.BASE_URL ?? '/'
 const GAME_IDS = GAMES.map((g) => g.id)
@@ -21,6 +24,9 @@ export function Home({ missing }: { missing?: string }) {
     setPull(drawPull(ROSTER, GAME_IDS))
     setPulls((n) => n + 1)
   }
+  const mainRef = useRef<HTMLElement>(null)
+  // a abertura (título e tiragem) tem a entrada própria; o resto sobe ao entrar na tela
+  useReveal(mainRef, 'home', { selector: '.home-main > section:not(.home-hero) > *, .home-games > li, .home-tools > li' })
 
   return (
     <div className="home">
@@ -46,7 +52,8 @@ export function Home({ missing }: { missing?: string }) {
         </button>
       </header>
 
-      <main className="home-main" id="home-main" tabIndex={-1}>
+      <span className="hub-progress" aria-hidden />
+      <main className="home-main" id="home-main" tabIndex={-1} ref={mainRef}>
         {missing && (
           <p className="home-missing" role="alert">
             Não existe nenhum jogo em <code>#/{missing}</code>. Escolha um dos jogos abaixo.
@@ -55,7 +62,12 @@ export function Home({ missing }: { missing?: string }) {
 
         <section className="home-hero" aria-labelledby="home-title">
           <h1 id="home-title" className="home-title">
-            Guias e ferramentas para os seus gachas.
+            {/* cada palavra sobe na sua vez (o leitor de tela lê a frase inteira, os spans não mudam nada) */}
+            {'Guias e ferramentas para os seus gachas.'.split(' ').map((w, i) => (
+              <span key={i} className="home-w" style={{ '--w': i } as CSSProperties}>
+                {w}{' '}
+              </span>
+            ))}
           </h1>
           <p className="home-lead">Fichas, builds, times e guias em português, e um otimizador que acha a melhor build do seu inventário.</p>
           <ol className="pull" key={pulls} aria-label="Tiragem de 10 personagens">

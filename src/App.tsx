@@ -7,7 +7,10 @@ import { profilePicture } from './games/zzz/assets'
 import { AGENT_BY_KEY, DATA_META } from './games/zzz/data'
 import { SET_BY_KEY } from './games/zzz/sets'
 import { openGlobalSearch } from './hub/GlobalSearch'
+import { useReveal } from './hub/motion'
 import { focusMainContent } from './hub/text'
+import './hub/motion.css'
+import './ui/opt-motion.css'
 import { type AppState, useRows, useStore, type View } from './state/store'
 import { AgentIcon, AgentTags } from './ui/Art'
 import { AgentPanel } from './ui/AgentPanel'
@@ -210,6 +213,9 @@ export function App() {
   const [error, setError] = useState<string | null>(null)
   const abortRef = useRef<AbortController | null>(null)
   const topbarRef = useRef<HTMLElement>(null)
+  const mainRef = useRef<HTMLDivElement>(null)
+  // ao trocar de página, os painéis entram em cascata (só os painéis: tabelas e resultados nunca piscam)
+  useReveal(mainRef, view, { selector: '.view .section, .view .empty, .view .sc-top > *, .view .es-steps > li, .view .disc-table-wrap' })
 
   // menu lateral aberto ou só com ícones, como no Fribbels; a escolha fica salva no navegador
   const [navCollapsed, setNavCollapsed] = useState(() => {
@@ -486,7 +492,8 @@ export function App() {
         </div>
       </header>
 
-      <div className="main" id="main-content" tabIndex={-1}>
+      <span className="hub-progress opt-progress" aria-hidden />
+      <div className="main" id="main-content" tabIndex={-1} ref={mainRef}>
         <Ticker />
         <div className="pagehead">
           <h1>{PAGE_TITLES[view][0]}</h1>

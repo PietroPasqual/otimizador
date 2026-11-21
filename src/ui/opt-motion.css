@@ -1,0 +1,110 @@
+/* ==========================================================================
+   Otimizador do ZZZ (#/avaliar, #/otimizar, #/discos): o acabamento comum do Helper por cima da troca de canal que
+   ele já tem. Os painéis entram em cascata (src/hub/motion.ts), a barra de leitura em limão, botões e menu reagem
+   mais vivos, e a aba ativa da barra de baixo do celular dá um pulo ao trocar.
+   ========================================================================== */
+
+.opt-progress {
+  --mo-accent: var(--label);
+  z-index: 70;
+  box-shadow: 0 0 10px rgb(212 255 42 / 0.6);
+}
+
+/* menu lateral: o ícone dá um passo ao passar e o traço do item ativo cresce do meio */
+.snav-item {
+  transition:
+    background-color 0.25s var(--mo-ease),
+    color 0.25s var(--mo-ease);
+}
+
+.snav-item svg {
+  transition:
+    transform 0.35s var(--mo-ease),
+    color 0.25s var(--mo-ease);
+}
+
+.snav-item:hover svg {
+  transform: translateX(2px) scale(1.08);
+}
+
+.snav-item[aria-current='page']::before {
+  animation: opt-bar 0.45s var(--mo-ease);
+}
+
+@keyframes opt-bar {
+  from {
+    transform: scaleY(0);
+  }
+}
+
+/* botão principal: um brilho limão ao passar e um aperto ao clicar */
+.btn {
+  transition:
+    background-color 0.25s var(--mo-ease),
+    border-color 0.25s var(--mo-ease),
+    color 0.25s var(--mo-ease),
+    box-shadow 0.35s var(--mo-ease),
+    transform 0.25s var(--mo-ease);
+}
+
+.btn.primary:hover:not(:disabled) {
+  box-shadow: 0 0 22px -4px rgb(212 255 42 / 0.6);
+}
+
+.btn:active:not(:disabled) {
+  transform: scale(0.97);
+}
+
+/* passos das boas-vindas: acendem ao passar */
+.es-steps li {
+  transition:
+    border-color 0.3s var(--mo-ease),
+    transform 0.35s var(--mo-ease);
+}
+
+.es-steps li:hover {
+  border-color: rgb(212 255 42 / 0.45);
+  transform: translateX(3px);
+}
+
+/* celular: a aba ativa da barra de baixo dá um pulo */
+@media (max-width: 980px) {
+  .bottomnav button[aria-current='page'] svg {
+    animation: opt-hop 0.5s var(--mo-ease);
+  }
+
+  .bottomnav button:active {
+    transform: scale(0.94);
+  }
+}
+
+@keyframes opt-hop {
+  40% {
+    transform: translateY(-5px) scale(1.15);
+  }
+}
+
+@media (hover: none) {
+  .es-steps li:hover {
+    transform: none;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .snav-item[aria-current='page']::before,
+  .bottomnav button[aria-current='page'] svg {
+    animation: none;
+  }
+
+  .snav-item svg,
+  .btn,
+  .es-steps li {
+    transition: none;
+  }
+
+  .snav-item:hover svg,
+  .es-steps li:hover,
+  .btn:active:not(:disabled) {
+    transform: none;
+  }
+}

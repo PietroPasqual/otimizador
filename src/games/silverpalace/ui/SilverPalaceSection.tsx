@@ -1,8 +1,9 @@
-import { type CSSProperties, type MouseEvent, type ReactNode, useEffect, useMemo, useState } from 'react'
+import { type CSSProperties, type MouseEvent, type ReactNode, useEffect, useMemo, useRef, useState } from 'react'
 import { SILVER_PALACE_LAUNCH } from '../../../hub/games'
 import { openGlobalSearch } from '../../../hub/GlobalSearch'
 import { countdown, daysUntil, longDate } from '../../../hub/launch'
 import { href } from '../../../hub/route'
+import { useReveal, useTuckHeader } from '../../../hub/motion'
 import { GameSwitcher } from '../../../hub/GameSwitcher'
 import { focusMainContent, normSearch, parseRichTokens, scrollToTop, takePrefillSearch } from '../../../hub/text'
 import { CHARACTER_BY_SLUG, CHARACTERS, type GearPick, type SpCharacter } from '../characters'
@@ -18,6 +19,8 @@ import {
   suggestReactorSplit,
 } from '../teamAnalyzer'
 import './silverpalace.css'
+import '../../../hub/motion.css'
+import './pal-motion.css'
 
 /*
  * Páginas de Silver Palace, no visual do site oficial do jogo: azul-noite com névoa prateada, títulos em serifa
@@ -85,10 +88,17 @@ export default function SilverPalaceSection({ path }: { path: string[] }) {
   const pathKey = path.join('/')
   useEffect(() => {
     window.scrollTo(0, 0)
+    document.querySelector('.pal-mnav a[aria-current="page"]')?.scrollIntoView({ inline: 'center', block: 'nearest' })
   }, [pathKey])
+  const mainRef = useRef<HTMLElement>(null)
+  const topRef = useRef<HTMLElement>(null)
+  useReveal(mainRef, pathKey, { skip: '.pal-hero, .pal-hero *, .pal-pagehead, .pal-pagehead *, .pal-dossier, .pal-dossier *' })
+  useTuckHeader(topRef, '.pal-mnav')
 
   return (
     <div className="pal">
+      <span className="hub-progress" aria-hidden />
+      <span key={pathKey} className="hub-wipe" aria-hidden />
       <a
         className="hub-skip-link"
         href="#pal-main"
@@ -101,7 +111,7 @@ export default function SilverPalaceSection({ path }: { path: string[] }) {
       </a>
       <LaunchStrip />
       {/* brasão: o nome no centro e o menu dividido dos dois lados, simétrico como a fachada de um palácio */}
-      <header className="pal-top">
+      <header className="pal-top" ref={topRef}>
         <nav className="pal-crest" aria-label="Silver Palace">
           <ul className="pal-nav left">
             {TABS.slice(0, 2).map((t) => (
@@ -135,9 +145,23 @@ export default function SilverPalaceSection({ path }: { path: string[] }) {
             </li>
           </ul>
         </nav>
+        {/* celular: o menu inteiro numa linha que rola de lado, embaixo do nome (o brasão dividido não cabe) */}
+        <nav className="pal-mnav" aria-label="Silver Palace (celular)">
+          {TABS.map((t) => (
+            <a key={t.id} href={t.to} aria-current={tab === t.id ? 'page' : undefined}>
+              {t.label}
+            </a>
+          ))}
+          <button type="button" className="pal-search-btn" onClick={openGlobalSearch} aria-label="Buscar no Helper (Ctrl+K)">
+            ⌕ Buscar
+          </button>
+          <GameSwitcher className="pal-back" current="silver-palace" label="Jogos" />
+        </nav>
       </header>
-      <main className="pal-main" id="pal-main" tabIndex={-1}>
-        {page}
+      <main className="pal-main" id="pal-main" tabIndex={-1} ref={mainRef}>
+        <div key={pathKey} className="hub-page">
+          {page}
+        </div>
       </main>
       <footer className="pal-foot">
         <p>
