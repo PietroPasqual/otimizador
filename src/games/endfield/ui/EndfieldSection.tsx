@@ -696,6 +696,179 @@ function loadEfBuilderSlots(): (string | null)[] {
   return DEFAULT_EF_SLOTS
 }
 
+const PICK_CLASSES = CLASS_IDS
+const PICK_RARITIES = [6, 5, 4] as const
+
+/**
+ * Tela de escolha do operador para uma posição do simulador (no lugar da lista nativa do sistema): busca, filtros de
+ * elemento, classe e raridade e a grade de cartões com o retrato. Quem já está no time aparece marcado com a posição;
+ * escolher troca os dois de lugar. Fecha no ✕, no Esc ou tocando fora.
+ */
+function OperatorPicker({
+  position,
+  slots,
+  onPick,
+  onClose,
+}: {
+  position: number
+  slots: (string | null)[]
+  onPick: (slug: string) => void
+  onClose: () => void
+}) {
+  const dialogRef = useRef<HTMLDialogElement>(null)
+  const searchRef = useRef<HTMLInputElement>(null)
+  const [q, setQ] = useState('')
+  const [el, setEl] = useState<ElementId | null>(null)
+  const [cls, setCls] = useState<ClassId | null>(null)
+  const [rarity, setRarity] = useState<number | null>(null)
+  const current = slots[position]
+
+  useEffect(() => {
+    const d = dialogRef.current
+    if (!d) return
+    if (!d.open) d.showModal()
+    if (window.matchMedia?.('(pointer: fine)').matches) searchRef.current?.focus()
+    // a página atrás não rola enquanto a tela está aberta
+    const prev = document.documentElement.style.overflow
+    document.documentElement.style.overflow = 'hidden'
+    return () => {
+      document.documentElement.style.overflow = prev
+    }
+  }, [])
+
+  const list = useMemo(() => {
+    const nq = normSearch(q.trim())
+    return OPERATORS.filter(
+      (o) =>
+        (!el || o.element === el) &&
+        (!cls || o.cls === cls) &&
+        (!rarity || o.rarity === rarity) &&
+        (!nq || normSearch(`${o.name} ${o.role} ${CLASSES[o.cls].label} ${ELEMENTS[o.element].label}`).includes(nq)),
+    )
+  }, [q, el, cls, rarity])
+
+  const any = Boolean(q || el || cls || rarity)
+
+  return (
+    <dialog
+      ref={dialogRef}
+      className="ef-pick"
+      aria-labelledby="ef-pick-title"
+      onClose={onClose}
+      onClick={(e) => e.target === dialogRef.current && onClose()}
+    >
+      <div className="ef-pick-panel">
+        <header className="ef-pick-head">
+          <div>
+            <Hud count={[list.length, OPERATORS.length]}>
+              Posição {pad(position + 1)}
+              {position === 0 ? ' · Líder' : ''}
+            </Hud>
+            <h2 id="ef-pick-title">Escolher operador</h2>
+            <Tri />
+          </div>
+          <button type="button" className="ef-pick-x" onClick={onClose} aria-label="Fechar">
+            ✕
+          </button>
+        </header>
+
+        <div className="ef-pick-filters">
+          <input
+            ref={searchRef}
+            type="search"
+            className="ef-search"
+            placeholder="Buscar nome, função ou classe…"
+            value={q}
+            onChange={(e) => setQ(e.target.value)}
+            aria-label="Buscar operador"
+          />
+          <div className="ef-pick-chips" role="group" aria-label="Elemento">
+            {ELEMENT_IDS.map((e) => (
+              <button key={e} type="button" aria-pressed={el === e} onClick={() => setEl(el === e ? null : e)} style={elStyle(e)}>
+                <Icon id={e} label="" size={20} />
+                <span>{ELEMENTS[e].label}</span>
+              </button>
+            ))}
+          </div>
+          <div className="ef-pick-chips" role="group" aria-label="Classe e raridade">
+            {PICK_CLASSES.map((c) => (
+              <button key={c} type="button" aria-pressed={cls === c} onClick={() => setCls(cls === c ? null : c)}>
+                <Icon id={c} label="" size={20} />
+                <span>{CLASSES[c].label}</span>
+              </button>
+            ))}
+            {PICK_RARITIES.map((r) => (
+              <button key={r} type="button" className={`is-r r${r}`} aria-pressed={rarity === r} onClick={() => setRarity(rarity === r ? null : r)}>
+                {r}★
+              </button>
+            ))}
+            {any && (
+              <button
+                type="button"
+                className="ef-pick-clear"
+                onClick={() => {
+                  setQ('')
+                  setEl(null)
+                  setCls(null)
+                  setRarity(null)
+                }}
+              >
+                Limpar
+              </button>
+            )}
+          </div>
+        </div>
+
+        <ul className="ef-pick-grid">
+          {current && (
+            <li style={{ '--i': 0 } as CSSProperties}>
+              <button type="button" className="ef-pick-card is-empty" onClick={() => onPick('')}>
+                <span className="ef-pick-art" aria-hidden>
+                  —
+                </span>
+                <span className="ef-pick-text">
+                  <b>Esvaziar</b>
+                  <small>Deixar a posição vazia</small>
+                </span>
+              </button>
+            </li>
+          )}
+          {list.map((o, i) => {
+            const at = slots.indexOf(o.slug)
+            const here = at === position
+            return (
+              <li key={o.slug} style={{ '--i': Math.min(i + 1, 16) } as CSSProperties}>
+                <button
+                  type="button"
+                  className={`ef-pick-card r${o.rarity}${here ? ' is-here' : ''}`}
+                  aria-pressed={here}
+                  onClick={() => onPick(o.slug)}
+                  style={elStyle(o.element)}
+                >
+                  <span className="ef-pick-art" aria-hidden>
+                    <Portrait slug={o.slug} />
+                    <span className="ef-pick-icons">
+                      <Icon id={o.element} label="" size={20} />
+                      <Icon id={o.cls} label="" size={20} />
+                    </span>
+                    {at >= 0 && <span className="ef-pick-tag">{here ? 'Nesta posição' : `Pos. ${pad(at + 1)} · trocar`}</span>}
+                  </span>
+                  <span className="ef-pick-text">
+                    <Stars n={o.rarity} />
+                    <b>{o.name}</b>
+                    <small>{o.role}</small>
+                  </span>
+                </button>
+              </li>
+            )
+          })}
+        </ul>
+        {!list.length && <p className="ef-empty">Nenhum operador com esses filtros.</p>}
+      </div>
+    </dialog>
+  )
+}
+
 function EndfieldTeamBuilder({
   slots,
   onChangeSlots,
@@ -704,7 +877,6 @@ function EndfieldTeamBuilder({
   onChangeSlots: (next: (string | null)[]) => void
 }) {
   const analysis = useMemo(() => analyzeEndfieldTeam(slots), [slots])
-  const chosenSet = useMemo(() => new Set(slots.filter((s): s is string => Boolean(s))), [slots])
 
   const setSlot = (index: number, slug: string) => {
     const next = [...slots]
@@ -719,8 +891,21 @@ function EndfieldTeamBuilder({
     onChangeSlots(next)
   }
 
+  const [pickIdx, setPickIdx] = useState<number | null>(null)
+
   return (
     <section className="ef-builder" aria-labelledby="ef-builder-title">
+      {pickIdx !== null && (
+        <OperatorPicker
+          position={pickIdx}
+          slots={slots}
+          onPick={(slug) => {
+            setSlot(pickIdx, slug)
+            setPickIdx(null)
+          }}
+          onClose={() => setPickIdx(null)}
+        />
+      )}
       <div className="ef-builder-head">
         <div>
           <Hud count={[analysis.members.length, 4]}>Simulador de time</Hud>
@@ -776,29 +961,9 @@ function EndfieldTeamBuilder({
               ) : (
                 <div className="ef-bslot-empty">Slot vazio</div>
               )}
-              {/* o seletor nativo fica invisível por cima do botão: a lista do sistema abre igual, e o visual é o do site */}
-              <label className="ef-bslot-pick">
-                <span aria-hidden>{op ? '⇄ Trocar operador' : '+ Escolher operador'}</span>
-                <select
-                  className="ef-bslot-select"
-                  aria-label={`Operador na posição ${idx + 1}`}
-                  value={slug ?? ''}
-                  onChange={(e) => setSlot(idx, e.target.value)}
-                >
-                  <option value="">{op ? '— Esvaziar posição' : 'Selecionar operador…'}</option>
-                  {/* agrupado por elemento: a opção fica curta (nome, raridade e classe) e o elemento vem do grupo */}
-                  {ELEMENT_IDS.map((e) => (
-                    <optgroup key={e} label={ELEMENTS[e].label}>
-                      {OPERATORS.filter((o) => o.element === e).map((o) => (
-                        <option key={o.slug} value={o.slug}>
-                          {o.name} · {o.rarity}★ · {CLASSES[o.cls].label}
-                          {chosenSet.has(o.slug) && o.slug !== slug ? ' (trocar)' : ''}
-                        </option>
-                      ))}
-                    </optgroup>
-                  ))}
-                </select>
-              </label>
+              <button type="button" className="ef-bslot-pick" onClick={() => setPickIdx(idx)} aria-haspopup="dialog">
+                {op ? '⇄ Trocar operador' : '+ Escolher operador'}
+              </button>
             </div>
           )
         })}

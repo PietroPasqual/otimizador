@@ -2939,17 +2939,6 @@ body[data-game='endfield']::after {
   text-transform: uppercase;
 }
 
-.ef-bslot-select {
-  margin-top: auto;
-  width: 100%;
-  min-width: 0;
-  padding: 6px 8px;
-  border: 1px solid var(--ef-ink);
-  background: #fff;
-  color: var(--ef-ink);
-  font: 600 12.5px/1.3 var(--ef-sans);
-}
-
 .ef-builder-report {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));

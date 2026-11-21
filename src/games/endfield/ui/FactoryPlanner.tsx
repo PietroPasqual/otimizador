@@ -721,9 +721,10 @@ export function FactoryPlanner() {
           {/* Trilha de versões atravessadas */}
           {comparison.crossedVersions.length > 0 && (
             <div className="ef-fac-crossed">
-              <h3 className="ef-fac-subh">
-                // Versões no trajeto ({comparison.direction === 'downgrade' ? 'recuando' : 'avançando'} — clique em qualquer uma para abrir o tutorial completo)
-              </h3>
+              <div className="ef-fac-sechead">
+                <h3 className="ef-fac-subh">// Versões no trajeto · {comparison.direction === 'downgrade' ? 'recuando' : 'avançando'}</h3>
+                <p>Toque numa versão para abrir o tutorial completo dela.</p>
+              </div>
               <ol className="ef-fac-crossed-list">
                 {comparison.crossedVersions.map((v) => {
                   const isTarget = v.id === comparison.to.id
@@ -741,9 +742,12 @@ export function FactoryPlanner() {
                                 : 'Marco obrigatório'}
                         </span>
                         <b>
-                          v{v.id} · {v.shortBadge}
+                          v{v.id} <em>{v.shortBadge}</em>
                         </b>
                         <small>{v.patchName}</small>
+                        <span className="ef-fac-crossed-go" aria-hidden>
+                          Abrir →
+                        </span>
                       </button>
                     </li>
                   )
@@ -753,29 +757,39 @@ export function FactoryPlanner() {
           )}
 
           {/* Tabela de Deltas */}
-          <div className="ef-table-wrap">
-            <table className="ef-table">
-              <thead>
-                <tr>
-                  <th scope="col">Indicador</th>
-                  <th scope="col">Na v{comparison.from.id}</th>
-                  <th scope="col">Na v{comparison.to.id}</th>
-                  <th scope="col">Situação</th>
-                </tr>
-              </thead>
-              <tbody>
-                {comparison.deltas.map((d) => (
-                  <tr key={d.label}>
-                    <th scope="row">{d.label}</th>
-                    <td>{d.from}</td>
-                    <td>
-                      <strong>{d.to}</strong>
-                    </td>
-                    <td>{d.changed ? 'Atualizar meta' : 'Igual (sem mudança)'}</td>
+          <div className="ef-fac-deltas">
+            <div className="ef-fac-sechead">
+              <h3 className="ef-fac-subh">
+                // Metas da fábrica · v{comparison.from.id} × v{comparison.to.id}
+              </h3>
+              <p>O que cada indicador precisa alcançar no destino.</p>
+            </div>
+            <div className="ef-table-wrap">
+              <table className="ef-table">
+                <thead>
+                  <tr>
+                    <th scope="col">Indicador</th>
+                    <th scope="col">Na v{comparison.from.id}</th>
+                    <th scope="col">Na v{comparison.to.id}</th>
+                    <th scope="col">Situação</th>
                   </tr>
-                ))}
-              </tbody>
-            </table>
+                </thead>
+                <tbody>
+                  {comparison.deltas.map((d) => (
+                    <tr key={d.label}>
+                      <th scope="row">{d.label}</th>
+                      <td>{d.from}</td>
+                      <td>
+                        <strong>{d.to}</strong>
+                      </td>
+                      <td>
+                        <span className={`ef-fac-chip${d.changed ? ' is-up' : ''}`}>{d.changed ? '↑ Atualizar' : '= Igual'}</span>
+                      </td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
           </div>
 
           {/* Passo a passo da transição */}
