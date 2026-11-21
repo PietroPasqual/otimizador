@@ -1,0 +1,322 @@
+/* ==========================================================================
+   Guia de Zenless Zone Zero (#/zzz): movimento e acabamento no ritmo do site oficial — fita de aviso preta e
+   verde-limão, títulos que entram inclinados com um tremido de TV, cartões que acendem na cor do atributo. O básico
+   (blocos que sobem, barra de leitura) vem de src/hub/motion.css.
+   ========================================================================== */
+
+.zg {
+  --mo-accent: var(--label);
+  --mo-wipe: repeating-linear-gradient(45deg, var(--label) 0 10px, #111 10px 20px);
+}
+
+.zg .hub-wipe {
+  height: 6px;
+}
+
+/* ------------------------------------------------------------------ títulos: entram inclinados, com o tremido */
+
+.zg :is(.sp-hero, .sp-head, .sp-char-id) h1 {
+  animation: zg-title 0.75s var(--mo-ease-io) backwards;
+}
+
+.zg :is(.sp-hero, .sp-head, .sp-char-id) .hub-kicker {
+  animation: zg-kick 0.6s var(--mo-ease) backwards;
+}
+
+.zg :is(.sp-hero > div, .sp-head) > p:not(.hub-kicker),
+.zg .sp-hero .sp-cta,
+.zg .sp-char-id > :is(p, div):not(.hub-kicker) {
+  animation: mo-rise 0.7s var(--mo-ease) 0.3s backwards;
+}
+
+@keyframes zg-title {
+  0% {
+    clip-path: inset(0 100% 0 0);
+    transform: translateX(-24px) skewX(-10deg);
+  }
+  70% {
+    clip-path: inset(0 0 0 0);
+    transform: none;
+    text-shadow: -3px 0 rgb(255 60 130 / 0.7), 3px 0 rgb(60 220 255 / 0.7);
+  }
+  80% {
+    text-shadow: 3px 0 rgb(255 60 130 / 0.7), -3px 0 rgb(60 220 255 / 0.7);
+  }
+  100% {
+    text-shadow: none;
+  }
+}
+
+@keyframes zg-kick {
+  from {
+    opacity: 0;
+    transform: translateX(-14px);
+    letter-spacing: 0.4em;
+  }
+}
+
+/* abertura: a arte entra de lado, o "Z" gira e a fita escorrega */
+.zg .zg-hero-art {
+  animation: zg-panel 0.9s var(--mo-ease-io) 0.1s backwards;
+}
+
+.zg .zg-hero-main {
+  animation: zg-zoom 1.4s var(--mo-ease) 0.2s backwards;
+}
+
+.zg .zg-hero-z {
+  animation: zg-spin 0.8s var(--mo-ease) 0.55s backwards;
+}
+
+.zg .zg-hero-tape {
+  animation: zg-tape 0.7s var(--mo-ease-io) 0.7s backwards;
+}
+
+@keyframes zg-panel {
+  from {
+    clip-path: inset(0 0 0 100% round 14px);
+  }
+  to {
+    clip-path: inset(0 0 0 0 round 14px);
+  }
+}
+
+@keyframes zg-zoom {
+  from {
+    transform: scale(1.15);
+    opacity: 0.3;
+  }
+}
+
+@keyframes zg-spin {
+  from {
+    opacity: 0;
+    transform: rotate(-200deg) scale(0.3);
+  }
+}
+
+@keyframes zg-tape {
+  from {
+    translate: 160px -160px;
+  }
+}
+
+/* foto do agente na ficha: sobe com zoom */
+.zg .zg-agent-art {
+  animation: zg-panel 0.85s var(--mo-ease-io) backwards;
+}
+
+.zg .zg-agent-art img {
+  animation: zg-zoom 1.3s var(--mo-ease) backwards;
+}
+
+/* ------------------------------------------------------------------ cabeçalhos de bloco: traço limão que cresce */
+
+.zg .sp-block-head h2 {
+  position: relative;
+}
+
+.zg .sp-block-head h2::after {
+  content: '';
+  position: absolute;
+  left: 0;
+  bottom: -6px;
+  width: 44px;
+  height: 4px;
+  background: repeating-linear-gradient(45deg, var(--label) 0 6px, transparent 6px 10px);
+  transform-origin: left;
+}
+
+.zg .sp-block-head.is-in h2::after {
+  animation: zg-grow 0.7s var(--mo-ease) calc(var(--rv-d, 0ms) + 0.2s) backwards;
+}
+
+@keyframes zg-grow {
+  from {
+    transform: scaleX(0);
+  }
+}
+
+/* ------------------------------------------------------------------ cartões e botões: acendem ao passar */
+
+.zg .sp-card {
+  transition:
+    border-color 0.3s var(--mo-ease),
+    background-color 0.3s var(--mo-ease),
+    transform 0.4s var(--mo-ease),
+    box-shadow 0.4s var(--mo-ease);
+}
+
+.zg .sp-card:hover {
+  transform: translateY(-4px);
+  box-shadow:
+    0 14px 30px -18px rgb(0 0 0 / 0.9),
+    0 0 0 1px color-mix(in srgb, var(--attr) 45%, transparent),
+    0 0 22px -6px color-mix(in srgb, var(--attr) 60%, transparent);
+}
+
+.zg .sp-card .zg-avatar img {
+  transition: transform 0.5s var(--mo-ease);
+}
+
+.zg .sp-card:hover .zg-avatar img {
+  transform: scale(1.1);
+}
+
+.zg .sp-card-text b {
+  transition: color 0.3s var(--mo-ease);
+}
+
+.zg .sp-card:hover .sp-card-text b {
+  color: color-mix(in srgb, var(--attr) 55%, white);
+}
+
+.zg .sp-guides a {
+  position: relative;
+  overflow: hidden;
+  transition:
+    border-color 0.3s var(--mo-ease),
+    transform 0.4s var(--mo-ease),
+    box-shadow 0.4s var(--mo-ease);
+}
+
+/* faixa limão que cruza o cartão por baixo, como uma fita */
+.zg .sp-guides a::after {
+  content: '';
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: 3px;
+  background: repeating-linear-gradient(45deg, var(--label) 0 8px, transparent 8px 14px);
+  transform: scaleX(0);
+  transform-origin: left;
+  transition: transform 0.5s var(--mo-ease);
+}
+
+.zg .sp-guides a:hover {
+  transform: translateY(-4px);
+  box-shadow: 0 14px 30px -20px rgb(0 0 0 / 0.9);
+}
+
+.zg .sp-guides a:hover::after {
+  transform: scaleX(1);
+}
+
+.zg .sp-guides a em {
+  transition:
+    color 0.3s var(--mo-ease),
+    transform 0.3s var(--mo-ease);
+}
+
+.zg .sp-guides a:hover em {
+  color: var(--label);
+  transform: translateX(4px);
+}
+
+.zg .sp-btn {
+  transition:
+    border-color 0.3s var(--mo-ease),
+    background-color 0.3s var(--mo-ease),
+    color 0.3s var(--mo-ease),
+    transform 0.3s var(--mo-ease),
+    box-shadow 0.3s var(--mo-ease);
+}
+
+.zg .sp-btn:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 0 0 3px rgb(212 255 42 / 0.16);
+}
+
+.zg .sp-btn.primary:hover {
+  box-shadow: 0 0 24px -4px rgb(212 255 42 / 0.65);
+}
+
+.zg .sp-btn:active {
+  transform: translateY(0) scale(0.97);
+}
+
+.zg .sp-tabs a {
+  transition:
+    border-color 0.25s var(--mo-ease),
+    background-color 0.25s var(--mo-ease),
+    color 0.25s var(--mo-ease);
+}
+
+.zg .sp-tabs a[aria-current='page'] {
+  animation: zg-tab 0.45s var(--mo-ease);
+}
+
+@keyframes zg-tab {
+  from {
+    box-shadow: 0 0 0 6px rgb(212 255 42 / 0.25);
+  }
+}
+
+/* ------------------------------------------------------------------ celular: cabeçalho numa linha que recolhe */
+
+@media (max-width: 760px) {
+  .zg .hub-top.sp-top {
+    position: sticky;
+    top: 0;
+    z-index: 30;
+    gap: 10px 12px;
+    padding: 12px 16px 10px;
+    background: rgb(11 11 13 / 0.9);
+    transition: transform 0.4s var(--mo-ease);
+  }
+
+  @supports (backdrop-filter: blur(1px)) {
+    .zg .hub-top.sp-top {
+      background: rgb(11 11 13 / 0.78);
+      backdrop-filter: saturate(1.3) blur(12px);
+    }
+  }
+
+  /* só o símbolo do Helper (o texto ocupava uma linha inteira); o nome do jogo fica ao lado, menor */
+  .zg .hub-top .hub-wordmark {
+    display: none;
+  }
+
+  .zg .hub-top .sp-logo.zg-logo {
+    order: 0;
+    font-size: 20px;
+  }
+
+  .zg .hub-top .zg-logo-z {
+    height: 24px;
+  }
+
+  .zg .hub-top .zg-switch {
+    order: 1;
+    margin-left: auto;
+  }
+
+  .zg .hub-top .sp-tabs {
+    order: 2;
+  }
+}
+
+@media (hover: none) {
+  .zg .sp-card:hover,
+  .zg .sp-guides a:hover,
+  .zg .sp-btn:hover {
+    transform: none;
+    box-shadow: none;
+  }
+
+  .zg .sp-card:active,
+  .zg .sp-guides a:active {
+    transform: scale(0.98);
+    transition-duration: 0.12s;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .zg *,
+  .zg *::before,
+  .zg *::after {
+    animation: none !important;
+    transition-duration: 0.01ms !important;
+  }
+}

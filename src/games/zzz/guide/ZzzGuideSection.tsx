@@ -1,6 +1,7 @@
-import { type CSSProperties, type MouseEvent, type ReactNode, useEffect, useMemo, useState } from 'react'
+import { type CSSProperties, type MouseEvent, type ReactNode, useEffect, useMemo, useRef, useState } from 'react'
 import { openGlobalSearch } from '../../../hub/GlobalSearch'
 import { HelperMark } from '../../../hub/Home'
+import { useReveal, useTuckHeader } from '../../../hub/motion'
 import { href } from '../../../hub/route'
 import { GameSwitcher } from '../../../hub/GameSwitcher'
 import { focusMainContent, normSearch, parseRichTokens, scrollToTop, setPrefillSearch, takePrefillSearch } from '../../../hub/text'
@@ -9,6 +10,8 @@ import { ATTRIBUTE_COLOR } from '../../../ui/format'
 import { agentIcon, agentPortrait, discSetImage, elementIcon, rankIcon, signatureWengine, siteArt, specialtyIcon, wengineImage } from '../assets'
 // tema do ZZZ: baixado só quando uma página do ZZZ abre
 import '../../../zzz.css'
+import '../../../hub/motion.css'
+import './zg-motion.css'
 import { AGENT_BY_KEY, AGENTS, ATTRIBUTE_LABELS, SPECIALTY_LABELS, WENGINE_BY_KEY, WENGINES } from '../data'
 import guia from '../data/guiaV33.json'
 import prydwen from '../data/prydwenBuilds.json'
@@ -237,10 +240,17 @@ export default function ZzzGuideSection({ path }: { path: string[] }) {
   const pathKey = path.join('/')
   useEffect(() => {
     window.scrollTo(0, 0)
+    document.querySelector('.zg .sp-tabs a[aria-current="page"]')?.scrollIntoView({ inline: 'center', block: 'nearest' })
   }, [pathKey])
+  const mainRef = useRef<HTMLElement>(null)
+  const topRef = useRef<HTMLElement>(null)
+  useReveal(mainRef, pathKey, { skip: '.sp-hero, .sp-hero *, .sp-head, .zg-agent-head, .zg-agent-head *' })
+  useTuckHeader(topRef, '.sp-tabs', 760)
 
   return (
     <div className="hub zg">
+      <span className="hub-progress" aria-hidden />
+      <span key={pathKey} className="hub-wipe" aria-hidden />
       <a
         className="hub-skip-link"
         href="#zg-main"
@@ -251,7 +261,7 @@ export default function ZzzGuideSection({ path }: { path: string[] }) {
       >
         Pular para o conteúdo
       </a>
-      <header className="hub-top sp-top">
+      <header className="hub-top sp-top" ref={topRef}>
         <a className="hub-brand" href="#/" title="Voltar para a página inicial do Helper">
           <HelperMark />
           <span className="hub-wordmark">
@@ -278,8 +288,10 @@ export default function ZzzGuideSection({ path }: { path: string[] }) {
           </button>
         </nav>
       </header>
-      <main className="hub-main sp-main" id="zg-main" tabIndex={-1}>
-        {page}
+      <main className="hub-main sp-main" id="zg-main" tabIndex={-1} ref={mainRef}>
+        <div key={pathKey} className="hub-page">
+          {page}
+        </div>
       </main>
       <footer className="hub-foot">
         Builds recomendadas do{' '}

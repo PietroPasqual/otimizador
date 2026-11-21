@@ -1,0 +1,94 @@
+/* ==========================================================================
+   Página inicial: o título sobe palavra por palavra, os blocos aparecem ao rolar (motion.ts), os cartazes dos jogos
+   crescem com a arte se aproximando, e os atalhos acendem na cor do jogo.
+   ========================================================================== */
+
+.home {
+  --mo-accent: linear-gradient(90deg, #d4ff2a, #dcbb6c 50%, #fff200);
+}
+
+.home .hub-progress {
+  background: var(--mo-accent);
+}
+
+.home-title .home-w {
+  display: inline-block;
+  white-space: pre;
+  animation: home-word 0.8s var(--mo-ease) backwards;
+  animation-delay: calc(var(--w) * 0.06s);
+}
+
+@keyframes home-word {
+  from {
+    opacity: 0;
+    translate: 0 0.5em;
+    filter: blur(6px);
+  }
+}
+
+.home-lead {
+  animation: mo-rise 0.8s var(--mo-ease) 0.4s backwards;
+}
+
+.home-poster {
+  transition:
+    transform 0.5s var(--mo-ease),
+    box-shadow 0.5s var(--mo-ease);
+}
+
+.home-poster:hover {
+  transform: translateY(-6px);
+  box-shadow: 0 26px 50px -28px rgb(0 0 0 / 0.95);
+}
+
+.home-poster-art img {
+  transition: transform 0.9s var(--mo-ease);
+}
+
+.home-poster:hover .home-poster-art img {
+  transform: scale(1.05);
+}
+
+.home-tool {
+  transition:
+    border-color 0.3s var(--mo-ease),
+    background-color 0.3s var(--mo-ease),
+    transform 0.35s var(--mo-ease),
+    box-shadow 0.35s var(--mo-ease);
+}
+
+.home-tool:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--gc) 18%, transparent);
+}
+
+@media (hover: none) {
+  .home-poster:hover,
+  .home-tool:hover {
+    transform: none;
+    box-shadow: none;
+  }
+
+  .home-poster:active {
+    transform: scale(0.985);
+    transition-duration: 0.15s;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .home-title .home-w,
+  .home-lead {
+    animation: none;
+  }
+
+  .home-poster,
+  .home-poster-art img,
+  .home-tool {
+    transition: none;
+  }
+
+  .home-poster:hover,
+  .home-poster:hover .home-poster-art img {
+    transform: none;
+  }
+}

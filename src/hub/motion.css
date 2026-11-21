@@ -1,0 +1,132 @@
+/* ==========================================================================
+   Movimento comum do Helper (src/hub/motion.ts): blocos que sobem ao entrar na tela, entrada de cada página, barra de
+   leitura e a faixa que corre no topo a cada troca de página. Cada jogo dá as cores com --mo-accent (barra de leitura)
+   e --mo-wipe (faixa da troca), e o resto do visual no próprio CSS. O Endfield tem a versão dele (endfield-skin.css).
+   ========================================================================== */
+
+:root {
+  --mo-ease: cubic-bezier(0.22, 0.8, 0.24, 1);
+  --mo-ease-io: cubic-bezier(0.76, 0, 0.2, 1);
+}
+
+/* blocos que sobem: escondidos até entrar na tela, depois sobem em cascata (o atraso vem do motion.ts) */
+.hub-rv:not(.is-in) {
+  opacity: 0;
+  translate: 0 22px;
+}
+
+.hub-rv.is-in {
+  animation: mo-rise 0.7s var(--mo-ease) var(--rv-d, 0ms) backwards;
+}
+
+@keyframes mo-rise {
+  from {
+    opacity: 0;
+    translate: 0 22px;
+  }
+}
+
+/* cada página entra com um leve fade */
+.hub-page {
+  animation: mo-fade 0.45s var(--mo-ease) backwards;
+}
+
+@keyframes mo-fade {
+  from {
+    opacity: 0;
+  }
+}
+
+/* barra de leitura: quanto da página já passou, fina no topo */
+.hub-progress {
+  position: fixed;
+  z-index: 60;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 3px;
+  background: var(--mo-accent, currentColor);
+  transform-origin: left;
+  transform: scaleX(0);
+  pointer-events: none;
+}
+
+@supports (animation-timeline: scroll()) {
+  .hub-progress {
+    animation: mo-read linear both;
+    animation-timeline: scroll(root);
+  }
+}
+
+@keyframes mo-read {
+  to {
+    transform: scaleX(1);
+  }
+}
+
+/* a cada página: a faixa corre no topo e some */
+.hub-wipe {
+  position: fixed;
+  z-index: 61;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 3px;
+  background: var(--mo-wipe, var(--mo-accent, currentColor));
+  transform-origin: left;
+  pointer-events: none;
+  animation: mo-wipe 0.9s var(--mo-ease-io) forwards;
+}
+
+@keyframes mo-wipe {
+  0% {
+    transform: scaleX(0);
+    opacity: 1;
+  }
+  55% {
+    transform: scaleX(1);
+    opacity: 1;
+  }
+  100% {
+    transform: scaleX(1);
+    opacity: 0;
+  }
+}
+
+/* cabeçalho que recolhe no celular (motion.ts → useTuckHeader): o jogo deixa o cabeçalho sticky e liga a transição */
+.is-tucked {
+  transform: translateY(var(--tuck, 0));
+}
+
+.is-tucked:has(:focus-visible) {
+  transform: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .hub-rv:not(.is-in) {
+    opacity: 1;
+    translate: none;
+  }
+
+  .hub-rv.is-in,
+  .hub-page,
+  .hub-progress {
+    animation: none;
+  }
+
+  .hub-wipe {
+    display: none;
+  }
+}
+
+@media print {
+  .hub-rv:not(.is-in) {
+    opacity: 1;
+    translate: none;
+  }
+
+  .hub-progress,
+  .hub-wipe {
+    display: none;
+  }
+}
