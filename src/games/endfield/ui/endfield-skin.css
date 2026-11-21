@@ -2027,3 +2027,353 @@ body[data-game='endfield'] {
     padding: 3px 4px;
   }
 }
+
+/* ------------------------------------------------------------------ fábricas: ritmo e respiro entre os blocos */
+
+/* cada aba do planejador é uma coluna com o mesmo espaço entre todos os blocos (antes cada um dependia da própria
+   margem, e vários encostavam: o veredito no "Versões no trajeto", as faixas de passo no bloco de cima) */
+.ef .ef-fac-pane {
+  display: flex;
+  flex-direction: column;
+  gap: 34px;
+}
+
+.ef .ef-fac-pane > * {
+  margin-top: 0;
+  margin-bottom: 0;
+}
+
+.ef .ef-fac-pane > .ef-fac-presets {
+  margin-top: -20px;
+}
+
+.ef .ef-fac-anchor {
+  gap: 16px;
+}
+
+/* faixa "PASSO 0X / 04" vira cabeçalho de seção: linha preta com a marca amarela, etiqueta e o título grande */
+.ef .ef-fac-step-banner {
+  position: relative;
+  display: grid;
+  justify-items: start;
+  gap: 10px;
+  padding: 18px 0 2px;
+  background: none;
+  border: 0;
+  border-top: 2px solid var(--ef-ink);
+}
+
+.ef .ef-fac-step-banner::before {
+  content: '';
+  position: absolute;
+  top: -3px;
+  left: 0;
+  width: 56px;
+  height: 4px;
+  background: var(--ef-yellow);
+}
+
+.ef .ef-fac-step-pill {
+  padding: 5px 12px 5px 8px;
+  border: 0;
+  font: 700 11px/1 var(--ef-mono);
+  letter-spacing: 0.1em;
+  color: var(--ef-yellow);
+  background: var(--ef-ink);
+  clip-path: polygon(0 0, 100% 0, calc(100% - 7px) 100%, 0 100%);
+}
+
+.ef .ef-fac-step-banner b,
+.ef .ef-fac-step-banner strong {
+  font-weight: 850;
+  font-stretch: 112%;
+  font-size: clamp(19px, 4.4vw, 24px);
+  line-height: 1.18;
+  text-wrap: balance;
+}
+
+/* veredito (passo 01 da migração): mais respiro, título equilibrado e texto numa largura de leitura */
+.ef .ef-fac-verdict {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  margin: 0;
+  padding: 24px 26px 26px;
+  background:
+    radial-gradient(circle at 1.5px 1.5px, rgb(17 17 17 / 0.08) 1.1px, transparent 1.5px) 100% 0 / 9px 9px no-repeat,
+    linear-gradient(225deg, rgb(255 242 0 / 0.16), transparent 32%),
+    var(--ef-paper);
+  border: 1px solid var(--ef-line-2);
+  border-left-width: 6px;
+  box-shadow: 10px 10px 0 rgb(17 17 17 / 0.05);
+}
+
+.ef .ef-fac-verdict-pill {
+  align-self: flex-start;
+  margin: 0;
+  padding: 5px 10px;
+  letter-spacing: 0.1em;
+}
+
+.ef .ef-fac-verdict h2 {
+  font-size: clamp(21px, 5vw, 28px);
+  line-height: 1.16;
+  text-wrap: balance;
+}
+
+.ef .ef-fac-verdict p {
+  max-width: 68ch;
+  margin: 0;
+  font-size: 15.5px;
+  line-height: 1.7;
+  text-wrap: pretty;
+}
+
+/* cabeçalho de sub-bloco: rótulo em mono + uma linha curta de ajuda, sobre uma linha tracejada */
+.ef-fac-sechead {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 4px 16px;
+  margin: 0 0 14px;
+  padding-bottom: 10px;
+  border-bottom: 1px dashed var(--ef-line-2);
+}
+
+.ef .ef-fac-sechead .ef-fac-subh {
+  margin: 0;
+  line-height: 1.35;
+}
+
+.ef-fac-sechead p {
+  margin: 0;
+  font-size: 13px;
+  line-height: 1.4;
+  color: var(--ef-ink-3);
+}
+
+/* versões no trajeto: cartões com a versão grande, etiqueta de situação colorida e "Abrir →" */
+.ef .ef-fac-crossed-list {
+  grid-template-columns: repeat(auto-fit, minmax(148px, 1fr));
+  gap: 12px;
+}
+
+.ef .ef-fac-crossed-list button {
+  position: relative;
+  gap: 8px;
+  padding: 14px 15px 12px;
+  color: var(--ef-ink);
+  background: var(--ef-paper);
+  border: 1px solid var(--ef-line);
+  border-top: 3px solid var(--ef-ink);
+  transition:
+    transform 0.4s var(--ef-ease),
+    box-shadow 0.4s var(--ef-ease),
+    border-color 0.3s var(--ef-ease);
+}
+
+.ef .ef-fac-crossed-list button:hover,
+.ef .ef-fac-crossed-list button:focus-visible {
+  color: var(--ef-ink);
+  background: var(--ef-paper);
+  border-color: var(--ef-ink);
+  transform: translateY(-3px);
+  box-shadow: 5px 5px 0 var(--ef-yellow);
+}
+
+.ef .ef-fac-crossed-tag {
+  padding: 3px 7px;
+  font: 700 10px/1.1 var(--ef-mono);
+  letter-spacing: 0.08em;
+  color: var(--ef-yellow);
+  background: var(--ef-ink);
+}
+
+.ef .ef-fac-crossed-list b {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 4px 10px;
+  font: 800 24px/1 var(--ef-mono);
+  letter-spacing: -0.02em;
+}
+
+.ef .ef-fac-crossed-list b em {
+  font: 700 11px/1.2 var(--ef-mono);
+  font-style: normal;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--ef-ink-2);
+}
+
+.ef .ef-fac-crossed-list small {
+  font-size: 12.5px;
+  line-height: 1.4;
+  color: var(--ef-ink-3);
+}
+
+.ef-fac-crossed-go {
+  margin-top: auto;
+  padding-top: 6px;
+  font: 700 10.5px/1 var(--ef-mono);
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--ef-ink-3);
+  transition:
+    color 0.3s var(--ef-ease),
+    transform 0.3s var(--ef-ease);
+}
+
+.ef-fac-crossed-list button:hover .ef-fac-crossed-go {
+  color: var(--ef-ink);
+  transform: translateX(3px);
+}
+
+/* pode pular: tracejado e listrado, mais apagado */
+.ef .ef-fac-crossed-list li.is-skip button {
+  border-style: dashed;
+  border-top: 3px dashed var(--ef-line-2);
+  background:
+    repeating-linear-gradient(135deg, transparent 0 9px, rgb(17 17 17 / 0.035) 9px 10px),
+    #f7f7f5;
+  color: var(--ef-ink-3);
+}
+
+.ef .ef-fac-crossed-list li.is-skip .ef-fac-crossed-tag {
+  color: var(--ef-ink-2);
+  background: transparent;
+  border: 1px dashed var(--ef-ink-3);
+}
+
+.ef .ef-fac-crossed-list li.is-skip b {
+  color: var(--ef-ink-3);
+}
+
+/* destino final: amarelo */
+.ef .ef-fac-crossed-list li.is-target button {
+  background:
+    linear-gradient(var(--ef-yellow), var(--ef-yellow)) 0 100% / 100% 4px no-repeat,
+    #fffde8;
+  border-color: var(--ef-ink);
+  box-shadow: none;
+}
+
+.ef .ef-fac-crossed-list li.is-target .ef-fac-crossed-tag {
+  color: var(--ef-ink);
+  background: var(--ef-yellow);
+  box-shadow: inset 0 0 0 1px var(--ef-ink);
+}
+
+/* metas: tabela com a situação em etiqueta */
+.ef .ef-fac-deltas .ef-table-wrap {
+  margin: 0;
+}
+
+.ef-fac-chip {
+  display: inline-block;
+  padding: 3px 7px;
+  font: 700 10.5px/1.2 var(--ef-mono);
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  white-space: nowrap;
+  color: var(--ef-ink-3);
+  border: 1px solid var(--ef-line-2);
+}
+
+.ef-fac-chip.is-up {
+  color: var(--ef-ink);
+  background: var(--ef-yellow);
+  border-color: var(--ef-ink);
+}
+
+/* passos numerados: mais respiro e o número maior */
+.ef .ef-fac-anchor .ef-steps {
+  gap: 12px;
+  margin: 0;
+  max-width: none;
+}
+
+.ef .ef-fac-anchor .ef-steps li {
+  gap: 16px;
+  padding: 16px 18px 17px;
+  transition:
+    border-color 0.3s var(--ef-ease),
+    box-shadow 0.4s var(--ef-ease);
+}
+
+.ef .ef-fac-anchor .ef-steps li:hover {
+  border-color: var(--ef-ink);
+  box-shadow: 5px 5px 0 rgb(17 17 17 / 0.06);
+}
+
+.ef .ef-fac-anchor .ef-steps .ef-step-n {
+  padding: 6px 8px;
+  font-size: 14px;
+}
+
+.ef .ef-fac-anchor .ef-steps b {
+  margin-bottom: 6px;
+  font-size: 16.5px;
+  line-height: 1.3;
+}
+
+.ef .ef-fac-anchor .ef-steps p {
+  max-width: 78ch;
+  line-height: 1.65;
+}
+
+@media (max-width: 760px) {
+  .ef .ef-fac-pane {
+    gap: 28px;
+  }
+
+  .ef .ef-fac-pane > .ef-fac-presets {
+    margin-top: -16px;
+  }
+
+  .ef .ef-fac-verdict {
+    padding: 18px 18px 20px;
+    box-shadow: 6px 6px 0 rgb(17 17 17 / 0.05);
+  }
+
+  .ef .ef-fac-verdict p {
+    font-size: 15px;
+    line-height: 1.65;
+  }
+
+  .ef .ef-fac-crossed-list {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 8px;
+  }
+
+  .ef .ef-fac-crossed-list button {
+    padding: 12px 12px 10px;
+  }
+
+  .ef .ef-fac-crossed-list b {
+    font-size: 21px;
+  }
+
+  .ef .ef-fac-anchor .ef-steps li {
+    gap: 12px;
+    padding: 14px 14px 15px;
+  }
+
+  .ef .ef-fac-anchor .ef-steps b {
+    font-size: 15.5px;
+  }
+}
+
+.ef .ef-fac-verdict.is-atalho {
+  border-left-color: #0c6e78;
+}
+
+.ef .ef-fac-verdict.is-manter,
+.ef .ef-fac-verdict.is-recuo {
+  border-left-color: var(--ef-ink);
+}
+
+.ef .ef-fac-verdict.is-reforma {
+  border-left-color: #c93316;
+}
