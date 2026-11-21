@@ -1618,51 +1618,412 @@ body[data-game='endfield'] {
   box-shadow: 0 0 0 3px var(--ef-yellow), 0 0 0 4px var(--ef-ink);
 }
 
-/* simulador de time: o seletor vira o botão "Trocar operador", com o seletor nativo invisível por cima */
-.ef-bslot-pick {
-  position: relative;
+/* simulador de time: o botão que abre a tela de escolha do operador */
+.ef .ef-bslot-pick {
   display: flex;
   align-items: center;
   justify-content: center;
+  width: 100%;
   min-height: 40px;
   margin-top: auto;
   padding: 0 12px;
+  border: 0;
   font: 700 12px/1 var(--ef-mono);
   letter-spacing: 0.08em;
   text-transform: uppercase;
   color: var(--ef-yellow);
   background: var(--ef-ink);
+  cursor: pointer;
   clip-path: polygon(0 0, calc(100% - 10px) 0, 100% 10px, 100% 100%, 0 100%);
-  transition:
-    background-color 0.3s var(--ef-ease),
-    color 0.3s var(--ef-ease);
 }
 
-.ef-bslot-pick:hover {
+.ef .ef-bslot-pick:hover,
+.ef .ef-bslot-pick:focus-visible {
   color: var(--ef-ink);
   background: var(--ef-yellow);
 }
 
-.ef-bslot-pick:has(select:focus-visible) {
-  color: var(--ef-ink);
-  background: var(--ef-yellow);
+.ef .ef-bslot-pick:focus-visible {
   outline: 2px solid var(--ef-ink);
   outline-offset: -4px;
-}
-
-.ef .ef-bslot-pick select.ef-bslot-select {
-  position: absolute;
-  inset: 0;
-  width: 100%;
-  height: 100%;
-  min-height: 0;
-  margin: 0;
-  opacity: 0;
-  cursor: pointer;
 }
 
 .ef .hub-skip-link {
   border-radius: 0;
   color: var(--ef-yellow);
   background: var(--ef-ink);
+}
+
+/* ------------------------------------------------------------------ tela de escolha do operador (simulador) */
+
+/* no computador, um painel grande no meio; no celular, a tela inteira subindo de baixo */
+.ef-pick {
+  width: min(980px, calc(100vw - 48px));
+  max-width: none;
+  height: min(860px, calc(100dvh - 48px));
+  max-height: none;
+  margin: auto;
+  padding: 0;
+  border: 0;
+  color: var(--ef-ink);
+  background: transparent;
+  overflow: visible;
+}
+
+.ef-pick::backdrop {
+  background: rgb(17 17 17 / 0.62);
+  backdrop-filter: blur(3px);
+  animation: ef-fade 0.3s var(--ef-ease) backwards;
+}
+
+.ef-pick[open] .ef-pick-panel {
+  animation: ef-pick-in 0.5s var(--ef-ease-io) backwards;
+}
+
+@keyframes ef-fade {
+  from {
+    opacity: 0;
+  }
+}
+
+@keyframes ef-pick-in {
+  from {
+    clip-path: inset(0 0 100% 0);
+    translate: 0 24px;
+  }
+  to {
+    clip-path: inset(0 0 0 0);
+  }
+}
+
+.ef-pick-panel {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+  background:
+    radial-gradient(circle at 1.5px 1.5px, rgb(17 17 17 / 0.07) 1.1px, transparent 1.5px) 0 0 / 10px 10px,
+    #f6f6f4;
+  border-top: 4px solid var(--ef-ink);
+  box-shadow: 0 30px 80px -30px rgb(0 0 0 / 0.6);
+}
+
+.ef-pick-panel::before {
+  content: '';
+  position: absolute;
+  top: -4px;
+  left: 0;
+  width: 64px;
+  height: 4px;
+  background: var(--ef-yellow);
+}
+
+.ef-pick-head {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 16px;
+  padding: 18px 20px 12px;
+  background: var(--ef-paper);
+  border-bottom: 1px solid var(--ef-line);
+}
+
+.ef-pick-head .ef-hud {
+  margin: 0 0 6px;
+}
+
+.ef-pick-head h2 {
+  font-weight: 900;
+  font-stretch: 125%;
+  font-size: clamp(24px, 5vw, 34px);
+  line-height: 0.95;
+  text-transform: uppercase;
+}
+
+.ef-pick-head .ef-tri {
+  margin-top: 10px;
+  width: 180px;
+}
+
+.ef .ef-pick-x {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 42px;
+  height: 42px;
+  border: 1px solid var(--ef-ink);
+  font-size: 16px;
+  color: var(--ef-yellow);
+  background: var(--ef-ink);
+  cursor: pointer;
+}
+
+.ef .ef-pick-x:hover {
+  color: var(--ef-ink);
+  background: var(--ef-yellow);
+  transform: rotate(90deg);
+}
+
+.ef-pick-filters {
+  display: grid;
+  gap: 8px;
+  padding: 12px 20px;
+  background: var(--ef-paper);
+  border-bottom: 1px solid var(--ef-line);
+}
+
+.ef-pick-filters .ef-search {
+  width: 100%;
+  min-height: 40px;
+}
+
+.ef-pick-chips {
+  display: flex;
+  gap: 6px;
+  overflow-x: auto;
+  scrollbar-width: none;
+  padding-bottom: 1px;
+}
+
+.ef-pick-chips::-webkit-scrollbar {
+  display: none;
+}
+
+.ef .ef-pick-chips button {
+  flex: none;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 34px;
+  padding: 0 10px 0 6px;
+  border: 1px solid var(--ef-line-2);
+  font: 650 12.5px/1 var(--ef-sans);
+  color: var(--ef-ink);
+  background: var(--ef-paper);
+  cursor: pointer;
+}
+
+.ef .ef-pick-chips button.is-r,
+.ef .ef-pick-chips .ef-pick-clear {
+  padding: 0 11px;
+  font-family: var(--ef-mono);
+  font-weight: 700;
+}
+
+.ef .ef-pick-chips button:hover {
+  border-color: var(--ef-ink);
+}
+
+.ef .ef-pick-chips button[aria-pressed='true'] {
+  border-color: var(--ef-ink);
+  background: var(--ef-yellow);
+  animation: ef-pop 0.35s var(--ef-ease);
+}
+
+.ef .ef-pick-chips .ef-pick-clear {
+  color: var(--ef-yellow);
+  background: var(--ef-ink);
+  border-color: var(--ef-ink);
+}
+
+.ef-pick-grid {
+  flex: 1;
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(132px, 1fr));
+  align-content: start;
+  gap: 10px;
+  margin: 0;
+  padding: 16px 20px 24px;
+  list-style: none;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+}
+
+.ef-pick-grid > li {
+  animation: ef-rise 0.5s var(--ef-ease) backwards;
+  animation-delay: calc(0.15s + var(--i, 0) * 0.03s);
+}
+
+.ef .ef-pick-card {
+  --rar: var(--ef-r4);
+  container-type: inline-size;
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  width: 100%;
+  height: 100%;
+  padding: 0;
+  text-align: left;
+  border: 1px solid var(--ef-line);
+  background: var(--ef-paper);
+  color: var(--ef-ink);
+  cursor: pointer;
+  transition:
+    border-color 0.3s var(--ef-ease),
+    transform 0.4s var(--ef-ease),
+    box-shadow 0.4s var(--ef-ease);
+}
+
+.ef .ef-pick-card.r5 {
+  --rar: var(--ef-r5);
+}
+
+.ef .ef-pick-card.r6 {
+  --rar: var(--ef-r6);
+}
+
+.ef .ef-pick-card:hover,
+.ef .ef-pick-card:focus-visible {
+  border-color: var(--ef-ink);
+  transform: translateY(-4px);
+  box-shadow: 5px 5px 0 var(--ef-yellow);
+}
+
+.ef .ef-pick-card:active {
+  transform: scale(0.97);
+  transition-duration: 0.12s;
+}
+
+.ef .ef-pick-card.is-here {
+  border-color: var(--ef-ink);
+  box-shadow: inset 0 0 0 2px var(--ef-ink), 5px 5px 0 var(--ef-yellow);
+}
+
+.ef-pick-art {
+  position: relative;
+  display: block;
+  aspect-ratio: 303 / 300;
+  overflow: hidden;
+  border-bottom: 4px solid var(--rar);
+  background:
+    radial-gradient(circle at 1.5px 1.5px, rgb(17 17 17 / 0.1) 1.1px, transparent 1.5px) 0 0 / 8px 8px,
+    linear-gradient(180deg, #fafaf8, #ececea);
+}
+
+.ef-pick-art > img {
+  display: block;
+  width: 100%;
+  height: auto;
+  transition: transform 0.6s var(--ef-ease);
+}
+
+.ef .ef-pick-card:hover .ef-pick-art > img {
+  transform: scale(1.07);
+}
+
+.ef-pick-icons {
+  position: absolute;
+  top: 5px;
+  right: 5px;
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+}
+
+.ef-pick-tag {
+  position: absolute;
+  left: 0;
+  bottom: 0;
+  padding: 4px 6px;
+  font: 700 10px/1 var(--ef-mono);
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--ef-yellow);
+  background: var(--ef-ink);
+}
+
+.ef-pick-card.is-here .ef-pick-tag {
+  color: var(--ef-ink);
+  background: var(--ef-yellow);
+}
+
+.ef-pick-text {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  padding: 8px 10px 10px;
+}
+
+.ef-pick-text .ef-stars {
+  font-size: 11px;
+}
+
+.ef-pick-text b {
+  font-weight: 800;
+  font-stretch: 100%;
+  /* o nome mais longo (Endministrator) cabe inteiro na largura do cartão */
+  font-size: min(14.5px, 8.6cqi);
+  line-height: 1.1;
+  text-transform: uppercase;
+  overflow-wrap: anywhere;
+}
+
+.ef-pick-text small {
+  font-size: 11.5px;
+  line-height: 1.3;
+  color: var(--ef-ink-3);
+}
+
+.ef .ef-pick-card.is-empty .ef-pick-art {
+  display: grid;
+  place-items: center;
+  font: 300 48px/1 var(--ef-mono);
+  color: var(--ef-ink-3);
+  border-bottom-color: var(--ef-line-2);
+}
+
+.ef-pick .ef-empty {
+  padding: 0 20px 24px;
+}
+
+@media (max-width: 640px) {
+  .ef-pick {
+    width: 100vw;
+    height: 100dvh;
+    margin: 0;
+    max-height: 100dvh;
+  }
+
+  .ef-pick[open] .ef-pick-panel {
+    animation-name: ef-sheet-up;
+  }
+
+  @keyframes ef-sheet-up {
+    from {
+      translate: 0 100%;
+    }
+  }
+
+  .ef-pick-head {
+    padding: 14px 16px 10px;
+  }
+
+  .ef-pick-filters {
+    padding: 10px 16px;
+  }
+
+  .ef-pick-grid {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 8px;
+    padding: 12px 16px 28px;
+  }
+
+  .ef-pick-text {
+    padding: 6px 7px 8px;
+  }
+
+
+  .ef-pick-text small {
+    display: none;
+  }
+
+  .ef-pick-icons img {
+    width: 17px;
+    height: 17px;
+  }
+
+  .ef-pick-tag {
+    font-size: 8.5px;
+    padding: 3px 4px;
+  }
 }
