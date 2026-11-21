@@ -11,6 +11,11 @@ import {
   type FactoryStageId,
   type FactoryVersionId,
 } from '../factories'
+import {
+  type AreaVisualBlueprint,
+  COMMUNITY_SCHEMATIC_COMPARISONS,
+  getVisualBlueprintsForVersion,
+} from '../factoryBlueprints'
 import { diffMapAreas, MAP_REGIONS, type MapAreaDiff, type MapRegionId } from '../factoryMapDiff'
 
 const pad = (n: number) => String(n).padStart(2, '0')
@@ -163,6 +168,10 @@ export function FactoryPlanner() {
     scrollToTop()
   }
 
+  const jumpToSection = (id: string) => {
+    document.getElementById(id)?.scrollIntoView({ behavior: 'smooth', block: 'start' })
+  }
+
   const sceneInfo =
     state.view === 'migracao'
       ? { file: 'scene-3.webp', label: `Talos-II · AIC Migração · v${state.from} ⇄ v${state.to}` }
@@ -183,7 +192,7 @@ export function FactoryPlanner() {
       </figure>
 
       <p className="ef-hud">
-        <span>// Fábricas AIC · v1.0 ↔ v1.6</span>
+        <span>// Tutorial & Planejador de Fábricas AIC · v1.0 ↔ v1.6</span>
         <span className="ef-hud-count">
           {pad(currentIdx + 1)} <i>/</i> {pad(FACTORY_VERSIONS.length)}
         </span>
@@ -192,18 +201,56 @@ export function FactoryPlanner() {
         Fábricas AIC por versão e endgame
       </h1>
       <p className="ef-lead">
-        Recomendações práticas para cada patch de Arknights: Endfield (da <strong>v1.0 à v1.6</strong>), para cada momento da conta (<strong>Início, Transição e Pico</strong>),
-        simulador de migração <strong>vai e volta entre versões</strong>, comparativo <strong>Antes × Depois em cada área do mapa</strong> e o{' '}
-        <strong>Plano Mestre Geral de Endgame</strong>.
+        Tutorial passo a passo para montar, atualizar e nunca deixar apagar suas fábricas de <strong>Arknights: Endfield (v1.0 a v1.6)</strong> — com{' '}
+        <strong>plantas visuais em Vista Superior</strong>, <strong>códigos de Blueprint (ASIA e NA/EU)</strong>, <strong>validação das melhores schematics</strong> e{' '}
+        <strong>Antes × Depois em todas as 12 áreas do mapa</strong>.
       </p>
+
+      {/* Guia rápido: Por onde começar? */}
+      <aside className="ef-fac-onboard" aria-label="Guia rápido: qual caminho seguir">
+        <p className="ef-fac-onboard-head">// POR ONDE COMEÇAR? ESCOLHA SUA SITUAÇÃO ATUAL:</p>
+        <div className="ef-fac-onboard-grid">
+          <button
+            type="button"
+            className="ef-fac-onboard-card"
+            onClick={() => {
+              setState((s) => ({ ...s, view: 'versao', version: '1.0', stage: 'pico' }))
+            }}
+          >
+            <span className="ef-fac-onboard-tag">CONTA NOVA / HISTÓRIA</span>
+            <b>1. Comecei agora (Valley IV → Wuling)</b>
+            <small>Monte a base 18/18 permanente da v1.0 em Valley IV e avance versão por versão.</small>
+          </button>
+          <button
+            type="button"
+            className="ef-fac-onboard-card"
+            onClick={() => openMigration('1.2', '1.6', false)}
+          >
+            <span className="ef-fac-onboard-tag">VOLTEI AO JOGO</span>
+            <b>2. Parei em patch antigo (ex.: v1.0–1.3 → v1.6)</b>
+            <small>Veja o que pular sem retrabalho e o Antes × Depois em cada área do mapa.</small>
+          </button>
+          <button
+            type="button"
+            className="ef-fac-onboard-card"
+            onClick={() => {
+              setState((s) => ({ ...s, view: 'endgame' }))
+            }}
+          >
+            <span className="ef-fac-onboard-tag">ENDGAME ATUAL (v1.6)</span>
+            <b>3. Quero o Setup Geral Final + Melhores Schematics</b>
+            <small>3 frentes 24/7 + plantas CAD + códigos ASIA/Global + solução anti-apagão.</small>
+          </button>
+        </div>
+      </aside>
 
       {/* Navegação principal dos 3 modos */}
       <div className="ef-fac-modes" role="tablist" aria-label="Modos do planejador de fábricas">
         {(
           [
-            ['versao', '01', 'Por versão (v1.0 ↔ v1.6)', 'Timeline vai-e-volta + 3 momentos + Antes × Depois'],
-            ['migracao', '02', 'Migração (De ⇄ Para)', 'O que pular, manter ou reformar em cada área'],
-            ['endgame', '03', 'Geral no Endgame (v1.6)', 'Valley IV + Wuling + Yuanyuan + Anti-Apagão'],
+            ['versao', '01', 'Tutorial por Versão (v1.0 ↔ v1.6)', '4 passos: Momento → Planta & Códigos → Vai e Volta → Mapa'],
+            ['migracao', '02', 'Simulador de Migração (De ⇄ Para)', 'Atalhos, o que pular/manter e Antes × Depois por área'],
+            ['endgame', '03', 'Plano Mestre Endgame & Schematics', '3 frentes v1.6 + Melhores Blueprints + Anti-Apagão'],
           ] as const
         ).map(([id, num, label, sub]) => (
           <button
@@ -265,6 +312,23 @@ export function FactoryPlanner() {
             </button>
           </div>
 
+          {/* Índice rápido dos 4 passos do tutorial desta versão */}
+          <nav className="ef-fac-jumpbar" aria-label={`Etapas do tutorial da versão ${current.id}`}>
+            <span className="ef-fac-jumpbar-label">// ROTEIRO DA v{current.id}:</span>
+            <button type="button" onClick={() => jumpToSection('ef-step1-stage')}>
+              <i>01</i> Passo a Passo ({FACTORY_STAGE_ORDER.find((s) => s.id === state.stage)?.short.replace(/^\d+\s*·\s*/, '')})
+            </button>
+            <button type="button" onClick={() => jumpToSection('ef-step2-blueprints')}>
+              <i>02</i> Planta da Base & Códigos
+            </button>
+            <button type="button" onClick={() => jumpToSection('ef-step3-keep')}>
+              <i>03</i> O que Manter vs Mudar
+            </button>
+            <button type="button" onClick={() => jumpToSection('ef-mapdiff-board')}>
+              <i>04</i> Antes × Depois no Mapa (12 áreas)
+            </button>
+          </nav>
+
           {/* Cabeçalho da versão selecionada */}
           <div className="ef-fac-hero">
             <div className="ef-fac-hero-top">
@@ -305,7 +369,12 @@ export function FactoryPlanner() {
             </ul>
           </div>
 
-          {/* Seletor de momento do jogo dentro da versão */}
+          {/* PASSO 01: Seletor de momento do jogo dentro da versão */}
+          <div id="ef-step1-stage" className="ef-fac-step-banner">
+            <span className="ef-fac-step-pill">PASSO 01 / 04</span>
+            <b>Escolha seu momento na v{current.id} e siga a ordem de execução</b>
+          </div>
+
           <div className="ef-fac-stages" role="tablist" aria-label={`Momento do jogo na versão ${current.id}`}>
             {FACTORY_STAGE_ORDER.map((st) => (
               <button
@@ -342,7 +411,7 @@ export function FactoryPlanner() {
             <p className="ef-fac-prose">{renderRich(stagePlan.summary)}</p>
 
             {/* Mapa de bases para este momento */}
-            <h4 className="ef-fac-subh">// Alocação recomendada por base / outpost</h4>
+            <h4 className="ef-fac-subh">// 1.1 · Onde construir e o que cada base produz neste momento</h4>
             <ul className="ef-fac-bases">
               {stagePlan.bases.map((b, i) => (
                 <li key={`${i}-${b.base}-${b.role}`}>
@@ -360,7 +429,7 @@ export function FactoryPlanner() {
             </ul>
 
             {/* Passos práticos */}
-            <h4 className="ef-fac-subh">// Ordem de execução neste momento</h4>
+            <h4 className="ef-fac-subh">// 1.2 · Passo a passo na ordem certa (siga de 01 em diante)</h4>
             <ol className="ef-steps">
               {stagePlan.steps.map((st, i) => (
                 <li key={`${i}-${st.title}`}>
@@ -380,7 +449,7 @@ export function FactoryPlanner() {
               <div className="ef-fac-box">
                 <div className="ef-fac-box-head">
                   <b>
-                    // Checklist da fase ({doneChecks}/{stagePlan.checklist.length})
+                    // 1.3 · Checklist da fase ({doneChecks}/{stagePlan.checklist.length})
                   </b>
                   {doneChecks > 0 && (
                     <button type="button" className="ef-fac-linkbtn" onClick={clearStageChecks}>
@@ -406,7 +475,7 @@ export function FactoryPlanner() {
 
               <div className="ef-fac-box is-warn">
                 <div className="ef-fac-box-head">
-                  <b>// Armadilhas para evitar</b>
+                  <b>// 1.4 · Erros comuns para evitar</b>
                 </div>
                 <ul className="ef-fac-avoid">
                   {stagePlan.avoid.map((av, i) => (
@@ -417,38 +486,53 @@ export function FactoryPlanner() {
             </div>
           </section>
 
-          {/* O que mudou vs versão anterior (Vai e Volta) */}
-          <div className="ef-compare" aria-label={`O que manter e o que mudar na versão ${current.id}`}>
-            <h3 className="ef-compare-title">
-              // Vai e volta · {prevVersion ? `Da v${prevVersion.id} para a v${current.id}` : `Fundação da v${current.id}`}
-            </h3>
-            <div className="ef-compare-grid">
-              <div className="ef-compare-col">
-                <div className="ef-compare-head">
-                  <b>O que MANTER intacto</b>
-                  <span className="ef-compare-badge">Zero retrabalho</span>
-                </div>
-                <ul>
-                  {current.keepFromPrevious.map((k, i) => (
-                    <li key={`${i}-${k}`}>{renderRich(k)}</li>
-                  ))}
-                </ul>
-              </div>
-              <div className="ef-compare-col is-alt">
-                <div className="ef-compare-head">
-                  <b>O que ADICIONAR ou REFORMAR</b>
-                  <span className="ef-compare-badge">{current.rebuildLabel}</span>
-                </div>
-                <ul>
-                  {current.rebuildOrAdjust.map((r, i) => (
-                    <li key={`${i}-${r}`}>{renderRich(r)}</li>
-                  ))}
-                </ul>
-              </div>
+          {/* PASSO 02: Planta Visual da Base (Vista Superior CAD) + Schematics / Códigos ASIA e NA/EU */}
+          <div id="ef-step2-blueprints" className="ef-fac-anchor">
+            <VisualBlueprintGallery
+              stepBadge="PASSO 02 / 04"
+              version={current.id}
+              title={`Como fica a base na v${current.id} (Planta em Vista Superior + Códigos de Blueprint)`}
+            />
+          </div>
+
+          {/* PASSO 03: O que mudou vs versão anterior (Vai e Volta) */}
+          <div id="ef-step3-keep" className="ef-fac-anchor">
+            <div className="ef-fac-step-banner">
+              <span className="ef-fac-step-pill">PASSO 03 / 04</span>
+              <b>{prevVersion ? `Transição da v${prevVersion.id} para a v${current.id}: o que manter vs o que reformar` : `Resumo da fundação da v${current.id}`}</b>
             </div>
-            <p className="ef-compare-verdict">
-              <span>// NOVIDADES DA v{current.id}:</span> {renderRich(current.newSystems.join(' · '))}
-            </p>
+            <div className="ef-compare" aria-label={`O que manter e o que mudar na versão ${current.id}`}>
+              <h3 className="ef-compare-title">
+                // Vai e volta · {prevVersion ? `Da v${prevVersion.id} para a v${current.id}` : `Fundação da v${current.id}`}
+              </h3>
+              <div className="ef-compare-grid">
+                <div className="ef-compare-col">
+                  <div className="ef-compare-head">
+                    <b>O que MANTER intacto</b>
+                    <span className="ef-compare-badge">Zero retrabalho</span>
+                  </div>
+                  <ul>
+                    {current.keepFromPrevious.map((k, i) => (
+                      <li key={`${i}-${k}`}>{renderRich(k)}</li>
+                    ))}
+                  </ul>
+                </div>
+                <div className="ef-compare-col is-alt">
+                  <div className="ef-compare-head">
+                    <b>O que ADICIONAR ou REFORMAR</b>
+                    <span className="ef-compare-badge">{current.rebuildLabel}</span>
+                  </div>
+                  <ul>
+                    {current.rebuildOrAdjust.map((r, i) => (
+                      <li key={`${i}-${r}`}>{renderRich(r)}</li>
+                    ))}
+                  </ul>
+                </div>
+              </div>
+              <p className="ef-compare-verdict">
+                <span>// NOVIDADES DA v{current.id}:</span> {renderRich(current.newSystems.join(' · '))}
+              </p>
+            </div>
           </div>
 
           {/* Nota de evento vai-e-volta (1.2 e 1.5) */}
@@ -468,8 +552,9 @@ export function FactoryPlanner() {
             </aside>
           )}
 
-          {/* Antes e Depois por cada área de cada parte do mapa */}
+          {/* PASSO 04: Antes e Depois por cada área de cada parte do mapa */}
           <MapBeforeAfterBoard
+            stepBadge="PASSO 04 / 04"
             fromVersion={prevVersion ? prevVersion.id : null}
             toVersion={current.id}
             title={prevVersion ? `Antes e Depois em cada área do mapa (v${prevVersion.id} → v${current.id})` : 'Antes e Depois em cada área do mapa (Início da conta → v1.0)'}
@@ -559,16 +644,33 @@ export function FactoryPlanner() {
             ))}
           </div>
 
+          {/* Índice rápido dos 4 passos da migração */}
+          <nav className="ef-fac-jumpbar" aria-label="Etapas do tutorial de migração">
+            <span className="ef-fac-jumpbar-label">// ROTEIRO DA MIGRAÇÃO:</span>
+            <button type="button" onClick={() => jumpToSection('ef-mig-verdict')}>
+              <i>01</i> Veredito & Trajeto
+            </button>
+            <button type="button" onClick={() => jumpToSection('ef-mig-steps')}>
+              <i>02</i> Passo a Passo
+            </button>
+            <button type="button" onClick={() => jumpToSection('ef-mig-safety')}>
+              <i>03</i> O que Manter & Pré-Estoque
+            </button>
+            <button type="button" onClick={() => jumpToSection('ef-mapdiff-board')}>
+              <i>04</i> Antes × Depois no Mapa (12 áreas)
+            </button>
+          </nav>
+
           {/* Veredito da migração */}
-          <aside className={`ef-fac-verdict is-${comparison.verdictTag}`}>
+          <aside id="ef-mig-verdict" className={`ef-fac-verdict is-${comparison.verdictTag} ef-fac-anchor`}>
             <span className="ef-fac-verdict-pill">
               {comparison.direction === 'downgrade'
-                ? '// RECUO / SIMPLIFICAÇÃO'
+                ? 'PASSO 01 · RECUO / SIMPLIFICAÇÃO'
                 : comparison.verdictTag === 'atalho'
-                  ? '// ATALHO INTELIGENTE'
+                  ? 'PASSO 01 · ATALHO INTELIGENTE'
                   : comparison.verdictTag === 'manter'
-                    ? '// ZERO REBUILD'
-                    : '// PLANO DE TRANSIÇÃO'}
+                    ? 'PASSO 01 · ZERO REBUILD'
+                    : 'PASSO 01 · PLANO DE TRANSIÇÃO'}
             </span>
             <h2>{comparison.verdictTitle}</h2>
             <p>{renderRich(comparison.verdictText)}</p>
@@ -578,7 +680,7 @@ export function FactoryPlanner() {
           {comparison.crossedVersions.length > 0 && (
             <div className="ef-fac-crossed">
               <h3 className="ef-fac-subh">
-                // Versões no trajeto ({comparison.direction === 'downgrade' ? 'recuando' : 'avançando'} — clique em qualquer uma para abrir o guia completo)
+                // Versões no trajeto ({comparison.direction === 'downgrade' ? 'recuando' : 'avançando'} — clique em qualquer uma para abrir o tutorial completo)
               </h3>
               <ol className="ef-fac-crossed-list">
                 {comparison.crossedVersions.map((v) => {
@@ -635,54 +737,66 @@ export function FactoryPlanner() {
           </div>
 
           {/* Passo a passo da transição */}
-          <h3 className="ef-fac-subh">// Passo a passo recomendado para esta transição</h3>
-          <ol className="ef-steps">
-            {comparison.actionSteps.map((st, i) => (
-              <li key={`${i}-${st.title}`}>
-                <span className="ef-step-n" aria-hidden>
-                  {pad(i + 1)}
-                </span>
-                <div>
-                  <b>{st.title}</b>
-                  <p>{renderRich(st.text)}</p>
-                </div>
-              </li>
-            ))}
-          </ol>
+          <div id="ef-mig-steps" className="ef-fac-anchor">
+            <div className="ef-fac-step-banner">
+              <span className="ef-fac-step-pill">PASSO 02 / 04</span>
+              <b>Ordem recomendada de execução (v{comparison.from.id} → v{comparison.to.id})</b>
+            </div>
+            <ol className="ef-steps">
+              {comparison.actionSteps.map((st, i) => (
+                <li key={`${i}-${st.title}`}>
+                  <span className="ef-step-n" aria-hidden>
+                    {pad(i + 1)}
+                  </span>
+                  <div>
+                    <b>{st.title}</b>
+                    <p>{renderRich(st.text)}</p>
+                  </div>
+                </li>
+              ))}
+            </ol>
+          </div>
 
           {/* O que manter vs Pré-estoque */}
-          <div className="ef-compare" aria-label="O que manter e pré-estoque de segurança">
-            <h3 className="ef-compare-title">
-              // Segurança na migração (v{comparison.from.id} → v{comparison.to.id})
-            </h3>
-            <div className="ef-compare-grid">
-              <div className="ef-compare-col">
-                <div className="ef-compare-head">
-                  <b>O que você MANTÉM</b>
-                  <span className="ef-compare-badge">Não mexa</span>
+          <div id="ef-mig-safety" className="ef-fac-anchor">
+            <div className="ef-fac-step-banner">
+              <span className="ef-fac-step-pill">PASSO 03 / 04</span>
+              <b>O que manter intacto e o que estocar antes de usar Stash Mode</b>
+            </div>
+            <div className="ef-compare" aria-label="O que manter e pré-estoque de segurança">
+              <h3 className="ef-compare-title">
+                // Segurança na migração (v{comparison.from.id} → v{comparison.to.id})
+              </h3>
+              <div className="ef-compare-grid">
+                <div className="ef-compare-col">
+                  <div className="ef-compare-head">
+                    <b>O que você MANTÉM</b>
+                    <span className="ef-compare-badge">Não mexa</span>
+                  </div>
+                  <ul>
+                    {comparison.keepList.map((k, i) => (
+                      <li key={`${i}-${k}`}>{renderRich(k)}</li>
+                    ))}
+                  </ul>
                 </div>
-                <ul>
-                  {comparison.keepList.map((k, i) => (
-                    <li key={`${i}-${k}`}>{renderRich(k)}</li>
-                  ))}
-                </ul>
-              </div>
-              <div className="ef-compare-col is-alt">
-                <div className="ef-compare-head">
-                  <b>Pré-estoque e proteção</b>
-                  <span className="ef-compare-badge">Antes de mover</span>
+                <div className="ef-compare-col is-alt">
+                  <div className="ef-compare-head">
+                    <b>Pré-estoque e proteção</b>
+                    <span className="ef-compare-badge">Antes de mover</span>
+                  </div>
+                  <ul>
+                    {comparison.preStock.map((p, i) => (
+                      <li key={`${i}-${p}`}>{renderRich(p)}</li>
+                    ))}
+                  </ul>
                 </div>
-                <ul>
-                  {comparison.preStock.map((p, i) => (
-                    <li key={`${i}-${p}`}>{renderRich(p)}</li>
-                  ))}
-                </ul>
               </div>
             </div>
           </div>
 
           {/* Antes e Depois em cada área de cada parte do mapa para a migração selecionada */}
           <MapBeforeAfterBoard
+            stepBadge="PASSO 04 / 04"
             fromVersion={comparison.from.id}
             toVersion={comparison.to.id}
             title={`Antes e Depois em cada área do mapa (v${comparison.from.id} → v${comparison.to.id})`}
@@ -693,6 +807,26 @@ export function FactoryPlanner() {
       {/* ============================================================ MODO 03: GERAL NO ENDGAME */}
       {state.view === 'endgame' && (
         <section id="ef-fac-panel-endgame" role="tabpanel" aria-labelledby="ef-fac-tab-endgame" className="ef-fac-pane">
+          {/* Índice rápido dos 5 passos do tutorial de Endgame */}
+          <nav className="ef-fac-jumpbar" aria-label="Etapas do Plano Mestre de Endgame">
+            <span className="ef-fac-jumpbar-label">// ROTEIRO DO ENDGAME v1.6:</span>
+            <button type="button" onClick={() => jumpToSection('ef-end-fronts')}>
+              <i>01</i> As 3 Frentes 24/7
+            </button>
+            <button type="button" onClick={() => jumpToSection('ef-end-blueprints')}>
+              <i>02</i> Plantas CAD & Códigos
+            </button>
+            <button type="button" onClick={() => jumpToSection('ef-end-schematics')}>
+              <i>03</i> Qual Schematic Usar?
+            </button>
+            <button type="button" onClick={() => jumpToSection('ef-autofarmer-tbl')}>
+              <i>04</i> Auto-Farmer & Dijiang
+            </button>
+            <button type="button" onClick={() => jumpToSection('ef-trouble-h')}>
+              <i>05</i> Anti-Apagão
+            </button>
+          </nav>
+
           <div className="ef-fac-hero">
             <div className="ef-fac-hero-head">
               <div>
@@ -719,40 +853,58 @@ export function FactoryPlanner() {
           </div>
 
           {/* As 3 frentes do Endgame */}
-          {ENDGAME_MASTER.fronts.map((front) => (
-            <section key={front.id} className="ef-fac-front" aria-labelledby={`ef-front-${front.id}`}>
-              <p className="ef-fac-kicker">// {front.tag}</p>
-              <h3 id={`ef-front-${front.id}`}>{front.title}</h3>
-              <p className="ef-fac-prose">{renderRich(front.summary)}</p>
-              <ul className="ef-fac-mini-kpi">
-                {front.metrics.map((m) => (
-                  <li key={m.label}>
-                    <b>{m.value}</b>
-                    <span>{m.label}</span>
-                  </li>
-                ))}
-              </ul>
-              <ul className="ef-fac-bases">
-                {front.bases.map((b) => (
-                  <li key={`${b.base}-${b.role}`}>
-                    <div className="ef-fac-base-top">
-                      <b>{b.base}</b>
-                      <span className="ef-fac-region">{b.region}</span>
-                    </div>
-                    <p className="ef-fac-base-role">{b.role}</p>
-                    <p className="ef-fac-base-prod">
-                      <strong>Produz:</strong> {renderRich(b.produces)}
-                    </p>
-                    {b.note && <p className="ef-fac-base-note">{renderRich(b.note)}</p>}
-                  </li>
-                ))}
-              </ul>
-            </section>
-          ))}
+          <div id="ef-end-fronts" className="ef-fac-anchor">
+            {ENDGAME_MASTER.fronts.map((front, fIdx) => (
+              <section key={front.id} className="ef-fac-front" aria-labelledby={`ef-front-${front.id}`}>
+                <p className="ef-fac-kicker">
+                  // PASSO 01.{fIdx + 1} · {front.tag}
+                </p>
+                <h3 id={`ef-front-${front.id}`}>{front.title}</h3>
+                <p className="ef-fac-prose">{renderRich(front.summary)}</p>
+                <ul className="ef-fac-mini-kpi">
+                  {front.metrics.map((m) => (
+                    <li key={m.label}>
+                      <b>{m.value}</b>
+                      <span>{m.label}</span>
+                    </li>
+                  ))}
+                </ul>
+                <ul className="ef-fac-bases">
+                  {front.bases.map((b, i) => (
+                    <li key={`${i}-${b.base}-${b.role}`}>
+                      <div className="ef-fac-base-top">
+                        <b>{b.base}</b>
+                        <span className="ef-fac-region">{b.region}</span>
+                      </div>
+                      <p className="ef-fac-base-role">{b.role}</p>
+                      <p className="ef-fac-base-prod">
+                        <strong>Produz:</strong> {renderRich(b.produces)}
+                      </p>
+                      {b.note && <p className="ef-fac-base-note">{renderRich(b.note)}</p>}
+                    </li>
+                  ))}
+                </ul>
+              </section>
+            ))}
+          </div>
+
+          {/* Plantas Visuais das Bases do Endgame v1.6 + Códigos ASIA e NA/EU */}
+          <div id="ef-end-blueprints" className="ef-fac-anchor">
+            <VisualBlueprintGallery
+              stepBadge="PASSO 02 / 05"
+              version="1.6"
+              title="Plantas Visuais das 4 Bases do Endgame v1.6 (Vista Superior + Códigos ASIA & NA/EU)"
+            />
+          </div>
+
+          {/* Validação Comparativa de Schematics da Comunidade */}
+          <div id="ef-end-schematics" className="ef-fac-anchor">
+            <CommunitySchematicsValidation stepBadge="PASSO 03 / 05" />
+          </div>
 
           {/* Evolução do Auto-Farmer (v1.6) */}
-          <section className="ef-fac-front" aria-labelledby="ef-autofarmer-tbl">
-            <p className="ef-fac-kicker">// POUSADA YUANYUAN (v1.6)</p>
+          <section className="ef-fac-front ef-fac-anchor" aria-labelledby="ef-autofarmer-tbl">
+            <p className="ef-fac-kicker">// PASSO 04.1 · POUSADA YUANYUAN (v1.6)</p>
             <h3 id="ef-autofarmer-tbl">Níveis do Auto-Farmer em Si&apos;s Painting (regra dos 24 slots)</h3>
             <div className="ef-table-wrap">
               <table className="ef-table">
@@ -784,7 +936,7 @@ export function FactoryPlanner() {
 
           {/* AIC vs OMV Dijiang */}
           <section className="ef-fac-front" aria-labelledby="ef-dijiang-tbl">
-            <p className="ef-fac-kicker">// NÃO CONFUNDA AS DUAS BASES</p>
+            <p className="ef-fac-kicker">// PASSO 04.2 · NÃO CONFUNDA AS DUAS BASES</p>
             <h3 id="ef-dijiang-tbl">Fábrica AIC (no chão) vs OMV Dijiang (em órbita)</h3>
             <div className="ef-table-wrap">
               <table className="ef-table">
@@ -809,8 +961,8 @@ export function FactoryPlanner() {
           </section>
 
           {/* Troubleshooting Anti-Apagão */}
-          <section className="ef-fac-front" aria-labelledby="ef-trouble-h">
-            <p className="ef-fac-kicker">// DIAGNÓSTICO & ANTI-APAGÃO</p>
+          <section className="ef-fac-front ef-fac-anchor" aria-labelledby="ef-trouble-h">
+            <p className="ef-fac-kicker">// PASSO 05 / 05 · DIAGNÓSTICO & ANTI-APAGÃO</p>
             <h3 id="ef-trouble-h">Por que sua fábrica de Wuling apaga sozinha (e como resolver para sempre)</h3>
             <div className="ef-qa">
               {ENDGAME_MASTER.troubleshooting.map((item, idx) => (
@@ -857,16 +1009,352 @@ export function FactoryPlanner() {
   )
 }
 
+/* ------------------------------------------------------------------ Planta Visual da Base (Vista Superior CAD) + Códigos */
+
+type ServerRegionFilter = 'both' | 'naEu' | 'asia'
+
+function VisualBlueprintGallery({
+  version,
+  title,
+  stepBadge,
+}: {
+  version: FactoryVersionId
+  title: string
+  stepBadge?: string
+}) {
+  const blueprints = useMemo(() => getVisualBlueprintsForVersion(version), [version])
+  const [selectedId, setSelectedId] = useState<string>(() => blueprints[1]?.areaId ?? blueprints[0]?.areaId ?? 'v4-hub')
+  const [serverFilter, setServerFilter] = useState<ServerRegionFilter>('both')
+  const [copiedCode, setCopiedCode] = useState<string | null>(null)
+
+  useEffect(() => {
+    if (!blueprints.some((b) => b.areaId === selectedId)) {
+      setSelectedId(blueprints[1]?.areaId ?? blueprints[0]?.areaId ?? 'v4-hub')
+    }
+  }, [blueprints, selectedId])
+
+  const activeBp = blueprints.find((b) => b.areaId === selectedId) ?? blueprints[0]
+  if (!activeBp) return null
+
+  const copyBlueprint = (code: string) => {
+    const markCopied = () => {
+      setCopiedCode(code)
+      window.setTimeout(() => setCopiedCode((prev) => (prev === code ? null : prev)), 1800)
+    }
+    try {
+      const p = navigator.clipboard?.writeText(code)
+      if (p) p.then(markCopied, markCopied)
+      else markCopied()
+    } catch {
+      markCopied()
+    }
+  }
+
+  return (
+    <section className="ef-bpgal" aria-label={title}>
+      <div className="ef-bpgal-head">
+        <div>
+          <p className="ef-fac-kicker">
+            // {stepBadge ? `${stepBadge} · ` : ''}PLANTA VISUAL EM VISTA SUPERIOR (CAD) + CÓDIGOS VERIFICADOS
+          </p>
+          <h3>{title}</h3>
+        </div>
+        <span className="ef-bpgal-tag">F1 → Shared Blueprints → Import</span>
+      </div>
+
+      {/* Mini-tutorial em 3 passos de como importar e colar blueprints sem errar */}
+      <ol className="ef-bp-howto" aria-label="Como importar e colar uma blueprint no jogo">
+        <li>
+          <span>01 · CÂMERA</span>
+          <p>
+            Entre na base em <strong>Vista Superior (Top-Down)</strong> e gire a câmera exatamente para a referência abaixo (ex.: <em>Rio à direita</em> ou{' '}
+            <em>Água embaixo</em>).
+          </p>
+        </li>
+        <li>
+          <span>02 · IMPORTAR</span>
+          <p>
+            Aperte <code className="ef-code">F1</code> → <strong>Shared Blueprints</strong> → <strong>Import</strong> e cole o código do seu servidor (
+            <strong>NA/EU Global</strong> ou <strong>ASIA</strong>).
+          </p>
+        </li>
+        <li>
+          <span>03 · CONECTAR</span>
+          <p>
+            Alinhe o módulo ao <strong>Depot Bus / PAC</strong> como mostrado na grade 12×8, ligue as bombas de água/dutos externos e ative{' '}
+            <strong>Multi-Clog Auto-Fix</strong>.
+          </p>
+        </li>
+      </ol>
+
+      {/* Seletor de base para visualizar a planta */}
+      <div className="ef-bpgal-tabs" role="tablist" aria-label="Escolher área para ver a planta em vista superior">
+        {blueprints.map((bp, i) => (
+          <button
+            key={bp.areaId}
+            type="button"
+            role="tab"
+            aria-selected={bp.areaId === activeBp.areaId}
+            className={bp.areaId === activeBp.areaId ? 'is-active' : undefined}
+            onClick={() => setSelectedId(bp.areaId)}
+          >
+            <span className="ef-bpgal-tab-n">{pad(i + 1)}</span>
+            <span>
+              <b>{bp.regionLabel}</b>
+              <small>{bp.areaName.replace(/^[^—]+—\s*/, '')}</small>
+            </span>
+          </button>
+        ))}
+      </div>
+
+      <VisualBlueprintBoard
+        bp={activeBp}
+        serverFilter={serverFilter}
+        onServerFilter={setServerFilter}
+        copiedCode={copiedCode}
+        onCopy={copyBlueprint}
+      />
+    </section>
+  )
+}
+
+function VisualBlueprintBoard({
+  bp,
+  serverFilter,
+  onServerFilter,
+  copiedCode,
+  onCopy,
+}: {
+  bp: AreaVisualBlueprint
+  serverFilter: ServerRegionFilter
+  onServerFilter: (s: ServerRegionFilter) => void
+  copiedCode: string | null
+  onCopy: (code: string) => void
+}) {
+  const edgeOf = (side: 'north' | 'south' | 'east' | 'west') => bp.edges.find((e) => e.side === side)
+  const north = edgeOf('north')
+  const south = edgeOf('south')
+  const west = edgeOf('west')
+  const east = edgeOf('east')
+
+  const showAsia = serverFilter === 'both' || serverFilter === 'asia'
+  const showNaEu = serverFilter === 'both' || serverFilter === 'naEu'
+
+  return (
+    <div className="ef-bpboard">
+      <div className="ef-bpboard-meta">
+        <div>
+          <span className="ef-bpboard-cam">// 1º GIRE A CÂMERA ASSIM:</span>
+          <strong>{bp.cameraRule}</strong>
+        </div>
+        <p className="ef-bpboard-notice">
+          <strong>// REGRA DE OURO DESTA PLANTA:</strong> {bp.gridNotice}
+        </p>
+      </div>
+
+      {/* Quadro esquemático em Vista Superior (Norte / Oeste / Grade 12x8 / Leste / Sul) */}
+      <div className="ef-bpframe" role="img" aria-label={`Planta em vista superior de ${bp.areaName}`}>
+        {north && (
+          <div className={`ef-bpedge is-north is-${north.tone}`}>
+            <span>▲ TOPO / NORTE ·</span> {north.label}
+          </div>
+        )}
+
+        <div className="ef-bpmid">
+          {west && (
+            <div className={`ef-bpedge is-side is-west is-${west.tone}`}>
+              <span>◀ ESQUERDA ·</span> {west.label}
+            </div>
+          )}
+
+          <div className="ef-bpgrid">
+            {bp.blocks.map((blk) => (
+              <div
+                key={blk.code}
+                className={`ef-bpblock is-${blk.tone}`}
+                style={{
+                  gridColumn: `${blk.col[0]} / ${blk.col[1] + 1}`,
+                  gridRow: `${blk.row[0]} / ${blk.row[1] + 1}`,
+                }}
+              >
+                <div className="ef-bpblock-top">
+                  <span className="ef-bpblock-code">{blk.code}</span>
+                  {blk.out && <span className="ef-bpblock-out">{blk.out}</span>}
+                </div>
+                <b className="ef-bpblock-name">{blk.name}</b>
+                <p className="ef-bpblock-desc">{blk.summary}</p>
+              </div>
+            ))}
+          </div>
+
+          {east && (
+            <div className={`ef-bpedge is-side is-east is-${east.tone}`}>
+              <span>▶ DIREITA ·</span> {east.label}
+            </div>
+          )}
+        </div>
+
+        {south && (
+          <div className={`ef-bpedge is-south is-${south.tone}`}>
+            <span>▼ BASE / SUL ·</span> {south.label}
+          </div>
+        )}
+      </div>
+
+      {/* Tabela de códigos de Blueprint prontos para copiar (ASIA e NA/EU) */}
+      {bp.codes && bp.codes.length > 0 && (
+        <div className="ef-bpcodes">
+          <div className="ef-bpcodes-head">
+            <div>
+              <b>// Códigos de Blueprint Verificados para esta Base ({bp.codes.length} módulos)</b>
+              <span>Clique no código para copiar · Filtre pelo seu servidor para não importar o código da região errada:</span>
+            </div>
+            <div className="ef-bpserver-switch" role="group" aria-label="Filtrar códigos por servidor">
+              {(
+                [
+                  ['both', 'Ambos (ASIA + NA/EU)'],
+                  ['naEu', 'Só NA / EU (Global)'],
+                  ['asia', 'Só ASIA'],
+                ] as const
+              ).map(([id, label]) => (
+                <button
+                  key={id}
+                  type="button"
+                  className={serverFilter === id ? 'is-active' : undefined}
+                  aria-pressed={serverFilter === id}
+                  onClick={() => onServerFilter(id)}
+                >
+                  {label}
+                </button>
+              ))}
+            </div>
+          </div>
+          <div className="ef-table-wrap">
+            <table className="ef-table ef-bpcodes-tbl">
+              <thead>
+                <tr>
+                  <th scope="col">Posição na Grade</th>
+                  <th scope="col">Módulo / O que faz</th>
+                  {showAsia && <th scope="col">Código Servidor ASIA</th>}
+                  {showNaEu && <th scope="col">Código Servidor NA / EU (Global)</th>}
+                </tr>
+              </thead>
+              <tbody>
+                {bp.codes.map((c) => (
+                  <tr key={`${c.slot}-${c.asia}`}>
+                    <th scope="row">
+                      <span className="ef-bpslot-pill">{c.slot}</span>
+                    </th>
+                    <td>
+                      <strong>{c.module}</strong>
+                      <small className="ef-bpcodes-sub">{c.purpose}</small>
+                    </td>
+                    {showAsia && (
+                      <td>
+                        <button
+                          type="button"
+                          className={`ef-bpcode-btn${copiedCode === c.asia ? ' is-copied' : ''}`}
+                          onClick={() => onCopy(c.asia)}
+                          title="Copiar código ASIA"
+                        >
+                          <code>{c.asia}</code>
+                          <span>{copiedCode === c.asia ? '✓ Copiado' : 'Copiar ASIA'}</span>
+                        </button>
+                      </td>
+                    )}
+                    {showNaEu && (
+                      <td>
+                        <button
+                          type="button"
+                          className={`ef-bpcode-btn${copiedCode === c.naEu ? ' is-copied' : ''}`}
+                          onClick={() => onCopy(c.naEu)}
+                          title="Copiar código NA/EU"
+                        >
+                          <code>{c.naEu}</code>
+                          <span>{copiedCode === c.naEu ? '✓ Copiado' : 'Copiar NA/EU'}</span>
+                        </button>
+                      </td>
+                    )}
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+        </div>
+      )}
+    </div>
+  )
+}
+
+/* ------------------------------------------------------------------ Validação Comparativa de Schematics da Comunidade */
+
+function CommunitySchematicsValidation({ stepBadge }: { stepBadge?: string }) {
+  return (
+    <section className="ef-fac-front ef-schemval" aria-labelledby="ef-schemval-title">
+      <p className="ef-fac-kicker">
+        // {stepBadge ? `${stepBadge} · ` : ''}VALIDAÇÃO DE SCHEMATICS DA COMUNIDADE · O QUE É MELHOR?
+      </p>
+      <h3 id="ef-schemval-title">Comparativo Técnico: Quais Blueprints da Comunidade Usar (e Quais Evitar)</h3>
+      <p className="ef-fac-prose">
+        Testamos e cruzamos as principais coleções de blueprints da comunidade (<strong>Endfield Hub 17-Part Collection</strong>, <strong>KyoStinV Max Profit</strong>,{' '}
+        <strong>LDShop</strong> e <strong>Mobalytics / Mattjestic</strong>). Abaixo está o veredito do que funciona melhor na <strong>v1.6</strong> sem entupir o Depot ou apagar
+        seus Thermal Banks:
+      </p>
+
+      <div className="ef-schemval-list">
+        {COMMUNITY_SCHEMATIC_COMPARISONS.map((item) => (
+          <article key={item.id} className="ef-schemval-card">
+            <div className="ef-schemval-top">
+              <div>
+                <span className="ef-schemval-ver">{item.versionBadge}</span>
+                <h4>{item.category}</h4>
+              </div>
+              <span className="ef-schemval-winbadge">{item.verdictBadge}</span>
+            </div>
+
+            <div className="ef-schemval-winner">
+              <small>// VENCEDORA VALIDADA ({item.winnerAuthor}):</small>
+              <b>{item.winnerTitle}</b>
+              <p>{renderRich(item.whyWinnerIsBetter)}</p>
+            </div>
+
+            <ul className="ef-schemval-alts">
+              {item.alternatives.map((alt) => (
+                <li key={alt.name} className={`is-${alt.verdict}`}>
+                  <div className="ef-schemval-alt-head">
+                    <b>{alt.name}</b>
+                    <span className={`ef-schemval-pill is-${alt.verdict}`}>
+                      {alt.verdict === 'recomendado' ? '★ Recomendado' : alt.verdict === 'alternativa' ? 'Alternativa Viável' : '✕ Evitar no Endgame'}
+                    </span>
+                  </div>
+                  <p>
+                    <strong>Vantagem:</strong> {alt.pros}
+                  </p>
+                  <p>
+                    <strong>Ponto de atenção:</strong> {alt.cons}
+                  </p>
+                </li>
+              ))}
+            </ul>
+          </article>
+        ))}
+      </div>
+    </section>
+  )
+}
+
 /* ------------------------------------------------------------------ Antes e Depois por parte e área do mapa */
 
 function MapBeforeAfterBoard({
   fromVersion,
   toVersion,
   title,
+  stepBadge,
 }: {
   fromVersion: FactoryVersionId | null
   toVersion: FactoryVersionId
   title: string
+  stepBadge?: string
 }) {
   const [regionFilter, setRegionFilter] = useState<'all' | MapRegionId>('all')
   const [onlyChanged, setOnlyChanged] = useState(false)
@@ -899,7 +1387,9 @@ function MapBeforeAfterBoard({
     <section id="ef-mapdiff-board" className="ef-mapdiff" aria-label={title}>
       <div className="ef-mapdiff-head">
         <div>
-          <p className="ef-fac-kicker">// MAPA COMPLETO · ANTES E DEPOIS POR ÁREA</p>
+          <p className="ef-fac-kicker">
+            // {stepBadge ? `${stepBadge} · ` : ''}MAPA COMPLETO · ANTES E DEPOIS POR ÁREA
+          </p>
           <h3>{title}</h3>
         </div>
         <div className="ef-mapdiff-counts" aria-label="Resumo de mudanças no mapa">

@@ -8,6 +8,7 @@ import {
   FACTORY_VERSION_IDS,
   FACTORY_VERSIONS,
 } from './factories'
+import { COMMUNITY_SCHEMATIC_COMPARISONS, getVisualBlueprintsForVersion } from './factoryBlueprints'
 import { diffMapAreas, FACTORY_MAP_AREAS, MAP_REGIONS } from './factoryMapDiff'
 import { OPERATOR_BY_SLUG } from './operators'
 
@@ -202,6 +203,52 @@ describe('planejador de fábricas AIC de Endfield (v1.0 a v1.6)', () => {
     expect(b['wl-jingyu']).toMatchObject({ status: 'recuar', changed: true })
     expect(b['v4-hub']).toMatchObject({ status: 'intacta', changed: false })
     expect(b['v4-refugee-camp']).toMatchObject({ status: 'intacta', changed: false })
+  })
+
+  it('plantas visuais (12x8) cobrem todas as versões sem sobreposição de blocos e com códigos EFO01 válidos', () => {
+    for (const vid of FACTORY_VERSION_IDS) {
+      const bps = getVisualBlueprintsForVersion(vid)
+      expect(bps.length, `v${vid} blueprints count`).toBeGreaterThanOrEqual(2)
+
+      for (const bp of bps) {
+        expect(bp.cameraRule.trim().length).toBeGreaterThan(10)
+        expect(bp.gridNotice.trim().length).toBeGreaterThan(10)
+        expect(bp.edges.length).toBe(4)
+
+        // Garante que todos os blocos estão dentro da grade 12x8 e não se sobrepõem
+        const cells = new Set<string>()
+        for (const blk of bp.blocks) {
+          expect(blk.col[0]).toBeGreaterThanOrEqual(1)
+          expect(blk.col[1]).toBeLessThanOrEqual(12)
+          expect(blk.col[0]).toBeLessThanOrEqual(blk.col[1])
+          expect(blk.row[0]).toBeGreaterThanOrEqual(1)
+          expect(blk.row[1]).toBeLessThanOrEqual(8)
+          expect(blk.row[0]).toBeLessThanOrEqual(blk.row[1])
+
+          for (let c = blk.col[0]; c <= blk.col[1]; c++) {
+            for (let r = blk.row[0]; r <= blk.row[1]; r++) {
+              const key = `${c}:${r}`
+              expect(cells.has(key), `sobreposição em ${bp.areaId}@v${vid} célula ${key}`).toBe(false)
+              cells.add(key)
+            }
+          }
+        }
+        // A planta preenche 100% da grade 12x8 (96 células)
+        expect(cells.size, `${bp.areaId}@v${vid} preenche 96 células`).toBe(96)
+
+        expect(bp.codes?.length ?? 0, `${bp.areaId}@v${vid} codes`).toBeGreaterThanOrEqual(2)
+        for (const code of bp.codes ?? []) {
+          expect(code.asia).toMatch(/^EFO01[A-Za-z0-9]+$/)
+          expect(code.naEu).toMatch(/^EFO01[A-Za-z0-9]+$/)
+        }
+      }
+    }
+
+    expect(COMMUNITY_SCHEMATIC_COMPARISONS.length).toBeGreaterThanOrEqual(4)
+    for (const comp of COMMUNITY_SCHEMATIC_COMPARISONS) {
+      assertRichValid(comp.whyWinnerIsBetter, `schem/${comp.id}`)
+      expect(comp.alternatives.some((a) => a.verdict === 'recomendado')).toBe(true)
+    }
   })
 })
 
