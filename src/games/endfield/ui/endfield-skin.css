@@ -1495,3 +1495,174 @@ body[data-game='endfield'] {
     transition-duration: 0.12s;
   }
 }
+
+/* ------------------------------------------------------------------ campos: nada de visual nativo nem do tema do ZZZ */
+
+/* base.css dá aos campos o tema escuro e arredondado do otimizador de ZZZ; aqui eles viram peças do terminal: cantos
+   retos, borda preta, fonte do site e o anel amarelo no foco */
+.ef select,
+.ef input[type='search'],
+.ef input[type='text'] {
+  -webkit-appearance: none;
+  appearance: none;
+  border-radius: 0;
+  font-family: var(--ef-sans);
+}
+
+.ef select {
+  min-height: 42px;
+  padding: 8px 46px 8px 12px;
+  font-weight: 650;
+  font-size: 13.5px;
+  line-height: 1.25;
+  color: var(--ef-ink);
+  white-space: nowrap;
+  text-overflow: ellipsis;
+  overflow: hidden;
+  border: 1px solid var(--ef-ink);
+  background:
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8'%3E%3Cpath d='M1 1.5 6 6.5 11 1.5' fill='none' stroke='%23fff200' stroke-width='2'/%3E%3C/svg%3E") right 11px center / 12px 8px no-repeat,
+    linear-gradient(var(--ef-ink), var(--ef-ink)) right / 34px 100% no-repeat,
+    var(--ef-paper);
+  cursor: pointer;
+}
+
+.ef select:hover {
+  background-color: #fffde6;
+}
+
+.ef select:focus,
+.ef input[type='search']:focus {
+  border-color: var(--ef-ink);
+}
+
+.ef select:focus-visible,
+.ef input[type='search']:focus-visible {
+  outline: none;
+  box-shadow: 0 0 0 3px var(--ef-yellow), 0 0 0 4px var(--ef-ink);
+}
+
+.ef select option,
+.ef select optgroup {
+  font-family: var(--ef-sans);
+  color: var(--ef-ink);
+  background: #fff;
+}
+
+.ef .ef-fac-select select {
+  min-height: 46px;
+  font-size: 14px;
+  font-weight: 700;
+}
+
+/* busca: lupa à esquerda, borda que escurece no foco */
+.ef input[type='search'] {
+  padding-left: 36px;
+  border: 1px solid var(--ef-line-2);
+  background:
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16'%3E%3Ccircle cx='6.5' cy='6.5' r='5' fill='none' stroke='%23111' stroke-width='1.8'/%3E%3Cpath d='M10.3 10.3 15 15' stroke='%23111' stroke-width='1.8'/%3E%3C/svg%3E") 12px center / 15px 15px no-repeat,
+    var(--ef-paper);
+  transition:
+    border-color 0.25s var(--ef-ease),
+    box-shadow 0.25s var(--ef-ease);
+}
+
+.ef input[type='search']:hover {
+  border-color: var(--ef-ink);
+}
+
+.ef input[type='search']::-webkit-search-cancel-button {
+  -webkit-appearance: none;
+  width: 14px;
+  height: 14px;
+  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='14' height='14'%3E%3Cpath d='M2 2l10 10M12 2 2 12' stroke='%23111' stroke-width='2'/%3E%3C/svg%3E") center / 12px no-repeat;
+  cursor: pointer;
+}
+
+/* caixinha de marcar: quadrado preto que fica amarelo com o visto */
+.ef input[type='checkbox'] {
+  -webkit-appearance: none;
+  appearance: none;
+  flex: none;
+  display: inline-grid;
+  place-items: center;
+  width: 18px;
+  height: 18px;
+  margin: 2px 0 0;
+  border: 1.5px solid var(--ef-ink);
+  border-radius: 0;
+  background: var(--ef-paper);
+  cursor: pointer;
+  transition: background-color 0.2s var(--ef-ease);
+}
+
+.ef input[type='checkbox']::after {
+  content: '';
+  width: 10px;
+  height: 8px;
+  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='8'%3E%3Cpath d='M1 4 4 7 9 1' fill='none' stroke='%23111' stroke-width='2'/%3E%3C/svg%3E") center / contain no-repeat;
+  transform: scale(0);
+  transition: transform 0.25s var(--ef-ease);
+}
+
+.ef input[type='checkbox']:checked {
+  background: var(--ef-yellow);
+}
+
+.ef input[type='checkbox']:checked::after {
+  transform: scale(1);
+}
+
+.ef input[type='checkbox']:focus-visible {
+  outline: none;
+  box-shadow: 0 0 0 3px var(--ef-yellow), 0 0 0 4px var(--ef-ink);
+}
+
+/* simulador de time: o seletor vira o botão "Trocar operador", com o seletor nativo invisível por cima */
+.ef-bslot-pick {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 40px;
+  margin-top: auto;
+  padding: 0 12px;
+  font: 700 12px/1 var(--ef-mono);
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--ef-yellow);
+  background: var(--ef-ink);
+  clip-path: polygon(0 0, calc(100% - 10px) 0, 100% 10px, 100% 100%, 0 100%);
+  transition:
+    background-color 0.3s var(--ef-ease),
+    color 0.3s var(--ef-ease);
+}
+
+.ef-bslot-pick:hover {
+  color: var(--ef-ink);
+  background: var(--ef-yellow);
+}
+
+.ef-bslot-pick:has(select:focus-visible) {
+  color: var(--ef-ink);
+  background: var(--ef-yellow);
+  outline: 2px solid var(--ef-ink);
+  outline-offset: -4px;
+}
+
+.ef .ef-bslot-pick select.ef-bslot-select {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  min-height: 0;
+  margin: 0;
+  opacity: 0;
+  cursor: pointer;
+}
+
+.ef .hub-skip-link {
+  border-radius: 0;
+  color: var(--ef-yellow);
+  background: var(--ef-ink);
+}

@@ -776,19 +776,29 @@ function EndfieldTeamBuilder({
               ) : (
                 <div className="ef-bslot-empty">Slot vazio</div>
               )}
-              <select
-                className="ef-bslot-select"
-                aria-label={`Operador na posição ${idx + 1}`}
-                value={slug ?? ''}
-                onChange={(e) => setSlot(idx, e.target.value)}
-              >
-                <option value="">Selecionar operador…</option>
-                {OPERATORS.map((o) => (
-                  <option key={o.slug} value={o.slug}>
-                    {o.name} ({o.rarity}★ · {ELEMENTS[o.element].label} · {CLASSES[o.cls].label}){chosenSet.has(o.slug) && o.slug !== slug ? ' · trocar' : ''}
-                  </option>
-                ))}
-              </select>
+              {/* o seletor nativo fica invisível por cima do botão: a lista do sistema abre igual, e o visual é o do site */}
+              <label className="ef-bslot-pick">
+                <span aria-hidden>{op ? '⇄ Trocar operador' : '+ Escolher operador'}</span>
+                <select
+                  className="ef-bslot-select"
+                  aria-label={`Operador na posição ${idx + 1}`}
+                  value={slug ?? ''}
+                  onChange={(e) => setSlot(idx, e.target.value)}
+                >
+                  <option value="">{op ? '— Esvaziar posição' : 'Selecionar operador…'}</option>
+                  {/* agrupado por elemento: a opção fica curta (nome, raridade e classe) e o elemento vem do grupo */}
+                  {ELEMENT_IDS.map((e) => (
+                    <optgroup key={e} label={ELEMENTS[e].label}>
+                      {OPERATORS.filter((o) => o.element === e).map((o) => (
+                        <option key={o.slug} value={o.slug}>
+                          {o.name} · {o.rarity}★ · {CLASSES[o.cls].label}
+                          {chosenSet.has(o.slug) && o.slug !== slug ? ' (trocar)' : ''}
+                        </option>
+                      ))}
+                    </optgroup>
+                  ))}
+                </select>
+              </label>
             </div>
           )
         })}
