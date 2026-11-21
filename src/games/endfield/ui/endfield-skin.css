@@ -1,0 +1,1668 @@
+/* ==========================================================================
+   Endfield, segunda camada: mais perto do site oficial (endfield.gryphline.com) e com movimento.
+   Vem depois de endfield.css e só sobrepõe: papel branco em vez do bege, menu lateral branco com o item ativo em
+   preto, a faixa de três cores (magenta, amarelo, ciano) sob nomes e títulos, nomes entre colchetes "[ Kay ]",
+   cruzes "+" e linhas de relevo no fundo. Movimento: tela de abertura, títulos que entram com um bloco que varre,
+   blocos que sobem ao entrar na tela (motion.ts), botões com varredura amarela e a fita corrida de rótulos.
+   Tudo o que se mexe para com "reduzir movimento".
+   ========================================================================== */
+
+.ef {
+  --ef-bg: #f4f4f2;
+  --ef-paper: #ffffff;
+  --ef-ink: #111111;
+  --ef-ink-2: #3b3b38;
+  --ef-ink-3: #74746e;
+  --ef-line: #e2e2dd;
+  --ef-line-2: #c6c6bf;
+  --ef-yellow: #fff200;
+  --ef-mag: #ff2f92;
+  --ef-cyan: #14dcc6;
+  --ef-blue: #2b5cff;
+  --ef-ease: cubic-bezier(0.22, 0.8, 0.24, 1);
+  --ef-ease-io: cubic-bezier(0.76, 0, 0.2, 1);
+  --ef-tri: linear-gradient(90deg, var(--ef-mag) 0 22%, var(--ef-yellow) 22% 50%, var(--ef-cyan) 50% 100%);
+}
+
+/* fundo: papel quase branco, cruzes "+" numa grade larga e as linhas de relevo bem leves */
+body[data-game='endfield'] {
+  background-color: #f4f4f2;
+  background-image:
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='120' height='120'%3E%3Cpath d='M60 54v12M54 60h12' stroke='%23111' stroke-opacity='.11'/%3E%3C/svg%3E"),
+    repeating-radial-gradient(ellipse 120% 90% at 92% -10%, transparent 0 46px, rgb(17 17 17 / 0.04) 46px 47px),
+    repeating-radial-gradient(ellipse 90% 110% at -20% 110%, transparent 0 58px, rgb(17 17 17 / 0.03) 58px 59px);
+  background-size: 120px 120px, auto, auto;
+}
+
+:where(.ef) :where(a, button, summary) {
+  transition:
+    background-color 0.25s var(--ef-ease),
+    color 0.25s var(--ef-ease),
+    border-color 0.25s var(--ef-ease),
+    box-shadow 0.3s var(--ef-ease),
+    transform 0.3s var(--ef-ease);
+}
+
+/* ------------------------------------------------------------------ faixa de três cores */
+
+.ef-tri {
+  display: flex;
+  width: min(280px, 62%);
+  height: 4px;
+  margin: 14px 0 0;
+}
+
+.ef-tri i {
+  display: block;
+  height: 100%;
+  transform-origin: left;
+  animation: ef-grow 0.7s var(--ef-ease) backwards;
+}
+
+.ef-tri i:nth-child(1) {
+  flex: 0.9;
+  background: var(--ef-mag);
+  animation-delay: 0.35s;
+}
+
+.ef-tri i:nth-child(2) {
+  flex: 1.2;
+  background: var(--ef-yellow);
+  animation-delay: 0.45s;
+}
+
+.ef-tri i:nth-child(3) {
+  flex: 2.2;
+  background: var(--ef-cyan);
+  animation-delay: 0.55s;
+}
+
+@keyframes ef-grow {
+  from {
+    transform: scaleX(0);
+  }
+}
+
+/* ------------------------------------------------------------------ barra lateral branca (desktop) */
+
+.ef-side {
+  background: var(--ef-paper);
+  color: var(--ef-ink);
+  border-right: 1px solid var(--ef-line);
+  box-shadow: 1px 0 0 rgb(17 17 17 / 0.04);
+}
+
+.ef-side::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 3px;
+  background: var(--ef-tri);
+}
+
+.ef-side :focus-visible {
+  outline-color: var(--ef-ink);
+}
+
+.ef .ef-logo {
+  gap: 7px;
+  color: var(--ef-ink);
+}
+
+.ef-logo small {
+  font-size: 9px;
+  letter-spacing: 0.55em;
+  color: var(--ef-ink-3);
+}
+
+.ef .ef-logo span {
+  display: flex;
+  flex-direction: column;
+  font-weight: 900;
+  font-stretch: 125%;
+  font-size: 34px;
+  line-height: 0.8;
+  letter-spacing: -0.03em;
+}
+
+.ef-logo span b {
+  display: block;
+  font-weight: 900;
+}
+
+.ef-logo span b i {
+  display: inline-block;
+  width: 0.5em;
+  height: 0.34em;
+  margin-left: 0.1em;
+  background: var(--ef-ink);
+  transition: background-color 0.3s var(--ef-ease);
+}
+
+.ef .ef-logo:hover span {
+  animation: ef-glitch 0.45s steps(2, end);
+}
+
+.ef .ef-logo:hover span b i {
+  background: var(--ef-yellow);
+  box-shadow: 0 0 0 1px var(--ef-ink);
+}
+
+@keyframes ef-glitch {
+  0% {
+    text-shadow: -2px 0 var(--ef-mag), 2px 0 var(--ef-cyan);
+    transform: translateX(1px);
+  }
+  33% {
+    text-shadow: 2px 0 var(--ef-mag), -2px 0 var(--ef-cyan);
+    transform: translateX(-1px);
+    clip-path: inset(10% 0 40% 0);
+  }
+  66% {
+    text-shadow: -1px 0 var(--ef-mag), 1px 0 var(--ef-cyan);
+    clip-path: inset(50% 0 0 0);
+  }
+  100% {
+    text-shadow: none;
+    transform: none;
+    clip-path: none;
+  }
+}
+
+.ef-nav {
+  border-top: 1px solid var(--ef-line);
+}
+
+.ef .ef-nav a {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  color: var(--ef-ink-2);
+  border-bottom: 1px solid var(--ef-line);
+}
+
+/* varredura amarela ao passar o mouse, da esquerda para a direita */
+.ef .ef-nav a::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background: var(--ef-yellow);
+  transform: scaleX(0);
+  transform-origin: right;
+  transition: transform 0.45s var(--ef-ease);
+}
+
+.ef .ef-nav a:hover {
+  color: var(--ef-ink);
+  background: transparent;
+}
+
+.ef .ef-nav a:hover::before {
+  transform: scaleX(1);
+  transform-origin: left;
+}
+
+.ef .ef-nav a > span {
+  transition: transform 0.35s var(--ef-ease);
+}
+
+.ef .ef-nav a:hover > span {
+  transform: translateX(4px);
+}
+
+.ef-nav i {
+  color: var(--ef-ink-3);
+}
+
+/* item ativo: bloco preto, número amarelo e a seta de canto, como o ícone ativo do menu oficial */
+.ef .ef-nav a[aria-current='page'] {
+  color: #fff;
+  background: var(--ef-ink);
+  animation: ef-nav-on 0.5s var(--ef-ease-io);
+}
+
+.ef .ef-nav a[aria-current='page']::before {
+  display: none;
+}
+
+.ef .ef-nav a[aria-current='page']::after {
+  content: '';
+  position: absolute;
+  right: 0;
+  bottom: 0;
+  width: 12px;
+  height: 12px;
+  background: var(--ef-yellow);
+  clip-path: polygon(100% 0, 100% 100%, 0 100%);
+}
+
+.ef-nav a[aria-current='page'] i {
+  color: var(--ef-yellow);
+}
+
+@keyframes ef-nav-on {
+  from {
+    clip-path: inset(0 100% 0 0);
+  }
+  to {
+    clip-path: inset(0 0 0 0);
+  }
+}
+
+.ef-search-btn {
+  border: 1px solid var(--ef-ink);
+  background: var(--ef-paper);
+  color: var(--ef-ink);
+}
+
+.ef-search-btn:hover {
+  border-color: var(--ef-ink);
+  background: var(--ef-ink);
+  color: var(--ef-yellow);
+}
+
+.ef-search-btn kbd {
+  color: var(--ef-ink-3);
+  border-color: var(--ef-line-2);
+  background: transparent;
+}
+
+.ef-status div {
+  border-bottom-color: var(--ef-line);
+}
+
+.ef-status dt {
+  color: var(--ef-ink-3);
+}
+
+.ef-status dd {
+  padding: 3px 6px;
+  color: var(--ef-yellow);
+  background: var(--ef-ink);
+}
+
+.ef .ef-back {
+  color: var(--ef-ink-3);
+}
+
+.ef .ef-back:hover {
+  color: var(--ef-ink);
+}
+
+.ef-side::after {
+  filter: none;
+  opacity: 0.07;
+}
+
+/* ------------------------------------------------------------------ celular: faixa branca no topo que recolhe */
+
+@media (max-width: 900px) {
+  .ef-side {
+    gap: 8px 12px;
+    padding: 12px 16px 0;
+    background: rgb(255 255 255 / 0.94);
+    border-bottom: 1px solid var(--ef-line);
+    box-shadow: 0 6px 18px -14px rgb(17 17 17 / 0.5);
+    transition: transform 0.4s var(--ef-ease);
+    will-change: transform;
+  }
+
+  @supports (backdrop-filter: blur(1px)) {
+    .ef-side {
+      background: rgb(255 255 255 / 0.86);
+      backdrop-filter: saturate(1.4) blur(12px);
+    }
+  }
+
+  .ef-side::before {
+    top: auto;
+    bottom: -1px;
+  }
+
+  .ef-side.is-tucked {
+    transform: translateY(var(--tuck, 0));
+  }
+
+  .ef-side.is-tucked:has(:focus-visible) {
+    transform: none;
+  }
+
+  .ef .ef-logo span {
+    font-size: 21px;
+  }
+
+  .ef-logo small {
+    display: none;
+  }
+
+  .ef .ef-back {
+    order: 0;
+    margin-left: auto;
+    font-size: 11px;
+  }
+
+  .ef-search-btn {
+    order: 1;
+    background: var(--ef-ink);
+    color: #fff;
+    border-color: var(--ef-ink);
+  }
+
+  .ef-search-btn:hover {
+    color: var(--ef-yellow);
+  }
+
+  .ef-nav {
+    border-top: 1px solid var(--ef-line);
+  }
+
+  .ef .ef-nav a {
+    flex: 1 0 auto;
+    padding: 12px 12px;
+    border-bottom: 0;
+    border-right: 1px solid var(--ef-line);
+  }
+
+  .ef .ef-nav a:last-child {
+    border-right: 0;
+  }
+
+  .ef .ef-nav a:hover > span {
+    transform: none;
+  }
+
+  .ef .ef-nav a[aria-current='page']::after {
+    width: 9px;
+    height: 9px;
+  }
+}
+
+/* ------------------------------------------------------------------ barra de leitura e troca de página */
+
+.ef-progress {
+  position: fixed;
+  z-index: 60;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 3px;
+  background: var(--ef-ink);
+  transform-origin: left;
+  transform: scaleX(0);
+  pointer-events: none;
+}
+
+@supports (animation-timeline: scroll()) {
+  .ef-progress {
+    animation: ef-read linear both;
+    animation-timeline: scroll(root);
+  }
+}
+
+@keyframes ef-read {
+  from {
+    transform: scaleX(0);
+  }
+  to {
+    transform: scaleX(1);
+  }
+}
+
+/* a cada página: a faixa de três cores corre no topo e some */
+.ef-wipe {
+  position: fixed;
+  z-index: 61;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 3px;
+  background: var(--ef-tri);
+  transform-origin: left;
+  pointer-events: none;
+  animation: ef-wipe 0.9s var(--ef-ease-io) forwards;
+}
+
+@keyframes ef-wipe {
+  0% {
+    transform: scaleX(0);
+    opacity: 1;
+  }
+  55% {
+    transform: scaleX(1);
+    opacity: 1;
+  }
+  100% {
+    transform: scaleX(1);
+    opacity: 0;
+  }
+}
+
+.ef-page {
+  animation: ef-page-in 0.5s var(--ef-ease) backwards;
+}
+
+@keyframes ef-page-in {
+  from {
+    opacity: 0;
+  }
+}
+
+/* ------------------------------------------------------------------ blocos que sobem ao entrar na tela */
+
+.ef-rv:not(.is-in) {
+  opacity: 0;
+  translate: 0 24px;
+}
+
+.ef-rv.is-in {
+  animation: ef-rise 0.75s var(--ef-ease) var(--rv-d, 0ms) backwards;
+}
+
+@keyframes ef-rise {
+  from {
+    opacity: 0;
+    translate: 0 24px;
+  }
+}
+
+/* ------------------------------------------------------------------ títulos: um bloco varre e o texto aparece */
+
+.ef .ef-title {
+  position: relative;
+  --ef-block: var(--ef-yellow);
+  animation: ef-ink-in 0.95s var(--ef-ease-io) backwards;
+}
+
+.ef .ef-title small {
+  animation: ef-ink-in 0.95s var(--ef-ease-io) backwards;
+}
+
+.ef .ef-title::after {
+  content: '';
+  position: absolute;
+  inset: -2px -4px;
+  z-index: 1;
+  background: var(--ef-block);
+  pointer-events: none;
+  transform: scaleX(0);
+  animation: ef-block 0.95s var(--ef-ease-io);
+}
+
+@keyframes ef-ink-in {
+  0%,
+  48% {
+    -webkit-text-fill-color: transparent;
+  }
+  49%,
+  100% {
+    -webkit-text-fill-color: currentcolor;
+  }
+}
+
+@keyframes ef-block {
+  0% {
+    transform: scaleX(0);
+    transform-origin: left;
+  }
+  48% {
+    transform: scaleX(1);
+    transform-origin: left;
+  }
+  52% {
+    transform: scaleX(1);
+    transform-origin: right;
+  }
+  100% {
+    transform: scaleX(0);
+    transform-origin: right;
+  }
+}
+
+/* rótulo de painel: a caixinha com a seta, como o "↘ LORE" do site oficial */
+.ef-hud > span:first-child::before {
+  content: '↘';
+  display: inline-grid;
+  place-items: center;
+  width: 24px;
+  height: 14px;
+  margin-right: 8px;
+  font-size: 10px;
+  line-height: 1;
+  color: var(--ef-yellow);
+  background: var(--ef-ink);
+  vertical-align: 1px;
+}
+
+.ef-hud-count {
+  padding: 2px 6px;
+  background: var(--ef-paper);
+  border: 1px solid var(--ef-line);
+}
+
+.ef .ef-h2 {
+  position: relative;
+}
+
+/* ------------------------------------------------------------------ botões: varredura ao passar */
+
+.ef-btn {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  transition:
+    color 0.35s var(--ef-ease),
+    border-color 0.35s var(--ef-ease);
+}
+
+.ef-btn::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background: var(--ef-yellow);
+  transform: scaleX(0);
+  transform-origin: right;
+  transition: transform 0.5s var(--ef-ease);
+}
+
+.ef-btn::after {
+  transition: transform 0.35s var(--ef-ease);
+}
+
+.ef-btn:hover {
+  color: var(--ef-ink) !important;
+  background: var(--ef-ink);
+}
+
+.ef-btn:hover::before {
+  transform: scaleX(1);
+  transform-origin: left;
+}
+
+.ef-btn:hover::after {
+  transform: translateX(4px);
+}
+
+.ef-btn:active {
+  transform: translateY(1px);
+}
+
+.ef-btn.ghost {
+  background: var(--ef-paper);
+}
+
+.ef-btn.ghost::before {
+  background: var(--ef-ink);
+}
+
+.ef-btn.ghost:hover {
+  color: var(--ef-yellow) !important;
+  background: var(--ef-paper);
+}
+
+/* ------------------------------------------------------------------ abertura da visão geral */
+
+/* papel branco à esquerda com o texto; à direita a placa amarela com três operadores inclinados (como o amarelo
+   atrás da Kay no site oficial); embaixo a fita corrida preta */
+.ef-hero {
+  grid-template-columns: minmax(0, 52fr) minmax(0, 48fr);
+  padding: 36px 32px 0;
+  background:
+    radial-gradient(circle at 1.5px 1.5px, rgb(17 17 17 / 0.16) 1.2px, transparent 1.6px) 0 0 / 9px 9px,
+    var(--ef-paper);
+  background-repeat: repeat, no-repeat;
+  border: 1px solid var(--ef-line);
+  box-shadow: 0 24px 60px -40px rgb(17 17 17 / 0.45);
+  overflow: hidden;
+}
+
+/* o meio-tom só no canto de cima, desfazendo */
+.ef-hero::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: radial-gradient(ellipse 85% 120% at 100% 100%, var(--ef-paper) 55%, transparent 80%);
+  pointer-events: none;
+}
+
+.ef-hero-text {
+  container-type: inline-size;
+  padding-bottom: 32px;
+}
+
+.ef-hero .ef-title {
+  --ef-block: var(--ef-ink);
+  font-size: min(104px, 15.6cqi);
+  line-height: 0.86;
+}
+
+.ef-hero .ef-lead {
+  color: var(--ef-ink-2);
+}
+
+.ef-hero .ef-facts {
+  position: relative;
+  clip-path: polygon(0 0, 100% 0, 100% calc(100% - 10px), calc(100% - 10px) 100%, 0 100%);
+  animation: ef-wipe-x 0.8s var(--ef-ease-io) 0.5s backwards;
+}
+
+.ef-hero .ef-cta .ef-btn {
+  animation: ef-rise 0.7s var(--ef-ease) backwards;
+}
+
+.ef-hero .ef-cta .ef-btn:nth-child(1) {
+  animation-delay: 0.6s;
+}
+
+.ef-hero .ef-cta .ef-btn:nth-child(2) {
+  animation-delay: 0.68s;
+}
+
+.ef-hero .ef-cta .ef-btn:nth-child(3) {
+  animation-delay: 0.76s;
+}
+
+@keyframes ef-wipe-x {
+  from {
+    clip-path: polygon(0 0, 0 0, 0 100%, 0 100%);
+  }
+}
+
+.ef-hero-art {
+  --mx: 0;
+  --my: 0;
+  display: flex;
+  min-height: 420px;
+  margin: -36px -32px 0 0;
+  padding: 0 0 0 18px;
+  background:
+    repeating-linear-gradient(135deg, transparent 0 16px, rgb(17 17 17 / 0.06) 16px 17px),
+    var(--ef-yellow);
+  border-left: 0;
+  clip-path: polygon(12% 0, 100% 0, 100% 100%, 0 100%);
+  animation: ef-slab 0.9s var(--ef-ease-io) backwards;
+}
+
+@keyframes ef-slab {
+  from {
+    clip-path: polygon(100% 0, 100% 0, 100% 100%, 100% 100%);
+  }
+}
+
+/* cada retrato é um paralelogramo que entra de baixo, um depois do outro, e acompanha o mouse de leve */
+.ef .ef-hero-art span {
+  flex: 1;
+  position: relative;
+  margin-left: -5%;
+  border-left: 0;
+  overflow: hidden;
+  clip-path: polygon(22% 0, 100% 0, 78% 100%, 0 100%);
+  background: #fff;
+  translate: calc(var(--mx) * (var(--i) + 1) * -5px) calc(var(--my) * (var(--i) + 1) * -3px);
+  transition: translate 0.6s var(--ef-ease), flex-grow 0.6s var(--ef-ease);
+  animation: ef-shard 0.9s var(--ef-ease-io) backwards;
+  animation-delay: calc(0.25s + var(--i) * 0.12s);
+}
+
+.ef .ef-hero-art span:first-child {
+  margin-left: 0;
+}
+
+.ef .ef-hero-art span:hover {
+  flex-grow: 1.35;
+}
+
+@keyframes ef-shard {
+  from {
+    clip-path: polygon(22% 100%, 100% 100%, 78% 100%, 0 100%);
+  }
+}
+
+.ef-hero-art img {
+  transform: scale(1.04);
+  transition: transform 0.8s var(--ef-ease);
+}
+
+.ef .ef-hero-art span:hover img {
+  transform: scale(1.1);
+}
+
+.ef-hero-art em {
+  position: absolute;
+  left: 20%;
+  bottom: 14px;
+  padding: 4px 7px;
+  font: 700 10.5px/1 var(--ef-mono);
+  font-style: normal;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  white-space: nowrap;
+  color: #fff;
+  background: var(--ef-ink);
+}
+
+.ef-hero-art em::before {
+  content: '[ ';
+  color: var(--ef-yellow);
+}
+
+.ef-hero-art em::after {
+  content: ' ]';
+  color: var(--ef-yellow);
+}
+
+@media (max-width: 560px) {
+  .ef-hero-art em {
+    display: none;
+  }
+}
+
+.ef-marquee {
+  position: relative;
+  grid-column: 1 / -1;
+  margin: 0 -32px;
+  padding: 11px 0;
+  overflow: hidden;
+  background: var(--ef-ink);
+  color: var(--ef-yellow);
+  font: 700 12px/1 var(--ef-mono);
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+}
+
+.ef-marquee > div {
+  display: flex;
+  width: max-content;
+  animation: ef-marquee 36s linear infinite;
+}
+
+.ef-marquee span {
+  white-space: nowrap;
+}
+
+.ef-marquee i {
+  padding: 0 18px;
+  font-style: normal;
+  color: #6d6d66;
+}
+
+@keyframes ef-marquee {
+  to {
+    transform: translateX(-50%);
+  }
+}
+
+@media (max-width: 820px) {
+  .ef-hero {
+    grid-template-columns: 1fr;
+    gap: 0;
+    padding: 0 18px;
+  }
+
+  .ef-hero-art {
+    order: -1;
+    min-height: 300px;
+    margin: 0 -18px 0;
+    padding: 0;
+    clip-path: polygon(0 0, 100% 0, 100% calc(100% - 22px), calc(100% - 22px) 100%, 0 100%);
+    animation-name: ef-slab-m;
+  }
+
+  @keyframes ef-slab-m {
+    from {
+      clip-path: polygon(0 0, 0 0, 0 calc(100% - 22px), 0 100%, 0 100%);
+    }
+  }
+
+  .ef-hero-text {
+    padding: 22px 0 26px;
+  }
+
+  .ef-hero::before {
+    background: radial-gradient(ellipse 120% 70% at 100% 100%, var(--ef-paper) 55%, transparent 85%);
+  }
+
+  .ef-hero .ef-title {
+    font-size: min(80px, 15.6cqi);
+  }
+
+  .ef-marquee {
+    margin: 0 -18px;
+  }
+}
+
+/* ------------------------------------------------------------------ cartões de operador */
+
+.ef-card {
+  border-color: var(--ef-line);
+  transition:
+    border-color 0.3s var(--ef-ease),
+    transform 0.45s var(--ef-ease),
+    box-shadow 0.45s var(--ef-ease);
+}
+
+.ef-card:hover {
+  border-color: var(--ef-ink);
+  transform: translateY(-5px);
+  box-shadow:
+    0 18px 34px -22px rgb(17 17 17 / 0.55),
+    6px 6px 0 var(--ef-yellow);
+}
+
+/* canto amarelo que entra no hover */
+.ef-card::before {
+  content: '';
+  position: absolute;
+  z-index: 2;
+  top: -1px;
+  left: -1px;
+  width: 26px;
+  height: 26px;
+  background: var(--ef-yellow);
+  clip-path: polygon(0 0, 100% 0, 0 100%);
+  transform: scale(0);
+  transform-origin: 0 0;
+  transition: transform 0.35s var(--ef-ease);
+}
+
+.ef-card:hover::before {
+  transform: scale(1);
+}
+
+.ef-card-art {
+  background:
+    radial-gradient(circle at 1.5px 1.5px, rgb(17 17 17 / 0.1) 1.1px, transparent 1.5px) 0 0 / 8px 8px,
+    linear-gradient(180deg, #fafaf8, #efefeb);
+}
+
+.ef-card-art img {
+  transition: transform 0.7s var(--ef-ease);
+}
+
+.ef-card:hover .ef-card-art img {
+  transform: scale(1.07);
+}
+
+/* luz que passa pela arte no hover, como um scanner */
+.ef-card-art::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(105deg, transparent 35%, rgb(255 255 255 / 0.55) 50%, transparent 65%);
+  transform: translateX(-120%);
+  pointer-events: none;
+}
+
+.ef-card:hover .ef-card-art::after {
+  transform: translateX(120%);
+  transition: transform 0.85s var(--ef-ease);
+}
+
+.ef-card-index {
+  z-index: 3;
+  color: var(--ef-yellow);
+  background: var(--ef-ink);
+}
+
+.ef-card-text b {
+  align-self: flex-start;
+  padding: 1px 2px;
+  margin: 0 -2px;
+  background: linear-gradient(var(--ef-yellow), var(--ef-yellow)) 0 100% / 0% 100% no-repeat;
+  transition: background-size 0.45s var(--ef-ease);
+}
+
+.ef-card:hover .ef-card-text b {
+  background-size: 100% 100%;
+}
+
+/* ------------------------------------------------------------------ elementos, guias, times, painéis */
+
+.ef-elements a {
+  border-color: var(--ef-line);
+  border-bottom: 1px solid var(--ef-line);
+  box-shadow: inset 0 -3px 0 var(--el);
+  transition:
+    box-shadow 0.45s var(--ef-ease),
+    border-color 0.3s var(--ef-ease),
+    transform 0.4s var(--ef-ease);
+}
+
+.ef-elements a:hover {
+  background: var(--ef-paper);
+  border-color: var(--ef-ink);
+  border-bottom-color: var(--ef-ink);
+  box-shadow: inset 0 -90px 0 color-mix(in srgb, var(--el) 22%, white);
+  transform: translateY(-3px);
+}
+
+.ef-elements a:hover .ef-icon {
+  animation: ef-pop 0.45s var(--ef-ease);
+}
+
+@keyframes ef-pop {
+  40% {
+    transform: scale(1.15) rotate(-4deg);
+  }
+}
+
+.ef-guides a,
+.ef-team,
+.ef-wcat-card,
+.ef-wtype-card {
+  transition:
+    border-color 0.3s var(--ef-ease),
+    transform 0.45s var(--ef-ease),
+    box-shadow 0.45s var(--ef-ease);
+}
+
+.ef-guides a:hover {
+  transform: translateY(-4px);
+  box-shadow:
+    0 18px 34px -24px rgb(17 17 17 / 0.5),
+    5px 5px 0 var(--ef-yellow);
+}
+
+.ef-team:hover,
+.ef-wcat-card:hover {
+  border-color: var(--ef-ink);
+  box-shadow: 0 16px 32px -26px rgb(17 17 17 / 0.55);
+}
+
+.ef-team-art img {
+  transition: transform 0.6s var(--ef-ease);
+}
+
+.ef-team li a:hover .ef-team-art img {
+  transform: scale(1.08);
+}
+
+.ef-panel {
+  position: relative;
+  border-color: var(--ef-line);
+  border-top: 2px solid var(--ef-ink);
+}
+
+/* marca amarela no canto de cada painel, como as etiquetas do site oficial */
+.ef-panel::before {
+  content: '';
+  position: absolute;
+  top: -2px;
+  left: -1px;
+  width: 38px;
+  height: 4px;
+  background: var(--ef-yellow);
+}
+
+.ef-panel::after {
+  content: '+';
+  position: absolute;
+  top: 6px;
+  right: 10px;
+  font: 400 14px/1 var(--ef-mono);
+  color: var(--ef-line-2);
+}
+
+.ef-rotation li {
+  background: #f7f7f4;
+  transition:
+    border-color 0.3s var(--ef-ease),
+    background-color 0.3s var(--ef-ease);
+}
+
+.ef-rotation li:hover {
+  border-color: var(--ef-ink);
+  background: #fffde0;
+}
+
+.ef-filter button[aria-pressed='true'] {
+  animation: ef-pop 0.35s var(--ef-ease);
+}
+
+.ef-table tbody tr {
+  transition: background-color 0.2s;
+}
+
+.ef-table tbody tr:hover {
+  background: #fffbd1;
+}
+
+.ef-tags li {
+  background: var(--ef-paper);
+  transition:
+    background-color 0.25s,
+    border-color 0.25s;
+}
+
+.ef-tags li:hover {
+  background: var(--ef-yellow);
+  border-color: var(--ef-ink);
+}
+
+/* ------------------------------------------------------------------ ficha do operador */
+
+.ef-brk {
+  display: inline-block;
+  font-weight: 300;
+  font-stretch: 100%;
+  color: var(--ef-line-2);
+  transform: translateY(-0.04em);
+}
+
+.ef-brk:first-child {
+  margin-right: 0.18em;
+}
+
+.ef-brk:last-child {
+  margin-left: 0.18em;
+}
+
+.ef .ef-op-id .ef-title.small {
+  font-size: clamp(26px, 6.4cqi, 60px);
+}
+
+.ef-op-art {
+  border: 1px solid var(--ef-ink);
+  border-bottom: 6px solid var(--rar);
+  background:
+    radial-gradient(circle at 1.5px 1.5px, rgb(17 17 17 / 0.13) 1.2px, transparent 1.6px) 0 0 / 9px 9px,
+    var(--ef-paper);
+  box-shadow: 12px 12px 0 var(--ef-yellow);
+  animation: ef-art-in 1s var(--ef-ease-io) backwards;
+}
+
+.ef-op-art::before {
+  animation: ef-slab 1s var(--ef-ease-io) 0.15s backwards;
+}
+
+.ef-op-art img {
+  animation: ef-zoom-in 1.4s var(--ef-ease) backwards;
+}
+
+/* marcas de canto, como um visor */
+.ef-op-art::after {
+  content: '';
+  position: absolute;
+  inset: 10px;
+  pointer-events: none;
+  background:
+    linear-gradient(var(--ef-ink), var(--ef-ink)) 0 0 / 16px 2px no-repeat,
+    linear-gradient(var(--ef-ink), var(--ef-ink)) 0 0 / 2px 16px no-repeat,
+    linear-gradient(var(--ef-ink), var(--ef-ink)) 100% 100% / 16px 2px no-repeat,
+    linear-gradient(var(--ef-ink), var(--ef-ink)) 100% 100% / 2px 16px no-repeat;
+}
+
+@keyframes ef-art-in {
+  from {
+    clip-path: inset(100% 0 0 0);
+  }
+  to {
+    clip-path: inset(0 -20px -20px 0);
+  }
+}
+
+@keyframes ef-zoom-in {
+  from {
+    transform: scale(1.12);
+    opacity: 0.4;
+  }
+}
+
+.ef-op-id > * {
+  animation: ef-rise 0.7s var(--ef-ease) backwards;
+}
+
+.ef-op-id > :nth-child(1) {
+  animation-delay: 0.1s;
+}
+
+.ef-op-id > :nth-child(2) {
+  animation-delay: 0.16s;
+}
+
+.ef-op-id > .ef-title {
+  animation: ef-ink-in 0.95s var(--ef-ease-io) 0.1s backwards;
+}
+
+.ef-op-id > .ef-title::after {
+  animation-delay: 0.1s;
+}
+
+.ef-op-id > :nth-child(5) {
+  animation-delay: 0.5s;
+}
+
+.ef-op-id > :nth-child(6) {
+  animation-delay: 0.58s;
+}
+
+.ef-op-id > :nth-child(7) {
+  animation-delay: 0.66s;
+}
+
+.ef-op-id > :nth-child(8) {
+  animation-delay: 0.74s;
+}
+
+.ef-op-id > .ef-tri {
+  animation: none;
+}
+
+.ef-op-role {
+  padding: 6px 14px 6px 10px;
+  clip-path: polygon(0 0, 100% 0, calc(100% - 8px) 100%, 0 100%);
+}
+
+/* "Elemento | Calor": etiqueta preta e valor, como "Faction | Rhodes Island" no site oficial */
+.ef-op-kind li {
+  border-color: var(--ef-line);
+  transition: border-color 0.3s var(--ef-ease), transform 0.35s var(--ef-ease);
+}
+
+.ef-op-kind li:hover {
+  border-color: var(--ef-ink);
+  transform: translateY(-2px);
+}
+
+.ef-op-kind small {
+  display: block;
+  width: max-content;
+  margin-bottom: 4px;
+  padding: 2px 5px;
+  color: #fff;
+  background: var(--ef-ink);
+}
+
+.ef-crumb {
+  transition: color 0.25s, transform 0.3s var(--ef-ease);
+}
+
+.ef-crumb:hover {
+  transform: translateX(-3px);
+}
+
+/* ------------------------------------------------------------------ paisagens: câmera viva */
+
+.ef-scene {
+  border: 1px solid var(--ef-ink);
+}
+
+.ef-scene img {
+  animation: ef-drift 26s ease-in-out infinite alternate;
+}
+
+/* linha de varredura que desce pela imagem */
+.ef-scene::after {
+  content: '';
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 0;
+  height: 30%;
+  background: linear-gradient(180deg, transparent, rgb(255 242 0 / 0.05) 85%, rgb(255 242 0 / 0.22) 100%);
+  pointer-events: none;
+  animation: ef-scan 5.5s linear infinite;
+}
+
+.ef-scene-rec {
+  animation: ef-blink 1.4s steps(2, jump-none) infinite;
+}
+
+@keyframes ef-drift {
+  from {
+    transform: scale(1.02) translate(0, 0);
+  }
+  to {
+    transform: scale(1.1) translate(-2%, -1%);
+  }
+}
+
+@keyframes ef-scan {
+  from {
+    transform: translateY(-100%);
+  }
+  to {
+    transform: translateY(340%);
+  }
+}
+
+@keyframes ef-blink {
+  50% {
+    opacity: 0.25;
+  }
+}
+
+/* ------------------------------------------------------------------ rodapé preto */
+
+.ef-foot {
+  position: relative;
+  background: var(--ef-ink);
+  border-top: 0;
+}
+
+.ef-foot::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 3px;
+  background: var(--ef-tri);
+}
+
+.ef-foot p {
+  color: #a3a39c;
+}
+
+.ef-foot a {
+  color: var(--ef-yellow);
+}
+
+/* ------------------------------------------------------------------ tela de abertura */
+
+@property --ef-p {
+  syntax: '<integer>';
+  inherits: false;
+  initial-value: 0;
+}
+
+.ef-boot {
+  position: fixed;
+  z-index: 1000;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  cursor: pointer;
+  background:
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='120' height='120'%3E%3Cpath d='M60 54v12M54 60h12' stroke='%23111' stroke-opacity='.16'/%3E%3C/svg%3E") 0 0 / 120px 120px,
+    #f7f7f5;
+  animation: ef-boot-out 0.5s var(--ef-ease-io) 1.15s forwards;
+}
+
+/* a placa amarela sobe e cobre, e a tela inteira sai por cima */
+.ef-boot::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  background: var(--ef-yellow);
+  transform: translateY(100%);
+  animation: ef-boot-cover 0.45s var(--ef-ease-io) 0.85s forwards;
+}
+
+@keyframes ef-boot-cover {
+  to {
+    transform: translateY(0);
+  }
+}
+
+@keyframes ef-boot-out {
+  to {
+    clip-path: inset(0 0 100% 0);
+    visibility: hidden;
+  }
+}
+
+.ef-boot-in {
+  display: flex;
+  flex-direction: column;
+  width: min(420px, 82vw);
+}
+
+.ef-boot-in small {
+  font: 600 11px/1 var(--ef-mono);
+  letter-spacing: 0.55em;
+  text-transform: uppercase;
+  color: var(--ef-ink-3);
+}
+
+.ef-boot-in b {
+  margin-top: 8px;
+  font-weight: 900;
+  font-stretch: 125%;
+  font-size: clamp(44px, 13vw, 72px);
+  line-height: 0.86;
+  text-transform: uppercase;
+  animation: ef-glitch 0.5s steps(2, end) 0.2s backwards;
+}
+
+.ef-boot-in .ef-tri {
+  width: 100%;
+}
+
+.ef-boot-in .ef-tri i {
+  animation-delay: 0.05s;
+}
+
+.ef-boot-in .ef-tri i:nth-child(2) {
+  animation-delay: 0.12s;
+}
+
+.ef-boot-in .ef-tri i:nth-child(3) {
+  animation-delay: 0.19s;
+}
+
+.ef-boot-in p {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+  margin: 14px 0 8px;
+  font: 700 11px/1 var(--ef-mono);
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--ef-ink-2);
+}
+
+.ef-boot-pct {
+  --ef-p: 100;
+  counter-reset: ef-p var(--ef-p);
+  animation: ef-pct 0.85s cubic-bezier(0.6, 0, 0.3, 1) backwards;
+}
+
+.ef-boot-pct::after {
+  content: counter(ef-p) '%';
+}
+
+@keyframes ef-pct {
+  from {
+    --ef-p: 0;
+  }
+}
+
+.ef-boot-bar {
+  display: block;
+  height: 6px;
+  background: var(--ef-line);
+}
+
+.ef-boot-bar i {
+  display: block;
+  height: 100%;
+  background: var(--ef-ink);
+  transform-origin: left;
+  animation: ef-grow 0.85s cubic-bezier(0.6, 0, 0.3, 1) backwards;
+}
+
+.ef-boot-corner {
+  position: absolute;
+  font: 400 22px/1 var(--ef-mono);
+  color: var(--ef-ink-3);
+}
+
+.ef-boot-corner.tl {
+  top: 18px;
+  left: 20px;
+}
+
+.ef-boot-corner.tr {
+  top: 18px;
+  right: 20px;
+}
+
+.ef-boot-corner.bl {
+  bottom: 18px;
+  left: 20px;
+}
+
+.ef-boot-corner.br {
+  bottom: 18px;
+  right: 20px;
+}
+
+/* ------------------------------------------------------------------ sem movimento */
+
+@media (prefers-reduced-motion: reduce) {
+  .ef *,
+  .ef *::before,
+  .ef *::after {
+    animation: none !important;
+    transition-duration: 0.01ms !important;
+  }
+
+  .ef-rv:not(.is-in) {
+    opacity: 1;
+    translate: none;
+  }
+
+  .ef .ef-hero-art span {
+    translate: none;
+  }
+
+  .ef-boot,
+  .ef-wipe {
+    display: none;
+  }
+}
+
+@media print {
+  .ef-rv:not(.is-in) {
+    opacity: 1;
+    translate: none;
+  }
+
+  .ef-boot,
+  .ef-wipe,
+  .ef-progress,
+  .ef-marquee {
+    display: none;
+  }
+}
+
+/* ------------------------------------------------------------------ toque: sem hover grudado, com resposta ao toque */
+
+@media (hover: none) {
+  .ef .ef-nav a:not([aria-current]):hover {
+    color: var(--ef-ink-2);
+  }
+
+  .ef .ef-nav a:hover::before,
+  .ef-btn:hover::before {
+    transform: scaleX(0);
+  }
+
+  .ef-btn:hover {
+    color: var(--ef-yellow) !important;
+  }
+
+  .ef-btn.ghost:hover {
+    color: var(--ef-ink) !important;
+  }
+
+  .ef-card:hover,
+  .ef-guides a:hover,
+  .ef-elements a:hover {
+    transform: none;
+    box-shadow: none;
+  }
+
+  .ef-card:hover::before {
+    transform: scale(0);
+  }
+
+  .ef-card:hover .ef-card-text b {
+    background-size: 0% 100%;
+  }
+
+  .ef-card:active,
+  .ef-guides a:active,
+  .ef-elements a:active,
+  .ef-team li a:active,
+  .ef-btn:active {
+    transform: scale(0.97);
+    transition-duration: 0.12s;
+  }
+}
+
+/* ------------------------------------------------------------------ campos: nada de visual nativo nem do tema do ZZZ */
+
+/* base.css dá aos campos o tema escuro e arredondado do otimizador de ZZZ; aqui eles viram peças do terminal: cantos
+   retos, borda preta, fonte do site e o anel amarelo no foco */
+.ef select,
+.ef input[type='search'],
+.ef input[type='text'] {
+  -webkit-appearance: none;
+  appearance: none;
+  border-radius: 0;
+  font-family: var(--ef-sans);
+}
+
+.ef select {
+  min-height: 42px;
+  padding: 8px 46px 8px 12px;
+  font-weight: 650;
+  font-size: 13.5px;
+  line-height: 1.25;
+  color: var(--ef-ink);
+  white-space: nowrap;
+  text-overflow: ellipsis;
+  overflow: hidden;
+  border: 1px solid var(--ef-ink);
+  background:
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8'%3E%3Cpath d='M1 1.5 6 6.5 11 1.5' fill='none' stroke='%23fff200' stroke-width='2'/%3E%3C/svg%3E") right 11px center / 12px 8px no-repeat,
+    linear-gradient(var(--ef-ink), var(--ef-ink)) right / 34px 100% no-repeat,
+    var(--ef-paper);
+  cursor: pointer;
+}
+
+.ef select:hover {
+  background-color: #fffde6;
+}
+
+.ef select:focus,
+.ef input[type='search']:focus {
+  border-color: var(--ef-ink);
+}
+
+.ef select:focus-visible,
+.ef input[type='search']:focus-visible {
+  outline: none;
+  box-shadow: 0 0 0 3px var(--ef-yellow), 0 0 0 4px var(--ef-ink);
+}
+
+.ef select option,
+.ef select optgroup {
+  font-family: var(--ef-sans);
+  color: var(--ef-ink);
+  background: #fff;
+}
+
+.ef .ef-fac-select select {
+  min-height: 46px;
+  font-size: 14px;
+  font-weight: 700;
+}
+
+/* busca: lupa à esquerda, borda que escurece no foco */
+.ef input[type='search'] {
+  padding-left: 36px;
+  border: 1px solid var(--ef-line-2);
+  background:
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16'%3E%3Ccircle cx='6.5' cy='6.5' r='5' fill='none' stroke='%23111' stroke-width='1.8'/%3E%3Cpath d='M10.3 10.3 15 15' stroke='%23111' stroke-width='1.8'/%3E%3C/svg%3E") 12px center / 15px 15px no-repeat,
+    var(--ef-paper);
+  transition:
+    border-color 0.25s var(--ef-ease),
+    box-shadow 0.25s var(--ef-ease);
+}
+
+.ef input[type='search']:hover {
+  border-color: var(--ef-ink);
+}
+
+.ef input[type='search']::-webkit-search-cancel-button {
+  -webkit-appearance: none;
+  width: 14px;
+  height: 14px;
+  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='14' height='14'%3E%3Cpath d='M2 2l10 10M12 2 2 12' stroke='%23111' stroke-width='2'/%3E%3C/svg%3E") center / 12px no-repeat;
+  cursor: pointer;
+}
+
+/* caixinha de marcar: quadrado preto que fica amarelo com o visto */
+.ef input[type='checkbox'] {
+  -webkit-appearance: none;
+  appearance: none;
+  flex: none;
+  display: inline-grid;
+  place-items: center;
+  width: 18px;
+  height: 18px;
+  margin: 2px 0 0;
+  border: 1.5px solid var(--ef-ink);
+  border-radius: 0;
+  background: var(--ef-paper);
+  cursor: pointer;
+  transition: background-color 0.2s var(--ef-ease);
+}
+
+.ef input[type='checkbox']::after {
+  content: '';
+  width: 10px;
+  height: 8px;
+  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='8'%3E%3Cpath d='M1 4 4 7 9 1' fill='none' stroke='%23111' stroke-width='2'/%3E%3C/svg%3E") center / contain no-repeat;
+  transform: scale(0);
+  transition: transform 0.25s var(--ef-ease);
+}
+
+.ef input[type='checkbox']:checked {
+  background: var(--ef-yellow);
+}
+
+.ef input[type='checkbox']:checked::after {
+  transform: scale(1);
+}
+
+.ef input[type='checkbox']:focus-visible {
+  outline: none;
+  box-shadow: 0 0 0 3px var(--ef-yellow), 0 0 0 4px var(--ef-ink);
+}
+
+/* simulador de time: o seletor vira o botão "Trocar operador", com o seletor nativo invisível por cima */
+.ef-bslot-pick {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 40px;
+  margin-top: auto;
+  padding: 0 12px;
+  font: 700 12px/1 var(--ef-mono);
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--ef-yellow);
+  background: var(--ef-ink);
+  clip-path: polygon(0 0, calc(100% - 10px) 0, 100% 10px, 100% 100%, 0 100%);
+  transition:
+    background-color 0.3s var(--ef-ease),
+    color 0.3s var(--ef-ease);
+}
+
+.ef-bslot-pick:hover {
+  color: var(--ef-ink);
+  background: var(--ef-yellow);
+}
+
+.ef-bslot-pick:has(select:focus-visible) {
+  color: var(--ef-ink);
+  background: var(--ef-yellow);
+  outline: 2px solid var(--ef-ink);
+  outline-offset: -4px;
+}
+
+.ef .ef-bslot-pick select.ef-bslot-select {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  min-height: 0;
+  margin: 0;
+  opacity: 0;
+  cursor: pointer;
+}
+
+.ef .hub-skip-link {
+  border-radius: 0;
+  color: var(--ef-yellow);
+  background: var(--ef-ink);
+}

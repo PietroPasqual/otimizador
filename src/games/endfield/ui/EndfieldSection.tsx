@@ -1,4 +1,4 @@
-import { type CSSProperties, type MouseEvent, type ReactNode, useEffect, useMemo, useState } from 'react'
+import { type CSSProperties, type MouseEvent, type ReactNode, useEffect, useMemo, useRef, useState } from 'react'
 import { openGlobalSearch } from '../../../hub/GlobalSearch'
 import { href } from '../../../hub/route'
 import { GameSwitcher } from '../../../hub/GameSwitcher'
@@ -34,7 +34,9 @@ import { type EfOperator, type GearSet, OPERATOR_BY_SLUG, OPERATORS } from '../o
 import { analyzeEndfieldTeam } from '../teamAnalyzer'
 import { type EfTeam, STARTER_TEAMS, TEAM_BY_NAME, TEAMS, teamsOf } from '../teams'
 import { FactoryPlanner } from './FactoryPlanner'
+import { useBoot, usePointerTilt, useReveal, useTuckHeader } from './motion'
 import './endfield.css'
+import './endfield-skin.css'
 
 /*
  * Páginas de Arknights: Endfield, no visual do site oficial: fundo claro com linhas de relevo e grade de pontos,
@@ -133,6 +135,11 @@ export default function EndfieldSection({ path }: { path: string[] }) {
     document.title = title
   }, [title])
   const pathKey = path.join('/')
+  const mainRef = useRef<HTMLElement>(null)
+  useReveal(mainRef, pathKey)
+  const [boot, skipBoot] = useBoot()
+  const sideRef = useRef<HTMLElement>(null)
+  useTuckHeader(sideRef)
   useEffect(() => {
     window.scrollTo(0, 0)
     document.querySelector('.ef-nav a[aria-current="page"]')?.scrollIntoView({ inline: 'center', block: 'nearest' })
@@ -140,6 +147,9 @@ export default function EndfieldSection({ path }: { path: string[] }) {
 
   return (
     <div className="ef">
+      {boot && <Boot onSkip={skipBoot} />}
+      <span className="ef-progress" aria-hidden />
+      <span key={pathKey} className="ef-wipe" aria-hidden />
       <a
         className="hub-skip-link"
         href="#ef-main"
@@ -151,16 +161,21 @@ export default function EndfieldSection({ path }: { path: string[] }) {
         Pular para o conteúdo
       </a>
       {/* barra lateral de terminal, como o menu do site oficial: o nome, o menu numerado e o estado do sistema */}
-      <header className="ef-side">
+      <header className="ef-side" ref={sideRef}>
         <a className="ef-logo" href={href(GAME)} aria-label="Arknights: Endfield, visão geral">
           <small>Arknights</small>
-          <span>Endfield</span>
+          <span>
+            <b>End</b>
+            <b>
+              Field<i />
+            </b>
+          </span>
         </a>
         <nav className="ef-nav" aria-label="Endfield">
           {TABS.map((t, i) => (
             <a key={t.id} href={t.to} aria-current={tab === t.id ? 'page' : undefined}>
               <i aria-hidden>{pad(i + 1)}</i>
-              {t.label}
+              <span>{t.label}</span>
             </a>
           ))}
         </nav>
@@ -181,8 +196,10 @@ export default function EndfieldSection({ path }: { path: string[] }) {
         <GameSwitcher className="ef-back" current="endfield" label="← Todos os jogos" />
       </header>
       <div className="ef-body">
-        <main className="ef-main" id="ef-main" tabIndex={-1}>
-          {page}
+        <main className="ef-main" id="ef-main" tabIndex={-1} ref={mainRef}>
+          <div key={pathKey} className="ef-page">
+            {page}
+          </div>
         </main>
         <footer className="ef-foot">
           <p>
@@ -215,6 +232,59 @@ function Hud({ children, count }: { children: ReactNode; count?: [number, number
         </span>
       )}
     </p>
+  )
+}
+
+/** A faixa de três cores do site oficial (magenta, amarelo, ciano), sob os nomes e títulos grandes. */
+function Tri() {
+  return (
+    <span className="ef-tri" aria-hidden>
+      <i />
+      <i />
+      <i />
+    </span>
+  )
+}
+
+/** Tela de abertura do terminal, na primeira visita da sessão: nome, faixa e a carga de 0 a 100%. Clicar pula. */
+function Boot({ onSkip }: { onSkip: () => void }) {
+  return (
+    <div className="ef-boot" aria-hidden onClick={onSkip}>
+      <div className="ef-boot-in">
+        <small>Arknights</small>
+        <b>Endfield</b>
+        <Tri />
+        <p>
+          <span>Endfield Industries // terminal AIC</span>
+          <span className="ef-boot-pct" />
+        </p>
+        <span className="ef-boot-bar">
+          <i />
+        </span>
+      </div>
+      <span className="ef-boot-corner tl">+</span>
+      <span className="ef-boot-corner tr">+</span>
+      <span className="ef-boot-corner bl">+</span>
+      <span className="ef-boot-corner br">+</span>
+    </div>
+  )
+}
+
+/** Fita corrida de rótulos de terminal, como a do site oficial. Decorativa. */
+function Marquee({ items }: { items: string[] }) {
+  const run = items.map((t) => (
+    <span key={t}>
+      {t}
+      <i>//</i>
+    </span>
+  ))
+  return (
+    <div className="ef-marquee" aria-hidden>
+      <div>
+        {run}
+        {run}
+      </div>
+    </div>
   )
 }
 
@@ -376,6 +446,8 @@ function Scene({ n, label, wide }: { n: number; label: string; wide?: boolean })
 function Overview() {
   const newest = [...OPERATORS].filter((o) => o.version === CURRENT_VERSION || o.version === '1.5')
   const by = (r: number) => OPERATORS.filter((o) => o.rarity === r).length
+  const artRef = useRef<HTMLDivElement>(null)
+  usePointerTilt(artRef)
   return (
     <>
       <section className="ef-hero" aria-labelledby="ef-title">
@@ -384,6 +456,7 @@ function Overview() {
           <h1 id="ef-title" className="ef-title">
             <small>Arknights</small> Endfield
           </h1>
+          <Tri />
           <p className="ef-lead">
             RPG de ação em 3D da GRYPHLINE e da Hypergryph, no universo de Arknights. Aqui ficam as fichas dos {OPERATORS.length} operadores — com rotação, build e fotos das armas
             e peças T4 — além de times e {GUIDES.length} guias em português.
@@ -414,13 +487,24 @@ function Overview() {
             </a>
           </div>
         </div>
-        <div className="ef-hero-art" aria-hidden>
-          {['argent-flow', 'laevatain', 'si'].map((s) => (
-            <span key={s}>
+        <div className="ef-hero-art" aria-hidden ref={artRef}>
+          {['argent-flow', 'laevatain', 'si'].map((s, i) => (
+            <span key={s} style={{ '--i': i } as CSSProperties}>
               <Portrait slug={s} art="big" eager />
+              <em>{OPERATOR_BY_SLUG[s]?.name}</em>
             </span>
           ))}
         </div>
+        <Marquee
+          items={[
+            'Endfield Industries',
+            `Talos-II · versão ${CURRENT_VERSION}`,
+            `${OPERATORS.length} operadores`,
+            'Automated Industry Complex',
+            'Vale IV · Wuling',
+            `${GUIDES.length} guias em português`,
+          ]}
+        />
       </section>
 
       <Scene n={0} label="Talos-II · Vale IV · posto avançado" wide />
@@ -692,19 +776,29 @@ function EndfieldTeamBuilder({
               ) : (
                 <div className="ef-bslot-empty">Slot vazio</div>
               )}
-              <select
-                className="ef-bslot-select"
-                aria-label={`Operador na posição ${idx + 1}`}
-                value={slug ?? ''}
-                onChange={(e) => setSlot(idx, e.target.value)}
-              >
-                <option value="">Selecionar operador…</option>
-                {OPERATORS.map((o) => (
-                  <option key={o.slug} value={o.slug}>
-                    {o.name} ({o.rarity}★ · {ELEMENTS[o.element].label} · {CLASSES[o.cls].label}){chosenSet.has(o.slug) && o.slug !== slug ? ' · trocar' : ''}
-                  </option>
-                ))}
-              </select>
+              {/* o seletor nativo fica invisível por cima do botão: a lista do sistema abre igual, e o visual é o do site */}
+              <label className="ef-bslot-pick">
+                <span aria-hidden>{op ? '⇄ Trocar operador' : '+ Escolher operador'}</span>
+                <select
+                  className="ef-bslot-select"
+                  aria-label={`Operador na posição ${idx + 1}`}
+                  value={slug ?? ''}
+                  onChange={(e) => setSlot(idx, e.target.value)}
+                >
+                  <option value="">{op ? '— Esvaziar posição' : 'Selecionar operador…'}</option>
+                  {/* agrupado por elemento: a opção fica curta (nome, raridade e classe) e o elemento vem do grupo */}
+                  {ELEMENT_IDS.map((e) => (
+                    <optgroup key={e} label={ELEMENTS[e].label}>
+                      {OPERATORS.filter((o) => o.element === e).map((o) => (
+                        <option key={o.slug} value={o.slug}>
+                          {o.name} · {o.rarity}★ · {CLASSES[o.cls].label}
+                          {chosenSet.has(o.slug) && o.slug !== slug ? ' (trocar)' : ''}
+                        </option>
+                      ))}
+                    </optgroup>
+                  ))}
+                </select>
+              </label>
             </div>
           )
         })}
@@ -892,8 +986,15 @@ function OperatorPage({ o }: { o: EfOperator }) {
           <Hud>Operador · versão {o.version}</Hud>
           <Stars n={o.rarity} />
           <h1 id="ef-op-name" className="ef-title small">
+            <span className="ef-brk" aria-hidden>
+              [
+            </span>
             {o.name}
+            <span className="ef-brk" aria-hidden>
+              ]
+            </span>
           </h1>
+          <Tri />
           <p className="ef-op-role">{o.role}</p>
           <ul className="ef-op-kind">
             <li>
