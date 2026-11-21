@@ -40,6 +40,9 @@ describe('busca global do hub', () => {
 
     const efTimes = searchCatalog('times', 'endfield')
     expect(efTimes.some((r) => r.href === '#/endfield/times')).toBe(true)
+
+    const efFab = searchCatalog('fabricas', 'endfield')
+    expect(efFab.some((r) => r.href === '#/endfield/fabricas')).toBe(true)
   })
 
   it('respeita filtro de jogo e limite de resultados', () => {

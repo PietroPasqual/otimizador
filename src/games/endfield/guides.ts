@@ -564,6 +564,7 @@ export const GUIDES: Guide[] = [
         ],
         showcase: 'gear-sets',
         links: [
+          { label: 'Planejador de Fábricas AIC (v1.0 ↔ v1.6 e Endgame)', to: '#/endfield/fabricas', note: 'Setup por versão, momento do jogo, migração vai-e-volta e anti-apagão' },
           { label: 'Armas, escalonamento 4★–6★ e Essências', to: '#/endfield/guias/armas-e-essencias', note: 'Veja a diferença exata de ATK/Atributo e armas compartilháveis' },
         ],
       },
