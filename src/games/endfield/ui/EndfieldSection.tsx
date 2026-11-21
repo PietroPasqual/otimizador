@@ -2,7 +2,7 @@ import { type CSSProperties, type MouseEvent, type ReactNode, useEffect, useMemo
 import { openGlobalSearch } from '../../../hub/GlobalSearch'
 import { href } from '../../../hub/route'
 import { GameSwitcher } from '../../../hub/GameSwitcher'
-import { focusMainContent, normSearch, scrollToTop, takePrefillSearch } from '../../../hub/text'
+import { focusMainContent, normSearch, parseRichTokens, scrollToTop, takePrefillSearch } from '../../../hub/text'
 import {
   GEAR_BY_NAME,
   GEAR_SETS,
@@ -14,7 +14,7 @@ import {
   weaponImageOf,
   weaponTypeImageOf,
 } from '../equipment'
-import { GUIDE_BY_SLUG, GUIDES, type Guide } from '../guides'
+import { GUIDE_BY_SLUG, GUIDES, type Guide, type GuideCallout } from '../guides'
 import {
   ATTRS,
   CLASS_IDS,
@@ -1137,17 +1137,49 @@ function OperatorPage({ o }: { o: EfOperator }) {
   )
 }
 
+function formatEfRich(text: string): ReactNode {
+  const tokens = parseRichTokens(text)
+  if (tokens.length === 1 && tokens[0].kind === 'text') return text
+  return tokens.map((tok, i) =>
+    tok.kind === 'link' && tok.href ? (
+      <a key={i} className="ef-ref" href={tok.href}>
+        {tok.value}
+      </a>
+    ) : tok.kind === 'strong' ? (
+      <strong key={i}>{tok.value}</strong>
+    ) : tok.kind === 'em' ? (
+      <em key={i}>{tok.value}</em>
+    ) : tok.kind === 'code' ? (
+      <code key={i} className="ef-code">
+        {tok.value}
+      </code>
+    ) : (
+      tok.value
+    ),
+  )
+}
+
+const EF_CALLOUT_LABELS: Record<GuideCallout['kind'], string> = {
+  tip: '// DICA TÁTICA',
+  warn: '// ATENÇÃO · ERRO COMUM',
+  example: '// NA PRÁTICA',
+}
+
 function GuideCards() {
   return (
     <ol className="ef-guides">
       {GUIDES.map((g, i) => (
         <li key={g.slug}>
           <a href={href(GAME, 'guias', g.slug)}>
-            <span className="ef-guide-n" aria-hidden>
-              {pad(i + 1)}
+            <span className="ef-guide-top-meta">
+              <span className="ef-guide-n" aria-hidden>
+                {pad(i + 1)}
+              </span>
+              <span className="ef-guide-tag">{g.tag}</span>
+              <span className="ef-guide-min">~{g.minutes} min</span>
             </span>
             <b>{g.title}</b>
-            <span>{g.lead}</span>
+            <span className="ef-guide-lead">{g.lead}</span>
           </a>
         </li>
       ))}
@@ -1162,7 +1194,9 @@ function GuideList() {
       <h1 id="ef-guides-title" className="ef-title small">
         Guias
       </h1>
-      <p className="ef-lead">Mecânicas de combate, reações Arts, catálogo de equipamentos T4, tipos de arma e times prontos para Arknights: Endfield.</p>
+      <p className="ef-lead">
+        Sistemas de combate e SP, reações Arts e sistema Físico, rotações completas, equipamentos T4 e Artificing, armas/Essências e construção de esquadrões na versão {CURRENT_VERSION}.
+      </p>
       <GuideCards />
     </section>
   )
@@ -1178,12 +1212,25 @@ function GuidePage({ g }: { g: Guide }) {
       <a className="ef-crumb" href={href(GAME, 'guias')}>
         ← Guias
       </a>
-      <Scene n={idx + 1} label={`Talos-II · registro ${pad(n)}`} />
-      <Hud count={[n, GUIDES.length]}>Guia</Hud>
+      <Scene n={idx + 1} label={`Talos-II · registro ${pad(n)} · ${g.tag}`} />
+      <Hud count={[n, GUIDES.length]}>
+        Guia · {g.tag} · ~{g.minutes} min
+      </Hud>
       <h1 id="ef-guide-title" className="ef-title small">
         {g.title}
       </h1>
       <p className="ef-lead">{g.lead}</p>
+      {g.highlights.length > 0 && (
+        <ul className="ef-highlights" aria-label="Números-chave deste guia">
+          {g.highlights.map((h) => (
+            <li key={h.label}>
+              <b>{h.value}</b>
+              <span>{h.label}</span>
+              {h.note && <small>{h.note}</small>}
+            </li>
+          ))}
+        </ul>
+      )}
       {/* índice no estilo de painel do terminal: cada seção numerada, com link para ela */}
       <nav className="ef-toc" aria-label="Neste guia">
         <p>// Neste guia</p>
@@ -1206,15 +1253,103 @@ function GuidePage({ g }: { g: Guide }) {
           </p>
           <h2 id={`ef-sec-${i}-t`}>{s.title}</h2>
           {s.body.map((p) => (
-            <p key={p.slice(0, 40)}>{p}</p>
+            <p key={p.slice(0, 48)}>{formatEfRich(p)}</p>
           ))}
+          {s.steps && s.steps.length > 0 && (
+            <ol className="ef-steps">
+              {s.steps.map((st, si) => (
+                <li key={st.title}>
+                  <span className="ef-step-n" aria-hidden>
+                    {pad(si + 1)}
+                  </span>
+                  <div>
+                    <b>{st.title}</b>
+                    <p>{formatEfRich(st.text)}</p>
+                  </div>
+                </li>
+              ))}
+            </ol>
+          )}
           {s.list && (
             <ul>
               {s.list.map((li) => (
-                <li key={li.slice(0, 40)}>{li}</li>
+                <li key={li.slice(0, 48)}>{formatEfRich(li)}</li>
               ))}
             </ul>
           )}
+          {s.table && (
+            <div className="ef-table-wrap">
+              <table className="ef-table">
+                <thead>
+                  <tr>
+                    {s.table.head.map((h) => (
+                      <th key={h} scope="col">
+                        {h}
+                      </th>
+                    ))}
+                  </tr>
+                </thead>
+                <tbody>
+                  {s.table.rows.map((row) => (
+                    <tr key={row.join('|')}>
+                      {row.map((cell, j) =>
+                        j === 0 ? (
+                          <th key={j} scope="row">
+                            {formatEfRich(cell)}
+                          </th>
+                        ) : (
+                          <td key={j}>{formatEfRich(cell)}</td>
+                        ),
+                      )}
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+              {s.table.caption && <p className="ef-table-cap">{formatEfRich(s.table.caption)}</p>}
+            </div>
+          )}
+          {s.compare && (
+            <div className="ef-compare" aria-label={s.compare.title ?? 'Comparação'}>
+              {s.compare.title && <h3 className="ef-compare-title">// {s.compare.title}</h3>}
+              <div className="ef-compare-grid">
+                {[s.compare.left, s.compare.right].map((side, ci) => (
+                  <div key={side.label} className={`ef-compare-col ${ci === 1 ? 'is-alt' : ''}`}>
+                    <div className="ef-compare-head">
+                      <b>{side.label}</b>
+                      {side.badge && <span className="ef-compare-badge">{side.badge}</span>}
+                    </div>
+                    <ul>
+                      {side.points.map((pt) => (
+                        <li key={pt.slice(0, 48)}>{formatEfRich(pt)}</li>
+                      ))}
+                    </ul>
+                  </div>
+                ))}
+              </div>
+              {s.compare.verdict && (
+                <p className="ef-compare-verdict">
+                  <span>// VEREDITO:</span> {formatEfRich(s.compare.verdict)}
+                </p>
+              )}
+            </div>
+          )}
+          {s.callouts &&
+            s.callouts.map((c) => (
+              <aside key={c.title} className={`ef-callout is-${c.kind}`} aria-label={`${c.title}`}>
+                <span className="ef-callout-tag">{EF_CALLOUT_LABELS[c.kind]}</span>
+                <h3>{c.title}</h3>
+                {c.body.map((bp) => (
+                  <p key={bp.slice(0, 48)}>{formatEfRich(bp)}</p>
+                ))}
+                {c.list && (
+                  <ul>
+                    {c.list.map((item) => (
+                      <li key={item.slice(0, 48)}>{formatEfRich(item)}</li>
+                    ))}
+                  </ul>
+                )}
+              </aside>
+            ))}
           {s.showcase === 'gear-sets' && <GearSetsShowcase />}
           {s.showcase === 'weapon-types' && <WeaponTypesShowcase />}
           {s.teams && (
@@ -1224,14 +1359,32 @@ function GuidePage({ g }: { g: Guide }) {
               ))}
             </div>
           )}
+          {s.qa && s.qa.length > 0 && (
+            <div className="ef-qa" aria-label="Dúvidas específicas">
+              <p className="ef-qa-head">// Dúvidas específicas e casos de borda</p>
+              {s.qa.map((item) => (
+                <details key={item.q}>
+                  <summary>{item.q}</summary>
+                  <p>{formatEfRich(item.a)}</p>
+                </details>
+              ))}
+            </div>
+          )}
+          {s.links && s.links.length > 0 && (
+            <ul className="ef-guide-links" aria-label="Links relacionados">
+              {s.links.map((lk) => (
+                <li key={lk.to}>
+                  <a href={lk.to}>
+                    <b>{lk.label}</b>
+                    {lk.note && <small>{lk.note}</small>}
+                    <span aria-hidden>→</span>
+                  </a>
+                </li>
+              ))}
+            </ul>
+          )}
         </section>
       ))}
-      {g.slug === 'times' && (
-        <p className="ef-source">
-          Quer montar um quarteto no simulador ou filtrar todos os {TEAMS.length} times testados?{' '}
-          <a href={href(GAME, 'times')}>Abrir o simulador e catálogo de times →</a>
-        </p>
-      )}
       <div className="ef-guide-top">
         <button type="button" className="ef-clear" onClick={scrollToTop}>
           ↑ Voltar ao topo
