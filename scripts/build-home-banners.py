@@ -59,10 +59,20 @@ def endfield_source() -> bytes:
     return get(page["imageinfo"][0]["url"])
 
 
+def genshin_source() -> bytes:
+    return get("https://enka.network/ui/UI_Gacha_AvatarImg_Furina.png")
+
+
+def star_rail_source() -> bytes:
+    return get("https://raw.githubusercontent.com/Mar-7th/StarRailRes/master/image/character_portrait/1308.png")
+
+
 BANNERS = {
     "zzz": (zzz_source, (0.06, 0.0, 0.94, 0.63)),
     "silver-palace": (silver_palace_source, (0.36, 0.13, 0.86, 0.74)),
     "endfield": (endfield_source, (0.29, 0.26, 0.71, 0.68)),
+    "genshin": (genshin_source, (0.28, 0.06, 0.72, 0.74)),
+    "star-rail": (star_rail_source, (0.24, 0.08, 0.76, 0.66)),
 }
 
 

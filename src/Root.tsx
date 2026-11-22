@@ -10,6 +10,8 @@ const ZzzSection = lazy(() => import('./ZzzSection'))
 const SilverPalace = lazy(() => import('./games/silverpalace/ui/SilverPalaceSection'))
 const ZzzGuide = lazy(() => import('./games/zzz/guide/ZzzGuideSection'))
 const Endfield = lazy(() => import('./games/endfield/ui/EndfieldSection'))
+const Genshin = lazy(() => import('./games/genshin/ui/GenshinSection'))
+const StarRail = lazy(() => import('./games/starrail/ui/StarRailSection'))
 
 export function Root() {
   const hash = useHash()
@@ -49,6 +51,8 @@ export function Root() {
   else if (section.game === 'silver-palace') page = <SilverPalace path={section.path} />
   else if (section.game === 'zzz') page = <ZzzGuide path={section.path} />
   else if (section.game === 'endfield') page = <Endfield path={section.path} />
+  else if (section.game === 'genshin') page = <Genshin path={section.path} />
+  else if (section.game === 'star-rail') page = <StarRail path={section.path} />
   else page = <Home missing={Object.hasOwn(GAME_BY_ID, section.game) ? undefined : section.game} />
 
   return (

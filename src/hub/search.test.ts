@@ -9,7 +9,7 @@ describe('busca global do hub', () => {
     expect(normalizeQuery('Œuvre · ß')).toBe('oeuvre · ss')
   })
 
-  it('indexa ferramentas, guias e personagens dos 3 jogos', () => {
+  it('indexa ferramentas, guias e personagens dos 5 jogos', () => {
     expect(SEARCH_INDEX.some((i) => i.game === 'zzz' && i.kind === 'tool')).toBe(true)
     expect(SEARCH_INDEX.some((i) => i.game === 'zzz' && i.href === '#/zzz/w-engines')).toBe(true)
     expect(SEARCH_INDEX.some((i) => i.game === 'zzz' && i.kind === 'character')).toBe(true)
@@ -17,6 +17,10 @@ describe('busca global do hub', () => {
     expect(SEARCH_INDEX.some((i) => i.game === 'silver-palace' && i.href === '#/silver-palace/times')).toBe(true)
     expect(SEARCH_INDEX.some((i) => i.game === 'endfield' && i.kind === 'character')).toBe(true)
     expect(SEARCH_INDEX.some((i) => i.game === 'endfield' && i.href === '#/endfield/times')).toBe(true)
+    expect(SEARCH_INDEX.some((i) => i.game === 'genshin' && i.kind === 'character')).toBe(true)
+    expect(SEARCH_INDEX.some((i) => i.game === 'genshin' && i.href === '#/genshin/times')).toBe(true)
+    expect(SEARCH_INDEX.some((i) => i.game === 'star-rail' && i.kind === 'character')).toBe(true)
+    expect(SEARCH_INDEX.some((i) => i.game === 'star-rail' && i.href === '#/star-rail/times')).toBe(true)
   })
 
   it('encontra personagens, guias e ferramentas ignorando acentos', () => {
@@ -43,6 +47,12 @@ describe('busca global do hub', () => {
 
     const efFab = searchCatalog('fabricas', 'endfield')
     expect(efFab.some((r) => r.href === '#/endfield/fabricas')).toBe(true)
+
+    const furina = searchCatalog('furina', 'genshin')
+    expect(furina[0]?.href).toBe('#/genshin/personagens/furina')
+
+    const acheron = searchCatalog('acheron', 'star-rail')
+    expect(acheron[0]?.href).toBe('#/star-rail/personagens/acheron')
   })
 
   it('respeita filtro de jogo e limite de resultados', () => {
@@ -53,11 +63,19 @@ describe('busca global do hub', () => {
     const onlySp = searchCatalog('guia', 'silver-palace', 10)
     expect(onlySp.length).toBeGreaterThan(0)
     expect(onlySp.every((r) => r.game === 'silver-palace')).toBe(true)
+
+    const onlyGi = searchCatalog('reacoes', 'genshin', 10)
+    expect(onlyGi.length).toBeGreaterThan(0)
+    expect(onlyGi.every((r) => r.game === 'genshin')).toBe(true)
+
+    const onlyHsr = searchCatalog('super quebra', 'star-rail', 10)
+    expect(onlyHsr.length).toBeGreaterThan(0)
+    expect(onlyHsr.every((r) => r.game === 'star-rail')).toBe(true)
   })
 
-  it('loadExtendedCatalog indexa W-Engines, sets ZZZ, armas/sets T4/times do Endfield e Implementos/Epifanias do Silver Palace', async () => {
+  it('loadExtendedCatalog indexa equipamentos dos 5 jogos', async () => {
     const extra = await loadExtendedCatalog()
-    expect(extra.length).toBeGreaterThan(200)
+    expect(extra.length).toBeGreaterThan(280)
 
     const aether = searchCatalog('aethertech', 'all', 10, extra)
     expect(aether.some((r) => r.href === '#/endfield/guias/equipamentos-e-artificing' && r.prefill === 'Æthertech')).toBe(true)
@@ -74,6 +92,12 @@ describe('busca global do hub', () => {
 
     const crown = searchCatalog('villainous crown', 'silver-palace', 10, extra)
     expect(crown.some((r) => r.href === '#/silver-palace/guias/equipamentos' && r.prefill === 'Villainous Crown')).toBe(true)
+
+    const fisgada = searchCatalog('fisgada', 'genshin', 10, extra)
+    expect(fisgada.some((r) => r.href === '#/genshin/equipamentos' && r.prefill === 'A Fisgada')).toBe(true)
+
+    const aeon = searchCatalog('queda de um aeon', 'star-rail', 10, extra)
+    expect(aeon.some((r) => r.href === '#/star-rail/equipamentos' && r.prefill === 'Na Queda de um Aeon')).toBe(true)
   })
 })
 

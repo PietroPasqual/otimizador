@@ -14,6 +14,8 @@ const GAME_FILTERS: { id: SearchGameFilter; label: string }[] = [
   { id: 'zzz', label: 'ZZZ' },
   { id: 'silver-palace', label: 'Silver Palace' },
   { id: 'endfield', label: 'Endfield' },
+  { id: 'genshin', label: 'Genshin' },
+  { id: 'star-rail', label: 'Star Rail' },
 ]
 
 const KIND_LABEL = {

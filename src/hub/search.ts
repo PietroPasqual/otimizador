@@ -23,6 +23,8 @@ const GAME_LABELS: Record<RosterGame, string> = {
   zzz: 'Zenless Zone Zero',
   'silver-palace': 'Silver Palace',
   endfield: 'Arknights: Endfield',
+  genshin: 'Genshin Impact',
+  'star-rail': 'Honkai: Star Rail',
 }
 
 /** Ferramentas e catálogos (também na página inicial). */
@@ -125,6 +127,66 @@ export const TOOLS: Omit<SearchItem, 'keywords'>[] = [
     title: 'Fábricas AIC de Arknights: Endfield',
     subtitle: 'Guia e planejador vai-e-volta por versão (v1.0–v1.6), momento do jogo, migração, Valley IV, Wuling e Yuanyuan Manor',
     href: '#/endfield/fabricas',
+    badge: 'Ferramenta',
+  },
+  {
+    id: 'tool:gi-chars',
+    kind: 'tool',
+    game: 'genshin',
+    gameLabel: GAME_LABELS.genshin,
+    title: 'Personagens de Genshin Impact',
+    subtitle: 'Fichas, metas de Recarga de Energia, artefatos, armas, rotações e constelações C1–C6',
+    href: '#/genshin/personagens',
+    badge: 'Catálogo',
+  },
+  {
+    id: 'tool:gi-equip',
+    kind: 'tool',
+    game: 'genshin',
+    gameLabel: GAME_LABELS.genshin,
+    title: 'Artefatos e Armas de Genshin Impact',
+    subtitle: 'Catálogo interativo dos 13 conjuntos de artefatos e 23 armas com domínios e usuários',
+    href: '#/genshin/equipamentos',
+    badge: 'Catálogo',
+  },
+  {
+    id: 'tool:gi-teams',
+    kind: 'tool',
+    game: 'genshin',
+    gameLabel: GAME_LABELS.genshin,
+    title: 'Simulador de Times e Reações (Genshin Impact)',
+    subtitle: 'Monte seu quarteto com detecção de Ressonâncias Elementais, Reações ativas e sinergias',
+    href: '#/genshin/times',
+    badge: 'Ferramenta',
+  },
+  {
+    id: 'tool:hsr-chars',
+    kind: 'tool',
+    game: 'star-rail',
+    gameLabel: GAME_LABELS['star-rail'],
+    title: 'Personagens de Honkai: Star Rail',
+    subtitle: 'Fichas, metas de Velocidade, economia de SP, Relíquias, Cones de Luz e Eidolons E1–E6',
+    href: '#/star-rail/personagens',
+    badge: 'Catálogo',
+  },
+  {
+    id: 'tool:hsr-equip',
+    kind: 'tool',
+    game: 'star-rail',
+    gameLabel: GAME_LABELS['star-rail'],
+    title: 'Relíquias e Cones de Luz de Honkai: Star Rail',
+    subtitle: 'Catálogo completo de Relíquias 4p, Ornamentos Planares 2p e 25 Cones de Luz por Caminho',
+    href: '#/star-rail/equipamentos',
+    badge: 'Catálogo',
+  },
+  {
+    id: 'tool:hsr-teams',
+    kind: 'tool',
+    game: 'star-rail',
+    gameLabel: GAME_LABELS['star-rail'],
+    title: 'Times e Calculadora de Velocidade (Honkai: Star Rail)',
+    subtitle: 'Simulador de quarteto, balanço de SP e calculadora de Action Value (133,4 / 160 VEL)',
+    href: '#/star-rail/times',
     badge: 'Ferramenta',
   },
 ]
@@ -314,6 +376,128 @@ export const GUIDES: Omit<SearchItem, 'keywords'>[] = [
     href: '#/endfield/guias/times',
     badge: 'Guia',
   },
+  // Genshin Impact
+  {
+    id: 'guide:gi:reacoes-elementais',
+    kind: 'guide',
+    game: 'genshin',
+    gameLabel: GAME_LABELS.genshin,
+    title: 'Reações Elementais, ICD e Teoria de Auras (Genshin Impact)',
+    subtitle: 'Amplificadoras (2,0× / 1,5×), Catalisadoras, Superflorescimento nv. 90 (+34%) e regra de ICD 2,5 s / 3 hits',
+    href: '#/genshin/guias/reacoes-elementais',
+    badge: 'Guia',
+  },
+  {
+    id: 'guide:gi:artefatos-e-atributos',
+    kind: 'guide',
+    game: 'genshin',
+    gameLabel: GAME_LABELS.genshin,
+    title: 'Artefatos, Valor Crítico (CV), Relicário e Elixir Santificador',
+    subtitle: 'Tetos de Taxa Crítica (60% Obsidiana / 64% Caçador), Cálice de Vida% vs Dano% e domínios eficientes',
+    href: '#/genshin/guias/artefatos-e-atributos',
+    badge: 'Guia',
+  },
+  {
+    id: 'guide:gi:armas-e-recarga',
+    kind: 'guide',
+    game: 'genshin',
+    gameLabel: GAME_LABELS.genshin,
+    title: 'Armas, Funil de Partículas e Recarga de Energia (Genshin)',
+    subtitle: 'Tabela de partículas (3,0 / 1,8), Favonius vs Assinaturas e as 5 melhores armas gratuitas (A Fisgada, Fleuve)',
+    href: '#/genshin/guias/armas-e-recarga',
+    badge: 'Guia',
+  },
+  {
+    id: 'guide:gi:montagem-de-equipes',
+    kind: 'guide',
+    game: 'genshin',
+    gameLabel: GAME_LABELS.genshin,
+    title: 'Montagem de Equipes, Ressonâncias e Rotações (Genshin)',
+    subtitle: '5 arquétipos do meta, Snapshot (Pyronado/Oz) vs Buff Dinâmico (Furina/Yelan) e ordem de TTDS',
+    href: '#/genshin/guias/montagem-de-equipes',
+    badge: 'Guia',
+  },
+  {
+    id: 'guide:gi:abismo-e-teatro',
+    kind: 'guide',
+    game: 'genshin',
+    gameLabel: GAME_LABELS.genshin,
+    title: 'Abismo Espiral (Piso 12) e Teatro Imaginário',
+    subtitle: 'Quebra de escudos por Unidades (U), agrupamento sem Anemo e planejamento de 22–26 personagens no Teatro',
+    href: '#/genshin/guias/abismo-e-teatro',
+    badge: 'Guia',
+  },
+  {
+    id: 'guide:gi:resina-e-destinos',
+    kind: 'guide',
+    game: 'genshin',
+    gameLabel: GAME_LABELS.genshin,
+    title: 'Economia de Resina, Pity e Resplendor Capturado',
+    subtitle: 'Soft Pity 74, Resplendor Capturado (55/45), Banner de Armas com 1 Ponto e prioridade de gasto de Resina',
+    href: '#/genshin/guias/resina-e-destinos',
+    badge: 'Guia',
+  },
+  // Honkai: Star Rail
+  {
+    id: 'guide:hsr:combate-e-velocidade',
+    kind: 'guide',
+    game: 'star-rail',
+    gameLabel: GAME_LABELS['star-rail'],
+    title: 'Velocidade (VEL), Action Value (AV) e Economia de SP (Star Rail)',
+    subtitle: 'Fórmula 10.000 / VEL, breakpoints 133,4 e 160 VEL, setup "-1 VEL" com Sunday e avanço de ação',
+    href: '#/star-rail/guias/combate-e-velocidade',
+    badge: 'Guia',
+  },
+  {
+    id: 'guide:hsr:quebra-e-super-quebra',
+    kind: 'guide',
+    game: 'star-rail',
+    gameLabel: GAME_LABELS['star-rail'],
+    title: 'Quebra de Fraqueza, Eficiência de Quebra e Super Quebra',
+    subtitle: 'Fórmula real de Super Quebra (Nv. 80, Eficiência, DEF e RES) e por que Crítico e Dano% valem zero',
+    href: '#/star-rail/guias/quebra-e-super-quebra',
+    badge: 'Guia',
+  },
+  {
+    id: 'guide:hsr:reliquias-e-ornamentos',
+    kind: 'guide',
+    game: 'star-rail',
+    gameLabel: GAME_LABELS['star-rail'],
+    title: 'Relíquias de Caverna, Ornamentos Planares e Síntese',
+    subtitle: '6 espaços sem off-piece, Corda de Regeneração, Resina Automodeladora, Dados Variáveis e domínios',
+    href: '#/star-rail/guias/reliquias-e-ornamentos',
+    badge: 'Guia',
+  },
+  {
+    id: 'guide:hsr:cones-de-luz-e-caminhos',
+    kind: 'guide',
+    game: 'star-rail',
+    gameLabel: GAME_LABELS['star-rail'],
+    title: 'Cones de Luz, Os 8 Caminhos (Recordação) e Loja da Herta',
+    subtitle: 'Memosprites da Recordação vs invocações clássicas, Salto 75/25 e os 5 melhores Cones S5 gratuitos',
+    href: '#/star-rail/guias/cones-de-luz-e-caminhos',
+    badge: 'Guia',
+  },
+  {
+    id: 'guide:hsr:arquetipos-de-equipe',
+    kind: 'guide',
+    game: 'star-rail',
+    gameLabel: GAME_LABELS['star-rail'],
+    title: 'Os 5 Arquétipos de Equipe de Honkai: Star Rail',
+    subtitle: 'Ataque Extra (FuA), Super Quebra, Recordação (Castorice), Dupla Erudição (A Herta) e Acheron/DoT',
+    href: '#/star-rail/guias/arquetipos-de-equipe',
+    badge: 'Guia',
+  },
+  {
+    id: 'guide:hsr:endgame-e-saltos',
+    kind: 'guide',
+    game: 'star-rail',
+    gameLabel: GAME_LABELS['star-rail'],
+    title: 'Memória do Caos, Pura Ficção, Sombra Apocalíptica e Saltos (Warp)',
+    subtitle: '2.400 Jades por ciclo, truque de Reset de Ciclo na Onda 1 e regras de Pity 75/25 de Cones de Luz',
+    href: '#/star-rail/guias/endgame-e-saltos',
+    badge: 'Guia',
+  },
 ]
 
 export function normalizeQuery(s: string): string {
@@ -346,7 +530,7 @@ export const SEARCH_INDEX: SearchItem[] = [
 let extendedPromise: Promise<SearchItem[]> | null = null
 
 /**
- * Carrega sob demanda o índice estendido de equipamentos, W-Engines, sets, armas e times
+ * Carrega sob demanda o índice estendido de equipamentos, W-Engines, sets, armas, relíquias, cones e times
  * para manter o bundle inicial da Home leve.
  */
 export function loadExtendedCatalog(): Promise<SearchItem[]> {
@@ -359,7 +543,9 @@ export function loadExtendedCatalog(): Promise<SearchItem[]> {
       import('../games/endfield/teams'),
       import('../games/endfield/meta'),
       import('../games/silverpalace/gear'),
-    ]).then(([zzzSets, zzzData, zzzAssets, efEquip, efTeams, efMeta, spGear]) => {
+      import('../games/genshin/equipment'),
+      import('../games/starrail/equipment'),
+    ]).then(([zzzSets, zzzData, zzzAssets, efEquip, efTeams, efMeta, spGear, giEquip, hsrEquip]) => {
       const items: SearchItem[] = []
 
       // ZZZ Drive Disc Sets
@@ -480,6 +666,71 @@ export function loadExtendedCatalog(): Promise<SearchItem[]> {
           badge: 'Epifania',
           prefill: name,
           keywords: normalizeQuery(`${name} ${info.main} ${info.effect} epifania epiphany equipamento silver palace`),
+        })
+      }
+
+      // Genshin Impact Artefatos
+      for (const [name, info] of Object.entries(giEquip.ARTIFACTS)) {
+        items.push({
+          id: `item:gi:art:${name}`,
+          kind: 'item',
+          game: 'genshin',
+          gameLabel: GAME_LABELS.genshin,
+          title: name,
+          subtitle: `Artefato 4p · ${info.twoPiece}`,
+          href: '#/genshin/equipamentos',
+          badge: 'Artefato GI',
+          prefill: name,
+          keywords: normalizeQuery(`${name} ${info.twoPiece} ${info.fourPiece} ${info.domain} artefato set genshin impact`),
+        })
+      }
+
+      // Genshin Impact Armas
+      for (const [name, info] of Object.entries(giEquip.WEAPONS)) {
+        items.push({
+          id: `item:gi:wep:${name}`,
+          kind: 'item',
+          game: 'genshin',
+          gameLabel: GAME_LABELS.genshin,
+          title: name,
+          subtitle: `Arma ${info.rarity}★ · ${info.type} · ${info.substat}`,
+          href: '#/genshin/equipamentos',
+          badge: `${info.rarity}★ ${info.type}`,
+          prefill: name,
+          keywords: normalizeQuery(`${name} ${info.type} ${info.substat} ${info.passive} arma weapon genshin impact`),
+        })
+      }
+
+      // Honkai: Star Rail Relíquias e Ornamentos
+      for (const [name, info] of Object.entries(hsrEquip.RELICS)) {
+        const four = 'fourPiece' in info ? info.fourPiece : ''
+        items.push({
+          id: `item:hsr:relic:${name}`,
+          kind: 'item',
+          game: 'star-rail',
+          gameLabel: GAME_LABELS['star-rail'],
+          title: name,
+          subtitle: `${info.kind === 'cavern' ? 'Relíquia 4p' : 'Ornamento 2p'} · ${info.twoPiece}`,
+          href: '#/star-rail/equipamentos',
+          badge: info.kind === 'cavern' ? 'Relíquia HSR' : 'Planar HSR',
+          prefill: name,
+          keywords: normalizeQuery(`${name} ${info.twoPiece} ${four} reliquia ornamento planar star rail hsr`),
+        })
+      }
+
+      // Honkai: Star Rail Cones de Luz
+      for (const [name, info] of Object.entries(hsrEquip.LIGHT_CONES)) {
+        items.push({
+          id: `item:hsr:cone:${name}`,
+          kind: 'item',
+          game: 'star-rail',
+          gameLabel: GAME_LABELS['star-rail'],
+          title: name,
+          subtitle: `Cone de Luz ${info.rarity}★ · ${info.path} · ${info.source}`,
+          href: '#/star-rail/equipamentos',
+          badge: `${info.rarity}★ Cone`,
+          prefill: name,
+          keywords: normalizeQuery(`${name} ${info.path} ${info.source} ${info.passive} cone de luz light cone star rail hsr`),
         })
       }
 

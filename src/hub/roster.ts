@@ -4,7 +4,7 @@
  * confere que a lista bate com os dados de cada jogo.
  */
 
-export type RosterGame = 'zzz' | 'silver-palace' | 'endfield'
+export type RosterGame = 'zzz' | 'silver-palace' | 'endfield' | 'genshin' | 'star-rail'
 
 export interface RosterEntry {
   game: RosterGame
@@ -185,6 +185,50 @@ const ENDFIELD: [string, string, 4 | 5 | 6][] = [
   ['fluorite', 'Fluorite', 4],
 ]
 
+/** [slug, nome, estrelas] dos personagens de Genshin Impact */
+const GENSHIN: [string, string, 4 | 5][] = [
+  ['furina', 'Furina', 5],
+  ['neuvillette', 'Neuvillette', 5],
+  ['mavuika', 'Mavuika', 5],
+  ['arlecchino', 'Arlecchino', 5],
+  ['xilonen', 'Xilonen', 5],
+  ['citlali', 'Citlali', 5],
+  ['nahida', 'Nahida', 5],
+  ['kazuha', 'Kaedehara Kazuha', 5],
+  ['raiden', 'Shogun Raiden', 5],
+  ['yelan', 'Yelan', 5],
+  ['zhongli', 'Zhongli', 5],
+  ['navia', 'Navia', 5],
+  ['bennett', 'Bennett', 4],
+  ['xiangling', 'Xiangling', 4],
+  ['xingqiu', 'Xingqiu', 4],
+  ['fischl', 'Fischl', 4],
+  ['kuki-shinobu', 'Kuki Shinobu', 4],
+  ['chevreuse', 'Chevreuse', 4],
+]
+
+/** [slug, nome, estrelas] dos personagens de Honkai: Star Rail */
+const STAR_RAIL: [string, string, 4 | 5][] = [
+  ['acheron', 'Acheron', 5],
+  ['firefly', 'Vaga-lume', 5],
+  ['feixiao', 'Feixiao', 5],
+  ['castorice', 'Castorice', 5],
+  ['the-herta', 'A Herta', 5],
+  ['sunday', 'Sunday', 5],
+  ['robin', 'Robin', 5],
+  ['ruan-mei', 'Ruan Mei', 5],
+  ['aventurine', 'Aventurine', 5],
+  ['lingsha', 'Lingsha', 5],
+  ['kafka', 'Kafka', 5],
+  ['black-swan', 'Cisne Negro', 5],
+  ['gallagher', 'Gallagher', 4],
+  ['pela', 'Pela', 4],
+  ['tingyun', 'Tingyun', 4],
+  ['herta', 'Herta', 4],
+  ['march-7th-hunt', '7 de Março · Caça', 4],
+  ['moze', 'Moze', 4],
+]
+
 export const ROSTER: RosterEntry[] = [
   ...ZZZ.map(([key, name, rank]): RosterEntry => ({
     game: 'zzz',
@@ -217,5 +261,25 @@ export const ROSTER: RosterEntry[] = [
     // do Silver Palace, só o personagem sobre o fundo escuro da carta
     img: `${BASE}endfield/cutout/${slug}.webp`,
     pos: PULL_POS[`endfield:${slug}`],
+  })),
+  ...GENSHIN.map(([slug, name, stars]): RosterEntry => ({
+    game: 'genshin',
+    id: slug,
+    name,
+    rarity: stars,
+    mark: stars === 5 ? '5★' : '4★',
+    href: `#/genshin/personagens/${slug}`,
+    img: `${BASE}genshin/art/${slug}.webp`,
+    pos: PULL_POS[`genshin:${slug}`],
+  })),
+  ...STAR_RAIL.map(([slug, name, stars]): RosterEntry => ({
+    game: 'star-rail',
+    id: slug,
+    name,
+    rarity: stars,
+    mark: stars === 5 ? '5★' : '4★',
+    href: `#/star-rail/personagens/${slug}`,
+    img: `${BASE}starrail/art/${slug}.webp`,
+    pos: PULL_POS[`star-rail:${slug}`],
   })),
 ]

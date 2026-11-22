@@ -1,0 +1,308 @@
+/* ==========================================================================
+   Honkai: Star Rail — Animações próprias (Salto Hiperespacial & HUD Astral):
+   - Abertura Warp Jump: túnel de estrelas em hipervelocidade + trilho de energia
+   - Varredura holográfica de dados e radar orbital rotativo no cabeçalho
+   - Transição de página com feixe ciano-dourado de trilho estelar
+   - Cartões chanfrados com brilho neon do Tipo de Combate e menu compacto móvel
+   ========================================================================== */
+
+.hsr {
+  --mo-accent: linear-gradient(90deg, #38dcff, #f4ca64);
+  --mo-wipe: linear-gradient(90deg, transparent, #38dcff 28%, #ffffff 50%, #f4ca64 74%, transparent);
+}
+
+.hsr .hub-progress {
+  background: linear-gradient(90deg, #38dcff, #f4ca64);
+}
+
+/* ---------- tela de abertura: Salto Hiperespacial do Expresso Astral */
+.hsr-boot {
+  position: fixed;
+  inset: 0;
+  z-index: 1000;
+  display: grid;
+  place-items: center;
+  overflow: hidden;
+  cursor: pointer;
+  background:
+    radial-gradient(520px 520px at 50% 50%, rgb(56 220 255 / 0.16), transparent 68%),
+    #060913;
+  animation: hsr-boot-out 0.52s var(--mo-ease-io) 1.58s forwards;
+}
+
+.hsr-boot-tunnel {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+
+.hsr-boot-tunnel i {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: 2px;
+  height: 110px;
+  background: linear-gradient(180deg, transparent, #38dcff 55%, #ffffff);
+  transform-origin: center top;
+  transform: rotate(var(--a)) translateY(34px) scaleY(0.15);
+  opacity: 0;
+  animation: hsr-warp-ray 1.15s cubic-bezier(0.22, 0.9, 0.32, 1) infinite;
+  animation-delay: var(--d);
+}
+
+.hsr-boot-tunnel i.is-gold {
+  width: 2.5px;
+  background: linear-gradient(180deg, transparent, #f4ca64 55%, #fff5d6);
+}
+
+@keyframes hsr-warp-ray {
+  0% {
+    opacity: 0;
+    transform: rotate(var(--a)) translateY(22px) scaleY(0.15);
+  }
+  30% {
+    opacity: 0.95;
+  }
+  100% {
+    opacity: 0;
+    transform: rotate(var(--a)) translateY(44vh) scaleY(2.2);
+  }
+}
+
+.hsr-boot-in {
+  position: relative;
+  display: grid;
+  justify-items: center;
+  gap: 10px;
+  padding: 0 20px;
+  text-align: center;
+}
+
+.hsr-boot-ticket {
+  width: 72px;
+  height: 46px;
+  color: #f4ca64;
+  filter: drop-shadow(0 0 18px rgb(244 202 100 / 0.7)) drop-shadow(0 0 34px rgb(56 220 255 / 0.4));
+  animation: hsr-ticket-in 0.75s var(--mo-ease) backwards;
+}
+
+.hsr-boot-in b {
+  font: 900 clamp(26px, 5vw, 40px) / 1 var(--hsr-sans);
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: #ffffff;
+  text-shadow: 0 0 24px rgb(56 220 255 / 0.35);
+  animation: mo-rise 0.45s var(--mo-ease) 0.06s backwards;
+}
+
+.hsr-boot-in small {
+  font: 700 11px/1 var(--hsr-mono);
+  letter-spacing: 0.28em;
+  color: #5ee7ff;
+  animation: mo-rise 0.45s var(--mo-ease) 0.14s backwards;
+}
+
+.hsr-boot-rail {
+  width: min(260px, 68vw);
+  height: 3px;
+  margin-top: 6px;
+  overflow: hidden;
+  background: rgb(255 255 255 / 0.12);
+}
+
+.hsr-boot-rail i {
+  display: block;
+  width: 100%;
+  height: 100%;
+  background: linear-gradient(90deg, #38dcff, #f4ca64);
+  transform-origin: left;
+  animation: hsr-rail-fill 1.4s var(--mo-ease) forwards;
+}
+
+@keyframes hsr-ticket-in {
+  from {
+    opacity: 0;
+    transform: scale(0.45) rotate(-14deg);
+  }
+}
+
+@keyframes hsr-rail-fill {
+  from {
+    transform: scaleX(0);
+  }
+  to {
+    transform: scaleX(1);
+  }
+}
+
+@keyframes hsr-boot-out {
+  to {
+    opacity: 0;
+    transform: scale(1.06);
+    filter: brightness(1.4);
+    visibility: hidden;
+  }
+}
+
+/* ---------- HUD orbital & varredura holográfica */
+.hsr-radar {
+  animation: hsr-spin 64s linear infinite;
+  transform-origin: center;
+}
+
+@keyframes hsr-spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+.hsr-hud-beam {
+  animation: hsr-beam 7s ease-in-out infinite;
+}
+
+@keyframes hsr-beam {
+  0%,
+  100% {
+    transform: translateX(-35%);
+    opacity: 0.3;
+  }
+  50% {
+    transform: translateX(35%);
+    opacity: 0.85;
+  }
+}
+
+/* ---------- entradas do hero e dos títulos */
+.hsr-hero-copy > * {
+  animation: mo-rise 0.58s var(--mo-ease) backwards;
+}
+
+.hsr-hero-copy > :nth-child(2) {
+  animation-delay: 0.07s;
+}
+
+.hsr-hero-copy > :nth-child(3) {
+  animation-delay: 0.14s;
+}
+
+.hsr-hero-copy > :nth-child(4) {
+  animation-delay: 0.21s;
+}
+
+.hsr-hero-copy > :nth-child(5) {
+  animation-delay: 0.28s;
+}
+
+.hsr-hero-art img,
+.hsr-dossier-art img {
+  animation: hsr-holo-in 0.75s var(--mo-ease) 0.1s backwards;
+}
+
+@keyframes hsr-holo-in {
+  from {
+    opacity: 0;
+    transform: translateX(22px) scale(1.04);
+    filter: brightness(1.45);
+  }
+}
+
+/* ---------- micro-interações HUD */
+.hsr-card,
+.hsr-mini-card,
+.hsr-guide-grid a,
+.hsr-eq-card,
+.hsr-pairs a,
+.hsr-chip-char,
+.hsr-btn,
+.hsr-sel-tab,
+.hsr-pager a,
+.hsr-guide-links a,
+.hsr-ext-links a {
+  transition:
+    transform 0.25s var(--mo-ease),
+    box-shadow 0.25s var(--mo-ease),
+    border-color 0.22s var(--mo-ease),
+    background-color 0.22s var(--mo-ease);
+}
+
+.hsr-card-art img,
+.hsr-mini-art img,
+.hsr-brand .hsr-ticket-mark {
+  transition: transform 0.5s var(--mo-ease);
+}
+
+.hsr-brand:hover .hsr-ticket-mark {
+  transform: translateX(3px) scale(1.06);
+}
+
+.hsr-card:hover,
+.hsr-mini-card:hover {
+  transform: translateY(-5px);
+  border-color: var(--el, var(--hsr-gold));
+  box-shadow:
+    0 18px 34px -18px rgb(0 0 0 / 0.9),
+    0 0 18px -6px color-mix(in srgb, var(--el, #38dcff) 55%, transparent);
+}
+
+.hsr-card:hover .hsr-card-art img,
+.hsr-mini-card:hover .hsr-mini-art img {
+  transform: scale(1.06);
+}
+
+.hsr-guide-grid a:hover,
+.hsr-eq-card:hover,
+.hsr-pairs a:hover,
+.hsr-chip-char:hover,
+.hsr-pager a:hover,
+.hsr-guide-links a:hover,
+.hsr-ext-links a:hover {
+  transform: translateY(-3px);
+  border-color: var(--hsr-gold);
+  box-shadow: 0 14px 28px -18px rgb(56 220 255 / 0.45);
+}
+
+.hsr-btn:hover {
+  transform: translateY(-2px);
+}
+
+.hsr-btn.primary:hover {
+  box-shadow: 0 12px 30px -8px rgb(244 202 100 / 0.85);
+}
+
+.hsr-top.is-tucked {
+  transform: translateY(var(--tuck, -62px));
+}
+
+.hsr-top {
+  transition: transform 0.35s var(--mo-ease);
+}
+
+@media (hover: none) {
+  .hsr-card:hover,
+  .hsr-mini-card:hover,
+  .hsr-guide-grid a:hover,
+  .hsr-eq-card:hover,
+  .hsr-pairs a:hover,
+  .hsr-btn:hover {
+    transform: none;
+  }
+
+  .hsr-card:hover .hsr-card-art img,
+  .hsr-mini-card:hover .hsr-mini-art img {
+    transform: none;
+  }
+}
+
+@media (prefers-reduced-motion: reduce), print {
+  .hsr-boot {
+    display: none;
+  }
+
+  .hsr-radar,
+  .hsr-hud-beam,
+  .hsr-hero-copy > *,
+  .hsr-hero-art img,
+  .hsr-dossier-art img {
+    animation: none;
+  }
+}
