@@ -1,7 +1,7 @@
 import { type CSSProperties, type MouseEvent, type ReactNode, useEffect, useMemo, useRef, useState } from 'react'
 import { openGlobalSearch } from '../../../hub/GlobalSearch'
 import { HelperMark } from '../../../hub/Home'
-import { useReveal, useTuckHeader } from '../../../hub/motion'
+import { useBoot, useReveal, useTuckHeader } from '../../../hub/motion'
 import { href } from '../../../hub/route'
 import { GameSwitcher } from '../../../hub/GameSwitcher'
 import { focusMainContent, normSearch, parseRichTokens, scrollToTop, setPrefillSearch, takePrefillSearch } from '../../../hub/text'
@@ -246,9 +246,11 @@ export default function ZzzGuideSection({ path }: { path: string[] }) {
   const topRef = useRef<HTMLElement>(null)
   useReveal(mainRef, pathKey, { skip: '.sp-hero, .sp-hero *, .sp-head, .zg-agent-head, .zg-agent-head *' })
   useTuckHeader(topRef, '.sp-tabs', 760)
+  const [boot, skipBoot] = useBoot('zg:boot', 2000)
 
   return (
     <div className="hub zg">
+      {boot && <ZzzBoot onSkip={skipBoot} />}
       <span className="hub-progress" aria-hidden />
       <span key={pathKey} className="hub-wipe" aria-hidden />
       <a
@@ -306,6 +308,27 @@ export default function ZzzGuideSection({ path }: { path: string[] }) {
 }
 
 /* ------------------------------------------------------------------ peças comuns */
+
+/**
+ * Abertura na primeira visita da sessão, como a tela de carregamento do site oficial: "LOADING" gigante no fundo, o
+ * Bangboo do jogo correndo (o sprite oficial) e a barra com o raio que vai de 0 a 100%. No fim a tela "liga" como uma
+ * TV de tubo. Clicar pula.
+ */
+function ZzzBoot({ onSkip }: { onSkip: () => void }) {
+  return (
+    <div className="zg-boot" aria-hidden onClick={onSkip}>
+      <div className="zg-boot-in">
+        <b className="zg-boot-word">Loading</b>
+        <span className="zg-boot-bangboo" />
+        <div className="zg-boot-bar">
+          <i />
+          <span className="zg-boot-bolt" />
+        </div>
+        <span className="zg-boot-pct" />
+      </div>
+    </div>
+  )
+}
 
 function Icon({ src, alt, size = 18 }: { src: string | null; alt: string; size?: number }) {
   return src ? <img className="zg-ico" src={src} alt={alt} title={alt} width={size} height={size} loading="lazy" decoding="async" /> : null

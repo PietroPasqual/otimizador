@@ -1,8 +1,8 @@
-import { type CSSProperties, useId, useRef, useState } from 'react'
+import { type CSSProperties, type RefObject, useEffect, useId, useRef, useState } from 'react'
 import { GAME_BY_ID, GAMES, type GameEntry } from './games'
 import { openGlobalSearch } from './GlobalSearch'
 import { countdown, daysUntil, longDate, shortDate } from './launch'
-import { useReveal } from './motion'
+import { prefersReducedMotion, useBoot, useReveal } from './motion'
 import { drawPull } from './pull'
 import { ROSTER, type RosterEntry } from './roster'
 import { TOOLS } from './search'
@@ -27,9 +27,17 @@ export function Home({ missing }: { missing?: string }) {
   const mainRef = useRef<HTMLElement>(null)
   // a abertura (título e tiragem) tem a entrada própria; o resto sobe ao entrar na tela
   useReveal(mainRef, 'home', { selector: '.home-main > section:not(.home-hero) > *, .home-games > li, .home-tools > li' })
+  const [boot, skipBoot] = useBoot('home:boot', 2100)
+  usePosterTilt(mainRef)
 
   return (
     <div className="home">
+      {boot && <HomeBoot onSkip={skipBoot} />}
+      <span className="home-aurora" aria-hidden>
+        {GAMES.map((g) => (
+          <i key={g.id} style={{ '--c': g.accent } as CSSProperties} />
+        ))}
+      </span>
       <a
         className="hub-skip-link"
         href="#home-main"
@@ -279,6 +287,75 @@ function LaunchBadge({ iso }: { iso: string }) {
 }
 
 /** Marca do Helper: o brilho de quatro pontas que todo gacha mostra quando sai algo raro. */
+/**
+ * Abertura do Helper na primeira visita da sessão: a estrela se desenha, o nome aparece e três cortinas nas cores dos
+ * jogos (ZZZ, Silver Palace, Endfield) passam pela tela, uma depois da outra, revelando a página. Clicar pula.
+ */
+function HomeBoot({ onSkip }: { onSkip: () => void }) {
+  return (
+    <div className="home-boot" aria-hidden onClick={onSkip}>
+      <div className="home-boot-in">
+        <HelperMark />
+        <b>Helper</b>
+        <small>{GAMES.map((g) => g.short).join(' · ')}</small>
+      </div>
+      {GAMES.map((g, i) => (
+        <span key={g.id} className="home-boot-curtain" style={{ '--c': g.accent, '--i': i } as CSSProperties} />
+      ))}
+    </div>
+  )
+}
+
+/**
+ * Cartazes dos jogos que inclinam em 3D seguindo o mouse, com um brilho onde o ponteiro está (só mouse; no toque e com
+ * "reduzir movimento" ficam parados). Um ouvinte só, no contêiner, para todos os cartazes.
+ */
+function usePosterTilt(root: RefObject<HTMLElement | null>) {
+  useEffect(() => {
+    const el = root.current
+    if (!el || prefersReducedMotion() || !window.matchMedia('(pointer: fine)').matches) return
+    let raf = 0
+    let last: HTMLElement | null = null
+    const reset = (p: HTMLElement | null) => {
+      if (!p) return
+      p.style.removeProperty('--rx')
+      p.style.removeProperty('--ry')
+      p.classList.remove('is-tilt')
+    }
+    const move = (e: PointerEvent) => {
+      const p = (e.target as HTMLElement).closest<HTMLElement>('.home-poster')
+      if (p !== last) {
+        reset(last)
+        last = p
+      }
+      if (!p) return
+      const r = p.getBoundingClientRect()
+      const x = (e.clientX - r.left) / r.width
+      const y = (e.clientY - r.top) / r.height
+      cancelAnimationFrame(raf)
+      raf = requestAnimationFrame(() => {
+        p.classList.add('is-tilt')
+        p.style.setProperty('--rx', `${((0.5 - y) * 8).toFixed(2)}deg`)
+        p.style.setProperty('--ry', `${((x - 0.5) * 10).toFixed(2)}deg`)
+        p.style.setProperty('--px', `${(x * 100).toFixed(1)}%`)
+        p.style.setProperty('--py', `${(y * 100).toFixed(1)}%`)
+      })
+    }
+    const leave = () => {
+      cancelAnimationFrame(raf)
+      reset(last)
+      last = null
+    }
+    el.addEventListener('pointermove', move)
+    el.addEventListener('pointerleave', leave)
+    return () => {
+      cancelAnimationFrame(raf)
+      el.removeEventListener('pointermove', move)
+      el.removeEventListener('pointerleave', leave)
+    }
+  }, [root])
+}
+
 export function HelperMark() {
   const id = useId()
   return (
