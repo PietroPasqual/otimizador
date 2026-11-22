@@ -1448,7 +1448,25 @@ function EquipmentCatalog() {
           </div>
         </div>
         {(cat === 'all' || cat === 'cones') && (
-          <FilterPills label="Caminho (Cones)" value={pathFilter} options={PATH_ORDER.map((p) => [p, p])} onChange={setPathFilter} />
+          <div className="hsr-filter-row" role="group" aria-label="Caminho (Cones)">
+            <span className="hsr-filter-label">Caminho (Cones)</span>
+            <div className="hsr-pills">
+              <button type="button" aria-pressed={pathFilter === null} onClick={() => setPathFilter(null)}>
+                Todos
+              </button>
+              {PATH_ORDER.map((p) => (
+                <button
+                  key={p}
+                  type="button"
+                  aria-pressed={pathFilter === p}
+                  onClick={() => setPathFilter(pathFilter === p ? null : p)}
+                >
+                  <img src={pathIconOf(p)} alt="" width={15} height={15} className="hsr-path-ico" />
+                  {p}
+                </button>
+              ))}
+            </div>
+          </div>
         )}
       </div>
 
@@ -1712,7 +1730,8 @@ function TeamPlanner() {
                 <option value="">Selecionar personagem…</option>
                 {ORDERED_CHARACTERS.map((c) => (
                   <option key={c.slug} value={c.slug}>
-                    {c.name} ({c.rarity}★ · {c.element} · {c.path}){chosenSet.has(c.slug) && c.slug !== slug ? ' · trocar' : ''}
+                    {c.name} · {c.rarity}★ {c.element}
+                    {chosenSet.has(c.slug) && c.slug !== slug ? ' (trocar)' : ''}
                   </option>
                 ))}
               </select>

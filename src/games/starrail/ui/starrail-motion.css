@@ -339,12 +339,68 @@
   animation: hsr-holo-glare 0.85s var(--mo-ease);
 }
 
+/* ---------- fidelidade ao site oficial (hsr.hoyoverse.com) e UI chanfrada do Expresso Astral */
+.hsr .hsr-pills button,
+.hsr .hsr-preset-btn,
+.hsr .hsr-clear {
+  clip-path: polygon(0 0, calc(100% - 7px) 0, 100% 7px, 100% 100%, 7px 100%, 0 calc(100% - 7px));
+  border-radius: 0;
+  transition: background-color 0.18s ease, border-color 0.18s ease, color 0.18s ease, transform 0.18s var(--mo-ease);
+}
+
+.hsr .hsr-pills button:hover,
+.hsr .hsr-preset-btn:hover,
+.hsr .hsr-clear:hover {
+  border-color: rgb(56 220 255 / 0.65);
+  background: rgb(56 220 255 / 0.12);
+  color: #ffffff;
+}
+
+.hsr .hsr-pills button[aria-pressed='true'] {
+  background: linear-gradient(180deg, #fae094, #e5b74a);
+  border-color: #fae094;
+  color: #080c17;
+  font-weight: 800;
+}
+
+.hsr .hsr-pills button[aria-pressed='true'] .hsr-path-ico {
+  filter: brightness(0.18);
+}
+
+.hsr .hsr-eq-card,
+.hsr .hsr-tp-slot {
+  clip-path: polygon(0 0, calc(100% - 14px) 0, 100% 14px, 100% 100%, 0 100%);
+  border-radius: 0;
+}
+
+.hsr .hsr-btn.primary {
+  transition: transform 0.2s var(--mo-ease), filter 0.2s ease, box-shadow 0.24s ease;
+}
+
+.hsr .hsr-btn.primary:hover {
+  filter: brightness(1.06);
+  box-shadow: 0 12px 28px -12px rgb(244 202 100 / 0.65);
+  transform: translateY(-1.5px);
+}
+
+.hsr .hsr-btn.ghost {
+  transition: border-color 0.2s ease, background-color 0.2s ease, transform 0.2s var(--mo-ease);
+}
+
+.hsr .hsr-btn.ghost:hover {
+  border-color: var(--hsr-cyan);
+  background: rgb(56 220 255 / 0.12);
+  transform: translateY(-1.5px);
+}
+
 /* ---------- acessibilidade e toque */
 @media (hover: none) {
   .hsr-stage-portrait,
   .hsr-dossier-portrait,
   .hsr-stage-watermark,
-  .hsr-dossier-watermark {
+  .hsr-dossier-watermark,
+  .hsr .hsr-btn.primary:hover,
+  .hsr .hsr-btn.ghost:hover {
     transform: none !important;
   }
 }
