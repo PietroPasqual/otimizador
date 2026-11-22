@@ -21,7 +21,6 @@ const REVEAL = [
   '.ef-teams > *',
   '.ef-panel',
   '.ef-builder',
-  '.ef-guide-sec > *',
   '.ef-toc',
   '.ef-pager',
   '.ef-weapons-catalog > *',

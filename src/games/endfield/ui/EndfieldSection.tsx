@@ -515,20 +515,26 @@ function Overview() {
           {by(6)} operadores 6★, {by(5)} de 5★ e {by(4)} de 4★
         </h2>
         <ul className="ef-elements">
-          {ELEMENT_IDS.map((e) => (
-            <li key={e} style={elStyle(e)}>
-              <a
-                href={href(GAME, 'operadores')}
-                onClick={(ev) => {
-                  if (!ev.metaKey && !ev.ctrlKey && !ev.shiftKey && !ev.altKey && ev.button === 0) sessionSet('ef:el', e)
-                }}
-              >
-                <Icon id={e} label="" size={36} />
-                <b>{ELEMENTS[e].label}</b>
-                <span>{OPERATORS.filter((o) => o.element === e).length} operadores</span>
-              </a>
-            </li>
-          ))}
+          {ELEMENT_IDS.map((e) => {
+            const count = OPERATORS.filter((o) => o.element === e).length
+            return (
+              <li key={e} style={elStyle(e)}>
+                <a
+                  href={href(GAME, 'operadores')}
+                  onClick={(ev) => {
+                    if (!ev.metaKey && !ev.ctrlKey && !ev.shiftKey && !ev.altKey && ev.button === 0) sessionSet('ef:el', e)
+                  }}
+                >
+                  <Icon id={e} label="" size={36} />
+                  <b>{ELEMENTS[e].label}</b>
+                  <span>{count} operadores</span>
+                  <strong className="ef-el-n" aria-hidden>
+                    {pad(count)}
+                  </strong>
+                </a>
+              </li>
+            )
+          })}
         </ul>
       </section>
 
@@ -1344,7 +1350,7 @@ function OperatorPage({ o }: { o: EfOperator }) {
           )}
           <ul className="ef-attrs">
             {ATTRS.map(([k, short, long]) => (
-              <li key={k} style={{ '--w': o.attrs[k] / maxAttr } as CSSProperties}>
+              <li key={k} className={o.attrs[k] === maxAttr ? 'is-peak' : undefined} style={{ '--w': o.attrs[k] / maxAttr } as CSSProperties}>
                 <abbr title={long}>{short}</abbr>
                 <span className="ef-attr-bar" aria-hidden />
                 <b>{o.attrs[k]}</b>

@@ -1962,10 +1962,13 @@ a.zg-member:hover {
    pouco do seu jogo: a condensada itálica e o verde-limão do ZZZ, a serifa prateada do Silver Palace.
    ========================================================================== */
 body[data-page='home'] {
-  background:
+  background-color: #101119;
+  background-image:
+    radial-gradient(circle at 29px 37px, rgb(255 255 255 / 0.14) 0, transparent 1.2px),
+    radial-gradient(circle at 143px 109px, rgb(255 208 107 / 0.16) 0, transparent 1.3px),
     radial-gradient(900px 420px at 18% -8%, rgb(124 184 255 / 0.1), transparent 70%),
-    radial-gradient(900px 420px at 82% -8%, rgb(255 208 107 / 0.08), transparent 70%),
-    #101119;
+    radial-gradient(900px 420px at 82% -8%, rgb(255 208 107 / 0.08), transparent 70%);
+  background-size: 211px 193px, 277px 229px, auto, auto;
 }
 
 
@@ -3674,6 +3677,11 @@ body[data-game='endfield'] .gsearch-row:hover {
   box-shadow: inset 3px 0 0 #121212;
 }
 
+body[data-game='endfield'] .gsearch-row.active .gsearch-copy small,
+body[data-game='endfield'] .gsearch-row:hover .gsearch-copy small {
+  color: #2c2c28;
+}
+
 body[data-game='endfield'] .gsearch-copy strong {
   color: #121212;
 }
@@ -3682,6 +3690,19 @@ body[data-game='endfield'] .gsearch-thumb,
 body[data-game='endfield'] .gsearch-dot {
   border-radius: 0;
   background: #e6e6df;
+}
+
+body[data-game='endfield'] .gsearch-dot {
+  background: #121212;
+  color: #fff200;
+}
+
+body[data-game='endfield'] .gsearch-dot-guide {
+  color: #5eead4;
+}
+
+body[data-game='endfield'] .gsearch-dot-item {
+  color: #f4f4ef;
 }
 
 /* as etiquetas de jogo ficam em preto, para o texto colorido de cada jogo continuar legível no papel */
@@ -3756,6 +3777,98 @@ body[data-game='silver-palace'] .gsearch-thumb {
   background: #1b2046;
 }
 
+/* Helper (página inicial): filete prismático da escala de raridade no topo e destaque dourado */
+body[data-page='home'] .gsearch-dialog {
+  border: 1px solid rgb(255 255 255 / 0.16);
+  background: linear-gradient(180deg, #181a28, #11131e 48%);
+  box-shadow: 0 28px 84px rgb(0 0 0 / 0.78);
+}
+
+body[data-page='home'] .gsearch-panel::before {
+  content: '';
+  display: block;
+  height: 3px;
+  background: linear-gradient(90deg, #5aa8ff 0%, #b884ff 50%, #ffc95c 100%);
+}
+
+body[data-page='home'] .gsearch-chip.on {
+  background: linear-gradient(135deg, #ffc95c, #ffe199);
+  border-color: #ffc95c;
+  color: #101119;
+}
+
+body[data-page='home'] .gsearch-row.active,
+body[data-page='home'] .gsearch-row:hover {
+  background: rgb(255 201 92 / 0.1);
+  box-shadow: inset 2px 0 0 #ffc95c;
+}
+
+/* Zenless Zone Zero (guia e otimizador): obsidiana, fita de aviso limão no alto, sombra dura e condensada itálica */
+body:not([data-page]):not([data-game]) .gsearch-dialog {
+  border: 2px solid #353540;
+  border-radius: 10px;
+  background: #0f0f13;
+  color: #f2f2ee;
+  box-shadow: 8px 8px 0 #000, 0 28px 80px rgb(0 0 0 / 0.8);
+}
+
+body:not([data-page]):not([data-game]) .gsearch-panel::before {
+  content: '';
+  display: block;
+  height: 5px;
+  background: repeating-linear-gradient(-45deg, #d4ff2a 0 9px, #0b0b0d 9px 18px);
+}
+
+body:not([data-page]):not([data-game]) .gsearch-ico {
+  color: #d4ff2a;
+}
+
+body:not([data-page]):not([data-game]) .gsearch-filters {
+  background: #14141a;
+  border-bottom-color: #26262f;
+}
+
+body:not([data-page]):not([data-game]) .gsearch-chip {
+  border-radius: 6px;
+  font: 800 italic 13px/1.15 var(--display);
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+}
+
+body:not([data-page]):not([data-game]) .gsearch-chip.on {
+  background: #d4ff2a;
+  border-color: #d4ff2a;
+  color: #0b0b0d;
+  box-shadow: 2px 2px 0 #000;
+}
+
+body:not([data-page]):not([data-game]) .gsearch-row {
+  border-radius: 7px;
+}
+
+body:not([data-page]):not([data-game]) .gsearch-row.active,
+body:not([data-page]):not([data-game]) .gsearch-row:hover {
+  background: rgb(212 255 42 / 0.11);
+  box-shadow: inset 3px 0 0 #d4ff2a;
+}
+
+body:not([data-page]):not([data-game]) .gsearch-tag {
+  border-radius: 4px;
+  font: 800 italic 12px/1.1 var(--display);
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+}
+
+body:not([data-page]):not([data-game]) .gsearch-close {
+  border-radius: 5px;
+  border-color: #353540;
+  background: #18181f;
+}
+
+body:not([data-page]):not([data-game]) .gsearch-close:hover {
+  border-color: #d4ff2a;
+  color: #d4ff2a;
+}
 
 .zzz-search-trigger {
   display: inline-flex;
@@ -4329,6 +4442,43 @@ body[data-game='silver-palace'] .game-switch a {
 body[data-game='silver-palace'] .game-switch a:hover,
 body[data-game='silver-palace'] .game-switch a:focus-visible {
   background: rgb(177 171 250 / 0.12);
+}
+
+/* Zenless Zone Zero: obsidiana, faixa de aviso limão no alto, sombra dura e condensada itálica */
+body:not([data-page]):not([data-game]) .game-switch {
+  border: 2px solid #353540;
+  border-radius: 10px;
+  padding-top: 14px;
+  background:
+    repeating-linear-gradient(-45deg, #d4ff2a 0 8px, #0b0b0d 8px 16px) 0 0 / 100% 4px no-repeat,
+    #0f0f13;
+  color: #f2f2ee;
+  box-shadow: 6px 6px 0 #000, 0 18px 50px rgb(0 0 0 / 0.72);
+}
+
+body:not([data-page]):not([data-game]) .game-switch-title {
+  color: #d4ff2a;
+  font: 800 italic 13px/1 var(--display);
+  letter-spacing: 0.08em;
+}
+
+body:not([data-page]):not([data-game]) .game-switch a {
+  border-radius: 6px;
+}
+
+body:not([data-page]):not([data-game]) .game-switch a:hover,
+body:not([data-page]):not([data-game]) .game-switch a:focus-visible {
+  background: rgb(212 255 42 / 0.13);
+  color: #d4ff2a;
+}
+
+body:not([data-page]):not([data-game]) .game-switch a[aria-current='page'] {
+  background: rgb(212 255 42 / 0.1);
+  box-shadow: inset 3px 0 0 #d4ff2a;
+}
+
+body:not([data-page]):not([data-game]) .game-switch a[aria-current='page']::after {
+  color: #d4ff2a;
 }
 
 

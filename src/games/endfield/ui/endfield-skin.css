@@ -221,7 +221,7 @@ body[data-game='endfield'] {
 .ef .ef-nav a[aria-current='page'] {
   color: #fff;
   background: var(--ef-ink);
-  animation: ef-nav-on 0.5s var(--ef-ease-io);
+  animation: ef-nav-on 0.32s var(--ef-ease-io);
 }
 
 .ef .ef-nav a[aria-current='page']::before {
@@ -268,6 +268,16 @@ body[data-game='endfield'] {
   color: var(--ef-ink-3);
   border-color: var(--ef-line-2);
   background: transparent;
+  transition:
+    color 0.25s var(--ef-ease),
+    background-color 0.25s var(--ef-ease),
+    border-color 0.25s var(--ef-ease);
+}
+
+.ef-search-btn:hover kbd {
+  color: var(--ef-ink);
+  background: var(--ef-yellow);
+  border-color: var(--ef-yellow);
 }
 
 .ef-status div {
@@ -279,9 +289,20 @@ body[data-game='endfield'] {
 }
 
 .ef-status dd {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
   padding: 3px 6px;
   color: var(--ef-yellow);
   background: var(--ef-ink);
+}
+
+.ef-status div:first-child dd::before {
+  content: '';
+  width: 5px;
+  height: 5px;
+  background: var(--ef-cyan);
+  animation: ef-blink 2.4s steps(2, jump-none) infinite;
 }
 
 .ef .ef-back {
@@ -454,17 +475,17 @@ body[data-game='endfield'] {
 
 .ef-rv:not(.is-in) {
   opacity: 0;
-  translate: 0 24px;
+  translate: 0 16px;
 }
 
 .ef-rv.is-in {
-  animation: ef-rise 0.75s var(--ef-ease) var(--rv-d, 0ms) backwards;
+  animation: ef-rise 0.5s var(--ef-ease) var(--rv-d, 0ms) backwards;
 }
 
 @keyframes ef-rise {
   from {
     opacity: 0;
-    translate: 0 24px;
+    translate: 0 16px;
   }
 }
 
@@ -473,11 +494,11 @@ body[data-game='endfield'] {
 .ef .ef-title {
   position: relative;
   --ef-block: var(--ef-yellow);
-  animation: ef-ink-in 0.95s var(--ef-ease-io) backwards;
+  animation: ef-ink-in 0.62s var(--ef-ease-io) backwards;
 }
 
 .ef .ef-title small {
-  animation: ef-ink-in 0.95s var(--ef-ease-io) backwards;
+  animation: ef-ink-in 0.62s var(--ef-ease-io) backwards;
 }
 
 .ef .ef-title::after {
@@ -488,7 +509,7 @@ body[data-game='endfield'] {
   background: var(--ef-block);
   pointer-events: none;
   transform: scaleX(0);
-  animation: ef-block 0.95s var(--ef-ease-io);
+  animation: ef-block 0.62s var(--ef-ease-io);
 }
 
 @keyframes ef-ink-in {
@@ -645,6 +666,7 @@ body[data-game='endfield'] {
 
 .ef-hero .ef-facts {
   position: relative;
+  row-gap: 12px;
   clip-path: polygon(0 0, 100% 0, 100% calc(100% - 10px), calc(100% - 10px) 100%, 0 100%);
   animation: ef-wipe-x 0.8s var(--ef-ease-io) 0.5s backwards;
 }
@@ -1190,6 +1212,14 @@ body[data-game='endfield'] {
   border: 1px solid var(--ef-ink);
 }
 
+.ef-scene::before {
+  z-index: 2;
+}
+
+.ef-scene figcaption {
+  z-index: 3;
+}
+
 .ef-scene img {
   animation: ef-drift 26s ease-in-out infinite alternate;
 }
@@ -1198,6 +1228,7 @@ body[data-game='endfield'] {
 .ef-scene::after {
   content: '';
   position: absolute;
+  z-index: 1;
   left: 0;
   right: 0;
   top: 0;
@@ -2376,4 +2407,392 @@ body[data-game='endfield'] {
 
 .ef .ef-fac-verdict.is-reforma {
   border-left-color: #c93316;
+}
+
+/* ------------------------------------------------------------------ precisão industrial Talos-II nos detalhes */
+
+/* fita corrida pausa ao passar o mouse para facilitar leitura */
+.ef-marquee:hover > div {
+  animation-play-state: paused;
+}
+
+/* atributos do operador: régua segmentada e destaque imediato para o atributo principal (maior valor) */
+.ef .ef-attr-bar {
+  position: relative;
+  height: 9px;
+  border: 1px solid var(--ef-line-2);
+  background:
+    repeating-linear-gradient(90deg, transparent 0 11px, rgb(255 255 255 / 0.45) 11px 12px),
+    linear-gradient(90deg, var(--ef-ink) calc(var(--w) * 100%), var(--ef-line) 0);
+}
+
+.ef .ef-attrs li.is-peak abbr {
+  padding: 2px 4px;
+  text-align: center;
+  color: var(--ef-ink);
+  background: var(--ef-yellow);
+  border: 1px solid var(--ef-ink);
+}
+
+.ef .ef-attrs li.is-peak .ef-attr-bar {
+  border-color: var(--ef-ink);
+  background:
+    repeating-linear-gradient(90deg, transparent 0 11px, rgb(17 17 17 / 0.16) 11px 12px),
+    linear-gradient(90deg, var(--ef-yellow) calc(var(--w) * 100%), var(--ef-line) 0);
+}
+
+.ef .ef-attrs li.is-peak b {
+  font-weight: 900;
+}
+
+.ef .ef-panel.is-in .ef-attr-bar {
+  transform-origin: left;
+  animation: ef-grow 0.65s var(--ef-ease) 0.15s backwards;
+}
+
+/* prioridade de habilidades e alternativas de arma: leitura rápida e destaque ao passar */
+.ef .ef-skills li:first-child {
+  font-weight: 800;
+}
+
+.ef .ef-weapons li {
+  padding: 10px 6px;
+  margin: 0 -6px;
+  transition: background-color 0.2s var(--ef-ease);
+}
+
+.ef .ef-weapons li:hover {
+  background: #fffde6;
+}
+
+.ef .ef-gear-pieces li {
+  transition:
+    border-color 0.25s var(--ef-ease),
+    transform 0.25s var(--ef-ease);
+}
+
+.ef .ef-gear-pieces li:hover {
+  border-color: var(--ef-ink);
+  transform: translateY(-2px);
+}
+
+/* paginação entre operadores e guias: aba amarela, canto técnico e sombra dura ao passar */
+.ef .ef-pager a {
+  position: relative;
+  border-color: var(--ef-line);
+  border-top: 2px solid var(--ef-ink);
+  transition:
+    border-color 0.25s var(--ef-ease),
+    background-color 0.25s var(--ef-ease),
+    transform 0.35s var(--ef-ease),
+    box-shadow 0.35s var(--ef-ease);
+}
+
+.ef .ef-pager a::before {
+  content: '';
+  position: absolute;
+  top: -2px;
+  left: 0;
+  width: 32px;
+  height: 4px;
+  background: var(--ef-yellow);
+}
+
+.ef .ef-pager a::after {
+  content: '';
+  position: absolute;
+  right: 0;
+  bottom: 0;
+  width: 10px;
+  height: 10px;
+  background: var(--ef-ink);
+  clip-path: polygon(100% 0, 100% 100%, 0 100%);
+  opacity: 0.2;
+  transition:
+    opacity 0.25s var(--ef-ease),
+    background-color 0.25s var(--ef-ease);
+}
+
+.ef .ef-pager a:hover {
+  border-color: var(--ef-ink);
+  background: #fffde6;
+  transform: translateY(-3px);
+  box-shadow: 5px 5px 0 var(--ef-yellow);
+}
+
+.ef .ef-pager a:hover::after {
+  opacity: 1;
+  background: var(--ef-ink);
+}
+
+/* simulador de time: mesma moldura técnica dos painéis (aba amarela + cruz "+") */
+.ef .ef-builder {
+  position: relative;
+}
+
+.ef .ef-builder::before {
+  content: '';
+  position: absolute;
+  top: -4px;
+  left: -1px;
+  width: 56px;
+  height: 4px;
+  background: var(--ef-yellow);
+}
+
+.ef .ef-builder::after {
+  content: '+';
+  position: absolute;
+  top: 8px;
+  right: 12px;
+  font: 400 14px/1 var(--ef-mono);
+  color: var(--ef-line-2);
+  pointer-events: none;
+}
+
+.ef .ef-bslot {
+  transition:
+    border-color 0.25s var(--ef-ease),
+    box-shadow 0.25s var(--ef-ease);
+}
+
+.ef .ef-bslot:hover {
+  border-color: var(--ef-ink);
+}
+
+.ef .ef-builder-matches li {
+  transition:
+    border-color 0.25s var(--ef-ease),
+    background-color 0.25s var(--ef-ease);
+}
+
+.ef .ef-builder-matches li:hover {
+  border-color: var(--ef-ink);
+  background: #fffde8;
+}
+
+/* cartões de time: faixa do elemento no topo e sombra amarela viva ao passar */
+.ef .ef-team {
+  border-top: 3px solid var(--el, var(--ef-ink));
+}
+
+.ef .ef-team:hover {
+  transform: translateY(-3px);
+  box-shadow:
+    0 18px 34px -24px rgb(17 17 17 / 0.5),
+    5px 5px 0 var(--ef-yellow);
+}
+
+/* guias: fichas de protocolo Talos-II com aba amarela, malha técnica sutil e botão de terminal */
+.ef .ef-guides a {
+  position: relative;
+  background:
+    radial-gradient(circle at 1.5px 1.5px, rgb(17 17 17 / 0.08) 1px, transparent 1.4px) 0 0 / 10px 10px,
+    linear-gradient(180deg, var(--ef-paper) 0 42px, var(--ef-paper) 42px);
+  background-size: 10px 10px, 100% 100%;
+  background-repeat: repeat-x, no-repeat;
+  background-position: 0 0, 0 0;
+  border-color: var(--ef-line);
+  border-top: 2px solid var(--ef-ink);
+}
+
+.ef .ef-guides a::before {
+  content: '';
+  position: absolute;
+  top: -2px;
+  left: -1px;
+  width: 42px;
+  height: 4px;
+  background: var(--ef-yellow);
+  transition: width 0.35s var(--ef-ease);
+}
+
+.ef .ef-guides a:hover::before {
+  width: 96px;
+}
+
+.ef .ef-guides .ef-guide-top-meta::after {
+  content: '+';
+  margin-left: auto;
+  font: 400 14px/1 var(--ef-mono);
+  color: var(--ef-line-2);
+}
+
+.ef .ef-guides a::after {
+  display: inline-flex;
+  align-items: center;
+  align-self: flex-start;
+  margin-top: auto;
+  padding: 5px 10px;
+  border: 1px solid var(--ef-line-2);
+  background: #f6f6f3;
+  color: var(--ef-ink);
+  transition:
+    background-color 0.25s var(--ef-ease),
+    border-color 0.25s var(--ef-ease),
+    color 0.25s var(--ef-ease);
+}
+
+.ef .ef-guides a:hover::after {
+  border-color: var(--ef-ink);
+  background: var(--ef-ink);
+  color: var(--ef-yellow);
+}
+
+/* fileira de elementos: módulo técnico com contagem industrial em destaque no canto */
+.ef .ef-elements a {
+  position: relative;
+  grid-template-columns: auto 1fr auto;
+  background:
+    radial-gradient(circle at 1.5px 1.5px, rgb(17 17 17 / 0.06) 1px, transparent 1.4px) 0 0 / 8px 8px,
+    var(--ef-paper);
+}
+
+.ef .ef-el-n {
+  grid-column: 3;
+  grid-row: 1 / 3;
+  align-self: center;
+  font: 800 24px/1 var(--ef-mono);
+  letter-spacing: -0.04em;
+  color: var(--ef-ink);
+  opacity: 0.24;
+  transition:
+    opacity 0.3s var(--ef-ease),
+    color 0.3s var(--ef-ease);
+}
+
+.ef .ef-elements a:hover .ef-el-n {
+  opacity: 1;
+}
+
+@media (max-width: 760px) {
+  .ef .ef-el-n {
+    display: none;
+  }
+}
+
+/* barra de filtros do catálogo de operadores: mesmo cabeçalho de hardware dos painéis e simulador */
+.ef .ef-filters {
+  position: relative;
+  padding-right: 28px;
+  border-top: 2px solid var(--ef-ink);
+}
+
+.ef .ef-filters::before {
+  content: '';
+  position: absolute;
+  top: -2px;
+  left: -1px;
+  width: 44px;
+  height: 4px;
+  background: var(--ef-yellow);
+}
+
+.ef .ef-filters::after {
+  content: '+';
+  position: absolute;
+  top: 6px;
+  right: 10px;
+  font: 400 14px/1 var(--ef-mono);
+  color: var(--ef-line-2);
+  pointer-events: none;
+}
+
+/* guias: sumário, caixas de destaque, dúvidas e links relacionados com acabamento de terminal */
+.ef .ef-toc a,
+.ef .ef-guide-links a {
+  transition:
+    background-color 0.2s var(--ef-ease),
+    border-color 0.2s var(--ef-ease),
+    transform 0.25s var(--ef-ease),
+    box-shadow 0.25s var(--ef-ease);
+}
+
+.ef .ef-toc a:hover {
+  background: var(--ef-yellow);
+  color: var(--ef-ink);
+}
+
+.ef .ef-guide-links a:hover {
+  border-color: var(--ef-ink);
+  background: #fffde6;
+  transform: translateY(-2px);
+  box-shadow: 4px 4px 0 var(--ef-yellow);
+}
+
+.ef .ef-qa details {
+  transition: border-color 0.2s var(--ef-ease);
+}
+
+.ef .ef-qa details[open] {
+  border-color: var(--ef-ink);
+  box-shadow: inset 3px 0 0 var(--ef-yellow);
+}
+
+/* planejador de fábricas AIC: resposta tátil nas abas de modo, áreas, versões e códigos de blueprint */
+.ef .ef-fac-mode:hover:not(.is-active),
+.ef .ef-fac-ver:hover:not(.is-active),
+.ef .ef-area-tab:hover:not(.is-active) {
+  transform: translateY(-2px);
+  box-shadow: 4px 4px 0 var(--ef-yellow);
+}
+
+.ef .ef-bpcode-btn {
+  transition:
+    background-color 0.2s var(--ef-ease),
+    border-color 0.2s var(--ef-ease),
+    color 0.2s var(--ef-ease);
+}
+
+.ef .ef-bpcode-btn:hover:not(.is-copied) {
+  border-color: var(--ef-ink);
+  background: var(--ef-yellow);
+  color: var(--ef-ink);
+}
+
+.ef .ef-fac-checklist li:has(input:checked) {
+  opacity: 0.68;
+}
+
+.ef .ef-fac-checklist li:has(input:checked) span {
+  text-decoration: line-through;
+  text-decoration-color: var(--ef-ink-3);
+}
+
+@media (max-width: 640px) {
+  .ef .ef-builder::after {
+    display: none;
+  }
+}
+
+/* foco de teclado em alto contraste Talos-II */
+.ef .ef-guides a:focus-visible,
+.ef .ef-elements a:focus-visible,
+.ef .ef-card:focus-visible,
+.ef .ef-pager a:focus-visible,
+.ef .ef-guide-links a:focus-visible,
+.ef .ef-area-tab:focus-visible,
+.ef .ef-bpcode-btn:focus-visible {
+  outline: 2px solid var(--ef-ink);
+  outline-offset: 2px;
+  box-shadow: 0 0 0 4px var(--ef-yellow);
+}
+
+@media (hover: none) {
+  .ef .ef-pager a:hover,
+  .ef .ef-team:hover,
+  .ef .ef-guide-links a:hover,
+  .ef .ef-gear-pieces li:hover,
+  .ef .ef-fac-mode:hover:not(.is-active),
+  .ef .ef-fac-ver:hover:not(.is-active),
+  .ef .ef-area-tab:hover:not(.is-active) {
+    transform: none;
+    box-shadow: none;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .ef .ef-panel.is-in .ef-attr-bar {
+    animation: none;
+  }
 }
