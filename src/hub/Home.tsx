@@ -86,7 +86,16 @@ export function Home({ missing }: { missing?: string }) {
             ))}
           </ol>
           <div className="pull-foot">
-            <p>Uma tiragem de 10 com personagens de todos os jogos do Helper. Abra qualquer um para ver a ficha.</p>
+            <div className="pull-foot-copy">
+              <p>Uma tiragem de 10 com personagens de todos os jogos do Helper. Abra qualquer um para ver a ficha.</p>
+              <span className="pull-tally" aria-hidden>
+                <span className="pull-tally-5">
+                  ✦ {pull.filter((r) => r.rarity === 5).length} {pull.filter((r) => r.rarity === 5).length === 1 ? 'raro' : 'raros'}
+                </span>
+                <span className="pull-tally-sep">·</span>
+                <span className="pull-tally-n">{pulls > 0 ? `Tiragem #${pulls + 1}` : 'Tiragem ×10'}</span>
+              </span>
+            </div>
             <button type="button" className="pull-again" onClick={again}>
               <HelperMark />
               Puxar de novo
@@ -119,10 +128,13 @@ export function Home({ missing }: { missing?: string }) {
           <ul className="home-tools">
             {TOOLS.map((t) => (
               <li key={t.id}>
-                <a className="home-tool" href={t.href} title={t.subtitle} style={{ '--gc': GAME_BY_ID[t.game].accent } as CSSProperties}>
+                <a className={`home-tool g-${t.game}`} href={t.href} title={t.subtitle} style={{ '--gc': GAME_BY_ID[t.game].accent } as CSSProperties}>
                   <span className="home-tool-game">{GAME_BY_ID[t.game].short}</span>
                   {/* a sigla do jogo já está no selo: tira o "(ZZZ)" e o "de <jogo>" do nome */}
-                  {shortToolName(t.title)}
+                  <span>{shortToolName(t.title)}</span>
+                  <i className="home-tool-go" aria-hidden>
+                    →
+                  </i>
                 </a>
               </li>
             ))}
@@ -221,6 +233,7 @@ function GamePoster({ game }: { game: GameEntry }) {
         <img src={game.art} alt="" width={820} height={820} loading="lazy" decoding="async" />
       </span>
       <span className="home-poster-deco" aria-hidden />
+      <span className="home-poster-glare" aria-hidden />
       {game.launch && <LaunchBadge iso={game.launch} />}
       <span className="home-poster-text">
         <span className="home-poster-tag">{game.tag}</span>
@@ -323,7 +336,8 @@ function usePosterTilt(root: RefObject<HTMLElement | null>) {
       p.classList.remove('is-tilt')
     }
     const move = (e: PointerEvent) => {
-      const p = (e.target as HTMLElement).closest<HTMLElement>('.home-poster')
+      const target = e.target as HTMLElement
+      const p = target.closest('.home-poster-extra') ? null : target.closest<HTMLElement>('.home-poster')
       if (p !== last) {
         reset(last)
         last = p
@@ -335,8 +349,8 @@ function usePosterTilt(root: RefObject<HTMLElement | null>) {
       cancelAnimationFrame(raf)
       raf = requestAnimationFrame(() => {
         p.classList.add('is-tilt')
-        p.style.setProperty('--rx', `${((0.5 - y) * 8).toFixed(2)}deg`)
-        p.style.setProperty('--ry', `${((x - 0.5) * 10).toFixed(2)}deg`)
+        p.style.setProperty('--rx', `${((0.5 - y) * 6).toFixed(2)}deg`)
+        p.style.setProperty('--ry', `${((x - 0.5) * 8).toFixed(2)}deg`)
         p.style.setProperty('--px', `${(x * 100).toFixed(1)}%`)
         p.style.setProperty('--py', `${(y * 100).toFixed(1)}%`)
       })

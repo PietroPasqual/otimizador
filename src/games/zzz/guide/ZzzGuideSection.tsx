@@ -7,7 +7,7 @@ import { GameSwitcher } from '../../../hub/GameSwitcher'
 import { focusMainContent, normSearch, parseRichTokens, scrollToTop, setPrefillSearch, takePrefillSearch } from '../../../hub/text'
 import { useStore } from '../../../state/store'
 import { ATTRIBUTE_COLOR } from '../../../ui/format'
-import { agentIcon, agentPortrait, discSetImage, elementIcon, rankIcon, signatureWengine, siteArt, specialtyIcon, wengineImage } from '../assets'
+import { agentAccent, agentIcon, agentPortrait, discSetImage, elementIcon, rankIcon, signatureWengine, siteArt, specialtyIcon, wengineImage } from '../assets'
 // tema do ZZZ: baixado só quando uma página do ZZZ abre
 import '../../../zzz.css'
 import '../../../hub/motion.css'
@@ -334,9 +334,22 @@ function Icon({ src, alt, size = 18 }: { src: string | null; alt: string; size?:
   return src ? <img className="zg-ico" src={src} alt={alt} title={alt} width={size} height={size} loading="lazy" decoding="async" /> : null
 }
 
+const GUIDE_ACCENT: Record<string, string> = {
+  Básico: '#d4ff2a',
+  Equipamentos: '#38e4ff',
+  Cálculo: '#ff4da6',
+  Times: '#ff9933',
+  Sistemas: '#c084ff',
+  Ferramentas: '#d4ff2a',
+}
+
 function AgentCard({ a }: { a: AgentData }) {
   return (
-    <a className="sp-card zg-card" href={href(GAME, 'agentes', slugOf(a))} style={attrStyle(a.attribute)}>
+    <a
+      className="sp-card zg-card"
+      href={href(GAME, 'agentes', slugOf(a))}
+      style={{ '--attr': ATTRIBUTE_COLOR[a.attribute] ?? '#d4ff2a', '--agent': agentAccent(a.key) } as CSSProperties}
+    >
       <span className="zg-avatar">
         <img src={agentIcon(a.key) ?? ''} alt="" width={64} height={64} loading="lazy" decoding="async" />
       </span>
@@ -359,20 +372,75 @@ function AgentCard({ a }: { a: AgentData }) {
   )
 }
 
+/** Cartaz completo dos agentes em destaque na visão geral: arte recortada sobre retícula, marca d'água e placa urbana. */
+function FeaturedAgentCard({ a }: { a: AgentData }) {
+  const portrait = agentPortrait(a.key)
+  return (
+    <a
+      className="zg-poster"
+      href={href(GAME, 'agentes', slugOf(a))}
+      style={{ '--attr': ATTRIBUTE_COLOR[a.attribute] ?? '#d4ff2a', '--agent': agentAccent(a.key) } as CSSProperties}
+    >
+      <span className="zg-poster-stage" aria-hidden>
+        <span className="zg-poster-wm">{a.name}</span>
+        {portrait ? (
+          <img className="zg-poster-img" src={portrait} alt="" loading="lazy" decoding="async" />
+        ) : (
+          <img className="zg-poster-img is-icon" src={agentIcon(a.key) ?? ''} alt="" loading="lazy" decoding="async" />
+        )}
+        <span className="zg-poster-hud">
+          <span className="zg-poster-rank">
+            <Icon src={rankIcon(a.rarity)} alt={`Rank ${a.rarity}`} size={30} />
+          </span>
+          <span className="zg-poster-icons">
+            <Icon src={elementIcon(a.attribute)} alt="" size={16} />
+            <Icon src={specialtyIcon(a.specialty)} alt="" size={16} />
+          </span>
+        </span>
+      </span>
+      <span className="zg-poster-plate">
+        <b>{a.name}</b>
+        <small>{FACTIONS[a.faction] ?? a.faction}</small>
+        <span className="sp-card-tags">
+          <span className="sp-chip sp-attr">
+            <Icon src={elementIcon(a.attribute)} alt="" size={13} />
+            {ATTRIBUTE_LABELS[a.attribute]}
+          </span>
+          <span className="sp-chip">
+            <Icon src={specialtyIcon(a.specialty)} alt="" size={13} />
+            {SPECIALTY_LABELS[a.specialty]}
+          </span>
+        </span>
+      </span>
+    </a>
+  )
+}
+
+/** Guias do sistema no estilo de fitas VHS da Random Play: lombada numerada na cor da categoria e janela de carretéis. */
 function GuideCards() {
   return (
-    <ul className="sp-guides">
+    <ul className="sp-guides zg-tapes">
       {ZZZ_GUIDES.map((g, i) => (
-        <li key={g.slug}>
+        <li key={g.slug} style={{ '--tape': GUIDE_ACCENT[g.tag] ?? '#d4ff2a' } as CSSProperties}>
           <a href={href(GAME, 'guias', g.slug)}>
-            <span className="zg-guide-meta">
-              <span className="sp-chip">Guia {pad(i + 1)}</span>
-              <span className="sp-chip">{g.tag}</span>
-              <span className="zg-guide-min">{g.minutes} min</span>
+            <span className="zg-tape-spine" aria-hidden>
+              <span className="zg-tape-kind">VHS</span>
+              <strong>{pad(i + 1)}</strong>
+              <span className="zg-tape-bars" />
             </span>
-            <b>{g.title}</b>
-            <small>{g.lead}</small>
-            <em>Ler guia →</em>
+            <span className="zg-tape-body">
+              <span className="zg-guide-meta">
+                <span className="zg-tape-tag">{g.tag}</span>
+                <span className="zg-guide-min">{g.minutes} min</span>
+                <span className="zg-tape-reels" aria-hidden />
+              </span>
+              <b>{g.title}</b>
+              <small>{g.lead}</small>
+              <span className="zg-tape-foot">
+                <span className="zg-tape-code">TAPE #{pad(i + 1)} // RANDOM PLAY</span>
+                <em>PLAY ▶ Ler guia</em>
+              </span>
+            </span>
           </a>
         </li>
       ))}
@@ -460,10 +528,10 @@ function Overview() {
           <h2 id="zg-featured">Agentes em destaque</h2>
           <a href={href(GAME, 'agentes')}>Todos os {AGENTS.length} agentes →</a>
         </div>
-        <ul className="sp-grid">
+        <ul className="zg-featured">
           {featured.map((a) => (
             <li key={a.key}>
-              <AgentCard a={a} />
+              <FeaturedAgentCard a={a} />
             </li>
           ))}
         </ul>
@@ -482,9 +550,22 @@ function Overview() {
                   if (!e.metaKey && !e.ctrlKey && !e.shiftKey && !e.altKey && e.button === 0) sessionSet('zg:attr', at)
                 }}
               >
-                <Icon src={elementIcon(at)} alt="" size={22} />
-                <b>{ATTRIBUTE_LABELS[at]}</b>
-                <small>{n}</small>
+                <span className="zg-attr-top">
+                  <span className="zg-attr-emblem" aria-hidden>
+                    <Icon src={elementIcon(at)} alt="" size={24} />
+                  </span>
+                  <span className="zg-attr-count">
+                    <strong>{pad(n)}</strong>
+                    <span>{n === 1 ? 'agente' : 'agentes'}</span>
+                  </span>
+                </span>
+                <span className="zg-attr-foot">
+                  <b>{ATTRIBUTE_LABELS[at]}</b>
+                  <i aria-hidden>↗</i>
+                </span>
+                <span className="zg-attr-wm" aria-hidden>
+                  <Icon src={elementIcon(at)} alt="" size={76} />
+                </span>
               </a>
             </li>
           ))}

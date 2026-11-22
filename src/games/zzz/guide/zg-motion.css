@@ -16,17 +16,17 @@
 /* ------------------------------------------------------------------ títulos: entram inclinados, com o tremido */
 
 .zg :is(.sp-hero, .sp-head, .sp-char-id) h1 {
-  animation: zg-title 0.75s var(--mo-ease-io) backwards;
+  animation: zg-title 0.56s var(--mo-ease-io) backwards;
 }
 
 .zg :is(.sp-hero, .sp-head, .sp-char-id) .hub-kicker {
-  animation: zg-kick 0.6s var(--mo-ease) backwards;
+  animation: zg-kick 0.48s var(--mo-ease) backwards;
 }
 
 .zg :is(.sp-hero > div, .sp-head) > p:not(.hub-kicker),
 .zg .sp-hero .sp-cta,
 .zg .sp-char-id > :is(p, div):not(.hub-kicker) {
-  animation: mo-rise 0.7s var(--mo-ease) 0.3s backwards;
+  animation: mo-rise 0.54s var(--mo-ease) 0.18s backwards;
 }
 
 @keyframes zg-title {
@@ -57,19 +57,19 @@
 
 /* abertura: a arte entra de lado, o "Z" gira e a fita escorrega */
 .zg .zg-hero-art {
-  animation: zg-panel 0.9s var(--mo-ease-io) 0.1s backwards;
+  animation: zg-panel 0.66s var(--mo-ease-io) 0.06s backwards;
 }
 
 .zg .zg-hero-main {
-  animation: zg-zoom 1.4s var(--mo-ease) 0.2s backwards;
+  animation: zg-zoom 0.95s var(--mo-ease) 0.12s backwards;
 }
 
 .zg .zg-hero-z {
-  animation: zg-spin 0.8s var(--mo-ease) 0.55s backwards;
+  animation: zg-spin 0.65s var(--mo-ease) 0.35s backwards;
 }
 
 .zg .zg-hero-tape {
-  animation: zg-tape 0.7s var(--mo-ease-io) 0.7s backwards;
+  animation: zg-tape 0.55s var(--mo-ease-io) 0.45s backwards;
 }
 
 @keyframes zg-panel {
@@ -83,8 +83,8 @@
 
 @keyframes zg-zoom {
   from {
-    transform: scale(1.15);
-    opacity: 0.3;
+    transform: scale(1.12);
+    opacity: 0.35;
   }
 }
 
@@ -103,14 +103,18 @@
 
 /* foto do agente na ficha: sobe com zoom */
 .zg .zg-agent-art {
-  animation: zg-panel 0.85s var(--mo-ease-io) backwards;
+  animation: zg-panel 0.58s var(--mo-ease-io) backwards;
 }
 
 .zg .zg-agent-art img {
-  animation: zg-zoom 1.3s var(--mo-ease) backwards;
+  animation: zg-zoom 0.9s var(--mo-ease) backwards;
 }
 
 /* ------------------------------------------------------------------ cabeçalhos de bloco: traço limão que cresce */
+
+.zg .sp-block-head {
+  row-gap: 12px;
+}
 
 .zg .sp-block-head h2 {
   position: relative;
@@ -492,8 +496,1013 @@
   }
 }
 
+/* ------------------------------------------------------------------ identidade New Eridu / Random Play nos detalhes */
+
+/* topo e abas: etiqueta reta com sombra dura de adesivo; a aba atual acende inteira em verde-limão */
+.zg .sp-top {
+  border-bottom: 1.5px solid var(--line-2);
+}
+
+.zg .sp-tabs a {
+  border-radius: 7px;
+  border-color: var(--line-2);
+  background: rgb(255 255 255 / 0.02);
+}
+
+.zg .sp-tabs a:hover {
+  border-color: var(--label);
+  color: var(--ink);
+  background: rgb(212 255 42 / 0.06);
+}
+
+.zg .sp-tabs a[aria-current='page'] {
+  border-color: var(--label);
+  background: var(--label);
+  color: #0b0b0d;
+  box-shadow: 3px 3px 0 #000;
+}
+
+.zg .sp-tabs a.zg-tab-tool {
+  border-color: color-mix(in srgb, var(--label) 75%, transparent);
+  background: rgb(212 255 42 / 0.08);
+  color: var(--label);
+}
+
+.zg .sp-tabs a.zg-tab-tool:hover {
+  background: var(--label);
+  color: #0b0b0d;
+  box-shadow: 3px 3px 0 #000;
+}
+
+.zg .zzz-search-trigger {
+  border-radius: 7px;
+  border-color: var(--line-2);
+  background: #141418;
+  font: 800 italic 14px/1 var(--display);
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  padding: 7px 12px;
+}
+
+/* botões principais: bloco tátil de fliperama com sombra dura que afunda ao clicar */
+.zg .sp-btn {
+  border-radius: 8px;
+  border-width: 2px;
+  border-color: var(--line-2);
+  background: #17171d;
+  font: 800 italic 16px/1.1 var(--display);
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  box-shadow: 3px 3px 0 #000;
+}
+
+.zg .sp-btn:hover {
+  border-color: var(--label);
+  color: var(--label);
+  box-shadow: 4px 4px 0 #000, 0 0 0 2px rgb(212 255 42 / 0.16);
+}
+
+.zg .sp-btn.primary {
+  border-color: #0b0b0d;
+  background: var(--label);
+  color: #0b0b0d !important;
+  box-shadow: 4px 4px 0 #000;
+}
+
+.zg .sp-btn.primary:hover {
+  background: #e1ff57;
+  color: #0b0b0d !important;
+  box-shadow: 5px 5px 0 #000, 0 0 22px -4px rgb(212 255 42 / 0.6);
+}
+
+.zg .sp-btn:active {
+  transform: translate(2px, 2px);
+  box-shadow: 1px 1px 0 #000;
+}
+
+/* pôster da visão geral e retrato da ficha: visor de TV de tubo + sombra dura */
+.zg .zg-hero-art {
+  border-color: var(--line-2);
+  box-shadow: 6px 6px 0 #000;
+}
+
+.zg .zg-hero-z,
+.zg .zg-hero-tape {
+  z-index: 3;
+}
+
+.zg .zg-hero-art::before {
+  content: '';
+  position: absolute;
+  z-index: 1;
+  inset: 10px;
+  pointer-events: none;
+  background:
+    repeating-linear-gradient(180deg, rgb(255 255 255 / 0.025) 0 1px, transparent 1px 3px),
+    linear-gradient(var(--label), var(--label)) 0 100% / 18px 2px no-repeat,
+    linear-gradient(var(--label), var(--label)) 0 100% / 2px 18px no-repeat,
+    linear-gradient(var(--label), var(--label)) 100% 100% / 18px 2px no-repeat,
+    linear-gradient(var(--label), var(--label)) 100% 100% / 2px 18px no-repeat;
+}
+
+.zg .zg-hero-art::after {
+  content: 'PLAY ▶  //  NEW ERIDU';
+  position: absolute;
+  z-index: 3;
+  left: 16px;
+  bottom: 14px;
+  padding: 3px 8px;
+  border-radius: 4px;
+  background: rgb(11 11 13 / 0.84);
+  border: 1px solid rgb(212 255 42 / 0.45);
+  color: var(--label);
+  font: 800 italic 12px/1.1 var(--display);
+  letter-spacing: 0.1em;
+  pointer-events: none;
+}
+
+.zg .zg-agent-art {
+  position: relative;
+  border: 1.5px solid color-mix(in srgb, var(--attr) 45%, var(--line-2));
+  box-shadow: 6px 6px 0 #000;
+  background:
+    radial-gradient(circle, rgb(255 255 255 / 0.045) 1px, transparent 1.5px) 0 0 / 8px 8px,
+    radial-gradient(circle at 50% 30%, color-mix(in srgb, var(--attr) 36%, transparent), transparent 72%),
+    #101014;
+}
+
+.zg .zg-agent-art::after {
+  content: '';
+  position: absolute;
+  z-index: 2;
+  inset: 10px;
+  pointer-events: none;
+  background:
+    linear-gradient(var(--attr), var(--attr)) 0 0 / 16px 2px no-repeat,
+    linear-gradient(var(--attr), var(--attr)) 0 0 / 2px 16px no-repeat,
+    linear-gradient(var(--attr), var(--attr)) 100% 100% / 16px 2px no-repeat,
+    linear-gradient(var(--attr), var(--attr)) 100% 100% / 2px 16px no-repeat;
+}
+
+/* ferramentas do otimizador na visão geral: visual de fita VHS / canal numerado (CH 01..03) */
+.zg .zg-tools {
+  counter-reset: zg-ch;
+}
+
+.zg .zg-tools > li {
+  counter-increment: zg-ch;
+}
+
+.zg .zg-tools a {
+  border-radius: 8px;
+  border-color: var(--line-2);
+  border-left: 4px solid var(--label);
+  background:
+    var(--scan),
+    radial-gradient(circle, rgb(212 255 42 / 0.04) 1px, transparent 1.4px) 0 0 / 9px 9px,
+    var(--panel);
+  box-shadow: 0 4px 0 #000;
+}
+
+.zg .zg-tools a > .sp-chip {
+  margin-right: 58px;
+}
+
+.zg .zg-tools a::before {
+  content: 'CH 0' counter(zg-ch);
+  position: absolute;
+  top: 12px;
+  right: 14px;
+  padding: 2px 7px;
+  border-radius: 4px;
+  background: #0b0b0d;
+  border: 1px solid rgb(212 255 42 / 0.35);
+  color: var(--label);
+  font: 800 italic 12.5px/1.1 var(--display);
+  letter-spacing: 0.08em;
+}
+
+.zg .zg-tools a:hover {
+  border-color: var(--label);
+  box-shadow: 0 6px 0 #000, 0 14px 28px -18px rgb(212 255 42 / 0.35);
+}
+
+/* cartões de agente (catálogo de 62 agentes): retícula discreta, corte diagonal e sombra de adesivo */
+.zg .sp-card {
+  position: relative;
+  overflow: hidden;
+  border-radius: 8px;
+  border-left-width: 4px;
+  background:
+    linear-gradient(135deg, color-mix(in srgb, var(--agent, var(--attr)) 10%, transparent) 0%, transparent 46%),
+    radial-gradient(circle, rgb(255 255 255 / 0.03) 1px, transparent 1.4px) 0 0 / 8px 8px,
+    var(--panel);
+  box-shadow: 0 4px 0 #000;
+}
+
+.zg .sp-card::after {
+  content: '';
+  position: absolute;
+  top: 0;
+  right: 0;
+  width: 22px;
+  height: 22px;
+  background: linear-gradient(225deg, color-mix(in srgb, var(--agent, var(--attr)) 45%, transparent) 0 50%, transparent 51%);
+  pointer-events: none;
+}
+
+.zg .sp-card:hover {
+  box-shadow:
+    0 6px 0 #000,
+    0 0 0 1px color-mix(in srgb, var(--attr) 55%, transparent),
+    0 0 22px -6px color-mix(in srgb, var(--attr) 60%, transparent);
+}
+
+/* agentes em destaque (visão geral): cartazes street-comic com arte recortada, marca d'água e placa urbana */
+.zg .zg-featured {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 16px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.zg .zg-poster {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+  overflow: hidden;
+  border: 1.5px solid var(--line-2);
+  border-radius: 10px;
+  background: #111116;
+  text-decoration: none;
+  box-shadow: 5px 5px 0 #000;
+  transition:
+    border-color 0.25s var(--mo-ease),
+    transform 0.35s var(--mo-ease),
+    box-shadow 0.35s var(--mo-ease);
+}
+
+.zg .zg-poster:hover {
+  transform: translateY(-5px);
+  border-color: color-mix(in srgb, var(--agent, var(--attr)) 85%, white);
+  box-shadow:
+    6px 8px 0 #000,
+    0 18px 34px -16px color-mix(in srgb, var(--agent, var(--attr)) 60%, transparent);
+}
+
+.zg .zg-poster-stage {
+  position: relative;
+  height: 242px;
+  overflow: hidden;
+  background:
+    linear-gradient(
+      -32deg,
+      transparent 0 57%,
+      color-mix(in srgb, var(--agent, var(--attr)) 22%, transparent) 57% 71%,
+      color-mix(in srgb, var(--agent, var(--attr)) 45%, transparent) 71% 74%,
+      transparent 74%
+    ),
+    radial-gradient(circle, color-mix(in srgb, var(--agent, var(--attr)) 24%, transparent) 1.2px, transparent 1.6px) 0 0 / 8px 8px,
+    radial-gradient(85% 90% at 50% 26%, color-mix(in srgb, var(--agent, var(--attr)) 34%, transparent), #0d0d13 78%);
+}
+
+.zg .zg-poster-stage::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  pointer-events: none;
+  background: repeating-linear-gradient(180deg, rgb(255 255 255 / 0.024) 0 1px, transparent 1px 3px);
+}
+
+.zg .zg-poster-stage::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  pointer-events: none;
+  background: linear-gradient(180deg, transparent 58%, rgb(13 13 19 / 0.9) 100%);
+}
+
+.zg .zg-poster-wm {
+  position: absolute;
+  left: -4px;
+  right: -4px;
+  top: 20px;
+  z-index: 0;
+  font: 900 italic 68px/0.86 var(--display);
+  letter-spacing: -0.02em;
+  text-transform: uppercase;
+  white-space: nowrap;
+  color: transparent;
+  -webkit-text-stroke: 1.5px color-mix(in srgb, var(--agent, var(--attr)) 44%, transparent);
+  opacity: 0.72;
+  transform: skewX(-6deg);
+  pointer-events: none;
+  transition:
+    transform 0.55s var(--mo-ease),
+    opacity 0.4s var(--mo-ease);
+}
+
+.zg .zg-poster:hover .zg-poster-wm {
+  transform: skewX(-6deg) translateX(8px);
+  opacity: 0.96;
+}
+
+.zg .zg-poster-img {
+  position: relative;
+  z-index: 1;
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: 50% 0%;
+  filter: drop-shadow(0 8px 18px rgb(0 0 0 / 0.74));
+  transition: transform 0.55s var(--mo-ease);
+}
+
+.zg .zg-poster:hover .zg-poster-img {
+  transform: scale(1.06) translateY(-2px);
+}
+
+.zg .zg-poster-hud {
+  position: absolute;
+  z-index: 3;
+  inset: 10px 10px auto;
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  pointer-events: none;
+}
+
+.zg .zg-poster-rank {
+  display: inline-flex;
+  filter: drop-shadow(0 2px 6px rgb(0 0 0 / 0.85));
+}
+
+.zg .zg-poster-icons {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 4px 7px;
+  border-radius: 6px;
+  background: rgb(11 11 15 / 0.82);
+  border: 1px solid color-mix(in srgb, var(--attr) 48%, var(--line-2));
+  box-shadow: 2px 2px 0 #000;
+}
+
+.zg .zg-poster-plate {
+  position: relative;
+  z-index: 3;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  flex: 1;
+  padding: 11px 13px 13px;
+  border-top: 3px solid var(--agent, var(--attr));
+  background: linear-gradient(180deg, #17171f, #111116);
+}
+
+.zg .zg-poster-plate::before {
+  content: '';
+  position: absolute;
+  top: -3px;
+  right: 12px;
+  width: 34px;
+  height: 6px;
+  background: repeating-linear-gradient(-45deg, var(--agent, var(--attr)) 0 4px, #0b0b0d 4px 8px);
+}
+
+.zg .zg-poster-plate b {
+  font: 900 italic 23px/1 var(--display);
+  letter-spacing: 0.02em;
+  text-transform: uppercase;
+  color: var(--ink);
+  transition: color 0.25s var(--mo-ease);
+}
+
+.zg .zg-poster:hover .zg-poster-plate b {
+  color: color-mix(in srgb, var(--agent, var(--attr)) 45%, white);
+}
+
+.zg .zg-poster-plate small {
+  color: var(--ink-3);
+  font-size: 12px;
+  line-height: 1.3;
+  display: -webkit-box;
+  -webkit-line-clamp: 1;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+
+.zg .zg-poster-plate .sp-card-tags {
+  margin-top: auto;
+  padding-top: 6px;
+}
+
+/* guias do sistema: fitas VHS da Random Play com lombada numerada e janela de carretéis */
+.zg .sp-guides a,
+.zg .sp-pager a {
+  border-radius: 8px;
+  box-shadow: 4px 4px 0 #000;
+}
+
+.zg .zg-tapes a {
+  display: grid;
+  grid-template-columns: 54px minmax(0, 1fr);
+  align-items: stretch;
+  gap: 0;
+  padding: 0;
+  border-color: var(--line-2);
+  background:
+    var(--scan),
+    radial-gradient(circle at 100% 0, color-mix(in srgb, var(--tape, var(--label)) 11%, transparent), transparent 52%),
+    var(--panel);
+}
+
+.zg .zg-tapes a::after {
+  background: repeating-linear-gradient(45deg, var(--tape, var(--label)) 0 8px, transparent 8px 14px);
+}
+
+.zg .zg-tapes a:hover {
+  border-color: var(--tape, var(--label));
+  box-shadow:
+    5px 6px 0 #000,
+    0 16px 32px -18px color-mix(in srgb, var(--tape, var(--label)) 46%, transparent);
+}
+
+.zg .zg-tape-spine {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+  padding: 12px 4px 10px;
+  border-right: 2px solid #0b0b0d;
+  background: linear-gradient(180deg, var(--tape, var(--label)) 0%, color-mix(in srgb, var(--tape, var(--label)) 74%, #0b0b0d) 100%);
+  color: #0b0b0d;
+  user-select: none;
+}
+
+.zg .zg-tape-kind {
+  font: 900 10px/1 var(--display);
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  opacity: 0.85;
+}
+
+.zg .zg-tape-spine strong {
+  font: 900 italic 31px/0.86 var(--display);
+  letter-spacing: -0.02em;
+}
+
+.zg .zg-tape-bars {
+  width: 24px;
+  height: 18px;
+  background: repeating-linear-gradient(180deg, rgb(11 11 13 / 0.56) 0 2px, transparent 2px 5px);
+}
+
+.zg .zg-tape-body {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 7px;
+  min-width: 0;
+  padding: 14px 16px 13px;
+}
+
+.zg .zg-tapes .zg-guide-meta {
+  display: flex;
+  width: 100%;
+  align-items: center;
+  gap: 8px;
+}
+
+.zg .zg-tape-tag {
+  padding: 2px 9px;
+  border-radius: 4px;
+  border: 1px solid color-mix(in srgb, var(--tape, var(--label)) 55%, transparent);
+  background: color-mix(in srgb, var(--tape, var(--label)) 12%, #0d0d11);
+  color: var(--tape, var(--label));
+  font: 800 italic 12.5px/1.15 var(--display);
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  transform: skewX(-8deg);
+  transition:
+    background-color 0.25s var(--mo-ease),
+    color 0.25s var(--mo-ease);
+}
+
+.zg .zg-tapes a:hover .zg-tape-tag {
+  background: var(--tape, var(--label));
+  color: #0b0b0d;
+}
+
+.zg .zg-tape-reels {
+  margin-left: auto;
+  flex: none;
+  width: 46px;
+  height: 15px;
+  border-radius: 999px;
+  border: 1px solid var(--line-2);
+  background:
+    radial-gradient(circle 3.2px at 11px 50%, #0b0b0f 45%, rgb(255 255 255 / 0.45) 52% 95%, transparent 100%),
+    radial-gradient(circle 3.2px at 35px 50%, #0b0b0f 45%, rgb(255 255 255 / 0.45) 52% 95%, transparent 100%),
+    linear-gradient(90deg, transparent 15px, rgb(255 255 255 / 0.14) 15px 31px, transparent 31px),
+    #0a0a0e;
+  transition:
+    border-color 0.25s var(--mo-ease),
+    box-shadow 0.25s var(--mo-ease);
+}
+
+.zg .zg-tapes a:hover .zg-tape-reels {
+  border-color: color-mix(in srgb, var(--tape, var(--label)) 65%, transparent);
+  box-shadow: 0 0 12px -2px color-mix(in srgb, var(--tape, var(--label)) 55%, transparent);
+}
+
+.zg .zg-tapes b {
+  font: 900 italic 21px/1.05 var(--display);
+  transition: color 0.25s var(--mo-ease);
+}
+
+.zg .zg-tapes a:hover b {
+  color: color-mix(in srgb, var(--tape, var(--label)) 35%, white);
+}
+
+.zg .zg-tape-foot {
+  margin-top: auto;
+  padding-top: 9px;
+  border-top: 1px dashed var(--line-2);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  width: 100%;
+}
+
+.zg .zg-tape-code {
+  font: 700 10.5px/1 ui-monospace, 'SFMono-Regular', Menlo, Consolas, monospace;
+  letter-spacing: 0.08em;
+  color: var(--ink-3);
+}
+
+.zg .zg-tapes a em {
+  margin-top: 0;
+  font: 800 italic 13px/1 var(--display);
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+  color: color-mix(in srgb, var(--tape, var(--label)) 78%, white);
+}
+
+.zg .zg-tapes a:hover em {
+  color: var(--tape, var(--label));
+}
+
+.zg .sp-pager a {
+  transition:
+    border-color 0.25s var(--mo-ease),
+    background-color 0.25s var(--mo-ease),
+    transform 0.3s var(--mo-ease),
+    box-shadow 0.3s var(--mo-ease);
+}
+
+.zg .sp-pager a:hover {
+  background: var(--panel-2);
+  transform: translateY(-3px);
+  box-shadow: 5px 6px 0 #000;
+}
+
+/* agentes por atributo: placas arcade / TV array com contador em destaque e marca d'água do elemento */
+.zg .zg-attr-row {
+  grid-template-columns: repeat(7, minmax(0, 1fr));
+  gap: 10px;
+}
+
+.zg .zg-attr-row a {
+  position: relative;
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  justify-content: space-between;
+  gap: 14px;
+  min-height: 112px;
+  padding: 12px 13px 11px;
+  border: 1.5px solid color-mix(in srgb, var(--attr) 32%, var(--line-2));
+  border-left-width: 1.5px;
+  border-bottom: 4px solid var(--attr);
+  border-radius: 10px;
+  background:
+    radial-gradient(circle, color-mix(in srgb, var(--attr) 18%, transparent) 1px, transparent 1.5px) 0 0 / 7px 7px,
+    linear-gradient(135deg, color-mix(in srgb, var(--attr) 24%, #131319) 0%, #101015 64%);
+  box-shadow: 4px 4px 0 #000;
+  transition:
+    border-color 0.25s var(--mo-ease),
+    background-color 0.25s var(--mo-ease),
+    transform 0.3s var(--mo-ease),
+    box-shadow 0.3s var(--mo-ease);
+}
+
+.zg .zg-attr-row a:hover {
+  border-color: var(--attr);
+  transform: translateY(-4px);
+  box-shadow:
+    5px 7px 0 #000,
+    0 0 24px -6px color-mix(in srgb, var(--attr) 62%, transparent);
+}
+
+.zg .zg-attr-top {
+  position: relative;
+  z-index: 2;
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.zg .zg-attr-emblem {
+  width: 38px;
+  height: 38px;
+  display: grid;
+  place-items: center;
+  border-radius: 9px;
+  background: rgb(11 11 15 / 0.86);
+  border: 1.5px solid color-mix(in srgb, var(--attr) 58%, transparent);
+  box-shadow:
+    2px 2px 0 #000,
+    inset 0 0 12px color-mix(in srgb, var(--attr) 28%, transparent);
+  transition: background-color 0.25s var(--mo-ease);
+}
+
+.zg .zg-attr-row a:hover .zg-attr-emblem {
+  background: color-mix(in srgb, var(--attr) 22%, #0b0b0f);
+}
+
+.zg .zg-attr-count {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  line-height: 1;
+}
+
+.zg .zg-attr-count strong {
+  font: 900 italic 28px/0.86 var(--display);
+  color: color-mix(in srgb, var(--attr) 46%, white);
+  text-shadow: 2px 2px 0 #000;
+}
+
+.zg .zg-attr-count span {
+  margin-top: 3px;
+  font: 700 9.5px/1 ui-monospace, 'SFMono-Regular', Menlo, Consolas, monospace;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--ink-3);
+}
+
+.zg .zg-attr-foot {
+  position: relative;
+  z-index: 2;
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 6px;
+  padding-top: 7px;
+  border-top: 1px dashed color-mix(in srgb, var(--attr) 30%, var(--line));
+}
+
+.zg .zg-attr-foot b {
+  flex: 1;
+  font: 900 italic 18px/1 var(--display);
+  letter-spacing: 0.03em;
+  text-transform: uppercase;
+  color: var(--ink);
+}
+
+.zg .zg-attr-foot i {
+  font-style: normal;
+  font-size: 13px;
+  font-weight: 700;
+  color: var(--attr);
+  transition: transform 0.25s var(--mo-ease);
+}
+
+.zg .zg-attr-row a:hover .zg-attr-foot i {
+  transform: translate(2px, -2px);
+}
+
+.zg .zg-attr-wm {
+  position: absolute;
+  right: -14px;
+  bottom: -16px;
+  z-index: 1;
+  opacity: 0.11;
+  transform: rotate(-12deg);
+  pointer-events: none;
+  transition:
+    transform 0.4s var(--mo-ease),
+    opacity 0.35s var(--mo-ease);
+}
+
+.zg .zg-attr-row a:hover .zg-attr-wm {
+  opacity: 0.22;
+  transform: rotate(-4deg) scale(1.08);
+}
+
+@media (max-width: 1020px) {
+  .zg .zg-attr-row {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 900px) {
+  .zg .zg-featured {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 12px;
+  }
+}
+
+@media (max-width: 640px) {
+  .zg .zg-attr-row {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .zg .zg-attr-row > li:last-child:nth-child(odd) {
+    grid-column: 1 / -1;
+  }
+}
+
+@media (max-width: 520px) {
+  .zg .zg-featured {
+    gap: 10px;
+  }
+
+  .zg .zg-poster-stage {
+    height: 170px;
+  }
+
+  .zg .zg-poster-wm {
+    font-size: 44px;
+    top: 14px;
+  }
+
+  .zg .zg-poster-hud {
+    inset: 7px 7px auto;
+  }
+
+  .zg .zg-poster-rank img {
+    width: 24px;
+    height: 24px;
+  }
+
+  .zg .zg-poster-icons {
+    padding: 3px 5px;
+    gap: 4px;
+  }
+
+  .zg .zg-poster-plate {
+    padding: 9px 10px 10px;
+  }
+
+  .zg .zg-poster-plate b {
+    font-size: 18px;
+  }
+
+  .zg .zg-poster-plate .sp-chip {
+    padding: 2px 6px;
+    font-size: 11px;
+  }
+
+  .zg .zg-tapes a {
+    grid-template-columns: 44px minmax(0, 1fr);
+  }
+
+  .zg .zg-tape-spine strong {
+    font-size: 25px;
+  }
+
+  .zg .zg-tape-body {
+    padding: 12px 13px 11px;
+  }
+
+  .zg .zg-tape-code {
+    display: none;
+  }
+}
+
+/* barra de filtros: aba listrada no alto, igual aos painéis do otimizador */
+.zg .sp-filters {
+  position: relative;
+  border-radius: 10px;
+  border-color: var(--line-2);
+  background:
+    var(--scan),
+    var(--panel);
+  box-shadow: 0 4px 0 #000;
+}
+
+.zg .sp-filters::before {
+  content: '';
+  position: absolute;
+  top: -1px;
+  left: 18px;
+  width: 64px;
+  height: 6px;
+  border-radius: 0 0 3px 3px;
+  background: repeating-linear-gradient(-45deg, var(--label) 0 5px, transparent 5px 10px);
+}
+
+/* ranking de W-Engines e discos na ficha do agente: barra listrada no 1º lugar e destaque ao passar */
+.zg .zg-rank li {
+  transition:
+    border-color 0.2s var(--mo-ease),
+    background-color 0.2s var(--mo-ease);
+}
+
+.zg .zg-rank li:hover {
+  border-color: color-mix(in srgb, var(--attr, var(--label)) 50%, var(--line));
+  background: var(--panel-2);
+}
+
+.zg .zg-rank li:first-child .zg-bar span {
+  background: repeating-linear-gradient(
+    -45deg,
+    color-mix(in srgb, var(--gold) 72%, transparent) 0 8px,
+    color-mix(in srgb, var(--gold) 45%, transparent) 8px 16px
+  );
+}
+
+/* metas de stat e playbook: etiquetas condensadas e contraste nítido */
+.zg .zg-targets li {
+  border-radius: 8px;
+  border-top: 2px solid color-mix(in srgb, var(--attr) 55%, var(--line));
+}
+
+.zg .zg-targets li.opt {
+  border-top-style: dashed;
+  border-top-color: var(--line-2);
+}
+
+.zg .zg-targets span {
+  font: 700 italic 12.5px/1.2 var(--display);
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+}
+
+/* playbook ("Como jogar e montar") e times na ficha do agente: passos numerados 01..03 e etiquetas TRIO 01..03 */
+.zg .zg-playbook-grid {
+  counter-reset: zg-pb;
+}
+
+.zg .zg-playbook-grid article {
+  position: relative;
+  counter-increment: zg-pb;
+  border-radius: 8px;
+  border-top: 2px solid color-mix(in srgb, var(--attr, var(--label)) 55%, var(--line-2));
+  background:
+    radial-gradient(circle, rgb(255 255 255 / 0.025) 1px, transparent 1.4px) 0 0 / 8px 8px,
+    var(--panel);
+  box-shadow: 3px 3px 0 #000;
+}
+
+.zg .zg-playbook-grid article::after {
+  content: '0' counter(zg-pb);
+  position: absolute;
+  top: 10px;
+  right: 12px;
+  font: 900 italic 18px/1 var(--display);
+  color: color-mix(in srgb, var(--attr, var(--label)) 45%, transparent);
+  pointer-events: none;
+}
+
+.zg .zg-teams {
+  counter-reset: zg-trio;
+}
+
+.zg .zg-teams li {
+  counter-increment: zg-trio;
+  border-radius: 8px;
+  border-left: 3px solid color-mix(in srgb, var(--attr, var(--label)) 65%, var(--line-2));
+  background:
+    radial-gradient(circle, rgb(255 255 255 / 0.024) 1px, transparent 1.4px) 0 0 / 8px 8px,
+    var(--panel);
+  box-shadow: 3px 3px 0 #000;
+}
+
+.zg .zg-teams li::before {
+  content: 'TRIO 0' counter(zg-trio);
+  align-self: center;
+  padding: 4px 8px;
+  border-radius: 4px;
+  background: #0c0c10;
+  border: 1px solid color-mix(in srgb, var(--attr, var(--label)) 42%, var(--line-2));
+  color: color-mix(in srgb, var(--attr, var(--label)) 78%, white);
+  font: 800 italic 12.5px/1 var(--display);
+  letter-spacing: 0.06em;
+  transform: skewX(-8deg);
+}
+
+.zg .guide-toc {
+  border-color: var(--line-2);
+  border-left: 3px solid var(--label);
+  background: var(--panel);
+}
+
+.zg .guide-toc a {
+  transition: background-color 0.2s var(--mo-ease), transform 0.2s var(--mo-ease);
+}
+
+.zg .guide-toc a:hover {
+  transform: translateY(-1px);
+}
+
+.zg .guide-top-btn:hover {
+  border-color: var(--label);
+  color: var(--label);
+}
+
+/* páginas de leitura dos guias: ritmo editorial New Eridu sem pesar no texto */
+.zg .zg-guide-sec {
+  scroll-margin-top: 84px;
+}
+
+.zg .zg-callout,
+.zg .zg-compare,
+.zg .zg-steps li,
+.zg .zg-qa details {
+  border-radius: 8px;
+  box-shadow: 3px 3px 0 #000;
+}
+
+.zg .zg-callout {
+  background:
+    var(--scan),
+    var(--panel);
+}
+
+.zg .zg-qa details {
+  transition:
+    border-color 0.25s var(--mo-ease),
+    box-shadow 0.25s var(--mo-ease);
+}
+
+.zg .zg-qa details[open] {
+  border-color: color-mix(in srgb, var(--label) 55%, var(--line-2));
+  box-shadow:
+    inset 3px 0 0 var(--label),
+    3px 3px 0 #000;
+}
+
+.zg .zg-guide-table thead th {
+  border-bottom: 2px solid color-mix(in srgb, var(--label) 45%, var(--line-2));
+}
+
+/* foco de teclado em verde-limão nos cartões e ações principais */
+.zg .zg-poster:focus-visible,
+.zg .zg-tapes a:focus-visible,
+.zg .zg-attr-row a:focus-visible,
+.zg .sp-card:focus-visible,
+.zg .zg-tools a:focus-visible,
+.zg .sp-pager a:focus-visible,
+.zg .sp-btn:focus-visible,
+.zg .sp-tabs a:focus-visible {
+  outline: 2px solid var(--label);
+  outline-offset: 2px;
+}
+
+@media (hover: none) {
+  .zg .zg-poster:hover,
+  .zg .zg-attr-row a:hover,
+  .zg .sp-pager a:hover,
+  .zg .guide-toc a:hover {
+    transform: none;
+  }
+
+  .zg .zg-poster:hover .zg-poster-img,
+  .zg .zg-poster:hover .zg-poster-wm,
+  .zg .zg-attr-row a:hover .zg-attr-wm {
+    transform: none;
+  }
+
+  .zg .zg-poster:active,
+  .zg .zg-attr-row a:active,
+  .zg .sp-pager a:active {
+    transform: scale(0.98);
+    transition-duration: 0.12s;
+  }
+}
+
 @media (prefers-reduced-motion: reduce), print {
   .zg-boot {
     display: none;
+  }
+
+  .zg .zg-poster,
+  .zg .zg-poster-img,
+  .zg .zg-poster-wm,
+  .zg .zg-attr-wm {
+    transition: none;
   }
 }
