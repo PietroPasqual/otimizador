@@ -1,4 +1,5 @@
 import { type ReactNode, useEffect, useMemo, useState } from 'react'
+import { createPortal } from 'react-dom'
 import { href } from '../../../hub/route'
 import { parseRichTokens, scrollToTop } from '../../../hub/text'
 import {
@@ -14,12 +15,15 @@ import {
 } from '../factories'
 import {
   type AreaVisualBlueprint,
+  type BlueprintPreviewImage,
   COMMUNITY_SCHEMATIC_COMPARISONS,
   getVisualBlueprintsForVersion,
 } from '../factoryBlueprints'
 import {
+  AIC_FACILITIES,
   AIC_ITEMS,
   FACTORY_WORLD_AREAS,
+  type FactoryProductionChain,
   type FactorySiteGuide,
   type FactoryWorldArea,
   type WorldAreaId,
@@ -249,8 +253,8 @@ export function FactoryPlanner() {
       </h1>
       <p className="ef-lead">
         Escolha entre a <strong>Área do Vale (Valley IV)</strong> ou <strong>Wuling (+ Pousada v1.6)</strong> e veja o melhor setup para cada fábrica (<strong>Principal</strong> e{' '}
-        <strong>Menores</strong>), <strong>recursos essenciais com ícones originais</strong>, <strong>o que cada item produz e para que serve</strong> e{' '}
-        <strong>blueprints pré-prontos (<code className="ef-code">EFO01...</code>)</strong>.
+        <strong>Menores</strong>), <strong>cadeia de produção validada no jogo</strong> (o que entra, qual máquina processa, para onde vai e onde o produto final é usado),{' '}
+        <strong>ícones oficiais</strong>, <strong>preview estilo in-game das blueprints</strong> e <strong>códigos pré-prontos (<code className="ef-code">EFO01...</code>)</strong>.
       </p>
 
       {/* Navegação principal dos 4 modos */}
@@ -1056,6 +1060,155 @@ export function FactoryPlanner() {
   )
 }
 
+/* ------------------------------------------------------------------ Cadeia Real de Produção (Entrada → Máquina → Produto Final → Uso) */
+
+function ProductionChainViewer({
+  chains,
+  siteName,
+}: {
+  chains: FactoryProductionChain[]
+  siteName: string
+}) {
+  const [selectedId, setSelectedId] = useState<string>(chains[0]?.id ?? '')
+
+  useEffect(() => {
+    if (!chains.some((c) => c.id === selectedId)) {
+      setSelectedId(chains[0]?.id ?? '')
+    }
+  }, [chains, selectedId])
+
+  const activeChain = chains.find((c) => c.id === selectedId) ?? chains[0]
+  if (!activeChain) return null
+
+  const finalMeta = AIC_ITEMS[activeChain.finalItem]
+
+  return (
+    <section className="ef-site-block is-chain" aria-label={`Cadeia de produção validada em ${siteName}`}>
+      <div className="ef-site-block-head is-chain">
+        <div>
+          <span className="ef-fac-step-pill">03 · FLUXO REAL ({chains.length} {chains.length === 1 ? 'LINHA' : 'LINHAS'})</span>
+          <h4>Cadeia de Produção Validada no Jogo (Da Entrada ao Produto Final)</h4>
+        </div>
+        <span className="ef-chain-valid-badge">✓ Receitas &amp; Máquinas In-Game</span>
+      </div>
+
+      {chains.length > 1 && (
+        <div className="ef-chain-tabs" role="tablist" aria-label={`Escolher cadeia de produção de ${siteName}`}>
+          {chains.map((ch, i) => {
+            const meta = AIC_ITEMS[ch.finalItem]
+            const active = ch.id === activeChain.id
+            return (
+              <button
+                key={ch.id}
+                type="button"
+                role="tab"
+                aria-selected={active}
+                className={`ef-chain-tab${active ? ' is-active' : ''}`}
+                onClick={() => setSelectedId(ch.id)}
+              >
+                <img src={`${BASE}${meta.image}`} alt="" width={24} height={24} loading="lazy" decoding="async" />
+                <span>
+                  <small>LINHA {pad(i + 1)}</small>
+                  <b>{ch.label}</b>
+                </span>
+              </button>
+            )
+          })}
+        </div>
+      )}
+
+      {/* Barra resumo do Produto Final e onde ele é usado */}
+      <div className="ef-chain-goal">
+        <div className="ef-chain-goal-ico">
+          <img
+            src={`${BASE}${finalMeta.image}`}
+            alt={finalMeta.name}
+            width={48}
+            height={48}
+            loading="lazy"
+            decoding="async"
+          />
+        </div>
+        <div className="ef-chain-goal-body">
+          <div className="ef-chain-goal-top">
+            <span className="ef-chain-goal-tag">PRODUTO FINAL</span>
+            <strong>{finalMeta.name}</strong>
+            <span className="ef-chain-goal-rate">{activeChain.finalRate}</span>
+          </div>
+          <p className="ef-chain-goal-use">
+            <b>Onde é usado no jogo:</b> {renderRich(activeChain.finalUse)}
+          </p>
+        </div>
+      </div>
+
+      {/* Fluxo visual passo a passo (01 → 02 → 03 → 04) */}
+      <ol key={activeChain.id} className="ef-chain-steps" aria-label={`Etapas da linha ${activeChain.label}`}>
+        {activeChain.steps.map((step, idx) => {
+          const facMeta = AIC_FACILITIES[step.facility]
+          const itemMeta = AIC_ITEMS[step.item]
+          const isLast = idx === activeChain.steps.length - 1
+          return (
+            <li key={`${activeChain.id}-${idx}`} className={`ef-chain-step is-${step.tone}`}>
+              <div className="ef-chain-step-head">
+                <span className={`ef-chain-badge is-${step.tone}`}>
+                  <i>{idx + 1}</i> {step.stage}
+                </span>
+                <span className="ef-chain-next-hint">
+                  {isLast ? '★ USO FINAL' : `→ Etapa ${idx + 2}`}
+                </span>
+              </div>
+
+              <div className="ef-chain-visual">
+                <div className="ef-chain-fac" title={`${facMeta.name} — ${facMeta.role}`}>
+                  <img
+                    src={`${BASE}${facMeta.image}`}
+                    alt={facMeta.name}
+                    width={52}
+                    height={52}
+                    loading="lazy"
+                    decoding="async"
+                  />
+                </div>
+                <span className="ef-chain-visual-arrow" aria-hidden="true">→</span>
+                <div className="ef-chain-item" title={itemMeta.name}>
+                  <img
+                    src={`${BASE}${itemMeta.image}`}
+                    alt={itemMeta.name}
+                    width={42}
+                    height={42}
+                    loading="lazy"
+                    decoding="async"
+                  />
+                </div>
+                <div className="ef-chain-titles">
+                  <small>MÁQUINA NO JOGO</small>
+                  <strong>{facMeta.name}</strong>
+                  <span>{itemMeta.name}</span>
+                </div>
+              </div>
+
+              <div className="ef-chain-recipe">
+                <span>RECEITA:</span> {step.recipe}
+              </div>
+
+              <dl className="ef-chain-dl">
+                <div>
+                  <dt>O que faz</dt>
+                  <dd>{renderRich(step.whatItDoes)}</dd>
+                </div>
+                <div>
+                  <dt>Para onde vai</dt>
+                  <dd>{renderRich(step.goesTo)}</dd>
+                </div>
+              </dl>
+            </li>
+          )
+        })}
+      </ol>
+    </section>
+  )
+}
+
 /* ------------------------------------------------------------------ Guia por Área (Valley IV & Wuling · Principal + Menores) */
 
 function AreaFactoryExplorer({
@@ -1213,7 +1366,7 @@ function AreaFactoryExplorer({
       </div>
 
       {/* 3. PAINEL FOCADO DA FÁBRICA SELECIONADA */}
-      <article className="ef-site-panel" aria-labelledby="ef-active-site-title">
+      <article key={activeSite.id} className="ef-site-panel" aria-labelledby="ef-active-site-title">
         <header className="ef-site-head">
           <div>
             <div className="ef-site-badges">
@@ -1300,10 +1453,17 @@ function AreaFactoryExplorer({
           </ul>
         </section>
 
-        {/* BLOCO 03: O QUE É PRODUZIDO & PARA QUE SERVE (O QUE SAI) — COM IMAGENS ORIGINAIS */}
+        {/* BLOCO 03: CADEIA DE PRODUÇÃO VALIDADA NO JOGO (ENTRADA → MÁQUINA → PRODUTO FINAL → USO) */}
+        <ProductionChainViewer
+          key={`chains-${activeSite.id}`}
+          chains={activeSite.productionChains}
+          siteName={activeSite.name}
+        />
+
+        {/* BLOCO 04: O QUE É PRODUZIDO & PARA QUE SERVE (O QUE SAI) — COM IMAGENS ORIGINAIS */}
         <section className="ef-site-block" aria-label="O que esta fábrica produz e para que serve">
           <div className="ef-site-block-head">
-            <span className="ef-fac-step-pill">03 · PRODUZ ({activeSite.producedOutputs.length})</span>
+            <span className="ef-fac-step-pill">04 · PRODUZ ({activeSite.producedOutputs.length})</span>
             <h4>O que é Produzido &amp; Para que Serve</h4>
           </div>
           <ul className="ef-item-grid is-output">
@@ -1337,12 +1497,12 @@ function AreaFactoryExplorer({
           </ul>
         </section>
 
-        {/* BLOCO 04: BLUEPRINTS PRÉ-PRONTOS DESTA FÁBRICA + PLANTA VISUAL CAD */}
+        {/* BLOCO 05: BLUEPRINTS PRÉ-PRONTOS DESTA FÁBRICA + IMAGEM PREVIEW + PLANTA VISUAL CAD */}
         <section className="ef-site-block is-bp" aria-label="Blueprints pré-prontos desta fábrica">
           <div className="ef-site-block-head is-bp">
             <div>
-              <span className="ef-fac-step-pill">04 · BLUEPRINTS ({activeSite.blueprints.length})</span>
-              <h4>Blueprints Pré-Prontos para Colar (F1 → Shared Blueprints → Import)</h4>
+              <span className="ef-fac-step-pill">05 · BLUEPRINTS ({activeSite.blueprints.length})</span>
+              <h4>Como Fica Montada &amp; Códigos Pré-Prontos (F1 → Import)</h4>
             </div>
             <div className="ef-bpserver-switch" role="group" aria-label="Filtrar códigos por servidor">
               {(
@@ -1366,6 +1526,17 @@ function AreaFactoryExplorer({
           </div>
 
           <p className="ef-site-bpnote">{activeSite.blueprintNote}</p>
+
+          <BlueprintPreviewFigure
+            key={`preview-${activeSite.id}`}
+            images={[
+              {
+                src: activeSite.previewImage,
+                label: activeSite.name,
+                caption: activeSite.previewCaption,
+              },
+            ]}
+          />
 
           <div className="ef-table-wrap">
             <table className="ef-table ef-bpcodes-tbl">
@@ -1428,8 +1599,8 @@ function AreaFactoryExplorer({
               open={!isMobile}
             >
               <summary className="ef-site-cadfold-sum">
-                <span>// Ver Planta Visual em Vista Superior (CAD 12×8) · {linkedCadBp.regionLabel}</span>
-                <i>Ver planta ▾</i>
+                <span>// Ver Grade Interativa de Setores (CAD 12×8) · {linkedCadBp.regionLabel}</span>
+                <i>Ver grade ▾</i>
               </summary>
               <VisualBlueprintBoard
                 bp={linkedCadBp}
@@ -1440,6 +1611,7 @@ function AreaFactoryExplorer({
                 copiedCode={copiedCode}
                 onCopy={copyBlueprint}
                 hideCodes
+                hidePreview
               />
             </details>
           )}
@@ -1709,6 +1881,163 @@ function VisualBlueprintGallery({
   )
 }
 
+function BlueprintPreviewFigure({ images }: { images: BlueprintPreviewImage[] }) {
+  const [activeIndex, setActiveIndex] = useState(0)
+  const [lightboxOpen, setLightboxOpen] = useState(false)
+  const [zoomed, setZoomed] = useState(false)
+
+  const current = images[activeIndex] ?? images[0]
+
+  useEffect(() => {
+    if (activeIndex >= images.length) setActiveIndex(0)
+  }, [images.length, activeIndex])
+
+  useEffect(() => {
+    if (!lightboxOpen) return
+    const prevOverflow = document.body.style.overflow
+    document.body.style.overflow = 'hidden'
+    const onKey = (ev: KeyboardEvent) => {
+      if (ev.key === 'Escape') {
+        setLightboxOpen(false)
+        setZoomed(false)
+      }
+    }
+    window.addEventListener('keydown', onKey)
+    return () => {
+      document.body.style.overflow = prevOverflow
+      window.removeEventListener('keydown', onKey)
+    }
+  }, [lightboxOpen])
+
+  if (!current) return null
+  const imgUrl = `${BASE}${current.src}`
+
+  const closeLightbox = () => {
+    setLightboxOpen(false)
+    setZoomed(false)
+  }
+
+  return (
+    <figure className="ef-bp-preview">
+      <div className="ef-bp-preview-bar">
+        <span className="ef-bp-preview-kicker">
+          // PREVIEW VISUAL DA BLUEPRINT · VISTA SUPERIOR (TOP-DOWN)
+        </span>
+        {images.length > 1 && (
+          <div className="ef-bp-preview-tabs" role="tablist" aria-label="Alternar planta visual">
+            {images.map((img, i) => (
+              <button
+                key={img.src}
+                type="button"
+                role="tab"
+                aria-selected={i === activeIndex}
+                className={i === activeIndex ? 'is-active' : undefined}
+                onClick={() => setActiveIndex(i)}
+              >
+                {img.label}
+              </button>
+            ))}
+          </div>
+        )}
+      </div>
+
+      <button
+        type="button"
+        className="ef-bp-preview-btn"
+        onClick={() => setLightboxOpen(true)}
+        aria-label={`Ampliar planta visual da blueprint: ${current.label}`}
+      >
+        <img
+          src={imgUrl}
+          alt={`Preview da blueprint montada — ${current.label}`}
+          width={1440}
+          height={860}
+          loading="lazy"
+          decoding="async"
+        />
+        <span className="ef-bp-preview-zoom" aria-hidden>
+          ⤢ Ampliar planta
+        </span>
+      </button>
+
+      <figcaption className="ef-bp-preview-cap">
+        <strong>{current.label}:</strong> {current.caption}
+      </figcaption>
+
+      {lightboxOpen &&
+        typeof document !== 'undefined' &&
+        createPortal(
+          <div
+            className="ef-bp-lightbox"
+            role="dialog"
+            aria-modal="true"
+            aria-label={`Planta ampliada: ${current.label}`}
+            onClick={(ev) => {
+              if (ev.target === ev.currentTarget) closeLightbox()
+            }}
+          >
+            <div className="ef-bp-lightbox-dialog">
+              <div className="ef-bp-lightbox-head">
+                <div className="ef-bp-lightbox-title">
+                  <span>// BLUEPRINT PREVIEW</span>
+                  <strong>{current.label}</strong>
+                </div>
+                <div className="ef-bp-lightbox-actions">
+                  {images.length > 1 && (
+                    <div className="ef-bp-preview-tabs is-dark" role="tablist" aria-label="Alternar planta ampliada">
+                      {images.map((img, i) => (
+                        <button
+                          key={img.src}
+                          type="button"
+                          role="tab"
+                          aria-selected={i === activeIndex}
+                          className={i === activeIndex ? 'is-active' : undefined}
+                          onClick={() => {
+                            setActiveIndex(i)
+                            setZoomed(false)
+                          }}
+                        >
+                          {img.label}
+                        </button>
+                      ))}
+                    </div>
+                  )}
+                  <button
+                    type="button"
+                    className="ef-bp-lightbox-btn"
+                    onClick={() => setZoomed((z) => !z)}
+                  >
+                    {zoomed ? '⊟ Ajustar' : '⊞ Zoom 100%'}
+                  </button>
+                  <button
+                    type="button"
+                    className="ef-bp-lightbox-btn is-close"
+                    onClick={closeLightbox}
+                  >
+                    ✕ Fechar
+                  </button>
+                </div>
+              </div>
+              <div className={`ef-bp-lightbox-stage${zoomed ? ' is-zoomed' : ''}`}>
+                <img
+                  src={imgUrl}
+                  alt={`Preview ampliada da blueprint — ${current.label}`}
+                  width={1440}
+                  height={860}
+                  onClick={() => setZoomed((z) => !z)}
+                />
+              </div>
+              <p className="ef-bp-lightbox-cap">
+                {current.caption} <span>(Clique na imagem para alternar zoom · ESC para fechar)</span>
+              </p>
+            </div>
+          </div>,
+          document.body,
+        )}
+    </figure>
+  )
+}
+
 function VisualBlueprintBoard({
   bp,
   partIndex,
@@ -1718,6 +2047,7 @@ function VisualBlueprintBoard({
   copiedCode,
   onCopy,
   hideCodes = false,
+  hidePreview = false,
 }: {
   bp: AreaVisualBlueprint
   partIndex: number
@@ -1727,6 +2057,7 @@ function VisualBlueprintBoard({
   copiedCode: string | null
   onCopy: (code: string) => void
   hideCodes?: boolean
+  hidePreview?: boolean
 }) {
   const edgeOf = (side: 'north' | 'south' | 'east' | 'west') => bp.edges.find((e) => e.side === side)
   const north = edgeOf('north')
@@ -1752,6 +2083,13 @@ function VisualBlueprintBoard({
           {bp.codes && bp.codes.length > 0 && <span>{bp.codes.length} códigos EFO01</span>}
         </div>
       </div>
+
+      {/* Preview visual da blueprint montada (quando disponível e não oculto pelo bloco pai) */}
+      {!hidePreview && bp.previewImages && bp.previewImages.length > 0 && (
+        <div className="ef-bpboard-preview">
+          <BlueprintPreviewFigure key={`bp-preview-${bp.areaId}`} images={bp.previewImages} />
+        </div>
+      )}
 
       {/* SUB-SEÇÃO A: Orientação de Câmera & Regra de Ouro */}
       <div className="ef-bpboard-meta">

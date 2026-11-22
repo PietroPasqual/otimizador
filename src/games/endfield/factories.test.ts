@@ -10,7 +10,7 @@ import {
   FACTORY_VERSION_IDS,
   FACTORY_VERSIONS,
 } from './factories'
-import { AIC_ITEMS, FACTORY_WORLD_AREAS } from './factoryAreas'
+import { AIC_FACILITIES, AIC_ITEMS, FACTORY_WORLD_AREAS } from './factoryAreas'
 import { COMMUNITY_SCHEMATIC_COMPARISONS, getVisualBlueprintsForVersion } from './factoryBlueprints'
 import { diffMapAreas, FACTORY_MAP_AREAS, MAP_REGIONS } from './factoryMapDiff'
 import { OPERATOR_BY_SLUG } from './operators'
@@ -247,6 +247,10 @@ describe('planejador de fábricas AIC de Endfield (v1.0 a v1.6)', () => {
           expect(code.asia).toMatch(/^EFO01[A-Za-z0-9]+$/)
           expect(code.naEu).toMatch(/^EFO01[A-Za-z0-9]+$/)
         }
+        for (const img of bp.previewImages ?? []) {
+          const previewPath = path.join(path.resolve(process.cwd(), 'public'), img.src)
+          expect(fs.existsSync(previewPath), `imagem de preview ausente em ${bp.areaId}@v${vid}: ${img.src}`).toBe(true)
+        }
       }
     }
 
@@ -257,13 +261,19 @@ describe('planejador de fábricas AIC de Endfield (v1.0 a v1.6)', () => {
     }
   })
 
-  it('guia por área (Valley IV e Wuling) separa Principal + Menores com ícones originais em disco e códigos EFO01 válidos', () => {
+  it('guia por área (Valley IV e Wuling) separa Principal + Menores com ícones originais, sprites 3D de máquinas, cadeias produtivas e previews em disco', () => {
     expect(FACTORY_WORLD_AREAS.map((a) => a.id)).toEqual(['valley-iv', 'wuling'])
+    expect(AIC_ITEMS['sc-wuling-battery'].categoryLabel).toContain('3.200 W')
 
     const publicDir = path.resolve(process.cwd(), 'public')
     for (const item of Object.values(AIC_ITEMS)) {
       const filePath = path.join(publicDir, item.image)
       expect(fs.existsSync(filePath), `ícone ausente em disco: ${item.image}`).toBe(true)
+    }
+    expect(Object.keys(AIC_FACILITIES).length).toBe(22)
+    for (const fac of Object.values(AIC_FACILITIES)) {
+      const filePath = path.join(publicDir, fac.image)
+      expect(fs.existsSync(filePath), `sprite de máquina ausente em disco: ${fac.image}`).toBe(true)
     }
 
     const v16CadIds = new Set(getVisualBlueprintsForVersion('1.6').map((b) => b.areaId))
@@ -280,8 +290,12 @@ describe('planejador de fábricas AIC de Endfield (v1.0 a v1.6)', () => {
         for (const tip of site.quickTips) assertRichValid(tip, `site/${site.id} tip`)
         expect(site.essentialResources.length, `site/${site.id} resources`).toBeGreaterThanOrEqual(2)
         expect(site.producedOutputs.length, `site/${site.id} outputs`).toBeGreaterThanOrEqual(2)
+        expect(site.productionChains.length, `site/${site.id} productionChains`).toBeGreaterThanOrEqual(1)
         expect(site.blueprints.length, `site/${site.id} blueprints`).toBeGreaterThanOrEqual(1)
         expect(v16CadIds.has(site.cadBlueprintId), `site/${site.id} cadBlueprintId=${site.cadBlueprintId}`).toBe(true)
+        const previewPath = path.join(publicDir, site.previewImage)
+        expect(fs.existsSync(previewPath), `preview de blueprint ausente em disco: ${site.previewImage}`).toBe(true)
+        expect(site.previewCaption.trim().length, `site/${site.id} previewCaption`).toBeGreaterThan(15)
 
         for (const r of site.essentialResources) {
           expect(AIC_ITEMS[r.item], `resource ${r.item}`).toBeDefined()
@@ -290,6 +304,18 @@ describe('planejador de fábricas AIC de Endfield (v1.0 a v1.6)', () => {
         for (const o of site.producedOutputs) {
           expect(AIC_ITEMS[o.item], `output ${o.item}`).toBeDefined()
           assertRichValid(o.purpose, `site/${site.id} out ${o.item}`)
+        }
+        for (const ch of site.productionChains) {
+          expect(AIC_ITEMS[ch.finalItem], `chain ${ch.id} finalItem`).toBeDefined()
+          assertRichValid(ch.finalUse, `site/${site.id} chain ${ch.id} finalUse`)
+          expect(ch.steps.length, `site/${site.id} chain ${ch.id} steps`).toBeGreaterThanOrEqual(4)
+          for (const st of ch.steps) {
+            expect(AIC_FACILITIES[st.facility], `chain ${ch.id} facility ${st.facility}`).toBeDefined()
+            expect(AIC_ITEMS[st.item], `chain ${ch.id} item ${st.item}`).toBeDefined()
+            expect(st.recipe.trim().length, `chain ${ch.id} recipe`).toBeGreaterThan(5)
+            assertRichValid(st.whatItDoes, `site/${site.id} chain ${ch.id} whatItDoes`)
+            assertRichValid(st.goesTo, `site/${site.id} chain ${ch.id} goesTo`)
+          }
         }
         for (const bp of site.blueprints) {
           expect(bp.asia).toMatch(/^EFO01[A-Za-z0-9]+$/)

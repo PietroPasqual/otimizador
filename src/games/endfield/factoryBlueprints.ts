@@ -33,6 +33,12 @@ export interface BlueprintCodePair {
   naEu: string
 }
 
+export interface BlueprintPreviewImage {
+  src: string
+  label: string
+  caption: string
+}
+
 export interface AreaVisualBlueprint {
   areaId: string
   areaName: string
@@ -40,6 +46,8 @@ export interface AreaVisualBlueprint {
   regionLabel: string
   cameraRule: string
   gridNotice: string
+  /** Imagem(ns) de preview em vista superior no estilo // Blueprint Preview */
+  previewImages?: BlueprintPreviewImage[]
   /** Grade 12 colunas × 8 linhas em vista superior */
   blocks: BlueprintSlotBlock[]
   edges: BlueprintEdgeItem[]
@@ -78,6 +86,18 @@ export function getVisualBlueprintsForVersion(version: FactoryVersionId): AreaVi
       version === '1.0'
         ? 'Monte 1 vez na v1.0 e nunca mais desmonte (teto 256 instalações na região)'
         : 'Base 18/18 intacta desde a v1.0 + Metastorage Transfer enviando Dense Originium Powder → Wuling',
+    previewImages: [
+      {
+        src: 'endfield/blueprints/valley-hub-18-18.webp',
+        label: 'The Hub (Mega Base 18/18)',
+        caption: 'Planta completa dos 6 módulos (TL..BR) ao redor do PAC no The Hub + Depot Bus Norte e Metastorage.',
+      },
+      {
+        src: 'endfield/blueprints/valley-subpac.webp',
+        label: '3 Sub-PACs (Side Base)',
+        caption: 'Blueprint Side Base idêntico para Refugee Camp, Infra-Station e Reconstruction HQ (4/min Canned Citrome [C] cada).',
+      },
+    ],
     edges: [
       { side: 'north', label: 'Depot Bus Norte (11.000+ cap c/ Depot Nodes)', tone: 'bus' },
       { side: 'west', label: 'Entrada Minérios (Electric Rig 5W Ori/Ame · Mk II 10W Ferrium)', tone: 'power' },
@@ -233,7 +253,7 @@ export function getVisualBlueprintsForVersion(version: FactoryVersionId): AreaVi
               {
                 code: 'TR · MOD 04',
                 name: 'Top-Right · SC Wuling Battery + Cuprium Components',
-                summary: 'Montagem de SC Wuling Battery (1.600 W / 250 bills) + Cuprium Components T4',
+                summary: 'Montagem de SC Wuling Battery (3.200 W / 250 bills) + Cuprium Components T4',
                 col: [7, 12],
                 row: [1, 4],
                 tone: 'power',
@@ -620,6 +640,13 @@ export function getVisualBlueprintsForVersion(version: FactoryVersionId): AreaVi
     cameraRule: 'Gire a câmera com o RIO À DIREITA · PAC no CANTO INFERIOR ESQUERDO · 9 Fluid Pumps espaçadas de 2 em 2 blocos à direita',
     gridNotice:
       'REGRA CRÍTICA NO CENTRO: remova os 2 Protocol Stashes das linhas de Cuprium e ligue a esteira DIRETO no PAC (nunca entope!) · Escolha Opção A (Alt 1+2 p/ deixar Jingyu livre!) ou Opção B',
+    previewImages: [
+      {
+        src: 'endfield/blueprints/wuling-core-gas.webp',
+        label: 'Wuling Core AIC (Opção A)',
+        caption: 'Planta completa v1.6 (Opção A): Rio à direita com 9+3 Fluid Pumps, Inergen no topo, Cuprium direto no PAC e 3 dutos Sewage ao sul.',
+      },
+    ],
     edges: [
       { side: 'north', label: 'Topo: 4 minas de Inergen → 3 Gas Extractors combinados em 1 saída (60/min Inergen)', tone: 'gas' },
       { side: 'east', label: 'Rio à Direita: 9× Fluid Pumps (5ª bomba no meio) + 1 Fluid Supply Unit embaixo da 9ª', tone: 'water' },
@@ -744,6 +771,18 @@ export function getVisualBlueprintsForVersion(version: FactoryVersionId): AreaVi
     gridNotice: is15Plus
       ? 'Na v1.5/1.6 você escolhe: Lazy Version (só 2 BPs em Yinglung Pass) OU Full Profit (1.5 MS Top + 1.5 YP Bottom/Top = 18 Pyrrolite/min!)'
       : 'Em Yinglung Pass: junte os 3 pontos da Exclusion Zone em 1 duto único de 100/min Xiragen + 20/min Inergen + Água + Ácido',
+    previewImages: [
+      {
+        src: 'endfield/blueprints/wuling-marker-stone.webp',
+        label: 'Marker Stone (12 Forges + 1.5 Top)',
+        caption: 'Metade inferior fixa com 12 Forges of the Sky (24/min Heavy Xiranite) + metade superior 1.5 MS Top (+6/min Pyrrolite) e Lago de Ácido à direita.',
+      },
+      {
+        src: 'endfield/blueprints/wuling-yinglung-pass.webp',
+        label: 'Yinglung Pass (18 Pyrrolite/min)',
+        caption: '100/min Xiragen da Exclusion Zone à esquerda + nova fonte 50/min embaixo fechando 15–18 Pyrrolite Parts/min (103k–147k bills/h).',
+      },
+    ],
     edges: [
       {
         side: 'north',
@@ -925,6 +964,13 @@ export function getVisualBlueprintsForVersion(version: FactoryVersionId): AreaVi
       'Si\'s Painting (Vista Superior manual — blueprints não entram na fazenda): Saída Xiragen no TOPO DIREITO · Saída Dupla de Água emBAIXO ESQUERDA',
     gridNotice:
       'REGRA DOS 24 SLOTS (50/slot = ~8 h): NUNCA encoste 2 canteiros iguais de Cabbage/Relishroom/Sourberry (bloqueia Green Touch!) e plante Tartpepper/Rye/Rice na fazenda antiga de Wuling!',
+    previewImages: [
+      {
+        src: 'endfield/blueprints/wuling-yuanyuan-farm.webp',
+        label: "Si's Painting (24 Slots) + Jingyu 1.6",
+        caption: 'Faixa Xiragen com 9 canteiros alternados (C-R-S / R-S-C / S-C-R, zero Green Touch) + 18 canteiros de Sprinkler + 2º Auto-Farmer + Jingyu 1.6 Inn Items.',
+      },
+    ],
     edges: [
       { side: 'north', label: 'Vent Norte de Si\'s Painting: 2× Gas Extractors em High Purity = 40/min Xiragen → 1 Conduit Inlet + 3 Xiranite Pylons', tone: 'gas' },
       { side: 'east', label: 'Rio a Leste da Cerca: 2× Fluid Pumps → Double Conduit Inlet → Double Conduit Outlet na fazenda', tone: 'water' },
