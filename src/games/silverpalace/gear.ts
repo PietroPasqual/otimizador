@@ -161,7 +161,7 @@ export const EPIPHANIES = {
   "The Castaway's Tale": {
     level: 70,
     main: 'HP +26%',
-    effect: '+16% de Bônus de Cura. Depois de curar, os outros membros ganham Multiplicador de Amplitude (6% do do portador + 16%, máx. 42%) por 30 s.',
+    effect: '+16% de Bônus de Cura. Depois de curar, os outros membros ganham Multiplicador de Amplitude (6% do Multiplicador do portador + 16%, máx. 42%) por 30 s.',
   },
   'Diamond Necklace': {
     level: 20,
@@ -211,7 +211,7 @@ export const EPIPHANIES = {
   "The Hero's Shoulder": {
     level: 60,
     main: 'Eficiência de Ultimate +30%',
-    effect: '+25% de Eficiência de Ultimate. O time do mesmo atributo ganha dano desse atributo (25% do do portador + 5%, máx. 10%).',
+    effect: '+25% de Eficiência de Ultimate. O time do mesmo atributo ganha dano desse atributo (25% do bônus do portador + 5%, máx. 10%).',
   },
 } satisfies Record<string, GearInfo>
 

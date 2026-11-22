@@ -195,8 +195,8 @@ export const GUIDES: Guide[] = [
             text: 'Consulte a tabela acima: em [[Laevatain|#/endfield/operadores/laevatain]], [[Rossi|#/endfield/operadores/rossi]] e [[Pogranichnik|#/endfield/operadores/pogranichnik]] maximize a **Ultimate** primeiro; em [[Argent Flow|#/endfield/operadores/argent-flow]] e [[Ardelia|#/endfield/operadores/ardelia]], a **Habilidade de Batalha**; em [[Endministrator|#/endfield/operadores/endministrator]] e [[Camille|#/endfield/operadores/camille]], a **Habilidade Combo**.',
           },
           {
-            title: '3º · Na AIC, forje primeiro Eternal Xiranite e Frontiers (cobrem 15 operadores!)',
-            text: 'Antes de perseguir sets nichados, produza **Eternal Xiranite 3p** (suportes) e **Frontiers 3p** (vanguardas): esses dois conjuntos sozinhos vestem quase metade dos 34 operadores do jogo e podem rodar entre times.',
+            title: '3º · Na AIC, forje primeiro Eternal Xiranite e Frontiers (cobrem 18 operadores!)',
+            text: 'Antes de perseguir sets nichados, produza **Eternal Xiranite 3p** (suportes) e **Frontiers 3p** (vanguardas): esses dois conjuntos sozinhos vestem 13 operadores como set principal (18 somando peças avulsas) e podem rodar entre times.',
           },
           {
             title: '4º · Deixe o Artificing e o farm pesado de Essências por último',
@@ -327,7 +327,7 @@ export const GUIDES: Guide[] = [
           },
         ],
         links: [
-          { label: 'Combate, combos e 3 rotações passo a passo', to: '#/endfield/guias/combate-e-rotacao', note: 'Veja essas reações encadeadas em lutas reais' },
+          { label: 'Combate, combos e 4 rotações passo a passo', to: '#/endfield/guias/combate-e-rotacao', note: 'Veja essas reações encadeadas em lutas reais' },
           { label: 'Testar reações no Simulador de Times', to: '#/endfield/times', note: 'O simulador calcula automaticamente as reações do seu quarteto' },
         ],
       },
@@ -522,11 +522,11 @@ export const GUIDES: Guide[] = [
         steps: [
           {
             title: '1º · Nível 60: forje AIC Fieldwork sem fazer Artificing pesado',
-            text: '**AIC Fieldwork** (nível 60: +20% dano geral, −10% dano sofrido, +10% Ult Gain) veste qualquer operador recém-chegado com custo baixo — mas não torrar duplicatas demais em Artificing nele, porque todo operador migra para sets nível 70 logo depois.',
+            text: '**AIC Fieldwork** (nível 60: +20% dano geral, −10% dano sofrido, +10% Ult Gain) veste qualquer operador recém-chegado com custo baixo — mas não torre duplicatas demais em Artificing nele, porque todo operador migra para sets nível 70 logo depois.',
           },
           {
-            title: '2º · Nível 70: priorize Eternal Xiranite e Frontiers (vestem 15 operadores!)',
-            text: 'Os dois sets mais universais da versão 1.6 são **Eternal Xiranite** (7 operadores como principal + 6 como peça avulsa!) e **Frontiers** (6 Vanguardas/baterias + 2 como peça avulsa). Forjar esses dois conjuntos primeiro já equipa todos os seus suportes e baterias de qualquer elemento.',
+            title: '2º · Nível 70: priorize Eternal Xiranite e Frontiers (vestem 18 operadores!)',
+            text: 'Os dois sets mais universais da versão 1.6 são **Eternal Xiranite** (7 operadores como principal + 6 como peça avulsa!) e **Frontiers** (6 Vanguardas/baterias + 2 como peça avulsa — 18 operadores únicos no total). Forjar esses dois conjuntos primeiro já equipa todos os seus suportes e baterias de qualquer elemento.',
           },
           {
             title: '3º · Nível 70: feche o set especializado e o Artificing do seu DPS principal',
@@ -784,7 +784,7 @@ export const GUIDES: Guide[] = [
           },
           {
             q: 'O Simulador de Times testa sobreposição de buffs e economia de SP de verdade?',
-            a: '**Sim!** Em [[#/endfield/times|#/endfield/times]] você monta qualquer quarteto com os 34 operadores e o simulador verifica automaticamente cobertura de **SP/Vanguarda**, **sustento**, **Posição 01**, **reações Arts possíveis** e compara sua escalação contra os **32 times catalogados**.',
+            a: '**Sim!** No [[Simulador de Times|#/endfield/times]] você monta qualquer quarteto com os 34 operadores e o simulador verifica automaticamente cobertura de **SP/Vanguarda**, **sustento**, **Posição 01**, **reações Arts possíveis** e compara sua escalação contra os **32 times catalogados**.',
           },
         ],
         links: [

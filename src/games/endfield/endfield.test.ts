@@ -1,7 +1,7 @@
 import { existsSync } from 'node:fs'
 import { resolve } from 'node:path'
 import { describe, expect, it } from 'vitest'
-import { parseRichTokens } from '../../hub/text'
+import { parseRichTokens, walkRichTokens } from '../../hub/text'
 import { GEAR_SETS, WEAPON_BY_NAME, WEAPONS_CATALOG } from './equipment'
 import { GUIDES } from './guides'
 import { CLASS_IDS, ELEMENT_IDS, WEAPONS, type WeaponId } from './meta'
@@ -92,12 +92,24 @@ describe('dados de Endfield', () => {
       expect((text.match(/`/g) ?? []).length % 2, `${label} \` desbalanceado`).toBe(0)
       const stripped = text.replace(/\[\[[^\]|]+\|#\/[^\]\s]+\]\]/g, '')
       expect(stripped.includes('[[') || stripped.includes(']]'), `${label} [[...]] malformado: ${text}`).toBe(false)
-      for (const tok of parseRichTokens(text)) {
+      walkRichTokens(parseRichTokens(text), (tok) => {
         if (tok.kind === 'link') {
           expect(tok.href, `${label} link sem href`).toBeTruthy()
+          expect(tok.value.startsWith('#/'), `${label} rótulo cru de rota em link: ${tok.value}`).toBe(false)
+          expect(/[*`[\]]/.test(tok.value), `${label} marcação vazada em link: ${tok.value}`).toBe(false)
           checkHref(tok.href!, label)
+        } else if (tok.kind === 'code') {
+          expect(
+            tok.value.includes('*') || tok.value.includes('[[') || tok.value.includes(']]'),
+            `${label} marcação vazada em código: ${tok.value}`,
+          ).toBe(false)
+        } else if (!tok.children) {
+          expect(
+            tok.value.includes('**') || tok.value.includes('`') || tok.value.includes('[[') || tok.value.includes(']]') || tok.value.includes('*'),
+            `${label} marcação não interpretada em ${tok.kind}: ${tok.value}`,
+          ).toBe(false)
         }
-      }
+      })
     }
     for (const g of GUIDES) {
       expect(g.tag.trim().length, `${g.slug} tag`).toBeGreaterThan(2)

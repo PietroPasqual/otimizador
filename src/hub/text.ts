@@ -63,23 +63,51 @@ export interface RichToken {
   kind: 'text' | 'strong' | 'em' | 'code' | 'link'
   value: string
   href?: string
+  /** Sub-tokens quando `strong` ou `em` contém links, código ou itálico aninhados. */
+  children?: RichToken[]
 }
 
-/** Separa marcações inline simples (**negrito**, *itálico*, `fórmula/código` e [[rótulo|#/rota]]) usadas nos guias dos três jogos. */
+function parseRichInner(text: string): RichToken[] | undefined {
+  const inner = parseRichTokens(text)
+  if (inner.length === 1 && inner[0].kind === 'text') return undefined
+  return inner
+}
+
+/** Separa marcações inline (**negrito**, *itálico*, ***negrito+itálico***, `fórmula/código` e [[rótulo|#/rota]]) com suporte a aninhamento usado nos guias dos três jogos. */
 export function parseRichTokens(text: string): RichToken[] {
   if (!text.includes('*') && !text.includes('`') && !text.includes('[[')) return [{ kind: 'text', value: text }]
   const tokens: RichToken[] = []
-  const re = /\[\[([^|\]]+)\|(#\/[^\]]+)\]\]|\*\*(.+?)\*\*|`([^`]+)`|\*([^*\s](?:[^*]*?[^*\s])?)\*/g
+  const re =
+    /\[\[([^|\]]+)\|(#\/[^\]]+)\]\]|\*\*\*([^*\s](?:.*?[^*\s])?)\*\*\*|\*\*(.+?)\*\*(?!\*)|`([^`]+)`|\*([^*\s](?:[^*]*?[^*\s])?)\*/g
   let last = 0
   for (const m of text.matchAll(re)) {
     const idx = m.index ?? 0
     if (idx > last) tokens.push({ kind: 'text', value: text.slice(last, idx) })
-    if (m[1] !== undefined && m[2] !== undefined) tokens.push({ kind: 'link', value: m[1], href: m[2] })
-    else if (m[3] !== undefined) tokens.push({ kind: 'strong', value: m[3] })
-    else if (m[4] !== undefined) tokens.push({ kind: 'code', value: m[4] })
-    else if (m[5] !== undefined) tokens.push({ kind: 'em', value: m[5] })
+    if (m[1] !== undefined && m[2] !== undefined) {
+      tokens.push({ kind: 'link', value: m[1], href: m[2] })
+    } else if (m[3] !== undefined) {
+      const emChildren = parseRichInner(m[3])
+      const emTok: RichToken = emChildren ? { kind: 'em', value: m[3], children: emChildren } : { kind: 'em', value: m[3] }
+      tokens.push({ kind: 'strong', value: m[3], children: [emTok] })
+    } else if (m[4] !== undefined) {
+      const children = parseRichInner(m[4])
+      tokens.push(children ? { kind: 'strong', value: m[4], children } : { kind: 'strong', value: m[4] })
+    } else if (m[5] !== undefined) {
+      tokens.push({ kind: 'code', value: m[5] })
+    } else if (m[6] !== undefined) {
+      const children = parseRichInner(m[6])
+      tokens.push(children ? { kind: 'em', value: m[6], children } : { kind: 'em', value: m[6] })
+    }
     last = idx + m[0].length
   }
   if (last < text.length) tokens.push({ kind: 'text', value: text.slice(last) })
   return tokens
+}
+
+/** Percorre todos os tokens (incluindo `children` aninhados) para validação de links e marcações. */
+export function walkRichTokens(tokens: RichToken[], visit: (tok: RichToken) => void): void {
+  for (const tok of tokens) {
+    visit(tok)
+    if (tok.children) walkRichTokens(tok.children, visit)
+  }
 }

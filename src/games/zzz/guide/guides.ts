@@ -222,7 +222,7 @@ export const ZZZ_GUIDES: ZzzGuide[] = [
           head: ['Inter-Knot (IK)', 'Onde gastar Bateria', 'Drive Discs & Baterias de Éter'],
           rows: [
             ['**IK 1 – 34**', 'História, promoção do 1º trio e materiais de W-Engine / Núcleo.', 'Use discos A/B gratuitos. **Guarde todas as Baterias de Éter**.'],
-            ['**IK 35 – 44**', 'Trio principal nv. 50, Núcleos C–D e início do 2º DPS.', 'Máximo 1 main provisória por slot; ainda não torrar Baterias de Éter.'],
+            ['**IK 35 – 44**', 'Trio principal nv. 50, Núcleos C–D e início do 2º DPS.', 'Máximo 1 main provisória por slot; ainda não torre Baterias de Éter.'],
             ['**IK 45 – 49**', 'Limpeza de Rotina passa a garantir **2 discos Rank S por rodada**.', 'Hora segura de fechar 4p+2p com mains corretas nos 2 times de Shiyu.'],
             ['**IK 50+**', 'Nível 60/60, Núcleo F, talentos 11–12 e farm focado para 3 times.', 'Limpeza de Rotina máxima (2–3 discos S) + afinação na Bardic Needle.'],
           ],
@@ -426,7 +426,7 @@ export const ZZZ_GUIDES: ZzzGuide[] = [
         qa: [
           {
             q: 'Um Disco 5 de ATK% com 4 rolls em Crítico vence um Disco 5 de Dano Elemental ruim?',
-            a: 'Quase sempre **sim!** A distância média entre Dano Elemental, PEN Ratio e ATK% costuma ser de apenas 2% a 4%, enquanto 3–4 rolls de Crítico valem **6% a 10%** de dano real. Confirme em 5 segundos em [[#/otimizar|#/otimizar]].',
+            a: 'Quase sempre **sim!** A distância média entre Dano Elemental, PEN Ratio e ATK% costuma ser de apenas 2% a 4%, enquanto 3–4 rolls de Crítico valem **6% a 10%** de dano real. Confirme em 5 segundos na aba [[Otimizar|#/otimizar]].',
           },
           {
             q: 'Por que Branch & Blade Song 4p pede 115 de Maestria se é um set de Dano Crítico?',
@@ -611,7 +611,7 @@ export const ZZZ_GUIDES: ZzzGuide[] = [
     minutes: 11,
     highlights: [
       { value: '6', label: 'Arquétipos principais', note: 'Hypercarry, Disorder, Ruptura, Aftershock, Vanguard, Abloom' },
-      { value: '1 → 2 → 3', label: 'Fluxo de Quick Assist', note: 'Puxa à direita (Seth e Pulchra puxam à esquerda!)' },
+      { value: '1 → 2 → 3', label: 'Fluxo de Quick Assist', note: 'Puxa à direita (Seth, Pulchra e Pan Yinhu puxam à esquerda!)' },
       { value: 'Não soma', label: 'Sets 4p repetidos', note: 'Divida Astral / Moonlight / KotS / Proto no trio' },
       { value: '3 times', label: 'Meta Deadly Assault', note: '9 agentes sem disputar a mesma Astra/Lucia/Yuzuha' },
     ],
@@ -642,20 +642,20 @@ export const ZZZ_GUIDES: ZzzGuide[] = [
           title: 'Como o jogo decide quem entra no Quick Assist',
           left: {
             label: 'Quick Assist Padrão → Próximo à DIREITA',
-            badge: 'Nicole, Soukaku, Lucy, Rina, Pan Yinhu, Astra',
+            badge: 'Nicole, Soukaku, Lucy, Rina, Yuzuha, Astra',
             points: [
               'Fluxo circular: `Slot 1 → Slot 2 → Slot 3 → Slot 1`.',
               'Coloque sempre o **Suporte imediatamente ANTES do DPS**.',
-              'Exemplos certos: `[1] Lycaon → [2] Soukaku → [3] Ellen` ou `[1] Yixuan → [2] Dialyn → [3] Pan Yinhu` (Slot 3 volta para o Slot 1!).',
+              'Exemplos certos: `[1] Lycaon → [2] Soukaku → [3] Ellen` ou `[1] Yixuan → [2] Dialyn → [3] Lucia` (Slot 3 volta para o Slot 1!).',
             ],
           },
           right: {
             label: 'Quick Assist Reverso ← Anterior à ESQUERDA',
-            badge: 'Seth e Pulchra',
+            badge: 'Seth, Pulchra e Pan Yinhu',
             points: [
               'Fluxo invertido: `Slot 3 → Slot 2 → Slot 1 → Slot 3`.',
-              'Coloque o **DPS imediatamente à ESQUERDA** do [[Seth|#/zzz/agentes/seth]] ou da [[Pulchra|#/zzz/agentes/pulchra]].',
-              'Exemplo certo: `[1] Jane → [2] Seth → [3] Burnice` → o golpe carregado do Seth puxa **Jane** (Slot 1) entregando escudo + **+100 Proficiência** direto nela!',
+              'Coloque o **DPS imediatamente à ESQUERDA** de [[Seth|#/zzz/agentes/seth]], [[Pulchra|#/zzz/agentes/pulchra]] ou [[Pan Yinhu|#/zzz/agentes/panyinhu]].',
+              'Exemplos certos: `[1] Jane → [2] Seth → [3] Burnice` (puxa **Jane** com escudo + **+100 Proficiência**) e `[1] Yixuan → [2] Pan Yinhu → [3] Dialyn` (puxa **Yixuan** com **Sheer Force**!).',
             ],
           },
           verdict: 'Sempre teste o 1º Quick Assist na sala de treino: se o botão piscando trouxer o agente errado, basta inverter os slots 2 e 3 na tela de equipe.',
@@ -799,7 +799,7 @@ export const ZZZ_GUIDES: ZzzGuide[] = [
               'Em suportes com excelentes armas A-Rank R5 ([[Yuzuha|#/zzz/agentes/yuzuha]], [[Astra Yao|#/zzz/agentes/astrayao]]), M1 costuma render muito mais para a conta do que a arma!',
             ],
           },
-          verdict: 'Antes de puxar, abra os **Comparadores de W-Engine e Mindscape (M0–M6)** em [[#/avaliar|#/avaliar]] e veja o ganho percentual exato calculado sobre os **seus discos reais**.',
+          verdict: 'Antes de puxar, abra os **Comparadores de W-Engine e Mindscape (M0–M6)** na aba [[Avaliar|#/avaliar]] e veja o ganho percentual exato calculado sobre os **seus discos reais**.',
         },
       },
       {
@@ -841,7 +841,7 @@ export const ZZZ_GUIDES: ZzzGuide[] = [
   {
     slug: 'como-usar-o-otimizador',
     title: 'Como usar o otimizador e ler sua nota',
-    lead: 'Tour completo por #/avaliar, #/otimizar e #/discos: UID Enka vs JSON ZOOD, pesos da nota composta (45/25/20/10), tabela completa de PHAETHON a F, modelos de Energia/Stun/Disorder e potencial de peças.',
+    lead: 'Tour completo pelas abas Avaliar, Otimizar e Discos: UID Enka vs JSON ZOOD, pesos da nota composta (45/25/20/10), tabela completa de PHAETHON a F, modelos de Energia/Stun/Disorder e potencial de peças.',
     tag: 'Ferramentas',
     minutes: 10,
     highlights: [
@@ -859,7 +859,7 @@ export const ZZZ_GUIDES: ZzzGuide[] = [
         compare: {
           title: 'Qual método de importação usar?',
           left: {
-            label: 'UID na aba Avaliar (#/avaliar)',
+            label: 'UID na aba Avaliar',
             badge: 'Mais rápido · libera PHAETHON',
             points: [
               'Coloque até **6 agentes** na **Vitrine do Perfil Inter-Knot** dentro do jogo.',
@@ -868,7 +868,7 @@ export const ZZZ_GUIDES: ZzzGuide[] = [
             ],
           },
           right: {
-            label: 'Arquivo JSON na aba Discos (#/discos)',
+            label: 'Arquivo JSON na aba Discos',
             badge: 'Inventário inteiro · até 5.000 peças',
             points: [
               'Aceita o backup nativo do site e arquivos **ZOOD / ZOD** (scanners e Zenless Optimizer).',
@@ -876,13 +876,13 @@ export const ZZZ_GUIDES: ZzzGuide[] = [
               'Pode ser combinado com o UID sem perder seus agentes verificados.',
             ],
           },
-          verdict: 'Para **avaliar sua vitrine e gerar Cartão PNG**, basta o **UID**. Para **reorganizar a conta inteira no Otimizador e achar peças escondidas**, importe o **JSON** na aba [[#/discos|#/discos]].',
+          verdict: 'Para **avaliar sua vitrine e gerar Cartão PNG**, basta o **UID**. Para **reorganizar a conta inteira no Otimizador e achar peças escondidas**, importe o **JSON** na aba [[Discos|#/discos]].',
         },
       },
       {
         title: '2. Os 4 eixos da nota composta e todas as faixas (PHAETHON a F)',
         body: [
-          'A nota final na aba [[#/avaliar|#/avaliar]] equilibra quatro dimensões claras — e muda automaticamente o eixo principal quando o agente é **Suporte, Atordoamento ou Defesa**:',
+          'A nota final na aba [[Avaliar|#/avaliar]] equilibra quatro dimensões claras — e muda automaticamente o eixo principal quando o agente é **Suporte, Atordoamento ou Defesa**:',
         ],
         table: {
           head: ['Eixo', 'Peso', 'Como é calculado'],
@@ -925,14 +925,14 @@ export const ZZZ_GUIDES: ZzzGuide[] = [
         ],
       },
       {
-        title: '4. Otimizador exato (#/otimizar) e caça a upgrades (#/discos)',
+        title: '4. Otimizador exato e caça a upgrades no inventário de Discos',
         body: [
           'Siga este fluxo rápido para transformar discos soltos em ganho imediato de DPS:',
         ],
         steps: [
           {
             title: 'Otimize sempre em modo Time (não Solo)',
-            text: 'Em [[#/otimizar|#/otimizar]], o modo Time sincroniza os colegas reais do avaliador — evitando supervalorizar ATK% ao lado da [[Astra Yao|#/zzz/agentes/astrayao]] ou PEN Ratio ao lado da [[Nicole|#/zzz/agentes/nicole]].',
+            text: 'Na aba [[Otimizar|#/otimizar]], o modo Time sincroniza os colegas reais do avaliador — evitando supervalorizar ATK% ao lado da [[Astra Yao|#/zzz/agentes/astrayao]] ou PEN Ratio ao lado da [[Nicole|#/zzz/agentes/nicole]].',
           },
           {
             title: 'Proteja os discos dos agentes já prontos',
@@ -948,7 +948,7 @@ export const ZZZ_GUIDES: ZzzGuide[] = [
           },
           {
             title: 'Use Potencial Atual vs Teto e "Achar substituto" em Discos',
-            text: 'Em [[#/discos|#/discos]], ordene por **Teto** para descobrir peças +0/+3 que podem virar monstros ao upar, clique em qualquer disco para ver **quais outros agentes da conta** aproveitam melhor aquela peça e use as ações em lote para trancar ou marcar reciclagem.',
+            text: 'Na aba [[Discos|#/discos]], ordene por **Teto** para descobrir peças +0/+3 que podem virar monstros ao upar, clique em qualquer disco para ver **quais outros agentes da conta** aproveitam melhor aquela peça e use as ações em lote para trancar ou marcar reciclagem.',
           },
         ],
         qa: [
@@ -962,9 +962,9 @@ export const ZZZ_GUIDES: ZzzGuide[] = [
           },
         ],
         links: [
-          { label: 'Abrir Avaliar (#/avaliar)', to: '#/avaliar', note: 'Importe seu UID e veja a nota completa + comparadores' },
-          { label: 'Abrir Otimizar (#/otimizar)', to: '#/otimizar', note: 'Solver exato em Web Workers para seus 6 discos' },
-          { label: 'Abrir Inventário de Discos (#/discos)', to: '#/discos', note: 'Potencial por agente, importação JSON e limpeza em lote' },
+          { label: 'Abrir aba Avaliar', to: '#/avaliar', note: 'Importe seu UID e veja a nota completa + comparadores' },
+          { label: 'Abrir aba Otimizar', to: '#/otimizar', note: 'Solver exato em Web Workers para seus 6 discos' },
+          { label: 'Abrir Inventário de Discos', to: '#/discos', note: 'Potencial por agente, importação JSON e limpeza em lote' },
         ],
       },
     ],

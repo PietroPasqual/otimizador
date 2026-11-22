@@ -1413,18 +1413,16 @@ function OperatorPage({ o }: { o: EfOperator }) {
   )
 }
 
-function formatEfRich(text: string): ReactNode {
-  const tokens = parseRichTokens(text)
-  if (tokens.length === 1 && tokens[0].kind === 'text') return text
+function renderEfRichNodes(tokens: ReturnType<typeof parseRichTokens>): ReactNode {
   return tokens.map((tok, i) =>
     tok.kind === 'link' && tok.href ? (
       <a key={i} className="ef-ref" href={tok.href}>
         {tok.value}
       </a>
     ) : tok.kind === 'strong' ? (
-      <strong key={i}>{tok.value}</strong>
+      <strong key={i}>{tok.children ? renderEfRichNodes(tok.children) : tok.value}</strong>
     ) : tok.kind === 'em' ? (
-      <em key={i}>{tok.value}</em>
+      <em key={i}>{tok.children ? renderEfRichNodes(tok.children) : tok.value}</em>
     ) : tok.kind === 'code' ? (
       <code key={i} className="ef-code">
         {tok.value}
@@ -1433,6 +1431,12 @@ function formatEfRich(text: string): ReactNode {
       tok.value
     ),
   )
+}
+
+function formatEfRich(text: string): ReactNode {
+  const tokens = parseRichTokens(text)
+  if (tokens.length === 1 && tokens[0].kind === 'text') return text
+  return renderEfRichNodes(tokens)
 }
 
 const EF_CALLOUT_LABELS: Record<GuideCallout['kind'], string> = {

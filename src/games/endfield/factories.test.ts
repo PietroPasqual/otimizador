@@ -1,7 +1,7 @@
 import fs from 'node:fs'
 import path from 'node:path'
 import { describe, expect, it } from 'vitest'
-import { parseRichTokens } from '../../hub/text'
+import { parseRichTokens, walkRichTokens } from '../../hub/text'
 import {
   compareFactoryVersions,
   ENDGAME_MASTER,
@@ -20,15 +20,16 @@ function assertRichValid(text: string, label: string) {
   expect((text.match(/`/g) ?? []).length % 2, `${label} \` desbalanceado`).toBe(0)
   const stripped = text.replace(/\[\[[^\]|]+\|#\/[^\]\s]+\]\]/g, '')
   expect(stripped.includes('[[') || stripped.includes(']]'), `${label} [[...]] malformado: ${text}`).toBe(false)
-  for (const tok of parseRichTokens(text)) {
-    if (tok.kind !== 'code') {
-      expect(tok.value.includes('`'), `${label} backtick literal em token ${tok.kind}: ${tok.value}`).toBe(false)
-    }
+  walkRichTokens(parseRichTokens(text), (tok) => {
     if (tok.kind === 'link') {
+      expect(tok.value.startsWith('#/'), `${label} rótulo cru de rota em link: ${tok.value}`).toBe(false)
       const m = tok.href?.match(/^#\/endfield\/operadores\/([^/]+)$/)
       if (m) expect(OPERATOR_BY_SLUG[m[1]], `${label} -> ${tok.href}`).toBeDefined()
+    } else if (!tok.children && tok.kind !== 'code') {
+      expect(tok.value.includes('`'), `${label} backtick literal em token ${tok.kind}: ${tok.value}`).toBe(false)
+      expect(tok.value.includes('**') || tok.value.includes('[[') || tok.value.includes(']]'), `${label} marcação vazada em ${tok.kind}: ${tok.value}`).toBe(false)
     }
-  }
+  })
 }
 
 describe('planejador de fábricas AIC de Endfield (v1.0 a v1.6)', () => {
