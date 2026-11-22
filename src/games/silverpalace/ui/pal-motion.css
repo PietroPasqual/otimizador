@@ -348,3 +348,166 @@
     transition-duration: 0.01ms !important;
   }
 }
+
+/* ------------------------------------------------------------------ abertura (como o "NOW LOADING" oficial) */
+
+.pal-boot {
+  position: fixed;
+  z-index: 1000;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  cursor: pointer;
+  background: radial-gradient(ellipse 60% 50% at 50% 50%, #0a0b1c, #000 70%);
+  animation: pal-boot-out 0.8s var(--mo-ease-io) 1.5s forwards;
+}
+
+/* a noite se abre: o negro some num círculo que cresce a partir do centro */
+@keyframes pal-boot-out {
+  from {
+    mask-image: radial-gradient(circle at 50% 50%, transparent 0, #000 0);
+  }
+  to {
+    mask-image: radial-gradient(circle at 50% 50%, transparent 75vmax, #000 75vmax);
+    visibility: hidden;
+  }
+}
+
+.pal-boot-in {
+  display: grid;
+  justify-items: center;
+  gap: 6px;
+  animation: pal-boot-in 0.9s var(--mo-ease) backwards;
+}
+
+@keyframes pal-boot-in {
+  from {
+    opacity: 0;
+    filter: blur(6px);
+  }
+}
+
+.pal-boot-crest {
+  width: 86px;
+  height: 80px;
+  margin-bottom: 10px;
+  background: url('/silverpalace/ui/crest.webp') center / contain no-repeat;
+  filter: drop-shadow(0 0 14px rgb(120 140 255 / 0.55));
+  animation: pal-breathe 1.6s ease-in-out infinite alternate;
+}
+
+@keyframes pal-breathe {
+  to {
+    filter: drop-shadow(0 0 26px rgb(120 140 255 / 0.9));
+    transform: translateY(-3px);
+  }
+}
+
+/* "NOW LOADING": a luz azul corre pelas letras prateadas, como no site oficial */
+.pal-boot b {
+  font: 500 clamp(26px, 6vw, 38px) / 1 var(--pal-serif);
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: transparent;
+  background: linear-gradient(90deg, #c9cde8 0 40%, #4d63ff 50%, #c9cde8 60% 100%) 0 0 / 250% 100%;
+  -webkit-background-clip: text;
+  background-clip: text;
+  animation: pal-sheen 1.4s linear infinite;
+}
+
+@keyframes pal-sheen {
+  from {
+    background-position: 100% 0;
+  }
+  to {
+    background-position: 0 0;
+  }
+}
+
+.pal-boot small {
+  font: 500 10px/1 var(--pal-serif);
+  letter-spacing: 0.75em;
+  margin-right: -0.75em;
+  text-transform: uppercase;
+  color: #6f76a8;
+}
+
+.pal-boot-line {
+  width: 180px;
+  height: 1px;
+  margin-top: 14px;
+  background: linear-gradient(90deg, transparent, var(--pal-gilt), transparent);
+  transform-origin: center;
+  animation: pal-filet 1.3s var(--mo-ease) backwards;
+}
+
+/* ------------------------------------------------------------------ partículas de prata na abertura */
+
+.pal-hero {
+  position: relative;
+}
+
+.pal-motes {
+  position: absolute;
+  z-index: 0;
+  inset: 0 -10%;
+  overflow: hidden;
+  pointer-events: none;
+}
+
+.pal-motes i {
+  position: absolute;
+  width: var(--s);
+  height: var(--s);
+  border-radius: 50%;
+  background: radial-gradient(circle, #fff, rgb(200 210 255 / 0.4) 60%, transparent 70%);
+  opacity: 0;
+  animation: pal-float var(--d) ease-in-out infinite;
+}
+
+/* algumas são brilhos em cruz, como o ✦ que pisca na arte */
+.pal-motes i.is-glint {
+  width: calc(var(--s) * 4);
+  height: calc(var(--s) * 4);
+  border-radius: 0;
+  background:
+    linear-gradient(transparent 46%, #fff 46% 54%, transparent 54%),
+    linear-gradient(90deg, transparent 46%, #fff 46% 54%, transparent 54%);
+  clip-path: polygon(50% 0, 56% 44%, 100% 50%, 56% 56%, 50% 100%, 44% 56%, 0 50%, 44% 44%);
+  filter: drop-shadow(0 0 4px #b9c4ff);
+  animation-name: pal-glint;
+}
+
+@keyframes pal-float {
+  0% {
+    opacity: 0;
+    transform: translate(0, 30px);
+  }
+  30%,
+  70% {
+    opacity: 0.85;
+  }
+  100% {
+    opacity: 0;
+    transform: translate(16px, -70px);
+  }
+}
+
+@keyframes pal-glint {
+  0%,
+  100% {
+    opacity: 0;
+    transform: scale(0.2) rotate(0);
+  }
+  50% {
+    opacity: 1;
+    transform: scale(1) rotate(45deg);
+  }
+}
+
+@media (prefers-reduced-motion: reduce), print {
+  .pal-boot,
+  .pal-motes {
+    display: none;
+  }
+}

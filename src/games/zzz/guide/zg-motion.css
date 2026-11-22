@@ -320,3 +320,180 @@
     transition-duration: 0.01ms !important;
   }
 }
+
+/* ------------------------------------------------------------------ abertura (como a do site oficial) */
+
+@property --zg-p {
+  syntax: '<integer>';
+  inherits: false;
+  initial-value: 0;
+}
+
+.zg-boot {
+  position: fixed;
+  z-index: 1000;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  cursor: pointer;
+  background:
+    radial-gradient(circle, rgb(80 110 255 / 0.08) 1.2px, transparent 1.6px) 0 0 / 12px 12px,
+    radial-gradient(ellipse 80% 60% at 50% 45%, #0f1a3d, #05070f 75%);
+  animation: zg-boot-off 0.55s var(--mo-ease-io) 1.45s forwards;
+}
+
+/* a tela "liga" ao contrário: encolhe numa linha clara e some, como uma TV de tubo */
+@keyframes zg-boot-off {
+  0% {
+    transform: none;
+    filter: none;
+  }
+  55% {
+    transform: scaleY(0.006);
+    filter: brightness(3);
+  }
+  100% {
+    transform: scale(0, 0.006);
+    filter: brightness(3);
+    visibility: hidden;
+  }
+}
+
+.zg-boot-in {
+  position: relative;
+  display: grid;
+  justify-items: center;
+  width: min(820px, 88vw);
+}
+
+/* a palavra gigante, azul-escura no fundo */
+.zg-boot-word {
+  font: 900 italic clamp(88px, 22vw, 260px) / 0.82 var(--display);
+  letter-spacing: -0.01em;
+  text-transform: uppercase;
+  color: #10205c;
+  -webkit-text-stroke: 2px #1c3590;
+  animation: zg-boot-word 0.6s var(--mo-ease) backwards;
+}
+
+@keyframes zg-boot-word {
+  from {
+    opacity: 0;
+    transform: scale(1.25) skewX(-8deg);
+  }
+}
+
+/* o Bangboo oficial correndo, por cima da palavra */
+.zg-boot-bangboo {
+  position: absolute;
+  top: 22%;
+  width: min(260px, 52vw);
+  aspect-ratio: 318 / 90;
+  background: url('/zzz/site/loading.webp') 0 0 / 100% 3000% no-repeat;
+  filter: invert(1) drop-shadow(0 0 8px rgb(212 255 42 / 0.5));
+  animation: tv-bangboo 1.2s steps(30, jump-none) infinite;
+}
+
+.zg-boot-bar {
+  position: relative;
+  width: 100%;
+  height: 14px;
+  margin-top: 26px;
+  border: 2px solid #111;
+  border-radius: 999px;
+  background: #2b2b2b;
+  box-shadow: 0 0 0 2px #3a3a3a;
+}
+
+.zg-boot-bar i {
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  background: repeating-linear-gradient(45deg, var(--label) 0 10px, #9fcc12 10px 20px);
+  transform-origin: left;
+  animation: zg-boot-fill 1.25s cubic-bezier(0.55, 0, 0.3, 1) backwards;
+}
+
+/* o raio que corre na ponta da barra */
+.zg-boot-bolt {
+  position: absolute;
+  top: 50%;
+  left: 100%;
+  width: 34px;
+  height: 46px;
+  margin: -23px 0 0 -17px;
+  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 34 46'%3E%3Cpath d='M20 1 4 26h11l-4 19 19-28H18z' fill='%23d4ff2a' stroke='%23111' stroke-width='2.5' stroke-linejoin='round'/%3E%3C/svg%3E") center / contain no-repeat;
+  filter: drop-shadow(0 0 8px rgb(212 255 42 / 0.8));
+  animation: zg-boot-bolt 1.25s cubic-bezier(0.55, 0, 0.3, 1) backwards;
+}
+
+@keyframes zg-boot-fill {
+  from {
+    transform: scaleX(0);
+  }
+}
+
+@keyframes zg-boot-bolt {
+  from {
+    left: 0;
+    rotate: -20deg;
+  }
+}
+
+.zg-boot-pct {
+  --zg-p: 100;
+  justify-self: end;
+  margin-top: 8px;
+  counter-reset: zg-p var(--zg-p);
+  font: 900 italic 22px/1 var(--display);
+  color: var(--label);
+  animation: zg-boot-pct 1.25s cubic-bezier(0.55, 0, 0.3, 1) backwards;
+}
+
+.zg-boot-pct::after {
+  content: counter(zg-p) '%';
+}
+
+@keyframes zg-boot-pct {
+  from {
+    --zg-p: 0;
+  }
+}
+
+/* ------------------------------------------------------------------ troca de página: corte de canal */
+
+/* em vez do fade comum, a página entra como um canal sintonizando: fatias deslocadas e um clarão */
+.zg .hub-page {
+  animation: zg-channel 0.42s steps(1, end) backwards;
+}
+
+@keyframes zg-channel {
+  0% {
+    opacity: 0;
+  }
+  15% {
+    opacity: 1;
+    filter: brightness(1.8) saturate(0.2);
+    clip-path: inset(10% 0 62% 0);
+    transform: translateX(-14px);
+  }
+  35% {
+    filter: brightness(1.4);
+    clip-path: inset(48% 0 18% 0);
+    transform: translateX(10px);
+  }
+  55% {
+    filter: none;
+    clip-path: inset(0 0 0 0);
+    transform: translateX(-4px);
+  }
+  75% {
+    transform: none;
+  }
+}
+
+@media (prefers-reduced-motion: reduce), print {
+  .zg-boot {
+    display: none;
+  }
+}

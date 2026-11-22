@@ -3,7 +3,7 @@ import { SILVER_PALACE_LAUNCH } from '../../../hub/games'
 import { openGlobalSearch } from '../../../hub/GlobalSearch'
 import { countdown, daysUntil, longDate } from '../../../hub/launch'
 import { href } from '../../../hub/route'
-import { useReveal, useTuckHeader } from '../../../hub/motion'
+import { useBoot, useReveal, useTuckHeader } from '../../../hub/motion'
 import { GameSwitcher } from '../../../hub/GameSwitcher'
 import { focusMainContent, normSearch, parseRichTokens, scrollToTop, takePrefillSearch } from '../../../hub/text'
 import { CHARACTER_BY_SLUG, CHARACTERS, type GearPick, type SpCharacter } from '../characters'
@@ -94,9 +94,11 @@ export default function SilverPalaceSection({ path }: { path: string[] }) {
   const topRef = useRef<HTMLElement>(null)
   useReveal(mainRef, pathKey, { skip: '.pal-hero, .pal-hero *, .pal-pagehead, .pal-pagehead *, .pal-dossier, .pal-dossier *' })
   useTuckHeader(topRef, '.pal-mnav')
+  const [boot, skipBoot] = useBoot('pal:boot', 2300)
 
   return (
     <div className="pal">
+      {boot && <PalaceBoot onSkip={skipBoot} />}
       <span className="hub-progress" aria-hidden />
       <span key={pathKey} className="hub-wipe" aria-hidden />
       <a
@@ -177,6 +179,47 @@ export default function SilverPalaceSection({ path }: { path: string[] }) {
 }
 
 /* ------------------------------------------------------------------ peças comuns */
+
+/**
+ * Abertura na primeira visita da sessão, como o "NOW LOADING" do site oficial: fundo negro, o brasão dos corvos
+ * respirando, o texto que passa de prata a azul e "SILVER PALACE" espaçado embaixo. Depois a noite se abre. Clicar pula.
+ */
+function PalaceBoot({ onSkip }: { onSkip: () => void }) {
+  return (
+    <div className="pal-boot" aria-hidden onClick={onSkip}>
+      <div className="pal-boot-in">
+        <span className="pal-boot-crest" />
+        <b>Now Loading</b>
+        <small>Silver Palace</small>
+        <span className="pal-boot-line" />
+      </div>
+    </div>
+  )
+}
+
+/** Partículas de prata que flutuam devagar, como as gotas e brilhos da arte do site oficial. Decorativas. */
+const MOTES = Array.from({ length: 18 }, (_, i) => ({
+  x: (i * 53 + 11) % 100,
+  y: (i * 37 + 23) % 100,
+  s: 2 + ((i * 7) % 4),
+  d: 7 + ((i * 5) % 9),
+  delay: -((i * 1.3) % 9),
+  glint: i % 6 === 0,
+}))
+
+function Motes() {
+  return (
+    <span className="pal-motes" aria-hidden>
+      {MOTES.map((m, i) => (
+        <i
+          key={i}
+          className={m.glint ? 'is-glint' : undefined}
+          style={{ left: `${m.x}%`, top: `${m.y}%`, '--s': `${m.s}px`, '--d': `${m.d}s`, animationDelay: `${m.delay}s` } as CSSProperties}
+        />
+      ))}
+    </span>
+  )
+}
 
 /** Avatar redondo com o anel na cor do atributo; sem imagem, ficam as iniciais. */
 function Avatar({ c, size = 56 }: { c: SpCharacter; size?: number }) {
@@ -335,6 +378,7 @@ function Overview() {
   return (
     <>
       <section className="pal-hero" aria-labelledby="pal-hero-title">
+        <Motes />
         <div className="pal-hero-art" aria-hidden>
           <img src={artOf('munin')} alt="" decoding="async" fetchPriority="high" />
         </div>
