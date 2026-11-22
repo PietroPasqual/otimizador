@@ -444,12 +444,100 @@
   animation: gi-sheen 0.9s var(--mo-ease);
 }
 
+/* ---------- fidelidade ao site oficial (genshin.hoyoverse.com) e UI do jogo (Menu da Paimon / Desejo) */
+.gi .gi-stage-info,
+.gi .gi-profile-panel {
+  border-color: rgb(235 208 141 / 0.36);
+  box-shadow:
+    inset 0 0 0 1px rgb(235 208 141 / 0.12),
+    0 24px 54px -26px rgb(4 8 18 / 0.92);
+}
+
+.gi .gi-btn.primary {
+  position: relative;
+  border: 1px solid #f7e9c6;
+  background: linear-gradient(180deg, #f3e5c2 0%, #dfc07b 100%);
+  color: #241d12;
+  box-shadow:
+    inset 0 1px 0 rgb(255 255 255 / 0.72),
+    inset 0 0 0 2px rgb(36 29 18 / 0.14),
+    0 10px 26px -14px rgb(235 208 141 / 0.65);
+  transition: transform 0.22s var(--mo-ease), box-shadow 0.24s var(--mo-ease), filter 0.22s ease;
+}
+
+.gi .gi-btn.primary:hover {
+  filter: brightness(1.04);
+  box-shadow:
+    inset 0 1px 0 rgb(255 255 255 / 0.85),
+    inset 0 0 0 2px rgb(36 29 18 / 0.18),
+    0 14px 32px -12px rgb(235 208 141 / 0.85);
+  transform: translateY(-1.5px);
+}
+
+.gi .gi-btn.ghost {
+  border: 1px solid rgb(235 208 141 / 0.42);
+  box-shadow: inset 0 0 0 1px rgb(235 208 141 / 0.1);
+  transition: border-color 0.22s ease, background-color 0.22s ease, transform 0.22s var(--mo-ease);
+}
+
+.gi .gi-btn.ghost:hover {
+  border-color: #f3e5c2;
+  background: rgb(235 208 141 / 0.13);
+  transform: translateY(-1.5px);
+}
+
+.gi .gi-filters {
+  border-color: #d6c39c;
+  background: linear-gradient(180deg, #fcf9f1, #f5eee0);
+  box-shadow:
+    inset 0 0 0 1px rgb(255 255 255 / 0.75),
+    0 14px 34px -26px rgb(42 32 14 / 0.32);
+}
+
+.gi .gi-pills button,
+.gi .gi-weapon-filter button,
+.gi .gi-preset-btn,
+.gi .gi-clear {
+  border-color: #d5c29b;
+  background: #fbf7ee;
+  color: #3c3428;
+  transition: background-color 0.18s ease, border-color 0.18s ease, color 0.18s ease, transform 0.18s var(--mo-ease), box-shadow 0.2s ease;
+}
+
+.gi .gi-pills button:hover,
+.gi .gi-weapon-filter button:hover,
+.gi .gi-preset-btn:hover,
+.gi .gi-clear:hover {
+  border-color: #b88b3b;
+  background: #f3ead6;
+  color: #1c2233;
+}
+
+.gi .gi-pills button[aria-pressed='true'],
+.gi .gi-weapon-filter button[aria-pressed='true'] {
+  border-color: #252e45;
+  background: linear-gradient(180deg, #2b3652, #1b2338);
+  color: #f4e4bd;
+  box-shadow:
+    inset 0 0 0 1px rgb(235 208 141 / 0.42),
+    0 6px 16px -10px rgb(25 33 54 / 0.65);
+}
+
+.gi .gi-select {
+  border-color: #d5c29b;
+  background-color: #fbf7ee;
+  color: #241d12;
+  font-weight: 600;
+}
+
 /* ---------- acessibilidade e dispositivos sem hover */
 @media (hover: none) {
   .gi-stage-portrait,
   .gi-profile-portrait,
   .gi-stage-watermark,
-  .gi-profile-watermark {
+  .gi-profile-watermark,
+  .gi .gi-btn.primary:hover,
+  .gi .gi-btn.ghost:hover {
     transform: none !important;
   }
 }

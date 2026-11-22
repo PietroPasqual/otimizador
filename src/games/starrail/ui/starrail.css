@@ -72,10 +72,11 @@ body[data-game='star-rail']::after {
   position: sticky;
   top: 0;
   z-index: 40;
-  background: rgb(8 12 24 / 0.92);
+  background: rgb(7 11 22 / 0.96);
   backdrop-filter: blur(16px);
-  border-bottom: 1px solid rgb(56 220 255 / 0.26);
-  box-shadow: 0 12px 30px -14px rgb(0 0 0 / 0.88);
+  -webkit-backdrop-filter: blur(16px);
+  border-bottom: 1px solid rgb(56 220 255 / 0.28);
+  box-shadow: 0 12px 30px -14px rgb(0 0 0 / 0.92);
 }
 
 .hsr-top-in {
@@ -2971,12 +2972,13 @@ body[data-game='star-rail']::after {
 
   .hsr-stage-art,
   .hsr-terminal-art {
-    min-height: 300px;
+    order: -1;
+    min-height: 240px;
   }
 
   .hsr-stage-portrait,
   .hsr-dossier-portrait {
-    max-height: 330px;
+    max-height: 290px;
   }
 
   .hsr-ops-grid {
@@ -2998,9 +3000,13 @@ body[data-game='star-rail']::after {
     display: flex;
     align-items: center;
     gap: 6px;
-    padding: 0 14px 10px;
+    padding: 4px 14px 10px;
     overflow-x: auto;
     scrollbar-width: none;
+  }
+
+  .hsr-top.is-tucked .hsr-mnav {
+    padding-top: 8px;
   }
 
   .hsr-mnav::-webkit-scrollbar {
@@ -3049,20 +3055,27 @@ body[data-game='star-rail']::after {
 
   .hsr-stage,
   .hsr-terminal {
-    padding: 18px 14px 24px;
+    padding: 16px 14px 24px;
   }
 
   .hsr-ticket-head {
-    flex-direction: column;
-    align-items: flex-start;
+    flex-direction: row;
+    align-items: center;
+    justify-content: space-between;
   }
 
   .hsr-ticket-serial {
-    text-align: left;
+    text-align: right;
   }
 
   .hsr-ticket-stats {
-    grid-template-columns: 1fr;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 8px;
+  }
+
+  .hsr-ticket-cta .hsr-btn {
+    flex: 1 1 auto;
+    justify-content: center;
   }
 
   .hsr-stage-telemetry {

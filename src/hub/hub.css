@@ -5152,11 +5152,18 @@ body[data-game='genshin'] .gsearch-dialog {
   border-radius: 18px;
   background: #fdfaf3;
   color: #27211a;
-  box-shadow: 0 28px 80px rgb(25 33 54 / 0.45);
+  box-shadow: 0 28px 80px rgb(25 33 54 / 0.48), inset 0 0 0 1px rgb(235 208 141 / 0.45);
+}
+
+body[data-game='genshin'] .gsearch-panel::before {
+  content: '';
+  display: block;
+  height: 3px;
+  background: linear-gradient(90deg, #69e0ff, #d3bc8e 30%, #f4dd9e 50%, #d3bc8e 70%, #69e0ff);
 }
 
 body[data-game='genshin'] .gsearch-dialog::backdrop {
-  background: rgb(25 33 54 / 0.56);
+  background: rgb(16 22 38 / 0.62);
 }
 
 body[data-game='genshin'] .gsearch-head,

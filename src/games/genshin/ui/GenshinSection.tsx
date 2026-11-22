@@ -47,9 +47,12 @@ const uiAssetOf = (name: string) => `${BASE}genshin/ui/${name}.webp`
 
 /** Ponto focal fino para os retratos 3:4 nos cartões e para a splash inteira no dossiê. */
 const GI_CARD_POS: Record<string, string> = {
-  arlecchino: '50% 10%',
-  bennett: '52% 10%',
-  kazuha: '48% 10%',
+  arlecchino: '50% 6%',
+  bennett: '52% 8%',
+  furina: '50% 4%',
+  kazuha: '48% 8%',
+  mavuika: '50% 4%',
+  nahida: '50% 6%',
   raiden: '48% 8%',
 }
 
@@ -521,11 +524,21 @@ function Overview() {
  */
 function CharacterStage({ spot, onPick }: { spot: GiCharacter; onPick: (slug: string) => void }) {
   const stageRef = useRef<HTMLElement>(null)
+  const nationsRef = useRef<HTMLUListElement>(null)
   usePointerTilt(stageRef)
   const nation = NATIONS.find((n) => n.id === spot.region) ?? NATIONS[0]
   const members = CHARS_BY_NATION[spot.region]
   const idx = STAGE_ORDER.indexOf(spot)
   const step = (d: number) => onPick(STAGE_ORDER[(idx + d + STAGE_ORDER.length) % STAGE_ORDER.length].slug)
+
+  useEffect(() => {
+    const list = nationsRef.current
+    if (!list || list.scrollWidth <= list.clientWidth) return
+    const active = list.querySelector<HTMLElement>('button[aria-pressed="true"]')
+    if (!active) return
+    const target = active.offsetLeft - (list.clientWidth - active.offsetWidth) / 2
+    list.scrollTo({ left: Math.max(0, target), behavior: 'smooth' })
+  }, [spot.region])
 
   return (
     <section
@@ -545,7 +558,7 @@ function CharacterStage({ spot, onPick }: { spot: GiCharacter; onPick: (slug: st
       <div className="gi-stage-grid">
         <nav className="gi-nations" aria-label="Nações de Teyvat">
           <p className="gi-nations-title">Nações</p>
-          <ul>
+          <ul ref={nationsRef}>
             {NATIONS.map((n) => (
               <li key={n.id}>
                 <button
@@ -1751,7 +1764,8 @@ function TeamPlanner() {
                 <option value="">Escolher personagem…</option>
                 {ORDERED_CHARACTERS.map((c) => (
                   <option key={c.slug} value={c.slug}>
-                    {c.name} ({c.rarity}★ · {c.element} · {ROLES[c.role].short}){chosenSet.has(c.slug) && c.slug !== slug ? ' · trocar' : ''}
+                    {c.name} · {c.rarity}★ {c.element}
+                    {chosenSet.has(c.slug) && c.slug !== slug ? ' (trocar)' : ''}
                   </option>
                 ))}
               </select>
