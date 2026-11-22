@@ -1,17 +1,19 @@
 /* ==========================================================================
-   Genshin Impact — "Códice de Teyvat / Astrolábio de Celestia"
-   Pergaminho cálido de alabastro (#f5efe2), marinho estelar de Celestia (#192136),
-   filigranas em ouro solar (#c59642 / #ebd08d), estrelas Primogem e cores das 7 Visões.
+   Genshin Impact — "Crônicas de Teyvat / Palco de Celestia"
+   Inspirado em genshin.hoyoverse.com: palco panorâmico de Celestia em largura
+   total, lista de Nações à esquerda, carrossel em losango, Atlas das Sete Nações
+   em sanfona, Roda das Sete Visões, cartas verticais de Desejo (3:4) e ficha
+   no estilo do menu de personagem do jogo com mapa estelar de Constelações.
    ========================================================================== */
 
 .gi {
   --gi-bg: #f5efe2;
   --gi-paper: #fdfaf3;
   --gi-paper-2: #efe6d4;
-  --gi-navy: #192136;
-  --gi-navy-2: #24304d;
+  --gi-navy: #161d31;
+  --gi-navy-2: #222e4c;
   --gi-ink: #27211a;
-  --gi-ink-2: #574c3e;
+  --gi-ink-2: #55493a;
   --gi-ink-3: #7d6f5d;
   --gi-line: #dfd2b9;
   --gi-line-2: #cbb793;
@@ -62,21 +64,23 @@ body[data-game='genshin']::after {
   outline-offset: 2px;
 }
 
-/* ---------- barra superior estelar de Celestia */
+/* ---------- barra superior flutuante de Celestia (genshin.hoyoverse.com) */
 .gi-top {
   position: sticky;
   top: 0;
   z-index: 40;
-  background: linear-gradient(180deg, #1b233a 0%, #151c2f 100%);
-  border-bottom: 1px solid rgb(235 208 141 / 0.3);
-  box-shadow: 0 8px 28px -12px rgb(15 20 38 / 0.55);
+  background: rgb(14 18 30 / 0.88);
+  backdrop-filter: blur(18px);
+  -webkit-backdrop-filter: blur(18px);
+  border-bottom: 1px solid rgb(235 208 141 / 0.26);
+  box-shadow: 0 10px 30px -14px rgb(8 12 24 / 0.72);
   color: #f6f1e4;
 }
 
 .gi-top-in {
-  max-width: var(--gi-w);
+  max-width: 1320px;
   margin: 0 auto;
-  padding: 12px 20px;
+  padding: 11px 22px;
   display: flex;
   align-items: center;
   justify-content: space-between;
@@ -92,12 +96,41 @@ body[data-game='genshin']::after {
   flex: none;
 }
 
-.gi-primogem {
-  width: 26px;
-  height: 26px;
-  color: var(--gi-gold-bright);
+.gi-brand-emblem {
+  width: 34px;
+  height: 24px;
+  object-fit: contain;
   flex: none;
-  filter: drop-shadow(0 0 8px rgb(235 208 141 / 0.45));
+  filter: drop-shadow(0 0 8px rgb(235 208 141 / 0.58));
+}
+
+.gi-primogem {
+  width: 22px;
+  height: 22px;
+  object-fit: contain;
+  display: block;
+  flex: none;
+  filter: drop-shadow(0 0 8px rgb(105 224 255 / 0.4));
+}
+
+.gi-sigil {
+  object-fit: contain;
+  display: block;
+  flex: none;
+}
+
+.gi-wtype-ico {
+  object-fit: contain;
+  display: inline-block;
+  flex: none;
+  filter: brightness(0.24) sepia(0.35);
+}
+
+.gi-stage .gi-wtype-ico,
+.gi-profile .gi-wtype-ico,
+.gi-wish-wt .gi-wtype-ico,
+.gi-weapon-filter button[aria-pressed='true'] .gi-wtype-ico {
+  filter: brightness(1.18);
 }
 
 .gi-brand-text {
@@ -117,7 +150,7 @@ body[data-game='genshin']::after {
   letter-spacing: 0.14em;
   text-transform: uppercase;
   color: var(--gi-gold-bright);
-  opacity: 0.9;
+  opacity: 0.92;
 }
 
 .gi-nav {
@@ -128,24 +161,39 @@ body[data-game='genshin']::after {
 
 .gi-nav a {
   position: relative;
-  padding: 7px 13px;
+  padding: 8px 14px;
   border-radius: 999px;
-  color: #d4dbe8;
+  color: #cfd7e8;
   font-size: 13.5px;
   font-weight: 600;
   text-decoration: none;
+  transition: color 0.22s ease, background-color 0.22s ease, text-shadow 0.22s ease;
 }
 
 .gi-nav a:hover {
   color: #fff;
-  background: rgb(255 255 255 / 0.07);
+  text-shadow: 0 0 12px rgb(105 224 255 / 0.65);
+  background: rgb(105 224 255 / 0.08);
 }
 
 .gi-nav a[aria-current='page'] {
-  background: linear-gradient(135deg, #ebd08d, #d1a24e);
-  color: #192136;
+  color: #ffffff;
   font-weight: 700;
-  box-shadow: 0 4px 16px -6px rgb(235 208 141 / 0.65);
+  background: rgb(105 224 255 / 0.13);
+  text-shadow: 0 0 12px rgb(105 224 255 / 0.8);
+  box-shadow: inset 0 0 0 1px rgb(105 224 255 / 0.34);
+}
+
+.gi-nav a[aria-current='page']::before {
+  content: '';
+  position: absolute;
+  left: 16px;
+  right: 16px;
+  top: -11px;
+  height: 3px;
+  border-radius: 0 0 4px 4px;
+  background: linear-gradient(90deg, #69e0ff, #ebd08d, #69e0ff);
+  box-shadow: 0 2px 12px #69e0ff;
 }
 
 .gi-top-actions {
@@ -173,209 +221,653 @@ body[data-game='genshin']::after {
 .gi-search-btn kbd {
   padding: 1px 5px;
   border-radius: 4px;
-  border: 1px solid rgb(235 208 141 / 0.3);
-  background: rgb(15 20 35 / 0.65);
-  color: var(--gi-gold-bright);
+  border: 1px solid rgb(105 224 255 / 0.32);
+  background: rgb(15 20 35 / 0.72);
+  color: #69e0ff;
   font-size: 10.5px;
 }
 
 .gi-search-btn:hover,
 .gi-switch:hover {
-  border-color: var(--gi-gold-bright);
-  background: rgb(235 208 141 / 0.14);
+  border-color: #69e0ff;
+  background: rgb(105 224 255 / 0.14);
 }
 
 .gi-mnav {
   display: none;
 }
 
-/* ---------- área principal */
+/* ---------- área principal (suporta faixas full-bleed sem overflow horizontal) */
 .gi-main {
   flex: 1;
   width: 100%;
+  padding: 0 0 72px;
+}
+
+.gi-main .hub-page > :not(.gi-bleed):not(.gi-char) {
   max-width: var(--gi-w);
-  margin: 0 auto;
-  padding: 28px 20px 64px;
+  margin-inline: auto;
+  padding-inline: 20px;
 }
 
-/* ---------- cabeçalho heroico (firmamento estelar + astrolábio + Furina) */
-.gi-hero {
-  position: relative;
-  isolation: isolate;
-  overflow: hidden;
-  display: grid;
-  grid-template-columns: minmax(0, 1.18fr) minmax(260px, 0.82fr);
-  gap: 24px;
+.gi-char > :not(.gi-bleed) {
+  max-width: var(--gi-w);
+  margin-inline: auto;
+  padding-inline: 20px;
+}
+
+/* ---------- filete dourado oficial de Celestia (wing-l · emblem · wing-r) */
+.gi-crest {
+  display: inline-flex;
   align-items: center;
-  padding: 36px 38px;
-  border-radius: 22px;
-  border: 1px solid rgb(235 208 141 / 0.45);
-  background:
-    radial-gradient(640px 420px at 85% 22%, rgb(56 182 255 / 0.24), transparent 68%),
-    radial-gradient(560px 360px at 14% 92%, rgb(235 208 141 / 0.16), transparent 66%),
-    linear-gradient(135deg, #161e34 0%, #202b49 52%, #172038 100%);
-  box-shadow:
-    0 24px 54px -26px rgb(20 26 46 / 0.65),
-    inset 0 0 0 1px rgb(255 255 255 / 0.08);
-  color: #f7f2e5;
+  justify-content: center;
+  gap: 10px;
+  width: min(100%, 420px);
 }
 
-.gi-hero::before {
+.gi-crest-line {
+  flex: 1;
+  height: 1px;
+  background: linear-gradient(90deg, transparent, rgb(235 208 141 / 0.75));
+}
+
+.gi-crest-line.is-r {
+  background: linear-gradient(90deg, rgb(235 208 141 / 0.75), transparent);
+}
+
+.gi-crest img {
+  object-fit: contain;
+  flex: none;
+  filter: drop-shadow(0 0 8px rgb(235 208 141 / 0.45));
+}
+
+.gi-crest.is-head img {
+  filter: brightness(0.45) sepia(0.85) hue-rotate(8deg) saturate(1.8);
+}
+
+.gi-crest.is-head .gi-crest-line {
+  background: linear-gradient(90deg, transparent, var(--gi-gold));
+}
+
+.gi-crest.is-head .gi-crest-line.is-r {
+  background: linear-gradient(90deg, var(--gi-gold), transparent);
+}
+
+/* ---------- botões */
+.gi-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 11px 20px;
+  border-radius: 999px;
+  border: 1px solid rgb(235 208 141 / 0.45);
+  background: rgb(255 255 255 / 0.08);
+  color: #fffaf0;
+  font-size: 13.5px;
+  font-weight: 700;
+  text-decoration: none;
+  transition: transform 0.2s ease, background-color 0.2s ease, border-color 0.2s ease, box-shadow 0.2s ease;
+}
+
+.gi-btn:hover {
+  transform: translateY(-1px);
+  border-color: var(--gi-gold-bright);
+  background: rgb(235 208 141 / 0.16);
+}
+
+.gi-btn.primary {
+  background: linear-gradient(135deg, #f0d797, #c69641);
+  color: #1a150e;
+  border-color: transparent;
+  box-shadow: 0 10px 26px -12px rgb(235 208 141 / 0.85);
+}
+
+.gi-btn.primary:hover {
+  background: linear-gradient(135deg, #f8e4ad, #d8a74c);
+}
+
+.gi-btn.ghost {
+  background: rgb(14 20 38 / 0.56);
+  backdrop-filter: blur(8px);
+}
+
+/* ==========================================================================
+   PALCO PANORÂMICO DE CELESTIA (Início — inspirado em genshin.hoyoverse.com)
+   ========================================================================== */
+.gi-stage {
+  position: relative;
+  overflow: hidden;
+  padding: 28px 24px 30px;
+  color: #f7f3e8;
+  background:
+    radial-gradient(900px 520px at 56% 42%, color-mix(in srgb, var(--el, #38b6ff) 30%, transparent), transparent 64%),
+    radial-gradient(640px 420px at 14% 16%, rgb(235 208 141 / 0.16), transparent 60%),
+    linear-gradient(168deg, #0f162b 0%, #1b2848 52%, #131c33 100%);
+  border-bottom: 3px double rgb(235 208 141 / 0.5);
+  box-shadow: 0 24px 54px -26px rgb(12 18 34 / 0.65);
+}
+
+.gi-stage::after {
   content: '';
   position: absolute;
-  inset: 9px;
-  border-radius: 15px;
-  border: 1px solid rgb(235 208 141 / 0.22);
+  inset: auto 0 0;
+  height: 110px;
+  background: linear-gradient(180deg, transparent, rgb(12 17 30 / 0.72));
   pointer-events: none;
+  z-index: 1;
 }
 
 .gi-sky {
   position: absolute;
   inset: 0;
-  z-index: -1;
-  overflow: hidden;
   pointer-events: none;
+  overflow: hidden;
+  z-index: 0;
+}
+
+.gi-sky-rays {
+  position: absolute;
+  inset: -18% -10% 10%;
+  background:
+    conic-gradient(
+      from 190deg at 52% 0%,
+      transparent 0deg,
+      color-mix(in srgb, var(--el, #ebd08d) 16%, transparent) 16deg,
+      transparent 34deg,
+      rgb(235 208 141 / 0.1) 52deg,
+      transparent 74deg
+    );
+  opacity: 0.72;
 }
 
 .gi-astrolabe {
   position: absolute;
-  top: -70px;
-  right: -40px;
-  width: 440px;
-  height: 440px;
+  right: 8%;
+  top: -100px;
+  width: 560px;
+  height: 560px;
   color: var(--gi-gold-bright);
-  opacity: 0.45;
+  opacity: 0.24;
 }
 
-.gi-kicker {
+.gi-sky-star {
+  position: absolute;
+  width: var(--s, 2px);
+  height: var(--s, 2px);
+  border-radius: 50%;
+  background: #fff7df;
+  box-shadow: 0 0 8px rgb(255 245 210 / 0.85);
+}
+
+.gi-cloud {
+  position: absolute;
+  left: -12%;
+  right: -12%;
+  height: 170px;
+  bottom: -55px;
+  border-radius: 50%;
+  background: radial-gradient(ellipse at 50% 60%, rgb(245 239 226 / 0.16), transparent 72%);
+  filter: blur(22px);
+}
+
+.gi-cloud.is-2 {
+  bottom: -24px;
+  left: 18%;
+  height: 140px;
+  background: radial-gradient(ellipse at 50% 60%, color-mix(in srgb, var(--el, #69e0ff) 18%, transparent), transparent 74%);
+}
+
+.gi-cloud.is-3 {
+  top: -60px;
+  bottom: auto;
+  height: 150px;
+  background: radial-gradient(ellipse at 50% 40%, rgb(235 208 141 / 0.1), transparent 72%);
+}
+
+.gi-motes {
+  position: absolute;
+  inset: 0;
+}
+
+.gi-motes i {
+  position: absolute;
+  bottom: -14px;
+  width: var(--s, 5px);
+  height: var(--s, 5px);
+  border-radius: 50%;
+  background: radial-gradient(circle, #fff, var(--el, #ebd08d) 65%, transparent 100%);
+  box-shadow: 0 0 10px var(--el, #ebd08d);
+  opacity: 0;
+}
+
+.gi-wish-comet {
+  position: absolute;
+  width: 160px;
+  height: 2px;
+  border-radius: 999px;
+  background: linear-gradient(90deg, transparent, rgb(255 244 205 / 0.9), #fff8df);
+  filter: drop-shadow(0 0 8px #f5cb6c);
+  opacity: 0;
+  pointer-events: none;
+}
+
+.gi-wish-comet.is-a {
+  top: 14%;
+  left: -180px;
+}
+
+.gi-wish-comet.is-b {
+  top: 38%;
+  left: -180px;
+  width: 120px;
+}
+
+.gi-stage-crown {
+  position: relative;
+  z-index: 2;
+  max-width: 1260px;
+  margin: 0 auto 16px;
+  text-align: center;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 5px;
+}
+
+.gi-stage-crown h1 {
+  margin: 0;
+  font: 700 clamp(32px, 4.4vw, 52px) / 1.04 var(--gi-serif);
+  letter-spacing: 0.03em;
+  color: #fffaf0;
+  text-shadow: 0 6px 26px rgb(0 0 0 / 0.48);
+}
+
+.gi-stage-crown p {
+  margin: 0;
+  font-size: 13.5px;
+  letter-spacing: 0.06em;
+  color: #d7dfef;
+}
+
+.gi-stage-grid {
+  position: relative;
+  z-index: 2;
+  max-width: 1280px;
+  margin: 0 auto;
+  display: grid;
+  grid-template-columns: 196px minmax(0, 1.12fr) minmax(0, 0.92fr);
+  align-items: center;
+  gap: 20px;
+}
+
+/* lista vertical das 7 Nações à esquerda (como genshin.hoyoverse.com/character) */
+.gi-nations {
+  position: relative;
+  padding: 12px 0 12px 14px;
+  border-left: 1px solid rgb(235 208 141 / 0.28);
+}
+
+.gi-nations-title {
+  margin: 0 0 10px 6px;
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: var(--gi-gold-bright);
+}
+
+.gi-nations ul {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.gi-nations button {
+  position: relative;
+  width: 100%;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 8px 12px;
+  border-radius: 999px;
+  border: 1px solid transparent;
+  background: transparent;
+  color: #c5d0e6;
+  font-size: 13.5px;
+  font-weight: 600;
+  text-align: left;
+  cursor: pointer;
+  transition: color 0.2s ease, background-color 0.2s ease, border-color 0.2s ease, transform 0.2s ease;
+}
+
+.gi-nations button:hover {
+  color: #fff;
+  background: rgb(255 255 255 / 0.06);
+  transform: translateX(3px);
+}
+
+.gi-nations button[aria-pressed='true'] {
+  color: #fffaf0;
+  font-weight: 700;
+  background: linear-gradient(90deg, color-mix(in srgb, var(--el) 26%, rgb(15 22 40 / 0.85)), rgb(15 22 40 / 0.2));
+  border-color: color-mix(in srgb, var(--el) 65%, rgb(235 208 141 / 0.4));
+  box-shadow: 0 6px 20px -10px var(--el);
+}
+
+.gi-nations button[aria-pressed='true']::before {
+  content: '';
+  position: absolute;
+  left: -19px;
+  top: 50%;
+  width: 9px;
+  height: 9px;
+  margin-top: -4.5px;
+  transform: rotate(45deg);
+  background: var(--gi-gold-bright);
+  box-shadow: 0 0 10px var(--el, #ebd08d);
+}
+
+/* centro: splash em destaque com halo da Visão e clarão de Desejo */
+.gi-stage-art {
+  position: relative;
+  min-height: 410px;
+  display: grid;
+  place-items: center;
+}
+
+.gi-stage-watermark {
+  position: absolute;
+  width: 270px;
+  height: 270px;
+  object-fit: contain;
+  opacity: 0.14;
+  filter: drop-shadow(0 0 30px var(--el, #ebd08d));
+  pointer-events: none;
+}
+
+.gi-stage-halo {
+  position: absolute;
+  width: 310px;
+  height: 310px;
+  border-radius: 50%;
+  background: radial-gradient(circle, color-mix(in srgb, var(--el, #69e0ff) 32%, transparent) 0%, transparent 68%);
+  border: 1px dashed rgb(235 208 141 / 0.3);
+  pointer-events: none;
+}
+
+.gi-stage-portrait {
+  position: relative;
+  z-index: 2;
+  width: 100%;
+  max-width: 490px;
+  max-height: 430px;
+  object-fit: contain;
+  filter: drop-shadow(0 20px 32px rgb(0 0 0 / 0.6));
+  -webkit-mask-image:
+    linear-gradient(to right, transparent 0%, #000 10%, #000 90%, transparent 100%),
+    linear-gradient(to bottom, transparent 0%, #000 8%, #000 88%, transparent 100%);
+  -webkit-mask-composite: source-in;
+  mask-image:
+    linear-gradient(to right, transparent 0%, #000 10%, #000 90%, transparent 100%),
+    linear-gradient(to bottom, transparent 0%, #000 8%, #000 88%, transparent 100%);
+  mask-composite: intersect;
+}
+
+.gi-wish-burst {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  pointer-events: none;
+  z-index: 3;
+}
+
+.gi-wish-burst i {
+  width: 240px;
+  height: 240px;
+  border-radius: 50%;
+  background: radial-gradient(circle, #fff8dc 0%, var(--el, #ebd08d) 36%, transparent 72%);
+  opacity: 0;
+}
+
+/* direita: ficha rápida do personagem no palco */
+.gi-stage-info {
+  position: relative;
+  padding: 22px 24px;
+  border-radius: 20px;
+  background: linear-gradient(160deg, rgb(18 26 48 / 0.78), rgb(13 19 36 / 0.88));
+  border: 1px solid rgb(235 208 141 / 0.34);
+  backdrop-filter: blur(12px);
+  box-shadow: 0 18px 40px -24px rgb(0 0 0 / 0.8), inset 0 1px 0 rgb(255 255 255 / 0.08);
+}
+
+.gi-stage-nation {
   display: inline-flex;
   align-items: center;
   gap: 7px;
   margin: 0 0 8px;
   font-size: 11.5px;
   font-weight: 700;
-  letter-spacing: 0.16em;
+  letter-spacing: 0.14em;
   text-transform: uppercase;
-  color: var(--gi-gold-deep);
-}
-
-.gi-hero .gi-kicker,
-.gi-dossier .gi-dossier-kicker {
   color: var(--gi-gold-bright);
 }
 
-.gi-kicker-star {
-  width: 14px;
-  height: 14px;
-  color: currentColor;
-}
-
-.gi-hero-title {
+.gi-stage-name {
   margin: 0;
-  font: 700 clamp(36px, 5vw, 56px) / 1.02 var(--gi-serif);
-  letter-spacing: 0.03em;
-  color: #fffbf2;
-  text-shadow: 0 6px 24px rgb(0 0 0 / 0.45);
+  font: 700 clamp(26px, 3vw, 38px) / 1.06 var(--gi-serif);
+  color: #fffaf0;
 }
 
-.gi-hero-lead {
-  margin: 14px 0 0;
-  max-width: 54ch;
-  color: #d6dceb;
-  font-size: 15.5px;
-  line-height: 1.6;
+.gi-stage-ep {
+  margin: 4px 0 12px;
+  font-style: italic;
+  font-size: 14px;
+  color: var(--gi-gold-bright);
 }
 
-.gi-hero-stats {
+.gi-stage-tags {
   display: flex;
   flex-wrap: wrap;
-  gap: 12px 24px;
-  margin-top: 20px;
-  padding-top: 16px;
-  border-top: 1px solid rgb(235 208 141 / 0.22);
+  align-items: center;
+  gap: 7px;
+  margin-bottom: 14px;
 }
 
-.gi-hero-stats div {
-  display: flex;
-  flex-direction: column;
-}
-
-.gi-hero-stats b {
-  font: 700 26px/1.1 var(--gi-serif);
-  color: var(--gi-gold-bright);
-}
-
-.gi-hero-stats span {
+.gi-stage-vision {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 3px 10px;
+  border-radius: 999px;
+  background: rgb(255 255 255 / 0.08);
+  border: 1px solid color-mix(in srgb, var(--el, #ebd08d) 50%, rgb(235 208 141 / 0.3));
   font-size: 12px;
-  color: #c2cadc;
+  font-weight: 600;
+  color: #f6f1e4;
 }
 
-.gi-actions {
+.gi-stage-facts {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 8px;
+  margin: 0 0 14px;
+  padding: 10px 0;
+  border-top: 1px solid rgb(235 208 141 / 0.2);
+  border-bottom: 1px solid rgb(235 208 141 / 0.2);
+}
+
+.gi-stage-facts dt {
+  font-size: 10.5px;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: #a9b6d3;
+}
+
+.gi-stage-facts dd {
+  margin: 3px 0 0;
+  font-size: 12.5px;
+  font-weight: 700;
+  color: #fffaf0;
+}
+
+.gi-stage-verdict {
+  margin: 0 0 16px;
+  font-size: 13.5px;
+  line-height: 1.56;
+  color: #d7dfef;
+}
+
+.gi-stage-cta {
   display: flex;
   flex-wrap: wrap;
   gap: 10px;
-  margin-top: 22px;
 }
 
-.gi-btn {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  gap: 8px;
-  padding: 10px 18px;
-  border-radius: 999px;
-  border: 1px solid rgb(235 208 141 / 0.5);
-  background: rgb(255 255 255 / 0.07);
-  color: #fffaf0;
-  font-size: 13.5px;
-  font-weight: 700;
-  text-decoration: none;
-}
-
-.gi-btn.primary {
-  border-color: #f4dca0;
-  background: linear-gradient(135deg, #f3dca0 0%, #d4a44e 100%);
-  color: #192136;
-  box-shadow: 0 10px 24px -10px rgb(235 208 141 / 0.7);
-}
-
-.gi-hero-art {
+/* carrossel inferior de retratos em losango (como genshin.hoyoverse.com) */
+.gi-stage-car {
   position: relative;
+  z-index: 2;
+  max-width: 1260px;
+  margin: 18px auto 0;
   display: flex;
-  justify-content: center;
-  align-items: flex-end;
-  min-height: 330px;
-}
-
-.gi-hero-art > img {
-  width: 100%;
-  max-width: 380px;
-  max-height: 390px;
-  object-fit: contain;
-  mask-image: radial-gradient(ellipse 96% 96% at 50% 50%, #000 76%, transparent 100%);
-  -webkit-mask-image: radial-gradient(ellipse 96% 96% at 50% 50%, #000 76%, transparent 100%);
-  filter: drop-shadow(0 18px 28px rgb(8 12 24 / 0.65));
-}
-
-.gi-hero-caption {
-  position: absolute;
-  right: 8px;
-  bottom: 6px;
-  display: inline-flex;
   align-items: center;
-  gap: 6px;
-  padding: 5px 11px;
-  border-radius: 999px;
+  justify-content: center;
+  gap: 14px;
+}
+
+.gi-car-arrow {
+  width: 38px;
+  height: 38px;
+  border-radius: 50%;
   border: 1px solid rgb(235 208 141 / 0.45);
-  background: rgb(20 28 48 / 0.85);
-  color: #f4eedf;
+  background: rgb(14 20 38 / 0.72);
+  color: var(--gi-gold-bright);
+  font-size: 22px;
+  line-height: 1;
+  cursor: pointer;
+  flex: none;
+  transition: background-color 0.2s ease, transform 0.2s ease, border-color 0.2s ease;
+}
+
+.gi-car-arrow:hover {
+  background: rgb(235 208 141 / 0.18);
+  border-color: #fff;
+  transform: scale(1.06);
+}
+
+.gi-car-list {
+  list-style: none;
+  margin: 0;
+  padding: 6px 4px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 16px;
+  flex-wrap: wrap;
+}
+
+.gi-car-item {
+  position: relative;
+  width: 58px;
+  height: 58px;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  cursor: pointer;
+  display: grid;
+  place-items: center;
+}
+
+.gi-car-diamond {
+  width: 46px;
+  height: 46px;
+  transform: rotate(45deg);
+  border-radius: 8px;
+  overflow: hidden;
+  border: 2px solid rgb(235 208 141 / 0.45);
+  background: radial-gradient(circle, color-mix(in srgb, var(--el) 35%, #162038), #101627);
+  transition: transform 0.24s ease, border-color 0.24s ease, box-shadow 0.24s ease;
+}
+
+.gi-car-diamond img {
+  width: 142%;
+  height: 142%;
+  margin: -21%;
+  object-fit: cover;
+  transform: rotate(-45deg);
+}
+
+.gi-car-item:hover .gi-car-diamond {
+  transform: rotate(45deg) scale(1.08);
+  border-color: var(--gi-gold-bright);
+}
+
+.gi-car-item[aria-pressed='true'] .gi-car-diamond {
+  transform: rotate(45deg) scale(1.16);
+  border-color: #fff;
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--el, #ebd08d) 55%, transparent), 0 0 22px var(--el, #ebd08d);
+}
+
+.gi-car-item[aria-pressed='true']::after {
+  content: '';
+  position: absolute;
+  bottom: -9px;
+  left: 50%;
+  width: 7px;
+  height: 7px;
+  margin-left: -3.5px;
+  transform: rotate(45deg);
+  background: var(--gi-gold-bright);
+  box-shadow: 0 0 8px var(--gi-gold-bright);
+}
+
+.gi-car-count {
+  margin: 0 0 0 6px;
+  font: 700 13px/1 var(--gi-serif);
+  color: var(--gi-gold-bright);
+  letter-spacing: 0.08em;
+}
+
+.gi-car-count span {
+  color: #9aa7c4;
+  font-family: var(--gi-sans);
+  font-weight: 600;
   font-size: 11.5px;
-  font-weight: 700;
+}
+
+.gi-stage-stats {
+  position: relative;
+  z-index: 2;
+  max-width: 680px;
+  margin: 22px auto 0;
+  padding-top: 14px;
+  border-top: 1px solid rgb(235 208 141 / 0.2);
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  text-align: center;
+  gap: 12px;
+}
+
+.gi-stage-stats dt {
+  font-size: 11px;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: #b5c0d8;
+}
+
+.gi-stage-stats dd {
+  margin: 2px 0 0;
+  font: 700 22px/1.1 var(--gi-serif);
+  color: var(--gi-gold-bright);
 }
 
 /* ---------- títulos de seção com estrela Primogem e filete dourado */
 .gi-section {
-  margin-top: 44px;
+  margin-top: 52px;
 }
 
 .gi-h2 {
@@ -383,7 +875,7 @@ body[data-game='genshin']::after {
   align-items: center;
   gap: 10px;
   margin: 0 0 12px;
-  font: 700 clamp(22px, 3vw, 28px) / 1.15 var(--gi-serif);
+  font: 700 clamp(22px, 3vw, 29px) / 1.15 var(--gi-serif);
   color: var(--gi-navy);
 }
 
@@ -391,14 +883,16 @@ body[data-game='genshin']::after {
   content: '';
   flex: 1;
   height: 1px;
-  background: linear-gradient(90deg, var(--gi-gold), rgb(198 150 65 / 0.14) 70%, transparent);
+  background: linear-gradient(90deg, var(--gi-gold), rgb(198 150 65 / 0.16) 72%, transparent);
 }
 
 .gi-h2-star {
-  width: 20px;
-  height: 20px;
-  color: var(--gi-gold);
+  width: 22px;
+  height: 22px;
+  object-fit: contain;
+  display: block;
   flex: none;
+  filter: drop-shadow(0 2px 5px rgb(105 180 235 / 0.35));
 }
 
 .gi-h3 {
@@ -412,171 +906,354 @@ body[data-game='genshin']::after {
 }
 
 .gi-intro {
-  margin: 0 0 18px;
+  margin: 0 0 20px;
   max-width: 72ch;
   color: var(--gi-ink-2);
   font-size: 15px;
   line-height: 1.55;
 }
 
-/* ---------- faixa horizontal / grade de mini-cartas na visão geral */
-.gi-roster-strip {
-  display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
-  gap: 12px;
+/* ==========================================================================
+   ATLAS DAS SETE NAÇÕES (Sanfona horizontal de estandartes — exclusivo Genshin)
+   ========================================================================== */
+.gi-atlas {
+  list-style: none;
   margin: 0;
   padding: 0;
-  list-style: none;
-}
-
-.gi-mini-card {
   display: flex;
-  flex-direction: column;
-  overflow: hidden;
-  border-radius: 14px;
-  border: 1px solid var(--gi-line);
-  background: var(--gi-paper);
-  color: var(--gi-ink);
-  text-decoration: none;
-  box-shadow: 0 4px 14px -10px rgb(39 33 26 / 0.25);
+  gap: 10px;
+  min-height: 360px;
 }
 
-.gi-mini-card.r5 {
-  border-top: 3px solid var(--gi-r5);
-}
-
-.gi-mini-card.r4 {
-  border-top: 3px solid var(--gi-r4);
-}
-
-.gi-mini-art {
+.gi-atlas > li {
   position: relative;
-  aspect-ratio: 4 / 3.6;
+  flex: 0.72 1 0;
+  min-width: 68px;
+  border-radius: 18px;
   overflow: hidden;
-  background:
-    radial-gradient(circle at 50% 42%, var(--el-soft), transparent 72%),
-    linear-gradient(180deg, #1d263e, #151c2f);
+  border: 1px solid rgb(198 150 65 / 0.38);
+  background: linear-gradient(170deg, #1b2540, #11182a);
+  color: #f7f2e6;
+  display: flex;
+  transition: flex-grow 0.42s cubic-bezier(0.22, 1, 0.36, 1), border-color 0.25s ease, box-shadow 0.3s ease;
 }
 
-.gi-mini-art img {
+.gi-atlas > li.is-open {
+  flex: 4.2 1 0;
+  border-color: color-mix(in srgb, var(--el, #ebd08d) 72%, var(--gi-gold-bright));
+  box-shadow: 0 20px 42px -26px rgb(14 20 38 / 0.72);
+}
+
+.gi-atlas-cover {
+  position: absolute;
+  inset: 0;
   width: 100%;
   height: 100%;
   object-fit: cover;
-  object-position: 50% 14%;
+  opacity: 0.36;
+  filter: saturate(0.85);
+  transition: opacity 0.35s ease, transform 0.5s ease;
 }
 
-.gi-mini-el {
+.gi-atlas > li.is-open .gi-atlas-cover {
+  opacity: 0.24;
+  transform: scale(1.04);
+}
+
+.gi-atlas > li::after {
+  content: '';
   position: absolute;
-  top: 7px;
-  left: 7px;
-  width: 24px;
-  height: 24px;
-  display: grid;
-  place-items: center;
-  border-radius: 50%;
-  background: rgb(18 24 40 / 0.85);
-  border: 1px solid color-mix(in srgb, var(--el) 55%, transparent);
+  inset: 0;
+  background: linear-gradient(180deg, rgb(12 18 34 / 0.42), rgb(12 18 34 / 0.88) 72%);
+  pointer-events: none;
 }
 
-.gi-mini-meta {
+.gi-atlas-tab {
+  position: relative;
+  z-index: 2;
+  width: 68px;
+  flex: none;
+  padding: 18px 8px;
+  border: 0;
+  background: transparent;
+  color: #fffaf0;
+  cursor: pointer;
   display: flex;
   flex-direction: column;
-  gap: 2px;
-  padding: 9px 10px 10px;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
 }
 
-.gi-mini-meta b {
-  font-size: 13.5px;
+.gi-atlas > li:not(.is-open) .gi-atlas-tab {
+  width: 100%;
+}
+
+.gi-atlas-name {
+  writing-mode: vertical-rl;
+  transform: rotate(180deg);
+  font: 700 16px/1 var(--gi-serif);
+  letter-spacing: 0.08em;
+  color: #fffaf0;
+}
+
+.gi-atlas-tab small {
+  width: 24px;
+  height: 24px;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  background: rgb(255 255 255 / 0.1);
+  border: 1px solid color-mix(in srgb, var(--el) 60%, rgb(235 208 141 / 0.4));
+  font-size: 11px;
   font-weight: 700;
-  color: var(--gi-navy);
-  white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
+  color: var(--gi-gold-bright);
 }
 
-.gi-mini-meta small {
-  font-size: 11.5px;
-  color: var(--gi-ink-3);
+.gi-atlas-body {
+  position: relative;
+  z-index: 2;
+  flex: 1;
+  min-width: 0;
+  padding: 24px 24px 22px 10px;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
 }
 
-/* ---------- explorador interativo dos 7 elementos */
-.gi-el-tabs {
+.gi-atlas-body[hidden] {
+  display: none;
+}
+
+.gi-atlas-kicker {
+  margin: 0 0 6px;
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--gi-gold-bright);
+}
+
+.gi-atlas-body h3 {
+  margin: 0 0 8px;
+  font: 700 clamp(22px, 2.4vw, 28px) / 1.1 var(--gi-serif);
+  color: #fffaf0;
+}
+
+.gi-atlas-body h3 span {
+  font: 500 15px/1.2 var(--gi-sans);
+  color: #cfd8ec;
+}
+
+.gi-atlas-body > p {
+  margin: 0 0 16px;
+  max-width: 56ch;
+  font-size: 13.5px;
+  line-height: 1.55;
+  color: #d7dfef;
+}
+
+.gi-atlas-chars {
   display: flex;
   flex-wrap: wrap;
   gap: 8px;
-  margin-bottom: 14px;
 }
 
-.gi-el-tab {
+.gi-atlas-chars button {
   display: inline-flex;
   align-items: center;
-  gap: 7px;
-  padding: 8px 14px;
+  gap: 9px;
+  padding: 5px 12px 5px 5px;
   border-radius: 999px;
-  border: 1px solid var(--gi-line-2);
-  background: var(--gi-paper);
-  color: var(--gi-ink);
-  font-size: 13.5px;
-  font-weight: 700;
-  cursor: pointer;
-}
-
-.gi-el-tab[aria-selected='true'] {
-  background: var(--gi-navy);
-  border-color: var(--el);
+  border: 1px solid rgb(235 208 141 / 0.34);
+  background: rgb(15 22 40 / 0.72);
   color: #fffaf0;
-  box-shadow: 0 8px 20px -10px color-mix(in srgb, var(--el) 80%, transparent);
+  text-align: left;
+  cursor: pointer;
+  transition: transform 0.2s ease, border-color 0.2s ease, background-color 0.2s ease;
 }
 
-.gi-el-panel {
-  padding: 22px 24px;
-  border-radius: 18px;
+.gi-atlas-chars button:hover {
+  transform: translateY(-2px);
+  border-color: var(--el, var(--gi-gold-bright));
+  background: rgb(26 37 66 / 0.9);
+}
+
+.gi-atlas-chars b {
+  display: block;
+  font-size: 13px;
+}
+
+.gi-atlas-chars small {
+  display: block;
+  font-size: 11px;
+  color: #c5d0e6;
+}
+
+/* ==========================================================================
+   RODA DAS SETE VISÕES (Círculo interativo + linhas de reação)
+   ========================================================================== */
+.gi-vision {
+  display: grid;
+  grid-template-columns: minmax(290px, 380px) minmax(0, 1fr);
+  gap: 24px;
+  align-items: center;
+  padding: 26px;
+  border-radius: 22px;
   border: 1px solid var(--gi-line-2);
-  border-left: 4px solid var(--el);
-  background: var(--gi-paper);
-  box-shadow: 0 12px 32px -24px rgb(25 33 54 / 0.35);
+  background: linear-gradient(155deg, var(--gi-paper), #f8f1e2);
+  box-shadow: 0 18px 42px -30px rgb(34 26 14 / 0.42);
 }
 
-.gi-el-panel-head {
+.gi-wheel {
+  position: relative;
+  width: 100%;
+  max-width: 360px;
+  aspect-ratio: 1;
+  margin: 0 auto;
+  border-radius: 50%;
+  background:
+    radial-gradient(circle, color-mix(in srgb, var(--el) 22%, #182138) 0%, #141c31 58%, #0e1424 100%);
+  border: 2px solid rgb(198 150 65 / 0.55);
+  box-shadow: inset 0 0 36px rgb(0 0 0 / 0.55), 0 18px 34px -22px rgb(16 22 39 / 0.75);
+}
+
+.gi-wheel-svg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+
+.gi-wheel-ring {
+  fill: none;
+  stroke: rgb(235 208 141 / 0.28);
+  stroke-width: 0.45;
+}
+
+.gi-wheel-ring.is-outer {
+  stroke-dasharray: 1.5 2.4;
+}
+
+.gi-wheel-ring.is-inner {
+  stroke: color-mix(in srgb, var(--el) 50%, rgb(235 208 141 / 0.35));
+}
+
+.gi-wheel-link {
+  stroke: var(--link, var(--el));
+  stroke-width: 0.85;
+  stroke-linecap: round;
+  opacity: 0.85;
+  filter: drop-shadow(0 0 2px var(--el));
+}
+
+.gi-wheel-core {
+  position: absolute;
+  inset: 0;
   display: flex;
-  align-items: flex-start;
-  gap: 14px;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  pointer-events: none;
 }
 
-.gi-el-emblem {
-  width: 52px;
-  height: 52px;
-  flex: none;
+.gi-wheel-core b {
+  margin-top: 4px;
+  font: 700 18px/1.1 var(--gi-serif);
+  color: #fffaf0;
+}
+
+.gi-wheel-core small {
+  font-size: 11px;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--gi-gold-bright);
+}
+
+.gi-wheel-nodes {
+  position: absolute;
+  inset: 0;
+}
+
+.gi-wheel-node {
+  position: absolute;
+  transform: translate(-50%, -50%);
+  width: 54px;
+  height: 54px;
+  border-radius: 50%;
+  border: 2px solid rgb(235 208 141 / 0.38);
+  background: #141c31;
+  color: #fff;
   display: grid;
   place-items: center;
-  border-radius: 14px;
-  background: var(--gi-navy);
-  border: 1px solid color-mix(in srgb, var(--el) 60%, transparent);
+  cursor: pointer;
+  padding: 0;
+  transition: transform 0.22s ease, border-color 0.22s ease, box-shadow 0.22s ease;
 }
 
-.gi-el-panel-head h3 {
-  margin: 0;
-  font: 700 22px/1.15 var(--gi-serif);
+.gi-wheel-node span {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+}
+
+.gi-wheel-node:hover {
+  transform: translate(-50%, -50%) scale(1.1);
+  border-color: var(--el);
+}
+
+.gi-wheel-node.is-partner {
+  border-color: color-mix(in srgb, var(--el) 75%, #fff);
+  box-shadow: 0 0 14px -2px color-mix(in srgb, var(--el) 70%, transparent);
+}
+
+.gi-wheel-node[aria-selected='true'] {
+  transform: translate(-50%, -50%) scale(1.18);
+  border-color: #fff;
+  background: radial-gradient(circle, color-mix(in srgb, var(--el) 48%, #162038), #141c31);
+  box-shadow: 0 0 0 4px color-mix(in srgb, var(--el) 42%, transparent), 0 0 22px var(--el);
+}
+
+.gi-vision-panel {
+  min-width: 0;
+}
+
+.gi-vision-kicker {
+  margin: 0 0 4px;
+  font-size: 11.5px;
+  font-weight: 700;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--gi-gold-deep);
+}
+
+.gi-vision-panel h3 {
+  margin: 0 0 6px;
+  font: 700 24px/1.15 var(--gi-serif);
   color: var(--gi-navy);
 }
 
-.gi-el-panel-head h3 small {
-  font: 600 13px/1 var(--gi-sans);
-  color: var(--gi-ink-3);
+.gi-vision-panel h3 small {
+  font: 600 14px/1.2 var(--gi-sans);
+  color: var(--gi-ink-2);
 }
 
-.gi-el-panel-head p {
-  margin: 6px 0 0;
+.gi-vision-sum {
+  margin: 0 0 14px;
+  font-size: 14px;
+  line-height: 1.55;
   color: var(--gi-ink-2);
-  line-height: 1.5;
 }
 
 .gi-el-resonance {
-  margin-top: 16px;
   padding: 12px 15px;
   border-radius: 12px;
-  background: color-mix(in srgb, var(--el) 10%, var(--gi-paper-2));
-  border: 1px solid color-mix(in srgb, var(--el) 32%, var(--gi-line));
+  background: var(--gi-paper-2);
+  border-left: 3px solid var(--el, var(--gi-gold));
+  margin-bottom: 16px;
 }
 
 .gi-el-resonance b {
@@ -589,17 +1266,11 @@ body[data-game='genshin']::after {
   margin: 4px 0 0;
   font-size: 13.5px;
   color: var(--gi-ink-2);
+  line-height: 1.5;
 }
 
-.gi-el-grid {
-  display: grid;
-  grid-template-columns: minmax(0, 0.85fr) minmax(0, 1.15fr);
-  gap: 20px;
-  margin-top: 18px;
-}
-
-.gi-el-grid h4 {
-  margin: 0 0 10px;
+.gi-vision-panel h4 {
+  margin: 14px 0 8px;
   font-size: 12px;
   letter-spacing: 0.08em;
   text-transform: uppercase;
@@ -608,44 +1279,51 @@ body[data-game='genshin']::after {
 
 .gi-el-members {
   display: flex;
-  flex-direction: column;
+  flex-wrap: wrap;
   gap: 8px;
 }
 
 .gi-chip-char {
-  display: flex;
+  display: inline-flex;
   align-items: center;
-  gap: 10px;
-  padding: 7px 10px;
-  border-radius: 12px;
+  gap: 8px;
+  padding: 5px 11px 5px 5px;
+  border-radius: 999px;
   border: 1px solid var(--gi-line);
   background: #fff;
   color: var(--gi-ink);
   text-decoration: none;
+  transition: border-color 0.2s ease, transform 0.2s ease;
+}
+
+.gi-chip-char:hover {
+  border-color: var(--gi-gold);
+  transform: translateY(-1px);
 }
 
 .gi-chip-char b {
   display: block;
-  font-size: 14px;
-  color: var(--gi-navy);
+  font-size: 13px;
+  line-height: 1.15;
 }
 
 .gi-chip-char small {
-  font-size: 12px;
+  display: block;
+  font-size: 11px;
   color: var(--gi-ink-3);
 }
 
 .gi-el-reacts {
-  display: flex;
-  flex-direction: column;
-  gap: 10px;
+  list-style: none;
   margin: 0;
   padding: 0;
-  list-style: none;
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 240px), 1fr));
+  gap: 9px;
 }
 
 .gi-el-reacts li {
-  padding: 10px 13px;
+  padding: 10px 12px;
   border-radius: 12px;
   border: 1px solid var(--gi-line);
   background: #fff;
@@ -654,18 +1332,24 @@ body[data-game='genshin']::after {
 .gi-el-react-top {
   display: flex;
   align-items: center;
-  justify-content: space-between;
-  gap: 8px;
+  gap: 7px;
+  flex-wrap: wrap;
 }
 
-.gi-el-react-top b {
-  font-size: 14px;
+.gi-el-react-els {
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+}
+
+.gi-el-reacts b {
+  font-size: 13.5px;
   color: var(--gi-navy);
 }
 
 .gi-el-reacts p {
   margin: 5px 0 0;
-  font-size: 13px;
+  font-size: 12.5px;
   line-height: 1.48;
   color: var(--gi-ink-2);
 }
@@ -714,6 +1398,7 @@ body[data-game='genshin']::after {
 .gi-tag-pill {
   display: inline-flex;
   align-items: center;
+  gap: 5px;
   padding: 2px 9px;
   border-radius: 999px;
   background: var(--gi-paper-2);
@@ -723,7 +1408,7 @@ body[data-game='genshin']::after {
   font-weight: 700;
 }
 
-.gi-dossier .gi-tag-pill {
+.gi-profile .gi-tag-pill {
   background: rgb(255 255 255 / 0.1);
   border-color: rgb(235 208 141 / 0.35);
   color: #f6efe0;
@@ -731,38 +1416,156 @@ body[data-game='genshin']::after {
 
 /* ---------- cabeçalhos de páginas internas e filtros */
 .gi-pagehead {
+  padding-top: 32px;
   margin-bottom: 24px;
-  padding-bottom: 18px;
+  padding-bottom: 20px;
   border-bottom: 1px solid var(--gi-line);
+  text-align: center;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+
+.gi-kicker {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  margin: 8px 0 4px;
+  font-size: 11.5px;
+  font-weight: 700;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: var(--gi-gold-deep);
+}
+
+.gi-kicker-star {
+  width: 16px;
+  height: 16px;
 }
 
 .gi-pagehead h1 {
   margin: 0;
-  font: 700 clamp(28px, 4vw, 40px) / 1.1 var(--gi-serif);
+  font: 700 clamp(28px, 4vw, 42px) / 1.1 var(--gi-serif);
   color: var(--gi-navy);
 }
 
 .gi-lead {
   margin: 10px 0 0;
-  max-width: 72ch;
+  max-width: 68ch;
   color: var(--gi-ink-2);
-  font-size: 15.5px;
-  line-height: 1.55;
+  font-size: 15px;
+  line-height: 1.56;
 }
 
 .gi-filters {
   display: flex;
   flex-direction: column;
-  gap: 11px;
-  padding: 16px 18px;
-  border-radius: 16px;
-  border: 1px solid var(--gi-line);
+  gap: 12px;
+  padding: 18px 20px;
+  border-radius: 18px;
+  border: 1px solid var(--gi-line-2);
   background: var(--gi-paper);
+  box-shadow: 0 12px 30px -24px rgb(40 30 14 / 0.35);
+}
+
+.gi-search-field {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 0 14px;
+  border-radius: 999px;
+  border: 1px solid var(--gi-line-2);
+  background: #fff;
+  color: var(--gi-gold-deep);
+}
+
+.gi-search-field .gi-input {
+  border: 0;
+  padding: 9px 0;
+  background: transparent;
+}
+
+.gi-search-field .gi-input:focus {
+  outline: none;
+}
+
+.gi-vision-filter {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+
+.gi-vf-all {
+  padding: 7px 14px;
+  border-radius: 999px;
+  border: 1px solid var(--gi-line-2);
+  background: #fff;
+  color: var(--gi-ink-2);
+  font-size: 12.5px;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.gi-vf-all[aria-pressed='true'] {
+  background: var(--gi-navy);
+  border-color: var(--gi-navy);
+  color: var(--gi-gold-bright);
+}
+
+.gi-vf-el {
+  width: 42px;
+  height: 42px;
+  border-radius: 50%;
+  border: 1px solid var(--gi-line-2);
+  background: #1a233a;
+  display: grid;
+  place-items: center;
+  padding: 0;
+  cursor: pointer;
+  transition: transform 0.2s ease, box-shadow 0.2s ease, border-color 0.2s ease;
+}
+
+.gi-vf-el:hover {
+  transform: translateY(-2px);
+  border-color: var(--el);
+}
+
+.gi-vf-el[aria-pressed='true'] {
+  transform: scale(1.12);
+  border-color: #fff;
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--el) 50%, transparent), 0 4px 14px color-mix(in srgb, var(--el) 60%, transparent);
+}
+
+.gi-weapon-filter {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 7px;
+}
+
+.gi-weapon-filter button {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  padding: 6px 12px;
+  border-radius: 999px;
+  border: 1px solid var(--gi-line-2);
+  background: #fff;
+  color: var(--gi-ink-2);
+  font-size: 12.5px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.gi-weapon-filter button[aria-pressed='true'] {
+  background: var(--gi-navy);
+  border-color: var(--gi-navy);
+  color: var(--gi-gold-bright);
 }
 
 .gi-filter-row {
   display: grid;
-  grid-template-columns: 98px minmax(0, 1fr);
+  grid-template-columns: 92px minmax(0, 1fr);
   align-items: center;
   gap: 10px;
 }
@@ -814,7 +1617,7 @@ body[data-game='genshin']::after {
   display: flex;
   align-items: center;
   gap: 12px;
-  margin: 16px 0 12px;
+  margin: 18px 0 14px;
   font-size: 13.5px;
   font-weight: 600;
   color: var(--gi-ink-2);
@@ -840,207 +1643,343 @@ body[data-game='genshin']::after {
   color: var(--gi-ink-2);
 }
 
-/* ---------- grade de cartões de personagens */
-.gi-cards {
-  display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(min(100%, 275px), 1fr));
-  gap: 16px;
+/* ==========================================================================
+   CARTAS DE DESEJO VERTICAIS (3:4 douradas — distinto do layout do Star Rail)
+   ========================================================================== */
+.gi-wish-grid {
+  list-style: none;
   margin: 0;
   padding: 0;
-  list-style: none;
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(212px, 1fr));
+  gap: 18px;
 }
 
-.gi-card {
+.gi-wish-card {
+  position: relative;
   display: flex;
   flex-direction: column;
-  overflow: hidden;
-  border-radius: 16px;
-  border: 1px solid var(--gi-line);
-  background: var(--gi-paper);
+  height: 100%;
+  border-radius: 18px;
+  padding: 6px;
+  border: 1px solid var(--gi-line-2);
+  background: linear-gradient(180deg, #fffdf8, #f3e9d4);
   color: var(--gi-ink);
   text-decoration: none;
-  box-shadow: 0 8px 24px -18px rgb(25 33 54 / 0.35);
+  box-shadow: 0 14px 28px -22px rgb(34 24 10 / 0.45);
+  transition: transform 0.28s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.28s ease, border-color 0.25s ease;
 }
 
-.gi-card.r5 {
-  border-top: 3px solid var(--gi-r5);
+.gi-wish-card.r5 {
+  border-color: rgb(214 141 39 / 0.58);
 }
 
-.gi-card.r4 {
-  border-top: 3px solid var(--gi-r4);
+.gi-wish-card.r4 {
+  border-color: rgb(138 92 214 / 0.46);
 }
 
-.gi-card-art {
+.gi-wish-card:hover {
+  transform: translateY(-6px);
+  border-color: var(--el, var(--gi-gold));
+  box-shadow: 0 24px 40px -22px color-mix(in srgb, var(--el, #c69641) 52%, rgb(16 22 39 / 0.5));
+}
+
+.gi-wish-frame {
   position: relative;
-  aspect-ratio: 16 / 11;
+  aspect-ratio: 3 / 4;
+  border-radius: 13px;
   overflow: hidden;
-  background:
-    radial-gradient(circle at 50% 45%, var(--el-soft), transparent 70%),
-    linear-gradient(180deg, #1b243b, #121829);
+  background: radial-gradient(circle at 50% 24%, color-mix(in srgb, var(--el) 34%, #202d4c), #141c31 74%);
+  border: 1px solid rgb(235 208 141 / 0.45);
 }
 
-.gi-card-art img {
+.gi-wish-frame > img {
   width: 100%;
   height: 100%;
   object-fit: cover;
-  object-position: 50% 15%;
+  object-position: 50% 14%;
+  display: block;
+  transition: transform 0.5s cubic-bezier(0.22, 1, 0.36, 1);
 }
 
-.gi-card-rarity {
+.gi-wish-card:hover .gi-wish-frame > img {
+  transform: scale(1.06);
+}
+
+.gi-wish-el {
   position: absolute;
-  left: 10px;
-  bottom: 8px;
-  padding: 2px 8px;
-  border-radius: 999px;
-  background: rgb(16 22 38 / 0.85);
-  font-size: 12px;
+  top: 9px;
+  left: 9px;
+  width: 34px;
+  height: 34px;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  background: rgb(15 22 40 / 0.8);
+  border: 1px solid color-mix(in srgb, var(--el) 70%, rgb(235 208 141 / 0.5));
+  box-shadow: 0 0 12px color-mix(in srgb, var(--el) 45%, transparent);
 }
 
-.gi-card-vision {
+.gi-wish-wt {
   position: absolute;
   top: 10px;
   right: 10px;
   width: 30px;
   height: 30px;
+  border-radius: 8px;
   display: grid;
   place-items: center;
-  border-radius: 50%;
-  background: rgb(16 22 38 / 0.88);
-  border: 1px solid color-mix(in srgb, var(--el) 65%, transparent);
+  background: rgb(15 22 40 / 0.72);
+  border: 1px solid rgb(235 208 141 / 0.36);
 }
 
-.gi-card-body {
+.gi-wish-sheen {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(120deg, transparent 30%, rgb(255 247 220 / 0.32) 50%, transparent 70%);
+  transform: translateX(-120%);
+  pointer-events: none;
+}
+
+.gi-wish-plate {
   display: flex;
   flex-direction: column;
-  gap: 4px;
-  padding: 13px 15px 15px;
+  align-items: center;
+  text-align: center;
+  gap: 2px;
+  padding: 11px 8px 8px;
 }
 
-.gi-card-body b {
-  font: 700 19px/1.15 var(--gi-serif);
+.gi-wish-plate .gi-stars {
+  font-size: 11.5px;
+}
+
+.gi-wish-plate b {
+  font: 700 17px/1.15 var(--gi-serif);
   color: var(--gi-navy);
 }
 
-.gi-card-body i {
+.gi-wish-plate i {
   font-style: italic;
-  font-size: 13px;
-  color: var(--gi-ink-3);
-}
-
-.gi-card-tags {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 6px;
-  margin-top: 6px;
   font-size: 12px;
   color: var(--gi-ink-2);
 }
 
-/* ---------- ficha de personagem */
+.gi-wish-plate small {
+  margin-top: 3px;
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  color: var(--gi-gold-deep);
+}
+
+/* ==========================================================================
+   FICHA DO PERSONAGEM (Estilo menu de personagem de Genshin + Mapa Estelar)
+   ========================================================================== */
+.gi-profile {
+  position: relative;
+  overflow: hidden;
+  padding: 20px 24px 36px;
+  color: #f7f3e8;
+  background:
+    radial-gradient(760px 460px at 32% 45%, color-mix(in srgb, var(--el) 30%, transparent), transparent 64%),
+    linear-gradient(145deg, #10172b 0%, #1c294a 55%, #121a30 100%);
+  border-bottom: 3px double rgb(235 208 141 / 0.5);
+}
+
+.gi-profile-in {
+  position: relative;
+  z-index: 2;
+  max-width: var(--gi-w);
+  margin: 0 auto;
+  display: grid;
+  grid-template-columns: minmax(0, 1.05fr) minmax(0, 0.95fr);
+  align-items: center;
+  gap: 28px;
+}
+
 .gi-crumbs {
+  grid-column: 1 / -1;
   display: flex;
-  flex-wrap: wrap;
   align-items: center;
   gap: 8px;
-  margin-bottom: 16px;
-  font-size: 13px;
-  color: var(--gi-ink-3);
+  margin-bottom: -8px;
+  font-size: 12.5px;
+  color: #b7c3dc;
 }
 
 .gi-crumbs a {
+  color: var(--gi-gold-bright);
   text-decoration: none;
-  font-weight: 700;
+  font-weight: 600;
 }
 
-.gi-dossier {
+.gi-guide .gi-crumbs {
+  margin: 22px 0 12px;
+  color: var(--gi-ink-3);
+}
+
+.gi-guide .gi-crumbs a {
+  color: var(--gi-gold-deep);
+}
+
+.gi-profile-art {
   position: relative;
-  isolation: isolate;
-  overflow: hidden;
+  min-height: 410px;
   display: grid;
-  grid-template-columns: minmax(0, 1.15fr) minmax(240px, 0.85fr);
-  gap: 24px;
-  align-items: center;
-  padding: 30px 32px;
-  border-radius: 20px;
-  border: 1px solid color-mix(in srgb, var(--el) 50%, var(--gi-gold));
-  background:
-    radial-gradient(540px 360px at 84% 25%, var(--el-soft), transparent 70%),
-    linear-gradient(135deg, #161e34 0%, #202c4a 60%, #151c2f 100%);
-  color: #f8f3e7;
+  place-items: center;
 }
 
-.gi-dossier-kicker {
+.gi-profile-halo {
+  position: absolute;
+  width: 310px;
+  height: 310px;
+  border-radius: 50%;
+  border: 1px solid rgb(235 208 141 / 0.34);
+  background: radial-gradient(circle, color-mix(in srgb, var(--el) 28%, transparent), transparent 70%);
+}
+
+.gi-profile-watermark {
+  position: absolute;
+  width: 240px;
+  height: 240px;
+  object-fit: contain;
+  opacity: 0.16;
+  filter: drop-shadow(0 0 28px var(--el));
+}
+
+.gi-profile-portrait {
+  position: relative;
+  z-index: 2;
+  width: 100%;
+  max-width: 470px;
+  max-height: 430px;
+  object-fit: contain;
+  filter: drop-shadow(0 20px 30px rgb(0 0 0 / 0.6));
+  -webkit-mask-image:
+    linear-gradient(to right, transparent 0%, #000 10%, #000 90%, transparent 100%),
+    linear-gradient(to bottom, transparent 0%, #000 8%, #000 88%, transparent 100%);
+  -webkit-mask-composite: source-in;
+  mask-image:
+    linear-gradient(to right, transparent 0%, #000 10%, #000 90%, transparent 100%),
+    linear-gradient(to bottom, transparent 0%, #000 8%, #000 88%, transparent 100%);
+  mask-composite: intersect;
+}
+
+.gi-profile-tablet {
+  padding: 24px 26px;
+  border-radius: 20px;
+  background: linear-gradient(160deg, rgb(16 24 44 / 0.82), rgb(11 16 30 / 0.9));
+  border: 1px solid rgb(235 208 141 / 0.36);
+  backdrop-filter: blur(12px);
+}
+
+.gi-profile-kicker {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
   margin: 0 0 6px;
-  font-size: 12px;
+  font-size: 11.5px;
   font-weight: 700;
   letter-spacing: 0.14em;
   text-transform: uppercase;
-}
-
-.gi-dossier h1 {
-  margin: 0;
-  font: 700 clamp(32px, 4.5vw, 48px) / 1.05 var(--gi-serif);
-  color: #fffbf2;
-}
-
-.gi-dossier-ep {
-  margin: 6px 0 0;
-  font: italic 500 16px/1.3 var(--gi-serif);
   color: var(--gi-gold-bright);
 }
 
-.gi-dossier-tags {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 8px;
-  margin-top: 12px;
-}
-
-.gi-verdict {
-  margin: 14px 0 0;
-  color: #d9dfed;
-  font-size: 15px;
-  line-height: 1.58;
-}
-
-.gi-stat-grid {
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(120px, 1fr));
-  gap: 10px;
-  margin: 18px 0 0;
-  padding-top: 14px;
-  border-top: 1px solid rgb(235 208 141 / 0.22);
-}
-
-.gi-stat-grid dt {
-  font-size: 11px;
-  text-transform: uppercase;
-  letter-spacing: 0.06em;
-  color: #b8c1d6;
-}
-
-.gi-stat-grid dd {
-  margin: 3px 0 0;
-  font-size: 14px;
-  font-weight: 700;
+.gi-profile h1 {
+  margin: 0;
+  font: 700 clamp(30px, 4vw, 44px) / 1.05 var(--gi-serif);
   color: #fffaf0;
 }
 
-.gi-dossier-art {
-  display: flex;
-  justify-content: center;
+.gi-profile-ep {
+  margin: 4px 0 12px;
+  font-style: italic;
+  color: var(--gi-gold-bright);
+  font-size: 15px;
 }
 
-.gi-dossier-art > img {
-  width: 100%;
-  max-width: 360px;
-  max-height: 390px;
-  object-fit: contain;
-  mask-image: radial-gradient(ellipse 96% 96% at 50% 50%, #000 76%, transparent 100%);
-  -webkit-mask-image: radial-gradient(ellipse 96% 96% at 50% 50%, #000 76%, transparent 100%);
-  filter: drop-shadow(0 16px 26px rgb(0 0 0 / 0.55));
+.gi-profile-tags {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 7px;
+  margin-bottom: 14px;
+}
+
+.gi-attr-list {
+  margin: 0 0 14px;
+  padding: 0;
+  border-top: 1px solid rgb(235 208 141 / 0.22);
+}
+
+.gi-attr-list > div {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 12px;
+  padding: 7px 0;
+  border-bottom: 1px solid rgb(235 208 141 / 0.14);
+}
+
+.gi-attr-list dt {
+  font-size: 12.5px;
+  color: #b7c3dc;
+}
+
+.gi-attr-list dd {
+  margin: 0;
+  font-size: 13.5px;
+  font-weight: 700;
+  color: #fffaf0;
+  text-align: right;
+}
+
+.gi-verdict {
+  margin: 0;
+  font-size: 13.5px;
+  line-height: 1.56;
+  color: #dce4f4;
+}
+
+/* marcadores rápidos da ficha */
+.gi-bookmarks {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 8px;
+  margin-top: 22px;
+}
+
+.gi-bookmarks a {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 7px 14px;
+  border-radius: 999px;
+  border: 1px solid var(--gi-line-2);
+  background: var(--gi-paper);
+  color: var(--gi-navy);
+  font-size: 12.5px;
+  font-weight: 700;
+  text-decoration: none;
+  transition: border-color 0.2s ease, background-color 0.2s ease, transform 0.2s ease;
+}
+
+.gi-bookmarks a i {
+  font-style: normal;
+  color: var(--gi-gold);
+  font-size: 11px;
+}
+
+.gi-bookmarks a:hover {
+  border-color: var(--gi-gold);
+  background: #fff;
+  transform: translateY(-1px);
+}
+
+.gi-psec {
+  scroll-margin-top: 86px;
 }
 
 .gi-mainstats {
@@ -1050,41 +1989,41 @@ body[data-game='genshin']::after {
 }
 
 .gi-mainstats > div {
-  padding: 13px 15px;
-  border-radius: 13px;
+  padding: 15px 16px;
+  border-radius: 14px;
   border: 1px solid var(--gi-line);
   background: var(--gi-paper);
 }
 
 .gi-mainstats > div.is-wide {
   grid-column: 1 / -1;
-  background: linear-gradient(90deg, var(--gi-paper-2), var(--gi-paper));
+  background: linear-gradient(90deg, var(--gi-paper), var(--gi-paper-2));
 }
 
 .gi-mainstats span {
   display: block;
   font-size: 11.5px;
   font-weight: 700;
-  letter-spacing: 0.06em;
+  letter-spacing: 0.08em;
   text-transform: uppercase;
   color: var(--gi-ink-3);
 }
 
 .gi-mainstats b {
   display: block;
-  margin-top: 4px;
-  font-size: 14.5px;
+  margin-top: 5px;
+  font-size: 15px;
   color: var(--gi-navy);
 }
 
 .gi-steps,
 .gi-consts {
+  list-style: none;
+  margin: 0;
+  padding: 0;
   display: flex;
   flex-direction: column;
   gap: 10px;
-  margin: 0;
-  padding: 0;
-  list-style: none;
 }
 
 .gi-steps li,
@@ -1093,8 +2032,8 @@ body[data-game='genshin']::after {
   grid-template-columns: 38px minmax(0, 1fr);
   gap: 12px;
   align-items: start;
-  padding: 13px 15px;
-  border-radius: 13px;
+  padding: 14px 16px;
+  border-radius: 14px;
   border: 1px solid var(--gi-line);
   background: var(--gi-paper);
 }
@@ -1103,14 +2042,14 @@ body[data-game='genshin']::after {
 .gi-const-n {
   width: 34px;
   height: 34px;
+  border-radius: 50%;
   display: grid;
   place-items: center;
-  border-radius: 50%;
   background: var(--gi-navy);
-  border: 1px solid var(--gi-gold);
   color: var(--gi-gold-bright);
-  font-size: 12.5px;
-  font-weight: 800;
+  border: 1px solid var(--gi-gold);
+  font: 700 13px/1 var(--gi-serif);
+  flex: none;
 }
 
 .gi-steps b,
@@ -1124,28 +2063,28 @@ body[data-game='genshin']::after {
 .gi-consts p {
   margin: 4px 0 0;
   font-size: 14px;
-  line-height: 1.52;
+  line-height: 1.55;
   color: var(--gi-ink-2);
 }
 
 .gi-skills {
-  display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(min(100%, 330px), 1fr));
-  gap: 12px;
+  list-style: none;
   margin: 0;
   padding: 0;
-  list-style: none;
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 300px), 1fr));
+  gap: 12px;
 }
 
 .gi-skills li {
-  padding: 15px 16px;
+  padding: 16px;
   border-radius: 14px;
   border: 1px solid var(--gi-line);
-  border-top: 3px solid var(--el, var(--gi-gold));
   background: var(--gi-paper);
 }
 
 .gi-skill-kind {
+  display: inline-block;
   font-size: 11px;
   font-weight: 700;
   letter-spacing: 0.08em;
@@ -1161,8 +2100,8 @@ body[data-game='genshin']::after {
 
 .gi-skills p {
   margin: 0;
-  font-size: 13.8px;
-  line-height: 1.54;
+  font-size: 13.5px;
+  line-height: 1.55;
   color: var(--gi-ink-2);
 }
 
@@ -1174,25 +2113,28 @@ body[data-game='genshin']::after {
 
 .gi-gear-col h3 {
   display: flex;
-  align-items: baseline;
-  gap: 8px;
+  align-items: center;
+  justify-content: space-between;
   margin: 0 0 10px;
   font: 700 18px/1.2 var(--gi-serif);
   color: var(--gi-navy);
 }
 
 .gi-gear-col h3 span {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
   font: 600 12px/1 var(--gi-sans);
   color: var(--gi-ink-3);
 }
 
 .gi-gear-col ul {
+  list-style: none;
+  margin: 0;
+  padding: 0;
   display: flex;
   flex-direction: column;
   gap: 10px;
-  margin: 0;
-  padding: 0;
-  list-style: none;
 }
 
 .gi-gear-col li {
@@ -1204,19 +2146,63 @@ body[data-game='genshin']::after {
 
 .gi-gear-col li.is-best {
   border-color: var(--gi-gold);
-  background: linear-gradient(180deg, #fffdf6, var(--gi-paper));
-  box-shadow: 0 8px 22px -18px rgb(198 150 65 / 0.7);
+  background: linear-gradient(180deg, #fffdf6, #f7eed9);
+  box-shadow: 0 10px 24px -20px rgb(198 150 65 / 0.8);
+}
+
+.gi-gear-top,
+.gi-eq-top {
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+}
+
+.gi-gear-meta {
+  flex: 1;
+  min-width: 0;
+}
+
+.gi-item-thumb {
+  width: 52px;
+  height: 52px;
+  flex: none;
+  border-radius: 12px;
+  padding: 4px;
+  display: grid;
+  place-items: center;
+  border: 1px solid var(--gi-line-2);
+  background: radial-gradient(circle at 50% 35%, rgb(255 255 255 / 0.9), var(--gi-paper-2));
+}
+
+.gi-item-thumb.r5 {
+  background: radial-gradient(circle at 50% 25%, #f3d285, #9c6a24 95%);
+  border-color: #d69c39;
+  box-shadow: inset 0 1px 0 rgb(255 250 230 / 0.55), 0 6px 14px -10px rgb(156 106 36 / 0.8);
+}
+
+.gi-item-thumb.r4 {
+  background: radial-gradient(circle at 50% 25%, #cbb2f5, #5e429c 95%);
+  border-color: #9370d8;
+  box-shadow: inset 0 1px 0 rgb(245 236 255 / 0.5), 0 6px 14px -10px rgb(94 66 156 / 0.75);
+}
+
+.gi-item-thumb > img {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  display: block;
+  filter: drop-shadow(0 3px 5px rgb(0 0 0 / 0.35));
 }
 
 .gi-gear-head {
   display: flex;
-  flex-wrap: wrap;
   align-items: center;
-  gap: 7px;
+  gap: 8px;
+  flex-wrap: wrap;
 }
 
 .gi-gear-head b {
-  font-size: 15px;
+  font-size: 14.5px;
   color: var(--gi-navy);
 }
 
@@ -1224,10 +2210,10 @@ body[data-game='genshin']::after {
   font-style: normal;
   padding: 2px 8px;
   border-radius: 999px;
-  background: var(--gi-paper-2);
-  color: var(--gi-ink-2);
   font-size: 11px;
   font-weight: 700;
+  background: var(--gi-paper-2);
+  color: var(--gi-ink-2);
 }
 
 .gi-gear-head em.is-best {
@@ -1242,17 +2228,154 @@ body[data-game='genshin']::after {
 }
 
 .gi-gear-spec {
-  margin: 7px 0 0;
-  font-size: 12.8px;
-  line-height: 1.48;
+  margin: 6px 0 0;
+  font-size: 12.5px;
   color: var(--gi-ink-3);
+  line-height: 1.48;
 }
 
 .gi-gear-why {
-  margin: 6px 0 0;
-  font-size: 13.8px;
+  margin: 7px 0 0;
+  font-size: 13.5px;
   line-height: 1.5;
-  color: var(--gi-ink);
+  color: var(--gi-ink-2);
+}
+
+/* ---------- mapa estelar interativo de Constelações (C1 -> C6) */
+.gi-constmap {
+  border-radius: 20px;
+  overflow: hidden;
+  border: 1px solid rgb(198 150 65 / 0.5);
+  background: var(--gi-paper);
+  box-shadow: 0 18px 40px -28px rgb(16 22 39 / 0.65);
+}
+
+.gi-constmap-sky {
+  position: relative;
+  height: 250px;
+  overflow: hidden;
+  background:
+    radial-gradient(520px 260px at 50% 50%, color-mix(in srgb, var(--el) 26%, transparent), transparent 72%),
+    linear-gradient(155deg, #0d1426 0%, #192442 60%, #10172a 100%);
+}
+
+.gi-constmap-sky svg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+
+.gi-constmap-path {
+  fill: none;
+  stroke: rgb(235 208 141 / 0.28);
+  stroke-width: 2;
+  stroke-dasharray: 5 5;
+}
+
+.gi-constmap-lit {
+  fill: none;
+  stroke: var(--el, #ebd08d);
+  stroke-width: 3;
+  stroke-linecap: round;
+  filter: drop-shadow(0 0 8px var(--el, #ebd08d));
+}
+
+.gi-constmap-emblem {
+  position: absolute;
+  right: 22px;
+  bottom: 14px;
+  width: 110px;
+  height: 110px;
+  object-fit: contain;
+  opacity: 0.14;
+  pointer-events: none;
+}
+
+.gi-star-node {
+  position: absolute;
+  transform: translate(-50%, -50%);
+  width: 44px;
+  height: 44px;
+  border: 0;
+  background: transparent;
+  cursor: pointer;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  padding: 0;
+}
+
+.gi-star-node i {
+  width: 18px;
+  height: 18px;
+  transform: rotate(45deg);
+  border-radius: 3px;
+  border: 2px solid rgb(235 208 141 / 0.5);
+  background: #141c31;
+  transition: transform 0.25s ease, background-color 0.25s ease, box-shadow 0.25s ease;
+}
+
+.gi-star-node span {
+  font: 700 11px/1 var(--gi-sans);
+  color: #b7c3dc;
+}
+
+.gi-star-node.is-lit i {
+  background: var(--gi-gold-bright);
+  border-color: #fff;
+  box-shadow: 0 0 14px var(--el, #ebd08d);
+}
+
+.gi-star-node.is-lit span {
+  color: #fffaf0;
+}
+
+.gi-star-node[aria-pressed='true'] i {
+  transform: rotate(45deg) scale(1.32);
+  background: #fff;
+  box-shadow: 0 0 0 4px color-mix(in srgb, var(--el) 48%, transparent), 0 0 22px var(--el);
+}
+
+.gi-constmap-detail {
+  display: grid;
+  grid-template-columns: 40px minmax(0, 1fr);
+  gap: 14px;
+  align-items: start;
+  padding: 18px 20px;
+  border-top: 1px solid var(--gi-line);
+}
+
+.gi-constmap-detail b {
+  display: block;
+  font: 700 17px/1.2 var(--gi-serif);
+  color: var(--gi-navy);
+}
+
+.gi-constmap-detail p {
+  margin: 5px 0 0;
+  font-size: 14px;
+  line-height: 1.56;
+  color: var(--gi-ink-2);
+}
+
+.gi-const-all {
+  border-top: 1px solid var(--gi-line);
+  padding: 10px 20px 14px;
+  background: var(--gi-paper-2);
+}
+
+.gi-const-all summary {
+  cursor: pointer;
+  font-size: 13px;
+  font-weight: 700;
+  color: var(--gi-navy);
+}
+
+.gi-const-all .gi-consts {
+  margin-top: 12px;
 }
 
 .gi-pros {
@@ -1262,23 +2385,23 @@ body[data-game='genshin']::after {
 }
 
 .gi-pros > div {
-  padding: 15px 17px;
+  padding: 16px 18px;
   border-radius: 14px;
   border: 1px solid var(--gi-line);
   background: var(--gi-paper);
 }
 
 .gi-pros > div.is-good {
-  border-left: 4px solid #3c9d5c;
+  border-top: 3px solid #2e8b57;
 }
 
 .gi-pros > div.is-bad {
-  border-left: 4px solid #c95543;
+  border-top: 3px solid #c05621;
 }
 
 .gi-pros h3 {
   margin: 0 0 8px;
-  font-size: 14px;
+  font: 700 17px/1.2 var(--gi-serif);
   color: var(--gi-navy);
 }
 
@@ -1288,24 +2411,25 @@ body[data-game='genshin']::after {
   display: flex;
   flex-direction: column;
   gap: 6px;
-  font-size: 13.8px;
+  font-size: 13.5px;
+  line-height: 1.5;
   color: var(--gi-ink-2);
 }
 
 .gi-pairs {
-  display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(min(100%, 320px), 1fr));
-  gap: 10px;
+  list-style: none;
   margin: 0;
   padding: 0;
-  list-style: none;
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 300px), 1fr));
+  gap: 10px;
 }
 
 .gi-pairs a {
   display: flex;
   align-items: flex-start;
-  gap: 11px;
-  padding: 12px 13px;
+  gap: 12px;
+  padding: 12px 14px;
   border-radius: 14px;
   border: 1px solid var(--gi-line);
   background: var(--gi-paper);
@@ -1314,8 +2438,8 @@ body[data-game='genshin']::after {
 }
 
 .gi-pairs.is-bad a {
-  border-color: rgb(201 85 67 / 0.45);
-  background: #fdf6f5;
+  border-color: rgb(192 86 33 / 0.35);
+  background: #fdf6f2;
 }
 
 .gi-pairs b {
@@ -1333,18 +2457,18 @@ body[data-game='genshin']::after {
   display: block;
   margin-top: 3px;
   font-size: 13px;
-  line-height: 1.45;
+  line-height: 1.48;
   color: var(--gi-ink-2);
 }
 
 .gi-about {
   margin: 0;
-  padding: 16px 18px;
+  padding: 18px 20px;
   border-radius: 14px;
   border: 1px solid var(--gi-line);
   background: var(--gi-paper);
-  font-size: 15px;
-  line-height: 1.62;
+  font-size: 14.5px;
+  line-height: 1.64;
   color: var(--gi-ink-2);
 }
 
@@ -1383,6 +2507,15 @@ body[data-game='genshin']::after {
   align-items: center;
   justify-content: space-between;
   gap: 6px;
+}
+
+.gi-eq-top .gi-eq-head {
+  flex: 1;
+  min-width: 0;
+  flex-direction: column;
+  align-items: flex-start;
+  justify-content: flex-start;
+  gap: 5px;
 }
 
 .gi-eq-head b {
@@ -2120,20 +3253,37 @@ body[data-game='genshin']::after {
   color: var(--gi-navy);
 }
 
-/* ---------- rodapé */
+
+/* ---------- rodapé de Celestia (inspirado em genshin.hoyoverse.com) */
 .gi-foot {
-  border-top: 1px solid var(--gi-line);
-  background: var(--gi-paper-2);
-  color: var(--gi-ink-2);
+  border-top: 1px solid rgb(235 208 141 / 0.28);
+  background: linear-gradient(180deg, #161e34, #101627);
+  color: #cbd5ea;
+}
+
+.gi-foot a {
+  color: var(--gi-gold-bright);
+}
+
+.gi-foot-crest {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  flex: none;
+}
+
+.gi-foot-crest img {
+  object-fit: contain;
+  filter: drop-shadow(0 0 8px rgb(235 208 141 / 0.45));
 }
 
 .gi-foot-in {
   max-width: var(--gi-w);
   margin: 0 auto;
-  padding: 20px;
+  padding: 22px 20px;
   display: flex;
   align-items: center;
-  gap: 14px;
+  gap: 16px;
   font-size: 12.5px;
   line-height: 1.5;
 }
@@ -2143,6 +3293,101 @@ body[data-game='genshin']::after {
 }
 
 /* ---------- responsivo */
+@media (max-width: 1020px) {
+  .gi-stage-grid {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 16px;
+  }
+
+  .gi-nations {
+    min-width: 0;
+    max-width: 100%;
+    border-left: 0;
+    border-bottom: 1px solid rgb(235 208 141 / 0.24);
+    padding: 0 0 12px;
+  }
+
+  .gi-nations-title {
+    display: none;
+  }
+
+  .gi-nations ul {
+    flex-direction: row;
+    overflow-x: auto;
+    scrollbar-width: none;
+    padding-bottom: 2px;
+  }
+
+  .gi-nations ul::-webkit-scrollbar {
+    display: none;
+  }
+
+  .gi-nations button {
+    width: auto;
+    white-space: nowrap;
+  }
+
+  .gi-nations button[aria-pressed='true']::before {
+    display: none;
+  }
+
+  .gi-stage-art {
+    min-height: 310px;
+  }
+
+  .gi-stage-portrait {
+    max-height: 330px;
+  }
+
+  .gi-atlas {
+    flex-direction: column;
+    min-height: 0;
+  }
+
+  .gi-atlas > li,
+  .gi-atlas > li.is-open {
+    flex: none;
+    flex-direction: column;
+  }
+
+  .gi-atlas-tab,
+  .gi-atlas > li:not(.is-open) .gi-atlas-tab {
+    width: 100%;
+    flex-direction: row;
+    justify-content: flex-start;
+    padding: 14px 16px;
+  }
+
+  .gi-atlas-name {
+    writing-mode: horizontal-tb;
+    transform: none;
+  }
+
+  .gi-atlas-tab small {
+    margin-left: auto;
+  }
+
+  .gi-atlas-body {
+    padding: 0 16px 18px;
+  }
+
+  .gi-vision {
+    grid-template-columns: 1fr;
+  }
+
+  .gi-profile-in {
+    grid-template-columns: 1fr;
+  }
+
+  .gi-profile-art {
+    min-height: 290px;
+  }
+
+  .gi-profile-portrait {
+    max-height: 320px;
+  }
+}
+
 @media (max-width: 960px) {
   .gi-nav,
   .gi-top-actions {
@@ -2175,21 +3420,11 @@ body[data-game='genshin']::after {
   }
 
   .gi-mnav a[aria-current='page'] {
-    background: linear-gradient(135deg, #ebd08d, #d1a24e);
-    color: #192136;
+    background: rgb(105 224 255 / 0.16);
+    color: #ffffff;
+    box-shadow: inset 0 0 0 1px rgb(105 224 255 / 0.55);
   }
 
-  .gi-hero,
-  .gi-dossier {
-    grid-template-columns: 1fr;
-    padding: 24px 20px;
-  }
-
-  .gi-hero-art {
-    min-height: 220px;
-  }
-
-  .gi-el-grid,
   .gi-build-grid,
   .gi-pros,
   .gi-tp-report,
@@ -2203,8 +3438,58 @@ body[data-game='genshin']::after {
 }
 
 @media (max-width: 640px) {
-  .gi-main {
-    padding: 18px 14px 52px;
+  .gi-main .hub-page > :not(.gi-bleed):not(.gi-char),
+  .gi-char > :not(.gi-bleed) {
+    padding-inline: 14px;
+  }
+
+  .gi-stage {
+    padding: 20px 14px 24px;
+  }
+
+  .gi-profile {
+    padding: 16px 14px 28px;
+  }
+
+  .gi-stage-facts {
+    grid-template-columns: 1fr;
+  }
+
+  .gi-stage-car {
+    gap: 8px;
+  }
+
+  .gi-car-list {
+    gap: 10px;
+  }
+
+  .gi-car-item {
+    width: 48px;
+    height: 48px;
+  }
+
+  .gi-car-diamond {
+    width: 38px;
+    height: 38px;
+  }
+
+  .gi-wheel {
+    max-width: 280px;
+  }
+
+  .gi-wheel-node {
+    width: 44px;
+    height: 44px;
+  }
+
+  .gi-wheel-node img {
+    width: 24px !important;
+    height: 24px !important;
+  }
+
+  .gi-wish-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 12px;
   }
 
   .gi-filter-row {
@@ -2218,7 +3503,8 @@ body[data-game='genshin']::after {
     grid-template-columns: 1fr;
   }
 
-  .gi-roster-strip {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
+  .gi-foot-in {
+    flex-direction: column;
+    text-align: center;
   }
 }

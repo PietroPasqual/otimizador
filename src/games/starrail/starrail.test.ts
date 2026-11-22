@@ -48,18 +48,28 @@ describe('dados de Honkai: Star Rail', () => {
     for (const name of Object.keys(RELICS)) expect(usedRelics.has(name), `relíquia sem uso: ${name}`).toBe(true)
   })
 
-  it('tem 5 habilidades, 6 Eidolons, parceiros válidos e todos os .webp em disco', () => {
+  it('tem 5 habilidades, 6 Eidolons, parceiros válidos e todos os .webp oficiais em disco', () => {
     expect(existsSync(resolve(PUBLIC, 'home/banner-star-rail.webp'))).toBe(true)
+    for (const ui of ['logo', 'express-crest', 'pass', 'jade', 'pompom', 'warp']) {
+      expect(existsSync(resolve(PUBLIC, `starrail/ui/${ui}.webp`)), `ui ${ui}`).toBe(true)
+    }
     for (const el of Object.values(ELEMENTS)) {
       expect(existsSync(resolve(PUBLIC, `starrail/elements/${el.icon}.webp`))).toBe(true)
     }
     for (const pt of Object.values(PATHS)) {
       expect(existsSync(resolve(PUBLIC, `starrail/paths/${pt.icon}.webp`))).toBe(true)
     }
+    for (const [name, info] of Object.entries(RELICS)) {
+      expect(existsSync(resolve(PUBLIC, `starrail/relics/${info.icon}.webp`)), `relíquia ${name}`).toBe(true)
+    }
+    for (const [name, info] of Object.entries(LIGHT_CONES)) {
+      expect(existsSync(resolve(PUBLIC, `starrail/cones/${info.icon}.webp`)), `cone ${name}`).toBe(true)
+    }
     for (const c of CHARACTERS) {
       expect(c.skills).toHaveLength(5)
       expect(c.eidolons).toHaveLength(6)
       expect(existsSync(resolve(PUBLIC, `starrail/art/${c.slug}.webp`))).toBe(true)
+      expect(existsSync(resolve(PUBLIC, `starrail/cards/${c.slug}.webp`))).toBe(true)
       expect(existsSync(resolve(PUBLIC, `starrail/avatars/${c.slug}.webp`))).toBe(true)
       for (const p of c.partners) {
         expect(p.slug).not.toBe(c.slug)

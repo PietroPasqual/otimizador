@@ -6,6 +6,7 @@ import { CHARACTERS as GI_CHARACTERS } from '../games/genshin/characters'
 import { CHARACTERS } from '../games/silverpalace/characters'
 import { CHARACTERS as HSR_CHARACTERS } from '../games/starrail/characters'
 import { AGENTS } from '../games/zzz/data'
+import { GAMES } from './games'
 import { SYLLABLES, softHyphens } from './Home'
 import { drawPull } from './pull'
 import { ROSTER } from './roster'
@@ -13,6 +14,14 @@ import { ROSTER } from './roster'
 const PUBLIC = resolve(__dirname, '../../public')
 
 describe('elenco da página inicial', () => {
+  it('tem os ícones oficiais e banners de todos os 5 jogos em disco', () => {
+    expect(GAMES).toHaveLength(5)
+    for (const g of GAMES) {
+      expect(existsSync(resolve(PUBLIC, g.icon.replace(/^\//, ''))), `ícone ${g.id}`).toBe(true)
+      expect(existsSync(resolve(PUBLIC, g.art.replace(/^\//, ''))), `banner ${g.id}`).toBe(true)
+    }
+  })
+
   it('tem todos os agentes do ZZZ, com o mesmo nome e rank', () => {
     const zzz = ROSTER.filter((r) => r.game === 'zzz')
     expect(zzz.map((r) => r.id).sort()).toEqual(AGENTS.map((a) => a.key).sort())

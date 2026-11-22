@@ -9,6 +9,7 @@ export type GiRegion = 'Mondstadt' | 'Liyue' | 'Inazuma' | 'Sumeru' | 'Fontaine'
 export type GiSkillKind = 'normal' | 'skill' | 'burst' | 'a1' | 'a4'
 
 export interface ElementInfo {
+  icon: string
   label: string
   archonTitle: string
   color: string
@@ -18,8 +19,17 @@ export interface ElementInfo {
   summary: string
 }
 
+export const WEAPON_TYPE_ICONS: Record<GiWeaponType, string> = {
+  Espada: 'espada',
+  Espadão: 'espadao',
+  Lança: 'lanca',
+  Arco: 'arco',
+  Catalisador: 'catalisador',
+}
+
 export const ELEMENTS: Record<GiElement, ElementInfo> = {
   Pyro: {
+    icon: 'pyro',
     label: 'Fogo',
     archonTitle: 'Nação da Guerra · Natlan',
     color: '#ff6b4a',
@@ -29,6 +39,7 @@ export const ELEMENTS: Record<GiElement, ElementInfo> = {
     summary: 'Foco ofensivo bruto: habilita Vaporizar (1,5×), Fusão (2,0×), Sobrecarga com Chevreuse, Germinação e Queimadura.',
   },
   Hydro: {
+    icon: 'hydro',
     label: 'Água',
     archonTitle: 'Nação da Justiça · Fontaine',
     color: '#38b6ff',
@@ -38,6 +49,7 @@ export const ELEMENTS: Record<GiElement, ElementInfo> = {
     summary: 'O pivô universal de Teyvat: alimenta Vaporizar, Florescimento/Superflorescimento, Congelamento e Eletricamente Carregado.',
   },
   Anemo: {
+    icon: 'anemo',
     label: 'Vento',
     archonTitle: 'Nação da Liberdade · Mondstadt',
     color: '#4de2c2',
@@ -47,6 +59,7 @@ export const ELEMENTS: Record<GiElement, ElementInfo> = {
     summary: 'Controle de grupo, espalhamento de auras via Redemoinho e corte de -40% de RES elemental com o conjunto Sombra Verde (4p).',
   },
   Electro: {
+    icon: 'electro',
     label: 'Raio',
     archonTitle: 'Nação da Eternidade · Inazuma',
     color: '#c474ff',
@@ -56,6 +69,7 @@ export const ELEMENTS: Record<GiElement, ElementInfo> = {
     summary: 'Geração de energia e reações rápidas: brilha em Intensificar (Aggravate), Superflorescimento (Hyperbloom) e Sobrecarga.',
   },
   Dendro: {
+    icon: 'dendro',
     label: 'Natureza',
     archonTitle: 'Nação da Sabedoria · Sumeru',
     color: '#8ce348',
@@ -65,6 +79,7 @@ export const ELEMENTS: Record<GiElement, ElementInfo> = {
     summary: 'Escalamento por Proficiência Elemental e Nível 90: cria Núcleos Dendro com Hydro e estado Acelerado (Quicken) com Electro.',
   },
   Cryo: {
+    icon: 'cryo',
     label: 'Gelo',
     archonTitle: 'Nação de Sua Majestade · Snezhnaya',
     color: '#7fe5ff',
@@ -74,6 +89,7 @@ export const ELEMENTS: Record<GiElement, ElementInfo> = {
     summary: 'Controle via Congelamento, amplificação de Fusão (1,5× para Cryo ou aura para Fusão Pyro 2,0×) e Supercondutor.',
   },
   Geo: {
+    icon: 'geo',
     label: 'Terra / Rocha',
     archonTitle: 'Nação dos Contratos · Liyue',
     color: '#f5b93a',

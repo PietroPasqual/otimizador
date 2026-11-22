@@ -60,6 +60,20 @@ const PULL_POS: Record<string, string> = {
   'zzz:Pulchra': '44% 8%',
   // Arknights: Endfield
   'endfield:catcher': '64% 8%',
+  // Genshin Impact (retratos 3:4 recortados de busto em public/genshin/cards/)
+  'genshin:arlecchino': '48% 10%',
+  'genshin:bennett': '52% 10%',
+  'genshin:kazuha': '48% 10%',
+  'genshin:raiden': '48% 8%',
+  // Honkai: Star Rail (retratos verticais oficiais em public/starrail/cards/)
+  'star-rail:acheron': '46% 10%',
+  'star-rail:black-swan': '44% 10%',
+  'star-rail:castorice': '52% 10%',
+  'star-rail:gallagher': '44% 10%',
+  'star-rail:kafka': '46% 10%',
+  'star-rail:robin': '52% 8%',
+  'star-rail:the-herta': '56% 12%',
+  'star-rail:tingyun': '52% 10%',
 }
 
 /** [chave, nome, rank] dos agentes de Zenless Zone Zero */
@@ -269,7 +283,7 @@ export const ROSTER: RosterEntry[] = [
     rarity: stars,
     mark: stars === 5 ? '5★' : '4★',
     href: `#/genshin/personagens/${slug}`,
-    img: `${BASE}genshin/art/${slug}.webp`,
+    img: `${BASE}genshin/cards/${slug}.webp`,
     pos: PULL_POS[`genshin:${slug}`],
   })),
   ...STAR_RAIL.map(([slug, name, stars]): RosterEntry => ({
@@ -279,7 +293,7 @@ export const ROSTER: RosterEntry[] = [
     rarity: stars,
     mark: stars === 5 ? '5★' : '4★',
     href: `#/star-rail/personagens/${slug}`,
-    img: `${BASE}starrail/art/${slug}.webp`,
+    img: `${BASE}starrail/cards/${slug}.webp`,
     pos: PULL_POS[`star-rail:${slug}`],
   })),
 ]

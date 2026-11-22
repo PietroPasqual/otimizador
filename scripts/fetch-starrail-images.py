@@ -1,12 +1,14 @@
 #!/usr/bin/env python3
-"""Baixa as imagens oficiais dos personagens, elementos e caminhos de Honkai: Star Rail (via StarRailRes) e grava em public/starrail/ como WebP.
+"""Baixa todas as imagens e ícones oficiais de Honkai: Star Rail (via StarRailRes) e grava em public/starrail/ como WebP.
 
-Para cada personagem:
+Saída:
 - public/starrail/avatars/<slug>.webp (160x160, icon/character/<id>.png)
-- public/starrail/art/<slug>.webp (image/character_portrait/<id>.png aparado até 1100x1100)
-Para elementos e caminhos:
-- public/starrail/elements/<id>.webp (96x96)
-- public/starrail/paths/<id>.webp (96x96)
+- public/starrail/cards/<slug>.webp (retrato vertical limpo image/character_preview/<id>.png, até 520x700)
+- public/starrail/art/<slug>.webp (splash completa image/character_portrait/<id>.png até 1100x1100)
+- public/starrail/elements/<id>.webp (96x96) e public/starrail/paths/<id>.webp (96x96)
+- public/starrail/relics/<slug>.webp (128x128, 12 Caverna + 9 Ornamentos Planares)
+- public/starrail/cones/<slug>.webp (arte oficial de carta dos 25 Cones de Luz, até 200x280)
+- public/starrail/ui/{logo,express-crest,pass,jade,pompom,warp}.webp
 
 Uso: python3 scripts/fetch-starrail-images.py [--force]
 """
@@ -22,7 +24,7 @@ from PIL import Image
 BASE = "https://raw.githubusercontent.com/Mar-7th/StarRailRes/master"
 ROOT = Path(__file__).resolve().parent.parent
 OUT = ROOT / "public" / "starrail"
-UA = {"User-Agent": "otimizador-starrail-assets/1.0"}
+UA = {"User-Agent": "Mozilla/5.0 (compatible; otimizador-starrail-assets/2.0)"}
 FORCE = "--force" in sys.argv
 
 CHARACTERS: list[tuple[str, str]] = [
@@ -59,6 +61,67 @@ PATHS = [
     ("Remembrance", "Memory"),
 ]
 
+RELICS: list[tuple[str, str]] = [
+    ("mergulhadora-pioneira", "117"),
+    ("cavalaria-de-ferro", "119"),
+    ("valente-de-voo-rasante", "120"),
+    ("poetisa-do-colapso", "124"),
+    ("erudita-perdida", "122"),
+    ("sofrimento-de-sacerdos", "121"),
+    ("prisioneiro-profundo", "116"),
+    ("grao-duque-chamas", "115"),
+    ("cavaleiro-da-pureza", "103"),
+    ("mosqueteira-trigo", "102"),
+    ("mensageira-hackerspace", "114"),
+    ("aguia-do-crepusculo", "110"),
+    ("izumo-gensei", "314"),
+    ("forja-kalpagni", "316"),
+    ("duran-lobos", "315"),
+    ("dominio-dos-ossos", "319"),
+    ("lushaka-mares", "317"),
+    ("quilha-quebrada", "310"),
+    ("vonwacq-vivaz", "308"),
+    ("glamoth", "311"),
+    ("salsotto-inerte", "306"),
+]
+
+CONES: list[tuple[str, str]] = [
+    ("margem-transitoria", "23024"),
+    ("sonhos-devem-repousar", "23025"),
+    ("aventuro-para-cacar", "23031"),
+    ("despedidas-mais-belas", "23040"),
+    ("direcao-ao-inalcancavel", "23037"),
+    ("ascensao-aterrada", "23034"),
+    ("noite-iluminada", "23026"),
+    ("passado-no-espelho", "23019"),
+    ("destino-injusto", "23023"),
+    ("perfume-verdadeiro", "23032"),
+    ("so-precisa-de-paciencia", "23006"),
+    ("recordacao-reforjada", "23022"),
+    ("queda-de-um-aeon", "24000"),
+    ("mar-estelar", "24001"),
+    ("calculo-incessante", "24004"),
+    ("boa-noite-durma-bem", "21001"),
+    ("gotas-de-suor", "21015"),
+    ("olhos-da-presa", "21008"),
+    ("danca-danca-danca", "21018"),
+    ("memorias-do-passado", "21004"),
+    ("jornada-do-amanha", "22002"),
+    ("troca-equivalente", "21021"),
+    ("o-que-e-real", "21035"),
+    ("mercado-universal", "21016"),
+    ("piscar-de-olhos", "21050"),
+]
+
+UI_ASSETS: list[tuple[str, str, tuple[int, int]]] = [
+    ("logo", "icon/logo/en.png", (520, 260)),
+    ("express-crest", "icon/logo/bg.png", (560, 280)),
+    ("pass", "icon/item/102.png", (128, 128)),
+    ("jade", "icon/item/900001.png", (128, 128)),
+    ("pompom", "icon/sign/ShopTrainIcon.png", (128, 128)),
+    ("warp", "icon/sign/DrawcardIcon.png", (128, 128)),
+]
+
 
 def get(url: str) -> bytes:
     req = urllib.request.Request(url, headers=UA)
@@ -66,49 +129,42 @@ def get(url: str) -> bytes:
         return r.read()
 
 
-def save_icon(rel_url: str, dest: Path, box: tuple[int, int] = (96, 96), quality: int = 88) -> int:
+def save_webp(rel_url: str, dest: Path, box: tuple[int, int], quality: int = 88, trim: bool = False) -> int:
     if dest.exists() and not FORCE:
         return dest.stat().st_size
     im = Image.open(io.BytesIO(get(f"{BASE}/{rel_url}"))).convert("RGBA")
+    if trim:
+        bbox = im.getbbox()
+        if bbox:
+            im = im.crop(bbox)
     im.thumbnail(box, Image.LANCZOS)
     dest.parent.mkdir(parents=True, exist_ok=True)
     im.save(dest, "WEBP", quality=quality, method=6)
     return dest.stat().st_size
 
 
-def save_art(slug: str, cid: str) -> int:
-    dest = OUT / "art" / f"{slug}.webp"
-    if dest.exists() and not FORCE:
-        return dest.stat().st_size
-    im = Image.open(io.BytesIO(get(f"{BASE}/image/character_portrait/{cid}.png"))).convert("RGBA")
-    bbox = im.getbbox()
-    if bbox:
-        im = im.crop(bbox)
-    im.thumbnail((1100, 1100), Image.LANCZOS)
-    dest.parent.mkdir(parents=True, exist_ok=True)
-    im.save(dest, "WEBP", quality=80, method=6)
-    return dest.stat().st_size
-
-
 def main() -> int:
-    def one_char(entry: tuple[str, str]) -> tuple[str, int, int]:
-        slug, cid = entry
-        av = save_icon(f"icon/character/{cid}.png", OUT / "avatars" / f"{slug}.webp", (160, 160), 88)
-        art = save_art(slug, cid)
-        return slug, av, art
-
-    with ThreadPoolExecutor(max_workers=6) as pool:
-        results = list(pool.map(one_char, CHARACTERS))
+    jobs: list[tuple[str, Path, tuple[int, int], int, bool]] = []
+    for slug, cid in CHARACTERS:
+        jobs.append((f"icon/character/{cid}.png", OUT / "avatars" / f"{slug}.webp", (160, 160), 88, False))
+        jobs.append((f"image/character_preview/{cid}.png", OUT / "cards" / f"{slug}.webp", (520, 700), 86, True))
+        jobs.append((f"image/character_portrait/{cid}.png", OUT / "art" / f"{slug}.webp", (1100, 1100), 80, True))
 
     for el in ELEMENTS:
-        save_icon(f"icon/element/{el}.png", OUT / "elements" / f"{el.lower()}.webp", (96, 96), 90)
+        jobs.append((f"icon/element/{el}.png", OUT / "elements" / f"{el.lower()}.webp", (96, 96), 90, False))
     for key, src_name in PATHS:
-        save_icon(f"icon/path/{src_name}.png", OUT / "paths" / f"{key.lower()}.webp", (96, 96), 90)
+        jobs.append((f"icon/path/{src_name}.png", OUT / "paths" / f"{key.lower()}.webp", (96, 96), 90, False))
+    for slug, rid in RELICS:
+        jobs.append((f"icon/relic/{rid}.png", OUT / "relics" / f"{slug}.webp", (128, 128), 88, True))
+    for slug, cid in CONES:
+        jobs.append((f"image/light_cone_preview/{cid}.png", OUT / "cones" / f"{slug}.webp", (200, 280), 86, True))
+    for slug, rel, box in UI_ASSETS:
+        jobs.append((rel, OUT / "ui" / f"{slug}.webp", box, 90, True))
 
-    total = sum(av + art for _, av, art in results)
-    for slug, av, art in results:
-        print(f"starrail/{slug}: avatar {av // 1024} KB, art {art // 1024} KB")
-    print(f"Total Honkai: Star Rail: {len(results)} personagens, {total // 1024} KB")
+    with ThreadPoolExecutor(max_workers=8) as pool:
+        sizes = list(pool.map(lambda j: save_webp(*j), jobs))
+
+    print(f"Honkai: Star Rail: {len(jobs)} arquivos oficiais prontos ({sum(sizes) // 1024} KB total)")
     return 0
 
 

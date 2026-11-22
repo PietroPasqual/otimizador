@@ -22,6 +22,8 @@ export interface GameEntry {
   line: string
   /** arte principal do banner: um personagem recortado da arte original (scripts/build-home-banners.py) */
   art: string
+  /** ícone oficial do jogo (96x96 WebP em public/home/icons/) usado no seletor de jogos, busca e abertura */
+  icon: string
   /** página do jogo */
   href: string
   /** como o jogo chama o elenco e as duas faixas de raridade da tiragem (dourada e roxa) */
@@ -53,6 +55,7 @@ export const GAMES: GameEntry[] = [
     extra: { label: 'Otimizador', href: '#/otimizar' },
     line: 'Build recomendada de cada agente e o otimizador de discos.',
     art: `${BASE}home/banner-zzz.webp`,
+    icon: `${BASE}home/icons/zzz.webp`,
     href: '#/zzz',
     noun: 'agentes',
     five: 'de rank S',
@@ -67,6 +70,7 @@ export const GAMES: GameEntry[] = [
     cta: 'Entrar no palácio',
     line: 'Fichas dos personagens do beta e guias do jogo.',
     art: `${BASE}home/banner-silver-palace.webp`,
+    icon: `${BASE}home/icons/silver-palace.webp`,
     href: '#/silver-palace',
     noun: 'personagens',
     five: 'de 5★',
@@ -82,6 +86,7 @@ export const GAMES: GameEntry[] = [
     cta: 'Acessar terminal',
     line: 'Build, times e atributos de cada operador, e guias do combate.',
     art: `${BASE}home/banner-endfield.webp`,
+    icon: `${BASE}home/icons/endfield.webp`,
     href: '#/endfield',
     noun: 'operadores',
     five: 'de 6★',
@@ -101,6 +106,7 @@ export const GAMES: GameEntry[] = [
     cta: 'Entrar em Teyvat',
     line: 'Fichas, reações elementais, simulador de times e guias do Abismo.',
     art: `${BASE}home/banner-genshin.webp`,
+    icon: `${BASE}home/icons/genshin.webp`,
     href: '#/genshin',
     noun: 'personagens',
     five: 'de 5★',
@@ -115,6 +121,7 @@ export const GAMES: GameEntry[] = [
     cta: 'Embarcar no Expresso',
     line: 'Elenco, relíquias, cones de luz, calculadora de VEL e guias do endgame.',
     art: `${BASE}home/banner-star-rail.webp`,
+    icon: `${BASE}home/icons/star-rail.webp`,
     href: '#/star-rail',
     noun: 'personagens',
     five: 'de 5★',

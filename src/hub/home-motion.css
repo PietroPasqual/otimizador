@@ -809,14 +809,60 @@
 
 .home-poster-genshin:hover {
   box-shadow:
-    0 28px 54px -26px rgb(235 208 141 / 0.38),
+    0 28px 54px -26px rgb(235 208 141 / 0.42),
+    0 18px 40px -22px rgb(105 224 255 / 0.26),
     0 24px 46px -24px rgb(0 0 0 / 0.95);
+}
+
+.home-poster-genshin .home-poster-deco::before,
+.home-poster-genshin .home-poster-deco::after,
+.home-poster-star-rail .home-poster-deco::before,
+.home-poster-star-rail .home-poster-deco::after {
+  transition: transform 0.45s var(--mo-ease), filter 0.45s var(--mo-ease), opacity 0.35s var(--mo-ease);
+}
+
+.home-poster-genshin:hover .home-poster-deco::before {
+  transform: translateY(-2px) scale(1.06);
+  filter: drop-shadow(0 0 18px rgb(235 208 141 / 0.85));
+}
+
+.home-poster-genshin:hover .home-poster-deco::after {
+  transform: rotate(22deg) scale(1.16);
+  filter: drop-shadow(0 0 16px rgb(105 224 255 / 0.95));
 }
 
 .home-poster-star-rail:hover {
   box-shadow:
-    0 28px 54px -26px rgb(56 220 255 / 0.36),
+    0 28px 54px -26px rgb(56 220 255 / 0.42),
+    0 18px 40px -22px rgb(244 202 100 / 0.24),
     0 24px 46px -24px rgb(0 0 0 / 0.95);
+}
+
+.home-poster-star-rail:hover .home-poster-deco::before {
+  transform: translateX(3px);
+  filter: drop-shadow(0 0 18px rgb(56 220 255 / 0.85));
+}
+
+.home-poster-star-rail:hover .home-poster-deco::after {
+  transform: translateY(-3px) rotate(-8deg) scale(1.12);
+  filter: drop-shadow(0 0 18px rgb(244 202 100 / 0.92));
+}
+
+.home-boot-icons {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-top: 2px;
+}
+
+.home-boot-icons img {
+  width: 34px;
+  height: 34px;
+  border-radius: 8px;
+  object-fit: cover;
+  border: 1px solid rgb(255 255 255 / 0.18);
+  box-shadow: 0 8px 18px -6px rgb(0 0 0 / 0.75);
+  animation: mo-rise 0.48s var(--mo-ease) calc(0.28s + var(--i) * 0.06s) backwards;
 }
 
 /* resumo discreto da tiragem de 10 */

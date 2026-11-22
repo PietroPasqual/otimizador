@@ -2170,11 +2170,23 @@ body[data-page='home']::after {
   z-index: 3;
   top: 10px;
   left: 8px;
-  padding: 3px 5px;
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 2px 5px 2px 3px;
   border-radius: 4px;
   font: 800 9.5px/1 var(--font);
   font-stretch: 125%;
   letter-spacing: 0.04em;
+}
+
+.pull-game-ico {
+  width: 13px;
+  height: 13px;
+  border-radius: 3px;
+  object-fit: cover;
+  flex: none;
+  box-shadow: 0 1px 2px rgb(0 0 0 / 0.35);
 }
 
 .pull-info {
@@ -3501,9 +3513,17 @@ body[data-page='home']::after {
   height: 34px;
   border-radius: 8px;
   object-fit: cover;
-  object-position: top center;
+  object-position: 50% 10%;
   background: #1f222d;
   flex: none;
+}
+
+.gsearch-thumb.is-item {
+  object-fit: contain;
+  object-position: center;
+  padding: 3px;
+  background: linear-gradient(145deg, #27314e, #151b2d);
+  border: 1px solid rgb(255 255 255 / 0.14);
 }
 
 .gsearch-dot {
@@ -4908,45 +4928,58 @@ body[data-game='endfield'] .gsearch-row:hover {
   }
 }
 
-/* Banner Genshin Impact: firmamento de Celestia, filigrana dourada, estrela Primogem e serifa elegante */
+/* Banner Genshin Impact: inspirado em genshin.hoyoverse.com (brasão oficial de Celestia, filigrana dourada e luz ciano-celeste) */
 .home-poster-genshin {
-  --poster-bg: #182138;
-  --poster-muted: #c8d1e6;
+  --poster-bg: #162038;
+  --poster-muted: #ced6ea;
   border-radius: 16px;
   background:
-    radial-gradient(480px 320px at 82% 24%, rgb(56 182 255 / 0.22), transparent 68%),
-    radial-gradient(420px 300px at 18% 92%, rgb(235 208 141 / 0.16), transparent 64%),
-    linear-gradient(145deg, #172036 0%, #222e4d 55%, #141c30 100%);
+    radial-gradient(500px 320px at 80% 24%, rgb(105 224 255 / 0.24), transparent 68%),
+    radial-gradient(420px 300px at 18% 92%, rgb(235 208 141 / 0.2), transparent 64%),
+    linear-gradient(145deg, #161f36 0%, #233154 54%, #131b30 100%);
 }
 
 .home-poster-genshin .home-poster-art img {
-  object-position: 50% 8%;
+  object-position: 50% 6%;
 }
 
 .home-poster-genshin .home-poster-deco {
   inset: 10px;
   border-radius: 10px;
-  border: 1px solid rgb(235 208 141 / 0.42);
-  box-shadow: inset 0 0 0 4px rgb(24 33 56 / 0.45);
+  border: 1px solid rgb(235 208 141 / 0.44);
+  box-shadow: inset 0 0 0 4px rgb(22 32 56 / 0.45);
 }
 
 .home-poster-genshin .home-poster-deco::before {
-  content: '✦';
+  content: '';
+  position: absolute;
+  top: 12px;
+  left: 14px;
+  width: 56px;
+  height: 40px;
+  background: url('/genshin/ui/emblem.webp') center / contain no-repeat;
+  filter: drop-shadow(0 0 12px rgb(235 208 141 / 0.55));
+  opacity: 0.92;
+}
+
+.home-poster-genshin .home-poster-deco::after {
+  content: '';
   position: absolute;
   top: 10px;
-  left: 14px;
-  font-size: 20px;
-  line-height: 1;
-  color: #ebd08d;
-  text-shadow: 0 0 12px rgb(235 208 141 / 0.7);
+  right: 12px;
+  width: 24px;
+  height: 24px;
+  background: url('/genshin/ui/primogem.webp') center / contain no-repeat;
+  filter: drop-shadow(0 0 10px rgb(105 224 255 / 0.65));
+  opacity: 0.9;
 }
 
 .home-poster-genshin .home-poster-tag {
-  padding: 4px 11px;
+  padding: 4px 12px;
   border-radius: 999px;
-  border: 1px solid rgb(235 208 141 / 0.55);
+  border: 1px solid rgb(235 208 141 / 0.58);
   background: rgb(235 208 141 / 0.14);
-  color: #f3dca0;
+  color: #f6e2ab;
   font: 700 11.5px/1.1 var(--font);
   letter-spacing: 0.12em;
   text-transform: uppercase;
@@ -4956,14 +4989,15 @@ body[data-game='endfield'] .gsearch-row:hover {
   color: #fffbf2;
   font: 700 36px/1.02 'Bodoni Moda', Georgia, serif;
   letter-spacing: 0.02em;
+  text-shadow: 0 4px 20px rgb(105 224 255 / 0.18);
 }
 
 .home-poster-genshin .home-poster-cta {
   padding: 9px 20px;
   border-radius: 999px;
   border: 1px solid #f3dca0;
-  background: linear-gradient(135deg, rgb(243 220 160 / 0.16), rgb(208 158 72 / 0.14));
-  color: #f7e4b2;
+  background: linear-gradient(135deg, rgb(243 220 160 / 0.18), rgb(105 224 255 / 0.14));
+  color: #faf0d2;
   font: 700 14.5px/1.1 'Bodoni Moda', Georgia, serif;
   letter-spacing: 0.03em;
 }
@@ -4971,26 +5005,26 @@ body[data-game='endfield'] .gsearch-row:hover {
 .home-poster-genshin:hover .home-poster-cta,
 .home-poster-genshin:focus-visible .home-poster-cta {
   background: linear-gradient(135deg, #f3dca0, #d4a44e);
-  color: #182138;
-  box-shadow: 0 10px 24px -8px rgb(235 208 141 / 0.75);
+  color: #162038;
+  box-shadow: 0 10px 26px -8px rgb(235 208 141 / 0.8);
 }
 
-/* Banner Honkai: Star Rail: painel chanfrado do Expresso Astral, ciano holográfico e passe dourado */
+/* Banner Honkai: Star Rail: inspirado em hsr.hoyoverse.com (brasão oficial do Expresso Astral, trilho estelar e HUD chanfrado) */
 .home-poster-star-rail {
-  --poster-bg: #090e1d;
-  --poster-muted: #b0bdd9;
+  --poster-bg: #080d1c;
+  --poster-muted: #b4c1de;
   border-radius: 0;
   clip-path: polygon(0 0, calc(100% - 26px) 0, 100% 26px, 100% 100%, 22px 100%, 0 calc(100% - 22px));
   background:
-    radial-gradient(480px 300px at 80% 22%, rgb(196 124 255 / 0.22), transparent 66%),
-    radial-gradient(420px 280px at 14% 90%, rgb(56 220 255 / 0.16), transparent 64%),
+    radial-gradient(480px 300px at 80% 24%, rgb(196 124 255 / 0.24), transparent 66%),
+    radial-gradient(420px 280px at 14% 90%, rgb(56 220 255 / 0.18), transparent 64%),
     linear-gradient(90deg, rgb(56 220 255 / 0.05) 1px, transparent 1px) 0 0 / 32px 32px,
     linear-gradient(0deg, rgb(56 220 255 / 0.05) 1px, transparent 1px) 0 0 / 32px 32px,
-    #090e1d;
+    #080d1c;
 }
 
 .home-poster-star-rail .home-poster-art img {
-  object-position: 50% 8%;
+  object-position: 50% 6%;
 }
 
 .home-poster-star-rail .home-poster-deco {
@@ -4998,6 +5032,30 @@ body[data-game='endfield'] .gsearch-row:hover {
   background:
     linear-gradient(225deg, transparent 50%, #38dcff 50% calc(50% + 2px), transparent calc(50% + 2px)) top right / 38px 38px no-repeat,
     linear-gradient(45deg, transparent 50%, #f4ca64 50% calc(50% + 2px), transparent calc(50% + 2px)) bottom left / 32px 32px no-repeat;
+}
+
+.home-poster-star-rail .home-poster-deco::before {
+  content: '';
+  position: absolute;
+  top: 14px;
+  left: 16px;
+  width: 112px;
+  height: 54px;
+  background: url('/starrail/ui/logo.webp') left center / contain no-repeat;
+  filter: drop-shadow(0 2px 14px rgb(56 220 255 / 0.45));
+  opacity: 0.94;
+}
+
+.home-poster-star-rail .home-poster-deco::after {
+  content: '';
+  position: absolute;
+  right: 12px;
+  bottom: 12px;
+  width: 34px;
+  height: 34px;
+  background: url('/starrail/ui/pass.webp') center / contain no-repeat;
+  filter: drop-shadow(0 0 12px rgb(244 202 100 / 0.65));
+  opacity: 0.92;
 }
 
 .home-poster-star-rail .home-poster-tag {
@@ -5023,7 +5081,7 @@ body[data-game='endfield'] .gsearch-row:hover {
 .home-poster-star-rail .home-poster-cta {
   padding: 10px 18px;
   border: 1px solid #f4ca64;
-  background: rgb(244 202 100 / 0.12);
+  background: rgb(244 202 100 / 0.14);
   color: #f4ca64;
   clip-path: polygon(0 0, calc(100% - 10px) 0, 100% 10px, 100% 100%, 10px 100%, 0 calc(100% - 10px));
   font: 800 12.5px/1 ui-monospace, 'SFMono-Regular', Menlo, Consolas, monospace;
@@ -5034,13 +5092,48 @@ body[data-game='endfield'] .gsearch-row:hover {
 .home-poster-star-rail:hover .home-poster-cta,
 .home-poster-star-rail:focus-visible .home-poster-cta {
   background: linear-gradient(120deg, #f4ca64, #ffd978);
-  color: #090e1d;
+  color: #080d1c;
+}
+
+/* Ícones oficiais dos 5 jogos no seletor rápido, chips da busca global e abertura */
+.game-switch-ico {
+  width: 20px;
+  height: 20px;
+  border-radius: 5px;
+  object-fit: cover;
+  flex: none;
+  box-shadow: 0 2px 6px rgb(0 0 0 / 0.45);
+  transition: transform 0.22s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.game-switch a:hover .game-switch-ico,
+.game-switch a[aria-current='page'] .game-switch-ico {
+  transform: scale(1.12);
+}
+
+.gsearch-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+}
+
+.gsearch-chip-ico {
+  width: 15px;
+  height: 15px;
+  border-radius: 4px;
+  object-fit: cover;
+  flex: none;
 }
 
 @media (max-width: 640px) {
   .home-poster-genshin .home-poster-name,
   .home-poster-star-rail .home-poster-name {
     font-size: 30px;
+  }
+
+  .home-poster-star-rail .home-poster-deco::before {
+    width: 88px;
+    height: 42px;
   }
 }
 
