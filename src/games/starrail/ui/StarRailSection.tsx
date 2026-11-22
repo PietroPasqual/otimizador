@@ -1750,9 +1750,17 @@ function TeamPlanner() {
               <span>Economia de Perícia e Diagnóstico</span>
             </h2>
             <div className={`hsr-sp-meter ${analysis.spBalance >= 1 ? 'is-ok' : analysis.spBalance === 0 ? 'is-mid' : 'is-low'}`}>
-              <b>
-                Saldo de SP: {analysis.spBalance > 0 ? `+${analysis.spBalance}` : analysis.spBalance}
-              </b>
+              <div className="hsr-sp-head">
+                <b>
+                  Saldo de SP: {analysis.spBalance > 0 ? `+${analysis.spBalance}` : analysis.spBalance}
+                </b>
+                <span className="hsr-sp-pips" aria-hidden>
+                  {[1, 2, 3, 4, 5].map((n) => {
+                    const lit = Math.min(5, Math.max(1, 3 + analysis.spBalance))
+                    return <i key={n} className={n <= lit ? 'is-lit' : undefined} />
+                  })}
+                </span>
+              </div>
               <p>{analysis.spVerdict}</p>
             </div>
             <ul className="hsr-checks">

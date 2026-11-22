@@ -444,54 +444,191 @@
   animation: gi-sheen 0.9s var(--mo-ease);
 }
 
-/* ---------- fidelidade ao site oficial (genshin.hoyoverse.com) e UI do jogo (Menu da Paimon / Desejo) */
+/* ---------- fidelidade ao site oficial (genshin.hoyoverse.com) e UI do jogo (Menu da Paimon / Manual do Aventureiro / Desejo) */
+
+/* fundo de pergaminho cartográfico de Teyvat com arcos celestes sutis (quebra o bege liso genérico) */
+.gi {
+  background-image:
+    radial-gradient(960px 560px at 14% 0%, rgb(214 176 96 / 0.12), transparent 62%),
+    radial-gradient(760px 460px at 88% 12%, rgb(105 224 255 / 0.08), transparent 60%),
+    repeating-linear-gradient(
+      90deg,
+      transparent 0 118px,
+      rgb(186 154 96 / 0.045) 118px 119px
+    );
+}
+
+/* placas de Celestia (Palco e Ficha): filigrana dourada nos 4 cantos + borda dupla interna */
 .gi .gi-stage-info,
 .gi .gi-profile-panel {
-  border-color: rgb(235 208 141 / 0.36);
+  border-color: rgb(235 208 141 / 0.42);
+  background:
+    linear-gradient(var(--gi-gold-bright), var(--gi-gold-bright)) 10px 10px / 14px 1.5px no-repeat,
+    linear-gradient(var(--gi-gold-bright), var(--gi-gold-bright)) 10px 10px / 1.5px 14px no-repeat,
+    linear-gradient(var(--gi-gold-bright), var(--gi-gold-bright)) calc(100% - 10px) 10px / 14px 1.5px no-repeat,
+    linear-gradient(var(--gi-gold-bright), var(--gi-gold-bright)) calc(100% - 10px) 10px / 1.5px 14px no-repeat,
+    linear-gradient(var(--gi-gold-bright), var(--gi-gold-bright)) 10px calc(100% - 10px) / 14px 1.5px no-repeat,
+    linear-gradient(var(--gi-gold-bright), var(--gi-gold-bright)) 10px calc(100% - 10px) / 1.5px 14px no-repeat,
+    linear-gradient(var(--gi-gold-bright), var(--gi-gold-bright)) calc(100% - 10px) calc(100% - 10px) / 14px 1.5px no-repeat,
+    linear-gradient(var(--gi-gold-bright), var(--gi-gold-bright)) calc(100% - 10px) calc(100% - 10px) / 1.5px 14px no-repeat,
+    linear-gradient(180deg, rgb(17 24 44 / 0.9), rgb(11 16 31 / 0.94));
   box-shadow:
-    inset 0 0 0 1px rgb(235 208 141 / 0.12),
+    inset 0 0 0 1px rgb(235 208 141 / 0.14),
     0 24px 54px -26px rgb(4 8 18 / 0.92);
 }
 
+/* botão primário inconfundível do Genshin Impact: pílula marfim-dourada com o círculo escuro + anel dourado à esquerda */
 .gi .gi-btn.primary {
   position: relative;
-  border: 1px solid #f7e9c6;
-  background: linear-gradient(180deg, #f3e5c2 0%, #dfc07b 100%);
-  color: #241d12;
+  display: inline-flex;
+  align-items: center;
+  gap: 9px;
+  padding-left: 11px;
+  border: 1.5px solid #f7ebd0;
+  background: linear-gradient(180deg, #f6eedb 0%, #e5cf9a 100%);
+  color: #2d261a;
   box-shadow:
-    inset 0 1px 0 rgb(255 255 255 / 0.72),
-    inset 0 0 0 2px rgb(36 29 18 / 0.14),
-    0 10px 26px -14px rgb(235 208 141 / 0.65);
+    inset 0 1px 0 rgb(255 255 255 / 0.85),
+    inset 0 0 0 2px rgb(45 38 26 / 0.12),
+    0 10px 26px -14px rgb(235 208 141 / 0.72);
   transition: transform 0.22s var(--mo-ease), box-shadow 0.24s var(--mo-ease), filter 0.22s ease;
+}
+
+.gi .gi-btn.primary::before {
+  content: '';
+  flex: none;
+  width: 20px;
+  height: 20px;
+  border-radius: 50%;
+  background:
+    radial-gradient(circle, transparent 4px, #ebd08d 4.5px 6.2px, transparent 6.7px),
+    #2f3548;
+  box-shadow: inset 0 0 0 1px rgb(235 208 141 / 0.55);
+  transition: transform 0.24s var(--mo-ease);
 }
 
 .gi .gi-btn.primary:hover {
   filter: brightness(1.04);
   box-shadow:
-    inset 0 1px 0 rgb(255 255 255 / 0.85),
-    inset 0 0 0 2px rgb(36 29 18 / 0.18),
-    0 14px 32px -12px rgb(235 208 141 / 0.85);
+    inset 0 1px 0 rgb(255 255 255 / 0.92),
+    inset 0 0 0 2px rgb(45 38 26 / 0.16),
+    0 14px 32px -12px rgb(235 208 141 / 0.9);
   transform: translateY(-1.5px);
 }
 
+.gi .gi-btn.primary:hover::before {
+  transform: scale(1.08);
+}
+
 .gi .gi-btn.ghost {
-  border: 1px solid rgb(235 208 141 / 0.42);
-  box-shadow: inset 0 0 0 1px rgb(235 208 141 / 0.1);
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  border: 1.5px solid rgb(235 208 141 / 0.48);
+  background: rgb(22 30 52 / 0.78);
+  box-shadow: inset 0 0 0 1px rgb(235 208 141 / 0.12);
   transition: border-color 0.22s ease, background-color 0.22s ease, transform 0.22s var(--mo-ease);
+}
+
+.gi .gi-btn.ghost::before {
+  content: '✦';
+  font-size: 11px;
+  color: var(--gi-gold-bright);
 }
 
 .gi .gi-btn.ghost:hover {
   border-color: #f3e5c2;
-  background: rgb(235 208 141 / 0.13);
+  background: rgb(235 208 141 / 0.15);
   transform: translateY(-1.5px);
 }
 
-.gi .gi-filters {
-  border-color: #d6c39c;
-  background: linear-gradient(180deg, #fcf9f1, #f5eee0);
+/* Cartas de Personagem: silhueta oficial in-game (canto inferior-direito curvo 28px, fundo 5★ ouro / 4★ roxo, estrelas na divisória) */
+.gi .gi-wish-card {
+  border-radius: 16px;
+  padding: 5px;
+  border: 1.5px solid #d7c399;
+  background: linear-gradient(180deg, #faf4e6, #efe4cc);
   box-shadow:
-    inset 0 0 0 1px rgb(255 255 255 / 0.75),
-    0 14px 34px -26px rgb(42 32 14 / 0.32);
+    inset 0 0 0 1px rgb(255 255 255 / 0.78),
+    0 14px 28px -22px rgb(34 24 10 / 0.48);
+}
+
+.gi .gi-wish-card.r5 {
+  border-color: #d89b3c;
+}
+
+.gi .gi-wish-card.r4 {
+  border-color: #936fd0;
+}
+
+.gi .gi-wish-frame {
+  border-radius: 11px 11px 28px 11px;
+  border: 0;
+}
+
+.gi .gi-wish-card.r5 .gi-wish-frame {
+  background:
+    radial-gradient(circle at 50% 24%, color-mix(in srgb, var(--el) 36%, #d7963e), #6e451d 84%);
+  box-shadow: inset 0 -18px 28px -12px rgb(42 22 6 / 0.55);
+}
+
+.gi .gi-wish-card.r4 .gi-wish-frame {
+  background:
+    radial-gradient(circle at 50% 24%, color-mix(in srgb, var(--el) 34%, #8a64c8), #3e2e64 84%);
+  box-shadow: inset 0 -18px 28px -12px rgb(24 14 48 / 0.55);
+}
+
+.gi .gi-wish-plate {
+  position: relative;
+  padding-top: 14px;
+}
+
+.gi .gi-wish-plate .gi-stars {
+  position: relative;
+  margin-top: -26px;
+  margin-bottom: 4px;
+  padding: 2px 9px;
+  border-radius: 999px;
+  background: rgb(25 32 52 / 0.88);
+  border: 1px solid rgb(235 208 141 / 0.55);
+  box-shadow: 0 4px 10px -4px rgb(12 16 30 / 0.65);
+}
+
+/* Manual do Aventureiro: filtros, cards de artefatos/armas, guias e espaços de time com moldura dupla de pergaminho */
+.gi .gi-filters {
+  border: 1.5px solid #d6c297;
+  background: linear-gradient(180deg, #fcf9f1, #f3ead7);
+  box-shadow:
+    inset 0 0 0 3px #fdfaf3,
+    inset 0 0 0 4px rgb(214 194 151 / 0.5),
+    0 14px 34px -26px rgb(42 32 14 / 0.35);
+}
+
+.gi .gi-eq-card,
+.gi .gi-guide-grid a,
+.gi .gi-tp-slot {
+  border: 1.5px solid #d9c7a1;
+  background: linear-gradient(180deg, #fffdf8, #f7f0e1);
+  box-shadow:
+    inset 0 0 0 3px #fffdf8,
+    inset 0 0 0 4px rgb(217 199 161 / 0.36),
+    0 12px 26px -22px rgb(42 32 14 / 0.38);
+}
+
+.gi .gi-tp-slot {
+  border-top: 3px solid var(--el, #d9c7a1);
+}
+
+.gi .gi-eq-card.r5 {
+  border-top: 3px solid #d89b3c;
+}
+
+.gi .gi-eq-card.r4 {
+  border-top: 3px solid #8c66cb;
+}
+
+.gi .gi-guide-grid a {
+  border-top: 3px solid #c69641;
 }
 
 .gi .gi-pills button,
@@ -519,8 +656,8 @@
   background: linear-gradient(180deg, #2b3652, #1b2338);
   color: #f4e4bd;
   box-shadow:
-    inset 0 0 0 1px rgb(235 208 141 / 0.42),
-    0 6px 16px -10px rgb(25 33 54 / 0.65);
+    inset 0 0 0 1px rgb(235 208 141 / 0.46),
+    0 6px 16px -10px rgb(25 33 54 / 0.68);
 }
 
 .gi .gi-select {
@@ -537,6 +674,7 @@
   .gi-stage-watermark,
   .gi-profile-watermark,
   .gi .gi-btn.primary:hover,
+  .gi .gi-btn.primary:hover::before,
   .gi .gi-btn.ghost:hover {
     transform: none !important;
   }
