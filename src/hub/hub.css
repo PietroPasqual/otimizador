@@ -3307,17 +3307,22 @@ body[data-page='home']::after {
   left: 16px;
   z-index: 3000;
   padding: 10px 16px;
-  border-radius: 8px;
-  background: #f4f5f7;
-  color: #101119;
+  border: 1.5px solid transparent;
+  border-radius: 10px;
+  background:
+    linear-gradient(180deg, #1d2138, #121525) padding-box,
+    linear-gradient(125deg, #6ab4ff 0%, #c39bff 50%, #ffd06b 100%) border-box;
+  color: #f4f6fc;
   font-weight: 700;
   text-decoration: none;
-  box-shadow: 0 10px 28px rgb(0 0 0 / 0.5);
+  box-shadow: 0 12px 28px rgb(0 0 0 / 0.65);
   transition: top 0.14s ease;
 }
 
 .hub-skip-link:focus {
   top: 14px;
+  outline: 2px solid #ffd06b;
+  outline-offset: 2px;
 }
 
 .home-top {
@@ -3777,11 +3782,13 @@ body[data-game='silver-palace'] .gsearch-thumb {
   background: #1b2046;
 }
 
-/* Helper (página inicial): filete prismático da escala de raridade no topo e destaque dourado */
+/* Helper (página inicial): filete prismático da escala de raridade no topo e botões Faceta Prisma Astral */
 body[data-page='home'] .gsearch-dialog {
-  border: 1px solid rgb(255 255 255 / 0.16);
-  background: linear-gradient(180deg, #181a28, #11131e 48%);
-  box-shadow: 0 28px 84px rgb(0 0 0 / 0.78);
+  border: 1px solid rgb(195 155 255 / 0.28);
+  background: linear-gradient(180deg, #181a2a, #10121e 52%);
+  box-shadow:
+    0 28px 84px rgb(0 0 0 / 0.82),
+    0 0 36px -14px rgb(184 132 255 / 0.35);
 }
 
 body[data-page='home'] .gsearch-panel::before {
@@ -3791,16 +3798,53 @@ body[data-page='home'] .gsearch-panel::before {
   background: linear-gradient(90deg, #5aa8ff 0%, #b884ff 50%, #ffc95c 100%);
 }
 
+body[data-page='home'] .gsearch-close {
+  border-radius: 7px;
+  border: 1px solid rgb(195 155 255 / 0.34);
+  background: linear-gradient(180deg, #15182b, #0c0e1a);
+  color: #ffd982;
+  box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.08);
+}
+
+body[data-page='home'] .gsearch-close:hover {
+  border-color: rgb(255 208 107 / 0.65);
+  background: linear-gradient(180deg, #1d213a, #111425);
+  color: #ffe7ad;
+}
+
+body[data-page='home'] .gsearch-chip {
+  border-radius: 8px;
+  border: 1px solid transparent;
+  background:
+    linear-gradient(180deg, #1a1d32, #111322) padding-box,
+    linear-gradient(125deg, rgb(90 168 255 / 0.42), rgb(184 132 255 / 0.42) 50%, rgb(255 201 92 / 0.48)) border-box;
+  color: #d7dcf0;
+  box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.08);
+}
+
+body[data-page='home'] .gsearch-chip:hover {
+  border-color: transparent;
+  background:
+    linear-gradient(180deg, #222640, #16192c) padding-box,
+    linear-gradient(125deg, #7cb8ff, #c39bff 50%, #ffd06b) border-box;
+  color: #fff;
+}
+
 body[data-page='home'] .gsearch-chip.on {
-  background: linear-gradient(135deg, #ffc95c, #ffe199);
-  border-color: #ffc95c;
-  color: #101119;
+  border-color: transparent;
+  background:
+    linear-gradient(135deg, #8cc8ff 0%, #d4b2ff 48%, #ffd87a 100%) padding-box,
+    linear-gradient(135deg, #8cc8ff 0%, #d4b2ff 48%, #ffd87a 100%) border-box;
+  color: #0e101c;
+  box-shadow:
+    inset 0 1px 0 rgb(255 255 255 / 0.45),
+    0 6px 18px -6px rgb(195 155 255 / 0.55);
 }
 
 body[data-page='home'] .gsearch-row.active,
 body[data-page='home'] .gsearch-row:hover {
-  background: rgb(255 201 92 / 0.1);
-  box-shadow: inset 2px 0 0 #ffc95c;
+  background: rgb(195 155 255 / 0.11);
+  box-shadow: inset 2px 0 0 #ffd06b;
 }
 
 /* Zenless Zone Zero (guia e otimizador): obsidiana, fita de aviso limão no alto, sombra dura e condensada itálica */
@@ -4273,6 +4317,25 @@ body:not([data-page]):not([data-game]) .gsearch-close:hover {
   padding: 10px 16px;
   color: var(--ink-2);
   font-size: 15px;
+}
+
+body[data-page='home'] .hub-error-btn,
+body[data-page='home'] .hub-error-link {
+  display: inline-flex;
+  align-items: center;
+  padding: 10px 18px;
+  border: 1.5px solid transparent;
+  border-radius: 11px;
+  background:
+    radial-gradient(95% 110% at 15% 0%, rgb(124 184 255 / 0.22), transparent 64%) padding-box,
+    linear-gradient(180deg, #1e223a, #121526) padding-box,
+    linear-gradient(125deg, #6ab4ff 0%, #c39bff 50%, #ffd06b 100%) border-box;
+  box-shadow:
+    inset 0 1px 0 rgb(255 255 255 / 0.16),
+    0 10px 24px -12px rgb(184 132 255 / 0.55);
+  color: #f4f6fc;
+  font-weight: 700;
+  text-decoration: none;
 }
 
 /* no ZZZ (guia e otimizador: o body fica sem tema de outro jogo), um erro de verdade ganha o "5 0 0" com o Bangboo do

@@ -5,7 +5,7 @@ import { countdown, daysUntil, longDate, shortDate } from './launch'
 import { prefersReducedMotion, useBoot, useReveal } from './motion'
 import { drawPull } from './pull'
 import { ROSTER, type RosterEntry } from './roster'
-import { GUIDES, TOOLS } from './search'
+import { TOOLS } from './search'
 import { focusMainContent } from './text'
 import './motion.css'
 import './home-motion.css'
@@ -13,32 +13,41 @@ import './home-motion.css'
 const BASE = import.meta.env?.BASE_URL ?? '/'
 const GAME_IDS = GAMES.map((g) => g.id)
 
-type DockLink = { id: string; title: string; subtitle: string; href: string; badge?: string }
+type QuickLink = { id: string; label: string; title: string; href: string }
 
-const DOCK_EXTRA: Record<string, DockLink[]> = {
+const SHORT_LABEL: Record<string, string> = {
+  'tool:zzz-eval': 'Avaliar',
+  'tool:zzz-discs': 'Discos',
+  'tool:zzz-agents': 'Agentes',
+  'tool:zzz-wengines': 'W-Engines',
+  'tool:sp-chars': 'Personagens',
+  'tool:sp-times': 'Times',
+  'tool:ef-ops': 'Operadores',
+  'tool:ef-teams': 'Times',
+  'tool:ef-factories': 'Fábricas AIC',
+}
+
+const EXTRA_LINKS: Record<string, QuickLink[]> = {
   'silver-palace': [
     {
-      id: 'dock:sp-equip',
-      title: 'Implementos e Epifanias',
-      subtitle: 'Catálogo filtrável de conjuntos 4p, Epifanias e quem usa cada peça',
+      id: 'quick:sp-equip',
+      label: 'Equipamentos',
+      title: 'Implementos 4p e Epifanias do beta',
       href: '#/silver-palace/guias/equipamentos',
-      badge: 'Catálogo',
     },
     {
-      id: 'dock:sp-guides',
-      title: 'Guias do beta',
-      subtitle: 'Reator de Silverium, Motives, atributos, combate e progressão',
+      id: 'quick:sp-guides',
+      label: 'Guias',
+      title: 'Reator de Silverium, Motives, combate e progressão',
       href: '#/silver-palace/guias',
-      badge: 'Guias',
     },
   ],
   endfield: [
     {
-      id: 'dock:ef-guides',
-      title: 'Guias de Talos-II',
-      subtitle: 'Combate Arts, equipamentos T4, armas, Artificing e progressão',
+      id: 'quick:ef-guides',
+      label: 'Guias',
+      title: 'Combate Arts, equipamentos T4, armas e progressão',
       href: '#/endfield/guias',
-      badge: 'Guias',
     },
   ],
 }
@@ -57,7 +66,7 @@ export function Home({ missing }: { missing?: string }) {
   }
   const mainRef = useRef<HTMLElement>(null)
   // a abertura (título e tiragem) tem a entrada própria; o resto sobe ao entrar na tela
-  useReveal(mainRef, 'home', { selector: '.home-main > section:not(.home-hero) > *, .home-games > li, .home-dock > li' })
+  useReveal(mainRef, 'home', { selector: '.home-main > section:not(.home-hero) > *, .home-games > li' })
   const [boot, skipBoot] = useBoot('home:boot', 2100)
   usePosterTilt(mainRef)
   const rareCount = pull.filter((r) => r.rarity === 5).length
@@ -65,10 +74,11 @@ export function Home({ missing }: { missing?: string }) {
   return (
     <div className="home">
       {boot && <HomeBoot onSkip={skipBoot} />}
+      <span className="home-sky" aria-hidden />
       <span className="home-aurora" aria-hidden>
-        {GAMES.map((g) => (
-          <i key={g.id} style={{ '--c': g.accent } as CSSProperties} />
-        ))}
+        <i />
+        <i />
+        <i />
       </span>
       <a
         className="hub-skip-link"
@@ -85,21 +95,9 @@ export function Home({ missing }: { missing?: string }) {
           <HelperMark />
           <span>Helper</span>
         </a>
-        <nav className="home-quick-nav" aria-label="Acesso rápido aos jogos">
-          {GAMES.map((g) => (
-            <a key={g.id} href={g.href} style={{ '--gc': g.accent } as CSSProperties}>
-              <i className="home-quick-dot" aria-hidden />
-              <span>{g.id === 'zzz' ? 'ZZZ' : g.id === 'endfield' ? 'Endfield' : g.name}</span>
-            </a>
-          ))}
-          <a href="#/otimizar" className="is-opt" style={{ '--gc': GAME_BY_ID.zzz.accent } as CSSProperties}>
-            <span>Otimizador</span>
-            <em aria-hidden>↗</em>
-          </a>
-        </nav>
         <button type="button" className="home-search-btn" onClick={openGlobalSearch} aria-label="Buscar personagens, guias e ferramentas (Ctrl+K)">
           <span aria-hidden>⌕</span>
-          <span>Buscar no Helper</span>
+          <span>Buscar</span>
           <kbd>Ctrl K</kbd>
         </button>
       </header>
@@ -113,68 +111,41 @@ export function Home({ missing }: { missing?: string }) {
         )}
 
         <section className="home-hero" aria-labelledby="home-title">
-          <div className="home-hero-head">
-            <div className="home-hero-copy">
-              <p className="home-eyebrow">
-                <span aria-hidden>✦</span> Hub de guias e otimização em português
-              </p>
-              <h1 id="home-title" className="home-title">
-                {/* cada palavra sobe na sua vez (o leitor de tela lê a frase inteira, os spans não mudam nada) */}
-                {'Guias e ferramentas para os seus gachas.'.split(' ').map((w, i) => (
-                  <span key={i} className="home-w" style={{ '--w': i } as CSSProperties}>
-                    {w}{' '}
-                  </span>
-                ))}
-              </h1>
-              <p className="home-lead">Fichas, builds, times e guias em português, e um otimizador que acha a melhor build do seu inventário.</p>
-            </div>
-            <dl className="home-stats" aria-label="Resumo do acervo">
-              <div>
-                <dt>Personagens</dt>
-                <dd>{ROSTER.length}</dd>
-              </div>
-              <div>
-                <dt>Guias</dt>
-                <dd>{GUIDES.length}</dd>
-              </div>
-              <div>
-                <dt>Universos</dt>
-                <dd>{GAMES.length}</dd>
-              </div>
-            </dl>
-          </div>
-
-          <div className="pull-stage">
-            <div className="pull-stage-head">
-              <span className="pull-stage-label">
-                <i aria-hidden>✦</i> Tiragem ×10 do elenco
+          <h1 id="home-title" className="home-title">
+            {/* cada palavra sobe na sua vez (o leitor de tela lê a frase inteira, os spans não mudam nada) */}
+            {'Guias e ferramentas para os seus gachas.'.split(' ').map((w, i, arr) => (
+              <span key={i} className={i === arr.length - 1 ? 'home-w is-accent' : 'home-w'} style={{ '--w': i } as CSSProperties}>
+                {w}
+                {i < arr.length - 1 ? ' ' : ''}
               </span>
+            ))}
+          </h1>
+          <p className="home-lead">Fichas, builds, times e o otimizador de discos — tudo em português.</p>
+
+          <ol className="pull" key={pulls} aria-label="Tiragem de 10 personagens">
+            {pull.map((r, i) => (
+              <li key={`${r.game}-${r.id}`} style={{ '--i': i } as CSSProperties}>
+                <PullCard r={r} />
+              </li>
+            ))}
+          </ol>
+
+          <div className="pull-foot">
+            <p className="pull-hint">
+              Clique em uma carta para abrir a ficha
               <span className="pull-tally" aria-hidden>
+                <span className="pull-tally-sep">·</span>
                 <span className="pull-tally-5">
                   ✦ {rareCount} {rareCount === 1 ? 'raro' : 'raros'}
                 </span>
-                <span className="pull-tally-sep">·</span>
-                <span className="pull-tally-n">{pulls > 0 ? `Tiragem #${pulls + 1}` : 'Tiragem #1'}</span>
               </span>
-            </div>
-
-            <ol className="pull" key={pulls} aria-label="Tiragem de 10 personagens">
-              {pull.map((r, i) => (
-                <li key={`${r.game}-${r.id}`} style={{ '--i': i } as CSSProperties}>
-                  <PullCard r={r} />
-                </li>
-              ))}
-            </ol>
-
-            <div className="pull-foot">
-              <p>Uma tiragem com personagens dos três jogos do Helper. Clique em qualquer carta para abrir a ficha.</p>
-              <button type="button" className="pull-again" onClick={again}>
-                <HelperMark />
-                Puxar de novo
-                {/* anel que sai do botão a cada tiragem: a chave nova faz a animação rodar de novo, sem tirar o foco */}
-                {pulls > 0 && <span key={pulls} className="pull-again-burst" aria-hidden />}
-              </button>
-            </div>
+            </p>
+            <button type="button" className="pull-again" onClick={again}>
+              <HelperMark />
+              Puxar de novo
+              {/* anel que sai do botão a cada tiragem: a chave nova faz a animação rodar de novo, sem tirar o foco */}
+              {pulls > 0 && <span key={pulls} className="pull-again-burst" aria-hidden />}
+            </button>
           </div>
 
           <p className="sr-only" aria-live="polite">
@@ -187,54 +158,26 @@ export function Home({ missing }: { missing?: string }) {
             Jogos
           </h2>
           <ul className="home-games">
-            {GAMES.map((g) => (
-              <li key={g.id}>
-                <GamePoster game={g} />
-              </li>
-            ))}
-          </ul>
-        </section>
-
-        <section className="home-sec" aria-labelledby="home-tools-title">
-          <h2 id="home-tools-title" className="home-h2">
-            Atalhos por jogo
-          </h2>
-          <ul className="home-dock">
             {GAMES.map((g) => {
-              const items: DockLink[] = [
-                ...TOOLS.filter((t) => t.game === g.id).map((t) => ({
+              const links: QuickLink[] = [
+                ...TOOLS.filter((t) => t.game === g.id && t.id !== 'tool:zzz-opt').map((t) => ({
                   id: t.id,
-                  title: shortToolName(t.title),
-                  subtitle: t.subtitle,
+                  label: SHORT_LABEL[t.id] ?? shortToolName(t.title),
+                  title: t.subtitle,
                   href: t.href,
-                  badge: t.badge,
                 })),
-                ...(DOCK_EXTRA[g.id] ?? []),
+                ...(EXTRA_LINKS[g.id] ?? []),
               ]
               return (
-                <li key={g.id} className={`home-dock-col g-${g.id}`} style={{ '--gc': g.accent } as CSSProperties}>
-                  <div className="home-dock-head">
-                    <span className="home-dock-sig">{g.short}</span>
-                    <h3>{g.name}</h3>
-                    <a className="home-dock-all" href={g.href}>
-                      Abrir <span aria-hidden>→</span>
-                    </a>
-                  </div>
-                  <ul className="home-dock-list">
-                    {items.map((item) => (
-                      <li key={item.id}>
-                        <a className="home-dock-item" href={item.href}>
-                          <span className="home-dock-copy">
-                            <b>{item.title}</b>
-                            <small>{item.subtitle}</small>
-                          </span>
-                          <i className="home-dock-go" aria-hidden>
-                            →
-                          </i>
-                        </a>
-                      </li>
+                <li key={g.id} className={`home-game-col g-${g.id}`} style={{ '--gc': g.accent } as CSSProperties}>
+                  <GamePoster game={g} />
+                  <nav className="home-poster-links" aria-label={`Atalhos de ${g.name}`}>
+                    {links.map((item) => (
+                      <a key={item.id} href={item.href} title={item.title}>
+                        {item.label}
+                      </a>
                     ))}
-                  </ul>
+                  </nav>
                 </li>
               )
             })}
