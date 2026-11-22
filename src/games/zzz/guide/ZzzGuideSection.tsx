@@ -244,7 +244,7 @@ export default function ZzzGuideSection({ path }: { path: string[] }) {
   }, [pathKey])
   const mainRef = useRef<HTMLElement>(null)
   const topRef = useRef<HTMLElement>(null)
-  useReveal(mainRef, pathKey, { skip: '.sp-hero, .sp-hero *, .sp-head, .zg-agent-head, .zg-agent-head *' })
+  useReveal(mainRef, pathKey, { skip: '.sp-hero, .sp-hero *, .sp-head, .sp-head *, .sp-filters, .zg-roster-status, .zg-agent-head, .zg-agent-head *' })
   useTuckHeader(topRef, '.sp-tabs', 760)
   const [boot, skipBoot] = useBoot('zg:boot', 2000)
 
@@ -372,14 +372,55 @@ function AgentCard({ a }: { a: AgentData }) {
   )
 }
 
-/** Cartaz completo dos agentes em destaque na visão geral: arte recortada sobre retícula, marca d'água e placa urbana. */
+/**
+ * Ajuste fino de enquadramento (object-position, escala e deslocamento horizontal) nos cartazes full-art quando
+ * asas, guarda-chuvas ou armas largas deslocam ou diminuem o rosto do agente no recorte padrão (50% 4%).
+ */
+const AGENT_POSTER_FRAME: Record<string, { pos?: string; scale?: number; tx?: string }> = {
+  Remielle: { pos: '50% 3%', scale: 1.4 },
+  Pyrois: { pos: '54% 10%', scale: 1.4 },
+  Yuzuha: { pos: '50% 24%', scale: 1.18 },
+  Vivian: { pos: '50% 24%', scale: 1.18 },
+  Claret: { pos: '50% 5%', scale: 1.24, tx: '-14%' },
+  Ellen: { pos: '50% 3%', scale: 1.2, tx: '-4%' },
+  Yanagi: { pos: '50% 4%', scale: 1.14, tx: '13%' },
+  Sigrid: { pos: '50% 4%', scale: 1.12, tx: '9%' },
+  Phoenix: { pos: '50% 5%', scale: 1.16, tx: '6%' },
+  NangongYu: { pos: '62% 10%', scale: 1.16, tx: '-5%' },
+  Corin: { pos: '50% 2%', scale: 1.15 },
+  Lucy: { pos: '50% 2%', scale: 1.15 },
+  Rina: { pos: '42% 4%', scale: 1.14, tx: '4%' },
+  Velina: { pos: '44% 6%', scale: 1.14, tx: '4%' },
+  Harumasa: { pos: '54% 5%', scale: 1.12 },
+  Promeia: { pos: '50% 2%', scale: 1.06 },
+  Yixuan: { pos: '46% 5%', scale: 1.14 },
+  Miyabi: { pos: '46% 7%', scale: 1.12 },
+  Lycaon: { pos: '58% 4%', scale: 1.12, tx: '-4%' },
+  Nicole: { pos: '56% 5%', scale: 1.06, tx: '-4%' },
+  Anby: { pos: '56% 5%', scale: 1.08, tx: '-4%' },
+  Banyue: { pos: '50% 9%', scale: 1.08 },
+  AstraYao: { pos: '54% 5%', scale: 1.08 },
+  Caesar: { pos: '56% 5%', scale: 1.08 },
+  Cissia: { pos: '56% 5%', scale: 1.1 },
+}
+
+/** Cartaz completo dos agentes em destaque na visão geral e no catálogo: arte recortada sobre retícula, marca d'água e placa urbana. */
 function FeaturedAgentCard({ a }: { a: AgentData }) {
   const portrait = agentPortrait(a.key)
+  const frame = AGENT_POSTER_FRAME[a.key]
   return (
     <a
       className="zg-poster"
       href={href(GAME, 'agentes', slugOf(a))}
-      style={{ '--attr': ATTRIBUTE_COLOR[a.attribute] ?? '#d4ff2a', '--agent': agentAccent(a.key) } as CSSProperties}
+      style={
+        {
+          '--attr': ATTRIBUTE_COLOR[a.attribute] ?? '#d4ff2a',
+          '--agent': agentAccent(a.key),
+          ...(frame?.pos ? { '--art-pos': frame.pos } : {}),
+          ...(frame?.scale ? { '--art-scale': frame.scale } : {}),
+          ...(frame?.tx ? { '--art-tx': frame.tx } : {}),
+        } as CSSProperties
+      }
     >
       <span className="zg-poster-stage" aria-hidden>
         <span className="zg-poster-wm">{a.name}</span>
@@ -1108,11 +1149,21 @@ function loadZzzFilters(): Filter {
   }
 }
 
+type AgentViewMode = 'poster' | 'compact'
+
+function loadZzzView(): AgentViewMode {
+  return sessionGet('zg:agents:view') === 'compact' ? 'compact' : 'poster'
+}
+
 function AgentList() {
   const [f, setF] = useState<Filter>(loadZzzFilters)
+  const [view, setView] = useState<AgentViewMode>(loadZzzView)
   useEffect(() => {
     sessionSet('zg:filters', JSON.stringify(f))
   }, [f])
+  useEffect(() => {
+    sessionSet('zg:agents:view', view)
+  }, [view])
   const list = useMemo(() => {
     const q = normSearch(f.q)
     return ORDERED_AGENTS.filter((a) => {
@@ -1128,29 +1179,43 @@ function AgentList() {
     })
   }, [f])
   const hasFilter = Boolean(f.attr || f.spec || f.rank || f.faction || f.q.trim())
+  const activeChips: { key: string; label: string; clear: () => void }[] = []
+  if (f.q.trim()) activeChips.push({ key: 'q', label: `"${f.q.trim()}"`, clear: () => setF({ ...f, q: '' }) })
+  if (f.faction) activeChips.push({ key: 'fac', label: FACTIONS[f.faction] ?? f.faction, clear: () => setF({ ...f, faction: '' }) })
+  if (f.attr) activeChips.push({ key: 'attr', label: ATTRIBUTE_LABELS[f.attr], clear: () => setF({ ...f, attr: null }) })
+  if (f.spec) activeChips.push({ key: 'spec', label: SPECIALTY_LABELS[f.spec], clear: () => setF({ ...f, spec: null }) })
+  if (f.rank) activeChips.push({ key: 'rank', label: `Rank ${f.rank}`, clear: () => setF({ ...f, rank: null }) })
+
   return (
     <>
-      <PageHead kicker="Zenless Zone Zero" title="Agentes">
+      <PageHead kicker="Zenless Zone Zero · Inter-Knot" title="Agentes">
         <p>Abra um agente para ver como jogar com ele e a build recomendada: W-Engines, sets de discos, mains dos discos 4, 5 e 6, substats, metas e times.</p>
       </PageHead>
-      <div className="sp-filters" role="group" aria-label="Filtros">
-        <div className="sp-filter">
-          <span>Busca</span>
-          <div>
+
+      <div className="sp-filters zg-roster-filters" role="group" aria-label="Filtros de agentes">
+        <div className="zg-filter-bar">
+          <div className="zg-search-wrap">
+            <span className="zg-search-ico" aria-hidden>
+              ⌕
+            </span>
             <input
               className="zg-search"
               type="search"
-              placeholder="Nome, facção ou função…"
+              placeholder="Buscar agente, facção ou função…"
               value={f.q}
               onChange={(e) => setF({ ...f, q: e.target.value })}
               aria-label="Buscar agente por nome, facção ou função"
             />
+            {f.q && (
+              <button type="button" className="zg-search-clear" onClick={() => setF({ ...f, q: '' })} aria-label="Limpar busca">
+                ✕
+              </button>
+            )}
           </div>
-        </div>
-        <div className="sp-filter">
-          <label htmlFor="zg-faction">Facção</label>
-          <div>
-            <select id="zg-faction" className="zg-search" value={f.faction} onChange={(e) => setF({ ...f, faction: e.target.value })}>
+
+          <label className="zg-select-wrap">
+            <span className="sr-only">Facção</span>
+            <select id="zg-faction" className="zg-search zg-select" value={f.faction} onChange={(e) => setF({ ...f, faction: e.target.value })}>
               <option value="">Todas as facções</option>
               {ZZZ_FACTION_OPTIONS.map((fac) => (
                 <option key={fac} value={fac}>
@@ -1158,50 +1223,92 @@ function AgentList() {
                 </option>
               ))}
             </select>
+          </label>
+
+          <div className="zg-rank-inline" role="group" aria-label="Filtrar por rank">
+            <button type="button" aria-pressed={f.rank === null} onClick={() => setF({ ...f, rank: null })}>
+              Todos
+            </button>
+            {(['S', 'A'] as const).map((r) => (
+              <button
+                key={r}
+                type="button"
+                className="zg-chip"
+                aria-pressed={f.rank === r}
+                onClick={() => setF({ ...f, rank: f.rank === r ? null : r })}
+                aria-label={`Rank ${r}`}
+              >
+                {rankIcon(r) && <img src={rankIcon(r)!} alt="" width={22} height={22} loading="lazy" decoding="async" />}
+              </button>
+            ))}
+          </div>
+
+          <div className="zg-view-toggle" role="group" aria-label="Modo de visualização">
+            <button type="button" aria-pressed={view === 'poster'} onClick={() => setView('poster')}>
+              Pôster
+            </button>
+            <button type="button" aria-pressed={view === 'compact'} onClick={() => setView('compact')}>
+              Compacto
+            </button>
           </div>
         </div>
-        <FilterRow
-          label="Atributo"
-          value={f.attr}
-          options={(Object.keys(ATTRIBUTE_LABELS) as Attribute[]).map((a) => [a, ATTRIBUTE_LABELS[a], elementIcon(a), attrStyle(a)])}
-          onChange={(attr) => setF({ ...f, attr })}
-        />
-        <FilterRow
-          label="Especialidade"
-          value={f.spec}
-          options={(Object.keys(SPECIALTY_LABELS) as Specialty[]).map((s) => [s, SPECIALTY_LABELS[s], specialtyIcon(s)])}
-          onChange={(spec) => setF({ ...f, spec })}
-        />
-        <FilterRow
-          label="Rank"
-          value={f.rank}
-          rank
-          options={[
-            ['S', 'Rank S', rankIcon('S')],
-            ['A', 'Rank A', rankIcon('A')],
-          ]}
-          onChange={(rank) => setF({ ...f, rank })}
-        />
+
+        <div className="zg-filter-rows">
+          <FilterRow
+            label="Atributo"
+            value={f.attr}
+            options={(Object.keys(ATTRIBUTE_LABELS) as Attribute[]).map((a) => [a, ATTRIBUTE_LABELS[a], elementIcon(a), attrStyle(a)])}
+            onChange={(attr) => setF({ ...f, attr })}
+          />
+          <FilterRow
+            label="Especialidade"
+            value={f.spec}
+            options={(Object.keys(SPECIALTY_LABELS) as Specialty[]).map((s) => [s, SPECIALTY_LABELS[s], specialtyIcon(s)])}
+            onChange={(spec) => setF({ ...f, spec })}
+          />
+        </div>
       </div>
-      <p className="sp-count" aria-live="polite">
-        {list.length} {list.length === 1 ? 'agente' : 'agentes'}
-        {hasFilter && (
-          <>
-            {' · '}
-            <button type="button" className="linkish" onClick={() => setF(EMPTY_ZZZ_FILTER)}>
-              Limpar filtros
+
+      <div className="zg-roster-status" aria-live="polite">
+        <span className="zg-roster-count">
+          <strong>{list.length}</strong>
+          <span>
+            {hasFilter ? ` de ${ORDERED_AGENTS.length}` : ''} {list.length === 1 ? 'agente' : 'agentes'}
+          </span>
+        </span>
+        {activeChips.length > 0 && (
+          <div className="zg-active-chips">
+            {activeChips.map((c) => (
+              <button key={c.key} type="button" className="zg-active-chip" onClick={c.clear}>
+                <span>{c.label}</span>
+                <i aria-hidden>✕</i>
+              </button>
+            ))}
+            <button type="button" className="zg-clear-all" onClick={() => setF(EMPTY_ZZZ_FILTER)}>
+              Limpar tudo
             </button>
-          </>
+          </div>
         )}
-      </p>
+      </div>
+
       {list.length ? (
-        <ul className="sp-grid">
-          {list.map((a) => (
-            <li key={a.key}>
-              <AgentCard a={a} />
-            </li>
-          ))}
-        </ul>
+        view === 'poster' ? (
+          <ul className="zg-roster-grid">
+            {list.map((a) => (
+              <li key={a.key}>
+                <FeaturedAgentCard a={a} />
+              </li>
+            ))}
+          </ul>
+        ) : (
+          <ul className="sp-grid zg-compact-grid">
+            {list.map((a) => (
+              <li key={a.key}>
+                <AgentCard a={a} />
+              </li>
+            ))}
+          </ul>
+        )
       ) : (
         <p className="sp-empty">
           Nenhum agente com esses filtros.{' '}
@@ -1287,7 +1394,11 @@ function AgentPage({ a }: { a: AgentData }) {
       </nav>
 
       <header className="zg-agent-head">
-        <div className="zg-agent-art" aria-hidden>
+        <div
+          className="zg-agent-art"
+          style={AGENT_POSTER_FRAME[a.key]?.tx ? ({ '--detail-tx': AGENT_POSTER_FRAME[a.key].tx } as CSSProperties) : undefined}
+          aria-hidden
+        >
           {!portraitBroken && portraitSrc ? (
             <img src={portraitSrc} alt="" decoding="async" onError={() => setPortraitBroken(true)} />
           ) : (

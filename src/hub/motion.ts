@@ -15,7 +15,7 @@ export const prefersReducedMotion = () =>
  * listas com classe (grades de cartões, guias, times). Um jogo pode passar a própria lista.
  */
 export const DEFAULT_REVEAL = [
-  '.hub-page > :not(section, article)',
+  '.hub-page > :not(section, article, ul, ol)',
   '.hub-page > :is(section, article) > :not(ul, ol)',
   '.hub-page :is(ul, ol)[class] > li',
 ].join(',')
@@ -41,16 +41,20 @@ export function useReveal(root: RefObject<HTMLElement | null>, key: string, { se
     const el = root.current
     if (!el || prefersReducedMotion() || typeof IntersectionObserver === 'undefined') return
 
+    const pending = new Set<HTMLElement>()
+    const reveal = (t: HTMLElement, idx: number) => {
+      if (!pending.delete(t)) return
+      t.style.setProperty('--rv-d', `${Math.min(idx, MAX_STAGGER) * STEP_MS}ms`)
+      t.classList.add('is-in')
+      io.unobserve(t)
+    }
+
     const io = new IntersectionObserver(
       (entries) => {
         let n = 0
         for (const e of entries) {
-          if (!e.isIntersecting) continue
-          const t = e.target as HTMLElement
-          t.style.setProperty('--rv-d', `${Math.min(n, MAX_STAGGER) * STEP_MS}ms`)
-          t.classList.add('is-in')
-          io.unobserve(t)
-          n++
+          if (!e.isIntersecting && e.boundingClientRect.top >= window.innerHeight) continue
+          reveal(e.target as HTMLElement, n++)
         }
       },
       { rootMargin: '0px 0px -6% 0px', threshold: 0.01 },
@@ -58,14 +62,30 @@ export function useReveal(root: RefObject<HTMLElement | null>, key: string, { se
 
     const seen = new WeakSet<Element>()
     const scan = (scope: ParentNode) => {
-      scope.querySelectorAll(selector).forEach((t) => {
-        if (seen.has(t) || (skip && t.matches(skip))) return
-        seen.add(t)
+      scope.querySelectorAll(selector).forEach((node) => {
+        if (seen.has(node) || (skip && node.matches(skip))) return
+        seen.add(node)
+        const t = node as HTMLElement
         t.classList.add(cls)
+        pending.add(t)
         io.observe(t)
       })
     }
     scan(el)
+
+    let scrollRaf = 0
+    const onScroll = () => {
+      if (!pending.size || scrollRaf) return
+      scrollRaf = requestAnimationFrame(() => {
+        scrollRaf = 0
+        const limit = window.innerHeight * 0.96
+        let n = 0
+        for (const t of pending) {
+          if (t.getBoundingClientRect().top < limit) reveal(t, n++)
+        }
+      })
+    }
+    window.addEventListener('scroll', onScroll, { passive: true })
 
     let queued = false
     const mo = new MutationObserver(() => {
@@ -79,6 +99,8 @@ export function useReveal(root: RefObject<HTMLElement | null>, key: string, { se
     mo.observe(el, { childList: true, subtree: true })
 
     return () => {
+      cancelAnimationFrame(scrollRaf)
+      window.removeEventListener('scroll', onScroll)
       io.disconnect()
       mo.disconnect()
     }

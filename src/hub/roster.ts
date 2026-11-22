@@ -17,9 +17,50 @@ export interface RosterEntry {
   mark: 'S' | 'A' | '6★' | '5★' | '4★'
   href: string
   img: string
+  /** ponto focal opcional (`object-position`) nas cartas estreitas da tiragem ×10 quando o rosto sai do centro */
+  pos?: string
 }
 
 const BASE = import.meta.env?.BASE_URL ?? '/'
+
+/** Ponto focal de personagens deslocados no recorte estreito da tiragem ×10 (padrão: 50% 10%). */
+const PULL_POS: Record<string, string> = {
+  // Silver Palace
+  'silver-palace:captain-kaboom': '76% 44%',
+  'silver-palace:alf': '64% 18%',
+  'silver-palace:bentham': '58% 12%',
+  'silver-palace:lorin': '58% 10%',
+  'silver-palace:red-rose': '54% 14%',
+  // Zenless Zone Zero
+  'zzz:Claret': '70% 10%',
+  'zzz:Ellen': '62% 8%',
+  'zzz:Corin': '64% 8%',
+  'zzz:Lucy': '62% 8%',
+  'zzz:Yanagi': '30% 8%',
+  'zzz:Sigrid': '30% 10%',
+  'zzz:Lucia': '36% 8%',
+  'zzz:Rina': '36% 8%',
+  'zzz:Velina': '38% 10%',
+  'zzz:Phoenix': '34% 10%',
+  'zzz:NangongYu': '72% 12%',
+  'zzz:Yuzuha': '54% 26%',
+  'zzz:Vivian': '52% 26%',
+  'zzz:Pyrois': '56% 12%',
+  'zzz:Anby': '60% 8%',
+  'zzz:Ben': '60% 10%',
+  'zzz:Caesar': '62% 8%',
+  'zzz:Cissia': '60% 8%',
+  'zzz:Hugo': '60% 8%',
+  'zzz:Nicole': '60% 8%',
+  'zzz:Seed': '62% 8%',
+  'zzz:Lycaon': '62% 8%',
+  'zzz:Harumasa': '42% 8%',
+  'zzz:Trigger': '38% 8%',
+  'zzz:Manato': '42% 8%',
+  'zzz:Pulchra': '44% 8%',
+  // Arknights: Endfield
+  'endfield:catcher': '64% 8%',
+}
 
 /** [chave, nome, rank] dos agentes de Zenless Zone Zero */
 const ZZZ: [string, string, 'S' | 'A'][] = [
@@ -153,6 +194,7 @@ export const ROSTER: RosterEntry[] = [
     mark: rank,
     href: `#/zzz/agentes/${key.toLowerCase()}`,
     img: `${BASE}zzz/agents/${key}.webp`,
+    pos: PULL_POS[`zzz:${key}`],
   })),
   ...SILVER_PALACE.map(([slug, name, stars]): RosterEntry => ({
     game: 'silver-palace',
@@ -162,6 +204,7 @@ export const ROSTER: RosterEntry[] = [
     mark: stars === 5 ? '5★' : '4★',
     href: `#/silver-palace/personagens/${slug}`,
     img: `${BASE}silverpalace/art/${slug}.webp`,
+    pos: PULL_POS[`silver-palace:${slug}`],
   })),
   ...ENDFIELD.map(([slug, name, stars]): RosterEntry => ({
     game: 'endfield',
@@ -173,5 +216,6 @@ export const ROSTER: RosterEntry[] = [
     // o personagem recortado da splash art, sem o fundo (scripts/build-endfield-cutouts.py): como as cartas do ZZZ e
     // do Silver Palace, só o personagem sobre o fundo escuro da carta
     img: `${BASE}endfield/cutout/${slug}.webp`,
+    pos: PULL_POS[`endfield:${slug}`],
   })),
 ]

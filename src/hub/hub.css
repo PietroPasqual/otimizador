@@ -4481,6 +4481,189 @@ body:not([data-page]):not([data-game]) .game-switch a[aria-current='page']::afte
   color: #d4ff2a;
 }
 
+/* ---------- animações de entrada e micro-transições da busca global e do seletor de jogos (uma física por jogo) */
+.gsearch-row,
+.gsearch-chip,
+.gsearch-close,
+.game-switch a {
+  transition:
+    background-color 0.16s cubic-bezier(0.16, 1, 0.3, 1),
+    border-color 0.16s cubic-bezier(0.16, 1, 0.3, 1),
+    color 0.16s cubic-bezier(0.16, 1, 0.3, 1),
+    box-shadow 0.16s cubic-bezier(0.16, 1, 0.3, 1),
+    transform 0.18s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.gsearch-thumb,
+.game-switch-dot {
+  transition:
+    transform 0.22s cubic-bezier(0.16, 1, 0.3, 1),
+    box-shadow 0.22s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.gsearch-row.active .gsearch-thumb,
+.gsearch-row:hover .gsearch-thumb {
+  transform: scale(1.06);
+}
+
+body[data-page='home'] .gsearch-row.active,
+body[data-page='home'] .gsearch-row:hover {
+  box-shadow: inset 3px 0 0 #ffd06b;
+}
+
+body:not([data-page]):not([data-game]) .gsearch-row.active,
+body:not([data-page]):not([data-game]) .gsearch-row:hover {
+  box-shadow: inset 3px 0 0 #d4ff2a;
+}
+
+body[data-game='silver-palace'] .gsearch-row.active,
+body[data-game='silver-palace'] .gsearch-row:hover {
+  box-shadow: inset 3px 0 0 #dcbb6c;
+}
+
+body[data-game='endfield'] .gsearch-row.active,
+body[data-game='endfield'] .gsearch-row:hover {
+  box-shadow: inset 4px 0 0 #fff200;
+}
+
+.game-switch a:hover,
+.game-switch a:focus-visible {
+  transform: translateX(2px);
+}
+
+.game-switch a:hover .game-switch-dot,
+.game-switch a[aria-current='page'] .game-switch-dot {
+  transform: scale(1.22);
+}
+
+.game-switch-caret {
+  display: inline-block;
+  transition: transform 0.22s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.game-switch-btn[aria-expanded='true'] .game-switch-caret {
+  transform: rotate(180deg);
+}
+
+@media (hover: none) {
+  .gsearch-row.active .gsearch-thumb,
+  .gsearch-row:hover .gsearch-thumb,
+  .game-switch a:hover,
+  .game-switch a:hover .game-switch-dot {
+    transform: none;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .gsearch-row,
+  .gsearch-chip,
+  .gsearch-close,
+  .gsearch-thumb,
+  .game-switch a,
+  .game-switch-dot,
+  .game-switch-caret {
+    transition: none;
+  }
+
+  .gsearch-row.active .gsearch-thumb,
+  .gsearch-row:hover .gsearch-thumb,
+  .game-switch a:hover,
+  .game-switch a:focus-visible,
+  .game-switch a:hover .game-switch-dot {
+    transform: none;
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .gsearch-dialog[open] {
+    animation: gsearch-in-home 0.24s cubic-bezier(0.16, 1, 0.3, 1) both;
+  }
+
+  .gsearch-dialog[open]::backdrop {
+    animation: gsearch-bd-in 0.2s ease-out both;
+  }
+
+  body:not([data-page]):not([data-game]) .gsearch-dialog[open] {
+    animation: gsearch-in-zzz 0.22s cubic-bezier(0.16, 1, 0.3, 1) both;
+  }
+
+  body[data-game='silver-palace'] .gsearch-dialog[open] {
+    animation: gsearch-in-pal 0.3s cubic-bezier(0.19, 1, 0.22, 1) both;
+  }
+
+  body[data-game='endfield'] .gsearch-dialog[open] {
+    animation: gsearch-in-ef 0.22s cubic-bezier(0.16, 1, 0.3, 1) both;
+  }
+
+  .game-switch:popover-open {
+    animation: gswitch-in 0.2s cubic-bezier(0.16, 1, 0.3, 1) both;
+  }
+
+  body:not([data-page]):not([data-game]) .game-switch:popover-open {
+    animation: gsearch-in-zzz 0.2s cubic-bezier(0.16, 1, 0.3, 1) both;
+  }
+
+  body[data-game='silver-palace'] .game-switch:popover-open {
+    animation: gsearch-in-pal 0.28s cubic-bezier(0.19, 1, 0.22, 1) both;
+  }
+
+  body[data-game='endfield'] .game-switch:popover-open {
+    animation: gsearch-in-ef 0.18s cubic-bezier(0.16, 1, 0.3, 1) both;
+  }
+}
+
+@keyframes gsearch-bd-in {
+  from {
+    opacity: 0;
+  }
+}
+
+@keyframes gsearch-in-home {
+  from {
+    opacity: 0;
+    transform: translateY(-10px) scale(0.965);
+  }
+}
+
+@keyframes gsearch-in-zzz {
+  0% {
+    opacity: 0;
+    transform: translateY(-6px) scale(1.02, 0.9);
+    filter: brightness(1.4);
+  }
+  100% {
+    opacity: 1;
+    transform: none;
+    filter: none;
+  }
+}
+
+@keyframes gsearch-in-pal {
+  from {
+    opacity: 0;
+    transform: translateY(-8px) scale(0.975);
+    filter: blur(3px);
+  }
+}
+
+@keyframes gsearch-in-ef {
+  from {
+    opacity: 0;
+    clip-path: inset(0 0 100% 0);
+  }
+  to {
+    opacity: 1;
+    clip-path: inset(0 0 0 0);
+  }
+}
+
+@keyframes gswitch-in {
+  from {
+    opacity: 0;
+    transform: translateY(-6px) scale(0.97);
+  }
+}
+
 
 /* ---------- atalho extra no banner (ZZZ: direto ao otimizador), na mesma linha do botão de entrada */
 .home-poster-wrap {

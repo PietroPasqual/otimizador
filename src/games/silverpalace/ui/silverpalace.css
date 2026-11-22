@@ -703,15 +703,15 @@ body[data-game='silver-palace']::after {
   transition: box-shadow 0.2s;
 }
 
-/* a arte é de corpo inteiro: amplia e mostra só do rosto ao busto */
+/* a arte é de corpo inteiro: amplia e mostra só do rosto ao busto (ajustável por personagem via --arch-*) */
 .pal-arch img {
   position: absolute;
-  top: 2%;
+  top: var(--arch-top, 2%);
   left: 50%;
-  width: 230%;
+  width: var(--arch-w, 230%);
   max-width: none;
   height: auto;
-  transform: translateX(-50%);
+  transform: translateX(var(--arch-tx, -50%));
 }
 
 .pal-arch b {

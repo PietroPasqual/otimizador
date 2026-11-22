@@ -119,6 +119,256 @@
     radial-gradient(ellipse 90% 80% at 50% 50%, transparent 58%, rgb(0 0 0 / 0.48) 100%);
 }
 
+/* resposta tátil leve nos painéis e foco de teclado consistente em verde-limão */
+.panel {
+  transition: border-color 0.25s var(--mo-ease);
+}
+
+.panel:focus-within {
+  border-color: color-mix(in srgb, var(--label) 42%, var(--line-2));
+}
+
+.snav-item:focus-visible,
+.btn:focus-visible,
+.account:focus-visible,
+.ticker-toggle:focus-visible,
+.bottomnav button:focus-visible {
+  outline: 2px solid var(--label);
+  outline-offset: 2px;
+}
+
+/* janelas de seleção (agentes, W-Engines, discos, time e atalhos): entrada estilo tubo CRT de New Eridu */
+@media (prefers-reduced-motion: no-preference) {
+  .we-dialog[open] {
+    animation: opt-dialog-in 0.24s cubic-bezier(0.16, 1, 0.3, 1) both;
+  }
+
+  .we-dialog[open]::backdrop {
+    animation: opt-backdrop-in 0.2s ease-out both;
+  }
+
+  .sc-portrait-img {
+    animation: opt-portrait-in 0.38s var(--mo-ease) backwards;
+  }
+
+  .we-chips button[aria-pressed='true'] {
+    animation: opt-chip-pop 0.24s cubic-bezier(0.22, 1.35, 0.36, 1);
+  }
+
+  details.disclosure[open] > :not(summary) {
+    animation: opt-fold-in 0.24s var(--mo-ease) backwards;
+  }
+}
+
+@keyframes opt-dialog-in {
+  from {
+    opacity: 0;
+    transform: translateY(-6px) scale(0.97);
+    filter: brightness(1.16);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+    filter: none;
+  }
+}
+
+@keyframes opt-backdrop-in {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+@keyframes opt-portrait-in {
+  from {
+    opacity: 0.35;
+    transform: scale(1.03);
+  }
+}
+
+@keyframes opt-chip-pop {
+  0% {
+    transform: scale(0.91);
+  }
+  65% {
+    transform: scale(1.06);
+  }
+  100% {
+    transform: none;
+  }
+}
+
+@keyframes opt-fold-in {
+  from {
+    opacity: 0;
+    transform: translateY(-4px);
+  }
+}
+
+/* barras de nota, discos, eixos, mindscapes e deltas: deslizam com suavidade ao trocar de build ou agente */
+.meter > div,
+.dmeter > div,
+.axis-bar i,
+.ms-bar i,
+.dbar i {
+  transition: width 0.52s var(--mo-ease);
+}
+
+/* lista de agentes da conta: deslize discreto, destaque de atributo e zoom no retrato */
+.roster-item {
+  transition:
+    border-color 0.22s var(--mo-ease),
+    background-color 0.22s var(--mo-ease),
+    transform 0.24s var(--mo-ease),
+    box-shadow 0.24s var(--mo-ease);
+}
+
+.roster-item .art-agent {
+  transition: transform 0.34s var(--mo-ease);
+}
+
+.roster-item:hover {
+  transform: translateX(2px);
+}
+
+.roster-item:hover .art-agent {
+  transform: scale(1.08);
+}
+
+.roster-item[aria-pressed='true'] {
+  box-shadow: 0 0 0 1px rgb(212 255 42 / 0.32), 0 0 18px -8px rgb(212 255 42 / 0.5);
+}
+
+/* cartões de Drive Disc: elevação arcade e leve giro de vinil no ícone do set */
+.dcard {
+  transition:
+    border-color 0.24s var(--mo-ease),
+    transform 0.28s var(--mo-ease),
+    box-shadow 0.28s var(--mo-ease);
+}
+
+.dcard:not(.empty-slot):hover {
+  transform: translateY(-3px);
+  box-shadow: 4px 5px 0 #000;
+}
+
+.dcard header .art-set {
+  transition: transform 0.42s cubic-bezier(0.22, 1.35, 0.36, 1);
+}
+
+.dcard:not(.empty-slot):hover header .art-set {
+  transform: rotate(12deg) scale(1.07);
+}
+
+.dcard.top-gain {
+  box-shadow: 0 0 0 1px rgb(212 255 42 / 0.38), 0 0 22px -10px rgb(212 255 42 / 0.45);
+}
+
+/* seletores de agentes e W-Engines: resposta viva nos cartões, filtros e gatilho */
+.we-trigger {
+  transition:
+    border-color 0.22s var(--mo-ease),
+    background-color 0.22s var(--mo-ease),
+    box-shadow 0.25s var(--mo-ease);
+}
+
+.we-trigger:hover {
+  border-color: color-mix(in srgb, var(--label) 55%, var(--line-2));
+  box-shadow: 0 0 0 2px rgb(212 255 42 / 0.1);
+}
+
+.we-caret {
+  display: inline-block;
+  transition: transform 0.22s var(--mo-ease);
+}
+
+.we-trigger:hover .we-caret {
+  transform: translateY(2px);
+}
+
+.we-chips button {
+  transition:
+    background-color 0.18s var(--mo-ease),
+    border-color 0.18s var(--mo-ease),
+    color 0.18s var(--mo-ease),
+    transform 0.2s cubic-bezier(0.22, 1.35, 0.36, 1);
+}
+
+.we-card {
+  transition:
+    transform 0.22s var(--mo-ease),
+    border-color 0.22s var(--mo-ease),
+    box-shadow 0.24s var(--mo-ease);
+}
+
+.we-card .we-art img {
+  transition: transform 0.38s var(--mo-ease);
+}
+
+.we-card:hover {
+  transform: translateY(-3px);
+  box-shadow: 4px 5px 0 #000;
+}
+
+.we-card:hover .we-art img {
+  transform: scale(1.07);
+}
+
+.we-card:active {
+  transform: translateY(-1px) scale(0.97);
+}
+
+/* controles do retrato, tabelas comparativas, controles segmentados e disclosures */
+.sc-nav button {
+  transition:
+    border-color 0.2s var(--mo-ease),
+    background-color 0.2s var(--mo-ease),
+    color 0.2s var(--mo-ease),
+    transform 0.2s var(--mo-ease);
+}
+
+.sc-nav button:hover {
+  border-color: var(--label);
+  color: var(--label);
+}
+
+.segmented button {
+  transition:
+    background-color 0.18s var(--mo-ease),
+    color 0.18s var(--mo-ease),
+    transform 0.16s var(--mo-ease);
+}
+
+.segmented button:active {
+  transform: scale(0.96);
+}
+
+.rtable tbody tr {
+  transition: background-color 0.16s var(--mo-ease);
+}
+
+details.disclosure > summary {
+  transition: color 0.2s var(--mo-ease);
+}
+
+details.disclosure > summary:hover {
+  color: var(--label);
+}
+
+.roster-item:focus-visible,
+.we-trigger:focus-visible,
+.we-card:focus-visible,
+.we-chips button:focus-visible,
+.sc-nav button:focus-visible,
+.segmented button:focus-visible,
+details.disclosure > summary:focus-visible {
+  outline: 2px solid var(--label);
+  outline-offset: 2px;
+}
+
 /* celular: a aba ativa da barra de baixo dá um pulo */
 @media (max-width: 980px) {
   .pagehead h1 {
@@ -126,7 +376,7 @@
   }
 
   .bottomnav button[aria-current='page'] svg {
-    animation: opt-hop 0.5s var(--mo-ease);
+    animation: opt-hop 0.45s cubic-bezier(0.22, 1.35, 0.36, 1);
   }
 
   .bottomnav button:active {
@@ -141,7 +391,14 @@
 }
 
 @media (hover: none) {
-  .es-steps li:hover {
+  .es-steps li:hover,
+  .roster-item:hover,
+  .roster-item:hover .art-agent,
+  .dcard:not(.empty-slot):hover,
+  .dcard:not(.empty-slot):hover header .art-set,
+  .we-trigger:hover .we-caret,
+  .we-card:hover,
+  .we-card:hover .we-art img {
     transform: none;
   }
 }
@@ -156,13 +413,41 @@
   .btn,
   .es-steps li,
   .account,
-  .ticker-toggle {
+  .ticker-toggle,
+  .panel,
+  .meter > div,
+  .dmeter > div,
+  .axis-bar i,
+  .ms-bar i,
+  .dbar i,
+  .roster-item,
+  .roster-item .art-agent,
+  .dcard,
+  .dcard header .art-set,
+  .we-trigger,
+  .we-caret,
+  .we-chips button,
+  .we-card,
+  .we-card .we-art img,
+  .sc-nav button,
+  .segmented button,
+  .rtable tbody tr,
+  details.disclosure > summary {
     transition: none;
   }
 
   .snav-item:hover svg,
   .es-steps li:hover,
-  .btn:active:not(:disabled) {
+  .btn:active:not(:disabled),
+  .roster-item:hover,
+  .roster-item:hover .art-agent,
+  .dcard:not(.empty-slot):hover,
+  .dcard:not(.empty-slot):hover header .art-set,
+  .we-trigger:hover .we-caret,
+  .we-card:hover,
+  .we-card:hover .we-art img,
+  .we-card:active,
+  .segmented button:active {
     transform: none;
   }
 }

@@ -148,7 +148,7 @@
 }
 
 .pal .pal-card:hover .pal-arch img {
-  transform: translateX(-50%) scale(1.06);
+  transform: translateX(var(--arch-tx, -50%)) scale(1.06);
 }
 
 .pal .pal-card-text b {
@@ -937,6 +937,185 @@
   color: var(--pal-parchment);
 }
 
+/* micro-animações Silvernia: reflexo lunar nos arcos, barra fluida do Reator e brilho nos camafeus */
+.pal .pal-arch::before {
+  content: '';
+  position: absolute;
+  z-index: 2;
+  inset: 0;
+  background: linear-gradient(115deg, transparent 36%, rgb(241 230 199 / 0.24) 50%, transparent 64%);
+  transform: translateX(-130%);
+  pointer-events: none;
+}
+
+.pal a:hover .pal-arch::before {
+  transform: translateX(130%);
+  transition: transform 0.9s cubic-bezier(0.19, 1, 0.22, 1);
+}
+
+.pal .pal-reactor-meter i {
+  transition:
+    width 0.48s cubic-bezier(0.19, 1, 0.22, 1),
+    background-color 0.35s var(--mo-ease),
+    box-shadow 0.35s var(--mo-ease);
+}
+
+.pal .pal-guides b {
+  transition:
+    color 0.32s var(--mo-ease),
+    transform 0.32s var(--mo-ease);
+}
+
+.pal .pal-guides a:hover b {
+  transform: translateX(3px);
+}
+
+.pal .pal-attrs .pal-diamond {
+  transition:
+    transform 0.4s var(--mo-ease),
+    box-shadow 0.35s var(--mo-ease);
+}
+
+.pal .pal-attrs li:hover .pal-diamond {
+  transform: rotate(135deg) scale(1.12);
+}
+
+.pal .pal-skills li,
+.pal .pal-psy li,
+.pal .pal-steps li {
+  transition:
+    border-color 0.32s var(--mo-ease),
+    background-color 0.32s var(--mo-ease);
+}
+
+.pal .pal-skills li:hover {
+  border-color: rgb(220 187 108 / 0.36);
+  border-top-color: var(--pal-gilt);
+}
+
+.pal .pal-pairs img,
+.pal .pal-pair-faces img {
+  transition:
+    transform 0.35s var(--mo-ease),
+    box-shadow 0.35s var(--mo-ease);
+}
+
+.pal .pal-pairs a:hover img {
+  transform: scale(1.06);
+  box-shadow: 0 0 14px -2px color-mix(in srgb, var(--attr, var(--pal-gilt)) 65%, transparent);
+}
+
+/* catálogo de equipamentos (brilho lunar diagonal), planejador de times, pulso de estouro do Reator e leitura */
+.pal .pal-gcat-card {
+  position: relative;
+  overflow: hidden;
+}
+
+.pal .pal-gcat-card::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(115deg, transparent 36%, rgb(241 230 199 / 0.14) 50%, transparent 64%);
+  transform: translateX(-130%);
+  pointer-events: none;
+}
+
+.pal .pal-gcat-card:hover::after {
+  transform: translateX(130%);
+  transition: transform 0.85s cubic-bezier(0.19, 1, 0.22, 1);
+}
+
+.pal .pal-tp-char .pal-avatar img {
+  transition: transform 0.4s var(--mo-ease);
+}
+
+.pal .pal-tp-char:hover .pal-avatar img {
+  transform: scale(1.07);
+}
+
+.pal .pal-tp-rm {
+  transition:
+    border-color 0.22s var(--mo-ease),
+    background-color 0.22s var(--mo-ease),
+    color 0.22s var(--mo-ease),
+    transform 0.2s var(--mo-ease);
+}
+
+.pal .pal-tp-rm:hover {
+  border-color: rgb(224 114 114 / 0.65);
+  color: #f4b2b2;
+}
+
+.pal .pal-tp-rm:active,
+.pal .pal-preset-btn:active {
+  transform: scale(0.96);
+}
+
+.pal .pal-preset-btn:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 8px 20px -12px rgb(220 187 108 / 0.55);
+}
+
+.pal .pal-tp-attr-pill {
+  animation: pal-pill-in 0.34s var(--mo-ease) backwards;
+}
+
+@keyframes pal-pill-in {
+  from {
+    opacity: 0;
+    transform: translateY(4px) scale(0.94);
+  }
+}
+
+.pal .pal-reactor-bar.is-over .pal-reactor-meter i {
+  animation: pal-over-pulse 1.8s ease-in-out infinite alternate;
+}
+
+@keyframes pal-over-pulse {
+  from {
+    box-shadow: 0 0 8px rgb(224 114 114 / 0.35);
+  }
+  to {
+    box-shadow: 0 0 18px rgb(224 114 114 / 0.8);
+  }
+}
+
+.pal .pal-psy li:hover,
+.pal .pal-steps li:hover {
+  border-color: rgb(220 187 108 / 0.38);
+}
+
+.pal .pal-toc a {
+  position: relative;
+  transition: color 0.24s var(--mo-ease);
+}
+
+.pal .pal-toc a::after {
+  content: '';
+  position: absolute;
+  left: 50%;
+  right: 50%;
+  bottom: 0;
+  height: 1px;
+  background: var(--pal-gilt);
+  transition:
+    left 0.32s var(--mo-ease),
+    right 0.32s var(--mo-ease);
+}
+
+.pal .pal-toc a:hover::after {
+  left: 0;
+  right: 0;
+}
+
+.pal .pal-guide table tbody tr {
+  transition: background-color 0.2s var(--mo-ease);
+}
+
+.pal .pal-guide table tbody tr:hover {
+  background: rgb(220 187 108 / 0.06);
+}
+
 /* equilíbrio tipográfico nos títulos longos e respiro ao saltar pelo sumário */
 .pal .pal-h2 {
   text-wrap: balance;
@@ -955,7 +1134,11 @@
 .pal .pal-pager a:focus-visible,
 .pal .pal-guide-links a:focus-visible,
 .pal .pal-card:focus-visible,
-.pal .pal-gcat-who a:focus-visible {
+.pal .pal-gcat-who a:focus-visible,
+.pal .pal-preset-btn:focus-visible,
+.pal .pal-tp-rm:focus-visible,
+.pal .pal-tp-char:focus-visible,
+.pal .pal-toc a:focus-visible {
   outline: 2px solid var(--pal-gilt);
   outline-offset: 2px;
 }
@@ -973,7 +1156,11 @@
   .pal .pal-links a:hover,
   .pal .pal-pager a:hover,
   .pal .pal-guide-links a:hover,
-  .pal .pal-gcat-card:hover {
+  .pal .pal-gcat-card:hover,
+  .pal .pal-guides a:hover b,
+  .pal .pal-pairs a:hover img,
+  .pal .pal-tp-char:hover .pal-avatar img,
+  .pal .pal-preset-btn:hover {
     transform: none;
   }
 }
@@ -984,7 +1171,12 @@
     display: none;
   }
 
-  .pal .pal-attrs li:hover::after {
+  .pal .pal-attrs li:hover::after,
+  .pal .pal-attrs li:hover .pal-diamond,
+  .pal .pal-guides a:hover b,
+  .pal .pal-pairs a:hover img,
+  .pal .pal-tp-char:hover .pal-avatar img,
+  .pal .pal-preset-btn:hover {
     transform: none;
   }
 }
