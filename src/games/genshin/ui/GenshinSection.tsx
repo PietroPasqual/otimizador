@@ -1,7 +1,7 @@
 import { type CSSProperties, type MouseEvent, type ReactNode, useEffect, useMemo, useRef, useState } from 'react'
 import { GameSwitcher } from '../../../hub/GameSwitcher'
 import { openGlobalSearch } from '../../../hub/GlobalSearch'
-import { useBoot, useReveal, useTuckHeader } from '../../../hub/motion'
+import { useBoot, usePointerTilt, useReveal, useTuckHeader } from '../../../hub/motion'
 import { href } from '../../../hub/route'
 import { focusMainContent, normSearch, parseRichTokens, scrollToTop, takePrefillSearch } from '../../../hub/text'
 import { CHARACTER_BY_SLUG, CHARACTERS, type GiCharacter, type GiGearPick } from '../characters'
@@ -18,22 +18,45 @@ import {
   ROLES,
   SKILL_KINDS,
   SOURCE,
+  WEAPON_TYPE_ICONS,
 } from '../meta'
 import { analyzeGenshinTeam } from '../teamAnalyzer'
 import '../../../hub/motion.css'
 import './genshin.css'
 import './genshin-motion.css'
 
+/*
+ * Genshin Impact — "Crônicas de Teyvat".
+ * Arquitetura própria, inspirada em genshin.hoyoverse.com: palco noturno de Celestia em largura total com a lista de
+ * nações à esquerda (como a página oficial de Personagens), carrossel inferior de retratos em losango, atlas das Sete
+ * Nações em sanfona, roda das Sete Visões com linhas de reação, cartas de Desejo verticais 3:4 e ficha no estilo do
+ * menu de personagem do jogo, com mapa estelar interativo das Constelações.
+ */
+
 const GAME = 'genshin'
 const BASE = import.meta.env?.BASE_URL ?? '/'
 
 const avatarOf = (slug: string) => `${BASE}genshin/avatars/${slug}.webp`
+const cardOf = (slug: string) => `${BASE}genshin/cards/${slug}.webp`
 const artOf = (slug: string) => `${BASE}genshin/art/${slug}.webp`
+const elIconOf = (el: GiElement) => `${BASE}genshin/elements/${ELEMENTS[el].icon}.webp`
+const wpTypeIconOf = (w: GiWeaponType) => `${BASE}genshin/weapon-types/${WEAPON_TYPE_ICONS[w]}.webp`
+const artifactIconOf = (slug: string) => `${BASE}genshin/artifacts/${slug}.webp`
+const weaponIconOf = (slug: string) => `${BASE}genshin/weapons/${slug}.webp`
+const uiAssetOf = (name: string) => `${BASE}genshin/ui/${name}.webp`
+
+/** Ponto focal fino para os retratos 3:4 nos cartões e para a splash inteira no dossiê. */
+const GI_CARD_POS: Record<string, string> = {
+  arlecchino: '50% 10%',
+  bennett: '52% 10%',
+  kazuha: '48% 10%',
+  raiden: '48% 8%',
+}
 
 type Tab = 'inicio' | 'personagens' | 'equipamentos' | 'times' | 'guias'
 
 const TABS: { id: Tab; label: string; to: string }[] = [
-  { id: 'inicio', label: 'Visão geral', to: href(GAME) },
+  { id: 'inicio', label: 'Início', to: href(GAME) },
   { id: 'personagens', label: 'Personagens', to: href(GAME, 'personagens') },
   { id: 'equipamentos', label: 'Equipamentos', to: href(GAME, 'equipamentos') },
   { id: 'times', label: 'Times', to: href(GAME, 'times') },
@@ -44,9 +67,65 @@ const ELEMENT_ORDER: GiElement[] = ['Pyro', 'Hydro', 'Anemo', 'Electro', 'Dendro
 const WEAPON_TYPES: GiWeaponType[] = ['Espada', 'Espadão', 'Lança', 'Arco', 'Catalisador']
 const REGIONS: GiRegion[] = ['Mondstadt', 'Liyue', 'Inazuma', 'Sumeru', 'Fontaine', 'Natlan', 'Snezhnaya']
 
+/** As Sete Nações de Teyvat (ordem oficial do site e do jogo), cada uma com a Visão do seu Arconte. */
+const NATIONS: { id: GiRegion; el: GiElement; title: string; archon: string; blurb: string }[] = [
+  {
+    id: 'Mondstadt',
+    el: 'Anemo',
+    title: 'Cidade da Liberdade',
+    archon: 'Barbatos · Arconte Anemo',
+    blurb: 'Terra de bardos, vinhedos e Cavaleiros de Favonius. Daqui saem os suportes mais versáteis do jogo, como Bennett e Fischl.',
+  },
+  {
+    id: 'Liyue',
+    el: 'Geo',
+    title: 'Porto dos Contratos',
+    archon: 'Morax · Arconte Geo',
+    blurb: 'O maior porto comercial de Teyvat. Berço de Zhongli, Yelan e da dupla Xiangling/Xingqiu que sustenta times Nacionais até hoje.',
+  },
+  {
+    id: 'Inazuma',
+    el: 'Electro',
+    title: 'Nação da Eternidade',
+    archon: 'Beelzebul · Arconte Electro',
+    blurb: 'Arquipélago sob o Shogunato. Raiden, Kazuha e Kuki Shinobu definem baterias, agrupamento e Hiperflorescer.',
+  },
+  {
+    id: 'Sumeru',
+    el: 'Dendro',
+    title: 'Nação da Sabedoria',
+    archon: 'Buer · Arconte Dendro',
+    blurb: 'Florestas e desertos da Akademiya. Nahida abriu as reações Dendro e continua a melhor aplicadora fora de campo.',
+  },
+  {
+    id: 'Fontaine',
+    el: 'Hydro',
+    title: 'Nação da Justiça',
+    archon: 'Focalors · Arconte Hydro',
+    blurb: 'Cidade dos tribunais e da Ópera Epiclese. Furina, Neuvillette, Navia e Chevreuse dominam os times de HP e Sobrecarga.',
+  },
+  {
+    id: 'Natlan',
+    el: 'Pyro',
+    title: 'Nação da Guerra',
+    archon: 'Mavuika · Arconte Pyro',
+    blurb: 'Tribos, Nightsoul e o Espírito de Luta. Mavuika, Xilonen e Citlali formam o núcleo mais forte do meta atual.',
+  },
+  {
+    id: 'Snezhnaya',
+    el: 'Cryo',
+    title: 'Nação do Gelo',
+    archon: 'Tsaritsa · Arconte Cryo',
+    blurb: 'Lar dos Fatui e dos Onze Mensageiros. Arlecchino, a Serva, é uma das DPS Pyro mais fortes do jogo.',
+  },
+]
+
 const elStyle = (e: GiElement) => ({ '--el': ELEMENTS[e].color, '--el-soft': ELEMENTS[e].soft }) as CSSProperties
 const byRarityName = (a: GiCharacter, b: GiCharacter) => b.rarity - a.rarity || a.name.localeCompare(b.name)
 const ORDERED_CHARACTERS = [...CHARACTERS].sort(byRarityName)
+const CHARS_BY_NATION = Object.fromEntries(REGIONS.map((r) => [r, ORDERED_CHARACTERS.filter((c) => c.region === r)])) as Record<GiRegion, GiCharacter[]>
+/** Ordem do palco: nação por nação, como a página oficial de Personagens. */
+const STAGE_ORDER = NATIONS.flatMap((n) => CHARS_BY_NATION[n.id])
 
 export default function GenshinSection({ path }: { path: string[] }) {
   const [first, second] = path
@@ -96,12 +175,12 @@ export default function GenshinSection({ path }: { path: string[] }) {
 
   const mainRef = useRef<HTMLElement>(null)
   const topRef = useRef<HTMLElement>(null)
-  useReveal(mainRef, pathKey, { skip: '.gi-hero, .gi-hero *, .gi-pagehead, .gi-pagehead *, .gi-dossier, .gi-dossier *' })
+  useReveal(mainRef, pathKey, { skip: '.gi-stage, .gi-stage *, .gi-pagehead, .gi-pagehead *, .gi-profile, .gi-profile *' })
   useTuckHeader(topRef, '.gi-mnav')
-  const [boot, skipBoot] = useBoot('gi:boot', 2150)
+  const [boot, skipBoot] = useBoot('gi:boot', 2250)
 
   return (
-    <div className="gi">
+    <div className="gi" data-view={tab}>
       {boot && <GenshinBoot onSkip={skipBoot} />}
       <span className="hub-progress" aria-hidden />
       <span key={pathKey} className="hub-wipe" aria-hidden />
@@ -118,11 +197,11 @@ export default function GenshinSection({ path }: { path: string[] }) {
 
       <header className="gi-top" ref={topRef}>
         <div className="gi-top-in">
-          <a className="gi-brand" href={href(GAME)} aria-label="Genshin Impact: visão geral">
-            <PrimogemMark />
+          <a className="gi-brand" href={href(GAME)} aria-label="Genshin Impact: início">
+            <img className="gi-brand-emblem" src={uiAssetOf('emblem')} alt="" width={34} height={24} decoding="async" />
             <span className="gi-brand-text">
               <b>Genshin Impact</b>
-              <small>Códice de Teyvat</small>
+              <small>Crônicas de Teyvat</small>
             </span>
           </a>
 
@@ -165,7 +244,11 @@ export default function GenshinSection({ path }: { path: string[] }) {
 
       <footer className="gi-foot">
         <div className="gi-foot-in">
-          <PrimogemMark />
+          <span className="gi-foot-crest" aria-hidden>
+            <img src={uiAssetOf('wing-l')} alt="" width={42} height={28} loading="lazy" decoding="async" />
+            <img src={uiAssetOf('emblem')} alt="" width={40} height={29} loading="lazy" decoding="async" />
+            <img src={uiAssetOf('wing-r')} alt="" width={32} height={24} loading="lazy" decoding="async" />
+          </span>
           <p>
             Guias, fichas e builds de Genshin Impact em português, conferidos em {SOURCE.checked} com referências de{' '}
             <a href={SOURCE.url} target="_blank" rel="noreferrer">
@@ -182,77 +265,69 @@ export default function GenshinSection({ path }: { path: string[] }) {
 /* ------------------------------------------------------------------ peças visuais exclusivas de Genshin */
 
 function PrimogemMark({ className = 'gi-primogem' }: { className?: string }) {
+  return <img className={className} src={uiAssetOf('primogem')} alt="" width={18} height={18} decoding="async" aria-hidden />
+}
+
+/** Ícones oficiais dos 7 Elementos de Teyvat (public/genshin/elements/*.webp). */
+function ElementSigil({ element, size = 16 }: { element: GiElement; size?: number }) {
   return (
-    <svg className={className} viewBox="0 0 32 32" aria-hidden>
-      <path
-        d="M16 2.5C17.4 10.6 21.4 14.6 29.5 16c-8.1 1.4-12.1 5.4-13.5 13.5C14.6 21.4 10.6 17.4 2.5 16 10.6 14.6 14.6 10.6 16 2.5Z"
-        fill="currentColor"
-      />
-      <path d="M16 7.5 19.2 12.8 24.5 16l-5.3 3.2L16 24.5l-3.2-5.3L7.5 16l5.3-3.2L16 7.5Z" fill="#fffdf7" opacity="0.55" />
-    </svg>
+    <img
+      className="gi-sigil"
+      src={elIconOf(element)}
+      alt=""
+      width={size}
+      height={size}
+      decoding="async"
+      aria-hidden
+      style={{ width: size, height: size }}
+    />
   )
 }
 
-/** Símbolos vetoriais limpos dos 7 Elementos de Teyvat (usados no carregamento de Celestia e nas tags de Visão). */
-function ElementSigil({ element, size = 15 }: { element: GiElement; size?: number }) {
+/** Ícone oficial da classe de arma (Espada, Espadão, Lança, Arco, Catalisador). */
+function WeaponTypeIcon({ weapon, size = 15 }: { weapon: GiWeaponType; size?: number }) {
   return (
-    <svg className="gi-sigil" width={size} height={size} viewBox="0 0 24 24" aria-hidden style={{ color: ELEMENTS[element].color }}>
-      {element === 'Pyro' && (
-        <path
-          d="M12.4 2.4c.5 3.6-2.4 5.5-3.4 8.2-.7 2 .3 4 1.9 4.7-1.1-1.9-.2-3.9 1.6-5.2.3 2.5 2.5 3.5 2.4 6-.1 2.2-1.8 4-4.1 4.4 4.1.6 7.8-2.3 8.1-6.5.3-3.9-2.2-6.8-3.8-8.9-.8-1-1.6-1.9-2.7-2.7ZM9.2 20.5c-2.6-.7-4.5-3-4.3-5.9.2-2.6 2-4.6 3.5-6.6-.4 2.2.7 3.6 1.5 4.8-1.5 1.3-2.2 3.3-1.4 5.2.3.9.9 1.8.7 2.5Z"
-          fill="currentColor"
-        />
-      )}
-      {element === 'Hydro' && (
-        <path
-          d="M12 2.5C9.2 7 5.5 10.7 5.5 14.8a6.5 6.5 0 0 0 13 0C18.5 10.7 14.8 7 12 2.5Zm0 15.8a3.6 3.6 0 0 1-3.6-3.6c0-1.6 1.1-3.4 2.5-5.3.2 2.4 1.3 4 3.5 5-.2 2.2-1.1 3.9-2.4 3.9Z"
-          fill="currentColor"
-        />
-      )}
-      {element === 'Anemo' && (
-        <path
-          d="M12 3.5c-4.3 0-7.7 3.2-8.2 7.4 1.5-2 3.7-3.1 6.1-3.1 2.6 0 4.4 1.6 4.4 3.7 0 2-1.5 3.4-3.6 3.4-1.7 0-2.8-1-2.8-2.3 0-.8.5-1.5 1.3-1.8-.9-.2-1.9.1-2.6.8-.9.9-1.2 2.4-.6 3.7 1.1 2.5 4.1 4.4 7.4 4.1 3.8-.3 6.9-3.5 7-7.4.1-4.7-3.7-8.5-8.4-8.5Z"
-          fill="currentColor"
-        />
-      )}
-      {element === 'Electro' && (
-        <path
-          d="M13.8 2.4 5.5 13.1h5.6l-1.7 8.5 9.1-11.2h-5.6l.9-8Z"
-          fill="currentColor"
-        />
-      )}
-      {element === 'Dendro' && (
-        <path
-          d="M12 3C7.2 5.4 4.5 9.6 4.8 14.2c.2 3.4 2.8 6.1 6.2 6.6v-6.1l-3.2-2.6 1-1.3 2.2 1.8V8.5h1.9v5.2l2.6-2.2 1 1.3-3.6 3v5c3.4-.5 6.1-3.2 6.3-6.6C19.5 9.6 16.8 5.4 12 3Z"
-          fill="currentColor"
-        />
-      )}
-      {element === 'Cryo' && (
-        <path
-          d="M12 2.5 14 7l4.8-1.4-2.5 4.3L21 12l-4.7 2.1 2.5 4.3L14 17l-2 4.5L10 17l-4.8 1.4 2.5-4.3L3 12l4.7-2.1-2.5-4.3L10 7l2-4.5Zm0 6.2L9.5 12l2.5 3.3 2.5-3.3L12 8.7Z"
-          fill="currentColor"
-        />
-      )}
-      {element === 'Geo' && (
-        <path
-          d="M12 2.5 20.5 12 12 21.5 3.5 12 12 2.5Zm0 3.7L6.9 12 12 17.8 17.1 12 12 6.2Zm0 2.8 2.8 3-2.8 3-2.8-3 2.8-3Z"
-          fill="currentColor"
-        />
-      )}
-    </svg>
+    <img
+      className="gi-wtype-ico"
+      src={wpTypeIconOf(weapon)}
+      alt=""
+      width={size}
+      height={size}
+      decoding="async"
+      aria-hidden
+      style={{ width: size, height: size }}
+    />
+  )
+}
+
+/** Filete dourado oficial (asa esquerda · brasão de Celestia · asa direita) que separa títulos, como no site oficial. */
+function CelestiaCrest({ className = 'gi-crest' }: { className?: string }) {
+  return (
+    <span className={className} aria-hidden>
+      <i className="gi-crest-line" />
+      <img src={uiAssetOf('wing-l')} alt="" width={48} height={32} decoding="async" />
+      <img className="gi-crest-emblem" src={uiAssetOf('emblem')} alt="" width={50} height={36} decoding="async" />
+      <img src={uiAssetOf('wing-r')} alt="" width={36} height={27} decoding="async" />
+      <i className="gi-crest-line is-r" />
+    </span>
   )
 }
 
 /**
- * Tela de abertura inspirada no carregamento icônico de Genshin Impact:
- * pergaminho alvo de Celestia com o astrolábio dourado girando e os 7 símbolos elementais acendendo em sequência.
+ * Tela de abertura inspirada no site e carregamento oficial de Genshin Impact:
+ * brasão oficial de Celestia com constelações laterais, astrolábio rotativo e os 7 ícones elementais oficiais acendendo em sequência.
  */
 function GenshinBoot({ onSkip }: { onSkip: () => void }) {
   return (
     <div className="gi-boot" aria-hidden onClick={onSkip}>
       <div className="gi-boot-ring" />
+      <div className="gi-boot-ring is-inner" />
       <div className="gi-boot-in">
-        <PrimogemMark className="gi-boot-star" />
+        <div className="gi-boot-crest-row">
+          <img className="gi-boot-wing" src={uiAssetOf('wing-l')} alt="" width={60} height={38} />
+          <img className="gi-boot-emblem" src={uiAssetOf('emblem')} alt="" width={116} height={82} />
+          <img className="gi-boot-wing is-r" src={uiAssetOf('wing-r')} alt="" width={44} height={34} />
+        </div>
         <div className="gi-boot-bar">
           {ELEMENT_ORDER.map((el, i) => (
             <span key={el} className="gi-boot-el" style={{ '--i': i, '--el': ELEMENTS[el].color } as CSSProperties}>
@@ -267,19 +342,28 @@ function GenshinBoot({ onSkip }: { onSkip: () => void }) {
   )
 }
 
-/** Estrelas de desejo / partículas celestiais sobre o firmamento do cabeçalho heroico. */
-const STAR_MOTES = Array.from({ length: 16 }, (_, i) => ({
-  x: (i * 47 + 9) % 100,
-  y: (i * 31 + 17) % 100,
-  s: 2 + ((i * 5) % 4),
-  d: 6 + ((i * 3) % 7),
-  delay: -((i * 1.1) % 8),
-  star: i % 4 === 0,
+/** Partículas do elemento ativo (chamas, bolhas, folhas, faíscas, flocos, cristais ou correntes de vento). */
+const MOTES = Array.from({ length: 22 }, (_, i) => ({
+  x: (i * 43 + 7) % 100,
+  s: 4 + ((i * 7) % 6),
+  d: 9 + ((i * 5) % 9),
+  delay: -((i * 1.7) % 14),
+  drift: ((i % 5) - 2) * 14,
 }))
 
-function CelestialSky() {
+/** Estrelas fixas do firmamento de Celestia. */
+const SKY_STARS = Array.from({ length: 34 }, (_, i) => ({
+  x: (i * 37 + 11) % 100,
+  y: (i * 53 + 5) % 72,
+  s: 1 + (i % 3),
+  delay: -((i * 0.9) % 6),
+}))
+
+/** Firmamento noturno de Celestia: nuvens em camadas, raios de luz, astrolábio, estrelas, meteoros de Desejo e partículas elementais. */
+function CelestiaSky({ element }: { element: GiElement }) {
   return (
-    <span className="gi-sky" aria-hidden>
+    <span className="gi-sky" aria-hidden data-el={element}>
+      <span className="gi-sky-rays" />
       <svg className="gi-astrolabe" viewBox="0 0 400 400">
         <circle cx="200" cy="200" r="186" fill="none" stroke="currentColor" strokeWidth="1" strokeDasharray="4 6" opacity="0.45" />
         <circle cx="200" cy="200" r="154" fill="none" stroke="currentColor" strokeWidth="1.2" opacity="0.35" />
@@ -287,13 +371,28 @@ function CelestialSky() {
         <polygon points="200,24 236,164 376,200 236,236 200,376 164,236 24,200 164,164" fill="none" stroke="currentColor" strokeWidth="1" opacity="0.28" />
         <polygon points="200,66 294,106 334,200 294,294 200,334 106,294 66,200 106,106" fill="none" stroke="currentColor" strokeWidth="0.9" opacity="0.22" />
       </svg>
-      {STAR_MOTES.map((m, i) => (
+      {SKY_STARS.map((s, i) => (
         <i
-          key={i}
-          className={m.star ? 'is-star' : undefined}
-          style={{ left: `${m.x}%`, top: `${m.y}%`, '--s': `${m.s}px`, '--d': `${m.d}s`, animationDelay: `${m.delay}s` } as CSSProperties}
+          key={`s${i}`}
+          className="gi-sky-star"
+          style={{ left: `${s.x}%`, top: `${s.y}%`, '--s': `${s.s}px`, animationDelay: `${s.delay}s` } as CSSProperties}
         />
       ))}
+      <span className="gi-wish-comet is-a" />
+      <span className="gi-wish-comet is-b" />
+      <span className="gi-cloud is-1" />
+      <span className="gi-cloud is-2" />
+      <span className="gi-cloud is-3" />
+      <span className="gi-motes">
+        {MOTES.map((m, i) => (
+          <i
+            key={i}
+            style={
+              { left: `${m.x}%`, '--s': `${m.s}px`, '--d': `${m.d}s`, '--dx': `${m.drift}px`, animationDelay: `${m.delay}s` } as CSSProperties
+            }
+          />
+        ))}
+      </span>
     </span>
   )
 }
@@ -309,7 +408,7 @@ function Avatar({ c, size = 54 }: { c: GiCharacter; size?: number }) {
 function ElementBadge({ element }: { element: GiElement }) {
   return (
     <span className="gi-el-tag" style={elStyle(element)}>
-      <ElementSigil element={element} size={13} />
+      <ElementSigil element={element} size={14} />
       {element}
     </span>
   )
@@ -336,176 +435,359 @@ function Section({ id, title, intro, children }: { id: string; title: string; in
   )
 }
 
-/* ------------------------------------------------------------------ visão geral */
+/* ------------------------------------------------------------------ início: palco de Celestia */
 
 function Overview() {
-  const [selectedEl, setSelectedEl] = useState<GiElement>('Pyro')
+  const [spotSlug, setSpotSlug] = useState<string>('furina')
+  const [atlas, setAtlas] = useState<GiRegion>('Natlan')
+  const spot = CHARACTER_BY_SLUG[spotSlug] ?? CHARACTER_BY_SLUG.furina
+
+  const showOnStage = (slug: string) => {
+    setSpotSlug(slug)
+    scrollToTop()
+  }
+
+  return (
+    <>
+      <CharacterStage spot={spot} onPick={setSpotSlug} />
+
+      <Section
+        id="gi-atlas"
+        title="As Sete Nações de Teyvat"
+        intro="Cada nação venera um Arconte e concede Visões do seu elemento. Abra um estandarte para ver os personagens de lá e levá-los ao palco."
+      >
+        <ul className="gi-atlas">
+          {NATIONS.map((n) => {
+            const open = atlas === n.id
+            const members = CHARS_BY_NATION[n.id]
+            const cover = members[0]
+            return (
+              <li key={n.id} className={open ? 'is-open' : undefined} style={elStyle(n.el)}>
+                {cover && (
+                  <img
+                    className="gi-atlas-cover"
+                    src={cardOf(cover.slug)}
+                    alt=""
+                    loading="lazy"
+                    decoding="async"
+                    style={GI_CARD_POS[cover.slug] ? { objectPosition: GI_CARD_POS[cover.slug] } : undefined}
+                  />
+                )}
+                <button type="button" className="gi-atlas-tab" aria-expanded={open} onClick={() => setAtlas(n.id)}>
+                  <ElementSigil element={n.el} size={26} />
+                  <span className="gi-atlas-name">{n.id}</span>
+                  <small>{members.length}</small>
+                </button>
+                <div className="gi-atlas-body" hidden={!open}>
+                  <p className="gi-atlas-kicker">
+                    {n.archon}
+                  </p>
+                  <h3>
+                    {n.id} <span>· {n.title}</span>
+                  </h3>
+                  <p>{n.blurb}</p>
+                  <div className="gi-atlas-chars">
+                    {members.map((m) => (
+                      <button key={m.slug} type="button" onClick={() => showOnStage(m.slug)} title={`Levar ${m.name} ao palco`}>
+                        <Avatar c={m} size={42} />
+                        <span>
+                          <b>{m.name}</b>
+                          <small>
+                            {m.rarity}★ · {m.element}
+                          </small>
+                        </span>
+                      </button>
+                    ))}
+                  </div>
+                </div>
+              </li>
+            )
+          })}
+        </ul>
+      </Section>
+
+      <VisionWheel />
+
+      <Section id="gi-guides-home" title="Manual do Aventureiro" intro="Os seis sistemas essenciais de Teyvat com tabelas, comparativos lado a lado e dúvidas frequentes.">
+        <GuideGrid />
+      </Section>
+    </>
+  )
+}
+
+/**
+ * Palco de personagens inspirado em genshin.hoyoverse.com/character: céu de Celestia tingido pela Visão ativa,
+ * nações à esquerda, splash ao centro com clarão de Desejo na troca e carrossel de retratos em losango embaixo.
+ */
+function CharacterStage({ spot, onPick }: { spot: GiCharacter; onPick: (slug: string) => void }) {
+  const stageRef = useRef<HTMLElement>(null)
+  usePointerTilt(stageRef)
+  const nation = NATIONS.find((n) => n.id === spot.region) ?? NATIONS[0]
+  const members = CHARS_BY_NATION[spot.region]
+  const idx = STAGE_ORDER.indexOf(spot)
+  const step = (d: number) => onPick(STAGE_ORDER[(idx + d + STAGE_ORDER.length) % STAGE_ORDER.length].slug)
+
+  return (
+    <section
+      className="gi-stage gi-bleed"
+      ref={stageRef}
+      style={{ ...elStyle(spot.element), '--gi-el': ELEMENTS[spot.element].color } as CSSProperties}
+      aria-labelledby="gi-stage-title"
+    >
+      <CelestiaSky element={spot.element} />
+
+      <div className="gi-stage-crown">
+        <CelestiaCrest />
+        <h1 id="gi-stage-title">Genshin Impact</h1>
+        <p>Crônicas de Teyvat · guia em português de personagens, builds, times e sistemas</p>
+      </div>
+
+      <div className="gi-stage-grid">
+        <nav className="gi-nations" aria-label="Nações de Teyvat">
+          <p className="gi-nations-title">Nações</p>
+          <ul>
+            {NATIONS.map((n) => (
+              <li key={n.id}>
+                <button
+                  type="button"
+                  aria-pressed={n.id === spot.region}
+                  style={elStyle(n.el)}
+                  onClick={() => onPick(CHARS_BY_NATION[n.id][0].slug)}
+                >
+                  <ElementSigil element={n.el} size={20} />
+                  <span>{n.id}</span>
+                </button>
+              </li>
+            ))}
+          </ul>
+        </nav>
+
+        <div className="gi-stage-art">
+          <img key={`wm-${spot.element}`} className="gi-stage-watermark" src={elIconOf(spot.element)} alt="" width={260} height={260} aria-hidden />
+          <span key={`halo-${spot.slug}`} className="gi-stage-halo" aria-hidden />
+          <img key={spot.slug} className="gi-stage-portrait" src={artOf(spot.slug)} alt="" decoding="async" fetchPriority="high" aria-hidden />
+          <span key={`wish-${spot.slug}`} className="gi-wish-burst" aria-hidden>
+            <i />
+          </span>
+        </div>
+
+        <div key={`info-${spot.slug}`} className="gi-stage-info">
+          <p className="gi-stage-nation">
+            <ElementSigil element={nation.el} size={16} />
+            {nation.id} · {nation.title}
+          </p>
+          <h2 className="gi-stage-name">{spot.name}</h2>
+          <p className="gi-stage-ep">{spot.epithet}</p>
+          <div className="gi-stage-tags">
+            <Stars n={spot.rarity} />
+            <span className="gi-stage-vision">
+              <ElementSigil element={spot.element} size={16} />
+              Visão {spot.element}
+            </span>
+            <span className="gi-stage-vision">
+              <WeaponTypeIcon weapon={spot.weapon} size={15} />
+              {spot.weapon}
+            </span>
+          </div>
+          <dl className="gi-stage-facts">
+            <div>
+              <dt>Constelação</dt>
+              <dd>{spot.constellationName}</dd>
+            </div>
+            <div>
+              <dt>Função</dt>
+              <dd>{ROLES[spot.role].short}</dd>
+            </div>
+            <div>
+              <dt>Recarga</dt>
+              <dd>{spot.erTarget.split(/[(;]/)[0].trim()}</dd>
+            </div>
+          </dl>
+          <p className="gi-stage-verdict">{formatGiRich(spot.verdict)}</p>
+          <div className="gi-stage-cta">
+            <a className="gi-btn primary" href={href(GAME, 'personagens', spot.slug)}>
+              Abrir ficha de {spot.name.split(' ')[0]}
+            </a>
+            <a className="gi-btn ghost" href={href(GAME, 'times')}>
+              Simular time
+            </a>
+          </div>
+        </div>
+      </div>
+
+      <div className="gi-stage-car">
+        <button type="button" className="gi-car-arrow" onClick={() => step(-1)} aria-label="Personagem anterior">
+          ‹
+        </button>
+        <ul className="gi-car-list" aria-label={`Personagens de ${nation.id}`}>
+          {members.map((m) => (
+            <li key={m.slug}>
+              <button
+                type="button"
+                className={`gi-car-item r${m.rarity}`}
+                style={elStyle(m.element)}
+                aria-pressed={m.slug === spot.slug}
+                aria-label={`Destacar ${m.name}`}
+                title={`${m.name} (${m.element})`}
+                onClick={() => onPick(m.slug)}
+              >
+                <span className="gi-car-diamond">
+                  <img src={avatarOf(m.slug)} alt="" width={64} height={64} decoding="async" />
+                </span>
+              </button>
+            </li>
+          ))}
+        </ul>
+        <button type="button" className="gi-car-arrow" onClick={() => step(1)} aria-label="Próximo personagem">
+          ›
+        </button>
+        <p className="gi-car-count" aria-live="polite">
+          {String(idx + 1).padStart(2, '0')} <span>/ {String(STAGE_ORDER.length).padStart(2, '0')}</span>
+        </p>
+      </div>
+
+      <dl className="gi-stage-stats" aria-label="Resumo da seção">
+        <div>
+          <dt>Personagens</dt>
+          <dd>{CHARACTERS.length}</dd>
+        </div>
+        <div>
+          <dt>Artefatos e Armas</dt>
+          <dd>{Object.keys(ARTIFACTS).length + Object.keys(WEAPONS).length}</dd>
+        </div>
+        <div>
+          <dt>Guias de Sistemas</dt>
+          <dd>{GUIDES.length}</dd>
+        </div>
+      </dl>
+    </section>
+  )
+}
+
+const WHEEL_R = 41 // raio (em % da roda) onde ficam os 7 selos
+const wheelPoint = (i: number) => {
+  const a = ((i * 360) / ELEMENT_ORDER.length - 90) * (Math.PI / 180)
+  return { x: 50 + WHEEL_R * Math.cos(a), y: 50 + WHEEL_R * Math.sin(a) }
+}
+
+/** Roda das Sete Visões: selos oficiais em círculo com linhas de reação até os elementos parceiros. */
+function VisionWheel() {
+  const [selectedEl, setSelectedEl] = useState<GiElement>('Hydro')
   const info = ELEMENTS[selectedEl]
   const elMembers = useMemo(() => ORDERED_CHARACTERS.filter((c) => c.element === selectedEl), [selectedEl])
   const elReactions = useMemo(
     () => REACTIONS.filter((r) => r.elements.includes(selectedEl) || (selectedEl === 'Anemo' && r.id === 'redemoinho') || (selectedEl === 'Geo' && r.id === 'cristalizacao')),
     [selectedEl],
   )
+  const partners = useMemo(() => {
+    if (selectedEl === 'Anemo' || selectedEl === 'Geo') return new Set<GiElement>(['Pyro', 'Hydro', 'Electro', 'Cryo'])
+    return new Set<GiElement>(elReactions.flatMap((r) => r.elements).filter((e) => e !== selectedEl))
+  }, [selectedEl, elReactions])
+  const selIdx = ELEMENT_ORDER.indexOf(selectedEl)
+  const from = wheelPoint(selIdx)
 
   return (
-    <>
-      <section className="gi-hero" aria-labelledby="gi-hero-title">
-        <CelestialSky />
-        <div className="gi-hero-copy">
-          <p className="gi-kicker">
-            <PrimogemMark className="gi-kicker-star" />
-            Manual do Aventureiro · Teyvat
-          </p>
-          <h1 id="gi-hero-title" className="gi-hero-title">
-            Genshin Impact
-          </h1>
-          <p className="gi-hero-lead">
-            Fichas em português dos 18 pilares do meta de Teyvat, catálogo de artefatos e armas, simulador de equipes com Ressonâncias e Reações Elementais e 6 guias técnicos do Abismo ao Teatro Imaginário.
-          </p>
-          <div className="gi-hero-stats" aria-label="Resumo da seção">
-            <div>
-              <b>{CHARACTERS.length}</b>
-              <span>Personagens</span>
-            </div>
-            <div>
-              <b>{Object.keys(ARTIFACTS).length + Object.keys(WEAPONS).length}</b>
-              <span>Artefatos e Armas</span>
-            </div>
-            <div>
-              <b>{GUIDES.length}</b>
-              <span>Guias de Sistemas</span>
-            </div>
+    <Section
+      id="gi-elements"
+      title="Roda das Sete Visões"
+      intro={
+        <>
+          Toque em uma Visão: as linhas acendem até os elementos com que ela reage. Ao lado, Ressonância, personagens e reações.{' '}
+          <a href={href(GAME, 'guias', 'reacoes-elementais')}>Ler guia completo de Reações e ICD →</a>
+        </>
+      }
+    >
+      <div className="gi-vision" style={elStyle(selectedEl)}>
+        <div className="gi-wheel">
+          <svg className="gi-wheel-svg" viewBox="0 0 100 100" aria-hidden>
+            <circle cx="50" cy="50" r="47" className="gi-wheel-ring is-outer" />
+            <circle cx="50" cy="50" r={WHEEL_R} className="gi-wheel-ring" />
+            <circle cx="50" cy="50" r="24" className="gi-wheel-ring is-inner" />
+            {ELEMENT_ORDER.map((el, i) => {
+              if (!partners.has(el)) return null
+              const to = wheelPoint(i)
+              return (
+                <line
+                  key={`${selectedEl}-${el}`}
+                  className="gi-wheel-link"
+                  x1={from.x}
+                  y1={from.y}
+                  x2={to.x}
+                  y2={to.y}
+                  style={{ '--link': ELEMENTS[el].color } as CSSProperties}
+                />
+              )
+            })}
+          </svg>
+          <div className="gi-wheel-core" key={selectedEl}>
+            <ElementSigil element={selectedEl} size={64} />
+            <b>{selectedEl}</b>
+            <small>{info.label}</small>
           </div>
-          <div className="gi-actions">
-            <a className="gi-btn primary" href={href(GAME, 'personagens')}>
-              Explorar personagens
-            </a>
-            <a className="gi-btn" href={href(GAME, 'times')}>
-              Simular time e reações
-            </a>
-            <a className="gi-btn" href={href(GAME, 'guias', 'reacoes-elementais')}>
-              Dominar reações
-            </a>
+          <div role="tablist" aria-label="Escolher elemento" className="gi-wheel-nodes">
+            {ELEMENT_ORDER.map((el, i) => {
+              const p = wheelPoint(i)
+              return (
+                <button
+                  key={el}
+                  type="button"
+                  role="tab"
+                  aria-selected={selectedEl === el}
+                  className={`gi-wheel-node${partners.has(el) ? ' is-partner' : ''}`}
+                  style={{ ...elStyle(el), left: `${p.x}%`, top: `${p.y}%` }}
+                  onClick={() => setSelectedEl(el)}
+                  title={el}
+                >
+                  <ElementSigil element={el} size={30} />
+                  <span>{el}</span>
+                </button>
+              )
+            })}
           </div>
         </div>
-        <div className="gi-hero-art" aria-hidden>
-          <img src={artOf('furina')} alt="" decoding="async" fetchPriority="high" />
-          <span className="gi-hero-caption">
-            <ElementSigil element="Hydro" size={14} />
-            Furina · Fontaine
-          </span>
-        </div>
-      </section>
 
-      <Section
-        id="gi-roster"
-        title="Elenco em destaque"
-        intro="12 cinco estrelas e 6 quatro estrelas essenciais para fechar o Abismo Espiral e o Teatro Imaginário. Clique para abrir build, rotação e constelações."
-      >
-        <ul className="gi-roster-strip">
-          {ORDERED_CHARACTERS.map((c) => (
-            <li key={c.slug}>
-              <a className={`gi-mini-card r${c.rarity}`} href={href(GAME, 'personagens', c.slug)} style={elStyle(c.element)}>
-                <span className="gi-mini-art">
-                  <img src={artOf(c.slug)} alt="" loading="lazy" decoding="async" />
-                  <span className="gi-mini-el" aria-hidden>
-                    <ElementSigil element={c.element} size={14} />
-                  </span>
-                </span>
-                <span className="gi-mini-meta">
-                  <b>{c.name}</b>
-                  <small>
-                    {c.rarity}★ · {c.element}
-                  </small>
-                </span>
-              </a>
-            </li>
-          ))}
-        </ul>
-      </Section>
-
-      <Section
-        id="gi-elements"
-        title="Os Sete Elementos e Reações"
-        intro={
-          <>
-            Selecione uma Visão abaixo para ver sua Ressonância Elemental, os personagens do elemento e as reações que ela desencadeia.{' '}
-            <a href={href(GAME, 'guias', 'reacoes-elementais')}>Ler guia completo de Reações e ICD →</a>
-          </>
-        }
-      >
-        <div className="gi-el-tabs" role="tablist" aria-label="Escolher elemento">
-          {ELEMENT_ORDER.map((el) => (
-            <button
-              key={el}
-              type="button"
-              role="tab"
-              aria-selected={selectedEl === el}
-              className="gi-el-tab"
-              style={elStyle(el)}
-              onClick={() => setSelectedEl(el)}
-            >
-              <ElementSigil element={el} size={18} />
-              <span>{el}</span>
-            </button>
-          ))}
-        </div>
-
-        <div className="gi-el-panel" style={elStyle(selectedEl)} role="tabpanel">
-          <div className="gi-el-panel-head">
-            <span className="gi-el-emblem">
-              <ElementSigil element={selectedEl} size={32} />
-            </span>
-            <div>
-              <h3>
-                {selectedEl} <small>· {info.label} · {info.archonTitle}</small>
-              </h3>
-              <p>{info.summary}</p>
-            </div>
-          </div>
-
+        <div className="gi-vision-panel" role="tabpanel" key={selectedEl}>
+          <p className="gi-vision-kicker">{info.archonTitle}</p>
+          <h3>
+            {selectedEl} <small>· {info.label}</small>
+          </h3>
+          <p className="gi-vision-sum">{info.summary}</p>
           <div className="gi-el-resonance">
             <b>Ressonância · {info.resonanceName}</b>
             <p>{info.resonanceEffect}</p>
           </div>
-
-          <div className="gi-el-grid">
-            <div>
-              <h4>Personagens {selectedEl} ({elMembers.length})</h4>
-              <div className="gi-el-members">
-                {elMembers.map((m) => (
-                  <a key={m.slug} className="gi-chip-char" href={href(GAME, 'personagens', m.slug)}>
-                    <Avatar c={m} size={34} />
-                    <span>
-                      <b>{m.name}</b>
-                      <small>{ROLES[m.role].short}</small>
-                    </span>
-                  </a>
-                ))}
-              </div>
-            </div>
-            <div>
-              <h4>Reações principais com {selectedEl}</h4>
-              <ul className="gi-el-reacts">
-                {elReactions.map((r) => (
-                  <li key={r.id}>
-                    <div className="gi-el-react-top">
-                      <b>{r.name}</b>
-                      <span className="gi-cat-pill">{r.category}</span>
-                    </div>
-                    <p>{r.effect}</p>
-                  </li>
-                ))}
-              </ul>
-            </div>
+          <h4>Personagens {selectedEl} ({elMembers.length})</h4>
+          <div className="gi-el-members">
+            {elMembers.map((m) => (
+              <a key={m.slug} className="gi-chip-char" href={href(GAME, 'personagens', m.slug)}>
+                <Avatar c={m} size={34} />
+                <span>
+                  <b>{m.name}</b>
+                  <small>{ROLES[m.role].short}</small>
+                </span>
+              </a>
+            ))}
           </div>
+          <h4>Reações com {selectedEl}</h4>
+          <ul className="gi-el-reacts">
+            {elReactions.map((r) => (
+              <li key={r.id}>
+                <div className="gi-el-react-top">
+                  <span className="gi-el-react-els" aria-hidden>
+                    {r.elements.map((e) => (
+                      <ElementSigil key={e} element={e} size={15} />
+                    ))}
+                  </span>
+                  <b>{r.name}</b>
+                  <span className="gi-cat-pill">{r.category}</span>
+                </div>
+                <p>{r.effect}</p>
+              </li>
+            ))}
+          </ul>
         </div>
-      </Section>
-
-      <Section id="gi-guides-home" title="Guias do Manual do Aventureiro" intro="Os seis sistemas essenciais de Teyvat com tabelas, comparativos lado a lado e dúvidas frequentes.">
-        <GuideGrid />
-      </Section>
-    </>
+      </div>
+    </Section>
   )
 }
 
@@ -530,6 +812,17 @@ function loadFilter(): Filter {
     /* sem armazenamento */
   }
   return EMPTY_FILTER
+}
+
+function PageHead({ kicker, title, lead }: { kicker: string; title: string; lead: ReactNode }) {
+  return (
+    <header className="gi-pagehead">
+      <CelestiaCrest className="gi-crest is-head" />
+      <p className="gi-kicker">{kicker}</p>
+      <h1>{title}</h1>
+      <p className="gi-lead">{lead}</p>
+    </header>
+  )
 }
 
 function CharacterList() {
@@ -559,20 +852,15 @@ function CharacterList() {
 
   return (
     <>
-      <header className="gi-pagehead">
-        <p className="gi-kicker">
-          <PrimogemMark className="gi-kicker-star" />
-          Arquivo de Visões
-        </p>
-        <h1>Personagens de Genshin Impact</h1>
-        <p className="gi-lead">
-          Os 18 personagens centrais do meta atual — abra qualquer ficha para consultar atributos de nível 90, metas de Recarga de Energia, artefatos, armas, rotação passo a passo e constelações.
-        </p>
-      </header>
+      <PageHead
+        kicker="Arquivo de Desejos"
+        title="Personagens de Genshin Impact"
+        lead="Os 18 personagens centrais do meta atual — abra qualquer carta para consultar atributos de nível 90, metas de Recarga de Energia, artefatos, armas, rotação passo a passo e o mapa de constelações."
+      />
 
       <div className="gi-filters" role="group" aria-label="Filtrar personagens">
-        <div className="gi-filter-row">
-          <span className="gi-filter-label">Busca</span>
+        <label className="gi-search-field">
+          <span aria-hidden>⌕</span>
           <input
             className="gi-input"
             type="search"
@@ -581,20 +869,37 @@ function CharacterList() {
             onChange={(e) => setF({ ...f, q: e.target.value })}
             aria-label="Buscar personagem de Genshin Impact"
           />
+        </label>
+
+        <div className="gi-vision-filter" role="group" aria-label="Elemento">
+          <button type="button" className="gi-vf-all" aria-pressed={f.el === null} onClick={() => setF({ ...f, el: null })}>
+            Todas as Visões
+          </button>
+          {ELEMENT_ORDER.map((el) => (
+            <button
+              key={el}
+              type="button"
+              className="gi-vf-el"
+              style={elStyle(el)}
+              aria-pressed={f.el === el}
+              aria-label={el}
+              title={el}
+              onClick={() => setF({ ...f, el: f.el === el ? null : el })}
+            >
+              <ElementSigil element={el} size={24} />
+            </button>
+          ))}
         </div>
 
-        <FilterPills
-          label="Elemento"
-          value={f.el}
-          options={ELEMENT_ORDER.map((e) => [e, e])}
-          onChange={(el) => setF({ ...f, el })}
-        />
-        <FilterPills
-          label="Arma"
-          value={f.weapon}
-          options={WEAPON_TYPES.map((w) => [w, w])}
-          onChange={(weapon) => setF({ ...f, weapon })}
-        />
+        <div className="gi-weapon-filter" role="group" aria-label="Arma">
+          {WEAPON_TYPES.map((w) => (
+            <button key={w} type="button" aria-pressed={f.weapon === w} onClick={() => setF({ ...f, weapon: f.weapon === w ? null : w })}>
+              <WeaponTypeIcon weapon={w} size={18} />
+              <span>{w}</span>
+            </button>
+          ))}
+        </div>
+
         <FilterPills
           label="Papel"
           value={f.role}
@@ -602,7 +907,7 @@ function CharacterList() {
           onChange={(role) => setF({ ...f, role })}
         />
         <FilterPills
-          label="Região"
+          label="Nação"
           value={f.region}
           options={REGIONS.filter((rg) => CHARACTERS.some((c) => c.region === rg)).map((rg) => [rg, rg])}
           onChange={(region) => setF({ ...f, region })}
@@ -628,27 +933,33 @@ function CharacterList() {
       </p>
 
       {list.length ? (
-        <ul className="gi-cards">
+        <ul className="gi-wish-grid">
           {list.map((c) => (
             <li key={c.slug}>
-              <a className={`gi-card r${c.rarity}`} href={href(GAME, 'personagens', c.slug)} style={elStyle(c.element)}>
-                <span className="gi-card-art">
-                  <img src={artOf(c.slug)} alt="" loading="lazy" decoding="async" />
-                  <span className="gi-card-rarity">
-                    <Stars n={c.rarity} />
+              <a className={`gi-wish-card r${c.rarity}`} href={href(GAME, 'personagens', c.slug)} style={elStyle(c.element)}>
+                <span className="gi-wish-frame">
+                  <img
+                    src={cardOf(c.slug)}
+                    alt=""
+                    loading="lazy"
+                    decoding="async"
+                    style={GI_CARD_POS[c.slug] ? { objectPosition: GI_CARD_POS[c.slug] } : undefined}
+                  />
+                  <span className="gi-wish-el" aria-hidden>
+                    <ElementSigil element={c.element} size={22} />
                   </span>
-                  <span className="gi-card-vision" aria-hidden>
-                    <ElementSigil element={c.element} size={18} />
+                  <span className="gi-wish-wt" aria-hidden>
+                    <WeaponTypeIcon weapon={c.weapon} size={16} />
                   </span>
+                  <span className="gi-wish-sheen" aria-hidden />
                 </span>
-                <span className="gi-card-body">
+                <span className="gi-wish-plate">
+                  <Stars n={c.rarity} />
                   <b>{c.name}</b>
                   <i>{c.epithet}</i>
-                  <span className="gi-card-tags">
-                    <ElementBadge element={c.element} />
-                    <span>{c.weapon}</span>
-                    <span>{ROLES[c.role].short}</span>
-                  </span>
+                  <small>
+                    {c.region} · {ROLES[c.role].short}
+                  </small>
                 </span>
               </a>
             </li>
@@ -715,76 +1026,116 @@ function FilterPills<T extends string | number>({
 
 /* ------------------------------------------------------------------ ficha do personagem */
 
+const PROFILE_TABS = [
+  { id: 'gi-sec-stats', label: 'Atributos' },
+  { id: 'gi-sec-play', label: 'Rotação' },
+  { id: 'gi-sec-skills', label: 'Talentos' },
+  { id: 'gi-sec-build', label: 'Armas e Artefatos' },
+  { id: 'gi-sec-team', label: 'Equipe' },
+  { id: 'gi-sec-const', label: 'Constelação' },
+  { id: 'gi-sec-about', label: 'Perfil' },
+] as const
+
+/** Posições (em uma tela 600×260) das seis estrelas do mapa de Constelação. */
+const CONST_POINTS = [
+  { x: 52, y: 196 },
+  { x: 146, y: 112 },
+  { x: 250, y: 160 },
+  { x: 344, y: 68 },
+  { x: 452, y: 128 },
+  { x: 548, y: 52 },
+]
+
 function CharacterPage({ c }: { c: GiCharacter }) {
   const idx = ORDERED_CHARACTERS.indexOf(c)
   const prev = ORDERED_CHARACTERS[(idx - 1 + ORDERED_CHARACTERS.length) % ORDERED_CHARACTERS.length]
   const next = ORDERED_CHARACTERS[(idx + 1) % ORDERED_CHARACTERS.length]
+  const profileRef = useRef<HTMLElement>(null)
+  usePointerTilt(profileRef)
+  const nation = NATIONS.find((n) => n.id === c.region)
 
   return (
     <article className="gi-char" style={elStyle(c.element)}>
-      <nav className="gi-crumbs" aria-label="Caminho">
-        <a href={href(GAME, 'personagens')}>Personagens</a>
-        <span aria-hidden>/</span>
-        <span aria-current="page">{c.name}</span>
-      </nav>
+      <header className="gi-profile gi-bleed" ref={profileRef}>
+        <CelestiaSky element={c.element} />
+        <div className="gi-profile-in">
+          <nav className="gi-crumbs" aria-label="Caminho">
+            <a href={href(GAME, 'personagens')}>Personagens</a>
+            <span aria-hidden>✦</span>
+            <span aria-current="page">{c.name}</span>
+          </nav>
 
-      <header className="gi-dossier">
-        <CelestialSky />
-        <div className="gi-dossier-copy">
-          <p className="gi-dossier-kicker">
-            {c.region} · Constelação {c.constellationName}
-          </p>
-          <h1>{c.name}</h1>
-          <p className="gi-dossier-ep">{c.epithet}</p>
-          <div className="gi-dossier-tags">
-            <Stars n={c.rarity} />
-            <ElementBadge element={c.element} />
-            <span className="gi-tag-pill">{c.weapon}</span>
-            <span className="gi-tag-pill">{c.role}</span>
+          <div className="gi-profile-art" aria-hidden>
+            <span className="gi-profile-halo" />
+            <img className="gi-profile-watermark" src={elIconOf(c.element)} alt="" width={240} height={240} />
+            <img className="gi-profile-portrait" src={artOf(c.slug)} alt="" decoding="async" fetchPriority="high" />
           </div>
-          <p className="gi-verdict">{formatGiRich(c.verdict)}</p>
 
-          <dl className="gi-stat-grid">
-            <div>
-              <dt>Vida (Nv. 90)</dt>
-              <dd>{c.stats.hp.toLocaleString('pt-BR')}</dd>
+          <div className="gi-profile-tablet">
+            <p className="gi-profile-kicker">
+              {nation && <ElementSigil element={nation.el} size={15} />}
+              {c.region} · Constelação {c.constellationName}
+            </p>
+            <h1>{c.name}</h1>
+            <p className="gi-profile-ep">{c.epithet}</p>
+            <div className="gi-profile-tags">
+              <Stars n={c.rarity} />
+              <ElementBadge element={c.element} />
+              <span className="gi-tag-pill">
+                <WeaponTypeIcon weapon={c.weapon} size={14} />
+                {c.weapon}
+              </span>
+              <span className="gi-tag-pill">{c.role}</span>
             </div>
-            <div>
-              <dt>ATQ Base</dt>
-              <dd>{c.stats.atk.toLocaleString('pt-BR')}</dd>
-            </div>
-            <div>
-              <dt>DEF Base</dt>
-              <dd>{c.stats.def.toLocaleString('pt-BR')}</dd>
-            </div>
-            <div>
-              <dt>Ascensão</dt>
-              <dd>{c.stats.ascension}</dd>
-            </div>
-            <div>
-              <dt>Custo do Supremo</dt>
-              <dd>{c.energyCost === 0 ? 'Espírito de Luta' : `${c.energyCost} Energia`}</dd>
-            </div>
-          </dl>
-        </div>
 
-        <div className="gi-dossier-art" aria-hidden>
-          <img src={artOf(c.slug)} alt="" decoding="async" fetchPriority="high" />
+            <dl className="gi-attr-list">
+              <div>
+                <dt>Vida Máx. (Nv. 90)</dt>
+                <dd>{c.stats.hp.toLocaleString('pt-BR')}</dd>
+              </div>
+              <div>
+                <dt>ATQ Base</dt>
+                <dd>{c.stats.atk.toLocaleString('pt-BR')}</dd>
+              </div>
+              <div>
+                <dt>DEF Base</dt>
+                <dd>{c.stats.def.toLocaleString('pt-BR')}</dd>
+              </div>
+              <div>
+                <dt>Bônus de Ascensão</dt>
+                <dd>{c.stats.ascension}</dd>
+              </div>
+              <div>
+                <dt>Custo do Supremo</dt>
+                <dd>{c.energyCost === 0 ? 'Espírito de Luta' : `${c.energyCost} Energia`}</dd>
+              </div>
+            </dl>
+            <p className="gi-verdict">{formatGiRich(c.verdict)}</p>
+          </div>
         </div>
       </header>
 
-      <Section id="gi-sec-stats" title="Atributos de Artefato e Recarga" intro={`Meta recomendada de Recarga de Energia: ${c.erTarget}.`}>
+      <nav className="gi-bookmarks" aria-label="Seções da ficha">
+        {PROFILE_TABS.map((t) => (
+          <a key={t.id} href={`#${t.id}`} onClick={(e) => jumpToGi(e, t.id)}>
+            <i aria-hidden>✦</i>
+            {t.label}
+          </a>
+        ))}
+      </nav>
+
+      <ProfileSection id="gi-sec-stats" title="Atributos de Artefato e Recarga" intro={`Meta recomendada de Recarga de Energia: ${c.erTarget}.`}>
         <div className="gi-mainstats">
           <div>
-            <span>Areia (Relógio)</span>
+            <span>Areia do Tempo</span>
             <b>{c.mainStats.sands}</b>
           </div>
           <div>
-            <span>Cálice</span>
+            <span>Cálice de Eonothem</span>
             <b>{c.mainStats.goblet}</b>
           </div>
           <div>
-            <span>Tiara (Coroa)</span>
+            <span>Tiara do Logos</span>
             <b>{c.mainStats.circlet}</b>
           </div>
           <div className="is-wide">
@@ -792,9 +1143,9 @@ function CharacterPage({ c }: { c: GiCharacter }) {
             <b>{c.mainStats.substats}</b>
           </div>
         </div>
-      </Section>
+      </ProfileSection>
 
-      <Section id="gi-sec-play" title="Como jogar e rotação" intro={formatGiRich(c.howTo)}>
+      <ProfileSection id="gi-sec-play" title="Como jogar e rotação" intro={formatGiRich(c.howTo)}>
         <ol className="gi-steps">
           {c.rotation.map(([what, why], i) => (
             <li key={what}>
@@ -808,9 +1159,9 @@ function CharacterPage({ c }: { c: GiCharacter }) {
             </li>
           ))}
         </ol>
-      </Section>
+      </ProfileSection>
 
-      <Section id="gi-sec-skills" title="Talentos e Passivas">
+      <ProfileSection id="gi-sec-skills" title="Talentos e Passivas">
         <ul className="gi-skills">
           {c.skills.map((s) => (
             <li key={s.name}>
@@ -820,9 +1171,9 @@ function CharacterPage({ c }: { c: GiCharacter }) {
             </li>
           ))}
         </ul>
-      </Section>
+      </ProfileSection>
 
-      <Section
+      <ProfileSection
         id="gi-sec-build"
         title="Armas e Conjuntos de Artefatos"
         intro={
@@ -834,23 +1185,36 @@ function CharacterPage({ c }: { c: GiCharacter }) {
         <div className="gi-build-grid">
           <div className="gi-gear-col">
             <h3>
-              Armas recomendadas <span>{c.weapon}</span>
+              Armas recomendadas{' '}
+              <span>
+                <WeaponTypeIcon weapon={c.weapon} size={13} />
+                {c.weapon}
+              </span>
             </h3>
             <ul>
               {c.weaponPicks.map((p: GiGearPick) => {
                 const info = WEAPONS[p.name as keyof typeof WEAPONS] as GiWeaponInfo | undefined
                 return (
                   <li key={p.name} className={p.best ? 'is-best' : undefined}>
-                    <div className="gi-gear-head">
-                      <b>{p.name}</b>
-                      {p.best ? <em className="is-best">Melhor escolha</em> : <em>Alternativa</em>}
-                      {info && <small>{info.rarity}★</small>}
+                    <div className="gi-gear-top">
+                      {info && (
+                        <span className={`gi-item-thumb r${info.rarity}`} aria-hidden>
+                          <img src={weaponIconOf(info.icon)} alt="" width={44} height={44} loading="lazy" decoding="async" />
+                        </span>
+                      )}
+                      <div className="gi-gear-meta">
+                        <div className="gi-gear-head">
+                          <b>{p.name}</b>
+                          {p.best ? <em className="is-best">Melhor escolha</em> : <em>Alternativa</em>}
+                          {info && <small>{info.rarity}★</small>}
+                        </div>
+                        {info && (
+                          <p className="gi-gear-spec">
+                            ATQ Base {info.baseAtk} · {info.substat} — {info.passive}
+                          </p>
+                        )}
+                      </div>
                     </div>
-                    {info && (
-                      <p className="gi-gear-spec">
-                        ATQ Base {info.baseAtk} · {info.substat} — {info.passive}
-                      </p>
-                    )}
                     <p className="gi-gear-why">{formatGiRich(p.why)}</p>
                   </li>
                 )
@@ -867,15 +1231,24 @@ function CharacterPage({ c }: { c: GiCharacter }) {
                 const info = ARTIFACTS[p.name as keyof typeof ARTIFACTS] as GiArtifactInfo | undefined
                 return (
                   <li key={p.name} className={p.best ? 'is-best' : undefined}>
-                    <div className="gi-gear-head">
-                      <b>{p.name}</b>
-                      {p.best ? <em className="is-best">Melhor escolha</em> : <em>Alternativa</em>}
+                    <div className="gi-gear-top">
+                      {info && (
+                        <span className="gi-item-thumb r5" aria-hidden>
+                          <img src={artifactIconOf(info.icon)} alt="" width={44} height={44} loading="lazy" decoding="async" />
+                        </span>
+                      )}
+                      <div className="gi-gear-meta">
+                        <div className="gi-gear-head">
+                          <b>{p.name}</b>
+                          {p.best ? <em className="is-best">Melhor escolha</em> : <em>Alternativa</em>}
+                        </div>
+                        {info && (
+                          <p className="gi-gear-spec">
+                            <b>2p:</b> {info.twoPiece}. <b>4p:</b> {info.fourPiece}
+                          </p>
+                        )}
+                      </div>
                     </div>
-                    {info && (
-                      <p className="gi-gear-spec">
-                        <b>2p:</b> {info.twoPiece}. <b>4p:</b> {info.fourPiece}
-                      </p>
-                    )}
                     <p className="gi-gear-why">{formatGiRich(p.why)}</p>
                   </li>
                 )
@@ -883,9 +1256,9 @@ function CharacterPage({ c }: { c: GiCharacter }) {
             </ul>
           </div>
         </div>
-      </Section>
+      </ProfileSection>
 
-      <Section id="gi-sec-team" title="Sinergias e Equipe">
+      <ProfileSection id="gi-sec-team" title="Sinergias e Equipe">
         <div className="gi-pros">
           <div className="is-good">
             <h3>Pontos fortes</h3>
@@ -914,27 +1287,15 @@ function CharacterPage({ c }: { c: GiCharacter }) {
             <PairList pairs={c.avoid} bad />
           </>
         ) : null}
-      </Section>
+      </ProfileSection>
 
-      <Section id="gi-sec-const" title={`Constelação · ${c.constellationName}`} intro="As seis estrelas de constelação desbloqueadas com cópias do personagem.">
-        <ol className="gi-consts">
-          {c.constellations.map(([name, text], i) => (
-            <li key={name}>
-              <span className="gi-const-n" aria-hidden>
-                C{i + 1}
-              </span>
-              <div>
-                <b>{name}</b>
-                <p>{formatGiRich(text)}</p>
-              </div>
-            </li>
-          ))}
-        </ol>
-      </Section>
+      <ProfileSection id="gi-sec-const" title={`Constelação · ${c.constellationName}`} intro="Toque nas estrelas: cada cópia do personagem acende a próxima, de C1 a C6.">
+        <ConstellationMap c={c} />
+      </ProfileSection>
 
-      <Section id="gi-sec-about" title="Sobre o personagem">
+      <ProfileSection id="gi-sec-about" title="Sobre o personagem">
         <p className="gi-about">{formatGiRich(c.about)}</p>
-      </Section>
+      </ProfileSection>
 
       <nav className="gi-pager" aria-label="Outros personagens">
         <a href={href(GAME, 'personagens', prev.slug)}>
@@ -953,6 +1314,79 @@ function CharacterPage({ c }: { c: GiCharacter }) {
         </a>
       </nav>
     </article>
+  )
+}
+
+/** Seção da ficha com âncora própria (os marcadores pulam direto para ela). */
+function ProfileSection({ id, title, intro, children }: { id: string; title: string; intro?: ReactNode; children: ReactNode }) {
+  return (
+    <section className="gi-section gi-psec" id={id} aria-labelledby={`${id}-h`}>
+      <h2 id={`${id}-h`} className="gi-h2">
+        <PrimogemMark className="gi-h2-star" />
+        <span>{title}</span>
+      </h2>
+      {intro && <p className="gi-intro">{intro}</p>}
+      {children}
+    </section>
+  )
+}
+
+/** Mapa estelar da Constelação: linha dourada desenhada entre as 6 estrelas; as anteriores à escolhida ficam acesas. */
+function ConstellationMap({ c }: { c: GiCharacter }) {
+  const [active, setActive] = useState(0)
+  const [name, text] = c.constellations[active] ?? ['', '']
+  const d = CONST_POINTS.map((p, i) => `${i ? 'L' : 'M'}${p.x} ${p.y}`).join(' ')
+  const lit = CONST_POINTS.slice(0, active + 1)
+    .map((p, i) => `${i ? 'L' : 'M'}${p.x} ${p.y}`)
+    .join(' ')
+
+  return (
+    <div className="gi-constmap">
+      <div className="gi-constmap-sky">
+        <svg viewBox="0 0 600 260" preserveAspectRatio="none" aria-hidden>
+          <path className="gi-constmap-path" d={d} pathLength={1} />
+          {active > 0 && <path key={active} className="gi-constmap-lit" d={lit} pathLength={1} />}
+        </svg>
+        {CONST_POINTS.map((p, i) => (
+          <button
+            key={i}
+            type="button"
+            className={`gi-star-node${i <= active ? ' is-lit' : ''}`}
+            style={{ left: `${(p.x / 600) * 100}%`, top: `${(p.y / 260) * 100}%`, '--i': i } as CSSProperties}
+            aria-pressed={i === active}
+            aria-label={`C${i + 1}: ${c.constellations[i]?.[0] ?? ''}`}
+            onClick={() => setActive(i)}
+          >
+            <i aria-hidden />
+            <span>C{i + 1}</span>
+          </button>
+        ))}
+        <img className="gi-constmap-emblem" src={elIconOf(c.element)} alt="" width={120} height={120} aria-hidden />
+      </div>
+      <div className="gi-constmap-detail" key={active} aria-live="polite">
+        <span className="gi-const-n">C{active + 1}</span>
+        <div>
+          <b>{name}</b>
+          <p>{formatGiRich(text)}</p>
+        </div>
+      </div>
+      <details className="gi-const-all">
+        <summary>Ver as seis constelações em lista</summary>
+        <ol className="gi-consts">
+          {c.constellations.map(([n, t], i) => (
+            <li key={n}>
+              <span className="gi-const-n" aria-hidden>
+                C{i + 1}
+              </span>
+              <div>
+                <b>{n}</b>
+                <p>{formatGiRich(t)}</p>
+              </div>
+            </li>
+          ))}
+        </ol>
+      </details>
+    </div>
   )
 }
 
@@ -1118,9 +1552,14 @@ function EquipmentCatalog() {
               const users = USERS_BY_ARTIFACT.get(name) ?? []
               return (
                 <li key={name} className="gi-eq-card">
-                  <div className="gi-eq-head">
-                    <b>{name}</b>
-                    <span className="gi-cat-pill">Artefato 4p</span>
+                  <div className="gi-eq-top">
+                    <span className="gi-item-thumb r5" aria-hidden>
+                      <img src={artifactIconOf(info.icon)} alt="" width={48} height={48} loading="lazy" decoding="async" />
+                    </span>
+                    <div className="gi-eq-head">
+                      <b>{name}</b>
+                      <span className="gi-cat-pill">Artefato 4p</span>
+                    </div>
                   </div>
                   <p className="gi-eq-line">
                     <b>2 peças:</b> {info.twoPiece}
@@ -1153,11 +1592,17 @@ function EquipmentCatalog() {
               const users = USERS_BY_WEAPON.get(name) ?? []
               return (
                 <li key={name} className={`gi-eq-card r${info.rarity}`}>
-                  <div className="gi-eq-head">
-                    <b>{name}</b>
-                    <span className="gi-cat-pill">
-                      {info.rarity}★ · {info.type}
+                  <div className="gi-eq-top">
+                    <span className={`gi-item-thumb r${info.rarity}`} aria-hidden>
+                      <img src={weaponIconOf(info.icon)} alt="" width={48} height={48} loading="lazy" decoding="async" />
                     </span>
+                    <div className="gi-eq-head">
+                      <b>{name}</b>
+                      <span className="gi-cat-pill">
+                        <WeaponTypeIcon weapon={info.type} size={13} />
+                        {info.rarity}★ · {info.type}
+                      </span>
+                    </div>
                   </div>
                   <p className="gi-eq-stat">
                     ATQ Base {info.baseAtk} · {info.substat}

@@ -5,6 +5,7 @@ import { parseRichTokens, walkRichTokens } from '../../hub/text'
 import { CHARACTER_BY_SLUG, CHARACTERS } from './characters'
 import { ARTIFACTS, WEAPONS } from './equipment'
 import { GUIDES } from './guides'
+import { ELEMENTS, WEAPON_TYPE_ICONS } from './meta'
 import { analyzeGenshinTeam } from './teamAnalyzer'
 
 const PUBLIC = resolve(__dirname, '../../../public')
@@ -39,12 +40,28 @@ describe('dados de Genshin Impact', () => {
     for (const name of Object.keys(WEAPONS)) expect(usedWeapons.has(name), `arma sem uso: ${name}`).toBe(true)
   })
 
-  it('tem 5 habilidades, 6 constelações, parceiros válidos e imagens .webp em disco', () => {
+  it('tem 5 habilidades, 6 constelações, parceiros válidos e todos os .webp oficiais em disco', () => {
     expect(existsSync(resolve(PUBLIC, 'home/banner-genshin.webp'))).toBe(true)
+    for (const ui of ['emblem', 'wing-l', 'wing-r', 'primogem', 'fate', 'resin', 'paimon']) {
+      expect(existsSync(resolve(PUBLIC, `genshin/ui/${ui}.webp`)), `ui ${ui}`).toBe(true)
+    }
+    for (const el of Object.values(ELEMENTS)) {
+      expect(existsSync(resolve(PUBLIC, `genshin/elements/${el.icon}.webp`)), `elemento ${el.icon}`).toBe(true)
+    }
+    for (const icon of Object.values(WEAPON_TYPE_ICONS)) {
+      expect(existsSync(resolve(PUBLIC, `genshin/weapon-types/${icon}.webp`)), `classe ${icon}`).toBe(true)
+    }
+    for (const [name, info] of Object.entries(ARTIFACTS)) {
+      expect(existsSync(resolve(PUBLIC, `genshin/artifacts/${info.icon}.webp`)), `artefato ${name}`).toBe(true)
+    }
+    for (const [name, info] of Object.entries(WEAPONS)) {
+      expect(existsSync(resolve(PUBLIC, `genshin/weapons/${info.icon}.webp`)), `arma ${name}`).toBe(true)
+    }
     for (const c of CHARACTERS) {
       expect(c.skills).toHaveLength(5)
       expect(c.constellations).toHaveLength(6)
       expect(existsSync(resolve(PUBLIC, `genshin/art/${c.slug}.webp`))).toBe(true)
+      expect(existsSync(resolve(PUBLIC, `genshin/cards/${c.slug}.webp`))).toBe(true)
       expect(existsSync(resolve(PUBLIC, `genshin/avatars/${c.slug}.webp`))).toBe(true)
       for (const p of c.partners) {
         expect(p.slug).not.toBe(c.slug)

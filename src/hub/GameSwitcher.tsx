@@ -60,14 +60,14 @@ export function GameSwitcher({ className = '', label = 'Todos os jogos', current
             {GAMES.map((g) => (
               <li key={g.id}>
                 <a href={g.href} onClick={close} aria-current={current === g.id ? 'page' : undefined}>
-                  <span className="game-switch-dot" style={{ background: g.accent }} aria-hidden />
+                  <img className="game-switch-ico" src={g.icon} alt="" width={20} height={20} decoding="async" />
                   {g.name}
                 </a>
               </li>
             ))}
             <li>
               <a href="#/otimizar" onClick={close}>
-                <span className="game-switch-dot" style={{ background: GAME_BY_ID.zzz.accent }} aria-hidden />
+                <img className="game-switch-ico" src={GAME_BY_ID.zzz.icon} alt="" width={20} height={20} decoding="async" />
                 Otimizador de builds (ZZZ)
               </a>
             </li>

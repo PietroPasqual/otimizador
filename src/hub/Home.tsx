@@ -272,6 +272,7 @@ function PullCard({ r }: { r: RosterEntry }) {
         <img src={r.img} alt="" decoding="async" style={r.pos ? { objectPosition: r.pos } : undefined} />
       </span>
       <span className="pull-game" aria-hidden>
+        <img className="pull-game-ico" src={game.icon} alt="" width={13} height={13} decoding="async" />
         {game.short}
       </span>
       <span className="pull-info" aria-hidden>
@@ -383,6 +384,11 @@ function HomeBoot({ onSkip }: { onSkip: () => void }) {
       <div className="home-boot-in">
         <HelperMark />
         <b>Helper</b>
+        <div className="home-boot-icons">
+          {GAMES.map((g, i) => (
+            <img key={g.id} src={g.icon} alt="" width={34} height={34} style={{ '--i': i } as CSSProperties} />
+          ))}
+        </div>
         <small>{GAMES.map((g) => g.short).join(' · ')}</small>
       </div>
       {GAMES.map((g, i) => (

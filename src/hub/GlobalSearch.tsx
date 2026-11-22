@@ -1,4 +1,5 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
+import { GAME_BY_ID } from './games'
 import { loadExtendedCatalog, quickWithRecent, readRecent, recordRecent, searchCatalog, type SearchGameFilter, type SearchItem } from './search'
 import { setPrefillSearch } from './text'
 
@@ -171,20 +172,24 @@ export function GlobalSearch() {
           </div>
 
           <div className="gsearch-filters" role="group" aria-label="Filtrar por jogo">
-            {GAME_FILTERS.map((f) => (
-              <button
-                key={f.id}
-                type="button"
-                className={`gsearch-chip${game === f.id ? ' on' : ''}`}
-                aria-pressed={game === f.id}
-                onClick={() => {
-                  setGame(f.id)
-                  setActive(0)
-                }}
-              >
-                {f.label}
-              </button>
-            ))}
+            {GAME_FILTERS.map((f) => {
+              const gameMeta = f.id === 'all' ? undefined : GAME_BY_ID[f.id]
+              return (
+                <button
+                  key={f.id}
+                  type="button"
+                  className={`gsearch-chip${game === f.id ? ' on' : ''}`}
+                  aria-pressed={game === f.id}
+                  onClick={() => {
+                    setGame(f.id)
+                    setActive(0)
+                  }}
+                >
+                  {gameMeta && <img className="gsearch-chip-ico" src={gameMeta.icon} alt="" width={15} height={15} decoding="async" />}
+                  <span>{f.label}</span>
+                </button>
+              )
+            })}
             <span className="gsearch-count" aria-live="polite">
               {query.trim() ? `${results.length} resultado${results.length === 1 ? '' : 's'}` : recent.length ? 'Recentes e atalhos' : 'Atalhos rápidos'}
             </span>
@@ -207,7 +212,15 @@ export function GlobalSearch() {
                     }}
                   >
                     {item.img ? (
-                      <img className="gsearch-thumb" src={item.img} alt="" width={34} height={34} loading="lazy" decoding="async" />
+                      <img
+                        className={`gsearch-thumb${item.kind === 'item' ? ' is-item' : ''}`}
+                        src={item.img}
+                        alt=""
+                        width={34}
+                        height={34}
+                        loading="lazy"
+                        decoding="async"
+                      />
                     ) : (
                       <span className={`gsearch-dot gsearch-dot-${item.kind}`} aria-hidden>
                         {item.kind === 'tool' ? '⚡' : item.kind === 'item' ? '◈' : '§'}

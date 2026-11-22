@@ -19,6 +19,8 @@ export interface SearchItem {
   keywords: string
 }
 
+const BASE = import.meta.env?.BASE_URL ?? '/'
+
 const GAME_LABELS: Record<RosterGame, string> = {
   zzz: 'Zenless Zone Zero',
   'silver-palace': 'Silver Palace',
@@ -679,6 +681,7 @@ export function loadExtendedCatalog(): Promise<SearchItem[]> {
           title: name,
           subtitle: `Artefato 4p · ${info.twoPiece}`,
           href: '#/genshin/equipamentos',
+          img: `${BASE}genshin/artifacts/${info.icon}.webp`,
           badge: 'Artefato GI',
           prefill: name,
           keywords: normalizeQuery(`${name} ${info.twoPiece} ${info.fourPiece} ${info.domain} artefato set genshin impact`),
@@ -695,6 +698,7 @@ export function loadExtendedCatalog(): Promise<SearchItem[]> {
           title: name,
           subtitle: `Arma ${info.rarity}★ · ${info.type} · ${info.substat}`,
           href: '#/genshin/equipamentos',
+          img: `${BASE}genshin/weapons/${info.icon}.webp`,
           badge: `${info.rarity}★ ${info.type}`,
           prefill: name,
           keywords: normalizeQuery(`${name} ${info.type} ${info.substat} ${info.passive} arma weapon genshin impact`),
@@ -712,6 +716,7 @@ export function loadExtendedCatalog(): Promise<SearchItem[]> {
           title: name,
           subtitle: `${info.kind === 'cavern' ? 'Relíquia 4p' : 'Ornamento 2p'} · ${info.twoPiece}`,
           href: '#/star-rail/equipamentos',
+          img: `${BASE}starrail/relics/${info.icon}.webp`,
           badge: info.kind === 'cavern' ? 'Relíquia HSR' : 'Planar HSR',
           prefill: name,
           keywords: normalizeQuery(`${name} ${info.twoPiece} ${four} reliquia ornamento planar star rail hsr`),
@@ -728,6 +733,7 @@ export function loadExtendedCatalog(): Promise<SearchItem[]> {
           title: name,
           subtitle: `Cone de Luz ${info.rarity}★ · ${info.path} · ${info.source}`,
           href: '#/star-rail/equipamentos',
+          img: `${BASE}starrail/cones/${info.icon}.webp`,
           badge: `${info.rarity}★ Cone`,
           prefill: name,
           keywords: normalizeQuery(`${name} ${info.path} ${info.source} ${info.passive} cone de luz light cone star rail hsr`),
