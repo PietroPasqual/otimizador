@@ -423,9 +423,9 @@ export const AGENT_GUIDES: AgentPlaybook[] = [
     role: 'Defensor Físico suporte de times de Ruptura (buff de Sheer Force e debuff de Dano)',
     abilityCondition: 'Ativa com colega de Ruptura ou da Yunkui Summit.',
     coreMechanic:
-      'Transfere Sheer Force pura ao colega seguinte no Quick Assist (escalando com o próprio ATK inicial do Pan Yinhu até o teto) e aplica aumento de dano sofrido ao inimigo com a energia acumulada.',
+      'Transfere Sheer Force pura ao colega anterior (à esquerda no menu do time) via Quick Assist reverso — escalando com o próprio ATK inicial do Pan Yinhu até o teto — e aplica aumento de dano sofrido ao inimigo com a energia acumulada.',
     howToPlay:
-      'Bata com EX Mountainous Pulse Strike para disparar o Quick Assist especial em direção ao carry de Ruptura (Yidhari/Yixuan/Manato), passando o buff de Sheer Force direto no combo dele.',
+      'Posicione o carry de Ruptura (Yidhari/Yixuan/Manato) no slot imediatamente ANTERIOR ao Pan Yinhu; bata com EX Mountainous Pulse Strike para disparar o Quick Assist reverso passando o buff de Sheer Force direto no combo dele.',
     buildWhy:
       'Para alcançar o teto de transferência de Sheer Force, foque em **3.000 de ATK na ficha**: ATK% nos Discos 5 e 6 (e Taxa Crít./ATK% no 4) com Hormone Punk 2p.',
   },

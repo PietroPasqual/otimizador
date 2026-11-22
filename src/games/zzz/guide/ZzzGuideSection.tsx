@@ -162,18 +162,16 @@ function formatTwoPiece(setKey: string, two: Partial<Record<string, number>>): s
     .join(' · ')
 }
 
-function formatRichText(text: string): ReactNode {
-  const tokens = parseRichTokens(text)
-  if (tokens.length === 1 && tokens[0].kind === 'text') return text
+function renderRichNodes(tokens: ReturnType<typeof parseRichTokens>): ReactNode {
   return tokens.map((tok, i) =>
     tok.kind === 'link' && tok.href ? (
       <a key={i} className="zg-ref" href={tok.href}>
         {tok.value}
       </a>
     ) : tok.kind === 'strong' ? (
-      <strong key={i}>{tok.value}</strong>
+      <strong key={i}>{tok.children ? renderRichNodes(tok.children) : tok.value}</strong>
     ) : tok.kind === 'em' ? (
-      <em key={i}>{tok.value}</em>
+      <em key={i}>{tok.children ? renderRichNodes(tok.children) : tok.value}</em>
     ) : tok.kind === 'code' ? (
       <code key={i} className="zg-code">
         {tok.value}
@@ -182,6 +180,12 @@ function formatRichText(text: string): ReactNode {
       tok.value
     ),
   )
+}
+
+function formatRichText(text: string): ReactNode {
+  const tokens = parseRichTokens(text)
+  if (tokens.length === 1 && tokens[0].kind === 'text') return text
+  return renderRichNodes(tokens)
 }
 
 const CALLOUT_LABELS: Record<ZzzGuideCallout['kind'], string> = {
@@ -200,7 +204,7 @@ const TABS: { id: Tab; label: string; to: string }[] = [
 ]
 
 const TOOLS = [
-  { label: 'Avaliar builds', to: '#/avaliar', text: 'Puxe a conta pelo UID e veja a nota de SSS a D de cada agente, com o maior ganho de cada disco.' },
+  { label: 'Avaliar builds', to: '#/avaliar', text: 'Puxe a conta pelo UID e veja a nota de PHAETHON a F de cada agente, com o maior ganho de cada disco.' },
   { label: 'Otimizar', to: '#/otimizar', text: 'Testa todas as combinações de discos do inventário e ranqueia as que dão mais dano no combo.' },
   { label: 'Discos', to: '#/discos', text: 'O inventário inteiro, com o potencial de cada disco para o agente que você escolher.' },
 ]

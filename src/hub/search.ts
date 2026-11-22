@@ -290,7 +290,7 @@ export const GUIDES: Omit<SearchItem, 'keywords'>[] = [
     game: 'endfield',
     gameLabel: GAME_LABELS.endfield,
     title: 'Equipamentos, sets T4 e sistema AIC / Artificing',
-    subtitle: 'Regra 3+1 vs 4 exceções 4p, Eternal Xiranite & Frontiers na AIC (15 ops) e catálogo dos 16 sets T4',
+    subtitle: 'Regra 3+1 vs 4 exceções 4p, Eternal Xiranite & Frontiers na AIC (18 ops) e catálogo dos 16 sets T4',
     href: '#/endfield/guias/equipamentos-e-artificing',
     badge: 'Guia',
   },

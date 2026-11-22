@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { parseRichTokens } from '../../../hub/text'
+import { parseRichTokens, walkRichTokens } from '../../../hub/text'
 import { AGENTS } from '../data'
 import kits from '../data/kits.json'
 import { DISC_SETS, SET_BY_KEY } from '../sets'
@@ -32,14 +32,24 @@ function assertBalancedInline(text: string, label: string, validateLinks = false
   expect((text.match(/`/g) ?? []).length % 2, `${label} \` desbalanceado`).toBe(0)
   const strippedLinks = text.replace(/\[\[[^\]|]+\|#\/[^\]\s]+\]\]/g, '')
   expect(strippedLinks.includes('[[') || strippedLinks.includes(']]'), `${label} [[...]] malformado: ${text}`).toBe(false)
-  if (validateLinks) {
-    for (const tok of parseRichTokens(text)) {
-      if (tok.kind === 'link') {
-        expect(tok.href, `${label} link sem href`).toBeTruthy()
-        assertValidZzzHref(tok.href!, label)
-      }
+  walkRichTokens(parseRichTokens(text), (tok) => {
+    if (tok.kind === 'link') {
+      expect(tok.href, `${label} link sem href`).toBeTruthy()
+      expect(tok.value.startsWith('#/'), `${label} rótulo cru de rota em link: ${tok.value}`).toBe(false)
+      expect(/[*`[\]]/.test(tok.value), `${label} marcação vazada em link: ${tok.value}`).toBe(false)
+      if (validateLinks) assertValidZzzHref(tok.href!, label)
+    } else if (tok.kind === 'code') {
+      expect(
+        tok.value.includes('*') || tok.value.includes('[[') || tok.value.includes(']]'),
+        `${label} marcação vazada em código: ${tok.value}`,
+      ).toBe(false)
+    } else if (!tok.children) {
+      expect(
+        tok.value.includes('**') || tok.value.includes('`') || tok.value.includes('[[') || tok.value.includes(']]'),
+        `${label} marcação não interpretada em ${tok.kind}: ${tok.value}`,
+      ).toBe(false)
     }
-  }
+  })
 }
 
 describe('guias e playbooks de Zenless Zone Zero', () => {
@@ -135,7 +145,7 @@ describe('guias e playbooks de Zenless Zone Zero', () => {
     expect(listedSets.size).toBe(DISC_SETS.length)
   })
 
-  it('parseRichTokens separa negrito, itálico, código e links internos sem corromper texto comum', () => {
+  it('parseRichTokens separa negrito, itálico, código e links internos (incluindo aninhamentos) sem corromper texto comum', () => {
     expect(parseRichTokens('Texto puro com 4★ e 2 × 3')).toEqual([{ kind: 'text', value: 'Texto puro com 4★ e 2 × 3' }])
     expect(parseRichTokens('Use [[Miyabi|#/zzz/agentes/miyabi]] com **ATK%**, *Quenched* e `794 / DEF`.')).toEqual([
       { kind: 'text', value: 'Use ' },
@@ -147,6 +157,40 @@ describe('guias e playbooks de Zenless Zone Zero', () => {
       { kind: 'text', value: ' e ' },
       { kind: 'code', value: '794 / DEF' },
       { kind: 'text', value: '.' },
+    ])
+    expect(parseRichTokens('**Armeiro ([[Claret|#/zzz/agentes/claret]]):** e **`+50%`!**')).toEqual([
+      {
+        kind: 'strong',
+        value: 'Armeiro ([[Claret|#/zzz/agentes/claret]]):',
+        children: [
+          { kind: 'text', value: 'Armeiro (' },
+          { kind: 'link', value: 'Claret', href: '#/zzz/agentes/claret' },
+          { kind: 'text', value: '):' },
+        ],
+      },
+      { kind: 'text', value: ' e ' },
+      {
+        kind: 'strong',
+        value: '`+50%`!',
+        children: [
+          { kind: 'code', value: '+50%' },
+          { kind: 'text', value: '!' },
+        ],
+      },
+    ])
+    expect(parseRichTokens('Use ***The Red Shoes*** e **pausa o tempo do *Quenched***!')).toEqual([
+      { kind: 'text', value: 'Use ' },
+      { kind: 'strong', value: 'The Red Shoes', children: [{ kind: 'em', value: 'The Red Shoes' }] },
+      { kind: 'text', value: ' e ' },
+      {
+        kind: 'strong',
+        value: 'pausa o tempo do *Quenched*',
+        children: [
+          { kind: 'text', value: 'pausa o tempo do ' },
+          { kind: 'em', value: 'Quenched' },
+        ],
+      },
+      { kind: 'text', value: '!' },
     ])
   })
 })

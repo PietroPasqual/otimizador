@@ -636,7 +636,7 @@ export const GUIDES: Guide[] = [
             ['**Implemento (4p)**', '**City Grime Alliance**', '**`+8%` de dano** para todos do mesmo atributo do portador.'],
             ['**Epifania (nv. 20)**', '**Frustrations of Youth**', '`+50%` Eficiência de Ult (`25%+25%`) e **`+50%` de Dano Crítico** (ouro para suportes de Striker DPS).'],
             ['**Epifania (nv. 40)**', '**The Metamorphosis**', '`+50%` Eficiência de Ult (`25%+25%`) e **`+50%` de Multiplicador de Amplitude** (BiS de [[Grimm|#/silver-palace/personagens/grimm]]!).'],
-            ['**Epifania (nv. 60)**', "**The Hero's Shoulder**", '`+55%` Eficiência de Ult (`30%+25%`) e até **`+10%` de dano do atributo** (`25%` do do portador + `5%`).'],
+            ['**Epifania (nv. 60)**', "**The Hero's Shoulder**", '`+55%` Eficiência de Ult (`30%+25%`) e até **`+10%` de dano do atributo** (`25%` do bônus do portador + `5%`).'],
             ['**Epifania (nv. 70)**', '**The Price of Safe Passage**', '`+57,5%` Eficiência de Ult (`32,5%+25%`) e até **`+30%` de ATK** (`1%` por `100 ATK` do portador).'],
           ],
         },
@@ -660,7 +660,7 @@ export const GUIDES: Guide[] = [
           },
           {
             q: 'Colocar Cynthia II (Alba) num time Ignis ou Glacies quebra os equipamentos de mesmo atributo?',
-            a: 'Não! Os seis itens de mesmo atributo checam apenas o **atributo de quem equipa aquele item**. Se [[Red Rose|#/silver-palace/personagens/red-rose]] (Ignis) usa *City Grime Alliance*, ela ainda buffa [["Cinderella"|#/silver-palace/personagens/cinderella]] e [[Alf|#/silver-palace/personagens/alf]] normalmente — apenas [[Cynthia II|#/silver-palace/personagens/cynthia-ii]] (Alba) fica de fora daquele bônus específico e paga sua vaga com `*Sweetness Overload*` (`+10%` universal) + *The Barber of Meadow* (`+10%` dano ao time).',
+            a: 'Não! Os seis itens de mesmo atributo checam apenas o **atributo de quem equipa aquele item**. Se [[Red Rose|#/silver-palace/personagens/red-rose]] (Ignis) usa *City Grime Alliance*, ela ainda buffa [["Cinderella"|#/silver-palace/personagens/cinderella]] e [[Alf|#/silver-palace/personagens/alf]] normalmente — apenas [[Cynthia II|#/silver-palace/personagens/cynthia-ii]] (Alba) fica de fora daquele bônus específico e paga sua vaga com *Sweetness Overload* (`+10%` universal) + *The Barber of Meadow* (`+10%` dano ao time).',
           },
         ],
         links: [
