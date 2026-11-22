@@ -1,0 +1,311 @@
+/* ==========================================================================
+   Genshin Impact — Animações próprias (Celestia & Desejo Estelar):
+   - Abertura inspirada no carregamento oficial: 7 símbolos elementais acendendo sobre alabastro
+   - Astrolábio celeste girando devagar e estrelas de desejo flutuando no firmamento
+   - Transição de página com rastro dourado de estrela cadente
+   - Cartões com brilho da Visão Elemental e menu compacto que recolhe no celular
+   ========================================================================== */
+
+.gi {
+  --mo-accent: linear-gradient(90deg, #ebd08d, #38b6ff 55%, #ebd08d);
+  --mo-wipe: linear-gradient(90deg, transparent, #ebd08d 32%, #fffdf5 50%, #38b6ff 72%, transparent);
+}
+
+.gi .hub-progress {
+  background: linear-gradient(90deg, #c69641, #ebd08d 50%, #38b6ff);
+}
+
+/* ---------- tela de carregamento de Celestia (7 elementos acendendo em sequência) */
+.gi-boot {
+  position: fixed;
+  inset: 0;
+  z-index: 1000;
+  display: grid;
+  place-items: center;
+  overflow: hidden;
+  cursor: pointer;
+  background:
+    radial-gradient(560px 560px at 50% 48%, rgb(235 208 141 / 0.25), transparent 72%),
+    #faf6ec;
+  color: #192136;
+  animation: gi-boot-out 0.55s var(--mo-ease-io) 1.55s forwards;
+}
+
+.gi-boot-ring {
+  position: absolute;
+  width: min(520px, 88vw);
+  height: min(520px, 88vw);
+  border-radius: 50%;
+  border: 1px dashed rgb(198 150 65 / 0.42);
+  box-shadow: inset 0 0 0 18px rgb(235 208 141 / 0.08);
+  animation: gi-spin 18s linear infinite;
+  pointer-events: none;
+}
+
+.gi-boot-in {
+  position: relative;
+  display: grid;
+  justify-items: center;
+  gap: 14px;
+  padding: 0 20px;
+  text-align: center;
+}
+
+.gi-boot-star {
+  width: 48px;
+  height: 48px;
+  color: #c69641;
+  filter: drop-shadow(0 0 16px rgb(235 208 141 / 0.75));
+  animation: gi-star-pop 0.75s var(--mo-ease) backwards;
+}
+
+.gi-boot-bar {
+  display: flex;
+  align-items: center;
+  gap: clamp(8px, 2vw, 16px);
+  padding: 10px 18px;
+  border-radius: 999px;
+  background: rgb(25 33 54 / 0.05);
+  border: 1px solid rgb(198 150 65 / 0.26);
+}
+
+.gi-boot-el {
+  display: grid;
+  place-items: center;
+  opacity: 0.22;
+  transform: scale(0.84);
+  filter: grayscale(0.85);
+  animation: gi-el-ignite 0.45s var(--mo-ease) forwards;
+  animation-delay: calc(0.18s + var(--i) * 0.14s);
+}
+
+.gi-boot-in b {
+  font: 700 clamp(26px, 5vw, 38px) / 1 var(--gi-serif);
+  letter-spacing: 0.06em;
+  color: #192136;
+  animation: mo-rise 0.6s var(--mo-ease) 0.2s backwards;
+}
+
+.gi-boot-in small {
+  font-size: 11.5px;
+  font-weight: 700;
+  letter-spacing: 0.26em;
+  text-transform: uppercase;
+  color: #8c6320;
+  animation: mo-rise 0.6s var(--mo-ease) 0.36s backwards;
+}
+
+@keyframes gi-el-ignite {
+  60% {
+    opacity: 1;
+    transform: scale(1.16);
+    filter: grayscale(0) drop-shadow(0 0 10px var(--el));
+  }
+  100% {
+    opacity: 1;
+    transform: scale(1);
+    filter: grayscale(0) drop-shadow(0 0 5px color-mix(in srgb, var(--el) 55%, transparent));
+  }
+}
+
+@keyframes gi-star-pop {
+  from {
+    opacity: 0;
+    transform: rotate(-90deg) scale(0.35);
+  }
+}
+
+@keyframes gi-boot-out {
+  to {
+    opacity: 0;
+    transform: scale(1.03);
+    visibility: hidden;
+  }
+}
+
+/* ---------- firmamento celeste: astrolábio lento e estrelas cintilantes */
+.gi-astrolabe {
+  animation: gi-spin 85s linear infinite;
+  transform-origin: center;
+}
+
+@keyframes gi-spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+.gi-sky i {
+  position: absolute;
+  width: var(--s);
+  height: var(--s);
+  border-radius: 50%;
+  background: #ebd08d;
+  opacity: 0.55;
+  animation: gi-float var(--d) ease-in-out infinite alternate;
+}
+
+.gi-sky i.is-star {
+  width: calc(var(--s) * 2.4);
+  height: calc(var(--s) * 2.4);
+  border-radius: 0;
+  background: #fff8de;
+  clip-path: polygon(50% 0, 62% 38%, 100% 50%, 62% 62%, 50% 100%, 38% 62%, 0 50%, 38% 38%);
+  box-shadow: 0 0 12px rgb(235 208 141 / 0.8);
+}
+
+@keyframes gi-float {
+  0% {
+    transform: translateY(0) scale(0.9);
+    opacity: 0.35;
+  }
+  100% {
+    transform: translateY(-16px) scale(1.15);
+    opacity: 0.92;
+  }
+}
+
+/* ---------- entradas do hero e dos títulos */
+.gi-hero-copy > * {
+  animation: mo-rise 0.65s var(--mo-ease) backwards;
+}
+
+.gi-hero-copy > :nth-child(2) {
+  animation-delay: 0.08s;
+}
+
+.gi-hero-copy > :nth-child(3) {
+  animation-delay: 0.16s;
+}
+
+.gi-hero-copy > :nth-child(4) {
+  animation-delay: 0.24s;
+}
+
+.gi-hero-copy > :nth-child(5) {
+  animation-delay: 0.3s;
+}
+
+.gi-hero-art img,
+.gi-dossier-art img {
+  animation: gi-art-in 0.85s var(--mo-ease) 0.12s backwards;
+}
+
+@keyframes gi-art-in {
+  from {
+    opacity: 0;
+    transform: translateY(18px) scale(1.04);
+  }
+}
+
+/* ---------- micro-interações de cartões, botões e links */
+.gi-card,
+.gi-mini-card,
+.gi-guide-grid a,
+.gi-eq-card,
+.gi-pairs a,
+.gi-chip-char,
+.gi-btn,
+.gi-el-tab,
+.gi-pager a,
+.gi-guide-links a,
+.gi-ext-links a {
+  transition:
+    transform 0.28s var(--mo-ease),
+    box-shadow 0.28s var(--mo-ease),
+    border-color 0.24s var(--mo-ease),
+    background-color 0.24s var(--mo-ease);
+}
+
+.gi-card-art img,
+.gi-mini-art img,
+.gi-brand .gi-primogem {
+  transition: transform 0.55s var(--mo-ease);
+}
+
+.gi-brand:hover .gi-primogem {
+  transform: rotate(90deg) scale(1.1);
+}
+
+.gi-card:hover,
+.gi-mini-card:hover {
+  transform: translateY(-5px);
+  border-color: var(--el, var(--gi-gold));
+  box-shadow:
+    0 16px 32px -20px rgb(25 33 54 / 0.5),
+    0 0 0 1px color-mix(in srgb, var(--el, #c69641) 35%, transparent);
+}
+
+.gi-card:hover .gi-card-art img,
+.gi-mini-card:hover .gi-mini-art img {
+  transform: scale(1.06);
+}
+
+.gi-guide-grid a:hover,
+.gi-eq-card:hover,
+.gi-pairs a:hover,
+.gi-chip-char:hover,
+.gi-pager a:hover,
+.gi-guide-links a:hover,
+.gi-ext-links a:hover {
+  transform: translateY(-3px);
+  border-color: var(--gi-gold);
+  box-shadow: 0 14px 28px -20px rgb(140 99 32 / 0.45);
+}
+
+.gi-btn:hover {
+  transform: translateY(-2px);
+}
+
+.gi-btn.primary:hover {
+  box-shadow: 0 14px 30px -10px rgb(235 208 141 / 0.9);
+}
+
+.gi-el-tab:hover {
+  transform: translateY(-2px);
+  border-color: var(--el);
+}
+
+.gi-h2.is-in .gi-h2-star {
+  animation: gi-star-pop 0.6s var(--mo-ease) backwards;
+}
+
+.gi-top.is-tucked {
+  transform: translateY(var(--tuck, -62px));
+}
+
+.gi-top {
+  transition: transform 0.35s var(--mo-ease);
+}
+
+@media (hover: none) {
+  .gi-card:hover,
+  .gi-mini-card:hover,
+  .gi-guide-grid a:hover,
+  .gi-eq-card:hover,
+  .gi-pairs a:hover,
+  .gi-btn:hover,
+  .gi-el-tab:hover {
+    transform: none;
+  }
+
+  .gi-card:hover .gi-card-art img,
+  .gi-mini-card:hover .gi-mini-art img {
+    transform: none;
+  }
+}
+
+@media (prefers-reduced-motion: reduce), print {
+  .gi-boot,
+  .gi-sky i {
+    display: none;
+  }
+
+  .gi-astrolabe,
+  .gi-hero-copy > *,
+  .gi-hero-art img,
+  .gi-dossier-art img,
+  .gi-h2.is-in .gi-h2-star {
+    animation: none;
+  }
+}

@@ -25,6 +25,12 @@ const SHORT_LABEL: Record<string, string> = {
   'tool:ef-ops': 'Operadores',
   'tool:ef-teams': 'Times',
   'tool:ef-factories': 'Fábricas AIC',
+  'tool:gi-chars': 'Personagens',
+  'tool:gi-equip': 'Equipamentos',
+  'tool:gi-teams': 'Times e Reações',
+  'tool:hsr-chars': 'Personagens',
+  'tool:hsr-equip': 'Relíquias e Cones',
+  'tool:hsr-teams': 'Times e VEL',
 }
 
 const EXTRA_LINKS: Record<string, QuickLink[]> = {
@@ -50,6 +56,22 @@ const EXTRA_LINKS: Record<string, QuickLink[]> = {
       href: '#/endfield/guias',
     },
   ],
+  genshin: [
+    {
+      id: 'quick:gi-guides',
+      label: 'Guias',
+      title: 'Reações Elementais, Artefatos, Recarga, Abismo e Teatro Imaginário',
+      href: '#/genshin/guias',
+    },
+  ],
+  'star-rail': [
+    {
+      id: 'quick:hsr-guides',
+      label: 'Guias',
+      title: 'Action Value (VEL), Super Quebra, Relíquias, Recordação e Endgame',
+      href: '#/star-rail/guias',
+    },
+  ],
 }
 
 /**
@@ -67,7 +89,7 @@ export function Home({ missing }: { missing?: string }) {
   const mainRef = useRef<HTMLElement>(null)
   // a abertura (título e tiragem) tem a entrada própria; o resto sobe ao entrar na tela
   useReveal(mainRef, 'home', { selector: '.home-main > section:not(.home-hero) > *, .home-games > li' })
-  const [boot, skipBoot] = useBoot('home:boot', 2100)
+  const [boot, skipBoot] = useBoot('home:boot', 2450)
   usePosterTilt(mainRef)
   const rareCount = pull.filter((r) => r.rarity === 5).length
 
@@ -186,16 +208,16 @@ export function Home({ missing }: { missing?: string }) {
       </main>
 
       <footer className="home-foot">
-        Helper é um projeto de fã, sem afiliação com os estúdios. Zenless Zone Zero é da HoYoverse, Silver Palace é da Elementa e Arknights: Endfield é da GRYPHLINE e da
-        Hypergryph. Os guias de Silver Palace resumem os dados do{' '}
+        Helper é um projeto de fã, sem afiliação com os estúdios. Zenless Zone Zero, Genshin Impact e Honkai: Star Rail são da HoYoverse, Silver Palace é da Elementa e Arknights:
+        Endfield é da GRYPHLINE e da Hypergryph. Os guias de Silver Palace resumem os dados do{' '}
         <a href="https://www.silverpalacemeta.com/guides" target="_blank" rel="noreferrer">
           Silver Palace Meta
-        </a>{' '}
-        e os de Endfield, os do{' '}
+        </a>
+        , os de Endfield os do{' '}
         <a href="https://endfieldhub.org/tools/operator-builds" target="_blank" rel="noreferrer">
           Endfield Hub
-        </a>
-        . A arte vem dos sites oficiais dos jogos, do Enka.Network e do Endfield Talos Wiki.
+        </a>{' '}
+        e os de Genshin e Star Rail se apoiam em referências da KQM e Prydwen. A arte vem dos sites oficiais dos jogos, do Enka.Network, do StarRailRes e do Endfield Talos Wiki.
       </footer>
     </div>
   )
@@ -208,14 +230,21 @@ export function Home({ missing }: { missing?: string }) {
  */
 export const SYLLABLES: Record<string, string> = {
   Arclight: 'Arc-light',
+  Arlecchino: 'Arle-cchino',
+  Aventurine: 'Aven-turine',
   Avywenna: 'Avy-wenna',
+  Castorice: 'Casto-rice',
+  Chevreuse: 'Che-vreuse',
   Cinderella: 'Cinde-rella',
   Endministrator: 'Endmi-nistra-tor',
   Fluorite: 'Fluo-rite',
+  Gallagher: 'Galla-gher',
   Gilberta: 'Gil-berta',
   Harumasa: 'Haru-masa',
+  Kaedehara: 'Kaede-hara',
   Laevatain: 'Laeva-tain',
   Nekomata: 'Neko-mata',
+  Neuvillette: 'Neu-vil-lette',
   Pogranichnik: 'Pogra-nichnik',
   Purrchena: 'Purr-chena',
   Remielle: 'Re-mielle',
@@ -226,6 +255,7 @@ export const SYLLABLES: Record<string, string> = {
   Tangtang: 'Tang-tang',
   Typhoeus: 'Ty-phoeus',
   Wulfgard: 'Wulf-gard',
+  Xiangling: 'Xiang-ling',
 }
 
 export function softHyphens(name: string): string {
@@ -328,7 +358,7 @@ function GamePoster({ game }: { game: GameEntry }) {
 
 /** Nome curto da ferramenta no atalho: sem o jogo, que já aparece no selo ("Agentes de Zenless Zone Zero" -> "Agentes"). */
 export function shortToolName(title: string): string {
-  return title.replace(/ \([^)]*\)$/, '').replace(/ de (Zenless Zone Zero|Silver Palace|Arknights: Endfield)$/, '')
+  return title.replace(/ \([^)]*\)$/, '').replace(/ de (Zenless Zone Zero|Silver Palace|Arknights: Endfield|Genshin Impact|Honkai: Star Rail)$/, '')
 }
 
 /** Selo de lançamento no banner de um jogo que ainda vai sair: a data e quantos dias faltam. */
