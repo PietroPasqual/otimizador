@@ -107,6 +107,7 @@
 }
 
 .zg .zg-agent-art img {
+  translate: var(--detail-tx, 0%) 0;
   animation: zg-zoom 0.9s var(--mo-ease) backwards;
 }
 
@@ -819,13 +820,15 @@
   width: 100%;
   height: 100%;
   object-fit: cover;
-  object-position: 50% 0%;
+  object-position: var(--art-pos, 50% 4%);
+  transform: translateX(var(--art-tx, 0%)) scale(var(--art-scale, 1));
+  transform-origin: var(--art-pos, 50% 10%);
   filter: drop-shadow(0 8px 18px rgb(0 0 0 / 0.74));
   transition: transform 0.55s var(--mo-ease);
 }
 
 .zg .zg-poster:hover .zg-poster-img {
-  transform: scale(1.06) translateY(-2px);
+  transform: translateX(var(--art-tx, 0%)) scale(calc(var(--art-scale, 1) * 1.06)) translateY(-2px);
 }
 
 .zg .zg-poster-hud {
@@ -1292,15 +1295,18 @@
   }
 }
 
-/* barra de filtros: aba listrada no alto, igual aos painéis do otimizador */
+/* barra de filtros: console Inter-Knot de New Eridu (busca, facção, rank e modo na faixa de cima) */
 .zg .sp-filters {
   position: relative;
-  border-radius: 10px;
-  border-color: var(--line-2);
+  gap: 12px;
+  padding: 16px 18px;
+  border-radius: 12px;
+  border: 1.5px solid var(--line-2);
   background:
     var(--scan),
+    radial-gradient(ellipse 60% 100% at 100% 0, rgb(212 255 42 / 0.05), transparent 62%),
     var(--panel);
-  box-shadow: 0 4px 0 #000;
+  box-shadow: 4px 5px 0 #000;
 }
 
 .zg .sp-filters::before {
@@ -1308,10 +1314,372 @@
   position: absolute;
   top: -1px;
   left: 18px;
-  width: 64px;
+  width: 72px;
   height: 6px;
   border-radius: 0 0 3px 3px;
-  background: repeating-linear-gradient(-45deg, var(--label) 0 5px, transparent 5px 10px);
+  background: repeating-linear-gradient(-45deg, var(--label) 0 5px, #0b0b0d 5px 10px);
+}
+
+.zg .sp-filter button {
+  border-radius: 7px;
+  border-color: var(--line-2);
+  background: #14141a;
+  box-shadow: 2px 2px 0 #000;
+  font-weight: 600;
+}
+
+.zg .sp-filter button:hover {
+  border-color: color-mix(in srgb, var(--attr, var(--label)) 70%, var(--line-2));
+  background: #1b1b24;
+}
+
+.zg .sp-filter button[aria-pressed='true']:not([style]) {
+  border-color: var(--label);
+  background: var(--label);
+  color: var(--label-ink);
+  box-shadow: 2px 2px 0 #000, 0 0 14px -4px rgb(212 255 42 / 0.45);
+}
+
+.zg .sp-filter button[aria-pressed='true'][style] {
+  box-shadow: 2px 2px 0 #000, 0 0 14px -4px var(--attr);
+}
+
+.zg .zg-filter-bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px;
+}
+
+.zg .zg-search-wrap {
+  position: relative;
+  flex: 1 1 240px;
+  min-width: 0;
+}
+
+.zg .zg-search-ico {
+  position: absolute;
+  left: 12px;
+  top: 50%;
+  transform: translateY(-50%);
+  color: var(--label);
+  font-size: 16px;
+  line-height: 1;
+  pointer-events: none;
+}
+
+.zg .zg-search-wrap .zg-search {
+  width: 100%;
+  padding: 9px 34px 9px 34px;
+  border-radius: 8px;
+  border: 1.5px solid var(--line-2);
+  background: #0d0d12;
+  box-shadow: inset 0 2px 4px rgb(0 0 0 / 0.45);
+  transition:
+    border-color 0.2s var(--mo-ease),
+    box-shadow 0.2s var(--mo-ease);
+}
+
+.zg .zg-search-wrap .zg-search:focus {
+  border-color: var(--label);
+  box-shadow:
+    inset 0 2px 4px rgb(0 0 0 / 0.45),
+    0 0 0 3px rgb(212 255 42 / 0.16);
+}
+
+.zg .zg-search-clear {
+  position: absolute;
+  right: 7px;
+  top: 50%;
+  transform: translateY(-50%);
+  width: 24px;
+  height: 24px;
+  display: grid;
+  place-items: center;
+  border: 0;
+  border-radius: 5px;
+  background: rgb(255 255 255 / 0.08);
+  color: var(--ink-2);
+  font-size: 11px;
+  cursor: pointer;
+  transition:
+    background-color 0.18s var(--mo-ease),
+    color 0.18s var(--mo-ease);
+}
+
+.zg .zg-search-clear:hover {
+  background: var(--label);
+  color: #0b0b0d;
+}
+
+.zg .zg-select-wrap {
+  flex: 0 1 230px;
+  min-width: 175px;
+}
+
+.zg select.zg-search {
+  width: 100%;
+  appearance: none;
+  padding: 9px 34px 9px 12px;
+  border-radius: 8px;
+  border: 1.5px solid var(--line-2);
+  background:
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8'%3E%3Cpath d='M1 1.5 6 6.5 11 1.5' fill='none' stroke='%23d4ff2a' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E")
+      right 12px center / 11px 7px no-repeat,
+    #0d0d12;
+  color: var(--ink);
+  cursor: pointer;
+  transition:
+    border-color 0.2s var(--mo-ease),
+    box-shadow 0.2s var(--mo-ease);
+}
+
+.zg select.zg-search:hover {
+  border-color: color-mix(in srgb, var(--label) 55%, var(--line-2));
+}
+
+.zg .zg-rank-inline,
+.zg .zg-view-toggle {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 3px;
+  border-radius: 8px;
+  border: 1.5px solid var(--line-2);
+  background: #0d0d12;
+}
+
+.zg .zg-rank-inline button,
+.zg .zg-view-toggle button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  height: 30px;
+  padding: 0 10px;
+  border: 1px solid transparent;
+  border-radius: 5px;
+  background: transparent;
+  color: var(--ink-2);
+  font: 800 italic 13.5px/1 var(--display);
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+  cursor: pointer;
+  transition:
+    background-color 0.18s var(--mo-ease),
+    border-color 0.18s var(--mo-ease),
+    color 0.18s var(--mo-ease),
+    transform 0.2s var(--zg-spring);
+}
+
+.zg .zg-rank-inline button.zg-chip {
+  padding: 0 7px;
+}
+
+.zg .zg-rank-inline button:hover,
+.zg .zg-view-toggle button:hover {
+  color: var(--ink);
+  background: rgb(255 255 255 / 0.06);
+}
+
+.zg .zg-rank-inline button[aria-pressed='true'],
+.zg .zg-view-toggle button[aria-pressed='true'] {
+  background: var(--label);
+  color: #0b0b0d;
+  border-color: #0b0b0d;
+  box-shadow: 2px 2px 0 #000;
+}
+
+.zg .zg-rank-inline button.zg-chip[aria-pressed='true'] {
+  background: color-mix(in srgb, var(--label) 22%, #191b14);
+  border-color: var(--label);
+  color: var(--ink);
+}
+
+.zg .zg-view-toggle {
+  margin-left: auto;
+}
+
+.zg .zg-filter-rows {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding-top: 12px;
+  border-top: 1px dashed var(--line-2);
+}
+
+/* barra de status do elenco: contagem em destaque + chips removíveis dos filtros ativos */
+.zg .zg-roster-status {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px 14px;
+  margin: 0 0 16px;
+}
+
+.zg .zg-roster-count {
+  display: inline-flex;
+  align-items: baseline;
+  gap: 6px;
+  padding: 5px 12px;
+  border-radius: 6px;
+  border: 1px solid color-mix(in srgb, var(--label) 36%, var(--line-2));
+  background: #121218;
+  box-shadow: 2px 2px 0 #000;
+}
+
+.zg .zg-roster-count strong {
+  font: 900 italic 20px/1 var(--display);
+  color: var(--label);
+}
+
+.zg .zg-roster-count span {
+  font: 700 italic 13px/1 var(--display);
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--ink-2);
+}
+
+.zg .zg-active-chips {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+}
+
+.zg .zg-active-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 4px 9px;
+  border-radius: 6px;
+  border: 1px solid color-mix(in srgb, var(--label) 48%, var(--line-2));
+  background: rgb(212 255 42 / 0.1);
+  color: var(--ink);
+  font-size: 12.5px;
+  font-weight: 600;
+  cursor: pointer;
+  transition:
+    border-color 0.18s var(--mo-ease),
+    background-color 0.18s var(--mo-ease),
+    transform 0.18s var(--mo-ease);
+}
+
+.zg .zg-active-chip i {
+  font-style: normal;
+  font-size: 10px;
+  color: var(--label);
+}
+
+.zg .zg-active-chip:hover {
+  border-color: var(--label);
+  background: rgb(212 255 42 / 0.2);
+  transform: translateY(-1px);
+}
+
+.zg .zg-clear-all {
+  padding: 4px 10px;
+  border: 1px solid var(--line-2);
+  border-radius: 6px;
+  background: transparent;
+  color: var(--ink-3);
+  font: 700 italic 12.5px/1.2 var(--display);
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+  cursor: pointer;
+  transition:
+    border-color 0.18s var(--mo-ease),
+    color 0.18s var(--mo-ease);
+}
+
+.zg .zg-clear-all:hover {
+  border-color: var(--label);
+  color: var(--label);
+}
+
+/* grade completa de cartazes full-art dos 62 agentes (modo Pôster padrão) */
+.zg .zg-roster-grid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 15px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.zg .zg-roster-grid .zg-poster-stage {
+  height: 215px;
+}
+
+.zg .zg-roster-grid .zg-poster-wm {
+  font-size: 56px;
+  top: 16px;
+}
+
+.zg .zg-roster-grid .zg-poster-plate b {
+  font-size: 21px;
+}
+
+/* modo Compacto refinado: cartão horizontal urbano com moldura de avatar e retícula */
+.zg .zg-compact-grid .zg-card {
+  border-radius: 10px;
+  border-width: 1.5px;
+  border-left-width: 4px;
+  background:
+    radial-gradient(circle, rgb(255 255 255 / 0.03) 1px, transparent 1.4px) 0 0 / 8px 8px,
+    linear-gradient(120deg, color-mix(in srgb, var(--agent, var(--attr)) 12%, #14141b) 0%, #111117 65%);
+  box-shadow: 3px 4px 0 #000;
+}
+
+.zg .zg-compact-grid .zg-card:hover {
+  transform: translateY(-3px);
+  box-shadow:
+    5px 6px 0 #000,
+    0 0 22px -6px color-mix(in srgb, var(--attr) 55%, transparent);
+}
+
+.zg .zg-compact-grid .zg-avatar {
+  border-radius: 10px;
+  border: 1.5px solid color-mix(in srgb, var(--agent, var(--attr)) 55%, var(--line-2));
+  background: radial-gradient(circle at 50% 30%, color-mix(in srgb, var(--agent, var(--attr)) 30%, transparent), #0c0c10);
+  box-shadow: 2px 2px 0 #000;
+}
+
+@media (max-width: 1060px) {
+  .zg .zg-roster-grid {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 760px) {
+  .zg .zg-roster-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 11px;
+  }
+
+  .zg .zg-roster-grid .zg-poster-stage {
+    height: 174px;
+  }
+
+  .zg .zg-roster-grid .zg-poster-wm {
+    font-size: 42px;
+  }
+
+  .zg .zg-roster-grid .zg-poster-plate {
+    padding: 9px 10px 10px;
+  }
+
+  .zg .zg-roster-grid .zg-poster-plate b {
+    font-size: 18px;
+  }
+
+  .zg .zg-select-wrap {
+    flex: 1 1 180px;
+  }
+
+  .zg .zg-view-toggle {
+    margin-left: 0;
+  }
 }
 
 /* ranking de W-Engines e discos na ficha do agente: barra listrada no 1º lugar e destaque ao passar */
@@ -1459,15 +1827,249 @@
   border-bottom: 2px solid color-mix(in srgb, var(--label) 45%, var(--line-2));
 }
 
+/* micro-animações arcade ZZZ: mola nos filtros, brilho de fita VHS, barras que enchem e W-Engines vivas */
+.zg {
+  --zg-spring: cubic-bezier(0.22, 1.35, 0.36, 1);
+}
+
+.zg .sp-filter button {
+  transition:
+    background-color 0.2s var(--mo-ease),
+    border-color 0.2s var(--mo-ease),
+    color 0.2s var(--mo-ease),
+    transform 0.22s var(--zg-spring);
+}
+
+.zg .sp-filter button[aria-pressed='true'] {
+  animation: zg-chip-pop 0.26s var(--zg-spring);
+}
+
+@keyframes zg-chip-pop {
+  0% {
+    transform: scale(0.9);
+  }
+  65% {
+    transform: scale(1.06);
+  }
+  100% {
+    transform: none;
+  }
+}
+
+/* brilho diagonal sutil atravessando o corpo da fita VHS ao passar o mouse */
+.zg .zg-tape-body {
+  position: relative;
+  overflow: hidden;
+}
+
+.zg .zg-tape-body::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(
+    112deg,
+    transparent 34%,
+    color-mix(in srgb, var(--tape, var(--label)) 16%, transparent) 50%,
+    transparent 66%
+  );
+  transform: translateX(-125%);
+  pointer-events: none;
+}
+
+.zg .zg-tapes a:hover .zg-tape-body::before {
+  transform: translateX(125%);
+  transition: transform 0.72s var(--mo-ease);
+}
+
+.zg .zg-tape-spine strong {
+  transition: transform 0.28s var(--zg-spring);
+}
+
+.zg .zg-tapes a:hover .zg-tape-spine strong {
+  transform: scale(1.08);
+}
+
+/* cartazes em destaque e placas de atributo: resposta elástica no emblema e brilho do recorte */
+.zg .zg-poster:hover .zg-poster-img {
+  filter: drop-shadow(0 12px 22px color-mix(in srgb, var(--agent, var(--attr)) 34%, #000));
+}
+
+.zg .zg-poster-icons {
+  transition:
+    border-color 0.25s var(--mo-ease),
+    transform 0.28s var(--zg-spring);
+}
+
+.zg .zg-poster:hover .zg-poster-icons {
+  border-color: var(--attr);
+  transform: translateY(-1px);
+}
+
+.zg .zg-attr-emblem {
+  transition:
+    background-color 0.25s var(--mo-ease),
+    transform 0.28s var(--zg-spring),
+    box-shadow 0.28s var(--mo-ease);
+}
+
+.zg .zg-attr-row a:hover .zg-attr-emblem {
+  transform: scale(1.1) rotate(-4deg);
+  box-shadow:
+    3px 3px 0 #000,
+    0 0 16px -2px color-mix(in srgb, var(--attr) 60%, transparent);
+}
+
+/* catálogo de W-Engines, playbook, times e barras de ranking da ficha do agente */
+.zg .zg-we-card {
+  transition:
+    border-color 0.25s var(--mo-ease),
+    transform 0.32s var(--mo-ease),
+    box-shadow 0.32s var(--mo-ease);
+}
+
+.zg .zg-we-card:hover {
+  transform: translateY(-4px);
+  box-shadow: 5px 6px 0 #000;
+}
+
+.zg .zg-we-thumb img {
+  transition: transform 0.45s var(--mo-ease);
+}
+
+.zg .zg-we-card:hover .zg-we-thumb img {
+  transform: scale(1.08) rotate(-3deg);
+}
+
+.zg .zg-playbook-grid article,
+.zg .zg-teams li {
+  transition:
+    border-color 0.25s var(--mo-ease),
+    transform 0.28s var(--mo-ease),
+    box-shadow 0.28s var(--mo-ease);
+}
+
+.zg .zg-playbook-grid article:hover,
+.zg .zg-teams li:hover {
+  border-color: color-mix(in srgb, var(--attr, var(--label)) 60%, var(--line-2));
+  transform: translateY(-2px);
+  box-shadow: 4px 5px 0 #000;
+}
+
+.zg .zg-rank li.is-in .zg-bar span {
+  transform-origin: left;
+  animation: zg-bar-grow 0.6s var(--mo-ease) calc(var(--rv-d, 0ms) + 0.08s) backwards;
+}
+
+@keyframes zg-bar-grow {
+  from {
+    transform: scaleX(0);
+  }
+}
+
+/* catálogo de Drive Discs nos guias (giro de vinil), dúvidas, metas, links relacionados e selo Z da capa */
+.zg .zg-guide-sets li {
+  transition:
+    border-color 0.25s var(--mo-ease),
+    transform 0.3s var(--mo-ease),
+    box-shadow 0.3s var(--mo-ease);
+}
+
+.zg .zg-guide-sets li:hover {
+  border-color: color-mix(in srgb, var(--label) 55%, var(--line-2));
+  transform: translateY(-3px);
+  box-shadow: 4px 5px 0 #000;
+}
+
+.zg .zg-guide-sets li img {
+  transition: transform 0.45s var(--zg-spring);
+}
+
+.zg .zg-guide-sets li:hover img {
+  transform: rotate(14deg) scale(1.08);
+}
+
+.zg .zg-qa details[open] > :not(summary) {
+  animation: zg-qa-in 0.24s var(--mo-ease) backwards;
+}
+
+@keyframes zg-qa-in {
+  from {
+    opacity: 0;
+    transform: translateY(-4px);
+  }
+}
+
+.zg .zg-qa summary {
+  transition: color 0.2s var(--mo-ease);
+}
+
+.zg .zg-qa summary:hover {
+  color: var(--label);
+}
+
+.zg .zg-targets li {
+  transition:
+    border-color 0.24s var(--mo-ease),
+    transform 0.26s var(--mo-ease),
+    box-shadow 0.26s var(--mo-ease);
+}
+
+.zg .zg-targets li:hover {
+  border-top-color: var(--attr, var(--label));
+  transform: translateY(-2px);
+  box-shadow: 3px 4px 0 #000;
+}
+
+.zg .zg-rank li img {
+  transition: transform 0.3s var(--zg-spring);
+}
+
+.zg .zg-rank li:hover img {
+  transform: scale(1.1) rotate(-3deg);
+}
+
+.zg .zg-guide-links a {
+  transition:
+    border-color 0.24s var(--mo-ease),
+    background-color 0.24s var(--mo-ease),
+    transform 0.28s var(--mo-ease),
+    box-shadow 0.28s var(--mo-ease);
+}
+
+.zg .zg-guide-links a:hover {
+  border-color: var(--label);
+  transform: translateY(-2px);
+  box-shadow: 4px 4px 0 #000, 0 0 18px -6px rgb(212 255 42 / 0.35);
+}
+
+.zg .zg-hero-z {
+  transition:
+    transform 0.42s var(--zg-spring),
+    filter 0.35s var(--mo-ease);
+}
+
+.zg .zg-hero-art:hover .zg-hero-z {
+  transform: rotate(6deg) scale(1.06);
+  filter: drop-shadow(0 0 14px rgb(212 255 42 / 0.55));
+}
+
 /* foco de teclado em verde-limão nos cartões e ações principais */
 .zg .zg-poster:focus-visible,
 .zg .zg-tapes a:focus-visible,
 .zg .zg-attr-row a:focus-visible,
 .zg .sp-card:focus-visible,
 .zg .zg-tools a:focus-visible,
+.zg .zg-guide-links a:focus-visible,
+.zg .zg-qa summary:focus-visible,
 .zg .sp-pager a:focus-visible,
 .zg .sp-btn:focus-visible,
-.zg .sp-tabs a:focus-visible {
+.zg .sp-tabs a:focus-visible,
+.zg .zg-we-sig:focus-visible,
+.zg .zg-rank-inline button:focus-visible,
+.zg .zg-view-toggle button:focus-visible,
+.zg .zg-active-chip:focus-visible,
+.zg .zg-clear-all:focus-visible,
+.zg .zg-search-clear:focus-visible {
   outline: 2px solid var(--label);
   outline-offset: 2px;
 }
@@ -1476,13 +2078,29 @@
   .zg .zg-poster:hover,
   .zg .zg-attr-row a:hover,
   .zg .sp-pager a:hover,
-  .zg .guide-toc a:hover {
+  .zg .guide-toc a:hover,
+  .zg .zg-we-card:hover,
+  .zg .zg-playbook-grid article:hover,
+  .zg .zg-teams li:hover,
+  .zg .zg-guide-sets li:hover,
+  .zg .zg-targets li:hover,
+  .zg .zg-guide-links a:hover {
     transform: none;
   }
 
-  .zg .zg-poster:hover .zg-poster-img,
+  .zg .zg-poster:hover .zg-poster-img {
+    transform: translateX(var(--art-tx, 0%)) scale(var(--art-scale, 1));
+  }
+
   .zg .zg-poster:hover .zg-poster-wm,
-  .zg .zg-attr-row a:hover .zg-attr-wm {
+  .zg .zg-poster:hover .zg-poster-icons,
+  .zg .zg-attr-row a:hover .zg-attr-wm,
+  .zg .zg-attr-row a:hover .zg-attr-emblem,
+  .zg .zg-tapes a:hover .zg-tape-spine strong,
+  .zg .zg-we-card:hover .zg-we-thumb img,
+  .zg .zg-guide-sets li:hover img,
+  .zg .zg-rank li:hover img,
+  .zg .zg-hero-art:hover .zg-hero-z {
     transform: none;
   }
 
@@ -1502,7 +2120,28 @@
   .zg .zg-poster,
   .zg .zg-poster-img,
   .zg .zg-poster-wm,
-  .zg .zg-attr-wm {
+  .zg .zg-poster-icons,
+  .zg .zg-attr-wm,
+  .zg .zg-attr-emblem,
+  .zg .zg-tape-body::before,
+  .zg .zg-tape-spine strong,
+  .zg .zg-we-card,
+  .zg .zg-we-thumb img,
+  .zg .zg-playbook-grid article,
+  .zg .zg-teams li,
+  .zg .zg-guide-sets li,
+  .zg .zg-guide-sets li img,
+  .zg .zg-qa summary,
+  .zg .zg-targets li,
+  .zg .zg-rank li img,
+  .zg .zg-guide-links a,
+  .zg .zg-hero-z {
     transition: none;
+  }
+
+  .zg .sp-filter button[aria-pressed='true'],
+  .zg .zg-rank li.is-in .zg-bar span,
+  .zg .zg-qa details[open] > :not(summary) {
+    animation: none;
   }
 }

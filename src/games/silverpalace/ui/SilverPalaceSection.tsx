@@ -244,11 +244,28 @@ function Diamond({ color }: { color?: string }) {
   return <span className="pal-diamond" style={color ? ({ '--c': color } as CSSProperties) : undefined} aria-hidden />
 }
 
+/** Ajuste fino do enquadramento no arco quando arma, adereço ou mascote deslocam o rosto do personagem. */
+const ARCH_FRAME: Record<string, { top?: string; tx?: string; w?: string }> = {
+  'captain-kaboom': { top: '-54%', tx: '-66%', w: '240%' },
+  alf: { top: '-12%', tx: '-63%', w: '232%' },
+  bentham: { top: '-10%', tx: '-57%' },
+  lorin: { top: '-4%', tx: '-58%' },
+  'red-rose': { top: '-14%', tx: '-54%' },
+}
+
 /** Retrato numa janela em arco, como as do palácio: a arte de corpo inteiro, cortada no busto. */
 function Arch({ c }: { c: SpCharacter }) {
   const [broken, setBroken] = useState(false)
+  const frame = ARCH_FRAME[c.slug]
+  const style = frame
+    ? ({
+        ...(frame.top ? { '--arch-top': frame.top } : {}),
+        ...(frame.tx ? { '--arch-tx': frame.tx } : {}),
+        ...(frame.w ? { '--arch-w': frame.w } : {}),
+      } as CSSProperties)
+    : undefined
   return (
-    <span className="pal-arch" aria-hidden>
+    <span className="pal-arch" style={style} aria-hidden>
       {broken ? <b>{plainName(c)[0]}</b> : <img src={artOf(c.slug)} alt="" loading="lazy" decoding="async" onError={() => setBroken(true)} />}
     </span>
   )

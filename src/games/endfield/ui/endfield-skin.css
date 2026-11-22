@@ -2750,6 +2750,294 @@ body[data-game='endfield'] {
   color: var(--ef-ink);
 }
 
+.ef .ef-bpcode-btn.is-copied {
+  animation: ef-copied-pop 0.34s var(--ef-ease);
+}
+
+@keyframes ef-copied-pop {
+  0% {
+    transform: scale(0.95);
+    box-shadow: 0 0 0 0 var(--ef-yellow);
+  }
+  50% {
+    transform: scale(1.03);
+    box-shadow: 0 0 0 5px rgb(255 242 0 / 0.45);
+  }
+  100% {
+    transform: none;
+    box-shadow: 0 0 0 8px transparent;
+  }
+}
+
+/* prévia de blueprints in-game e cadeias de produção com sprites 3D (PR #63): scanner óptico e resposta mecânica */
+.ef .ef-bp-preview-btn {
+  position: relative;
+  overflow: hidden;
+}
+
+.ef .ef-bp-preview-btn img {
+  transition: transform 0.55s var(--ef-ease);
+}
+
+.ef .ef-bp-preview-btn::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(108deg, transparent 36%, rgb(255 242 0 / 0.22) 50%, transparent 64%);
+  transform: translateX(-130%);
+  pointer-events: none;
+}
+
+.ef .ef-bp-preview-btn:hover img {
+  transform: scale(1.02);
+}
+
+.ef .ef-bp-preview-btn:hover::after {
+  transform: translateX(130%);
+  transition: transform 0.78s var(--ef-ease);
+}
+
+.ef .ef-bp-preview-zoom {
+  transition:
+    background-color 0.22s var(--ef-ease),
+    color 0.22s var(--ef-ease),
+    border-color 0.22s var(--ef-ease),
+    transform 0.22s var(--ef-ease);
+}
+
+.ef .ef-bp-preview-btn:hover .ef-bp-preview-zoom {
+  background: var(--ef-yellow);
+  color: var(--ef-ink);
+  border-color: var(--ef-ink);
+  transform: translateY(-2px);
+}
+
+/* cadeia de produção já anima a entrada em endfield.css (.ef-fac-rise); aqui adicionamos o acabamento Talos-II */
+.ef .ef-chain-step,
+.ef .ef-item-card {
+  transition:
+    border-color 0.22s var(--ef-ease),
+    transform 0.26s var(--ef-ease),
+    box-shadow 0.26s var(--ef-ease);
+}
+
+.ef .ef-chain-step:hover,
+.ef .ef-item-card:hover {
+  border-color: var(--ef-ink);
+  transform: translateY(-2px);
+  box-shadow: 4px 4px 0 var(--ef-yellow);
+}
+
+.ef .ef-bp-lightbox-btn {
+  transition:
+    background-color 0.18s var(--ef-ease),
+    border-color 0.18s var(--ef-ease),
+    color 0.18s var(--ef-ease),
+    transform 0.18s var(--ef-ease);
+}
+
+.ef .ef-bp-lightbox-btn:active {
+  transform: translateY(1px);
+}
+
+.ef .ef-chain-fac img,
+.ef .ef-chain-item img {
+  transition: transform 0.35s var(--ef-ease);
+}
+
+.ef .ef-chain-step:hover .ef-chain-fac img,
+.ef .ef-chain-step:hover .ef-chain-item img {
+  transform: scale(1.08);
+}
+
+.ef .ef-chain-visual-arrow {
+  display: inline-block;
+  transition:
+    transform 0.28s var(--ef-ease),
+    color 0.22s var(--ef-ease);
+}
+
+.ef .ef-chain-step:hover .ef-chain-visual-arrow {
+  transform: translateX(3px);
+  color: var(--ef-ink);
+}
+
+.ef .ef-chain-tab,
+.ef .ef-bpgal-tab,
+.ef .ef-bp-preview-tab,
+.ef .ef-filters button {
+  transition:
+    background-color 0.18s var(--ef-ease),
+    border-color 0.18s var(--ef-ease),
+    color 0.18s var(--ef-ease),
+    transform 0.18s var(--ef-ease);
+}
+
+.ef .ef-chain-tab:active,
+.ef .ef-bpgal-tab:active,
+.ef .ef-bp-preview-tab:active,
+.ef .ef-filters button:active {
+  transform: translateY(1px);
+}
+
+/* passos de rotação, arma assinatura, simulador de time, catálogos e controles da fábrica AIC */
+.ef .ef-rotation li:hover {
+  border-color: var(--ef-ink);
+  background: #fffef0;
+}
+
+.ef .ef-rotation .ef-step-n {
+  transition: transform 0.24s var(--ef-ease);
+}
+
+.ef .ef-rotation li:hover .ef-step-n {
+  transform: scale(1.08);
+}
+
+.ef .ef-weapon-hero {
+  position: relative;
+  overflow: hidden;
+  transition:
+    border-color 0.25s var(--ef-ease),
+    box-shadow 0.28s var(--ef-ease);
+}
+
+.ef .ef-weapon-hero::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(110deg, transparent 36%, rgb(255 242 0 / 0.18) 50%, transparent 64%);
+  transform: translateX(-130%);
+  pointer-events: none;
+}
+
+.ef .ef-weapon-hero:hover {
+  border-color: var(--ef-ink);
+  box-shadow: 4px 4px 0 var(--ef-yellow);
+}
+
+.ef .ef-weapon-hero:hover::after {
+  transform: translateX(130%);
+  transition: transform 0.78s var(--ef-ease);
+}
+
+.ef .ef-weapon-thumb img {
+  transition: transform 0.38s var(--ef-ease);
+}
+
+.ef .ef-weapon-hero:hover .ef-weapon-thumb img,
+.ef .ef-weapons li:hover .ef-weapon-thumb img {
+  transform: scale(1.08);
+}
+
+.ef .ef-weapon-rank {
+  transition:
+    background-color 0.2s var(--ef-ease),
+    color 0.2s var(--ef-ease);
+}
+
+.ef .ef-weapons li:hover .ef-weapon-rank {
+  background: var(--ef-ink);
+  color: var(--ef-yellow);
+}
+
+.ef .ef-bslot:hover {
+  box-shadow: 4px 4px 0 var(--ef-yellow);
+}
+
+.ef .ef-bslot-art img {
+  transition: transform 0.36s var(--ef-ease);
+}
+
+.ef .ef-bslot-preview:hover .ef-bslot-art img {
+  transform: scale(1.06);
+}
+
+.ef .ef-bslot-rm {
+  transition:
+    background-color 0.18s var(--ef-ease),
+    border-color 0.18s var(--ef-ease),
+    color 0.18s var(--ef-ease),
+    transform 0.16s var(--ef-ease);
+}
+
+.ef .ef-bslot-rm:active {
+  transform: scale(0.92);
+}
+
+.ef .ef-weapons-catalog > li,
+.ef .ef-showcase-sets > *,
+.ef .ef-showcase-wtypes > li {
+  transition:
+    border-color 0.22s var(--ef-ease),
+    transform 0.26s var(--ef-ease),
+    box-shadow 0.26s var(--ef-ease);
+}
+
+.ef .ef-weapons-catalog > li:hover,
+.ef .ef-showcase-sets > *:hover,
+.ef .ef-showcase-wtypes > li:hover {
+  border-color: var(--ef-ink);
+  transform: translateY(-2px);
+  box-shadow: 4px 4px 0 var(--ef-yellow);
+}
+
+.ef .ef-weapons-catalog > li img {
+  transition: transform 0.36s var(--ef-ease);
+}
+
+.ef .ef-weapons-catalog > li:hover img {
+  transform: scale(1.07);
+}
+
+.ef .ef-fac-stage,
+.ef .ef-fac-stepbtn,
+.ef .ef-fac-jumpbar button {
+  transition:
+    background-color 0.18s var(--ef-ease),
+    border-color 0.18s var(--ef-ease),
+    color 0.18s var(--ef-ease),
+    transform 0.18s var(--ef-ease),
+    box-shadow 0.2s var(--ef-ease);
+}
+
+.ef .ef-fac-stage:hover:not(.is-active),
+.ef .ef-fac-stepbtn:hover:not(:disabled) {
+  border-color: var(--ef-ink);
+  box-shadow: 3px 3px 0 var(--ef-yellow);
+}
+
+.ef .ef-fac-stage:active,
+.ef .ef-fac-stepbtn:active:not(:disabled),
+.ef .ef-fac-jumpbar button:active {
+  transform: translateY(1px);
+}
+
+.ef .ef-fac-checks li,
+.ef .ef-fac-checklist li {
+  transition: opacity 0.22s var(--ef-ease);
+}
+
+.ef .ef-fac-mobfold[open] > :not(summary),
+.ef .ef-qa details[open] > :not(summary) {
+  animation: ef-fold-in 0.22s var(--ef-ease) backwards;
+}
+
+@keyframes ef-fold-in {
+  from {
+    opacity: 0;
+    clip-path: inset(0 0 100% 0);
+  }
+  to {
+    opacity: 1;
+    clip-path: inset(0 0 0 0);
+  }
+}
+
+.ef .ef-bp-lightbox-stage img {
+  transition: transform 0.34s var(--ef-ease);
+}
+
 .ef .ef-fac-checklist li:has(input:checked) {
   opacity: 0.68;
 }
@@ -2772,7 +3060,14 @@ body[data-game='endfield'] {
 .ef .ef-pager a:focus-visible,
 .ef .ef-guide-links a:focus-visible,
 .ef .ef-area-tab:focus-visible,
-.ef .ef-bpcode-btn:focus-visible {
+.ef .ef-bpcode-btn:focus-visible,
+.ef .ef-bp-preview-btn:focus-visible,
+.ef .ef-bp-lightbox-btn:focus-visible,
+.ef .ef-chain-tab:focus-visible,
+.ef .ef-fac-stage:focus-visible,
+.ef .ef-fac-stepbtn:focus-visible,
+.ef .ef-fac-jumpbar button:focus-visible,
+.ef .ef-bslot-rm:focus-visible {
   outline: 2px solid var(--ef-ink);
   outline-offset: 2px;
   box-shadow: 0 0 0 4px var(--ef-yellow);
@@ -2785,14 +3080,39 @@ body[data-game='endfield'] {
   .ef .ef-gear-pieces li:hover,
   .ef .ef-fac-mode:hover:not(.is-active),
   .ef .ef-fac-ver:hover:not(.is-active),
-  .ef .ef-area-tab:hover:not(.is-active) {
+  .ef .ef-area-tab:hover:not(.is-active),
+  .ef .ef-chain-step:hover,
+  .ef .ef-item-card:hover,
+  .ef .ef-bslot:hover,
+  .ef .ef-weapon-hero:hover,
+  .ef .ef-weapons-catalog > li:hover,
+  .ef .ef-showcase-sets > *:hover,
+  .ef .ef-showcase-wtypes > li:hover,
+  .ef .ef-fac-stage:hover:not(.is-active),
+  .ef .ef-fac-stepbtn:hover:not(:disabled) {
     transform: none;
     box-shadow: none;
+  }
+
+  .ef .ef-bp-preview-btn:hover img,
+  .ef .ef-bp-preview-btn:hover .ef-bp-preview-zoom,
+  .ef .ef-chain-step:hover .ef-chain-fac img,
+  .ef .ef-chain-step:hover .ef-chain-item img,
+  .ef .ef-chain-step:hover .ef-chain-visual-arrow,
+  .ef .ef-rotation li:hover .ef-step-n,
+  .ef .ef-weapon-hero:hover .ef-weapon-thumb img,
+  .ef .ef-weapons li:hover .ef-weapon-thumb img,
+  .ef .ef-bslot-preview:hover .ef-bslot-art img,
+  .ef .ef-weapons-catalog > li:hover img {
+    transform: none;
   }
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .ef .ef-panel.is-in .ef-attr-bar {
+  .ef .ef-panel.is-in .ef-attr-bar,
+  .ef .ef-bpcode-btn.is-copied,
+  .ef .ef-fac-mobfold[open] > :not(summary),
+  .ef .ef-qa details[open] > :not(summary) {
     animation: none;
   }
 }

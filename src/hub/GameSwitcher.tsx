@@ -1,4 +1,4 @@
-import { type SyntheticEvent, useId, useRef } from 'react'
+import { type SyntheticEvent, useId, useRef, useState } from 'react'
 import { createPortal } from 'react-dom'
 import { GAME_BY_ID, GAMES } from './games'
 
@@ -11,12 +11,15 @@ export function GameSwitcher({ className = '', label = 'Todos os jogos', current
   const id = useId().replace(/:/g, '')
   const menuId = `jogos-${id}`
   const btnRef = useRef<HTMLButtonElement>(null)
+  const [open, setOpen] = useState(false)
   const close = () => document.getElementById(menuId)?.hidePopover?.()
   // ao abrir, o menu se posiciona pelo botão: logo abaixo dele (ou acima, se faltar espaço) e sempre dentro da tela
   const place = (e: SyntheticEvent<HTMLDivElement>) => {
     const menu = e.currentTarget
+    const isOpen = menu.matches(':popover-open')
+    setOpen(isOpen)
     const btn = btnRef.current
-    if (!btn || !menu.matches(':popover-open')) return
+    if (!btn || !isOpen) return
     const b = btn.getBoundingClientRect()
     const m = menu.getBoundingClientRect()
     const gap = 8
@@ -29,7 +32,14 @@ export function GameSwitcher({ className = '', label = 'Todos os jogos', current
   }
   return (
     <>
-      <button ref={btnRef} type="button" className={`game-switch-btn ${className}`} popoverTarget={menuId} aria-haspopup="true">
+      <button
+        ref={btnRef}
+        type="button"
+        className={`game-switch-btn ${className}`}
+        popoverTarget={menuId}
+        aria-haspopup="true"
+        aria-expanded={open}
+      >
         {label}
         <span className="game-switch-caret" aria-hidden>
           ▾

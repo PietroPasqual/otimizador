@@ -5,13 +5,44 @@ import { countdown, daysUntil, longDate, shortDate } from './launch'
 import { prefersReducedMotion, useBoot, useReveal } from './motion'
 import { drawPull } from './pull'
 import { ROSTER, type RosterEntry } from './roster'
-import { TOOLS } from './search'
+import { GUIDES, TOOLS } from './search'
 import { focusMainContent } from './text'
 import './motion.css'
 import './home-motion.css'
 
 const BASE = import.meta.env?.BASE_URL ?? '/'
 const GAME_IDS = GAMES.map((g) => g.id)
+
+type DockLink = { id: string; title: string; subtitle: string; href: string; badge?: string }
+
+const DOCK_EXTRA: Record<string, DockLink[]> = {
+  'silver-palace': [
+    {
+      id: 'dock:sp-equip',
+      title: 'Implementos e Epifanias',
+      subtitle: 'Catálogo filtrável de conjuntos 4p, Epifanias e quem usa cada peça',
+      href: '#/silver-palace/guias/equipamentos',
+      badge: 'Catálogo',
+    },
+    {
+      id: 'dock:sp-guides',
+      title: 'Guias do beta',
+      subtitle: 'Reator de Silverium, Motives, atributos, combate e progressão',
+      href: '#/silver-palace/guias',
+      badge: 'Guias',
+    },
+  ],
+  endfield: [
+    {
+      id: 'dock:ef-guides',
+      title: 'Guias de Talos-II',
+      subtitle: 'Combate Arts, equipamentos T4, armas, Artificing e progressão',
+      href: '#/endfield/guias',
+      badge: 'Guias',
+    },
+  ],
+}
+
 /**
  * Página inicial do Helper. A identidade vem do que todo gacha tem em comum: a escala de raridade (azul, roxo,
  * dourado) e a tela de resultado de uma tiragem de 10. A tiragem mistura personagens de todos os jogos, e cada carta
@@ -26,9 +57,10 @@ export function Home({ missing }: { missing?: string }) {
   }
   const mainRef = useRef<HTMLElement>(null)
   // a abertura (título e tiragem) tem a entrada própria; o resto sobe ao entrar na tela
-  useReveal(mainRef, 'home', { selector: '.home-main > section:not(.home-hero) > *, .home-games > li, .home-tools > li' })
+  useReveal(mainRef, 'home', { selector: '.home-main > section:not(.home-hero) > *, .home-games > li, .home-dock > li' })
   const [boot, skipBoot] = useBoot('home:boot', 2100)
   usePosterTilt(mainRef)
+  const rareCount = pull.filter((r) => r.rarity === 5).length
 
   return (
     <div className="home">
@@ -53,6 +85,18 @@ export function Home({ missing }: { missing?: string }) {
           <HelperMark />
           <span>Helper</span>
         </a>
+        <nav className="home-quick-nav" aria-label="Acesso rápido aos jogos">
+          {GAMES.map((g) => (
+            <a key={g.id} href={g.href} style={{ '--gc': g.accent } as CSSProperties}>
+              <i className="home-quick-dot" aria-hidden />
+              <span>{g.id === 'zzz' ? 'ZZZ' : g.id === 'endfield' ? 'Endfield' : g.name}</span>
+            </a>
+          ))}
+          <a href="#/otimizar" className="is-opt" style={{ '--gc': GAME_BY_ID.zzz.accent } as CSSProperties}>
+            <span>Otimizador</span>
+            <em aria-hidden>↗</em>
+          </a>
+        </nav>
         <button type="button" className="home-search-btn" onClick={openGlobalSearch} aria-label="Buscar personagens, guias e ferramentas (Ctrl+K)">
           <span aria-hidden>⌕</span>
           <span>Buscar no Helper</span>
@@ -69,40 +113,70 @@ export function Home({ missing }: { missing?: string }) {
         )}
 
         <section className="home-hero" aria-labelledby="home-title">
-          <h1 id="home-title" className="home-title">
-            {/* cada palavra sobe na sua vez (o leitor de tela lê a frase inteira, os spans não mudam nada) */}
-            {'Guias e ferramentas para os seus gachas.'.split(' ').map((w, i) => (
-              <span key={i} className="home-w" style={{ '--w': i } as CSSProperties}>
-                {w}{' '}
+          <div className="home-hero-head">
+            <div className="home-hero-copy">
+              <p className="home-eyebrow">
+                <span aria-hidden>✦</span> Hub de guias e otimização em português
+              </p>
+              <h1 id="home-title" className="home-title">
+                {/* cada palavra sobe na sua vez (o leitor de tela lê a frase inteira, os spans não mudam nada) */}
+                {'Guias e ferramentas para os seus gachas.'.split(' ').map((w, i) => (
+                  <span key={i} className="home-w" style={{ '--w': i } as CSSProperties}>
+                    {w}{' '}
+                  </span>
+                ))}
+              </h1>
+              <p className="home-lead">Fichas, builds, times e guias em português, e um otimizador que acha a melhor build do seu inventário.</p>
+            </div>
+            <dl className="home-stats" aria-label="Resumo do acervo">
+              <div>
+                <dt>Personagens</dt>
+                <dd>{ROSTER.length}</dd>
+              </div>
+              <div>
+                <dt>Guias</dt>
+                <dd>{GUIDES.length}</dd>
+              </div>
+              <div>
+                <dt>Universos</dt>
+                <dd>{GAMES.length}</dd>
+              </div>
+            </dl>
+          </div>
+
+          <div className="pull-stage">
+            <div className="pull-stage-head">
+              <span className="pull-stage-label">
+                <i aria-hidden>✦</i> Tiragem ×10 do elenco
               </span>
-            ))}
-          </h1>
-          <p className="home-lead">Fichas, builds, times e guias em português, e um otimizador que acha a melhor build do seu inventário.</p>
-          <ol className="pull" key={pulls} aria-label="Tiragem de 10 personagens">
-            {pull.map((r, i) => (
-              <li key={`${r.game}-${r.id}`} style={{ '--i': i } as CSSProperties}>
-                <PullCard r={r} />
-              </li>
-            ))}
-          </ol>
-          <div className="pull-foot">
-            <div className="pull-foot-copy">
-              <p>Uma tiragem de 10 com personagens de todos os jogos do Helper. Abra qualquer um para ver a ficha.</p>
               <span className="pull-tally" aria-hidden>
                 <span className="pull-tally-5">
-                  ✦ {pull.filter((r) => r.rarity === 5).length} {pull.filter((r) => r.rarity === 5).length === 1 ? 'raro' : 'raros'}
+                  ✦ {rareCount} {rareCount === 1 ? 'raro' : 'raros'}
                 </span>
                 <span className="pull-tally-sep">·</span>
-                <span className="pull-tally-n">{pulls > 0 ? `Tiragem #${pulls + 1}` : 'Tiragem ×10'}</span>
+                <span className="pull-tally-n">{pulls > 0 ? `Tiragem #${pulls + 1}` : 'Tiragem #1'}</span>
               </span>
             </div>
-            <button type="button" className="pull-again" onClick={again}>
-              <HelperMark />
-              Puxar de novo
-              {/* anel que sai do botão a cada tiragem: a chave nova faz a animação rodar de novo, sem tirar o foco */}
-              {pulls > 0 && <span key={pulls} className="pull-again-burst" aria-hidden />}
-            </button>
+
+            <ol className="pull" key={pulls} aria-label="Tiragem de 10 personagens">
+              {pull.map((r, i) => (
+                <li key={`${r.game}-${r.id}`} style={{ '--i': i } as CSSProperties}>
+                  <PullCard r={r} />
+                </li>
+              ))}
+            </ol>
+
+            <div className="pull-foot">
+              <p>Uma tiragem com personagens dos três jogos do Helper. Clique em qualquer carta para abrir a ficha.</p>
+              <button type="button" className="pull-again" onClick={again}>
+                <HelperMark />
+                Puxar de novo
+                {/* anel que sai do botão a cada tiragem: a chave nova faz a animação rodar de novo, sem tirar o foco */}
+                {pulls > 0 && <span key={pulls} className="pull-again-burst" aria-hidden />}
+              </button>
+            </div>
           </div>
+
           <p className="sr-only" aria-live="polite">
             {pulls > 0 ? `Nova tiragem: ${pull.map((r) => r.name).join(', ')}.` : ''}
           </p>
@@ -123,21 +197,47 @@ export function Home({ missing }: { missing?: string }) {
 
         <section className="home-sec" aria-labelledby="home-tools-title">
           <h2 id="home-tools-title" className="home-h2">
-            Atalhos
+            Atalhos por jogo
           </h2>
-          <ul className="home-tools">
-            {TOOLS.map((t) => (
-              <li key={t.id}>
-                <a className={`home-tool g-${t.game}`} href={t.href} title={t.subtitle} style={{ '--gc': GAME_BY_ID[t.game].accent } as CSSProperties}>
-                  <span className="home-tool-game">{GAME_BY_ID[t.game].short}</span>
-                  {/* a sigla do jogo já está no selo: tira o "(ZZZ)" e o "de <jogo>" do nome */}
-                  <span>{shortToolName(t.title)}</span>
-                  <i className="home-tool-go" aria-hidden>
-                    →
-                  </i>
-                </a>
-              </li>
-            ))}
+          <ul className="home-dock">
+            {GAMES.map((g) => {
+              const items: DockLink[] = [
+                ...TOOLS.filter((t) => t.game === g.id).map((t) => ({
+                  id: t.id,
+                  title: shortToolName(t.title),
+                  subtitle: t.subtitle,
+                  href: t.href,
+                  badge: t.badge,
+                })),
+                ...(DOCK_EXTRA[g.id] ?? []),
+              ]
+              return (
+                <li key={g.id} className={`home-dock-col g-${g.id}`} style={{ '--gc': g.accent } as CSSProperties}>
+                  <div className="home-dock-head">
+                    <span className="home-dock-sig">{g.short}</span>
+                    <h3>{g.name}</h3>
+                    <a className="home-dock-all" href={g.href}>
+                      Abrir <span aria-hidden>→</span>
+                    </a>
+                  </div>
+                  <ul className="home-dock-list">
+                    {items.map((item) => (
+                      <li key={item.id}>
+                        <a className="home-dock-item" href={item.href}>
+                          <span className="home-dock-copy">
+                            <b>{item.title}</b>
+                            <small>{item.subtitle}</small>
+                          </span>
+                          <i className="home-dock-go" aria-hidden>
+                            →
+                          </i>
+                        </a>
+                      </li>
+                    ))}
+                  </ul>
+                </li>
+              )
+            })}
           </ul>
         </section>
       </main>
@@ -196,7 +296,7 @@ function PullCard({ r }: { r: RosterEntry }) {
   return (
     <a className={`pull-card r${r.rarity} g-${r.game}${r.game === 'endfield' ? ` ef${Number.parseInt(r.mark, 10)}` : ''}`} href={r.href} aria-label={`${plain}, ${game.name}, ${r.mark}`}>
       <span className="pull-art" aria-hidden>
-        <img src={r.img} alt="" decoding="async" />
+        <img src={r.img} alt="" decoding="async" style={r.pos ? { objectPosition: r.pos } : undefined} />
       </span>
       <span className="pull-game" aria-hidden>
         {game.short}

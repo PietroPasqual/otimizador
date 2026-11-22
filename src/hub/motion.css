@@ -5,30 +5,30 @@
    ========================================================================== */
 
 :root {
-  --mo-ease: cubic-bezier(0.22, 0.8, 0.24, 1);
+  --mo-ease: cubic-bezier(0.16, 1, 0.3, 1);
   --mo-ease-io: cubic-bezier(0.76, 0, 0.2, 1);
 }
 
 /* blocos que sobem: escondidos até entrar na tela, depois sobem em cascata (o atraso vem do motion.ts) */
 .hub-rv:not(.is-in) {
   opacity: 0;
-  translate: 0 22px;
+  translate: 0 18px;
 }
 
 .hub-rv.is-in {
-  animation: mo-rise 0.7s var(--mo-ease) var(--rv-d, 0ms) backwards;
+  animation: mo-rise 0.58s var(--mo-ease) var(--rv-d, 0ms) backwards;
 }
 
 @keyframes mo-rise {
   from {
     opacity: 0;
-    translate: 0 22px;
+    translate: 0 18px;
   }
 }
 
 /* cada página entra com um leve fade */
 .hub-page {
-  animation: mo-fade 0.45s var(--mo-ease) backwards;
+  animation: mo-fade 0.36s var(--mo-ease) backwards;
 }
 
 @keyframes mo-fade {
@@ -75,7 +75,7 @@
   background: var(--mo-wipe, var(--mo-accent, currentColor));
   transform-origin: left;
   pointer-events: none;
-  animation: mo-wipe 0.9s var(--mo-ease-io) forwards;
+  animation: mo-wipe 0.78s var(--mo-ease-io) forwards;
 }
 
 @keyframes mo-wipe {
