@@ -226,7 +226,7 @@ export const AIC_ITEMS: Record<AicItemSlug, AicItemMeta> = {
     name: 'SC Wuling Battery',
     ptHint: 'Célula preta e verde [02]',
     category: 'energia',
-    categoryLabel: 'Energia (1.600 W)',
+    categoryLabel: 'Energia (3.200 W)',
     image: 'endfield/aic/sc-wuling-battery.webp',
   },
   'pyrrolite-parts': {
@@ -295,6 +295,193 @@ export const AIC_ITEMS: Record<AicItemSlug, AicItemMeta> = {
   },
 }
 
+export type AicFacilitySlug =
+  | 'pac'
+  | 'sub-pac'
+  | 'thermal-bank'
+  | 'refining-unit'
+  | 'shredding-unit'
+  | 'grinding-unit'
+  | 'moulding-unit'
+  | 'fitting-unit'
+  | 'filling-unit'
+  | 'packaging-unit'
+  | 'gearing-unit'
+  | 'seed-picking-unit'
+  | 'planting-unit'
+  | 'protocol-stash'
+  | 'forge-of-the-sky'
+  | 'expanded-crucible'
+  | 'water-treatment-unit'
+  | 'fluid-pump'
+  | 'gas-extractor'
+  | 'gas-reactor-globe'
+  | 'solid-gas-transmuting-unit'
+  | 'sprinkler'
+
+export interface AicFacilityMeta {
+  slug: AicFacilitySlug
+  name: string
+  role: string
+  image: string
+}
+
+export const AIC_FACILITIES: Record<AicFacilitySlug, AicFacilityMeta> = {
+  pac: {
+    slug: 'pac',
+    name: 'Protocol Automation-Core (PAC)',
+    role: 'Núcleo central da base + Depot Bus + energia inicial',
+    image: 'endfield/facilities/pac.webp',
+  },
+  'sub-pac': {
+    slug: 'sub-pac',
+    name: 'Sub-PAC',
+    role: 'Núcleo das fábricas menores / sub-bases e Outposts',
+    image: 'endfield/facilities/sub-pac.webp',
+  },
+  'thermal-bank': {
+    slug: 'thermal-bank',
+    name: 'Thermal Bank',
+    role: 'Queima baterias (40 s): HC 1.100 W · LC 1.600 W · SC 3.200 W',
+    image: 'endfield/facilities/thermal-bank.webp',
+  },
+  'refining-unit': {
+    slug: 'refining-unit',
+    name: 'Refining Unit',
+    role: 'Funde minérios em lingotes, Steel, Carbon e Cuprium (+ Sewage)',
+    image: 'endfield/facilities/refining-unit.webp',
+  },
+  'shredding-unit': {
+    slug: 'shredding-unit',
+    name: 'Shredding Unit',
+    role: 'Tritura minérios e plantas em pós base (Originium, Ferrium, Citrome, Sandleaf)',
+    image: 'endfield/facilities/shredding-unit.webp',
+  },
+  'grinding-unit': {
+    slug: 'grinding-unit',
+    name: 'Grinding Unit',
+    role: 'Mistura 2 pós + 1 Sandleaf Powder → pós densos/moídos (DOP, Dense Ferrium, Ground Buckflower)',
+    image: 'endfield/facilities/grinding-unit.webp',
+  },
+  'moulding-unit': {
+    slug: 'moulding-unit',
+    name: 'Moulding Unit',
+    role: 'Molda garrafas/frascos (Steel Bottle, Amethyst Bottle) p/ Filling Unit',
+    image: 'endfield/facilities/moulding-unit.webp',
+  },
+  'fitting-unit': {
+    slug: 'fitting-unit',
+    name: 'Fitting Unit',
+    role: 'Usina peças industriais (Steel Part, Amethyst Part, Pyrrolite Part)',
+    image: 'endfield/facilities/fitting-unit.webp',
+  },
+  'filling-unit': {
+    slug: 'filling-unit',
+    name: 'Filling Unit',
+    role: 'Envasa cápsulas, latas e bebidas (Buck Capsule [A], Canned Citrome [C], sucos)',
+    image: 'endfield/facilities/filling-unit.webp',
+  },
+  'packaging-unit': {
+    slug: 'packaging-unit',
+    name: 'Packaging Unit',
+    role: 'Monta baterias, explosivos e ração (HC Battery, SC Battery, Explosives, Feed)',
+    image: 'endfield/facilities/packaging-unit.webp',
+  },
+  'gearing-unit': {
+    slug: 'gearing-unit',
+    name: 'Gearing Unit',
+    role: 'Forja componentes de equipamento Gold T4 (Pyrrolite Component, Hetonite Component)',
+    image: 'endfield/facilities/gearing-unit.webp',
+  },
+  'seed-picking-unit': {
+    slug: 'seed-picking-unit',
+    name: 'Seed-Picking Unit',
+    role: 'Extrai sementes de plantas (loop fechado 1→2 sementes c/ Planting Unit)',
+    image: 'endfield/facilities/seed-picking-unit.webp',
+  },
+  'planting-unit': {
+    slug: 'planting-unit',
+    name: 'Planting Unit',
+    role: 'Cultiva Sandleaf, Buckflower, Citrome e Yazhen em ciclo contínuo automático',
+    image: 'endfield/facilities/planting-unit.webp',
+  },
+  'protocol-stash': {
+    slug: 'protocol-stash',
+    name: 'Protocol Stash',
+    role: 'Envia itens ao Depot / Metastorage (em WL 3, remova p/ evitar apagão de Cuprium!)',
+    image: 'endfield/facilities/protocol-stash.webp',
+  },
+  'forge-of-the-sky': {
+    slug: 'forge-of-the-sky',
+    name: 'Forge of the Sky',
+    role: 'Forja Xiranite (30/min; 1× Carbon + Água c/ Inergen) e Heavy Xiranite (6/min)',
+    image: 'endfield/facilities/forge-of-the-sky.webp',
+  },
+  'expanded-crucible': {
+    slug: 'expanded-crucible',
+    name: 'Expanded Crucible',
+    role: 'Reator líquido de Wuling: converte Liquid Xiranite + Sewage → Xircon Effluent → Xircon',
+    image: 'endfield/facilities/expanded-crucible.webp',
+  },
+  'water-treatment-unit': {
+    slug: 'water-treatment-unit',
+    name: 'Water Treatment Unit',
+    role: 'Purifica Sewage (esgoto do Cuprium) — delegar à Test Area economiza 600 W!',
+    image: 'endfield/facilities/water-treatment-unit.webp',
+  },
+  'fluid-pump': {
+    slug: 'fluid-pump',
+    name: 'Fluid Pump',
+    role: 'Bombeia Clean Water de rios/canais ou líquido de lagos para canos e Sprinklers',
+    image: 'endfield/facilities/fluid-pump.webp',
+  },
+  'gas-extractor': {
+    slug: 'gas-extractor',
+    name: 'Gas Extractor',
+    role: 'Extrai Inergen (Stable ENV) e Xiragen (Acrid ENV / Culturas Refinadas [A])',
+    image: 'endfield/facilities/gas-extractor.webp',
+  },
+  'gas-reactor-globe': {
+    slug: 'gas-reactor-globe',
+    name: 'Gas Reactor Globe',
+    role: 'Reage gases em Acrid ENV: 2× Hetonite Gas + 1× Xiragen → Pyrrolite Gas (30/min)',
+    image: 'endfield/facilities/gas-reactor-globe.webp',
+  },
+  'solid-gas-transmuting-unit': {
+    slug: 'solid-gas-transmuting-unit',
+    name: 'Solid-Gas Transmuting Unit',
+    role: 'Solidifica Pyrrolite Gas → Pyrrolite sólido (1→1 em 2 s) para entrar na Fitting Unit',
+    image: 'endfield/facilities/solid-gas-transmuting-unit.webp',
+  },
+  sprinkler: {
+    slug: 'sprinkler',
+    name: 'Sprinkler',
+    role: 'Irriga automaticamente os canteiros de Si\'s Painting e Wuling Agri Site (ciclo 8 h)',
+    image: 'endfield/facilities/sprinkler.webp',
+  },
+}
+
+export type ChainStageTone = 'input' | 'process' | 'assemble' | 'use'
+
+export interface ProductionStep {
+  stage: string
+  tone: ChainStageTone
+  facility: AicFacilitySlug
+  item: AicItemSlug
+  recipe: string
+  whatItDoes: string
+  goesTo: string
+}
+
+export interface FactoryProductionChain {
+  id: string
+  label: string
+  finalItem: AicItemSlug
+  finalRate: string
+  finalUse: string
+  steps: ProductionStep[]
+}
+
 export interface FactoryResourceEntry {
   item: AicItemSlug
   amount: string
@@ -321,8 +508,14 @@ export interface FactorySiteGuide {
   quickTips: string[]
   essentialResources: FactoryResourceEntry[]
   producedOutputs: FactoryOutputEntry[]
+  /** Cadeias produtivas validadas in-game (da entrada até o produto final e onde ele é usado) */
+  productionChains: FactoryProductionChain[]
   blueprints: BlueprintCodePair[]
   blueprintNote: string
+  /** Caminho relativo em public/ da imagem de preview da blueprint (1440×860 WebP) */
+  previewImage: string
+  /** Legenda curta explicando o que aparece na imagem da blueprint */
+  previewCaption: string
   /** ID da planta visual CAD 12×8 correspondente em factoryBlueprints.ts (para v1.6) */
   cadBlueprintId: string
 }
@@ -428,6 +621,143 @@ export const FACTORY_WORLD_AREAS: FactoryWorldArea[] = [
             purpose: 'Constrói novas máquinas AIC, garrafas metálicas e equipamentos T2/T3 de progressão.',
           },
         ],
+        productionChains: [
+          {
+            id: 'hub-buck-a',
+            label: 'Buck Capsule [A] · 18/min',
+            finalItem: 'buck-capsule-a',
+            finalRate: '18 / min (3× Filling Unit)',
+            finalUse: 'Troca principal nos **3 Outposts de Valley IV** (420 Stock Bills/min por linha) + cura rápida em combate.',
+            steps: [
+              {
+                stage: 'ENTRA',
+                tone: 'input',
+                facility: 'planting-unit',
+                item: 'buckflower',
+                recipe: 'Loop Seed-Picking ↔ Planting (Buckflower + Sandleaf)',
+                whatItDoes: 'Cultiva **Buckflower** e **Sandleaf** em loop fechado infinito e tritura na **Shredding Unit** em pós base.',
+                goesTo: 'Segue pelas esteiras dos módulos `TL` e `TM` para a **Grinding Unit**.',
+              },
+              {
+                stage: 'PROCESSA',
+                tone: 'process',
+                facility: 'grinding-unit',
+                item: 'sandleaf',
+                recipe: '2× Buckflower Powder + 1× Sandleaf Powder (2 s → 30/min)',
+                whatItDoes: 'Mistura os dois pós para criar **Ground Buckflower Powder**; em paralelo no `BL`, **Ferrium → Dense Ferrium → Steel → Moulding Unit** molda **Steel Bottle** (`2× Steel → 30/min`).',
+                goesTo: 'Alimenta as **3 Filling Units** dos módulos `TL` (#1 e #2) e `TM` (#3).',
+              },
+              {
+                stage: 'MONTA',
+                tone: 'assemble',
+                facility: 'filling-unit',
+                item: 'buck-capsule-a',
+                recipe: '10× Steel Bottle + 10× Ground Buckflower (10 s → 6/min cada)',
+                whatItDoes: 'Envasa o pó concentrado nas garrafas de aço produzindo **Buck Capsule [A]** (3 máquinas = **18/min** cravados).',
+                goesTo: 'Sobe para o **Depot Bus Norte** / **Protocol Stash** do Hub.',
+              },
+              {
+                stage: 'USADO EM',
+                tone: 'use',
+                facility: 'pac',
+                item: 'valley-stock-bill',
+                recipe: 'Escoamento automático → 3 Outposts de Valley IV',
+                whatItDoes: 'Converte cada cápsula no maior retorno de **Valley Stock Bills** do mapa e abastece o inventário de cura do time.',
+                goesTo: 'Paga **Desenvolvimento Regional Nv. 12**, expansões do Hub e lojas de Valley IV.',
+              },
+            ],
+          },
+          {
+            id: 'hub-hc-battery',
+            label: 'HC Valley Battery · 18/min (1.100 W)',
+            finalItem: 'hc-valley-battery',
+            finalRate: '18 / min + ~25/min DOP → Wuling',
+            finalUse: 'Alimenta os **Thermal Banks (1.100 W)** do Vale, gera **Valley Stock Bills** com o excedente e exporta **Dense Originium Powder** para Wuling.',
+            steps: [
+              {
+                stage: 'ENTRA',
+                tone: 'input',
+                facility: 'shredding-unit',
+                item: 'originium-ore',
+                recipe: 'Originium Ore + Ferrium Ore (Depot Bus) → Pós base',
+                whatItDoes: 'Recebe **Originium Ore** (Rigs 5 W) e **Ferrium Ore** (Rigs Mk II 10 W) do Depot Bus e tritura em **Originium Powder** e **Ferrium Powder**.',
+                goesTo: 'Os pós seguem para as **Grinding Units** em `TM` e `BL`.',
+              },
+              {
+                stage: 'PROCESSA',
+                tone: 'process',
+                facility: 'grinding-unit',
+                item: 'dense-originium-powder',
+                recipe: '2× Originium Powder + 1× Sandleaf Powder (2 s → 30/min DOP)',
+                whatItDoes: 'Gera **Dense Originium Powder (DOP)**; ao lado em `BL`, **Dense Ferrium → Refining Unit (Steel) → Fitting Unit** corta **Steel Part** (`1× Steel → 30/min`).',
+                goesTo: 'Parte do **DOP** vai p/ `TR` e **~25/min** vai pelo **Metastorage** direto p/ **Wuling**!',
+              },
+              {
+                stage: 'MONTA',
+                tone: 'assemble',
+                facility: 'packaging-unit',
+                item: 'hc-valley-battery',
+                recipe: '10× Steel Part + 15× Dense Originium Powder (10 s → 6/min)',
+                whatItDoes: 'Empacota as peças de aço com o pó denso em **HC Valley Battery** (3 Packaging Units = **18/min**).',
+                goesTo: 'Passa por Splitter 50/50 em `TR`: metade abastece os **Thermal Banks**, metade sobe ao Depot.',
+              },
+              {
+                stage: 'USADO EM',
+                tone: 'use',
+                facility: 'thermal-bank',
+                item: 'hc-valley-battery',
+                recipe: '1× HC Valley Battery / 40 s = 1.100 W contínuos',
+                whatItDoes: 'Mantém toda a rede elétrica de Valley IV (Hub + 3 Sub-PACs + Rigs) acesa com sobra para vender o excedente.',
+                goesTo: 'Rede elétrica 100% estável no Vale + **Valley Stock Bills** extras.',
+              },
+            ],
+          },
+          {
+            id: 'hub-explosive',
+            label: 'Industrial Explosive · 6/min',
+            finalItem: 'industrial-explosives',
+            finalRate: '6 / min (Módulo BR)',
+            finalUse: 'Exploração (quebrar barreiras e abrir passagens secretas) e dano tático em combate.',
+            steps: [
+              {
+                stage: 'ENTRA',
+                tone: 'input',
+                facility: 'refining-unit',
+                item: 'amethyst-ore',
+                recipe: 'Amethyst Ore → Refining Unit → Amethyst Fiber',
+                whatItDoes: 'Funde **Amethyst Ore** (extraído por Rigs de 5 W) em **Amethyst Fiber** no bloco esquerdo (`BL`).',
+                goesTo: 'Vai direto para a **Fitting Unit** de peças roxas em `BR`.',
+              },
+              {
+                stage: 'PROCESSA',
+                tone: 'process',
+                facility: 'fitting-unit',
+                item: 'amethyst-ore',
+                recipe: '1× Amethyst Fiber → 1× Amethyst Part (2 s)',
+                whatItDoes: 'Usina **Amethyst Part** enquanto uma linha auxiliar de **Shredding Unit** prepara **Aketine Powder**.',
+                goesTo: 'Entra na **Packaging Unit** dedicada do módulo `BR (6)`.',
+              },
+              {
+                stage: 'MONTA',
+                tone: 'assemble',
+                facility: 'packaging-unit',
+                item: 'industrial-explosives',
+                recipe: '5× Amethyst Part + 1× Aketine Powder (10 s → 6/min)',
+                whatItDoes: 'Monta cargas de **Industrial Explosive** sem gastar Ferrium nem roubar espaço das linhas 18/18.',
+                goesTo: 'Segue para o **Protocol Stash / Depot** deixando espaço livre em `BR`.',
+              },
+              {
+                stage: 'USADO EM',
+                tone: 'use',
+                facility: 'protocol-stash',
+                item: 'industrial-explosives',
+                recipe: 'Estoque automático no Depot (Uso livre em exploração)',
+                whatItDoes: 'Mantém sempre explosivos cheios para detonar rochas, paredes trincadas e chefes no mapa.',
+                goesTo: 'Inventário de exploração do Endministrator em Valley IV e Wuling.',
+              },
+            ],
+          },
+        ],
         blueprints: [
           {
             slot: 'TL (1)',
@@ -473,6 +803,8 @@ export const FACTORY_WORLD_AREAS: FactoryWorldArea[] = [
           },
         ],
         blueprintNote: 'Cole os 6 módulos em volta do PAC do Hub (Vista Superior padrão). Nunca mais precisa demolir!',
+        previewImage: 'endfield/blueprints/valley-hub-18-18.webp',
+        previewCaption: 'Planta montada dos 6 módulos (TL..BR) ao redor do PAC no The Hub + Depot Bus Norte e Metastorage para Wuling.',
         cadBlueprintId: 'v4-hub',
       },
       {
@@ -522,6 +854,53 @@ export const FACTORY_WORLD_AREAS: FactoryWorldArea[] = [
             purpose: 'Paga expansões do Hub, níveis de Desenvolvimento Regional (Nv. 12) e compras de *Staple Goods* na loja.',
           },
         ],
+        productionChains: [
+          {
+            id: 'refugee-citrome',
+            label: 'Canned Citrome [C] · Side Base Passiva',
+            finalItem: 'canned-citrome',
+            finalRate: '4 / min (12/min somando os 3 Sub-PACs)',
+            finalUse: 'Troca diária no **Outpost de Valley Pass (Refugee Camp)** por **Valley Stock Bills** + cura portátil.',
+            steps: [
+              {
+                stage: 'ENTRA',
+                tone: 'input',
+                facility: 'seed-picking-unit',
+                item: 'citrome',
+                recipe: '2× Seed-Picking ↔ 4× Planting Unit (Loop fechado Citrome)',
+                whatItDoes: 'Multiplica sementes de **Citrome** em ciclo infinito sem gastar nada do Depot enquanto **Amethyst Ore** entra pelo Bus.',
+                goesTo: 'O excedente de Citrome vai para a **Shredding Unit**; o Amethyst vai para **Refining → Moulding**.',
+              },
+              {
+                stage: 'PROCESSA',
+                tone: 'process',
+                facility: 'moulding-unit',
+                item: 'amethyst-ore',
+                recipe: 'Shredding (Citrome Powder) + Moulding (2× Amethyst Fiber → Bottle)',
+                whatItDoes: 'Prepara ao mesmo tempo **Citrome Powder** (triturado) e **Amethyst Bottle** (frasco moldado a 30/min).',
+                goesTo: 'As duas esteiras convergem diretamente na **Filling Unit** do setor central.',
+              },
+              {
+                stage: 'MONTA',
+                tone: 'assemble',
+                facility: 'filling-unit',
+                item: 'canned-citrome',
+                recipe: '5× Amethyst Bottle + 5× Citrome Powder (10 s → 6/min cap)',
+                whatItDoes: 'Envasa o pó cítrico nas garrafas roxas criando **Canned Citrome [C]** de forma 100% passiva.',
+                goesTo: 'Descarrega direto nas entradas do **Sub-PAC** de Refugee Camp.',
+              },
+              {
+                stage: 'USADO EM',
+                tone: 'use',
+                facility: 'sub-pac',
+                item: 'valley-stock-bill',
+                recipe: 'Venda diária no Outpost de Valley Pass (Nv. 2+)',
+                whatItDoes: 'Escoa **Canned Citrome [C]** (e **Buck Capsule [A]** do Hub) para drenar 100% da cota de **Valley Stock Bills**.',
+                goesTo: 'Financia expansões do The Hub e upgrades regionais de Valley IV.',
+              },
+            ],
+          },
+        ],
         blueprints: [
           {
             slot: 'SUB #1',
@@ -532,6 +911,8 @@ export const FACTORY_WORLD_AREAS: FactoryWorldArea[] = [
           },
         ],
         blueprintNote: 'Mesmo código Side Base usado nos 3 Sub-PACs menores de Valley IV. Exige Outpost Nv. 2+.',
+        previewImage: 'endfield/blueprints/valley-subpac.webp',
+        previewCaption: 'Layout padronizado da Side Base de Valley IV: Loop de Citrome → Envasadora Canned Citrome [C] → Sub-PAC (Refugee Camp).',
         cadBlueprintId: 'v4-hub',
       },
       {
@@ -587,6 +968,53 @@ export const FACTORY_WORLD_AREAS: FactoryWorldArea[] = [
             purpose: 'Drena a loja do 2º Outpost (Science Park) para comprar materiais de upgrade e receitas.',
           },
         ],
+        productionChains: [
+          {
+            id: 'infra-ferrium-citrome',
+            label: 'Ferrium (Mk II) + Side Base Canned Citrome [C]',
+            finalItem: 'canned-citrome',
+            finalRate: '4/min Citrome [C] + Polo Ferrium → Hub',
+            finalUse: 'Abastece o **The Hub (Steel Bottles/Parts)** com Ferrium e drena o **2º Outpost (Science Park)**.',
+            steps: [
+              {
+                stage: 'ENTRA',
+                tone: 'input',
+                facility: 'planting-unit',
+                item: 'ferrium-ore',
+                recipe: 'Mining Rigs Mk II (10 W) em Ferrium + Loop de Citrome',
+                whatItDoes: 'Extrai **Ferrium Ore** em alta vazão (enviando direto ao Depot compartilhado) enquanto mantém o loop de **Citrome**.',
+                goesTo: 'O **Ferrium** abastece o **The Hub**; o **Citrome** segue para a **Shredding Unit** local.',
+              },
+              {
+                stage: 'PROCESSA',
+                tone: 'process',
+                facility: 'shredding-unit',
+                item: 'citrome',
+                recipe: 'Shredding (Citrome Powder) + Moulding (Amethyst Bottle)',
+                whatItDoes: 'Tritura o Citrome em pó e molda garrafas de **Amethyst** no bloco central do Side Base.',
+                goesTo: 'Alimenta as **Filling Units** locais sem depender de transporte manual.',
+              },
+              {
+                stage: 'MONTA',
+                tone: 'assemble',
+                facility: 'filling-unit',
+                item: 'canned-citrome',
+                recipe: '5× Amethyst Bottle + 5× Citrome Powder (10 s → 6/min cap)',
+                whatItDoes: 'Produz **Canned Citrome [C]** (4/min passivos neste Sub-PAC) somando com Refugee Camp.',
+                goesTo: 'Armazena direto no **Sub-PAC** de Infra-Station.',
+              },
+              {
+                stage: 'USADO EM',
+                tone: 'use',
+                facility: 'sub-pac',
+                item: 'valley-stock-bill',
+                recipe: '2º Outpost (Science Park) + Suprimento de Steel p/ Hub 18/18',
+                whatItDoes: 'Libera a loja do 2º Outpost e garante o **Ferrium** que faz o Hub fechar **18/18 Buck A + HC Battery**.',
+                goesTo: 'Moeda **Valley Stock Bills** + aço contínuo no The Hub.',
+              },
+            ],
+          },
+        ],
         blueprints: [
           {
             slot: 'SUB #2',
@@ -597,6 +1025,8 @@ export const FACTORY_WORLD_AREAS: FactoryWorldArea[] = [
           },
         ],
         blueprintNote: 'Reaproveita o mesmo blueprint Side Base. Lembre-se de ligar os Mining Rigs Mk II de Ferrium ao redor!',
+        previewImage: 'endfield/blueprints/valley-subpac.webp',
+        previewCaption: 'Layout padronizado da Side Base em Infra-Station (Science Park) integrado aos Mining Rigs Mk II (10 W) de Ferrium.',
         cadBlueprintId: 'v4-hub',
       },
       {
@@ -657,6 +1087,53 @@ export const FACTORY_WORLD_AREAS: FactoryWorldArea[] = [
             purpose: 'Garante cargas explosivas sempre cheias no Depot para exploração e combate.',
           },
         ],
+        productionChains: [
+          {
+            id: 'recon-outpost-max',
+            label: 'Side Base #3 + Desbloqueio do Teto 18/18',
+            finalItem: 'valley-stock-bill',
+            finalRate: 'Fecha 12/min Citrome [C] + Maior teto de Bills',
+            finalUse: 'Drena o maior **Outpost de Valley IV (Power Plateau)** e destrava a grade completa **18/18** no The Hub.',
+            steps: [
+              {
+                stage: 'ENTRA',
+                tone: 'input',
+                facility: 'seed-picking-unit',
+                item: 'citrome',
+                recipe: 'Loop de Citrome + Nós ricos de Originium & Ferrium (Platô)',
+                whatItDoes: 'Fecha os **120+/min de Ferrium** e **300+/min de Originium** do Vale (mantendo a exportação de **DOP** para Wuling).',
+                goesTo: 'Minérios vão ao Depot do Hub; Citrome e Amethyst abastecem a linha Side Base local.',
+              },
+              {
+                stage: 'PROCESSA',
+                tone: 'process',
+                facility: 'moulding-unit',
+                item: 'amethyst-ore',
+                recipe: 'Shredding (Citrome Powder) + Moulding (Amethyst Bottle)',
+                whatItDoes: 'Processa o 3º conjunto idêntico de pós cítricos e frascos de Ametista sem exigir manutenção.',
+                goesTo: 'Alimenta as **Filling Units** do módulo Side Base #3.',
+              },
+              {
+                stage: 'MONTA',
+                tone: 'assemble',
+                facility: 'filling-unit',
+                item: 'canned-citrome',
+                recipe: '5× Amethyst Bottle + 5× Citrome Powder (10 s → 4/min passivo)',
+                whatItDoes: 'Fecha **12/min totais de Canned Citrome [C]** somados entre os 3 Sub-PACs de Valley IV.',
+                goesTo: 'Entrega direto no **Sub-PAC** de Reconstruction HQ.',
+              },
+              {
+                stage: 'USADO EM',
+                tone: 'use',
+                facility: 'sub-pac',
+                item: 'valley-stock-bill',
+                recipe: 'Outpost Nv. 2+ (Power Plateau) · Maior teto de Stock Bills',
+                whatItDoes: 'Subir para Nv. 2+ libera o último slot do The Hub (fechando 18/18) e drena a maior cota diária de **Valley Stock Bills**.',
+                goesTo: 'Desenvolvimento Regional Nv. 12 + loja completa de Valley IV.',
+              },
+            ],
+          },
+        ],
         blueprints: [
           {
             slot: 'SUB #3',
@@ -667,6 +1144,8 @@ export const FACTORY_WORLD_AREAS: FactoryWorldArea[] = [
           },
         ],
         blueprintNote: 'Evolua Reconstruction HQ ao Nv. 2+ para destravar 100% da grade 18/18 do Hub.',
+        previewImage: 'endfield/blueprints/valley-subpac.webp',
+        previewCaption: 'Layout padronizado da Side Base em Reconstruction HQ (Power Plateau) — maior teto de Stock Bills de Valley IV.',
         cadBlueprintId: 'v4-hub',
       },
     ],
@@ -744,8 +1223,8 @@ export const FACTORY_WORLD_AREAS: FactoryWorldArea[] = [
           {
             item: 'sc-wuling-battery',
             rate: '14,75 / min',
-            useTag: 'Energia 1.600 W',
-            purpose: 'Mantém **100% da rede elétrica de Wuling** acesa nos Thermal Banks (**1.600 W** cada) com sobra para Stock Bills.',
+            useTag: 'Energia 3.200 W',
+            purpose: 'Mantém **100% da rede elétrica de Wuling** acesa nos Thermal Banks (**3.200 W** cada!) com sobra para Stock Bills.',
           },
           {
             item: 'pyrrolite-component',
@@ -764,6 +1243,143 @@ export const FACTORY_WORLD_AREAS: FactoryWorldArea[] = [
             rate: '360 / min → Test Area',
             useTag: '3 Dutos Externos',
             purpose: 'Enviado pelo `Purification Node` para a **Test Area** virar **Xircon Effluent** e poupar **600 W** no Core AIC.',
+          },
+        ],
+        productionChains: [
+          {
+            id: 'wl-sc-battery',
+            label: 'SC Wuling Battery · 14,75/min (3.200 W)',
+            finalItem: 'sc-wuling-battery',
+            finalRate: '14,75 / min (3× Packaging Unit)',
+            finalUse: 'Queima nos **Thermal Banks de Wuling (3.200 W cada!)** — o dobro da LC Battery (1.600 W) — mantendo toda a rede endgame sem apagão.',
+            steps: [
+              {
+                stage: 'ENTRA',
+                tone: 'input',
+                facility: 'fluid-pump',
+                item: 'cuprium-ore',
+                recipe: 'Cuprium Ore + Clean Water (9 Pumps) + ~25/m DOP (Metastorage)',
+                whatItDoes: 'No `WL 1`, a **Refining Unit** funde `1× Cuprium Ore + 1× Clean Water` (2 s → **30/min Cuprium + 30/min Sewage**) enquanto o **DOP** chega pronto de Valley IV.',
+                goesTo: 'O **Sewage** entra no ciclo de **Xircon** (e o excedente desce p/ Test Area); o **Cuprium** entra direto no PAC (`WL 3`).',
+              },
+              {
+                stage: 'PROCESSA',
+                tone: 'process',
+                facility: 'expanded-crucible',
+                item: 'xircon-effluent',
+                recipe: 'Liquid Xiranite + Sewage → Xircon Effluent; 2× Effluent + 1× Ferrium Powder → Xircon',
+                whatItDoes: 'Os **Expanded Crucibles** em `WL 2` (com **Multi-Clog Auto-Fix** ligado!) transformam **Liquid Xiranite** e **Sewage** em **Xircon Effluent** e depois em **Xircon** sólido.',
+                goesTo: 'O **Xircon** segue pelas esteiras internas de `WL 2` para as **Packaging Units** de bateria.',
+              },
+              {
+                stage: 'MONTA',
+                tone: 'assemble',
+                facility: 'packaging-unit',
+                item: 'sc-wuling-battery',
+                recipe: '5× Xircon + 20× Dense Originium Powder (10 s → 6/min cada)',
+                whatItDoes: 'Combina **Xircon** com o **Dense Originium Powder** importado de Valley IV, fechando **14,75/min SC Wuling Battery**.',
+                goesTo: 'Alimenta primeiro os **Thermal Banks** no `WL 4` (ao lado do PAC) e envia a sobra ao Depot.',
+              },
+              {
+                stage: 'USADO EM',
+                tone: 'use',
+                facility: 'thermal-bank',
+                item: 'sc-wuling-battery',
+                recipe: '1× SC Wuling Battery / 40 s = 3.200 W contínuos!',
+                whatItDoes: 'Garante energia de sobra para todas as 5 sub-bases de Wuling, Gas Extractors e Forges, além de vender excedente por **Wuling Stock Bills**.',
+                goesTo: 'Rede elétrica 100% blindada em Wuling + lucro extra em Outposts.',
+              },
+            ],
+          },
+          {
+            id: 'wl-cuprium-antiapagao',
+            label: 'Cuprium + Sewage (Regra Anti-Apagão)',
+            finalItem: 'sewage',
+            finalRate: '360/min Sewage → Test Area (-600 W)',
+            finalUse: 'Impede que o travamento de **Cuprium** ou **Sewage** paralise a cadeia de **Xircon** e derrube os **Thermal Banks** offline.',
+            steps: [
+              {
+                stage: 'ENTRA',
+                tone: 'input',
+                facility: 'refining-unit',
+                item: 'cuprium-ore',
+                recipe: '1× Cuprium Ore + 1× Clean Water (2 s → 30/m Cuprium + 30/m Sewage)',
+                whatItDoes: 'Refina os **420/min de Cuprium Ore** vindos dos Hydro Rigs de Qingbo e das 2 minas da neve.',
+                goesTo: 'Divide em duas saídas acopladas: **Cuprium sólido** vai p/ `WL 3`; **Sewage líquido** vai p/ `Purification Node`.',
+              },
+              {
+                stage: 'PROCESSA',
+                tone: 'process',
+                facility: 'pac',
+                item: 'cuprium-ore',
+                recipe: 'Regra WL 3: REMOVA Protocol Stash → ligue esteira DIRETO no PAC',
+                whatItDoes: 'Evita o bug do Depot cheio: se o Cuprium travar na esteira, o refino para e seca o **Sewage** que gera **Xircon** para as baterias!',
+                goesTo: 'O Cuprium entra no **PAC** com prioridade máxima; o excedente de **Sewage** vai aos 3 dutos sul.',
+              },
+              {
+                stage: 'MONTA',
+                tone: 'assemble',
+                facility: 'water-treatment-unit',
+                item: 'xircon-effluent',
+                recipe: 'Purification Node → 3 Dutos (360/min Sewage) → Test Area',
+                whatItDoes: 'Substitui **12 Water Treatment Units** internas no Core AIC, poupando **600 W** e devolvendo **12/min Xircon Effluent** purificado.',
+                goesTo: 'Devolve **Xircon Effluent** para a malha de **Marker Stone** e mantém os **Expanded Crucibles** limpos.',
+              },
+              {
+                stage: 'USADO EM',
+                tone: 'use',
+                facility: 'thermal-bank',
+                item: 'sc-wuling-battery',
+                recipe: 'Overflow Protector 2.0 + Multi-Clog Auto-Fix',
+                whatItDoes: 'Mesmo se o Depot lotar de Pyrrolite Parts, o ciclo de **SC Wuling Battery (3.200 W)** nunca mais para nem apaga sua conta offline.',
+                goesTo: 'Estabilidade 24/7 para toda a conta de Wuling até a v1.6+.',
+              },
+            ],
+          },
+          {
+            id: 'wl-gear-t4',
+            label: 'Pyrrolite Component · Gear Gold T4',
+            finalItem: 'pyrrolite-component',
+            finalRate: '3 ou 6 Comp./min (Chave no WL 4)',
+            finalUse: 'Forja **Equipamentos Gold Nv. 70 (T4)** e financia o método de **99% de desconto em Gear Gold** no Artificing!',
+            steps: [
+              {
+                stage: 'ENTRA',
+                tone: 'input',
+                facility: 'pac',
+                item: 'pyrrolite-parts',
+                recipe: 'Depot Wuling: Pyrrolite Part (Yinglung) + Heavy Xiranite (Marker Stone)',
+                whatItDoes: 'Puxa pelo Depot Bus do `WL 4` os dois insumos nobres fabricados nas sub-bases especializadas de Wuling.',
+                goesTo: 'Passa pelas **2 chaves seletoras** do `WL 4` (escolha **3/min** p/ mais lucro ou **6/min** p/ rush de Gear).',
+              },
+              {
+                stage: 'PROCESSA',
+                tone: 'process',
+                facility: 'forge-of-the-sky',
+                item: 'heavy-xiranite',
+                recipe: '2× Heavy Xiranite (vinda das 12 Forges de Marker Stone)',
+                whatItDoes: 'Fornece a estrutura metálica pesada necessária para suportar a fusão de peças Gold de nível 70.',
+                goesTo: 'Entra diretamente na **Gearing Unit** posicionada junto ao PAC no `WL 4`.',
+              },
+              {
+                stage: 'MONTA',
+                tone: 'assemble',
+                facility: 'gearing-unit',
+                item: 'pyrrolite-component',
+                recipe: '1× Pyrrolite Part + 2× Heavy Xiranite (10 s → 6/min cap)',
+                whatItDoes: 'Forja **Pyrrolite Component** (e **Hetonite Component** quando alternado) com altíssimo rendimento por minuto.',
+                goesTo: 'Descarrega direto no **PAC / Depot** pronto para a bancada de equipamentos.',
+              },
+              {
+                stage: 'USADO EM',
+                tone: 'use',
+                facility: 'gearing-unit',
+                item: 'pyrrolite-component',
+                recipe: 'Sets Endgame Gold Nv. 70 (T4) + Artificing (99% Desconto)',
+                whatItDoes: 'Equipa todos os seus Operadores 6★ com peças Gold T4 e maximiza atributos secundários no Artificing sem faltar material.',
+                goesTo: 'Build endgame completa de todos os times de Arknights: Endfield.',
+              },
+            ],
           },
         ],
         blueprints: [
@@ -818,6 +1434,8 @@ export const FACTORY_WORLD_AREAS: FactoryWorldArea[] = [
           },
         ],
         blueprintNote: 'Escolha sempre a Opção A (WL 1–4 + Alt 1 & Alt 2) para manter Jingyu Valley 100% livre para a v1.6.',
+        previewImage: 'endfield/blueprints/wuling-core-gas.webp',
+        previewCaption: 'Planta da Mega Base v1.6 (Opção A): Rio à direita com 9+3 Fluid Pumps, Inergen no topo, Cuprium direto no PAC e Alt 1 & 2 liberando Jingyu Valley.',
         cadBlueprintId: 'wl-city-core',
       },
       {
@@ -883,6 +1501,98 @@ export const FACTORY_WORLD_AREAS: FactoryWorldArea[] = [
             purpose: 'Soma com Yinglung Pass para fechar **18 Pyrrolite Parts/min** (até **147.690 Stock Bills/h**).',
           },
         ],
+        productionChains: [
+          {
+            id: 'ms-12-forges',
+            label: '12 Forges (Stable ENV) → 24/min Heavy Xiranite',
+            finalItem: 'heavy-xiranite',
+            finalRate: '360/min Xiranite → 24/min Heavy Xiranite',
+            finalUse: 'Alimenta **Gearing Units** de Gear Gold T4 (Wuling Core), **SC Batteries** e estruturas avançadas de Wuling.',
+            steps: [
+              {
+                stage: 'ENTRA',
+                tone: 'input',
+                facility: 'gas-extractor',
+                item: 'inergen-gas',
+                recipe: '2× Gas Extractors (Inergen · Stable ENV) + 6 Fluid Pumps (Lago Dir.)',
+                whatItDoes: 'Cria a atmosfera **Stable ENV** sobre as Forges e bombeia água em **Double Inlet → Double Outlet** sem perder vazão.',
+                goesTo: 'Alimenta as **12 Forges of the Sky** da metade inferior fixa (`MS Sub AIC`).',
+              },
+              {
+                stage: 'PROCESSA',
+                tone: 'process',
+                facility: 'forge-of-the-sky',
+                item: 'xiranite',
+                recipe: '1× Carbon + 1× Clean Water [Stable ENV] (2 s → 30/min por Forge)',
+                whatItDoes: 'Com **Inergen**, pula 3 etapas antigas de Stabilized Carbon e funde **Carbon + Água** direto em **360/min Xiranite**!',
+                goesTo: 'Parte sobe ao Depot para **Liquid Xiranite / SC Batteries**; o restante entra na 2ª fileira de Forges.',
+              },
+              {
+                stage: 'MONTA',
+                tone: 'assemble',
+                facility: 'forge-of-the-sky',
+                item: 'heavy-xiranite',
+                recipe: '10× Xiranite + 5× Xircon Effluent (10 s → 6/min cada · 24/min total)',
+                whatItDoes: 'Combina **Xiranite** com o **Xircon Effluent** (incluindo os **12/min reciclados** da Test Area!) gerando **24/min Heavy Xiranite**.',
+                goesTo: 'Sai pela esteira de retorno para o **Sub-PAC** de Marker Stone.',
+              },
+              {
+                stage: 'USADO EM',
+                tone: 'use',
+                facility: 'gearing-unit',
+                item: 'pyrrolite-component',
+                recipe: 'Core AIC (WL 4) → 2× Heavy Xiranite + 1× Pyrrolite Part',
+                whatItDoes: 'Abastece continuamente as **Gearing Units** do Core AIC para forjar **Gear Gold Nv. 70 (T4)** e dissolver Heavy Blight.',
+                goesTo: 'Equipamentos T4 definitivos + manutenção das baterias de Wuling.',
+              },
+            ],
+          },
+          {
+            id: 'ms-top-pyrrolite',
+            label: '1.5 MS Top · +6/min Pyrrolite Part (Full Profit)',
+            finalItem: 'pyrrolite-parts',
+            finalRate: '+6 / min (Soma 18/min com Yinglung Pass)',
+            finalUse: 'Completa o modo **Full Profit** atingindo **147.690 Wuling Stock Bills/h** ou permite trocar por `Extra Heto` / `Extra Cup.P`.',
+            steps: [
+              {
+                stage: 'ENTRA',
+                tone: 'input',
+                facility: 'fluid-pump',
+                item: 'inergen-gas',
+                recipe: '2 Fluid Pumps (Lago Ácido) + Inergen + Hetonite/Xiragen',
+                whatItDoes: 'Prepara a reação gasosa em ambiente ácido na **Metade Superior modular** sem tocar nas 12 Forges de baixo.',
+                goesTo: 'Entra direto nos **Gas Reactor Globes** do módulo `1.5 MS Top`.',
+              },
+              {
+                stage: 'PROCESSA',
+                tone: 'process',
+                facility: 'gas-reactor-globe',
+                item: 'pyrrolite-parts',
+                recipe: 'Gas Reactor Globe → Pyrrolite Gas → Solid-Gas Transmuting (1→1)',
+                whatItDoes: 'Sintetiza **Pyrrolite Gas** em `Acrid ENV` e solidifica na **Solid-Gas Transmuting Unit** (`2 s → 30/min Pyrrolite`).',
+                goesTo: 'O **Pyrrolite sólido** sai direto para as **Fitting Units** da metade superior.',
+              },
+              {
+                stage: 'MONTA',
+                tone: 'assemble',
+                facility: 'fitting-unit',
+                item: 'pyrrolite-parts',
+                recipe: '5× Pyrrolite (10 s → +6/min Pyrrolite Part)',
+                whatItDoes: 'Usina **+6/min Pyrrolite Parts** adicionais (ou pode ser trocado por `Extra Heto` 500 un. / `Extra Cup.P` 2.000 un.).',
+                goesTo: 'Descarrega no **Depot Bus** de Marker Stone compartilhado com toda Wuling.',
+              },
+              {
+                stage: 'USADO EM',
+                tone: 'use',
+                facility: 'sub-pac',
+                item: 'wuling-stock-bill',
+                recipe: 'Soma com Yinglung Pass → 18/min (até 147.690 Stock Bills/h)',
+                whatItDoes: 'Eleva sua conta ao teto absoluto de faturamento da v1.5/v1.6 enquanto mantém folga para forjar **Pyrrolite Components**.',
+                goesTo: 'Outpost **Cloudseeder Nv. 4** + **Gearing Units** de Wuling City.',
+              },
+            ],
+          },
+        ],
         blueprints: [
           {
             slot: 'MS BOT (FIXO)',
@@ -914,6 +1624,8 @@ export const FACTORY_WORLD_AREAS: FactoryWorldArea[] = [
           },
         ],
         blueprintNote: 'Mantenha o MS Sub AIC embaixo sempre fixo; troque só o topo se precisar de Hetonite/Cuprium Parts.',
+        previewImage: 'endfield/blueprints/wuling-marker-stone.webp',
+        previewCaption: 'Marker Stone em 2 metades: 12 Forges of the Sky fixas embaixo (24/min Heavy Xiranite) + 1.5 MS Top modular em cima (+6 Pyrrolite/min) e Lago de Ácido à direita.',
         cadBlueprintId: 'wl-yinglung',
       },
       {
@@ -968,6 +1680,53 @@ export const FACTORY_WORLD_AREAS: FactoryWorldArea[] = [
             purpose: 'Esvazia 100% dos Outposts Nv. 4 de Wuling e sobra folga para Artificing T4 e evoluções de fazenda.',
           },
         ],
+        productionChains: [
+          {
+            id: 'yp-pyrrolite-parts',
+            label: 'Xiragen (150/min) → 15–18/min Pyrrolite Parts',
+            finalItem: 'pyrrolite-parts',
+            finalRate: '15/min (Lazy) ou 18/min (Full Profit)',
+            finalUse: 'Item nº 1 de lucro do jogo: drena o **Cloudseeder Outpost Nv. 4 (103k–147k Stock Bills/h)** e forja **Gear Gold T4**.',
+            steps: [
+              {
+                stage: 'ENTRA',
+                tone: 'input',
+                facility: 'gas-extractor',
+                item: 'xiragen-gas',
+                recipe: '100/m Xiragen (Exclusion Zone) + 50/m (Fonte v1.5) + Inergen + Ácido',
+                whatItDoes: 'Combina 3 extratores em 1 duto único de **100/min** à esquerda + **50/min** vindo de baixo (3 hops de 300 m) e **Ácido** para criar `Acrid ENV`.',
+                goesTo: 'Os gases pressurizados entram nos **Gas Reactor Globes** de `1.5 YP Top` e `Bottom`.',
+              },
+              {
+                stage: 'PROCESSA',
+                tone: 'process',
+                facility: 'gas-reactor-globe',
+                item: 'inergen-gas',
+                recipe: '2× Hetonite Gas + 1× Xiragen [Acrid ENV] (2 s → 30/m Pyrrolite Gas)',
+                whatItDoes: 'Os **Gas Reactor Globes** sintetizam **Pyrrolite Gas**; logo ao lado, cada **Solid-Gas Transmuting Unit** solidifica `1→1` em **Pyrrolite** sólido (2 s).',
+                goesTo: 'O **Pyrrolite** sai (lembre de setar a porta superior direita do Sub-PAC em Pyrrolite!) para as **Fitting Units**.',
+              },
+              {
+                stage: 'MONTA',
+                tone: 'assemble',
+                facility: 'fitting-unit',
+                item: 'pyrrolite-parts',
+                recipe: '5× Pyrrolite (10 s → 6/min por unidade · 15–18/min totais)',
+                whatItDoes: 'Usina **Pyrrolite Parts** em ritmo constante (**15/min** no modo Lazy ou **18/min** somando com `1.5 MS Top`).',
+                goesTo: 'Sobe direto para o **Depot Bus** de Yinglung Pass (Limite 6 · ~2M Bills).',
+              },
+              {
+                stage: 'USADO EM',
+                tone: 'use',
+                facility: 'sub-pac',
+                item: 'wuling-stock-bill',
+                recipe: 'Cloudseeder Outpost Nv. 4 (102.960+ bills/h) + Core Gearing Unit',
+                whatItDoes: 'Esvazia 100% do teto de **Wuling Stock Bills** e fornece a peça-base para **Pyrrolite Components** (Gear T4) em Wuling City.',
+                goesTo: 'Financia **Artificing T4**, upgrades da Pousada Yuanyuan e todas as lojas de Wuling.',
+              },
+            ],
+          },
+        ],
         blueprints: [
           {
             slot: 'FULL PROFIT 1',
@@ -999,6 +1758,8 @@ export const FACTORY_WORLD_AREAS: FactoryWorldArea[] = [
           },
         ],
         blueprintNote: 'Use Full Profit (2 BPs aqui + 1.5 MS Top) para lucro máximo, ou Lazy (só 2 BPs aqui) para praticidade.',
+        previewImage: 'endfield/blueprints/wuling-yinglung-pass.webp',
+        previewCaption: 'Hub de Gás de Yinglung Pass: 100/min Xiragen da Exclusion Zone à esquerda + nova fonte 50/min embaixo fechando 15–18 Pyrrolite Parts/min.',
         cadBlueprintId: 'wl-yinglung',
       },
       {
@@ -1043,6 +1804,53 @@ export const FACTORY_WORLD_AREAS: FactoryWorldArea[] = [
             purpose: 'Impede que o excesso de Sewage trave as Refining Units de Cuprium e derrube os Thermal Banks offline.',
           },
         ],
+        productionChains: [
+          {
+            id: 'testarea-sewage-recycle',
+            label: '360/min Sewage → 12/min Xircon Effluent (-600 W)',
+            finalItem: 'xircon-effluent',
+            finalRate: '12/min Xircon Effluent + Economia de 600 W',
+            finalUse: 'Blindagem anti-apagão do **Wuling Core** + economia permanente de **~10 Xiranite/min** nas Forges de Marker Stone.',
+            steps: [
+              {
+                stage: 'ENTRA',
+                tone: 'input',
+                facility: 'refining-unit',
+                item: 'sewage',
+                recipe: 'Subproduto do Cuprium (360/min Sewage · 3 Dutos de 300 m)',
+                whatItDoes: 'Coleta todo o **Sewage** gerado pelas Refining Units de Cuprium em `WL 1 / WL 3` através do **Purification Node** sul.',
+                goesTo: 'Viaja por **3 dutos externos de 300 m** até o Water Treatment Sector da Test Area.',
+              },
+              {
+                stage: 'PROCESSA',
+                tone: 'process',
+                facility: 'water-treatment-unit',
+                item: 'clean-water',
+                recipe: 'Tratamento externo (Substitui 12× Water Treatment no Core = -600 W)',
+                whatItDoes: 'Purifica o esgoto fora da grade elétrica do Core AIC, eliminando 12 máquinas barulhentas e liberando **600 W** + espaço interno.',
+                goesTo: 'Separa água limpa e concentra o efluente recuperado no setor externo.',
+              },
+              {
+                stage: 'MONTA',
+                tone: 'assemble',
+                facility: 'expanded-crucible',
+                item: 'xircon-effluent',
+                recipe: 'Recuperação contínua → 12/min Xircon Effluent purificado',
+                whatItDoes: 'Converte o rejeito que antes travaria a fábrica em **12/min Xircon Effluent** utilizável sem gastar Xiranite virgem.',
+                goesTo: 'Retorna pelo circuito de volta para **Marker Stone** e para os **Expanded Crucibles** do Core AIC.',
+              },
+              {
+                stage: 'USADO EM',
+                tone: 'use',
+                facility: 'thermal-bank',
+                item: 'sc-wuling-battery',
+                recipe: 'Poupa ~10 Xiranite/min + 600 W + Zero Apagão de SC Battery',
+                whatItDoes: 'Garante que as linhas de Cuprium nunca parem de escoar Sewage, mantendo **14,75/min SC Wuling Battery (3.200 W)** 100% blindadas.',
+                goesTo: 'Estabilidade perpétua das Forges de Marker Stone e Thermal Banks de Wuling.',
+              },
+            ],
+          },
+        ],
         blueprints: [
           {
             slot: 'PURIF NODE',
@@ -1053,6 +1861,8 @@ export const FACTORY_WORLD_AREAS: FactoryWorldArea[] = [
           },
         ],
         blueprintNote: 'Cole o Purification Node na borda sul do Core AIC e puxe os 3 dutos de 300 m até a Test Area.',
+        previewImage: 'endfield/blueprints/wuling-core-gas.webp',
+        previewCaption: 'Conexão do Purification Node na borda sul de Wuling City enviando 3 dutos de Sewage (360/min) para a Test Area (poupa 600 W e devolve 12/min Xircon Effluent).',
         cadBlueprintId: 'wl-city-core',
       },
       {
@@ -1107,6 +1917,53 @@ export const FACTORY_WORLD_AREAS: FactoryWorldArea[] = [
             purpose: 'Fabrica **Bottled Duskberry Juice**, **Bottled Milk** e ingredientes `[A]` que sobem rapidamente seu **Inn Rating**.',
           },
         ],
+        productionChains: [
+          {
+            id: 'jingyu-inn-items',
+            label: '1.6 Inn Items · Ração do Rancho + Bebidas da Pousada',
+            finalItem: 'inn-beverages',
+            finalRate: 'Produção 24/7 (0 Cuprium · 0 Risco de Apagão)',
+            finalUse: 'Alimenta os animais do **Rancho (Double-Yummy Feed)** e as **44 receitas / 11 bebidas** da **Pousada Yuanyuan (Inn Rating Nv. 4)**.',
+            steps: [
+              {
+                stage: 'ENTRA',
+                tone: 'input',
+                facility: 'fluid-pump',
+                item: 'refined-crops',
+                recipe: 'Colheitas de Si\'s Painting (Depot) + Água + Garrafas + Sandleaf',
+                whatItDoes: 'Recebe automaticamente as colheitas enviadas pelo **Remote Crop Storage** das fazendas + água limpa do canal inferior de Jingyu.',
+                goesTo: 'Separa os ingredientes entre a linha de **Ração** e a linha de **Bebidas Engarrafadas**.',
+              },
+              {
+                stage: 'PROCESSA',
+                tone: 'process',
+                facility: 'packaging-unit',
+                item: 'double-yummy-feed',
+                recipe: 'Packaging Unit (Colheitas + Grãos → Double-Yummy Feed)',
+                whatItDoes: 'Empacota ração premium **Double-Yummy Feed** continuamente sem usar nenhuma unidade de Cuprium ou gás de Wuling.',
+                goesTo: 'Abastece o **Rancho de Yuanyuan Manor**, que por sua vez devolve leite fresco para a linha de bebidas!',
+              },
+              {
+                stage: 'MONTA',
+                tone: 'assemble',
+                facility: 'filling-unit',
+                item: 'inn-beverages',
+                recipe: 'Filling Unit (Frutas + Leite + Garrafas → Duskberry Juice & Milk)',
+                whatItDoes: 'Envasa **Bottled Duskberry Juice**, **Bottled Milk** e preparos `[A]` 24 horas por dia no blueprint `1.6 Inn Items`.',
+                goesTo: 'Armazena direto no **Sub-PAC** de Jingyu Valley / Depot compartilhado.',
+              },
+              {
+                stage: 'USADO EM',
+                tone: 'use',
+                facility: 'sub-pac',
+                item: 'inn-beverages',
+                recipe: '3–4 Sessões Diárias da Pousada (a cada 6 h) · Inn Rating Nv. 4',
+                whatItDoes: 'Mantém pratos e bebidas de alto valor sempre prontos na **Pousada Yuanyuan**, acelerando reputação e recompensas semanais da v1.6.',
+                goesTo: 'Progressão completa de **Yuanyuan Manor** + buffs de comida para combate.',
+              },
+            ],
+          },
+        ],
         blueprints: [
           {
             slot: '1.6 INN ITEMS',
@@ -1124,6 +1981,8 @@ export const FACTORY_WORLD_AREAS: FactoryWorldArea[] = [
           },
         ],
         blueprintNote: 'Um único blueprint resolve todo o processamento industrial da Pousada Yuanyuan na v1.6!',
+        previewImage: 'endfield/blueprints/wuling-yuanyuan-farm.webp',
+        previewCaption: 'Bloco inferior direito da planta: Jingyu Valley (livre pela Opção A) rodando 1.6 Inn Items (Ração + Bebidas 24/7) integrado à fazenda de Si\'s Painting.',
         cadBlueprintId: 'sp-yuanyuan',
       },
       {
@@ -1179,6 +2038,53 @@ export const FACTORY_WORLD_AREAS: FactoryWorldArea[] = [
             purpose: 'Maximiza a renda e recompensas semanais de **Yuanyuan Manor** e pratos de buff de combate.',
           },
         ],
+        productionChains: [
+          {
+            id: 'sispainting-8h-cycle',
+            label: 'Ciclo 8 h · 9 Alternados + 18 Comuns + 2º Auto-Farmer',
+            finalItem: 'refined-crops',
+            finalRate: '~1.200 culturas / 8 h (24 Slots sem entupir)',
+            finalUse: 'Abastece **Jingyu Valley** (`1.6 Inn Items`), o **Rancho** e todas as **44 receitas** da **Pousada Yuanyuan**.',
+            steps: [
+              {
+                stage: 'ENTRA',
+                tone: 'input',
+                facility: 'gas-extractor',
+                item: 'xiragen-gas',
+                recipe: '40/min Xiragen (2 Nós Norte) + 2 Fluid Pumps (Rio Leste)',
+                whatItDoes: 'Alimenta **3 Gas Dispersing Units** na faixa superior (mutação de culturas `[A]`) e **14 Sprinklers** via Double Conduit Outlet.',
+                goesTo: 'Irriga e gaseifica os 27 canteiros de Si\'s Painting + o **2º Auto-Farmer** no Agri Site.',
+              },
+              {
+                stage: 'PROCESSA',
+                tone: 'process',
+                facility: 'sprinkler',
+                item: 'refined-crops',
+                recipe: '9 Alternados (C-R-S / R-S-C / S-C-R · 0 Green Touch!) + 18 Comuns (3×6)',
+                whatItDoes: 'Cultiva **Cabbage/Relishroom/Sourberry [A]** alternados (evitando travar os 24 slots!), 6 culturas comuns e **3 grãos** no 2º Auto-Farmer.',
+                goesTo: 'O Auto-Farmer Nv. 4 replanta sozinho (**Auto-Germination**) e acumula colheita por ~8 horas.',
+              },
+              {
+                stage: 'MONTA',
+                tone: 'assemble',
+                facility: 'protocol-stash',
+                item: 'double-yummy-feed',
+                recipe: 'Remote Crop Storage (a cada ~8 h) → Jingyu Valley (1.6 Inn Items)',
+                whatItDoes: 'Com 1 clique no mapa você esvazia os **2 Auto-Farmers** direto no Depot, onde **Jingyu Valley** processa ração e bebidas automaticamente.',
+                goesTo: 'Entra nas **Packaging Units (Feed)** e **Filling Units (Drinks)** de Jingyu Valley.',
+              },
+              {
+                stage: 'USADO EM',
+                tone: 'use',
+                facility: 'filling-unit',
+                item: 'inn-beverages',
+                recipe: '44 Receitas + 11 Bebidas · Pousada Yuanyuan (Inn Rating Nv. 4)',
+                whatItDoes: 'Cobre 100% dos ingredientes raros e comuns exigidos pelos hóspedes da Pousada, pelo Rancho e por pratos de buff de combate.',
+                goesTo: 'Recompensas semanais máximas da v1.6 + estoque eterno de comida de combate.',
+              },
+            ],
+          },
+        ],
         blueprints: [
           {
             slot: 'PAR JINGYU',
@@ -1188,7 +2094,9 @@ export const FACTORY_WORLD_AREAS: FactoryWorldArea[] = [
             naEu: 'EFO01U4Aiu355eO3171a8',
           },
         ],
-        blueprintNote: 'A fazenda de Si\'s Painting é montada à mão seguindo a planta visual CAD 12×8 abaixo (não aceita importação F1).',
+        blueprintNote: 'A fazenda de Si\'s Painting é montada à mão seguindo a planta visual acima (não aceita importação F1).',
+        previewImage: 'endfield/blueprints/wuling-yuanyuan-farm.webp',
+        previewCaption: 'Fazenda balanceada de 24 slots (ciclo 8 h): Faixa Xiragen com 9 canteiros alternados (C-R-S / R-S-C / S-C-R, zero Green Touch) + 18 canteiros de Sprinkler + 2º Auto-Farmer.',
         cadBlueprintId: 'sp-yuanyuan',
       },
     ],
