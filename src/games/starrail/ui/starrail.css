@@ -1,27 +1,31 @@
 /* ==========================================================================
-   Honkai: Star Rail — "Expresso Astral · Terminal de Embarque"
-   Inspirado em hsr.hoyoverse.com: palco espacial em largura total, nome
-   cinético gigante ao fundo, trilho dourado diagonal, bilhete de embarque,
-   seletor inclinado com clarão de Salto Hiperespacial, cartões horizontais
-   chanfrados, matriz de Caminhos, Light Cone 3D holográfico e matriz hexagonal
-   de Eidolons.
+   Honkai: Star Rail — "Expresso Astral · Bilhete Especial & Banco de Dados"
+   Direção fiel a hsr.hoyoverse.com e à UI do jogo: obsidiana estelar, ouro
+   champanhe Art Déco, marfim luminoso (botões Warp/Confirmar) e carmesim do
+   Bilhete Especial do Expresso Astral — sem estética ciano genérica.
    ========================================================================== */
 
 .hsr {
-  --hsr-bg: #060913;
-  --hsr-panel: #0d1324;
-  --hsr-panel-2: #141d36;
-  --hsr-line: rgb(118 152 224 / 0.22);
-  --hsr-line-2: rgb(244 202 100 / 0.42);
-  --hsr-ink: #edf2ff;
-  --hsr-ink-2: #aeb9d4;
-  --hsr-ink-3: #7e8bae;
-  --hsr-gold: #f4ca64;
-  --hsr-cyan: #38dcff;
-  --hsr-r5: #f4ca64;
-  --hsr-r4: #b584ff;
+  --hsr-bg: #0b0c12;
+  --hsr-panel: #141620;
+  --hsr-panel-2: #1c1f2d;
+  --hsr-line: rgb(229 197 125 / 0.2);
+  --hsr-line-2: rgb(229 197 125 / 0.48);
+  --hsr-line-soft: rgb(255 255 255 / 0.08);
+  --hsr-ink: #f4f1e8;
+  --hsr-ink-2: #bfb9ab;
+  --hsr-ink-3: #8c877c;
+  --hsr-gold: #e5c57d;
+  --hsr-gold-bright: #f5dfb0;
+  --hsr-gold-deep: #a98640;
+  --hsr-ivory: #f4efe2;
+  --hsr-crimson: #9e2f2b;
+  --hsr-crimson-deep: #6b1c1a;
+  --hsr-silver: #d6dbe6;
+  --hsr-r5: #e5c57d;
+  --hsr-r4: #b594ee;
   --hsr-sans: 'Archivo', system-ui, sans-serif;
-  --hsr-display: 'Barlow Condensed', 'Archivo', system-ui, sans-serif;
+  --hsr-serif: 'Bodoni Moda', Georgia, serif;
   --hsr-mono: ui-monospace, 'SFMono-Regular', Menlo, Consolas, monospace;
   --hsr-w: 1180px;
 
@@ -35,12 +39,11 @@
 }
 
 body[data-game='star-rail'] {
-  background-color: #060913;
+  background-color: #0b0c12;
   background-image:
-    radial-gradient(920px 540px at 88% -8%, rgb(56 220 255 / 0.14), transparent 65%),
-    radial-gradient(840px 520px at -10% 35%, rgb(143 130 255 / 0.15), transparent 64%),
-    radial-gradient(circle, rgb(255 255 255 / 0.22) 1px, transparent 1.3px);
-  background-size: auto, auto, 96px 96px;
+    radial-gradient(960px 560px at 86% -6%, rgb(229 197 125 / 0.1), transparent 64%),
+    radial-gradient(840px 520px at -8% 28%, rgb(158 47 43 / 0.09), transparent 62%),
+    radial-gradient(640px 440px at 54% 100%, rgb(125 110 185 / 0.08), transparent 65%);
   color-scheme: dark;
 }
 
@@ -51,11 +54,11 @@ body[data-game='star-rail']::after {
 
 .hsr ::selection {
   background: var(--hsr-gold);
-  color: #060913;
+  color: #0e0e14;
 }
 
 :where(.hsr) a {
-  color: var(--hsr-cyan);
+  color: var(--hsr-gold-bright);
 }
 
 .hsr :focus-visible {
@@ -64,19 +67,19 @@ body[data-game='star-rail']::after {
 }
 
 .hsr-path-ico {
-  filter: brightness(1.15);
+  filter: brightness(1.12);
 }
 
-/* ---------- barra superior de telemetria do Expresso Astral */
+/* ---------- barra superior do Expresso Astral (estilo Guia Interastral / Telefone do Desbravador) */
 .hsr-top {
   position: sticky;
   top: 0;
   z-index: 40;
-  background: rgb(7 11 22 / 0.96);
-  backdrop-filter: blur(16px);
-  -webkit-backdrop-filter: blur(16px);
-  border-bottom: 1px solid rgb(56 220 255 / 0.28);
-  box-shadow: 0 12px 30px -14px rgb(0 0 0 / 0.92);
+  background: rgb(12 13 19 / 0.94);
+  backdrop-filter: blur(18px);
+  -webkit-backdrop-filter: blur(18px);
+  border-bottom: 1px solid rgb(229 197 125 / 0.24);
+  box-shadow: 0 14px 34px -18px rgb(0 0 0 / 0.92);
 }
 
 .hsr-top-in {
@@ -92,8 +95,8 @@ body[data-game='star-rail']::after {
 .hsr-brand {
   display: inline-flex;
   align-items: center;
-  gap: 10px;
-  color: #fff;
+  gap: 11px;
+  color: var(--hsr-ivory);
   text-decoration: none;
   flex: none;
 }
@@ -104,27 +107,26 @@ body[data-game='star-rail']::after {
   height: 34px;
   object-fit: contain;
   flex: none;
-  filter: drop-shadow(0 0 10px rgb(244 202 100 / 0.55));
+  filter: drop-shadow(0 0 10px rgb(229 197 125 / 0.45));
 }
 
 .hsr-brand-text {
   display: flex;
   flex-direction: column;
-  line-height: 1.08;
+  line-height: 1.1;
 }
 
 .hsr-brand-text b {
-  font: 800 17px/1.1 var(--hsr-sans);
-  letter-spacing: 0.04em;
-  text-transform: uppercase;
-  color: #f6f9ff;
+  font: 700 17px/1.1 var(--hsr-serif);
+  letter-spacing: 0.02em;
+  color: var(--hsr-ivory);
 }
 
 .hsr-brand-text small {
-  font: 600 10px/1.2 var(--hsr-mono);
-  letter-spacing: 0.14em;
+  font: 600 9.5px/1.25 var(--hsr-sans);
+  letter-spacing: 0.16em;
   text-transform: uppercase;
-  color: var(--hsr-cyan);
+  color: var(--hsr-gold);
 }
 
 .hsr-nav {
@@ -134,41 +136,42 @@ body[data-game='star-rail']::after {
 }
 
 .hsr-nav a {
+  position: relative;
   display: inline-flex;
   align-items: center;
-  gap: 6px;
-  padding: 7px 14px;
-  color: #bcc7e2;
-  font-size: 12.5px;
-  font-weight: 700;
-  letter-spacing: 0.04em;
-  text-transform: uppercase;
+  gap: 7px;
+  padding: 7px 15px;
+  color: #ccc6b9;
+  font-size: 13px;
+  font-weight: 600;
+  letter-spacing: 0.02em;
   text-decoration: none;
-  clip-path: polygon(9px 0, 100% 0, calc(100% - 9px) 100%, 0 100%);
+  clip-path: polygon(0 0, calc(100% - 8px) 0, 100% 8px, 100% 100%, 8px 100%, 0 calc(100% - 8px));
   transition: background-color 0.2s ease, color 0.2s ease, box-shadow 0.2s ease;
 }
 
-.hsr-nav a em {
-  font: 700 10.5px/1 var(--hsr-mono);
-  font-style: normal;
-  color: var(--hsr-cyan);
-  opacity: 0.8;
-}
-
 .hsr-nav a:hover {
-  background: rgb(56 220 255 / 0.14);
-  color: #fff;
+  background: rgb(229 197 125 / 0.11);
+  color: var(--hsr-ivory);
 }
 
+/* Aba ativa no estilo oficial in-game HSR: placa marfim luminosa com losango dourado */
 .hsr-nav a[aria-current='page'] {
-  background: linear-gradient(110deg, #f4ca64, #ffd982);
-  color: #090d1a;
-  box-shadow: 0 4px 18px -6px rgb(244 202 100 / 0.72);
+  background: linear-gradient(180deg, #f7f3e8 0%, #e7dec8 100%);
+  color: #141218;
+  font-weight: 700;
+  box-shadow:
+    inset 0 0 0 1.5px rgb(184 146 70 / 0.45),
+    0 6px 20px -10px rgb(229 197 125 / 0.65);
 }
 
-.hsr-nav a[aria-current='page'] em {
-  color: #090d1a;
-  opacity: 1;
+.hsr-nav a[aria-current='page']::before {
+  content: '';
+  width: 6px;
+  height: 6px;
+  transform: rotate(45deg);
+  background: var(--hsr-crimson);
+  box-shadow: 0 0 0 1.5px rgb(229 197 125 / 0.75);
 }
 
 .hsr-top-actions {
@@ -184,28 +187,30 @@ body[data-game='star-rail']::after {
   align-items: center;
   gap: 6px;
   padding: 6px 12px;
-  border: 1px solid rgb(56 220 255 / 0.32);
-  border-radius: 4px;
-  background: rgb(20 28 51 / 0.85);
-  color: #edf2ff;
+  border: 1px solid rgb(229 197 125 / 0.28);
+  border-radius: 3px;
+  background: rgb(22 24 34 / 0.85);
+  color: var(--hsr-ivory);
   font-size: 12.5px;
   font-weight: 600;
   cursor: pointer;
+  transition: border-color 0.2s ease, color 0.2s ease, background-color 0.2s ease;
 }
 
 .hsr-search-btn kbd {
   padding: 1px 5px;
-  border-radius: 3px;
-  border: 1px solid rgb(56 220 255 / 0.3);
-  background: #080c17;
-  color: var(--hsr-cyan);
+  border-radius: 2px;
+  border: 1px solid rgb(229 197 125 / 0.28);
+  background: #0d0e15;
+  color: var(--hsr-gold);
   font-size: 10.5px;
 }
 
 .hsr-search-btn:hover,
 .hsr-switch:hover {
   border-color: var(--hsr-gold);
-  color: var(--hsr-gold);
+  color: var(--hsr-gold-bright);
+  background: rgb(229 197 125 / 0.08);
 }
 
 .hsr-mnav {
@@ -216,22 +221,17 @@ body[data-game='star-rail']::after {
 .hsr-main {
   flex: 1;
   width: 100%;
-  padding: 0 0 72px;
+  padding: 0 0 76px;
 }
 
-.hsr-main .hub-page > :not(.hsr-bleed):not(.hsr-char) {
-  max-width: var(--hsr-w);
-  margin-inline: auto;
-  padding-inline: 20px;
-}
-
+.hsr-main .hub-page > :not(.hsr-bleed):not(.hsr-char),
 .hsr-char > :not(.hsr-bleed) {
   max-width: var(--hsr-w);
   margin-inline: auto;
   padding-inline: 20px;
 }
 
-/* ---------- botões */
+/* ---------- botões oficiais do Expresso Astral (Warp / Confirmar) */
 .hsr-actions {
   display: flex;
   flex-wrap: wrap;
@@ -241,50 +241,66 @@ body[data-game='star-rail']::after {
 .hsr-btn {
   display: inline-flex;
   align-items: center;
-  gap: 7px;
+  gap: 8px;
   padding: 10px 18px;
-  border: 1px solid rgb(56 220 255 / 0.38);
-  background: rgb(20 28 51 / 0.84);
-  color: #edf2ff;
-  font-size: 12.5px;
-  font-weight: 800;
-  letter-spacing: 0.05em;
-  text-transform: uppercase;
+  border: 1px solid rgb(229 197 125 / 0.36);
+  background: rgb(20 22 32 / 0.86);
+  color: var(--hsr-ivory);
+  font-size: 13px;
+  font-weight: 700;
+  letter-spacing: 0.02em;
   text-decoration: none;
   clip-path: polygon(0 0, calc(100% - 10px) 0, 100% 10px, 100% 100%, 10px 100%, 0 calc(100% - 10px));
-  transition: transform 0.2s ease, border-color 0.2s ease, background-color 0.2s ease;
+  transition: transform 0.2s ease, border-color 0.2s ease, background-color 0.2s ease, color 0.2s ease;
 }
 
 .hsr-btn:hover {
-  transform: translateY(-2px);
+  transform: translateY(-1.5px);
   border-color: var(--hsr-gold);
-  color: var(--hsr-gold);
+  background: rgb(229 197 125 / 0.12);
+  color: var(--hsr-gold-bright);
 }
 
 .hsr-btn.primary {
-  background: linear-gradient(115deg, #f4ca64, #ffd878);
-  color: #090d1a;
-  border-color: transparent;
+  border: 1px solid #fffaf0;
+  background: linear-gradient(180deg, #faf6ec 0%, #e7dec7 100%);
+  color: #141218;
+  box-shadow:
+    inset 0 0 0 2px rgb(184 146 70 / 0.36),
+    0 12px 28px -14px rgb(229 197 125 / 0.6);
 }
 
 .hsr-btn.primary:hover {
-  color: #090d1a;
-  background: linear-gradient(115deg, #ffd878, #ffe5a1);
+  color: #141218;
+  background: linear-gradient(180deg, #ffffff 0%, #efe6d0 100%);
 }
 
 /* ==========================================================================
-   PALCO ESPACIAL DO EXPRESSO ASTRAL (Início — inspirado em hsr.hoyoverse.com)
+   PALCO CELESTIAL DO EXPRESSO ASTRAL (Início — Bilhete Especial & Vitrine)
    ========================================================================== */
 .hsr-stage {
   position: relative;
   overflow: hidden;
   padding: 30px 24px 28px;
   background:
-    radial-gradient(820px 480px at 74% 38%, color-mix(in srgb, var(--el, #38dcff) 24%, transparent), transparent 64%),
-    radial-gradient(620px 380px at 14% 20%, rgb(244 202 100 / 0.12), transparent 62%),
-    linear-gradient(142deg, #070b17 0%, #0e1730 56%, #080d1c 100%);
-  border-bottom: 1px solid rgb(56 220 255 / 0.34);
-  box-shadow: 0 26px 58px -28px rgb(0 0 0 / 0.9);
+    radial-gradient(760px 460px at 74% 38%, color-mix(in srgb, var(--el, #e5c57d) 24%, transparent), transparent 64%),
+    radial-gradient(620px 360px at 14% 12%, rgb(229 197 125 / 0.11), transparent 60%),
+    radial-gradient(520px 340px at 8% 82%, rgb(158 47 43 / 0.1), transparent 60%),
+    linear-gradient(150deg, #0b0c12 0%, #141624 54%, #0d0e16 100%);
+  border-bottom: 1px solid rgb(229 197 125 / 0.3);
+  box-shadow: 0 28px 60px -30px rgb(0 0 0 / 0.92);
+}
+
+.hsr-stage-crest {
+  position: absolute;
+  right: 2%;
+  top: -18px;
+  width: min(44vw, 440px);
+  height: auto;
+  opacity: 0.08;
+  filter: sepia(0.5) saturate(1.1) brightness(1.1);
+  pointer-events: none;
+  z-index: 0;
 }
 
 .hsr-hud-bg {
@@ -295,82 +311,64 @@ body[data-game='star-rail']::after {
   z-index: 0;
 }
 
-.hsr-hud-grid {
+/* poeira estelar sutil no firmamento do Expresso (sem grade quadrada genérica) */
+.hsr-starfield {
   position: absolute;
   inset: 0;
   background-image:
-    linear-gradient(rgb(56 220 255 / 0.06) 1px, transparent 1px),
-    linear-gradient(90deg, rgb(56 220 255 / 0.06) 1px, transparent 1px);
-  background-size: 46px 46px;
+    radial-gradient(circle, rgb(245 223 176 / 0.42) 1px, transparent 1.4px),
+    radial-gradient(circle, rgb(255 255 255 / 0.28) 0.9px, transparent 1.2px);
+  background-size: 132px 132px, 84px 84px;
+  background-position: 0 0, 42px 26px;
+  opacity: 0.42;
 }
 
-.hsr-hud-beam {
-  position: absolute;
-  left: 0;
-  right: 0;
-  height: 2px;
-  top: 0;
-  background: linear-gradient(90deg, transparent, rgb(56 220 255 / 0.55), transparent);
-  box-shadow: 0 0 18px rgb(56 220 255 / 0.55);
-}
-
-/* trilho dourado diagonal do Expresso Astral cruzando atrás do passageiro */
+/* ponte de luz dourada do Trilho Estelar cruzando atrás do passageiro */
 .hsr-rail-track {
   position: absolute;
   left: -10%;
   right: -10%;
   top: 52%;
-  height: 3px;
-  transform: rotate(-11deg);
-  background: linear-gradient(90deg, transparent 5%, rgb(244 202 100 / 0.35) 35%, rgb(56 220 255 / 0.65) 68%, transparent 95%);
-  box-shadow: 0 0 24px rgb(244 202 100 / 0.35);
+  height: 2px;
+  transform: rotate(-10deg);
+  background: linear-gradient(90deg, transparent 6%, rgb(229 197 125 / 0.24) 32%, rgb(245 223 176 / 0.6) 66%, transparent 94%);
+  box-shadow: 0 0 22px rgb(229 197 125 / 0.28);
+}
+
+.hsr-rail-track.is-sub {
+  top: 55.5%;
+  height: 1px;
+  background: linear-gradient(90deg, transparent 14%, rgb(229 197 125 / 0.16) 44%, rgb(229 197 125 / 0.26) 72%, transparent 92%);
+  box-shadow: none;
 }
 
 .hsr-rail-streak {
   position: absolute;
-  top: 44%;
+  top: 46%;
   left: -30%;
   width: 240px;
   height: 2px;
-  transform: rotate(-11deg);
-  background: linear-gradient(90deg, transparent, #f4ca64, #fff);
-  box-shadow: 0 0 16px #f4ca64;
+  transform: rotate(-10deg);
+  background: linear-gradient(90deg, transparent, #e5c57d, #fff9e6);
+  box-shadow: 0 0 16px #e5c57d;
   opacity: 0;
 }
 
 .hsr-rail-streak.is-b {
   top: 58%;
-  width: 170px;
-  background: linear-gradient(90deg, transparent, #38dcff, #fff);
-  box-shadow: 0 0 16px #38dcff;
+  width: 160px;
+  background: linear-gradient(90deg, transparent, rgb(245 223 176 / 0.8), #fff);
+  box-shadow: 0 0 12px rgb(245 223 176 / 0.7);
 }
 
 .hsr-radar {
   position: absolute;
   right: 4%;
-  top: -70px;
-  width: 460px;
-  height: 460px;
-  color: var(--hsr-cyan);
-  opacity: 0.4;
-}
-
-/* nome cinético gigante atrás do personagem (assinatura de hsr.hoyoverse.com) */
-.hsr-ghost-name {
-  position: absolute;
-  right: -12px;
-  top: 50%;
-  transform: translateY(-54%);
-  font: 900 clamp(92px, 14vw, 200px) / 0.88 var(--hsr-display);
-  font-style: italic;
-  text-transform: uppercase;
-  letter-spacing: 0.04em;
-  white-space: nowrap;
-  color: transparent;
-  -webkit-text-stroke: 1.5px color-mix(in srgb, var(--el, #38dcff) 32%, rgb(255 255 255 / 0.14));
-  pointer-events: none;
-  user-select: none;
-  z-index: 1;
+  top: -54px;
+  width: 470px;
+  height: 470px;
+  color: var(--hsr-gold);
+  opacity: 0.34;
 }
 
 .hsr-stage-in {
@@ -384,42 +382,60 @@ body[data-game='star-rail']::after {
   gap: 28px;
 }
 
-/* bilhete de embarque do Expresso Astral à esquerda */
+/* Bilhete Especial do Expresso Astral à esquerda (inspirado diretamente em pass.webp) */
 .hsr-ticket {
   position: relative;
-  border: 1px solid rgb(244 202 100 / 0.36);
-  background: linear-gradient(155deg, rgb(12 18 36 / 0.92), rgb(8 12 24 / 0.94));
-  backdrop-filter: blur(12px);
-  clip-path: polygon(0 0, calc(100% - 24px) 0, 100% 24px, 100% 100%, 24px 100%, 0 calc(100% - 24px));
-  box-shadow: 0 22px 46px -24px rgb(0 0 0 / 0.85), inset 0 1px 0 rgb(255 255 255 / 0.08);
+  border: 1px solid rgb(229 197 125 / 0.34);
+  background:
+    linear-gradient(160deg, rgb(22 24 34 / 0.94), rgb(14 15 22 / 0.96));
+  backdrop-filter: blur(14px);
+  clip-path: polygon(0 0, calc(100% - 22px) 0, 100% 22px, 100% 100%, 22px 100%, 0 calc(100% - 22px));
+  box-shadow:
+    inset 0 0 0 1px rgb(229 197 125 / 0.1),
+    0 26px 56px -26px rgb(0 0 0 / 0.92);
 }
 
+/* canhoto carmesim-ouro do Bilhete Especial do Expresso Astral com picote real */
 .hsr-ticket-head {
+  position: relative;
   display: flex;
   align-items: center;
   justify-content: space-between;
   gap: 14px;
-  padding: 18px 22px 14px;
-  border-bottom: 1px dashed rgb(244 202 100 / 0.34);
-  background: linear-gradient(90deg, rgb(244 202 100 / 0.08), transparent 65%);
+  padding: 14px 22px 13px;
+  border-bottom: 1.5px dashed rgb(229 197 125 / 0.52);
+  background:
+    repeating-linear-gradient(-45deg, rgb(229 197 125 / 0.05) 0 2px, transparent 2px 12px),
+    linear-gradient(112deg, #681a19 0%, #982c28 52%, #591616 100%);
+}
+
+/* entalhes semicirculares do picote nas laterais do bilhete */
+.hsr-ticket-head::before,
+.hsr-ticket-head::after {
+  content: '';
+  position: absolute;
+  bottom: -7px;
+  width: 14px;
+  height: 14px;
+  border-radius: 50%;
+  background: #0e1018;
+  border: 1px solid rgb(229 197 125 / 0.34);
+  z-index: 3;
+  pointer-events: none;
+}
+
+.hsr-ticket-head::before {
+  left: -8px;
+}
+
+.hsr-ticket-head::after {
+  right: -8px;
 }
 
 .hsr-ticket-brand {
   position: relative;
   display: inline-flex;
   align-items: center;
-  min-height: 76px;
-}
-
-.hsr-ticket-crest {
-  position: absolute;
-  left: -8px;
-  top: 50%;
-  transform: translateY(-50%);
-  width: 170px;
-  height: auto;
-  opacity: 0.34;
-  pointer-events: none;
 }
 
 .hsr-ticket-title {
@@ -430,28 +446,58 @@ body[data-game='star-rail']::after {
 
 .hsr-ticket-logo {
   display: block;
-  width: min(100%, 215px);
+  width: min(100%, 172px);
   height: auto;
-  filter: drop-shadow(0 6px 20px rgb(0 0 0 / 0.65));
+  filter: drop-shadow(0 4px 14px rgb(0 0 0 / 0.6));
+}
+
+.hsr-ticket-stub-label {
+  display: none;
+  align-items: center;
+  gap: 7px;
+  white-space: nowrap;
+  font: 700 10.5px/1.1 var(--hsr-sans);
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--hsr-ivory);
+}
+
+.hsr-ticket-stub-label em {
+  font-style: normal;
+  color: var(--hsr-gold-bright);
+}
+
+@media (max-width: 400px) {
+  .hsr-ticket-stub-label em {
+    display: none;
+  }
+}
+
+.hsr-ticket-stub-label img {
+  width: 14px;
+  height: 14px;
+  filter: brightness(0) invert(0.92) sepia(0.32) saturate(1.8) hue-rotate(8deg);
 }
 
 .hsr-ticket-serial {
   text-align: right;
   font-family: var(--hsr-mono);
   flex: none;
+  padding-left: 14px;
+  border-left: 1px solid rgb(229 197 125 / 0.34);
 }
 
 .hsr-ticket-serial small {
   display: block;
-  font-size: 9.5px;
+  font-size: 9px;
   letter-spacing: 0.16em;
-  color: var(--hsr-cyan);
+  color: rgb(245 223 176 / 0.86);
 }
 
 .hsr-ticket-serial b {
   display: block;
-  font-size: 22px;
-  color: var(--hsr-gold);
+  font-size: 20px;
+  color: #fffaf0;
   letter-spacing: 0.06em;
 }
 
@@ -464,10 +510,15 @@ body[data-game='star-rail']::after {
   align-items: center;
   gap: 7px;
   margin: 0 0 6px;
-  font: 700 11px/1.2 var(--hsr-mono);
+  font: 700 10.5px/1.2 var(--hsr-sans);
   letter-spacing: 0.14em;
   text-transform: uppercase;
-  color: var(--hsr-cyan);
+  color: var(--hsr-gold);
+}
+
+.hsr-ticket-kicker img {
+  opacity: 0.9;
+  filter: brightness(0) invert(0.86) sepia(0.34) saturate(1.7) hue-rotate(6deg);
 }
 
 .hsr-ticket-char {
@@ -480,16 +531,15 @@ body[data-game='star-rail']::after {
 
 .hsr-ticket-char h2 {
   margin: 0;
-  font: 800 clamp(28px, 3.2vw, 40px) / 1.02 var(--hsr-display);
-  letter-spacing: 0.03em;
-  text-transform: uppercase;
-  color: #ffffff;
+  font: 700 clamp(30px, 3.4vw, 42px) / 1.04 var(--hsr-serif);
+  letter-spacing: 0.01em;
+  color: var(--hsr-ivory);
 }
 
 .hsr-ticket-ep {
   margin: 3px 0 12px;
-  font-size: 13.5px;
-  color: var(--hsr-gold);
+  font: italic 500 14.5px/1.3 var(--hsr-serif);
+  color: var(--hsr-gold-bright);
 }
 
 .hsr-ticket-tags {
@@ -503,31 +553,46 @@ body[data-game='star-rail']::after {
 .hsr-ticket-stats {
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: 8px;
-  margin: 0 0 14px;
-  padding: 10px 12px;
-  background: rgb(56 220 255 / 0.06);
-  border: 1px solid rgb(56 220 255 / 0.22);
+  gap: 0;
+  margin: 0 0 15px;
+  padding: 10px 0;
+  border-top: 1px solid rgb(229 197 125 / 0.24);
+  border-bottom: 1px solid rgb(229 197 125 / 0.24);
+  background: linear-gradient(90deg, rgb(229 197 125 / 0.05), transparent 50%, rgb(229 197 125 / 0.04));
+}
+
+.hsr-ticket-stats > div {
+  padding: 0 12px;
+  border-right: 1px solid rgb(229 197 125 / 0.16);
+}
+
+.hsr-ticket-stats > div:first-child {
+  padding-left: 4px;
+}
+
+.hsr-ticket-stats > div:last-child {
+  border-right: 0;
+  padding-right: 4px;
 }
 
 .hsr-ticket-stats dt {
-  font: 700 10px/1.2 var(--hsr-mono);
-  letter-spacing: 0.12em;
+  font: 600 9.5px/1.2 var(--hsr-sans);
+  letter-spacing: 0.14em;
   color: var(--hsr-ink-3);
 }
 
 .hsr-ticket-stats dd {
-  margin: 3px 0 0;
+  margin: 4px 0 0;
   font-size: 13.5px;
-  font-weight: 800;
-  color: #fff;
+  font-weight: 700;
+  color: var(--hsr-ivory);
 }
 
 .hsr-ticket-verdict {
   margin: 0 0 16px;
   font-size: 13.5px;
-  line-height: 1.56;
-  color: #cbd6ef;
+  line-height: 1.58;
+  color: #d3cec2;
 }
 
 .hsr-stage-art {
@@ -535,16 +600,33 @@ body[data-game='star-rail']::after {
   min-height: 430px;
   display: grid;
   place-items: center;
+  overflow: hidden;
+}
+
+/* assinatura editorial sutil contida dentro da moldura da arte (nunca colide com o texto) */
+.hsr-ghost-name {
+  position: absolute;
+  inset: auto 0 10%;
+  text-align: center;
+  font: italic 700 clamp(64px, 8.6vw, 124px) / 0.9 var(--hsr-serif);
+  letter-spacing: 0.04em;
+  white-space: nowrap;
+  color: transparent;
+  -webkit-text-stroke: 1px rgb(229 197 125 / 0.18);
+  pointer-events: none;
+  user-select: none;
+  z-index: 0;
 }
 
 .hsr-stage-watermark {
   position: absolute;
-  width: 260px;
-  height: 260px;
+  width: 270px;
+  height: 270px;
   object-fit: contain;
-  opacity: 0.14;
-  filter: drop-shadow(0 0 28px var(--el, #38dcff));
+  opacity: 0.13;
+  filter: sepia(0.4) saturate(1.4) drop-shadow(0 0 30px var(--el, #e5c57d));
   pointer-events: none;
+  z-index: 1;
 }
 
 .hsr-stage-portrait {
@@ -554,19 +636,19 @@ body[data-game='star-rail']::after {
   max-width: 500px;
   max-height: 450px;
   object-fit: contain;
-  filter: drop-shadow(0 24px 36px rgb(0 0 0 / 0.78));
+  filter: drop-shadow(0 24px 36px rgb(0 0 0 / 0.8));
 }
 
 .hsr-warp-wipe {
   position: absolute;
   inset: -10% -14%;
   z-index: 3;
-  background: linear-gradient(108deg, transparent 35%, rgb(56 220 255 / 0.55) 48%, #fff 50%, rgb(244 202 100 / 0.55) 52%, transparent 65%);
+  background: linear-gradient(108deg, transparent 35%, rgb(229 197 125 / 0.45) 48%, #fffaf0 50%, rgb(158 47 43 / 0.35) 54%, transparent 66%);
   opacity: 0;
   pointer-events: none;
 }
 
-/* seletor inclinado de passageiros (paralelogramos — exclusivo Star Rail) */
+/* seletor de passageiros do Expresso (mini bilhetes com aro champanhe e marcador carmesim-ouro) */
 .hsr-warp-dock {
   position: relative;
   z-index: 2;
@@ -581,25 +663,26 @@ body[data-game='star-rail']::after {
 .hsr-dock-arrow {
   width: 38px;
   height: 54px;
-  border: 1px solid rgb(56 220 255 / 0.36);
-  background: rgb(13 19 36 / 0.86);
+  border: 1px solid rgb(229 197 125 / 0.32);
+  background: rgb(20 22 32 / 0.88);
   color: var(--hsr-gold);
   font-size: 22px;
   cursor: pointer;
   flex: none;
-  clip-path: polygon(8px 0, 100% 0, calc(100% - 8px) 100%, 0 100%);
-  transition: background-color 0.2s ease, border-color 0.2s ease;
+  clip-path: polygon(7px 0, 100% 0, calc(100% - 7px) 100%, 0 100%);
+  transition: background-color 0.2s ease, border-color 0.2s ease, color 0.2s ease;
 }
 
 .hsr-dock-arrow:hover {
-  background: rgb(244 202 100 / 0.18);
+  background: rgb(229 197 125 / 0.16);
   border-color: var(--hsr-gold);
+  color: var(--hsr-ivory);
 }
 
 .hsr-dock-rail {
   display: flex;
   align-items: stretch;
-  gap: 8px;
+  gap: 9px;
   overflow-x: auto;
   scrollbar-width: none;
   padding: 4px 2px;
@@ -611,16 +694,16 @@ body[data-game='star-rail']::after {
 
 .hsr-dock-slice {
   position: relative;
-  width: 124px;
+  width: 126px;
   height: 62px;
   padding: 0;
-  border: 1px solid rgb(118 152 224 / 0.32);
-  background: #0d1324;
+  border: 1px solid rgb(229 197 125 / 0.24);
+  background: #141620;
   overflow: hidden;
   cursor: pointer;
   flex: none;
-  clip-path: polygon(12px 0, 100% 0, calc(100% - 12px) 100%, 0 100%);
-  transition: transform 0.22s ease, border-color 0.22s ease, filter 0.22s ease;
+  clip-path: polygon(10px 0, 100% 0, calc(100% - 10px) 100%, 0 100%);
+  transition: transform 0.22s ease, border-color 0.22s ease, box-shadow 0.22s ease;
 }
 
 .hsr-dock-slice img {
@@ -628,7 +711,7 @@ body[data-game='star-rail']::after {
   height: 100%;
   object-fit: cover;
   object-position: 50% 14%;
-  opacity: 0.58;
+  opacity: 0.56;
   transition: opacity 0.22s ease, transform 0.35s ease;
 }
 
@@ -636,7 +719,7 @@ body[data-game='star-rail']::after {
   content: '';
   position: absolute;
   inset: 0;
-  background: linear-gradient(90deg, rgb(6 9 19 / 0.86), rgb(6 9 19 / 0.24));
+  background: linear-gradient(90deg, rgb(11 12 18 / 0.88), rgb(11 12 18 / 0.22));
 }
 
 .hsr-dock-label {
@@ -646,21 +729,22 @@ body[data-game='star-rail']::after {
   bottom: 7px;
   z-index: 2;
   text-align: left;
-  line-height: 1.05;
+  line-height: 1.08;
 }
 
 .hsr-dock-label em {
   display: block;
   font: 700 9.5px/1 var(--hsr-mono);
   font-style: normal;
-  color: var(--hsr-cyan);
+  color: var(--hsr-gold);
+  opacity: 0.85;
 }
 
 .hsr-dock-label b {
   display: block;
   font-size: 12.5px;
-  font-weight: 800;
-  color: #edf2ff;
+  font-weight: 700;
+  color: var(--hsr-ivory);
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
@@ -668,18 +752,18 @@ body[data-game='star-rail']::after {
 
 .hsr-dock-slice:hover img,
 .hsr-dock-slice.is-on img {
-  opacity: 0.92;
+  opacity: 0.94;
   transform: scale(1.06);
 }
 
 .hsr-dock-slice.is-on {
-  border-color: var(--hsr-gold);
-  box-shadow: inset 0 -3px 0 var(--hsr-gold);
+  border-color: var(--hsr-gold-bright);
+  box-shadow: inset 0 -3px 0 var(--hsr-gold), inset 3px 0 0 var(--hsr-crimson);
   transform: translateY(-2px);
 }
 
 .hsr-dock-slice.is-on .hsr-dock-label b {
-  color: var(--hsr-gold);
+  color: var(--hsr-gold-bright);
 }
 
 .hsr-stage-telemetry {
@@ -688,7 +772,7 @@ body[data-game='star-rail']::after {
   max-width: 820px;
   margin: 20px auto 0;
   padding-top: 14px;
-  border-top: 1px solid rgb(118 152 224 / 0.22);
+  border-top: 1px solid rgb(229 197 125 / 0.2);
   display: grid;
   grid-template-columns: repeat(4, minmax(0, 1fr));
   gap: 12px;
@@ -696,55 +780,72 @@ body[data-game='star-rail']::after {
 }
 
 .hsr-stage-telemetry dt {
-  font: 700 10px/1.2 var(--hsr-mono);
-  letter-spacing: 0.14em;
+  font: 600 10px/1.2 var(--hsr-sans);
+  letter-spacing: 0.16em;
   color: var(--hsr-ink-3);
 }
 
 .hsr-stage-telemetry dd {
-  margin: 3px 0 0;
-  font: 800 22px/1 var(--hsr-display);
-  color: var(--hsr-gold);
+  margin: 4px 0 0;
+  font: 700 22px/1 var(--hsr-serif);
+  color: var(--hsr-gold-bright);
 }
 
-/* ---------- títulos de seção HUD */
+/* ---------- títulos de seção Art Déco do Expresso Astral */
 .hsr-section {
-  margin-top: 48px;
+  margin-top: 50px;
 }
 
 .hsr-h2 {
   display: flex;
-  align-items: baseline;
-  gap: 10px;
+  align-items: center;
+  gap: 11px;
   margin: 0 0 12px;
-  font: 800 clamp(22px, 3vw, 28px) / 1.1 var(--hsr-display);
-  letter-spacing: 0.04em;
-  text-transform: uppercase;
-  color: #fff;
+  font: 700 clamp(21px, 2.7vw, 27px) / 1.15 var(--hsr-serif);
+  letter-spacing: 0.01em;
+  color: var(--hsr-ivory);
 }
 
 .hsr-h2::after {
   content: '';
   flex: 1;
   height: 1px;
-  background: linear-gradient(90deg, rgb(56 220 255 / 0.55), rgb(56 220 255 / 0.06) 75%, transparent);
+  background: linear-gradient(90deg, rgb(229 197 125 / 0.45), rgb(229 197 125 / 0.08) 76%, transparent);
+}
+
+.hsr-h2-mark {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 4px 9px;
+  border: 1px solid rgb(229 197 125 / 0.34);
+  background: linear-gradient(135deg, rgb(158 47 43 / 0.36), rgb(20 22 32 / 0.9));
+  clip-path: polygon(0 0, calc(100% - 6px) 0, 100% 6px, 100% 100%, 6px 100%, 0 calc(100% - 6px));
+  flex: none;
+}
+
+.hsr-h2-mark img {
+  width: 13px;
+  height: 13px;
+  display: block;
+  filter: brightness(0) invert(0.88) sepia(0.36) saturate(1.7) hue-rotate(8deg);
 }
 
 .hsr-h2-code {
-  font: 700 13px/1 var(--hsr-mono);
-  color: var(--hsr-gold);
+  font: 700 10.5px/1 var(--hsr-mono);
+  letter-spacing: 0.1em;
+  color: var(--hsr-gold-bright);
 }
 
 .hsr-h3 {
   margin: 22px 0 10px;
-  font: 800 17px/1.2 var(--hsr-sans);
-  letter-spacing: 0.03em;
-  text-transform: uppercase;
-  color: #fff;
+  font: 700 17px/1.2 var(--hsr-sans);
+  letter-spacing: 0.02em;
+  color: var(--hsr-ivory);
 }
 
 .hsr-h3.is-warn {
-  color: #ff9c82;
+  color: #f0958a;
 }
 
 .hsr-intro {
@@ -752,11 +853,11 @@ body[data-game='star-rail']::after {
   max-width: 74ch;
   color: var(--hsr-ink-2);
   font-size: 14.5px;
-  line-height: 1.56;
+  line-height: 1.58;
 }
 
 /* ==========================================================================
-   CARTÕES HORIZONTAIS DE BILHETE DE EMBARQUE (Painel de Embarque & Elenco)
+   CARTÕES DE BILHETE ESPECIAL DE EMBARQUE (Lista de Embarque & Elenco)
    ========================================================================== */
 .hsr-arch-bar {
   display: flex;
@@ -767,28 +868,38 @@ body[data-game='star-rail']::after {
 }
 
 .hsr-arch-bar button {
-  padding: 6px 12px;
+  padding: 6px 13px;
   border: 1px solid var(--hsr-line);
   background: var(--hsr-panel);
   color: var(--hsr-ink-2);
   font-size: 12px;
-  font-weight: 700;
+  font-weight: 600;
   cursor: pointer;
-  clip-path: polygon(6px 0, 100% 0, calc(100% - 6px) 100%, 0 100%);
+  clip-path: polygon(0 0, calc(100% - 6px) 0, 100% 6px, 100% 100%, 6px 100%, 0 calc(100% - 6px));
   transition: background-color 0.2s ease, color 0.2s ease, border-color 0.2s ease;
 }
 
-.hsr-arch-bar button[aria-pressed='true'] {
-  background: var(--hsr-gold);
+.hsr-arch-bar button:hover {
   border-color: var(--hsr-gold);
-  color: #090d1a;
+  color: var(--hsr-ivory);
+}
+
+.hsr-arch-bar button[aria-pressed='true'] {
+  background: linear-gradient(180deg, #f7f3e8, #e7dec7);
+  border-color: #fffaf0;
+  color: #141218;
+  font-weight: 700;
 }
 
 .hsr-arch-all {
   margin-left: auto;
-  font: 700 12.5px/1 var(--hsr-mono);
+  font: 700 12.5px/1 var(--hsr-sans);
   text-decoration: none;
-  color: var(--hsr-cyan);
+  color: var(--hsr-gold);
+}
+
+.hsr-arch-all:hover {
+  color: var(--hsr-gold-bright);
 }
 
 .hsr-pass-grid {
@@ -804,35 +915,68 @@ body[data-game='star-rail']::after {
   position: relative;
   display: grid;
   grid-template-columns: 118px minmax(0, 1fr);
-  min-height: 142px;
+  min-height: 144px;
   overflow: hidden;
-  border: 1px solid var(--hsr-line);
-  background: linear-gradient(135deg, #10172b, #0b1020);
+  border: 1px solid rgb(229 197 125 / 0.24);
+  background:
+    linear-gradient(225deg, var(--hsr-gold) 0 10px, transparent 10.5px),
+    linear-gradient(145deg, #171925, #11131c);
   color: var(--hsr-ink);
   text-decoration: none;
-  clip-path: polygon(0 0, calc(100% - 16px) 0, 100% 16px, 100% 100%, 16px 100%, 0 calc(100% - 16px));
+  clip-path: polygon(0 0, calc(100% - 14px) 0, 100% 14px, 100% 100%, 14px 100%, 0 calc(100% - 14px));
   transition: transform 0.24s ease, border-color 0.24s ease, box-shadow 0.24s ease;
 }
 
 .hsr-pass-card.r5 {
-  border-left: 3px solid var(--hsr-gold);
+  border-left: 3px solid var(--hsr-crimson);
+  box-shadow: inset 1px 0 0 rgb(229 197 125 / 0.35);
 }
 
 .hsr-pass-card.r4 {
   border-left: 3px solid var(--hsr-r4);
+  background:
+    linear-gradient(225deg, var(--hsr-r4) 0 10px, transparent 10.5px),
+    linear-gradient(145deg, #171726, #11121c);
 }
 
 .hsr-pass-card:hover {
   transform: translateY(-4px);
-  border-color: var(--el, var(--hsr-cyan));
-  box-shadow: 0 18px 34px -20px color-mix(in srgb, var(--el, #38dcff) 52%, rgb(0 0 0 / 0.85));
+  border-color: var(--hsr-gold);
+  box-shadow: 0 20px 36px -22px rgb(229 197 125 / 0.42);
 }
 
 .hsr-pass-art {
   position: relative;
   overflow: hidden;
-  background: radial-gradient(circle at 50% 25%, color-mix(in srgb, var(--el) 30%, #15203a), #0b1020 75%);
-  border-right: 1px dashed rgb(118 152 224 / 0.28);
+  background: radial-gradient(circle at 50% 24%, color-mix(in srgb, var(--el) 26%, #2c2318), #11131c 78%);
+  border-right: 1.5px dashed rgb(229 197 125 / 0.38);
+}
+
+.hsr-pass-card.r4 .hsr-pass-art {
+  background: radial-gradient(circle at 50% 24%, color-mix(in srgb, var(--hsr-r4) 28%, #1d1830), #11121c 78%);
+  border-right-color: rgb(181 148 238 / 0.38);
+}
+
+/* entalhes de picote do bilhete no topo e base da divisória */
+.hsr-pass-art::before,
+.hsr-pass-art::after {
+  content: '';
+  position: absolute;
+  right: -6px;
+  width: 11px;
+  height: 11px;
+  border-radius: 50%;
+  background: #0b0c12;
+  z-index: 3;
+  pointer-events: none;
+}
+
+.hsr-pass-art::before {
+  top: -6px;
+}
+
+.hsr-pass-art::after {
+  bottom: -6px;
 }
 
 .hsr-pass-art > img {
@@ -853,8 +997,9 @@ body[data-game='star-rail']::after {
   left: 6px;
   bottom: 6px;
   padding: 1px 6px;
-  border-radius: 3px;
-  background: rgb(6 9 19 / 0.82);
+  border-radius: 2px;
+  background: rgb(11 12 18 / 0.84);
+  border: 1px solid rgb(229 197 125 / 0.24);
   font-size: 10px;
 }
 
@@ -875,10 +1020,9 @@ body[data-game='star-rail']::after {
 }
 
 .hsr-pass-top b {
-  font: 800 17px/1.1 var(--hsr-display);
-  letter-spacing: 0.03em;
-  text-transform: uppercase;
-  color: #fff;
+  font: 700 17.5px/1.12 var(--hsr-serif);
+  letter-spacing: 0.01em;
+  color: var(--hsr-ivory);
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
@@ -886,15 +1030,15 @@ body[data-game='star-rail']::after {
 
 .hsr-pass-vel {
   font: 700 10.5px/1 var(--hsr-mono);
-  padding: 3px 6px;
-  border: 1px solid rgb(56 220 255 / 0.34);
-  background: rgb(56 220 255 / 0.1);
-  color: var(--hsr-cyan);
+  padding: 3px 7px;
+  border: 1px solid rgb(229 197 125 / 0.34);
+  background: rgb(229 197 125 / 0.09);
+  color: var(--hsr-gold-bright);
   flex: none;
 }
 
 .hsr-pass-body i {
-  font-style: normal;
+  font-style: italic;
   font-size: 12px;
   color: var(--hsr-ink-2);
   white-space: nowrap;
@@ -914,7 +1058,7 @@ body[data-game='star-rail']::after {
   justify-content: space-between;
   gap: 6px;
   padding-top: 6px;
-  border-top: 1px solid rgb(118 152 224 / 0.16);
+  border-top: 1px solid rgb(229 197 125 / 0.14);
 }
 
 .hsr-pass-foot .hsr-sp-chip {
@@ -933,13 +1077,13 @@ body[data-game='star-rail']::after {
 .hsr-holo-sweep {
   position: absolute;
   inset: 0;
-  background: linear-gradient(115deg, transparent 32%, rgb(56 220 255 / 0.16) 48%, rgb(244 202 100 / 0.18) 54%, transparent 70%);
+  background: linear-gradient(115deg, transparent 32%, rgb(245 223 176 / 0.14) 49%, rgb(229 197 125 / 0.2) 54%, transparent 70%);
   transform: translateX(-125%);
   pointer-events: none;
 }
 
 /* ==========================================================================
-   TERMINAL DE CAMINHOS E FRAQUEZAS (Matriz 2 colunas)
+   BANCO DE DADOS — CAMINHOS DOS AEONS E TIPOS DE COMBATE
    ========================================================================== */
 .hsr-bank-switch {
   display: inline-flex;
@@ -948,20 +1092,26 @@ body[data-game='star-rail']::after {
 }
 
 .hsr-bank-switch button {
-  padding: 8px 14px;
+  padding: 8px 15px;
   border: 1px solid var(--hsr-line);
   background: var(--hsr-panel);
   color: var(--hsr-ink-2);
   font-size: 12.5px;
   font-weight: 700;
   cursor: pointer;
-  clip-path: polygon(8px 0, 100% 0, calc(100% - 8px) 100%, 0 100%);
+  clip-path: polygon(0 0, calc(100% - 8px) 0, 100% 8px, 100% 100%, 8px 100%, 0 calc(100% - 8px));
+  transition: border-color 0.2s ease, color 0.2s ease, background-color 0.2s ease;
+}
+
+.hsr-bank-switch button:hover {
+  border-color: var(--hsr-gold);
+  color: var(--hsr-ivory);
 }
 
 .hsr-bank-switch button[aria-pressed='true'] {
-  background: var(--hsr-gold);
-  border-color: var(--hsr-gold);
-  color: #090d1a;
+  background: linear-gradient(180deg, #f7f3e8, #e7dec7);
+  border-color: #fffaf0;
+  color: #141218;
 }
 
 .hsr-matrix {
@@ -991,22 +1141,22 @@ body[data-game='star-rail']::after {
 }
 
 .hsr-matrix-cell:hover {
-  border-color: rgb(56 220 255 / 0.55);
-  color: #fff;
+  border-color: rgb(229 197 125 / 0.52);
+  color: var(--hsr-ivory);
   transform: translateX(2px);
 }
 
 .hsr-matrix-cell[aria-selected='true'] {
-  background: linear-gradient(120deg, color-mix(in srgb, var(--el, #38dcff) 20%, #141d36), #0d1324);
+  background: linear-gradient(120deg, color-mix(in srgb, var(--el, #e5c57d) 16%, #1f2230), #141620);
   border-color: var(--el, var(--hsr-gold));
-  color: #fff;
+  color: var(--hsr-ivory);
   box-shadow: inset 3px 0 0 var(--el, var(--hsr-gold));
 }
 
 .hsr-matrix-cell b {
   display: block;
-  font-size: 13px;
-  color: #fff;
+  font-size: 13.5px;
+  color: var(--hsr-ivory);
 }
 
 .hsr-matrix-cell small {
@@ -1016,13 +1166,30 @@ body[data-game='star-rail']::after {
 }
 
 .hsr-bank-panel {
-  padding: 20px 22px;
-  border: 1px solid color-mix(in srgb, var(--el, #38dcff) 44%, var(--hsr-line));
-  background: linear-gradient(160deg, #10172c, #0a1020);
+  position: relative;
+  overflow: hidden;
+  padding: 22px 24px;
+  border: 1px solid color-mix(in srgb, var(--el, #e5c57d) 42%, var(--hsr-line-2));
+  background:
+    linear-gradient(225deg, rgb(229 197 125 / 0.45) 0 11px, transparent 11.5px),
+    linear-gradient(155deg, #181a26, #11131c);
   clip-path: polygon(0 0, calc(100% - 18px) 0, 100% 18px, 100% 100%, 0 100%);
 }
 
+.hsr-bank-bg-sigil {
+  position: absolute;
+  right: -18px;
+  bottom: -24px;
+  width: 170px;
+  height: 170px;
+  object-fit: contain;
+  opacity: 0.06;
+  pointer-events: none;
+}
+
 .hsr-bank-head {
+  position: relative;
+  z-index: 1;
   display: flex;
   align-items: flex-start;
   gap: 14px;
@@ -1035,33 +1202,33 @@ body[data-game='star-rail']::after {
   flex: none;
   display: grid;
   place-items: center;
-  border: 1px solid color-mix(in srgb, var(--el, #f4ca64) 60%, transparent);
-  background: radial-gradient(circle, color-mix(in srgb, var(--el, #38dcff) 24%, #141d36), #0a1020);
+  border: 1px solid color-mix(in srgb, var(--el, #e5c57d) 55%, rgb(229 197 125 / 0.4));
+  background: radial-gradient(circle, color-mix(in srgb, var(--el, #e5c57d) 20%, #222536), #12141e);
 }
 
 .hsr-bank-tag {
   margin: 0 0 3px;
-  font: 700 10.5px/1.2 var(--hsr-mono);
-  letter-spacing: 0.12em;
-  color: var(--hsr-cyan);
+  font: 700 10px/1.2 var(--hsr-sans);
+  letter-spacing: 0.14em;
+  color: var(--hsr-gold);
 }
 
 .hsr-bank-head h3 {
   margin: 0 0 5px;
-  font: 800 24px/1.05 var(--hsr-display);
-  letter-spacing: 0.04em;
-  text-transform: uppercase;
-  color: #fff;
+  font: 700 24px/1.08 var(--hsr-serif);
+  color: var(--hsr-ivory);
 }
 
 .hsr-bank-head p:last-child {
   margin: 0;
   font-size: 13.5px;
-  line-height: 1.54;
+  line-height: 1.56;
   color: var(--hsr-ink-2);
 }
 
 .hsr-bank-members {
+  position: relative;
+  z-index: 1;
   display: flex;
   flex-wrap: wrap;
   gap: 8px;
@@ -1073,20 +1240,21 @@ body[data-game='star-rail']::after {
   gap: 9px;
   padding: 5px 12px 5px 5px;
   border: 1px solid var(--hsr-line);
-  background: #0d1426;
+  background: #11131c;
   color: var(--hsr-ink);
   text-decoration: none;
   transition: border-color 0.2s ease, transform 0.2s ease;
 }
 
 .hsr-chip-char:hover {
-  border-color: var(--el, var(--hsr-gold));
+  border-color: var(--hsr-gold);
   transform: translateY(-2px);
 }
 
 .hsr-chip-char b {
   display: block;
   font-size: 13px;
+  color: var(--hsr-ivory);
 }
 
 .hsr-chip-char small {
@@ -1095,11 +1263,11 @@ body[data-game='star-rail']::after {
   color: var(--hsr-ink-3);
 }
 
-/* Central de Operações (Endgame 3 modos) */
+/* Salão Esquecido / Pura Ficção / Sombra Apocalíptica (3 modos permanentes) */
 .hsr-ops-grid {
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: 12px;
+  gap: 13px;
   margin-bottom: 18px;
 }
 
@@ -1107,44 +1275,58 @@ body[data-game='star-rail']::after {
   display: flex;
   flex-direction: column;
   gap: 6px;
-  padding: 16px 18px;
-  border: 1px solid rgb(56 220 255 / 0.26);
-  background: linear-gradient(150deg, #111930, #0a1020);
+  padding: 18px 20px;
+  border: 1px solid var(--hsr-line);
+  border-top: 2.5px solid var(--mode-accent, var(--hsr-gold));
+  background:
+    linear-gradient(225deg, color-mix(in srgb, var(--mode-accent, #e5c57d) 65%, transparent) 0 10px, transparent 10.5px),
+    linear-gradient(155deg, #181a26, #11131c);
   color: var(--hsr-ink);
   text-decoration: none;
   clip-path: polygon(0 0, calc(100% - 14px) 0, 100% 14px, 100% 100%, 0 100%);
-  transition: transform 0.22s ease, border-color 0.22s ease;
+  transition: transform 0.22s ease, border-color 0.22s ease, box-shadow 0.22s ease;
+}
+
+.hsr-ops-card.is-moc {
+  --mode-accent: #e5c57d;
+}
+
+.hsr-ops-card.is-pf {
+  --mode-accent: #7ec9c1;
+}
+
+.hsr-ops-card.is-as {
+  --mode-accent: #cf564e;
 }
 
 .hsr-ops-card:hover {
   transform: translateY(-3px);
-  border-color: var(--hsr-gold);
+  border-color: var(--mode-accent, var(--hsr-gold));
+  box-shadow: 0 18px 34px -24px color-mix(in srgb, var(--mode-accent, #e5c57d) 55%, rgb(0 0 0 / 0.8));
 }
 
 .hsr-ops-code {
-  font: 700 11px/1 var(--hsr-mono);
+  font: 700 10px/1 var(--hsr-mono);
   letter-spacing: 0.14em;
-  color: var(--hsr-gold);
+  color: var(--mode-accent, var(--hsr-gold));
 }
 
 .hsr-ops-card h3 {
   margin: 0;
-  font: 800 20px/1.1 var(--hsr-display);
-  letter-spacing: 0.03em;
-  text-transform: uppercase;
-  color: #fff;
+  font: 700 20px/1.15 var(--hsr-serif);
+  color: var(--hsr-ivory);
 }
 
 .hsr-ops-card small {
   font-size: 11.5px;
-  color: var(--hsr-cyan);
+  color: var(--hsr-silver);
   font-weight: 600;
 }
 
 .hsr-ops-card p {
   margin: 2px 0 4px;
   font-size: 13px;
-  line-height: 1.5;
+  line-height: 1.52;
   color: var(--hsr-ink-2);
 }
 
@@ -1157,12 +1339,12 @@ body[data-game='star-rail']::after {
 /* ---------- avatar, selos e estrelas */
 .hsr-avatar {
   flex: none;
-  border-radius: 4px;
+  border-radius: 3px;
   overflow: hidden;
   display: grid;
   place-items: center;
-  background: radial-gradient(circle at 50% 35%, var(--el-soft), #11182c 75%);
-  border: 1.5px solid var(--el, var(--hsr-gold));
+  background: radial-gradient(circle at 50% 35%, color-mix(in srgb, var(--el-soft) 50%, #242129), #13151f 75%);
+  border: 1.5px solid color-mix(in srgb, var(--el, #e5c57d) 65%, var(--hsr-gold));
 }
 
 .hsr-avatar img {
@@ -1178,46 +1360,64 @@ body[data-game='star-rail']::after {
   display: inline-flex;
   align-items: center;
   gap: 5px;
-  padding: 2px 8px;
-  border-radius: 3px;
+  padding: 2.5px 8px;
+  border-radius: 2px;
   font-size: 11px;
   font-weight: 700;
 }
 
 .hsr-el-pill {
-  background: color-mix(in srgb, var(--el) 16%, #10172b);
-  border: 1px solid color-mix(in srgb, var(--el) 58%, transparent);
-  color: #f3f7ff;
+  background: color-mix(in srgb, var(--el) 14%, #181a26);
+  border: 1px solid color-mix(in srgb, var(--el) 48%, transparent);
+  color: #f6f3eb;
 }
 
 .hsr-path-pill {
-  background: rgb(56 220 255 / 0.1);
-  border: 1px solid rgb(56 220 255 / 0.3);
-  color: #dff7ff;
+  background: rgb(255 255 255 / 0.05);
+  border: 1px solid rgb(229 197 125 / 0.28);
+  color: #e9e4d7;
 }
 
 .hsr-tag-pill {
-  background: rgb(255 255 255 / 0.06);
+  background: rgb(255 255 255 / 0.05);
   border: 1px solid var(--hsr-line);
   color: var(--hsr-ink-2);
 }
 
 .hsr-sp-chip {
-  background: rgb(244 202 100 / 0.12);
-  border: 1px solid rgb(244 202 100 / 0.36);
-  color: var(--hsr-gold);
+  background: rgb(229 197 125 / 0.11);
+  border: 1px solid rgb(229 197 125 / 0.34);
+  color: var(--hsr-gold-bright);
   font-family: var(--hsr-mono);
   font-size: 10.5px;
 }
 
+.hsr-sp-chip.is-gen {
+  background: rgb(88 198 148 / 0.12);
+  border-color: rgb(88 198 148 / 0.38);
+  color: #8ee5bc;
+}
+
+.hsr-sp-chip.is-neu {
+  background: rgb(214 219 230 / 0.09);
+  border-color: rgb(214 219 230 / 0.26);
+  color: #d6dbe6;
+}
+
+.hsr-sp-chip.is-use {
+  background: rgb(229 197 125 / 0.12);
+  border-color: rgb(229 197 125 / 0.36);
+  color: var(--hsr-gold-bright);
+}
+
 .hsr-stars.r5 {
   color: var(--hsr-gold);
-  letter-spacing: 0.04em;
+  letter-spacing: 0.05em;
 }
 
 .hsr-stars.r4 {
   color: var(--hsr-r4);
-  letter-spacing: 0.04em;
+  letter-spacing: 0.05em;
 }
 
 /* ---------- cabeçalhos e filtros */
@@ -1233,42 +1433,42 @@ body[data-game='star-rail']::after {
   align-items: center;
   gap: 8px;
   margin: 0 0 6px;
-  font: 700 11px/1.2 var(--hsr-mono);
-  letter-spacing: 0.14em;
+  font: 700 10.5px/1.2 var(--hsr-sans);
+  letter-spacing: 0.16em;
   text-transform: uppercase;
-  color: var(--hsr-cyan);
+  color: var(--hsr-gold);
 }
 
 .hsr-dot {
   width: 7px;
   height: 7px;
-  background: var(--hsr-gold);
+  background: var(--hsr-crimson);
+  border: 1px solid var(--hsr-gold);
   transform: rotate(45deg);
 }
 
 .hsr-pagehead h1 {
   margin: 0;
-  font: 800 clamp(28px, 4vw, 42px) / 1.05 var(--hsr-display);
-  letter-spacing: 0.03em;
-  text-transform: uppercase;
-  color: #fff;
+  font: 700 clamp(28px, 3.8vw, 42px) / 1.08 var(--hsr-serif);
+  letter-spacing: 0.01em;
+  color: var(--hsr-ivory);
 }
 
 .hsr-lead {
   margin: 10px 0 0;
   max-width: 74ch;
   color: var(--hsr-ink-2);
-  font-size: 15px;
-  line-height: 1.56;
+  font-size: 14.8px;
+  line-height: 1.58;
 }
 
 .hsr-filters {
   display: flex;
   flex-direction: column;
   gap: 11px;
-  padding: 16px 18px;
-  border: 1px solid var(--hsr-line);
-  background: var(--hsr-panel);
+  padding: 18px 20px;
+  border: 1px solid rgb(229 197 125 / 0.24);
+  background: linear-gradient(160deg, #161824, #11131c);
   clip-path: polygon(0 0, calc(100% - 16px) 0, 100% 16px, 100% 100%, 0 100%);
 }
 
@@ -1280,10 +1480,11 @@ body[data-game='star-rail']::after {
 }
 
 .hsr-filter-label {
-  font: 700 11px/1.2 var(--hsr-mono);
-  letter-spacing: 0.1em;
+  font: 700 10.5px/1.2 var(--hsr-sans);
+  letter-spacing: 0.14em;
   text-transform: uppercase;
-  color: var(--hsr-ink-3);
+  color: var(--hsr-gold);
+  opacity: 0.82;
 }
 
 .hsr-input,
@@ -1292,10 +1493,15 @@ body[data-game='star-rail']::after {
   min-height: 38px;
   padding: 7px 12px;
   border: 1px solid var(--hsr-line);
-  border-radius: 4px;
-  background: #080c17;
+  border-radius: 3px;
+  background: #0d0e15;
   color: var(--hsr-ink);
   font-size: 14px;
+}
+
+.hsr-input:focus,
+.hsr-select:focus {
+  border-color: var(--hsr-gold);
 }
 
 .hsr-pills {
@@ -1310,18 +1516,18 @@ body[data-game='star-rail']::after {
   gap: 6px;
   padding: 5px 11px;
   border: 1px solid var(--hsr-line);
-  border-radius: 3px;
-  background: #0b1020;
+  background: #10121b;
   color: var(--hsr-ink-2);
   font-size: 12px;
-  font-weight: 700;
+  font-weight: 600;
   cursor: pointer;
 }
 
 .hsr-pills button[aria-pressed='true'] {
-  background: var(--hsr-gold);
-  border-color: var(--hsr-gold);
-  color: #090d1a;
+  background: linear-gradient(180deg, #f7f3e8, #e7dec7);
+  border-color: #fffaf0;
+  color: #141218;
+  font-weight: 700;
 }
 
 .hsr-pills button[aria-pressed='true'] .hsr-path-ico {
@@ -1333,16 +1539,15 @@ body[data-game='star-rail']::after {
   align-items: center;
   gap: 12px;
   margin: 16px 0 12px;
-  font: 700 13px/1 var(--hsr-mono);
+  font: 600 13px/1 var(--hsr-mono);
   color: var(--hsr-ink-2);
 }
 
 .hsr-clear {
   padding: 5px 12px;
   border: 1px solid var(--hsr-line-2);
-  border-radius: 3px;
   background: var(--hsr-panel-2);
-  color: var(--hsr-gold);
+  color: var(--hsr-gold-bright);
   font-size: 12px;
   font-weight: 700;
   cursor: pointer;
@@ -1357,16 +1562,17 @@ body[data-game='star-rail']::after {
 }
 
 /* ==========================================================================
-   FICHA DO PERSONAGEM: TERMINAL DO EXPRESSO + CONE 3D + MATRIZ DE EIDOLONS
+   FICHA DO PERSONAGEM: DOSSIÊ DO EXPRESSO + CONE 3D + MATRIZ DE EIDOLONS
    ========================================================================== */
 .hsr-terminal {
   position: relative;
   overflow: hidden;
-  padding: 20px 24px 36px;
+  padding: 22px 24px 36px;
   background:
-    radial-gradient(760px 440px at 76% 42%, color-mix(in srgb, var(--el) 26%, transparent), transparent 64%),
-    linear-gradient(142deg, #070b17 0%, #101934 55%, #080d1c 100%);
-  border-bottom: 1px solid rgb(56 220 255 / 0.34);
+    radial-gradient(760px 440px at 76% 42%, color-mix(in srgb, var(--el) 24%, transparent), transparent 64%),
+    radial-gradient(560px 320px at 10% 14%, rgb(229 197 125 / 0.1), transparent 60%),
+    linear-gradient(150deg, #0b0c12 0%, #151725 56%, #0d0e16 100%);
+  border-bottom: 1px solid rgb(229 197 125 / 0.3);
 }
 
 .hsr-terminal-in {
@@ -1384,15 +1590,20 @@ body[data-game='star-rail']::after {
   grid-column: 1 / -1;
   display: flex;
   align-items: center;
-  gap: 8px;
+  gap: 9px;
   margin-bottom: -10px;
-  font: 700 12px/1 var(--hsr-mono);
+  font: 600 12px/1 var(--hsr-sans);
+  letter-spacing: 0.04em;
   color: var(--hsr-ink-3);
 }
 
 .hsr-crumbs a {
-  color: var(--hsr-cyan);
+  color: var(--hsr-gold);
   text-decoration: none;
+}
+
+.hsr-crumbs a:hover {
+  color: var(--hsr-gold-bright);
 }
 
 .hsr-guide .hsr-crumbs {
@@ -1401,16 +1612,15 @@ body[data-game='star-rail']::after {
 
 .hsr-terminal-copy h1 {
   margin: 0;
-  font: 900 clamp(34px, 4.4vw, 52px) / 1 var(--hsr-display);
-  letter-spacing: 0.03em;
-  text-transform: uppercase;
-  color: #fff;
+  font: 700 clamp(34px, 4.4vw, 50px) / 1.04 var(--hsr-serif);
+  letter-spacing: 0.01em;
+  color: var(--hsr-ivory);
 }
 
 .hsr-dossier-ep {
-  margin: 4px 0 12px;
-  color: var(--hsr-gold);
-  font-size: 14.5px;
+  margin: 5px 0 12px;
+  font: italic 500 15.5px/1.3 var(--hsr-serif);
+  color: var(--hsr-gold-bright);
 }
 
 .hsr-dossier-tags {
@@ -1424,8 +1634,8 @@ body[data-game='star-rail']::after {
 .hsr-verdict {
   margin: 0 0 16px;
   font-size: 14px;
-  line-height: 1.56;
-  color: #d2dcf2;
+  line-height: 1.6;
+  color: #d7d2c6;
 }
 
 .hsr-stat-grid {
@@ -1436,23 +1646,24 @@ body[data-game='star-rail']::after {
 }
 
 .hsr-stat-grid > div {
-  padding: 9px 11px;
-  border: 1px solid rgb(56 220 255 / 0.24);
-  background: rgb(8 13 26 / 0.78);
+  padding: 10px 12px;
+  border: 1px solid rgb(229 197 125 / 0.22);
+  border-top: 2px solid rgb(229 197 125 / 0.55);
+  background: rgb(16 18 27 / 0.84);
 }
 
 .hsr-stat-grid dt {
-  font: 700 10px/1.2 var(--hsr-mono);
-  letter-spacing: 0.08em;
+  font: 600 9.5px/1.2 var(--hsr-sans);
+  letter-spacing: 0.12em;
   text-transform: uppercase;
   color: var(--hsr-ink-3);
 }
 
 .hsr-stat-grid dd {
-  margin: 3px 0 0;
+  margin: 4px 0 0;
   font-size: 14.5px;
-  font-weight: 800;
-  color: #fff;
+  font-weight: 700;
+  color: var(--hsr-ivory);
 }
 
 .hsr-terminal-art {
@@ -1460,15 +1671,17 @@ body[data-game='star-rail']::after {
   min-height: 390px;
   display: grid;
   place-items: center;
+  overflow: hidden;
 }
 
 .hsr-dossier-watermark {
   position: absolute;
-  width: 230px;
-  height: 230px;
+  width: 250px;
+  height: 250px;
   object-fit: contain;
-  opacity: 0.14;
-  filter: drop-shadow(0 0 26px var(--el));
+  opacity: 0.13;
+  filter: sepia(0.35) saturate(1.3) drop-shadow(0 0 26px var(--el));
+  z-index: 1;
 }
 
 .hsr-dossier-portrait {
@@ -1478,10 +1691,10 @@ body[data-game='star-rail']::after {
   max-width: 470px;
   max-height: 420px;
   object-fit: contain;
-  filter: drop-shadow(0 22px 34px rgb(0 0 0 / 0.78));
+  filter: drop-shadow(0 22px 34px rgb(0 0 0 / 0.8));
 }
 
-/* faixa visual de Action Value e marcos de Velocidade */
+/* faixa visual de Ordem de Ação (Action Value) e marcos de Velocidade */
 .hsr-av-strip {
   display: flex;
   flex-wrap: wrap;
@@ -1489,26 +1702,27 @@ body[data-game='star-rail']::after {
   justify-content: space-between;
   gap: 14px;
   margin-bottom: 14px;
-  padding: 14px 16px;
-  border: 1px solid rgb(56 220 255 / 0.28);
-  background: linear-gradient(90deg, #101830, #0b1122);
+  padding: 14px 18px;
+  border: 1px solid rgb(229 197 125 / 0.28);
+  border-left: 3px solid var(--hsr-crimson);
+  background: linear-gradient(90deg, #191b27, #12141e);
 }
 
 .hsr-av-base small {
   display: block;
-  font: 700 10px/1.2 var(--hsr-mono);
-  letter-spacing: 0.12em;
-  color: var(--hsr-cyan);
+  font: 700 9.5px/1.2 var(--hsr-sans);
+  letter-spacing: 0.14em;
+  color: var(--hsr-gold);
 }
 
 .hsr-av-base b {
-  font: 800 20px/1.15 var(--hsr-display);
-  color: var(--hsr-gold);
+  font: 700 22px/1.15 var(--hsr-serif);
+  color: var(--hsr-ivory);
 }
 
 .hsr-av-base b span {
   font: 600 13px/1 var(--hsr-mono);
-  color: var(--hsr-ink-2);
+  color: var(--hsr-gold);
 }
 
 .hsr-av-track {
@@ -1521,30 +1735,30 @@ body[data-game='star-rail']::after {
 }
 
 .hsr-av-track li {
-  padding: 6px 10px;
+  padding: 6px 11px;
   border: 1px solid var(--hsr-line);
-  background: #080c17;
+  background: #0e1017;
   text-align: center;
-  min-width: 72px;
+  min-width: 74px;
 }
 
 .hsr-av-track b {
   display: block;
-  font: 800 14px/1 var(--hsr-mono);
-  color: #fff;
+  font: 700 14px/1 var(--hsr-mono);
+  color: var(--hsr-ivory);
 }
 
 .hsr-av-track small {
   display: block;
-  margin-top: 2px;
+  margin-top: 3px;
   font: 600 10.5px/1 var(--hsr-mono);
-  color: var(--hsr-cyan);
+  color: var(--hsr-gold);
 }
 
 .hsr-av-link {
-  font: 700 12px/1 var(--hsr-mono);
+  font: 700 12.5px/1 var(--hsr-sans);
   text-decoration: none;
-  color: var(--hsr-gold);
+  color: var(--hsr-gold-bright);
 }
 
 .hsr-mainstats {
@@ -1562,21 +1776,22 @@ body[data-game='star-rail']::after {
 .hsr-mainstats > div.is-wide {
   grid-column: 1 / -1;
   background: linear-gradient(90deg, var(--hsr-panel), var(--hsr-panel-2));
+  border-left: 3px solid var(--hsr-gold);
 }
 
 .hsr-mainstats span {
   display: block;
-  font: 700 10.5px/1.2 var(--hsr-mono);
-  letter-spacing: 0.1em;
+  font: 700 10px/1.2 var(--hsr-sans);
+  letter-spacing: 0.14em;
   text-transform: uppercase;
-  color: var(--hsr-cyan);
+  color: var(--hsr-gold);
 }
 
 .hsr-mainstats b {
   display: block;
   margin-top: 5px;
   font-size: 14.5px;
-  color: #fff;
+  color: var(--hsr-ivory);
 }
 
 .hsr-steps,
@@ -1605,11 +1820,11 @@ body[data-game='star-rail']::after {
   height: 34px;
   display: grid;
   place-items: center;
-  background: rgb(244 202 100 / 0.14);
-  border: 1px solid var(--hsr-gold);
-  color: var(--hsr-gold);
-  font: 800 12.5px/1 var(--hsr-mono);
-  clip-path: polygon(6px 0, 100% 0, calc(100% - 6px) 100%, 0 100%);
+  background: linear-gradient(135deg, rgb(158 47 43 / 0.42), rgb(229 197 125 / 0.14));
+  border: 1px solid rgb(229 197 125 / 0.55);
+  color: var(--hsr-gold-bright);
+  font: 700 12.5px/1 var(--hsr-mono);
+  clip-path: polygon(0 0, calc(100% - 6px) 0, 100% 6px, 100% 100%, 6px 100%, 0 calc(100% - 6px));
   flex: none;
 }
 
@@ -1617,14 +1832,14 @@ body[data-game='star-rail']::after {
 .hsr-eidolons b {
   display: block;
   font-size: 15px;
-  color: #fff;
+  color: var(--hsr-ivory);
 }
 
 .hsr-steps p,
 .hsr-eidolons p {
   margin: 4px 0 0;
   font-size: 13.5px;
-  line-height: 1.54;
+  line-height: 1.56;
   color: var(--hsr-ink-2);
 }
 
@@ -1640,40 +1855,43 @@ body[data-game='star-rail']::after {
 .hsr-skills li {
   padding: 16px;
   border: 1px solid var(--hsr-line);
+  border-top: 2px solid rgb(229 197 125 / 0.35);
   background: var(--hsr-panel);
 }
 
 .hsr-skill-kind {
   display: inline-block;
-  font: 700 10.5px/1 var(--hsr-mono);
-  letter-spacing: 0.1em;
+  font: 700 10px/1 var(--hsr-sans);
+  letter-spacing: 0.14em;
   text-transform: uppercase;
-  color: var(--hsr-cyan);
+  color: var(--hsr-gold);
 }
 
 .hsr-skills h3 {
-  margin: 5px 0 6px;
+  margin: 6px 0 6px;
   font-size: 16px;
-  color: #fff;
+  color: var(--hsr-ivory);
 }
 
 .hsr-skills p {
   margin: 0;
   font-size: 13.5px;
-  line-height: 1.54;
+  line-height: 1.56;
   color: var(--hsr-ink-2);
 }
 
-/* vitrine holográfica 3D do Cone de Luz assinatura */
+/* vitrine colecionável 3D do Cone de Luz assinatura */
 .hsr-cone-holo {
   display: grid;
   grid-template-columns: 140px minmax(0, 1fr);
   gap: 20px;
   align-items: center;
   margin-bottom: 18px;
-  padding: 18px 20px;
-  border: 1px solid rgb(244 202 100 / 0.44);
-  background: linear-gradient(135deg, rgb(244 202 100 / 0.1), #0e1529 55%, #090e1d);
+  padding: 20px 22px;
+  border: 1px solid rgb(229 197 125 / 0.44);
+  background:
+    linear-gradient(225deg, rgb(229 197 125 / 0.5) 0 12px, transparent 12.5px),
+    linear-gradient(135deg, rgb(229 197 125 / 0.1), #161824 55%, #11131c);
   clip-path: polygon(0 0, calc(100% - 18px) 0, 100% 18px, 100% 100%, 0 100%);
 }
 
@@ -1683,19 +1901,19 @@ body[data-game='star-rail']::after {
   height: 158px;
   margin: 0 auto;
   padding: 6px;
-  border: 1px solid rgb(244 202 100 / 0.65);
-  background: linear-gradient(160deg, #322512, #0d1324);
+  border: 1px solid rgb(229 197 125 / 0.7);
+  background: linear-gradient(160deg, #352915, #141620);
   display: grid;
   place-items: center;
   overflow: hidden;
   transform: perspective(640px) rotateY(-8deg) rotateX(4deg);
-  box-shadow: 10px 14px 28px -10px rgb(0 0 0 / 0.85), 0 0 24px -10px rgb(244 202 100 / 0.6);
+  box-shadow: 10px 14px 28px -10px rgb(0 0 0 / 0.88), 0 0 24px -10px rgb(229 197 125 / 0.52);
   transition: transform 0.35s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.35s ease;
 }
 
 .hsr-cone-card:hover {
   transform: perspective(640px) rotateY(4deg) rotateX(-2deg) scale(1.04);
-  box-shadow: 0 20px 36px -12px rgb(0 0 0 / 0.9), 0 0 32px -8px rgb(56 220 255 / 0.65);
+  box-shadow: 0 20px 36px -12px rgb(0 0 0 / 0.92), 0 0 32px -8px rgb(229 197 125 / 0.72);
 }
 
 .hsr-cone-card img {
@@ -1707,38 +1925,36 @@ body[data-game='star-rail']::after {
 .hsr-cone-glare {
   position: absolute;
   inset: 0;
-  background: linear-gradient(120deg, transparent 28%, rgb(255 255 255 / 0.34) 48%, rgb(56 220 255 / 0.22) 56%, transparent 72%);
+  background: linear-gradient(120deg, transparent 28%, rgb(255 250 236 / 0.32) 48%, rgb(229 197 125 / 0.24) 56%, transparent 72%);
   transform: translateX(-130%);
   pointer-events: none;
 }
 
 .hsr-cone-badge {
   display: inline-block;
-  font: 700 10.5px/1 var(--hsr-mono);
-  letter-spacing: 0.12em;
+  font: 700 10px/1 var(--hsr-sans);
+  letter-spacing: 0.14em;
   color: var(--hsr-gold);
 }
 
 .hsr-cone-holo-copy h3 {
   margin: 5px 0 6px;
-  font: 800 22px/1.1 var(--hsr-display);
-  letter-spacing: 0.03em;
-  text-transform: uppercase;
-  color: #fff;
+  font: 700 22px/1.12 var(--hsr-serif);
+  color: var(--hsr-ivory);
 }
 
 .hsr-cone-spec {
   margin: 0 0 6px;
   font-size: 12.5px;
-  color: var(--hsr-cyan);
-  line-height: 1.48;
+  color: var(--hsr-gold-bright);
+  line-height: 1.5;
 }
 
 .hsr-cone-why {
   margin: 0;
   font-size: 13.5px;
   color: var(--hsr-ink-2);
-  line-height: 1.54;
+  line-height: 1.56;
 }
 
 .hsr-build-grid {
@@ -1752,15 +1968,13 @@ body[data-game='star-rail']::after {
   align-items: center;
   justify-content: space-between;
   margin: 0 0 10px;
-  font: 800 16px/1.2 var(--hsr-sans);
-  text-transform: uppercase;
-  letter-spacing: 0.04em;
-  color: #fff;
+  font: 700 16px/1.2 var(--hsr-sans);
+  color: var(--hsr-ivory);
 }
 
 .hsr-gear-col h3 span {
-  font: 700 11.5px/1 var(--hsr-mono);
-  color: var(--hsr-cyan);
+  font: 600 11.5px/1 var(--hsr-mono);
+  color: var(--hsr-gold);
 }
 
 .hsr-gear-col ul {
@@ -1779,8 +1993,8 @@ body[data-game='star-rail']::after {
 }
 
 .hsr-gear-col li.is-best {
-  border-color: var(--hsr-gold);
-  background: linear-gradient(180deg, #161d34, #0f1527);
+  border-color: rgb(229 197 125 / 0.58);
+  background: linear-gradient(180deg, #1d1e2b, #141620);
 }
 
 .hsr-gear-top,
@@ -1801,7 +2015,7 @@ body[data-game='star-rail']::after {
   display: grid;
   place-items: center;
   border: 1px solid var(--hsr-line);
-  background: radial-gradient(circle at 50% 30%, rgb(56 220 255 / 0.16), #090e1d 85%);
+  background: radial-gradient(circle at 50% 30%, rgb(229 197 125 / 0.14), #10121b 85%);
 }
 
 .hsr-cone-thumb {
@@ -1811,13 +2025,13 @@ body[data-game='star-rail']::after {
 }
 
 .hsr-cone-thumb.r5 {
-  border-color: rgb(244 202 100 / 0.65);
-  background: radial-gradient(circle at 50% 25%, rgb(244 202 100 / 0.24), #0c1224 88%);
+  border-color: rgb(229 197 125 / 0.65);
+  background: radial-gradient(circle at 50% 25%, rgb(229 197 125 / 0.22), #15141e 88%);
 }
 
 .hsr-cone-thumb.r4 {
-  border-color: rgb(181 132 255 / 0.58);
-  background: radial-gradient(circle at 50% 25%, rgb(181 132 255 / 0.24), #0c1224 88%);
+  border-color: rgb(181 148 238 / 0.58);
+  background: radial-gradient(circle at 50% 25%, rgb(181 148 238 / 0.22), #151420 88%);
 }
 
 .hsr-relic-thumb {
@@ -1829,7 +2043,8 @@ body[data-game='star-rail']::after {
 
 .hsr-relic-thumb.is-planar {
   border-radius: 50%;
-  border-color: rgb(56 220 255 / 0.45);
+  border-color: rgb(181 148 238 / 0.45);
+  background: radial-gradient(circle at 50% 30%, rgb(181 148 238 / 0.18), #12131e 85%);
 }
 
 .hsr-cone-thumb > img,
@@ -1849,7 +2064,7 @@ body[data-game='star-rail']::after {
 
 .hsr-gear-head b {
   font-size: 14.5px;
-  color: #fff;
+  color: var(--hsr-ivory);
 }
 
 .hsr-gear-head em {
@@ -1862,8 +2077,8 @@ body[data-game='star-rail']::after {
 }
 
 .hsr-gear-head em.is-best {
-  background: var(--hsr-gold);
-  color: #090d1a;
+  background: linear-gradient(180deg, #f7f3e8, #e7dec7);
+  color: #141218;
 }
 
 .hsr-gear-head small {
@@ -1882,26 +2097,40 @@ body[data-game='star-rail']::after {
 .hsr-gear-why {
   margin: 7px 0 0;
   font-size: 13px;
-  line-height: 1.5;
+  line-height: 1.52;
   color: var(--hsr-ink-2);
 }
 
-/* ---------- Matriz Hexagonal de Eidolons (E1–E6) */
+/* ---------- Matriz Hexagonal de Eidolons (E1–E6) com trilha constelação dourada */
 .hsr-ematrix {
-  border: 1px solid rgb(56 220 255 / 0.32);
-  background: linear-gradient(155deg, #0f162c, #090e1c);
+  border: 1px solid rgb(229 197 125 / 0.34);
+  background: linear-gradient(155deg, #171925, #10121b);
   clip-path: polygon(0 0, calc(100% - 20px) 0, 100% 20px, 100% 100%, 0 100%);
 }
 
 .hsr-hex-row {
+  position: relative;
   display: grid;
   grid-template-columns: repeat(6, minmax(0, 1fr));
   gap: 10px;
-  padding: 18px 20px;
+  padding: 20px 22px;
   border-bottom: 1px solid var(--hsr-line);
 }
 
+.hsr-hex-row::before {
+  content: '';
+  position: absolute;
+  left: 36px;
+  right: 36px;
+  top: 50%;
+  height: 1px;
+  background: linear-gradient(90deg, transparent, rgb(229 197 125 / 0.35), transparent);
+  pointer-events: none;
+}
+
 .hsr-hex-node {
+  position: relative;
+  z-index: 1;
   display: flex;
   flex-direction: column;
   align-items: center;
@@ -1910,7 +2139,7 @@ body[data-game='star-rail']::after {
   min-height: 78px;
   padding: 10px 8px;
   border: 1px solid var(--hsr-line);
-  background: #090e1c;
+  background: #10121b;
   color: var(--hsr-ink-2);
   cursor: pointer;
   clip-path: polygon(12px 0, calc(100% - 12px) 0, 100% 50%, calc(100% - 12px) 100%, 12px 100%, 0 50%);
@@ -1918,8 +2147,8 @@ body[data-game='star-rail']::after {
 }
 
 .hsr-hex-node span {
-  font: 800 17px/1 var(--hsr-mono);
-  color: var(--hsr-cyan);
+  font: 700 17px/1 var(--hsr-serif);
+  color: var(--hsr-gold);
 }
 
 .hsr-hex-node small {
@@ -1930,19 +2159,19 @@ body[data-game='star-rail']::after {
 }
 
 .hsr-hex-node.is-lit {
-  background: linear-gradient(135deg, color-mix(in srgb, var(--el, #38dcff) 20%, #121c38), #0c1326);
-  border-color: color-mix(in srgb, var(--el, #38dcff) 62%, var(--hsr-gold));
+  background: linear-gradient(135deg, color-mix(in srgb, var(--el, #e5c57d) 18%, #1e2030), #141620);
+  border-color: rgb(229 197 125 / 0.55);
 }
 
 .hsr-hex-node[aria-pressed='true'] {
   transform: translateY(-3px) scale(1.04);
-  background: linear-gradient(135deg, #f4ca64, #ffd982);
-  border-color: #fff;
+  background: linear-gradient(180deg, #faf6ec, #e5d8b8);
+  border-color: #fffaf0;
 }
 
 .hsr-hex-node[aria-pressed='true'] span,
 .hsr-hex-node[aria-pressed='true'] small {
-  color: #090d1a;
+  color: #141218;
 }
 
 .hsr-ematrix-detail {
@@ -1956,26 +2185,26 @@ body[data-game='star-rail']::after {
 .hsr-ematrix-detail b {
   display: block;
   font-size: 16.5px;
-  color: #fff;
+  color: var(--hsr-ivory);
 }
 
 .hsr-ematrix-detail p {
   margin: 5px 0 0;
   font-size: 14px;
-  line-height: 1.56;
+  line-height: 1.58;
   color: var(--hsr-ink-2);
 }
 
 .hsr-e-all {
   border-top: 1px solid var(--hsr-line);
   padding: 10px 20px 14px;
-  background: rgb(6 9 19 / 0.55);
+  background: rgb(11 12 18 / 0.58);
 }
 
 .hsr-e-all summary {
   cursor: pointer;
-  font: 700 12.5px/1.2 var(--hsr-mono);
-  color: var(--hsr-cyan);
+  font: 600 12.5px/1.2 var(--hsr-sans);
+  color: var(--hsr-gold);
 }
 
 .hsr-e-all .hsr-eidolons {
@@ -1995,17 +2224,17 @@ body[data-game='star-rail']::after {
 }
 
 .hsr-pros > div.is-good {
-  border-top: 3px solid #35d49a;
+  border-top: 2.5px solid #6bd6a5;
 }
 
 .hsr-pros > div.is-bad {
-  border-top: 3px solid #ff8a5b;
+  border-top: 2.5px solid #df7568;
 }
 
 .hsr-pros h3 {
   margin: 0 0 8px;
   font-size: 16px;
-  color: #fff;
+  color: var(--hsr-ivory);
 }
 
 .hsr-pros ul {
@@ -2015,7 +2244,7 @@ body[data-game='star-rail']::after {
   flex-direction: column;
   gap: 6px;
   font-size: 13.5px;
-  line-height: 1.5;
+  line-height: 1.52;
   color: var(--hsr-ink-2);
 }
 
@@ -2040,14 +2269,14 @@ body[data-game='star-rail']::after {
 }
 
 .hsr-pairs.is-bad a {
-  border-color: rgb(255 138 91 / 0.4);
-  background: #1a121c;
+  border-color: rgb(223 117 104 / 0.4);
+  background: #1c1317;
 }
 
 .hsr-pairs b {
   display: block;
   font-size: 14.5px;
-  color: #fff;
+  color: var(--hsr-ivory);
 }
 
 .hsr-pairs b small {
@@ -2059,7 +2288,7 @@ body[data-game='star-rail']::after {
   display: block;
   margin-top: 3px;
   font-size: 13px;
-  line-height: 1.48;
+  line-height: 1.5;
   color: var(--hsr-ink-2);
 }
 
@@ -2067,13 +2296,14 @@ body[data-game='star-rail']::after {
   margin: 0;
   padding: 18px 20px;
   border: 1px solid var(--hsr-line);
+  border-left: 3px solid var(--hsr-gold);
   background: var(--hsr-panel);
   font-size: 14.5px;
-  line-height: 1.62;
+  line-height: 1.64;
   color: var(--hsr-ink-2);
 }
 
-/* ---------- catálogo de Relíquias e Cones */
+/* ---------- catálogo de Relíquias e Cones (Banco de Dados do Expresso) */
 .hsr-eq-grid {
   display: grid;
   grid-template-columns: repeat(auto-fill, minmax(min(100%, 330px), 1fr));
@@ -2087,22 +2317,34 @@ body[data-game='star-rail']::after {
   display: flex;
   flex-direction: column;
   gap: 7px;
-  padding: 15px 16px;
+  padding: 16px 17px;
   border: 1px solid var(--hsr-line);
-  border-top: 2px solid var(--hsr-cyan);
-  background: var(--hsr-panel);
+  border-top: 2px solid rgb(229 197 125 / 0.55);
+  background:
+    linear-gradient(225deg, rgb(229 197 125 / 0.52) 0 10px, transparent 10.5px),
+    linear-gradient(180deg, #171925, #11131c);
+  clip-path: polygon(0 0, calc(100% - 14px) 0, 100% 14px, 100% 100%, 0 100%);
 }
 
 .hsr-eq-card.is-planar {
-  border-top-color: #b584ff;
+  border-top-color: var(--hsr-r4);
+  background:
+    linear-gradient(225deg, rgb(181 148 238 / 0.65) 0 10px, transparent 10.5px),
+    linear-gradient(180deg, #181726, #11121c);
 }
 
 .hsr-eq-card.r5 {
   border-top-color: var(--hsr-r5);
+  background:
+    linear-gradient(225deg, rgb(229 197 125 / 0.8) 0 10px, transparent 10.5px),
+    linear-gradient(180deg, #1b1a24, #11131c);
 }
 
 .hsr-eq-card.r4 {
   border-top-color: var(--hsr-r4);
+  background:
+    linear-gradient(225deg, rgb(181 148 238 / 0.72) 0 10px, transparent 10.5px),
+    linear-gradient(180deg, #181726, #11121c);
 }
 
 .hsr-eq-head {
@@ -2124,19 +2366,19 @@ body[data-game='star-rail']::after {
 
 .hsr-eq-head b {
   font-size: 15.5px;
-  color: #fff;
+  color: var(--hsr-ivory);
 }
 
 .hsr-eq-source {
   margin: 0;
-  font: 600 12px/1.3 var(--hsr-mono);
+  font: 600 11.5px/1.3 var(--hsr-mono);
   color: var(--hsr-gold);
 }
 
 .hsr-eq-line {
   margin: 0;
   font-size: 13.4px;
-  line-height: 1.5;
+  line-height: 1.52;
   color: var(--hsr-ink-2);
 }
 
@@ -2158,15 +2400,21 @@ body[data-game='star-rail']::after {
 
 .hsr-eq-who a {
   padding: 2px 8px;
-  border-radius: 4px;
-  background: rgb(56 220 255 / 0.14);
-  color: var(--hsr-cyan);
+  border-radius: 2px;
+  border: 1px solid rgb(229 197 125 / 0.28);
+  background: rgb(229 197 125 / 0.09);
+  color: var(--hsr-gold-bright);
   font-size: 11.5px;
-  font-weight: 700;
+  font-weight: 600;
   text-decoration: none;
 }
 
-/* ---------- simulador de times e velocidade */
+.hsr-eq-who a:hover {
+  border-color: var(--hsr-gold);
+  background: rgb(229 197 125 / 0.18);
+}
+
+/* ---------- simulador de times e velocidade (Formação do Expresso) */
 .hsr-presets {
   display: flex;
   flex-wrap: wrap;
@@ -2176,26 +2424,26 @@ body[data-game='star-rail']::after {
 }
 
 .hsr-presets-label {
-  font: 700 11.5px/1 var(--hsr-mono);
+  font: 700 10.5px/1 var(--hsr-sans);
+  letter-spacing: 0.14em;
   text-transform: uppercase;
-  color: var(--hsr-ink-3);
+  color: var(--hsr-gold);
 }
 
 .hsr-preset-btn {
   padding: 6px 12px;
   border: 1px solid var(--hsr-line);
-  border-radius: 4px;
   background: var(--hsr-panel);
   color: var(--hsr-ink);
   font-size: 12.5px;
-  font-weight: 700;
+  font-weight: 600;
   cursor: pointer;
 }
 
 .hsr-preset-btn:hover {
   border-color: var(--hsr-gold);
-  background: rgb(244 202 100 / 0.14);
-  color: var(--hsr-gold);
+  background: rgb(229 197 125 / 0.13);
+  color: var(--hsr-gold-bright);
 }
 
 .hsr-tp-slots {
@@ -2208,10 +2456,13 @@ body[data-game='star-rail']::after {
   display: flex;
   flex-direction: column;
   gap: 10px;
-  padding: 13px;
+  padding: 14px;
   border: 1px solid var(--hsr-line);
-  border-top: 2px solid var(--el, var(--hsr-cyan));
-  background: var(--hsr-panel);
+  border-top: 2.5px solid var(--el, var(--hsr-gold));
+  background:
+    linear-gradient(225deg, color-mix(in srgb, var(--el, #e5c57d) 55%, transparent) 0 10px, transparent 10.5px),
+    linear-gradient(180deg, #171925, #11131c);
+  clip-path: polygon(0 0, calc(100% - 14px) 0, 100% 14px, 100% 100%, 0 100%);
 }
 
 .hsr-tp-slot-head {
@@ -2221,18 +2472,24 @@ body[data-game='star-rail']::after {
 }
 
 .hsr-tp-idx {
-  font: 700 10.5px/1 var(--hsr-mono);
-  color: var(--hsr-cyan);
+  font: 700 10px/1 var(--hsr-mono);
+  letter-spacing: 0.12em;
+  color: var(--hsr-gold);
 }
 
 .hsr-tp-rm {
   width: 24px;
   height: 24px;
-  border-radius: 4px;
+  border-radius: 3px;
   border: 1px solid var(--hsr-line);
-  background: #080c17;
+  background: #0d0e15;
   color: var(--hsr-ink-2);
   cursor: pointer;
+}
+
+.hsr-tp-rm:hover {
+  border-color: var(--hsr-gold);
+  color: var(--hsr-ivory);
 }
 
 .hsr-tp-char {
@@ -2247,7 +2504,7 @@ body[data-game='star-rail']::after {
 .hsr-tp-char b {
   display: block;
   font-size: 15px;
-  color: #fff;
+  color: var(--hsr-ivory);
 }
 
 .hsr-tp-char small {
@@ -2285,13 +2542,14 @@ body[data-game='star-rail']::after {
 
 .hsr-sp-meter {
   margin-bottom: 14px;
-  padding: 12px 14px;
-  border-left: 3px solid var(--hsr-cyan);
-  background: #090e1c;
+  padding: 13px 15px;
+  border: 1px solid var(--hsr-line);
+  border-left: 3px solid var(--hsr-gold);
+  background: #0f111a;
 }
 
 .hsr-sp-meter.is-ok {
-  border-left-color: #4be39a;
+  border-left-color: #6bd6a5;
 }
 
 .hsr-sp-meter.is-mid {
@@ -2299,17 +2557,17 @@ body[data-game='star-rail']::after {
 }
 
 .hsr-sp-meter.is-low {
-  border-left-color: #ff746b;
+  border-left-color: #df7568;
 }
 
 .hsr-sp-meter b {
   display: block;
   font-size: 14.5px;
-  color: #fff;
+  color: var(--hsr-ivory);
 }
 
 .hsr-sp-meter p {
-  margin: 4px 0 0;
+  margin: 5px 0 0;
   font-size: 13px;
   color: var(--hsr-ink-2);
 }
@@ -2326,24 +2584,24 @@ body[data-game='star-rail']::after {
 
 .hsr-checks li {
   padding: 10px 13px;
-  background: #090e1c;
+  background: #0f111a;
   border: 1px solid var(--hsr-line);
-  border-left: 3px solid var(--hsr-cyan);
+  border-left: 3px solid var(--hsr-gold);
 }
 
 .hsr-checks li.is-ok {
-  border-left-color: #4be39a;
+  border-left-color: #6bd6a5;
 }
 
 .hsr-checks li.is-warn {
-  border-left-color: #ff746b;
+  border-left-color: #df7568;
 }
 
 .hsr-checks b,
 .hsr-tp-pairs b {
   display: block;
   font-size: 13.8px;
-  color: #fff;
+  color: var(--hsr-ivory);
 }
 
 .hsr-checks span,
@@ -2351,7 +2609,7 @@ body[data-game='star-rail']::after {
   display: block;
   margin-top: 3px;
   font-size: 12.8px;
-  line-height: 1.45;
+  line-height: 1.48;
   color: var(--hsr-ink-2);
 }
 
@@ -2365,11 +2623,11 @@ body[data-game='star-rail']::after {
 .hsr-tp-pairs li {
   padding: 10px 12px;
   border: 1px solid var(--hsr-line);
-  background: #090e1c;
+  background: #0f111a;
 }
 
 .hsr-tp-pairs.is-bad li {
-  border-color: rgb(255 116 107 / 0.45);
+  border-color: rgb(223 117 104 / 0.45);
 }
 
 .hsr-tp-muted {
@@ -2382,9 +2640,10 @@ body[data-game='star-rail']::after {
   display: grid;
   grid-template-columns: minmax(0, 1fr) minmax(0, 1.2fr);
   gap: 18px;
-  padding: 18px 20px;
-  border: 1px solid rgb(56 220 255 / 0.34);
-  background: linear-gradient(135deg, #0d1428, #121b35);
+  padding: 20px 22px;
+  border: 1px solid rgb(229 197 125 / 0.34);
+  background: linear-gradient(135deg, #161824, #1b1d2b);
+  clip-path: polygon(0 0, calc(100% - 16px) 0, 100% 16px, 100% 100%, 0 100%);
 }
 
 .hsr-spd-ctrl {
@@ -2399,8 +2658,8 @@ body[data-game='star-rail']::after {
 }
 
 .hsr-spd-ctrl strong {
-  color: var(--hsr-gold);
-  font-size: 18px;
+  color: var(--hsr-gold-bright);
+  font-size: 19px;
 }
 
 .hsr-spd-ctrl input[type='range'] {
@@ -2415,19 +2674,19 @@ body[data-game='star-rail']::after {
 }
 
 .hsr-spd-quick button {
-  padding: 4px 9px;
-  border-radius: 4px;
+  padding: 5px 10px;
+  border-radius: 2px;
   border: 1px solid var(--hsr-line);
-  background: #080c17;
+  background: #0e1017;
   color: var(--hsr-ink-2);
   font: 700 11.5px/1 var(--hsr-mono);
   cursor: pointer;
 }
 
 .hsr-spd-quick button[aria-pressed='true'] {
-  border-color: var(--hsr-cyan);
-  background: rgb(56 220 255 / 0.16);
-  color: var(--hsr-cyan);
+  border-color: #fffaf0;
+  background: linear-gradient(180deg, #f7f3e8, #e7dec7);
+  color: #141218;
 }
 
 .hsr-spd-out {
@@ -2437,14 +2696,16 @@ body[data-game='star-rail']::after {
 }
 
 .hsr-spd-out > div {
-  padding: 10px 12px;
+  padding: 11px 12px;
   border: 1px solid var(--hsr-line);
-  background: rgb(7 10 20 / 0.72);
+  background: rgb(11 12 18 / 0.78);
 }
 
 .hsr-spd-out span {
   display: block;
-  font: 600 10.5px/1.2 var(--hsr-mono);
+  font: 600 10px/1.2 var(--hsr-sans);
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
   color: var(--hsr-ink-3);
 }
 
@@ -2452,18 +2713,18 @@ body[data-game='star-rail']::after {
   display: block;
   margin-top: 5px;
   font-size: 18px;
-  color: var(--hsr-gold);
+  color: var(--hsr-gold-bright);
 }
 
 .hsr-spd-tier {
   grid-column: 1 / -1;
   margin: 0;
-  padding: 8px 12px;
-  background: rgb(56 220 255 / 0.1);
-  border-left: 3px solid var(--hsr-cyan);
+  padding: 9px 13px;
+  background: rgb(229 197 125 / 0.08);
+  border-left: 3px solid var(--hsr-gold);
   font-size: 13px;
-  font-weight: 700;
-  color: #e4f7ff;
+  font-weight: 600;
+  color: var(--hsr-ivory);
 }
 
 .hsr-bp-list {
@@ -2479,18 +2740,18 @@ body[data-game='star-rail']::after {
   display: flex;
   flex-direction: column;
   gap: 4px;
-  padding: 12px 14px;
+  padding: 13px 15px;
   border: 1px solid var(--hsr-line);
   background: var(--hsr-panel);
 }
 
 .hsr-bp-list b {
-  color: var(--hsr-gold);
+  color: var(--hsr-gold-bright);
   font-size: 15px;
 }
 
 .hsr-bp-list code {
-  color: var(--hsr-cyan);
+  color: var(--hsr-silver);
   font: 700 12px/1 var(--hsr-mono);
 }
 
@@ -2499,7 +2760,7 @@ body[data-game='star-rail']::after {
   color: var(--hsr-ink-2);
 }
 
-/* ---------- guias */
+/* ---------- guias (Arquivos do Expresso) */
 .hsr-guide-grid {
   display: grid;
   grid-template-columns: repeat(auto-fill, minmax(min(100%, 340px), 1fr));
@@ -2517,7 +2778,9 @@ body[data-game='star-rail']::after {
   padding: 18px 20px;
   border: 1px solid var(--hsr-line);
   border-top: 2px solid var(--hsr-gold);
-  background: var(--hsr-panel);
+  background:
+    linear-gradient(225deg, rgb(229 197 125 / 0.65) 0 10px, transparent 10.5px),
+    linear-gradient(180deg, #171925, #11131c);
   color: var(--hsr-ink);
   text-decoration: none;
   clip-path: polygon(0 0, calc(100% - 14px) 0, 100% 14px, 100% 100%, 0 100%);
@@ -2530,8 +2793,9 @@ body[data-game='star-rail']::after {
 }
 
 .hsr-guide-idx {
-  font: 700 11.5px/1 var(--hsr-mono);
-  color: var(--hsr-cyan);
+  font: 700 10.5px/1 var(--hsr-mono);
+  letter-spacing: 0.1em;
+  color: var(--hsr-gold);
 }
 
 .hsr-guide-top small {
@@ -2541,22 +2805,22 @@ body[data-game='star-rail']::after {
 }
 
 .hsr-guide-grid b {
-  font-size: 17.5px;
-  line-height: 1.25;
-  color: #fff;
+  font-size: 17px;
+  line-height: 1.28;
+  color: var(--hsr-ivory);
 }
 
 .hsr-guide-grid p {
   margin: 0;
   font-size: 13.6px;
-  line-height: 1.52;
+  line-height: 1.54;
   color: var(--hsr-ink-2);
 }
 
 .hsr-guide-go {
   margin-top: auto;
   padding-top: 6px;
-  font: 700 12.5px/1 var(--hsr-mono);
+  font: 700 12.5px/1 var(--hsr-sans);
   color: var(--hsr-gold);
 }
 
@@ -2571,15 +2835,15 @@ body[data-game='star-rail']::after {
 
 .hsr-highlights li {
   padding: 14px 16px;
-  border: 1px solid rgb(56 220 255 / 0.3);
+  border: 1px solid rgb(229 197 125 / 0.28);
   border-top: 2px solid var(--hsr-gold);
   background: var(--hsr-panel-2);
 }
 
 .hsr-highlights b {
   display: block;
-  font-size: 21px;
-  color: var(--hsr-gold);
+  font: 700 22px/1.1 var(--hsr-serif);
+  color: var(--hsr-gold-bright);
 }
 
 .hsr-highlights span {
@@ -2587,7 +2851,7 @@ body[data-game='star-rail']::after {
   margin-top: 4px;
   font-size: 13px;
   font-weight: 700;
-  color: #fff;
+  color: var(--hsr-ivory);
 }
 
 .hsr-highlights small {
@@ -2606,8 +2870,8 @@ body[data-game='star-rail']::after {
 
 .hsr-toc p {
   margin: 0 0 8px;
-  font: 700 11px/1 var(--hsr-mono);
-  letter-spacing: 0.1em;
+  font: 700 10.5px/1 var(--hsr-sans);
+  letter-spacing: 0.14em;
   text-transform: uppercase;
   color: var(--hsr-gold);
 }
@@ -2624,7 +2888,7 @@ body[data-game='star-rail']::after {
 
 .hsr-toc a {
   font-size: 13.5px;
-  font-weight: 700;
+  font-weight: 600;
   text-decoration: none;
 }
 
@@ -2635,7 +2899,7 @@ body[data-game='star-rail']::after {
 .hsr-block > p {
   margin: 0 0 12px;
   font-size: 15px;
-  line-height: 1.65;
+  line-height: 1.66;
   color: var(--hsr-ink);
 }
 
@@ -2652,19 +2916,19 @@ body[data-game='star-rail']::after {
 
 .hsr-ref {
   font-weight: 700;
-  color: var(--hsr-gold);
+  color: var(--hsr-gold-bright);
   text-decoration: underline;
-  text-decoration-color: rgb(244 202 100 / 0.5);
+  text-decoration-color: rgb(229 197 125 / 0.45);
   text-underline-offset: 2px;
 }
 
 .hsr-code {
   padding: 1px 6px;
-  border-radius: 4px;
-  background: rgb(56 220 255 / 0.12);
-  border: 1px solid rgb(56 220 255 / 0.28);
+  border-radius: 3px;
+  background: rgb(229 197 125 / 0.11);
+  border: 1px solid rgb(229 197 125 / 0.28);
   font: 600 0.9em/1.3 var(--hsr-mono);
-  color: #bcefff;
+  color: var(--hsr-gold-bright);
 }
 
 .hsr-table-wrap {
@@ -2690,10 +2954,10 @@ body[data-game='star-rail']::after {
 }
 
 .hsr-table thead th {
-  background: #141e38;
-  color: var(--hsr-gold);
-  font: 700 11.5px/1.2 var(--hsr-mono);
-  letter-spacing: 0.05em;
+  background: #1b1e2c;
+  color: var(--hsr-gold-bright);
+  font: 700 11px/1.2 var(--hsr-sans);
+  letter-spacing: 0.08em;
   text-transform: uppercase;
 }
 
@@ -2705,7 +2969,7 @@ body[data-game='star-rail']::after {
 .hsr-table-cap {
   margin: 0;
   padding: 9px 13px;
-  background: #0a0f1f;
+  background: #10121b;
   font-size: 12.4px;
   color: var(--hsr-ink-2);
 }
@@ -2720,7 +2984,7 @@ body[data-game='star-rail']::after {
 .hsr-compare h3 {
   margin: 0 0 12px;
   font-size: 17px;
-  color: #fff;
+  color: var(--hsr-ivory);
 }
 
 .hsr-compare-grid {
@@ -2732,11 +2996,11 @@ body[data-game='star-rail']::after {
 .hsr-compare-col {
   padding: 14px 15px;
   border: 1px solid var(--hsr-line);
-  background: #090e1c;
+  background: #0f111a;
 }
 
 .hsr-compare-col.is-alt {
-  border-color: rgb(244 202 100 / 0.32);
+  border-color: rgb(229 197 125 / 0.38);
 }
 
 .hsr-compare-head {
@@ -2750,7 +3014,7 @@ body[data-game='star-rail']::after {
 
 .hsr-compare-head b {
   font-size: 14.8px;
-  color: #fff;
+  color: var(--hsr-ivory);
 }
 
 .hsr-compare-col ul {
@@ -2768,8 +3032,8 @@ body[data-game='star-rail']::after {
   margin: 12px 0 0;
   padding: 11px 14px;
   border-left: 3px solid var(--hsr-gold);
-  background: rgb(244 202 100 / 0.08);
-  color: #f3f6ff;
+  background: rgb(229 197 125 / 0.08);
+  color: var(--hsr-ivory);
   font-size: 13.6px;
   line-height: 1.52;
 }
@@ -2778,10 +3042,11 @@ body[data-game='star-rail']::after {
   display: inline-block;
   margin-right: 8px;
   padding: 2px 7px;
-  border-radius: 4px;
-  background: var(--hsr-gold);
-  color: #080c17;
-  font: 800 10.5px/1 var(--hsr-mono);
+  border-radius: 2px;
+  background: linear-gradient(180deg, #f7f3e8, #e7dec7);
+  color: #141218;
+  font: 800 10px/1 var(--hsr-sans);
+  letter-spacing: 0.08em;
   text-transform: uppercase;
 }
 
@@ -2789,24 +3054,24 @@ body[data-game='star-rail']::after {
   margin: 16px 0;
   padding: 15px 17px;
   border: 1px solid var(--hsr-line);
-  border-left: 3px solid var(--hsr-cyan);
-  background: rgb(56 220 255 / 0.06);
+  border-left: 3px solid var(--hsr-gold);
+  background: rgb(229 197 125 / 0.06);
 }
 
 .hsr-callout.is-warn {
-  border-left-color: #ff746b;
-  background: rgb(255 116 107 / 0.08);
+  border-left-color: #df7568;
+  background: rgb(223 117 104 / 0.08);
 }
 
 .hsr-callout.is-example {
-  border-left-color: var(--hsr-gold);
-  background: rgb(244 202 100 / 0.07);
+  border-left-color: #7ec9c1;
+  background: rgb(126 201 193 / 0.07);
 }
 
 .hsr-callout-tag {
   margin: 0 0 4px;
-  font: 700 10.5px/1 var(--hsr-mono);
-  letter-spacing: 0.08em;
+  font: 700 10px/1 var(--hsr-sans);
+  letter-spacing: 0.14em;
   text-transform: uppercase;
   color: var(--hsr-gold);
 }
@@ -2814,13 +3079,13 @@ body[data-game='star-rail']::after {
 .hsr-callout h3 {
   margin: 0 0 7px;
   font-size: 16px;
-  color: #fff;
+  color: var(--hsr-ivory);
 }
 
 .hsr-callout p {
   margin: 0 0 8px;
   font-size: 13.8px;
-  line-height: 1.56;
+  line-height: 1.58;
   color: var(--hsr-ink-2);
 }
 
@@ -2837,10 +3102,10 @@ body[data-game='star-rail']::after {
 
 .hsr-qa-head {
   margin: 0 0 4px;
-  font: 700 11px/1 var(--hsr-mono);
-  letter-spacing: 0.08em;
+  font: 700 10.5px/1 var(--hsr-sans);
+  letter-spacing: 0.14em;
   text-transform: uppercase;
-  color: var(--hsr-cyan);
+  color: var(--hsr-gold);
 }
 
 .hsr-qa details {
@@ -2853,7 +3118,7 @@ body[data-game='star-rail']::after {
   cursor: pointer;
   font-weight: 700;
   font-size: 14.4px;
-  color: #fff;
+  color: var(--hsr-ivory);
 }
 
 .hsr-qa details p {
@@ -2890,7 +3155,7 @@ body[data-game='star-rail']::after {
 .hsr-ext-links b {
   display: block;
   font-size: 14.5px;
-  color: #fff;
+  color: var(--hsr-ivory);
 }
 
 .hsr-guide-links small,
@@ -2928,22 +3193,23 @@ body[data-game='star-rail']::after {
 
 .hsr-pager small {
   display: block;
-  font: 600 11px/1 var(--hsr-mono);
-  color: var(--hsr-cyan);
+  font: 600 10.5px/1 var(--hsr-sans);
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--hsr-gold);
 }
 
 .hsr-pager b {
   display: block;
   margin-top: 3px;
   font-size: 15px;
-  color: #fff;
+  color: var(--hsr-ivory);
 }
-
 
 /* ---------- rodapé */
 .hsr-foot {
   border-top: 1px solid var(--hsr-line);
-  background: #0a0f1f;
+  background: #0e1017;
   color: var(--hsr-ink-2);
 }
 
@@ -2973,12 +3239,14 @@ body[data-game='star-rail']::after {
   .hsr-stage-art,
   .hsr-terminal-art {
     order: -1;
-    min-height: 240px;
+    min-height: 250px;
+    -webkit-mask-image: linear-gradient(180deg, #000 78%, transparent 100%);
+    mask-image: linear-gradient(180deg, #000 78%, transparent 100%);
   }
 
   .hsr-stage-portrait,
   .hsr-dossier-portrait {
-    max-height: 290px;
+    max-height: 295px;
   }
 
   .hsr-ops-grid {
@@ -2987,6 +3255,10 @@ body[data-game='star-rail']::after {
 
   .hsr-hex-row {
     grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+
+  .hsr-hex-row::before {
+    display: none;
   }
 }
 
@@ -3000,9 +3272,11 @@ body[data-game='star-rail']::after {
     display: flex;
     align-items: center;
     gap: 6px;
-    padding: 4px 14px 10px;
+    padding: 4px 22px 10px 14px;
     overflow-x: auto;
     scrollbar-width: none;
+    -webkit-mask-image: linear-gradient(90deg, #000 0, #000 calc(100% - 22px), transparent 100%);
+    mask-image: linear-gradient(90deg, #000 0, #000 calc(100% - 22px), transparent 100%);
   }
 
   .hsr-top.is-tucked .hsr-mnav {
@@ -3017,17 +3291,17 @@ body[data-game='star-rail']::after {
   .hsr-mnav button {
     flex: none;
     padding: 6px 12px;
-    border-radius: 4px;
+    border-radius: 3px;
     font-size: 12.5px;
     font-weight: 700;
-    color: #cfd8ef;
+    color: #d1cbc0;
     text-decoration: none;
     white-space: nowrap;
   }
 
   .hsr-mnav a[aria-current='page'] {
-    background: var(--hsr-gold);
-    color: #090d1a;
+    background: linear-gradient(180deg, #f7f3e8, #e7dec7);
+    color: #141218;
   }
 
   .hsr-build-grid,
@@ -3053,24 +3327,106 @@ body[data-game='star-rail']::after {
     padding-inline: 14px;
   }
 
-  .hsr-stage,
-  .hsr-terminal {
-    padding: 16px 14px 24px;
+  .hsr-stage {
+    padding: 8px 14px 20px;
   }
 
+  .hsr-terminal {
+    padding: 12px 14px 24px;
+  }
+
+  .hsr-stage-in {
+    gap: 8px;
+  }
+
+  .hsr-stage-art {
+    min-height: 210px;
+  }
+
+  .hsr-stage-portrait {
+    max-height: 235px;
+  }
+
+  .hsr-stage-watermark {
+    width: 190px;
+    height: 190px;
+  }
+
+  .hsr-ghost-name {
+    display: none;
+  }
+
+  .hsr-ticket {
+    margin-top: -14px;
+    z-index: 3;
+  }
+
+  /* No celular, troca a logo repetida por um canhoto compacto do Bilhete Especial para caber arte + ficha + botões na 1ª dobra */
   .hsr-ticket-head {
-    flex-direction: row;
-    align-items: center;
-    justify-content: space-between;
+    padding: 9px 15px;
+  }
+
+  .hsr-ticket-logo {
+    display: none;
+  }
+
+  .hsr-ticket-stub-label {
+    display: inline-flex;
   }
 
   .hsr-ticket-serial {
-    text-align: right;
+    padding-left: 10px;
+  }
+
+  .hsr-ticket-serial small {
+    display: none;
+  }
+
+  .hsr-ticket-serial b {
+    font-size: 14px;
+  }
+
+  .hsr-ticket-body {
+    padding: 14px 16px 16px;
+  }
+
+  .hsr-ticket-kicker {
+    margin-bottom: 4px;
+    font-size: 10px;
+  }
+
+  .hsr-ticket-char h2 {
+    font-size: 27px;
+  }
+
+  .hsr-ticket-ep {
+    margin: 2px 0 9px;
+    font-size: 13.5px;
+  }
+
+  .hsr-ticket-tags {
+    margin-bottom: 10px;
+    gap: 6px;
   }
 
   .hsr-ticket-stats {
     grid-template-columns: repeat(3, minmax(0, 1fr));
-    gap: 8px;
+    margin-bottom: 10px;
+    padding: 8px 0;
+  }
+
+  .hsr-ticket-stats > div {
+    padding: 0 8px;
+  }
+
+  .hsr-ticket-stats dd {
+    font-size: 12.5px;
+  }
+
+  .hsr-ticket-verdict {
+    margin-bottom: 12px;
+    font-size: 13px;
+    line-height: 1.48;
   }
 
   .hsr-ticket-cta .hsr-btn {
@@ -3078,12 +3434,26 @@ body[data-game='star-rail']::after {
     justify-content: center;
   }
 
+  .hsr-terminal-art {
+    min-height: 225px;
+  }
+
+  .hsr-dossier-portrait {
+    max-height: 255px;
+  }
+
   .hsr-stage-telemetry {
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
 
+  .hsr-dock-rail {
+    -webkit-mask-image: linear-gradient(90deg, transparent 0, #000 12px, #000 calc(100% - 12px), transparent 100%);
+    mask-image: linear-gradient(90deg, transparent 0, #000 12px, #000 calc(100% - 12px), transparent 100%);
+    padding: 4px 10px;
+  }
+
   .hsr-dock-slice {
-    width: 104px;
+    width: 106px;
     height: 54px;
   }
 
@@ -3110,7 +3480,12 @@ body[data-game='star-rail']::after {
   .hsr-mainstats,
   .hsr-tp-slots,
   .hsr-pager,
-  .hsr-matrix-grid {
+  .hsr-matrix-grid,
+  .hsr-spd-out {
     grid-template-columns: 1fr;
+  }
+
+  .hsr-spd-out {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
   }
 }

@@ -803,7 +803,7 @@
   right: 0;
   width: 20px;
   height: 20px;
-  background: linear-gradient(225deg, #38dcff 0 50%, transparent 50%);
+  background: linear-gradient(225deg, #e5c57d 0 50%, transparent 50%);
   pointer-events: none;
 }
 
@@ -833,14 +833,14 @@
 
 .home-poster-star-rail:hover {
   box-shadow:
-    0 28px 54px -26px rgb(56 220 255 / 0.42),
-    0 18px 40px -22px rgb(244 202 100 / 0.24),
+    0 28px 54px -26px rgb(229 197 125 / 0.42),
+    0 18px 40px -22px rgb(158 47 43 / 0.3),
     0 24px 46px -24px rgb(0 0 0 / 0.95);
 }
 
 .home-poster-star-rail:hover .home-poster-deco::before {
   transform: translateX(3px);
-  filter: drop-shadow(0 0 18px rgb(56 220 255 / 0.85));
+  filter: drop-shadow(0 0 18px rgb(229 197 125 / 0.8));
 }
 
 .home-poster-star-rail:hover .home-poster-deco::after {

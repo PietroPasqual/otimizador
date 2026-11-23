@@ -52,7 +52,7 @@ body[data-game='genshin'] .hub-loading {
 }
 
 body[data-game='star-rail'] .hub-loading {
-  --load: #38dcff;
+  --load: #e5c57d;
 }
 
 @keyframes hub-load {
@@ -4867,8 +4867,8 @@ body[data-game='endfield'] .gsearch-row:hover {
 }
 
 .g-star-rail .pull-game {
-  background: linear-gradient(120deg, #38dcff, #9ceeff);
-  color: #070a14;
+  background: linear-gradient(120deg, #e5c57d, #f5dfb0);
+  color: #141218;
   border-radius: 2px;
 }
 
@@ -5009,18 +5009,17 @@ body[data-game='endfield'] .gsearch-row:hover {
   box-shadow: 0 10px 26px -8px rgb(235 208 141 / 0.8);
 }
 
-/* Banner Honkai: Star Rail: inspirado em hsr.hoyoverse.com (brasão oficial do Expresso Astral, trilho estelar e HUD chanfrado) */
+/* Banner Honkai: Star Rail: inspirado em hsr.hoyoverse.com (obsidiana Art-Déco, ouro champanhe e carmesim do Passe Especial) */
 .home-poster-star-rail {
-  --poster-bg: #080d1c;
-  --poster-muted: #b4c1de;
+  --poster-bg: #0b0c12;
+  --poster-muted: #bfb9ab;
   border-radius: 0;
   clip-path: polygon(0 0, calc(100% - 26px) 0, 100% 26px, 100% 100%, 22px 100%, 0 calc(100% - 22px));
   background:
-    radial-gradient(480px 300px at 80% 24%, rgb(196 124 255 / 0.24), transparent 66%),
-    radial-gradient(420px 280px at 14% 90%, rgb(56 220 255 / 0.18), transparent 64%),
-    linear-gradient(90deg, rgb(56 220 255 / 0.05) 1px, transparent 1px) 0 0 / 32px 32px,
-    linear-gradient(0deg, rgb(56 220 255 / 0.05) 1px, transparent 1px) 0 0 / 32px 32px,
-    #080d1c;
+    radial-gradient(480px 300px at 80% 24%, rgb(229 197 125 / 0.2), transparent 66%),
+    radial-gradient(420px 280px at 14% 90%, rgb(158 47 43 / 0.24), transparent 64%),
+    linear-gradient(118deg, transparent 48%, rgb(229 197 125 / 0.08) 48.3%, transparent 48.8%),
+    linear-gradient(150deg, #0b0c12, #151621 58%, #0d0e16);
 }
 
 .home-poster-star-rail .home-poster-art img {
@@ -5030,8 +5029,8 @@ body[data-game='endfield'] .gsearch-row:hover {
 .home-poster-star-rail .home-poster-deco {
   inset: 0;
   background:
-    linear-gradient(225deg, transparent 50%, #38dcff 50% calc(50% + 2px), transparent calc(50% + 2px)) top right / 38px 38px no-repeat,
-    linear-gradient(45deg, transparent 50%, #f4ca64 50% calc(50% + 2px), transparent calc(50% + 2px)) bottom left / 32px 32px no-repeat;
+    linear-gradient(225deg, transparent 50%, #e5c57d 50% calc(50% + 2px), transparent calc(50% + 2px)) top right / 38px 38px no-repeat,
+    linear-gradient(45deg, transparent 50%, #9e2f2b 50% calc(50% + 2px), transparent calc(50% + 2px)) bottom left / 32px 32px no-repeat;
 }
 
 .home-poster-star-rail .home-poster-deco::before {
@@ -5042,7 +5041,7 @@ body[data-game='endfield'] .gsearch-row:hover {
   width: 112px;
   height: 54px;
   background: url('/starrail/ui/logo.webp') left center / contain no-repeat;
-  filter: drop-shadow(0 2px 14px rgb(56 220 255 / 0.45));
+  filter: drop-shadow(0 2px 14px rgb(229 197 125 / 0.4));
   opacity: 0.94;
 }
 
@@ -5054,25 +5053,24 @@ body[data-game='endfield'] .gsearch-row:hover {
   width: 34px;
   height: 34px;
   background: url('/starrail/ui/pass.webp') center / contain no-repeat;
-  filter: drop-shadow(0 0 12px rgb(244 202 100 / 0.65));
+  filter: drop-shadow(0 0 12px rgb(229 197 125 / 0.6));
   opacity: 0.92;
 }
 
 .home-poster-star-rail .home-poster-tag {
   padding: 4px 10px;
-  border-left: 3px solid #38dcff;
-  background: rgb(56 220 255 / 0.12);
-  color: #7ee9ff;
+  border-left: 3px solid #9e2f2b;
+  background: rgb(229 197 125 / 0.1);
+  color: #f5dfb0;
   font: 700 11px/1.1 ui-monospace, 'SFMono-Regular', Menlo, Consolas, monospace;
   letter-spacing: 0.14em;
   text-transform: uppercase;
 }
 
 .home-poster-star-rail .home-poster-name {
-  font: 900 34px/1 'Archivo', var(--font);
+  font: italic 700 34px/1 'Bodoni Moda', Georgia, serif;
   letter-spacing: 0.01em;
-  text-transform: uppercase;
-  background: linear-gradient(95deg, #ffffff 10%, #f4ca64 56%, #38dcff 100%);
+  background: linear-gradient(95deg, #fffaf0 10%, #f5dfb0 56%, #e5c57d 100%);
   -webkit-background-clip: text;
   background-clip: text;
   color: transparent;
@@ -5080,9 +5078,9 @@ body[data-game='endfield'] .gsearch-row:hover {
 
 .home-poster-star-rail .home-poster-cta {
   padding: 10px 18px;
-  border: 1px solid #f4ca64;
-  background: rgb(244 202 100 / 0.14);
-  color: #f4ca64;
+  border: 1px solid #e5c57d;
+  background: rgb(229 197 125 / 0.12);
+  color: #f5dfb0;
   clip-path: polygon(0 0, calc(100% - 10px) 0, 100% 10px, 100% 100%, 10px 100%, 0 calc(100% - 10px));
   font: 800 12.5px/1 ui-monospace, 'SFMono-Regular', Menlo, Consolas, monospace;
   letter-spacing: 0.08em;
@@ -5091,8 +5089,8 @@ body[data-game='endfield'] .gsearch-row:hover {
 
 .home-poster-star-rail:hover .home-poster-cta,
 .home-poster-star-rail:focus-visible .home-poster-cta {
-  background: linear-gradient(120deg, #f4ca64, #ffd978);
-  color: #080d1c;
+  background: linear-gradient(180deg, #faf6ec, #e7dec7);
+  color: #141218;
 }
 
 /* Ícones oficiais dos 5 jogos no seletor rápido, chips da busca global e abertura */
@@ -5143,7 +5141,7 @@ body[data-game='endfield'] .gsearch-row:hover {
 }
 
 .gsearch-star-rail .gsearch-tag {
-  color: #38dcff;
+  color: #e5c57d;
 }
 
 /* Busca global e seletor de jogos quando dentro de Genshin Impact */
@@ -5257,49 +5255,49 @@ body[data-game='genshin'] .hub-error-link {
 
 /* Busca global e seletor de jogos quando dentro de Honkai: Star Rail */
 body[data-game='star-rail'] .gsearch-dialog {
-  border: 1px solid rgb(56 220 255 / 0.45);
+  border: 1px solid rgb(229 197 125 / 0.42);
   border-radius: 6px;
-  background: linear-gradient(180deg, #10172b, #080c17);
-  color: #edf2ff;
-  box-shadow: 0 28px 80px rgb(0 0 0 / 0.85), 0 0 32px -12px rgb(56 220 255 / 0.35);
+  background: linear-gradient(180deg, #161822, #0b0c12);
+  color: #f4f1e8;
+  box-shadow: 0 28px 80px rgb(0 0 0 / 0.85), 0 0 32px -12px rgb(229 197 125 / 0.3);
 }
 
 body[data-game='star-rail'] .gsearch-panel::before {
   content: '';
   display: block;
   height: 3px;
-  background: linear-gradient(90deg, #38dcff, #f4ca64);
+  background: linear-gradient(90deg, #9e2f2b, #e5c57d, #f5dfb0);
 }
 
 body[data-game='star-rail'] .gsearch-ico {
-  color: #38dcff;
+  color: #e5c57d;
 }
 
 body[data-game='star-rail'] .gsearch-chip.on {
-  border-color: #f4ca64;
-  background: #f4ca64;
-  color: #080c17;
+  border-color: #e5c57d;
+  background: #e5c57d;
+  color: #141218;
 }
 
 body[data-game='star-rail'] .gsearch-row.active,
 body[data-game='star-rail'] .gsearch-row:hover {
-  background: rgb(56 220 255 / 0.12);
-  box-shadow: inset 3px 0 0 #38dcff;
+  background: rgb(229 197 125 / 0.1);
+  box-shadow: inset 3px 0 0 #e5c57d;
 }
 
 body[data-game='star-rail'] .game-switch {
-  border: 1px solid rgb(56 220 255 / 0.45);
+  border: 1px solid rgb(229 197 125 / 0.42);
   border-radius: 6px;
-  background: linear-gradient(180deg, #10172b, #080c17);
-  color: #edf2ff;
+  background: linear-gradient(180deg, #161822, #0b0c12);
+  color: #f4f1e8;
 }
 
 body[data-game='star-rail'] .game-switch-title {
-  color: #38dcff;
+  color: #e5c57d;
   font-family: ui-monospace, 'SFMono-Regular', Menlo, Consolas, monospace;
 }
 
 body[data-game='star-rail'] .game-switch a:hover,
 body[data-game='star-rail'] .game-switch a:focus-visible {
-  background: rgb(56 220 255 / 0.14);
+  background: rgb(229 197 125 / 0.12);
 }
