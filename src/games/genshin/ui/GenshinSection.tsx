@@ -248,9 +248,11 @@ export default function GenshinSection({ path }: { path: string[] }) {
       <footer className="gi-foot">
         <div className="gi-foot-in">
           <span className="gi-foot-crest" aria-hidden>
-            <img src={uiAssetOf('wing-l')} alt="" width={42} height={28} loading="lazy" decoding="async" />
-            <img src={uiAssetOf('emblem')} alt="" width={40} height={29} loading="lazy" decoding="async" />
-            <img src={uiAssetOf('wing-r')} alt="" width={32} height={24} loading="lazy" decoding="async" />
+            <i className="gi-crest-line" />
+            <i className="gi-crest-gem" />
+            <img src={uiAssetOf('emblem')} alt="" width={36} height={26} loading="lazy" decoding="async" />
+            <i className="gi-crest-gem" />
+            <i className="gi-crest-line is-r" />
           </span>
           <p>
             Guias, fichas e builds de Genshin Impact em português, conferidos em {SOURCE.checked} com referências de{' '}
@@ -303,14 +305,14 @@ function WeaponTypeIcon({ weapon, size = 15 }: { weapon: GiWeaponType; size?: nu
   )
 }
 
-/** Filete dourado oficial (asa esquerda · brasão de Celestia · asa direita) que separa títulos, como no site oficial. */
+/** Filete dourado de Celestia (filete · losango · brasão oficial · losango · filete) que separa títulos, como no site oficial. */
 function CelestiaCrest({ className = 'gi-crest' }: { className?: string }) {
   return (
     <span className={className} aria-hidden>
       <i className="gi-crest-line" />
-      <img src={uiAssetOf('wing-l')} alt="" width={48} height={32} decoding="async" />
-      <img className="gi-crest-emblem" src={uiAssetOf('emblem')} alt="" width={50} height={36} decoding="async" />
-      <img src={uiAssetOf('wing-r')} alt="" width={36} height={27} decoding="async" />
+      <i className="gi-crest-gem" />
+      <img className="gi-crest-emblem" src={uiAssetOf('emblem')} alt="" width={40} height={29} decoding="async" />
+      <i className="gi-crest-gem" />
       <i className="gi-crest-line is-r" />
     </span>
   )
@@ -318,7 +320,7 @@ function CelestiaCrest({ className = 'gi-crest' }: { className?: string }) {
 
 /**
  * Tela de abertura inspirada no site e carregamento oficial de Genshin Impact:
- * brasão oficial de Celestia com constelações laterais, astrolábio rotativo e os 7 ícones elementais oficiais acendendo em sequência.
+ * brasão oficial de Celestia, astrolábio rotativo e os 7 ícones elementais oficiais acendendo em sequência.
  */
 function GenshinBoot({ onSkip }: { onSkip: () => void }) {
   return (
@@ -327,9 +329,7 @@ function GenshinBoot({ onSkip }: { onSkip: () => void }) {
       <div className="gi-boot-ring is-inner" />
       <div className="gi-boot-in">
         <div className="gi-boot-crest-row">
-          <img className="gi-boot-wing" src={uiAssetOf('wing-l')} alt="" width={60} height={38} />
           <img className="gi-boot-emblem" src={uiAssetOf('emblem')} alt="" width={116} height={82} />
-          <img className="gi-boot-wing is-r" src={uiAssetOf('wing-r')} alt="" width={44} height={34} />
         </div>
         <div className="gi-boot-bar">
           {ELEMENT_ORDER.map((el, i) => (
