@@ -116,7 +116,7 @@ export const GAMES: GameEntry[] = [
     id: 'star-rail',
     name: 'Honkai: Star Rail',
     short: 'HSR',
-    accent: '#38dcff',
+    accent: '#e5c57d',
     tag: 'Expresso Astral',
     cta: 'Embarcar no Expresso',
     line: 'Elenco, relíquias, cones de luz, calculadora de VEL e guias do endgame.',
