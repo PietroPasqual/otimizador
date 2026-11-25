@@ -1931,3 +1931,68 @@ body[data-game='genshin'] {
     animation: none;
   }
 }
+
+/* ------------------------------------------------------------------ elenco sem recorte oficial
+   Quem não tem recorte na página oficial usa a ilustração de art/: ela já traz o personagem inteiro
+   no meio da moldura, então não leva o corte (fade) de baixo e fica inteira à mostra. */
+
+.gi .gi-stage-portrait.is-art {
+  bottom: 118px;
+  height: calc(100% - 118px);
+  width: min(54vw, 840px);
+  object-position: 58% 52%;
+  -webkit-mask-image: none;
+  mask-image: none;
+}
+
+.gi .gi-profile-portrait.is-art {
+  inset: -10px -2% -10px -2%;
+  width: 104%;
+  height: calc(100% + 20px);
+  object-position: 50% 50%;
+  -webkit-mask-image: none;
+  mask-image: none;
+}
+
+.gi .gi-atlas-cover.is-art,
+.gi .gi-atlas > li.is-open .gi-atlas-cover.is-art {
+  height: 96%;
+  object-position: 60% 50%;
+  -webkit-mask-image: none;
+  mask-image: none;
+}
+
+@media (max-width: 1020px) {
+  .gi .gi-stage-portrait.is-art {
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    object-position: 58% 50%;
+  }
+
+  /* a ilustração inteira aparece acima do título, sem ficar por cima do texto */
+  .gi .gi-profile-art:has(.is-art) {
+    min-height: 330px;
+    margin-bottom: 8px;
+  }
+
+  .gi .gi-profile-portrait.is-art {
+    inset: 0;
+    width: 100%;
+    height: 100%;
+  }
+}
+
+/* abas do topo no celular: fundo quase opaco, para o texto do palco não aparecer por baixo */
+@media (max-width: 960px) {
+  .gi .gi-top {
+    background: rgb(17 17 17 / 0.95);
+  }
+}
+
+@media (max-width: 1020px) {
+  /* a ilustração inteira não leva o título por cima: sobe só um pouco */
+  .gi .gi-stage:has(.gi-stage-portrait.is-art) .gi-stage-info {
+    margin-top: -22px;
+  }
+}
