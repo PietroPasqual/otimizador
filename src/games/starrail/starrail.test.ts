@@ -6,15 +6,16 @@ import { CHARACTER_BY_SLUG, CHARACTERS } from './characters'
 import { LIGHT_CONES, RELICS } from './equipment'
 import { GUIDES } from './guides'
 import { ELEMENTS, PATHS } from './meta'
-import { analyzeStarRailTeam, calcSpeedMetrics } from './teamAnalyzer'
+import { analyzeStarRailTeam, calcSpeedMetrics, simulateCycle0Timeline } from './teamAnalyzer'
 
 const PUBLIC = resolve(__dirname, '../../../public')
 
 describe('dados de Honkai: Star Rail', () => {
-  it('tem 18 personagens e 6 guias com slugs únicos', () => {
-    expect(CHARACTERS).toHaveLength(18)
+  it('tem 26 personagens, 9 Caminhos e 7 guias com slugs únicos', () => {
+    expect(CHARACTERS).toHaveLength(26)
     expect(new Set(CHARACTERS.map((c) => c.slug)).size).toBe(CHARACTERS.length)
-    expect(GUIDES).toHaveLength(6)
+    expect(Object.keys(PATHS)).toHaveLength(9)
+    expect(GUIDES).toHaveLength(7)
     expect(new Set(GUIDES.map((g) => g.slug)).size).toBe(GUIDES.length)
   })
 
@@ -82,7 +83,7 @@ describe('dados de Honkai: Star Rail', () => {
     }
   })
 
-  it('valida todos os 6 guias com links inline válidos e zero marcação vazada', () => {
+  it('valida todos os 7 guias, vitrines visuais e links inline com zero marcação vazada', () => {
     const slugSet = new Set(GUIDES.map((g) => g.slug))
     const staticRoutes = new Set(['#/star-rail', '#/star-rail/personagens', '#/star-rail/equipamentos', '#/star-rail/times', '#/star-rail/guias'])
     const checkHref = (href: string, label: string) => {
@@ -144,15 +145,22 @@ describe('dados de Honkai: Star Rail', () => {
         }
         for (const c of b.callouts ?? []) {
           for (const cp of c.p) checkInline(cp, g.slug)
+          for (const cl of c.list ?? []) checkInline(cl, g.slug)
         }
         for (const q of b.qa ?? []) {
           qas++
           checkInline(q.a, g.slug)
         }
         for (const lk of b.links ?? []) checkHref(lk.to, g.slug)
+        for (const rName of b.relics ?? []) expect(RELICS).toHaveProperty([rName])
+        for (const cName of b.cones ?? []) expect(LIGHT_CONES).toHaveProperty([cName])
+        for (const tm of b.teams ?? []) {
+          expect(tm.slots).toHaveLength(4)
+          for (const slug of tm.slots) expect(CHARACTER_BY_SLUG[slug], `${g.slug} team ${tm.name} -> ${slug}`).toBeDefined()
+        }
       }
-      expect(compares).toBeGreaterThanOrEqual(1)
-      expect(qas).toBeGreaterThanOrEqual(2)
+      expect(compares, `compare em ${g.slug}`).toBeGreaterThanOrEqual(1)
+      expect(qas, `qa em ${g.slug}`).toBeGreaterThanOrEqual(2)
     }
 
     for (const c of CHARACTERS) {
@@ -172,7 +180,7 @@ describe('dados de Honkai: Star Rail', () => {
     }
   })
 
-  it('calcula Action Value e analisa times corretamente', () => {
+  it('calcula Action Value, linha do tempo do Ciclo 0 e analisa times modernos corretamente', () => {
     const m134 = calcSpeedMetrics(134)
     expect(m134.actionsCycle0).toBe(2)
     expect(m134.actions4Cycles).toBe(6)
@@ -181,8 +189,21 @@ describe('dados de Honkai: Star Rail', () => {
     expect(m160.av).toBe(62.5)
     expect(m160.actions2Cycles).toBe(4)
 
-    const acheronTeam = analyzeStarRailTeam(['acheron', 'pela', 'black-swan', 'aventurine'])
-    expect(acheronTeam.checks.some((c) => c.kind === 'ok' && c.title.includes('O Abismo'))).toBe(true)
+    const c0 = simulateCycle0Timeline(135, 134, true)
+    expect(c0.filter((e) => e.actor === 'dps')).toHaveLength(4)
+
+    const acheronJiaoqiu = analyzeStarRailTeam(['acheron', 'jiaoqiu', 'pela', 'aventurine'])
+    expect(acheronJiaoqiu.checks.some((c) => c.kind === 'ok' && c.title.includes('O Abismo'))).toBe(true)
+
+    const castoriceHyacine = analyzeStarRailTeam(['castorice', 'hyacine', 'tribbie', 'cyrene'])
+    expect(castoriceHyacine.checks.some((c) => c.kind === 'ok' && c.title.includes('Novo Broto'))).toBe(true)
+    expect(castoriceHyacine.checks.some((c) => c.kind === 'ok' && c.title.includes('Sustentação'))).toBe(true)
+
+    const territoryConflict = analyzeStarRailTeam(['castorice', 'phainon', 'sunday', 'hyacine'])
+    expect(territoryConflict.checks.some((c) => c.kind === 'warn' && c.title.includes('Território'))).toBe(true)
+
+    const exoBreak = analyzeStarRailTeam(['firefly', 'fugue', 'ruan-mei', 'lingsha'])
+    expect(exoBreak.checks.some((c) => c.kind === 'ok' && c.title.includes('Exo-Tenacidade'))).toBe(true)
 
     const castoriceBad = analyzeStarRailTeam(['castorice', 'sunday', 'ruan-mei', 'aventurine'])
     expect(castoriceBad.conflicts.length).toBeGreaterThan(0)

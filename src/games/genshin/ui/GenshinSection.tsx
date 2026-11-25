@@ -49,11 +49,19 @@ const uiAssetOf = (name: string) => `${BASE}genshin/ui/${name}.webp`
 const GI_CARD_POS: Record<string, string> = {
   arlecchino: '50% 6%',
   bennett: '52% 8%',
+  clorinde: '50% 6%',
+  columbina: '50% 6%',
+  escoffier: '50% 6%',
+  flins: '50% 6%',
   furina: '50% 4%',
+  iansan: '50% 10%',
+  ineffa: '50% 6%',
   kazuha: '48% 8%',
   mavuika: '50% 4%',
   nahida: '50% 6%',
   raiden: '48% 8%',
+  skirk: '50% 6%',
+  varesa: '50% 6%',
 }
 
 type Tab = 'inicio' | 'personagens' | 'equipamentos' | 'times' | 'guias'
@@ -105,21 +113,21 @@ const NATIONS: { id: GiRegion; el: GiElement; title: string; archon: string; blu
     el: 'Hydro',
     title: 'Nação da Justiça',
     archon: 'Focalors · Arconte Hydro',
-    blurb: 'Cidade dos tribunais e da Ópera Epiclese. Furina, Neuvillette, Navia e Chevreuse dominam os times de HP e Sobrecarga.',
+    blurb: 'Cidade dos tribunais, da Ópera Epiclese e da alta gastronomia. Furina, Neuvillette, Escoffier, Clorinde, Navia e Chevreuse dominam HP, Congelamento e Sobrecarga.',
   },
   {
     id: 'Natlan',
     el: 'Pyro',
     title: 'Nação da Guerra',
     archon: 'Mavuika · Arconte Pyro',
-    blurb: 'Tribos, Nightsoul e o Espírito de Luta. Mavuika, Xilonen e Citlali formam o núcleo mais forte do meta atual.',
+    blurb: 'Seis tribos, Espírito da Noite e mobilidade explosiva. Mavuika, Xilonen, Citlali, Varesa e Iansan formam os núcleos mais explosivos do jogo.',
   },
   {
     id: 'Snezhnaya',
     el: 'Cryo',
-    title: 'Nação do Gelo',
-    archon: 'Tsaritsa · Arconte Cryo',
-    blurb: 'Lar dos Fatui e dos Onze Mensageiros. Arlecchino, a Serva, é uma das DPS Pyro mais fortes do jogo.',
+    title: 'Gelo Eterno e Nod-Krai',
+    archon: 'Tsaritsa · Fronteira Lunar',
+    blurb: 'Domínio dos Fatui, das fendas abissais e da Lua Nova de Nod-Krai. Arlecchino, Skirk, Columbina, Flins e Ineffa comandam Contrato de Vida, Congelamento e Reações Lunares.',
   },
 ]
 
@@ -511,7 +519,11 @@ function Overview() {
 
       <VisionWheel />
 
-      <Section id="gi-guides-home" title="Manual do Aventureiro" intro="Os seis sistemas essenciais de Teyvat com tabelas, comparativos lado a lado e dúvidas frequentes.">
+      <Section
+        id="gi-guides-home"
+        title="Manual do Aventureiro"
+        intro={`Os ${GUIDES.length} sistemas essenciais de Teyvat com calculadoras interativas, vitrines de equipamentos, equipes clicáveis e tabelas práticas.`}
+      >
         <GuideGrid />
       </Section>
     </>
@@ -868,7 +880,7 @@ function CharacterList() {
       <PageHead
         kicker="Arquivo de Desejos"
         title="Personagens de Genshin Impact"
-        lead="Os 18 personagens centrais do meta atual — abra qualquer carta para consultar atributos de nível 90, metas de Recarga de Energia, artefatos, armas, rotação passo a passo e o mapa de constelações."
+        lead={`Os ${CHARACTERS.length} personagens centrais do meta atual (incluindo Natlan e Nod-Krai) — abra qualquer carta para consultar atributos de nível 90, metas de Recarga de Energia, artefatos, armas, rotação passo a passo e o mapa de constelações.`}
       />
 
       <div className="gi-filters" role="group" aria-label="Filtrar personagens">
@@ -1456,12 +1468,13 @@ const USERS_BY_WEAPON = (() => {
 function EquipmentCatalog() {
   const [tab, setTab] = useState<'all' | 'artifacts' | 'weapons'>('all')
   const [wType, setWType] = useState<GiWeaponType | null>(null)
+  const [wRarity, setWRarity] = useState<4 | 5 | null>(null)
   const [q, setQ] = useState(() => takePrefillSearch('#/genshin/equipamentos') ?? '')
 
   const term = normSearch(q)
 
   const artifactRows = useMemo(() => {
-    if (tab === 'weapons' || wType) return []
+    if (tab === 'weapons' || wType || wRarity === 4) return []
     return Object.entries(ARTIFACTS).filter(([name, info]) => {
       if (!term) return true
       const users = USERS_BY_ARTIFACT.get(name) ?? []
@@ -1470,12 +1483,13 @@ function EquipmentCatalog() {
         users.some((u) => normSearch(u.name).includes(term))
       )
     })
-  }, [tab, wType, term])
+  }, [tab, wType, wRarity, term])
 
   const weaponRows = useMemo(() => {
     if (tab === 'artifacts') return []
     return Object.entries(WEAPONS).filter(([name, info]) => {
       if (wType && info.type !== wType) return false
+      if (wRarity && info.rarity !== wRarity) return false
       if (!term) return true
       const users = USERS_BY_WEAPON.get(name) ?? []
       return (
@@ -1483,7 +1497,7 @@ function EquipmentCatalog() {
         users.some((u) => normSearch(u.name).includes(term))
       )
     })
-  }, [tab, wType, term])
+  }, [tab, wType, wRarity, term])
 
   const total = artifactRows.length + weaponRows.length
 
@@ -1528,7 +1542,10 @@ function EquipmentCatalog() {
                 aria-pressed={tab === id}
                 onClick={() => {
                   setTab(id)
-                  if (id === 'artifacts') setWType(null)
+                  if (id === 'artifacts') {
+                    setWType(null)
+                    setWRarity(null)
+                  }
                 }}
               >
                 {label}
@@ -1537,19 +1554,31 @@ function EquipmentCatalog() {
           </div>
         </div>
         {tab !== 'artifacts' && (
-          <FilterPills label="Classe de arma" value={wType} options={WEAPON_TYPES.map((w) => [w, w])} onChange={setWType} />
+          <>
+            <FilterPills label="Classe de arma" value={wType} options={WEAPON_TYPES.map((w) => [w, w])} onChange={setWType} />
+            <FilterPills
+              label="Raridade"
+              value={wRarity}
+              options={[
+                [5, '5★ Assinaturas'],
+                [4, '4★ e Gratuitas'],
+              ]}
+              onChange={setWRarity}
+            />
+          </>
         )}
       </div>
 
       <p className="gi-count" aria-live="polite">
         {total} {total === 1 ? 'item' : 'itens'}
-        {(tab !== 'all' || wType || q.trim()) && (
+        {(tab !== 'all' || wType || wRarity || q.trim()) && (
           <button
             type="button"
             className="gi-clear"
             onClick={() => {
               setTab('all')
               setWType(null)
+              setWRarity(null)
               setQ('')
             }}
           >
@@ -1585,7 +1614,8 @@ function EquipmentCatalog() {
                     <div className="gi-eq-who">
                       <span>Usado por:</span>
                       {users.map((u) => (
-                        <a key={u.slug} href={href(GAME, 'personagens', u.slug)}>
+                        <a key={u.slug} className="gi-eq-user" href={href(GAME, 'personagens', u.slug)}>
+                          <img src={avatarOf(u.slug)} alt="" width={18} height={18} loading="lazy" decoding="async" />
                           {u.name}
                         </a>
                       ))}
@@ -1625,7 +1655,8 @@ function EquipmentCatalog() {
                     <div className="gi-eq-who">
                       <span>Recomendada para:</span>
                       {users.map((u) => (
-                        <a key={u.slug} href={href(GAME, 'personagens', u.slug)}>
+                        <a key={u.slug} className="gi-eq-user" href={href(GAME, 'personagens', u.slug)}>
+                          <img src={avatarOf(u.slug)} alt="" width={18} height={18} loading="lazy" decoding="async" />
                           {u.name}
                         </a>
                       ))}
@@ -1647,13 +1678,26 @@ function EquipmentCatalog() {
 
 const GI_PRESETS: { label: string; slots: (string | null)[] }[] = [
   { label: 'Mavuika Fusão (Natlan)', slots: ['mavuika', 'citlali', 'xilonen', 'bennett'] },
+  { label: 'Skirk Congelamento (-55% RES)', slots: ['skirk', 'escoffier', 'furina', 'yelan'] },
+  { label: 'Flins Carga Lunar (Nod-Krai)', slots: ['flins', 'ineffa', 'columbina', 'kazuha'] },
+  { label: 'Varesa Imersivo Sobrecarga', slots: ['varesa', 'iansan', 'chevreuse', 'mavuika'] },
   { label: 'Neuvillette Soberano', slots: ['neuvillette', 'furina', 'kazuha', 'xilonen'] },
   { label: 'Superflorescimento (Nahida)', slots: ['nahida', 'xingqiu', 'yelan', 'kuki-shinobu'] },
-  { label: 'Arlecchino Sobrecarga', slots: ['arlecchino', 'fischl', 'chevreuse', 'bennett'] },
+  { label: 'Clorinde Intensificar', slots: ['clorinde', 'nahida', 'fischl', 'xilonen'] },
   { label: 'Navia Artilharia Geo', slots: ['navia', 'xilonen', 'furina', 'bennett'] },
 ]
 
 const GI_PLANNER_KEY = 'gi:team-planner'
+
+function saveAndOpenGiTeam(teamSlots: string[]) {
+  try {
+    const padded = [teamSlots[0] ?? null, teamSlots[1] ?? null, teamSlots[2] ?? null, teamSlots[3] ?? null]
+    sessionStorage.setItem(GI_PLANNER_KEY, JSON.stringify(padded))
+  } catch {
+    /* sem armazenamento */
+  }
+  window.location.hash = href(GAME, 'times')
+}
 
 function loadGiPlanner(): (string | null)[] {
   try {
@@ -1670,8 +1714,123 @@ function loadGiPlanner(): (string | null)[] {
   return [...GI_PRESETS[0].slots]
 }
 
+function GiPickerModal({
+  slotIdx,
+  currentSlug,
+  chosenSet,
+  onPick,
+  onClose,
+}: {
+  slotIdx: number
+  currentSlug: string | null
+  chosenSet: Set<string>
+  onPick: (slug: string) => void
+  onClose: () => void
+}) {
+  const [q, setQ] = useState('')
+  const [el, setEl] = useState<GiElement | null>(null)
+  const [role, setRole] = useState<GiRole | null>(null)
+
+  useEffect(() => {
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') onClose()
+    }
+    window.addEventListener('keydown', onKey)
+    return () => window.removeEventListener('keydown', onKey)
+  }, [onClose])
+
+  const filtered = useMemo(() => {
+    const term = normSearch(q)
+    return ORDERED_CHARACTERS.filter(
+      (c) =>
+        (!el || c.element === el) &&
+        (!role || c.role === role) &&
+        (!term || normSearch(`${c.name} ${c.element} ${c.weapon} ${c.region} ${ROLES[c.role].short}`).includes(term)),
+    )
+  }, [q, el, role])
+
+  return (
+    <div className="gi-modal-backdrop" role="dialog" aria-modal="true" aria-label={`Escolher personagem para o Espaço ${slotIdx + 1}`} onClick={onClose}>
+      <div className="gi-modal" onClick={(e) => e.stopPropagation()}>
+        <div className="gi-modal-head">
+          <div>
+            <small>Mesa de Estratégia · Espaço {slotIdx + 1}</small>
+            <h3>Selecionar Personagem ({filtered.length})</h3>
+          </div>
+          <button type="button" className="gi-tp-rm" onClick={onClose} aria-label="Fechar seletor">
+            ✕
+          </button>
+        </div>
+
+        <div className="gi-modal-filters">
+          <input
+            className="gi-input"
+            type="search"
+            placeholder="Buscar por nome, elemento, nação ou função…"
+            value={q}
+            onChange={(e) => setQ(e.target.value)}
+            autoFocus
+          />
+          <div className="gi-pills">
+            <button type="button" aria-pressed={el === null} onClick={() => setEl(null)}>
+              Todas
+            </button>
+            {ELEMENT_ORDER.map((e) => (
+              <button key={e} type="button" aria-pressed={el === e} onClick={() => setEl(el === e ? null : e)}>
+                <ElementSigil element={e} size={14} />
+                {e}
+              </button>
+            ))}
+          </div>
+          <div className="gi-pills">
+            <button type="button" aria-pressed={role === null} onClick={() => setRole(null)}>
+              Todos os papéis
+            </button>
+            {(Object.keys(ROLES) as GiRole[]).map((r) => (
+              <button key={r} type="button" aria-pressed={role === r} onClick={() => setRole(role === r ? null : r)}>
+                {ROLES[r].short}
+              </button>
+            ))}
+          </div>
+        </div>
+
+        <ul className="gi-picker-grid">
+          {filtered.map((c) => {
+            const isCurrent = c.slug === currentSlug
+            const inTeam = chosenSet.has(c.slug) && !isCurrent
+            return (
+              <li key={c.slug}>
+                <button
+                  type="button"
+                  className={`gi-picker-card${isCurrent ? ' is-current' : ''}${inTeam ? ' is-swap' : ''}`}
+                  style={elStyle(c.element)}
+                  onClick={() => {
+                    onPick(c.slug)
+                    onClose()
+                  }}
+                >
+                  <Avatar c={c} size={46} />
+                  <span className="gi-picker-meta">
+                    <b>{c.name}</b>
+                    <small>
+                      <ElementSigil element={c.element} size={13} /> {c.element} · {ROLES[c.role].short}
+                    </small>
+                    {isCurrent && <em className="gi-picker-tag">Selecionado</em>}
+                    {inTeam && <em className="gi-picker-tag is-swap">Trocar posição</em>}
+                  </span>
+                </button>
+              </li>
+            )
+          })}
+        </ul>
+      </div>
+    </div>
+  )
+}
+
 function TeamPlanner() {
   const [slots, setSlots] = useState<(string | null)[]>(loadGiPlanner)
+  const [pickerSlot, setPickerSlot] = useState<number | null>(null)
 
   useEffect(() => {
     try {
@@ -1708,9 +1867,9 @@ function TeamPlanner() {
           <PrimogemMark className="gi-kicker-star" />
           Mesa de Estratégia
         </p>
-        <h1>Simulador de Times e Reações</h1>
+        <h1>Simulador de Times, Reações Lunares e Rotações</h1>
         <p className="gi-lead">
-          Monte seu quarteto para o Abismo Espiral: o analisador calcula Ressonâncias Elementais, Reações ativas, requisitos de kits especiais (Mavuika, Furina, Chevreuse, Navia) e sinergias diretas.
+          Monte seu quarteto para o Abismo Espiral e o Confronto Estígio: o analisador calcula Ressonâncias Elementais, Reações ativas (incluindo Carga Lunar), Presságio Lunar, restrições especiais (Escoffier/Skirk, Mavuika, Furina, Chevreuse) e sugere a ordem ideal de rotação!
         </p>
       </header>
 
@@ -1742,130 +1901,177 @@ function TeamPlanner() {
               </div>
 
               {ch ? (
-                <a className="gi-tp-char" href={href(GAME, 'personagens', ch.slug)}>
-                  <Avatar c={ch} size={54} />
-                  <span>
-                    <b>{ch.name}</b>
-                    <small>
-                      <ElementBadge element={ch.element} /> · {ROLES[ch.role].short}
-                    </small>
-                  </span>
-                </a>
+                <div className="gi-tp-char-wrap">
+                  <a className="gi-tp-char" href={href(GAME, 'personagens', ch.slug)}>
+                    <Avatar c={ch} size={54} />
+                    <span>
+                      <b>{ch.name}</b>
+                      <small>
+                        <ElementBadge element={ch.element} /> · {ROLES[ch.role].short}
+                      </small>
+                    </span>
+                  </a>
+                </div>
               ) : (
-                <div className="gi-tp-empty">Selecione um personagem</div>
+                <button type="button" className="gi-tp-empty-btn" onClick={() => setPickerSlot(idx)}>
+                  + Escolher no elenco visual
+                </button>
               )}
 
-              <select
-                className="gi-select"
-                aria-label={`Personagem no espaço ${idx + 1}`}
-                value={slug ?? ''}
-                onChange={(e) => setSlot(idx, e.target.value)}
-              >
-                <option value="">Escolher personagem…</option>
-                {ORDERED_CHARACTERS.map((c) => (
-                  <option key={c.slug} value={c.slug}>
-                    {c.name} · {c.rarity}★ {c.element}
-                    {chosenSet.has(c.slug) && c.slug !== slug ? ' (trocar)' : ''}
-                  </option>
-                ))}
-              </select>
+              <div className="gi-tp-controls">
+                <button type="button" className="gi-picker-open" onClick={() => setPickerSlot(idx)}>
+                  {ch ? 'Trocar com filtro visual' : 'Abrir galeria do elenco'}
+                </button>
+                <select
+                  className="gi-select"
+                  aria-label={`Personagem no espaço ${idx + 1}`}
+                  value={slug ?? ''}
+                  onChange={(e) => setSlot(idx, e.target.value)}
+                >
+                  <option value="">Troca rápida por lista…</option>
+                  {ORDERED_CHARACTERS.map((c) => (
+                    <option key={c.slug} value={c.slug}>
+                      {c.name} · {c.rarity}★ {c.element}
+                      {chosenSet.has(c.slug) && c.slug !== slug ? ' (trocar)' : ''}
+                    </option>
+                  ))}
+                </select>
+              </div>
             </div>
           )
         })}
       </div>
 
+      {pickerSlot !== null && (
+        <GiPickerModal
+          slotIdx={pickerSlot}
+          currentSlug={slots[pickerSlot]}
+          chosenSet={chosenSet}
+          onPick={(slug) => setSlot(pickerSlot, slug)}
+          onClose={() => setPickerSlot(null)}
+        />
+      )}
+
       {analysis.members.length > 0 && (
-        <div className="gi-tp-report">
-          <section className="gi-tp-panel" aria-labelledby="gi-tp-res">
-            <h2 id="gi-tp-res" className="gi-h2">
-              <PrimogemMark className="gi-h2-star" />
-              <span>Ressonâncias e Diagnóstico</span>
-            </h2>
+        <>
+          <div className="gi-tp-report">
+            <section className="gi-tp-panel" aria-labelledby="gi-tp-res">
+              <h2 id="gi-tp-res" className="gi-h2">
+                <PrimogemMark className="gi-h2-star" />
+                <span>Ressonâncias e Diagnóstico</span>
+              </h2>
 
-            {analysis.resonances.length > 0 ? (
-              <ul className="gi-res-list">
-                {analysis.resonances.map((r) => (
-                  <li key={r.name} style={{ '--el': r.color } as CSSProperties}>
-                    <b>{r.name}</b>
-                    <span>{r.effect}</span>
-                  </li>
-                ))}
-              </ul>
-            ) : (
-              <p className="gi-tp-muted">Adicione 2 personagens do mesmo elemento (ou 4 elementos distintos) para ativar uma Ressonância Elemental.</p>
-            )}
-
-            <ul className="gi-checks">
-              {analysis.checks.map((ck) => (
-                <li key={ck.title} className={`is-${ck.kind}`}>
-                  <b>{ck.title}</b>
-                  <span>{ck.detail}</span>
-                </li>
-              ))}
-            </ul>
-          </section>
-
-          <section className="gi-tp-panel" aria-labelledby="gi-tp-react">
-            <h2 id="gi-tp-react" className="gi-h2">
-              <PrimogemMark className="gi-h2-star" />
-              <span>Reações e Sinergias ({analysis.activeReactions.length})</span>
-            </h2>
-
-            {analysis.activeReactions.length > 0 ? (
-              <ul className="gi-tp-reacts">
-                {analysis.activeReactions.map((r) => (
-                  <li key={r.id}>
-                    <div>
+              {analysis.resonances.length > 0 ? (
+                <ul className="gi-res-list">
+                  {analysis.resonances.map((r) => (
+                    <li key={r.name} style={{ '--el': r.color } as CSSProperties}>
                       <b>{r.name}</b>
-                      <span className="gi-cat-pill">{r.category}</span>
-                    </div>
-                    <small>{r.formula}</small>
+                      <span>{r.effect}</span>
+                    </li>
+                  ))}
+                </ul>
+              ) : (
+                <p className="gi-tp-muted">Adicione 2 personagens do mesmo elemento (ou 4 elementos distintos) para ativar uma Ressonância Elemental.</p>
+              )}
+
+              <ul className="gi-checks">
+                {analysis.checks.map((ck) => (
+                  <li key={ck.title} className={`is-${ck.kind}`}>
+                    <b>{ck.title}</b>
+                    <span>{ck.detail}</span>
                   </li>
                 ))}
               </ul>
-            ) : (
-              <p className="gi-tp-muted">Combine ao menos 2 elementos reativos para ver as reações da equipe.</p>
-            )}
+            </section>
 
-            {analysis.synergies.length > 0 && (
-              <>
-                <h3 className="gi-h3">Sinergias diretas</h3>
-                <ul className="gi-tp-pairs">
-                  {analysis.synergies.map((s) => (
-                    <li key={`${s.from.slug}-${s.to.slug}`}>
-                      <b>
-                        {s.from.name} ✦ {s.to.name}
-                      </b>
-                      <span>{s.why}</span>
+            <section className="gi-tp-panel" aria-labelledby="gi-tp-react">
+              <h2 id="gi-tp-react" className="gi-h2">
+                <PrimogemMark className="gi-h2-star" />
+                <span>Reações e Sinergias ({analysis.activeReactions.length})</span>
+              </h2>
+
+              {analysis.activeReactions.length > 0 ? (
+                <ul className="gi-tp-reacts">
+                  {analysis.activeReactions.map((r) => (
+                    <li key={r.id}>
+                      <div>
+                        <b>{r.name}</b>
+                        <span className="gi-cat-pill">{r.category}</span>
+                      </div>
+                      <small>{r.formula}</small>
                     </li>
                   ))}
                 </ul>
-              </>
-            )}
+              ) : (
+                <p className="gi-tp-muted">Combine ao menos 2 elementos reativos para ver as reações da equipe.</p>
+              )}
 
-            {analysis.conflicts.length > 0 && (
-              <>
-                <h3 className="gi-h3 is-warn">Atenção · Conflitos de kit</h3>
-                <ul className="gi-tp-pairs is-bad">
-                  {analysis.conflicts.map((s) => (
-                    <li key={`${s.from.slug}-${s.to.slug}`}>
-                      <b>
-                        {s.from.name} × {s.to.name}
-                      </b>
-                      <span>{s.why}</span>
-                    </li>
-                  ))}
-                </ul>
-              </>
-            )}
-          </section>
-        </div>
+              {analysis.synergies.length > 0 && (
+                <>
+                  <h3 className="gi-h3">Sinergias diretas</h3>
+                  <ul className="gi-tp-pairs">
+                    {analysis.synergies.map((s) => (
+                      <li key={`${s.from.slug}-${s.to.slug}`}>
+                        <b>
+                          {s.from.name} ✦ {s.to.name}
+                        </b>
+                        <span>{s.why}</span>
+                      </li>
+                    ))}
+                  </ul>
+                </>
+              )}
+
+              {analysis.conflicts.length > 0 && (
+                <>
+                  <h3 className="gi-h3 is-warn">Atenção · Conflitos de kit</h3>
+                  <ul className="gi-tp-pairs is-bad">
+                    {analysis.conflicts.map((s) => (
+                      <li key={`${s.from.slug}-${s.to.slug}`}>
+                        <b>
+                          {s.from.name} × {s.to.name}
+                        </b>
+                        <span>{s.why}</span>
+                      </li>
+                    ))}
+                  </ul>
+                </>
+              )}
+            </section>
+          </div>
+
+          {analysis.suggestedRotation.length >= 2 && (
+            <Section
+              id="gi-tp-rot"
+              title="Ordem de Rotação Sugerida para este Quarteto"
+              intro="Sequência gerada automaticamente respeitando duração de buffs, Snapshot, redução de Resistência e transferência de Histórias de Caçadores de Dragões (TTDS):"
+            >
+              <ol className="gi-rot-steps">
+                {analysis.suggestedRotation.map((step, i) => (
+                  <li key={step.who.slug} style={elStyle(step.who.element)}>
+                    <span className="gi-step-n" aria-hidden>
+                      {i + 1}
+                    </span>
+                    <Avatar c={step.who} size={44} />
+                    <div className="gi-rot-copy">
+                      <div className="gi-rot-head">
+                        <b>{step.who.name}</b>
+                        <span className="gi-cat-pill">{step.action}</span>
+                      </div>
+                      <p>{step.why}</p>
+                    </div>
+                  </li>
+                ))}
+              </ol>
+            </Section>
+          )}
+        </>
       )}
     </>
   )
 }
 
-/* ------------------------------------------------------------------ guias */
+/* ------------------------------------------------------------------ guias e calculadoras interativas */
 
 function GuideGrid() {
   return (
@@ -1898,7 +2104,7 @@ function GuideList() {
         </p>
         <h1>Guias de Genshin Impact</h1>
         <p className="gi-lead">
-          Os seis pilares do jogo explicados em português: Reações Elementais e ICD, Artefatos e Valor Crítico, Recarga de Energia, Montagem de Equipes, Abismo/Teatro e Economia de Resina e Destinos.
+          Os {GUIDES.length} pilares do jogo explicados em português com calculadoras interativas, vitrines de artefatos e armas e esquadrões clicáveis: Primeiros Passos e Rotina, Reações Lunares e ICD, Artefatos e Pó da Iluminação, Recarga de Energia, Arquétipos de Equipe, Confronto Estígio/Teatro e Economia de Resina.
         </p>
       </header>
       <GuideGrid />
@@ -1907,12 +2113,25 @@ function GuideList() {
 }
 
 function renderGiRichNodes(tokens: ReturnType<typeof parseRichTokens>): ReactNode {
-  return tokens.map((tok, i) =>
-    tok.kind === 'link' && tok.href ? (
-      <a key={i} className="gi-ref" href={tok.href}>
-        {tok.value}
-      </a>
-    ) : tok.kind === 'strong' ? (
+  return tokens.map((tok, i) => {
+    if (tok.kind === 'link' && tok.href) {
+      const charMatch = tok.href.match(/^#\/genshin\/personagens\/([a-z0-9-]+)$/)
+      const ch = charMatch ? CHARACTER_BY_SLUG[charMatch[1]] : undefined
+      if (ch) {
+        return (
+          <a key={i} className="gi-ref is-char" href={tok.href} style={elStyle(ch.element)}>
+            <img src={avatarOf(ch.slug)} alt="" width={18} height={18} loading="lazy" decoding="async" />
+            <span>{tok.value}</span>
+          </a>
+        )
+      }
+      return (
+        <a key={i} className="gi-ref" href={tok.href}>
+          {tok.value}
+        </a>
+      )
+    }
+    return tok.kind === 'strong' ? (
       <strong key={i}>{tok.children ? renderGiRichNodes(tok.children) : tok.value}</strong>
     ) : tok.kind === 'em' ? (
       <em key={i}>{tok.children ? renderGiRichNodes(tok.children) : tok.value}</em>
@@ -1922,8 +2141,8 @@ function renderGiRichNodes(tokens: ReturnType<typeof parseRichTokens>): ReactNod
       </code>
     ) : (
       tok.value
-    ),
-  )
+    )
+  })
 }
 
 function formatGiRich(text: string): ReactNode {
@@ -1936,6 +2155,178 @@ const CALLOUT_LABELS: Record<GiGuideCallout['kind'], string> = {
   tip: 'Dica da Guilda',
   warn: 'Atenção · Armadilha comum',
   example: 'Na prática',
+}
+
+const GI_CRIT_BUFFS = [
+  { id: 'none', label: 'Sem bônus oculto (+0%)', bonus: 0 },
+  { id: 'codex', label: 'Códice de Obsidiana 4p (+40%)', bonus: 40 },
+  { id: 'mh', label: 'Caçador das Sombras 4p (+36%)', bonus: 36 },
+  { id: 'lunar', label: 'Noite da Revelação · Reluzir Cheio (+30%)', bonus: 30 },
+  { id: 'clorinde', label: 'Clorinde Passiva A4 (+20%)', bonus: 20 },
+  { id: 'cryo', label: 'Ressonância Cryo (+15%)', bonus: 15 },
+] as const
+
+function GiCritValueWidget() {
+  const [pieceCr, setPieceCr] = useState(10.5)
+  const [pieceCd, setPieceCd] = useState(21.0)
+  const [menuCr, setMenuCr] = useState(58)
+  const [buffId, setBuffId] = useState<string>('codex')
+
+  const cv = pieceCr * 2 + pieceCd
+  const activeBuff = GI_CRIT_BUFFS.find((b) => b.id === buffId) ?? GI_CRIT_BUFFS[0]
+  const combatCr = menuCr + activeBuff.bonus
+  const overcap = Math.max(0, combatCr - 100)
+  const capMenu = 100 - activeBuff.bonus
+
+  let tier = 'Peça inicial / funcional (< 20 CV)'
+  if (cv >= 45) tier = 'Relíquia Lendária de Teto Absoluto (45+ CV!)'
+  else if (cv >= 38) tier = 'Peça Endgame de Elite (38–44 CV)'
+  else if (cv >= 30) tier = 'Ótima peça titular para Flor/Pluma e excelente para Areia/Cálice (30+ CV)'
+  else if (cv >= 20) tier = 'Boa peça — muito forte em Areia, Cálice ou Tiara com ATQ%/Vida%/Recarga (20–29 CV)'
+
+  return (
+    <div className="gi-widget" aria-label="Calculadora de Valor Crítico e Teto de Taxa Crítica">
+      <div className="gi-widget-head">
+        <PrimogemMark className="gi-h2-star" />
+        <div>
+          <b>Calculadora de Valor Crítico (CV) e Teto em Combate</b>
+          <small>Avalie substats de uma peça +20 e cheque se sua Taxa Crítica estoura 100% em luta</small>
+        </div>
+      </div>
+
+      <div className="gi-widget-grid">
+        <div className="gi-widget-controls">
+          <label>
+            <span>Taxa Crítica nos substats da peça: <b>{pieceCr.toFixed(1)}%</b></span>
+            <input type="range" min={0} max={23.4} step={0.4} value={pieceCr} onChange={(e) => setPieceCr(Number(e.target.value))} />
+          </label>
+          <label>
+            <span>Dano Crítico nos substats da peça: <b>{pieceCd.toFixed(1)}%</b></span>
+            <input type="range" min={0} max={46.8} step={0.8} value={pieceCd} onChange={(e) => setPieceCd(Number(e.target.value))} />
+          </label>
+          <label>
+            <span>Taxa Crítica total do personagem no menu: <b>{menuCr}%</b></span>
+            <input type="range" min={15} max={100} step={1} value={menuCr} onChange={(e) => setMenuCr(Number(e.target.value))} />
+          </label>
+          <label>
+            <span>Conjunto 4p / Passiva ativa em combate:</span>
+            <select className="gi-select" value={buffId} onChange={(e) => setBuffId(e.target.value)}>
+              {GI_CRIT_BUFFS.map((b) => (
+                <option key={b.id} value={b.id}>
+                  {b.label}
+                </option>
+              ))}
+            </select>
+          </label>
+        </div>
+
+        <div className="gi-widget-results">
+          <div className="gi-widget-kpis">
+            <div>
+              <span>Valor Crítico (2×Taxa + Dano)</span>
+              <b>{cv.toFixed(1)} CV</b>
+            </div>
+            <div>
+              <span>Teto Ideal no Menu</span>
+              <b>{capMenu},0%</b>
+            </div>
+            <div className={overcap > 0 ? 'is-warn' : 'is-ok'}>
+              <span>Taxa Real em Luta</span>
+              <b>{Math.min(100, combatCr)}% {overcap > 0 ? `(+${overcap}% sobra!)` : '✓'}</b>
+            </div>
+          </div>
+          <p className="gi-widget-note">{tier}</p>
+          {overcap > 0 ? (
+            <p className="gi-widget-alert is-warn">
+              Você está desperdiçando <b>+{overcap}% de Taxa Crítica</b> acima de 100% (~{Math.ceil(overcap / 3.3)} rolls perdidos)! Troque por peças com mais Dano Crítico, ATQ%/Vida% ou Proficiência.
+            </p>
+          ) : (
+            <p className="gi-widget-alert is-ok">
+              Zero desperdício de Taxa Crítica! Você ainda pode subir até <b>+{capMenu - menuCr}%</b> no menu sem ultrapassar 100% em combate.
+            </p>
+          )}
+        </div>
+      </div>
+    </div>
+  )
+}
+
+function GiEnergyWidget() {
+  const [burstCost, setBurstCost] = useState(80)
+  const [sameOn, setSameOn] = useState(4)
+  const [sameOff, setSameOff] = useState(3)
+  const [favProcs, setFavProcs] = useState(1)
+  const [flatEnergy, setFlatEnergy] = useState(0)
+
+  const baseEnergy = sameOn * 3.0 + sameOff * 1.8 + favProcs * 3 * 1.6 + 4.0 // +4.0 partículas de HP de inimigos médios
+  const netCost = Math.max(10, burstCost - flatEnergy)
+  const erAbyss = Math.max(100, Math.round((netCost / Math.max(1, baseEnergy)) * 100))
+  const erStygian = Math.max(100, Math.round(((netCost * 1.18) / Math.max(1, baseEnergy)) * 100))
+
+  return (
+    <div className="gi-widget" aria-label="Calculadora de Recarga de Energia">
+      <div className="gi-widget-head">
+        <PrimogemMark className="gi-h2-star" />
+        <div>
+          <b>Simulador Prático de Recarga de Energia (ER%)</b>
+          <small>Compare o requisito de Recarga para o Abismo Espiral vs largada com 0 Energia no Confronto Estígio</small>
+        </div>
+      </div>
+
+      <div className="gi-widget-grid">
+        <div className="gi-widget-controls">
+          <div className="gi-pills">
+            <span className="gi-widget-inline-lbl">Custo do Supremo:</span>
+            {[30, 50, 60, 70, 80, 90].map((c) => (
+              <button key={c} type="button" aria-pressed={burstCost === c} onClick={() => setBurstCost(c)}>
+                {c}
+              </button>
+            ))}
+          </div>
+          <label>
+            <span>Partículas do mesmo elemento pegas EM CAMPO: <b>{sameOn}</b></span>
+            <input type="range" min={0} max={10} step={1} value={sameOn} onChange={(e) => setSameOn(Number(e.target.value))} />
+          </label>
+          <label>
+            <span>Partículas do mesmo elemento FORA DE CAMPO: <b>{sameOff}</b></span>
+            <input type="range" min={0} max={12} step={1} value={sameOff} onChange={(e) => setSameOff(Number(e.target.value))} />
+          </label>
+          <label>
+            <span>Ativações de Armas de Favonius na rotação: <b>{favProcs}×</b></span>
+            <input type="range" min={0} max={3} step={1} value={favProcs} onChange={(e) => setFavProcs(Number(e.target.value))} />
+          </label>
+          <div className="gi-pills">
+            <span className="gi-widget-inline-lbl">Energia Plana (Arma/Passiva):</span>
+            {[0, 12, 15, 18, 25].map((f) => (
+              <button key={f} type="button" aria-pressed={flatEnergy === f} onClick={() => setFlatEnergy(f)}>
+                +{f}
+              </button>
+            ))}
+          </div>
+        </div>
+
+        <div className="gi-widget-results">
+          <div className="gi-widget-kpis">
+            <div>
+              <span>Energia Base / Rotação</span>
+              <b>{baseEnergy.toFixed(1)} pts</b>
+            </div>
+            <div className="is-ok">
+              <span>Meta no Abismo Espiral</span>
+              <b>~{erAbyss}% ER</b>
+            </div>
+            <div className="is-warn">
+              <span>Confronto Estígio (0 Energia)</span>
+              <b>~{erStygian}% ER</b>
+            </div>
+          </div>
+          <p className="gi-widget-note">
+            Dica: adicionar apenas <b>+1 arma de Favonius</b> na equipe ou capturar as partículas <b>em campo (Funneling)</b> costuma cortar de <b>20% a 35%</b> de Recarga necessária!
+          </p>
+        </div>
+      </div>
+    </div>
+  )
 }
 
 function jumpToGi(e: MouseEvent, id: string) {
@@ -2008,6 +2399,8 @@ function GuidePage({ g }: { g: GiGuide }) {
           {b.p?.map((t) => (
             <p key={t.slice(0, 48)}>{formatGiRich(t)}</p>
           ))}
+          {b.widget === 'cv-calc' && <GiCritValueWidget />}
+          {b.widget === 'er-calc' && <GiEnergyWidget />}
           {b.steps && b.steps.length > 0 && (
             <ol className="gi-steps">
               {b.steps.map((st, si) => (
@@ -2053,6 +2446,86 @@ function GuidePage({ g }: { g: GiGuide }) {
               </table>
               {b.table.caption && <p className="gi-table-cap">{formatGiRich(b.table.caption)}</p>}
             </div>
+          )}
+          {b.artifacts && b.artifacts.length > 0 && (
+            <ul className="gi-guide-eq-grid" aria-label="Conjuntos de artefatos em destaque">
+              {b.artifacts.map((aName) => {
+                const info = ARTIFACTS[aName] as GiArtifactInfo | undefined
+                if (!info) return null
+                return (
+                  <li key={aName} className="gi-eq-card">
+                    <div className="gi-eq-top">
+                      <span className="gi-item-thumb r5" aria-hidden>
+                        <img src={artifactIconOf(info.icon)} alt="" width={46} height={46} loading="lazy" decoding="async" />
+                      </span>
+                      <div className="gi-eq-head">
+                        <b>{aName}</b>
+                        <span className="gi-cat-pill">{info.domain}</span>
+                      </div>
+                    </div>
+                    <p className="gi-eq-line">
+                      <b>2p:</b> {info.twoPiece}
+                    </p>
+                    <p className="gi-eq-line">
+                      <b>4p:</b> {info.fourPiece}
+                    </p>
+                  </li>
+                )
+              })}
+            </ul>
+          )}
+          {b.weapons && b.weapons.length > 0 && (
+            <ul className="gi-guide-eq-grid" aria-label="Armas em destaque">
+              {b.weapons.map((wName) => {
+                const info = WEAPONS[wName] as GiWeaponInfo | undefined
+                if (!info) return null
+                return (
+                  <li key={wName} className={`gi-eq-card r${info.rarity}`}>
+                    <div className="gi-eq-top">
+                      <span className={`gi-item-thumb r${info.rarity}`} aria-hidden>
+                        <img src={weaponIconOf(info.icon)} alt="" width={46} height={46} loading="lazy" decoding="async" />
+                      </span>
+                      <div className="gi-eq-head">
+                        <b>{wName}</b>
+                        <span className="gi-cat-pill">
+                          <WeaponTypeIcon weapon={info.type} size={13} /> {info.rarity}★ · ATQ {info.baseAtk}
+                        </span>
+                      </div>
+                    </div>
+                    <p className="gi-eq-stat">{info.substat}</p>
+                    <p className="gi-eq-line">{info.passive}</p>
+                  </li>
+                )
+              })}
+            </ul>
+          )}
+          {b.teams && b.teams.length > 0 && (
+            <ul className="gi-guide-teams" aria-label="Equipes prontas para abrir no Simulador">
+              {b.teams.map((tm) => (
+                <li key={tm.name} className="gi-guide-team">
+                  <div className="gi-guide-team-head">
+                    <b>{tm.name}</b>
+                    <span className="gi-cat-pill">{tm.badge}</span>
+                  </div>
+                  <div className="gi-guide-team-roster">
+                    {tm.slots.map((slug) => {
+                      const ch = CHARACTER_BY_SLUG[slug]
+                      if (!ch) return null
+                      return (
+                        <a key={slug} className="gi-guide-member" href={href(GAME, 'personagens', slug)} style={elStyle(ch.element)}>
+                          <Avatar c={ch} size={42} />
+                          <span>{ch.name.split(' ')[0]}</span>
+                        </a>
+                      )
+                    })}
+                  </div>
+                  <p>{tm.note}</p>
+                  <button type="button" className="gi-team-load-btn" onClick={() => saveAndOpenGiTeam(tm.slots)}>
+                    Carregar quarteto no Simulador →
+                  </button>
+                </li>
+              ))}
+            </ul>
           )}
           {b.compare && (
             <div className="gi-compare" aria-label={b.compare.title ?? 'Comparação'}>

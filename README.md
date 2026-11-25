@@ -1,15 +1,12 @@
 # Helper
 
-Guias e ferramentas para jogos gacha, em português. Hoje tem Zenless Zone Zero (guia dos agentes e o otimizador de
-builds, o antigo ZZZ Optimizer) Silver Palace (fichas dos personagens do beta e guias do jogo) e Arknights: Endfield (fichas dos operadores, times e
-guias do combate).
+Guias e ferramentas para cinco jogos gacha, em português: **Zenless Zone Zero** (guia dos agentes e otimizador de builds), **Genshin Impact** (fichas, Reações Lunares, simulador de times e guias), **Honkai: Star Rail** (fichas, 9 Caminhos, simulador de Velocidade/AV e guias), **Arknights: Endfield** (fichas dos operadores, times, fábricas AIC e guias) e **Silver Palace** (fichas e guias do beta).
 
 O otimizador de builds para **Zenless Zone Zero** é inspirado no [Fribbels HSR Optimizer](https://github.com/fribbels/hsr-optimizer).
 Avalia a build que cada agente está usando (nota, rolls úteis, onde está o maior ganho) e encontra a combinação de
 Drive Discs que dá mais dano, sozinho ou dentro de um time em que os outros membros já têm build definida.
 
 O núcleo de busca é genérico (slots, sets de 2 e 4 peças, stats), e o ZZZ é o primeiro "pacote de jogo".
-Genshin e Star Rail podem entrar como novos pacotes sem mexer no solver.
 
 ## Página inicial e jogos
 
@@ -21,8 +18,10 @@ leva à página do jogo, que tem os guias e, quando existe, o otimizador. Cada j
 quando aberta (`src/Root.tsx`):
 
 - **Zenless Zone Zero** (`#/zzz`): ficha de cada um dos 62 agentes com seção "Como jogar e montar" (função, sinergia de trio, mecânica de núcleo, rotação e racional de build) e build recomendada (W-Engines, sets de discos,
-  mains e substats, metas de stat, do Prydwen; times do guia v3.3), além de 4 guias do sistema (`#/zzz/guias`, com os 30 sets de Drive Discs catalogados), em `src/games/zzz/guide/`, e o otimizador descrito
+  mains e substats, metas de stat, do Prydwen; times do guia v3.3), além de 6 guias do sistema (`#/zzz/guias`, com os 30 sets de Drive Discs catalogados), em `src/games/zzz/guide/`, e o otimizador descrito
   abaixo, nos endereços de sempre (`#/avaliar`, `#/otimizar`, `#/discos`).
+- **Genshin Impact** (`#/genshin`), no visual "Crônicas de Teyvat" (firmamento noturno de Celestia `#161d31`, pergaminho quente `#fdfaf3`, ouro Primogema e serifa Bodoni Moda; CSS em `src/games/genshin/ui/genshin.css`): fichas completas de 26 personagens (incluindo Natlan e Nod-Krai), catálogo de 17 conjuntos de artefatos e 31 armas (`#/genshin/equipamentos`), simulador de times com Ressonâncias, Reações Lunares, Presságio Lunar, seletor visual e gerador de rotação (`#/genshin/times`), além de 7 guias interativos com calculadoras de Valor Crítico (CV) e Recarga de Energia (`#/genshin/guias`). Arte e ícones oficiais em `public/genshin/`, baixados por `python3 scripts/fetch-genshin-images.py`.
+- **Honkai: Star Rail** (`#/star-rail`), na estética Art-Déco do Expresso Astral (obsidiana `#0b0c12`, ouro champanhe `#e5c57d`, marfim `#f4efe2` e carmesim do Passe Especial `#9e2f2b`; CSS em `src/games/starrail/ui/starrail.css`): fichas de 26 passageiros (incluindo Amphoreus e o 9º Caminho **Euforia**), catálogo de 16 Relíquias de Caverna, 12 Ornamentos Planares e 35 Cones de Luz (`#/star-rail/equipamentos`), simulador de esquadrões com balanço de SP, calculadora de Action Value e linha do tempo do Ciclo 0 / sincronia "-1 VEL" (`#/star-rail/times`), além de 7 guias técnicos completos (`#/star-rail/guias`). Arte e ícones oficiais em `public/starrail/`, baixados por `python3 scripts/fetch-starrail-images.py`.
 - **Silver Palace** (`#/silver-palace`), no visual do site oficial do jogo (azul-noite, serifa Bodoni Moda prateada,
   etiquetas creme; CSS em `src/games/silverpalace/ui/silverpalace.css`): fichas dos 15 personagens do beta (kit, rotação, Implementos, Epifania, Psyches,
   parceiros) e guias de ressonância, montagem de time, equipamentos e gacha, em português, resumidos do

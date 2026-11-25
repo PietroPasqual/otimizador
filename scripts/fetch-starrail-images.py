@@ -46,6 +46,14 @@ CHARACTERS: list[tuple[str, str]] = [
     ("herta", "1013"),
     ("march-7th-hunt", "1224"),
     ("moze", "1223"),
+    ("tribbie", "1403"),
+    ("hyacine", "1409"),
+    ("phainon", "1408"),
+    ("anaxa", "1405"),
+    ("fugue", "1225"),
+    ("jiaoqiu", "1218"),
+    ("cyrene", "1415"),
+    ("yao-guang", "1502"),
 ]
 
 ELEMENTS = ["Physical", "Fire", "Ice", "Thunder", "Wind", "Quantum", "Imaginary"]
@@ -59,6 +67,7 @@ PATHS = [
     ("Preservation", "Preservation"),
     ("Abundance", "Abundance"),
     ("Remembrance", "Memory"),
+    ("Elation", "Elation"),
 ]
 
 RELICS: list[tuple[str, str]] = [
@@ -74,6 +83,10 @@ RELICS: list[tuple[str, str]] = [
     ("mosqueteira-trigo", "102"),
     ("mensageira-hackerspace", "114"),
     ("aguia-do-crepusculo", "110"),
+    ("deusa-guerreira", "125"),
+    ("capitao-navegante", "126"),
+    ("portador-da-reconstrucao", "127"),
+    ("profeta-distante", "130"),
     ("izumo-gensei", "314"),
     ("forja-kalpagni", "316"),
     ("duran-lobos", "315"),
@@ -83,6 +96,9 @@ RELICS: list[tuple[str, str]] = [
     ("vonwacq-vivaz", "308"),
     ("glamoth", "311"),
     ("salsotto-inerte", "306"),
+    ("arvore-gigante", "320"),
+    ("amphoreus-eterna", "323"),
+    ("arcadia-sonhos", "321"),
 ]
 
 CONES: list[tuple[str, str]] = [
@@ -98,9 +114,19 @@ CONES: list[tuple[str, str]] = [
     ("perfume-verdadeiro", "23032"),
     ("so-precisa-de-paciencia", "23006"),
     ("recordacao-reforjada", "23022"),
+    ("incontaveis-primaveras", "23029"),
+    ("longa-estrada", "23035"),
+    ("tempo-fosse-flor", "23038"),
+    ("vida-em-chamas", "23041"),
+    ("arco-iris-no-ceu", "23042"),
+    ("assim-arde-alvorada", "23044"),
+    ("instante-eterno-amor", "23052"),
+    ("quando-decidiu-ver", "23054"),
     ("queda-de-um-aeon", "24000"),
     ("mar-estelar", "24001"),
     ("calculo-incessante", "24004"),
+    ("cortinas-da-memoria", "24005"),
+    ("euforia-repleta", "24006"),
     ("boa-noite-durma-bem", "21001"),
     ("gotas-de-suor", "21015"),
     ("olhos-da-presa", "21008"),

@@ -48,6 +48,14 @@ CHARACTERS: list[tuple[str, str]] = [
     ("fischl", "Fischl"),
     ("kuki-shinobu", "Shinobu"),
     ("chevreuse", "Chevreuse"),
+    ("columbina", "Columbina"),
+    ("skirk", "SkirkNew"),
+    ("escoffier", "Escoffier"),
+    ("flins", "Flins"),
+    ("ineffa", "Ineffa"),
+    ("varesa", "Varesa"),
+    ("clorinde", "Clorinde"),
+    ("iansan", "Iansan"),
 ]
 
 ELEMENTS: list[tuple[str, str]] = [
@@ -82,6 +90,10 @@ ARTIFACTS: list[tuple[str, str]] = [
     ("antigo-ritual-real", "UI_RelicIcon_15007_4"),
     ("millelith-firmes", "UI_RelicIcon_15017_4"),
     ("sussurro-noturno", "UI_RelicIcon_15034_4"),
+    ("epilogo-do-corredor", "UI_RelicIcon_15040_4"),
+    ("juramento-da-noite-eterna", "UI_RelicIcon_15039_4"),
+    ("noite-da-revelacao", "UI_RelicIcon_15041_4"),
+    ("serenata-da-lua", "UI_RelicIcon_15042_4"),
 ]
 
 WEAPONS: list[tuple[str, str]] = [
@@ -108,6 +120,14 @@ WEAPONS: list[tuple[str, str]] = [
     ("espinha-dorsal-da-serpente", "UI_EquipIcon_Claymore_Kione"),
     ("borla-branca", "UI_EquipIcon_Pole_Ruby"),
     ("prototipo-ambar", "UI_EquipIcon_Catalyst_Proto"),
+    ("absolvicao", "UI_EquipIcon_Sword_Estoc"),
+    ("azul-brilhante", "UI_EquipIcon_Sword_OuterSword"),
+    ("sinfonista-de-aromas", "UI_EquipIcon_Pole_Trident"),
+    ("resplendor-fragmentado", "UI_EquipIcon_Pole_Perdix"),
+    ("ruinas-ensanguentadas", "UI_EquipIcon_Pole_TummaLyhty"),
+    ("coracao-resplandecente", "UI_EquipIcon_Catalyst_VaresaTransformer"),
+    ("cortinas-noturnas", "UI_EquipIcon_Catalyst_Brisingamen"),
+    ("sinfonia-dos-indolentes", "UI_EquipIcon_Catalyst_Troupe"),
 ]
 
 UI_ASSETS: list[tuple[str, str, tuple[int, int]]] = [
@@ -155,8 +175,14 @@ CARD_CROPS: dict[str, tuple[float, float, float]] = {
     "bennett": (0.58, 0.20, 0.56),
     "chevreuse": (0.49, 0.21, 0.56),
     "citlali": (0.51, 0.14, 0.58),
+    "clorinde": (0.50, 0.12, 0.58),
+    "columbina": (0.50, 0.13, 0.58),
+    "escoffier": (0.50, 0.13, 0.58),
     "fischl": (0.50, 0.11, 0.58),
+    "flins": (0.50, 0.12, 0.58),
     "furina": (0.51, 0.12, 0.58),
+    "iansan": (0.50, 0.18, 0.56),
+    "ineffa": (0.50, 0.13, 0.58),
     "kazuha": (0.35, 0.08, 0.60),
     "kuki-shinobu": (0.52, 0.09, 0.58),
     "mavuika": (0.44, 0.25, 0.56),
@@ -164,6 +190,8 @@ CARD_CROPS: dict[str, tuple[float, float, float]] = {
     "navia": (0.50, 0.10, 0.60),
     "neuvillette": (0.49, 0.12, 0.60),
     "raiden": (0.26, 0.06, 0.60),
+    "skirk": (0.50, 0.12, 0.58),
+    "varesa": (0.50, 0.14, 0.58),
     "xiangling": (0.42, 0.16, 0.58),
     "xilonen": (0.48, 0.11, 0.60),
     "xingqiu": (0.51, 0.09, 0.58),
@@ -188,13 +216,13 @@ def fetch_character(entry: tuple[str, str]) -> tuple[str, int]:
     total = 0
     av = OUT / "avatars" / f"{slug}.webp"
     if FORCE or not av.exists():
-        total += save_webp(get(f"{ENKA}/UI_AvatarIcon_{internal}.png"), av, (160, 160), 88)
+        total += save_webp(get_with_fallback(f"UI_AvatarIcon_{internal}"), av, (160, 160), 88)
     else:
         total += av.stat().st_size
 
     art = OUT / "art" / f"{slug}.webp"
     if FORCE or not art.exists():
-        im = Image.open(io.BytesIO(get(f"{ENKA}/UI_Gacha_AvatarImg_{internal}.png"))).convert("RGBA")
+        im = Image.open(io.BytesIO(get_with_fallback(f"UI_Gacha_AvatarImg_{internal}"))).convert("RGBA")
         bbox = im.getbbox()
         if bbox:
             im = im.crop(bbox)

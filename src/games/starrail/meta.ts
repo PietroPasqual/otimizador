@@ -12,7 +12,15 @@ export type HsrPath =
   | 'Preservação'
   | 'Abundância'
   | 'Recordação'
-export type HsrArchetype = 'Ataque Extra (FuA)' | 'Super Quebra' | 'Debuff / Acheron' | 'Hypercarry / Invocação' | 'Dano Contínuo (DoT)' | 'Suporte / Sustentação'
+  | 'Euforia'
+export type HsrArchetype =
+  | 'Ataque Extra (FuA)'
+  | 'Super Quebra'
+  | 'Debuff / Acheron'
+  | 'Hypercarry / Invocação'
+  | 'Dano Contínuo (DoT)'
+  | 'Euforia / Território'
+  | 'Suporte / Sustentação'
 export type HsrSpRole = 'Gerador (+SP)' | 'Neutro (0 SP)' | 'Consumidor (-SP)'
 export type HsrSkillKind = 'basic' | 'skill' | 'ultimate' | 'talent' | 'technique'
 
@@ -37,7 +45,7 @@ export const ELEMENTS: Record<HsrElement, HsrElementInfo> = {
     color: '#ff6448',
     soft: 'rgb(255 100 72 / 0.16)',
     breakEffect: 'Queimadura (Burn)',
-    breakText: 'Multiplicador base de Quebra máximo (2,0×) aliado a dano contínuo de Queimadura por 2 turnos — excelente em Super Quebra (Vaga-lume, Lingsha, Gallagher).',
+    breakText: 'Multiplicador base de Quebra máximo (2,0×) aliado a dano contínuo de Queimadura por 2 turnos — excelente em Super Quebra (Vaga-lume, Fugue, Lingsha, Gallagher).',
   },
   Gelo: {
     icon: 'ice',
@@ -58,7 +66,7 @@ export const ELEMENTS: Record<HsrElement, HsrElementInfo> = {
     color: '#4de4a8',
     soft: 'rgb(77 228 168 / 0.16)',
     breakEffect: 'Cisalhamento de Vento (Wind Shear)',
-    breakText: 'Aplica até 3 acúmulos (em chefes/elites) de Cisalhamento de Vento contínuo, escalando muito bem junto a Cisne Negro e Kafka.',
+    breakText: 'Aplica até 3 acúmulos (em chefes/elites) de Cisalhamento de Vento contínuo, escalando muito bem junto a Cisne Negro, Anaxa e Kafka.',
   },
   Quântico: {
     icon: 'quantum',
@@ -87,50 +95,56 @@ export const PATHS: Record<HsrPath, HsrPathInfo> = {
   Destruição: {
     icon: 'destruction',
     aeon: 'Nanook',
-    role: 'DPS Explosão (1–3 alvos)',
-    desc: 'Alto dano concentrado no alvo central e nos vizinhos adjacentes (Blast), frequentemente manipulando a própria Vida ou a barra de Tenacidade.',
+    role: 'DPS Explosão & Território',
+    desc: 'Alto dano concentrado em 1–3 alvos ou em Território dimensional próprio (Phainon), manipulando PV ou a barra de Tenacidade (Vaga-lume).',
   },
   Caça: {
     icon: 'hunt',
     aeon: 'Lan',
     role: 'DPS Alvo Único & Veloz',
-    desc: 'Velocidade elevada, ações extras e o maior foco em derreter chefes individuais e disparar sequências de Ataques Extras.',
+    desc: 'Velocidade elevada, ações extras e o maior foco em derreter chefes individuais e disparar sequências de Ataques Extras (Feixiao).',
   },
   Erudição: {
     icon: 'erudition',
     aeon: 'Nous',
     role: 'DPS em Área (AoE)',
-    desc: 'Atinge todos os 5 inimigos simultaneamente: domina Pura Ficção e encontros com múltiplas invocações (A Herta, Herta).',
+    desc: 'Atinge todos os 5 inimigos simultaneamente e implanta múltiplas fraquezas: domina Pura Ficção e encontros com lacaios (A Herta, Anaxa, Herta).',
   },
   Harmonia: {
     icon: 'harmony',
     aeon: 'Xipe',
     role: 'Suporte / Buffer de Equipe',
-    desc: 'Concede Avanço de Ação de 100%, Energia, Dano Crítico, Eficiência de Quebra ou Penetração de RES a todo o esquadrão (Sunday, Robin, Ruan Mei).',
+    desc: 'Concede Avanço de Ação de 100%, Penetração de RES em Zona, Energia, Dano Crítico e Eficiência de Quebra (Tribbie, Sunday, Robin, Ruan Mei).',
   },
   Inexistência: {
     icon: 'nihility',
     aeon: 'IX',
-    role: 'Debuffer / DoT / Acheron',
-    desc: 'Reduz DEF/RES dos inimigos, aplica Dano Contínuo (Kafka, Cisne Negro) ou alimenta acúmulos de debuff para a Perícia Suprema de Acheron.',
+    role: 'Debuffer / Exo-Tenacidade / DoT',
+    desc: 'Aplica Vulnerabilidade, Exo-Tenacidade para dupla quebra (Fugue), Dano Contínuo (Kafka, Cisne Negro) ou cargas para Acheron (Jiaoqiu, Pela).',
   },
   Preservação: {
     icon: 'preservation',
     aeon: 'Qlipoth',
     role: 'Escudos e Mitigação',
-    desc: 'Protege o esquadrão com escudos empilháveis e Alta Resistência a Efeitos para impedir dano letal e controle de grupo (Aventurine).',
+    desc: 'Protege o esquadrão com escudos empilháveis e alta Resistência a Efeitos para impedir dano letal e controle de grupo (Aventurine).',
   },
   Abundância: {
     icon: 'abundance',
     aeon: 'Yaoshi',
     role: 'Cura e Limpeza (Cleanse)',
-    desc: 'Restaura Vida, limpa penalidades dos aliados e, nos kits modernos (Lingsha, Gallagher), atua também como motor de Quebra e gerador de Pontos de Perícia.',
+    desc: 'Restaura Vida, limpa penalidades dos aliados e atua também como motor de Super Quebra e gerador de Pontos de Perícia (Lingsha, Gallagher).',
   },
   Recordação: {
     icon: 'remembrance',
     aeon: 'Fuli',
-    role: 'Invocação de Memosprites',
-    desc: 'Caminho de Amphoreus: invoca um Memosprite aliado independente na barra de ação que ataca, protege ou detona em sincronia com o portador (Castorice).',
+    role: 'Invocação de Memoespíritos',
+    desc: 'Caminho de Amphoreus: invoca um Memoespírito independente em campo que ataca, cura, expande PV ou concede Dano Verdadeiro (Castorice, Hyacine, Cyrene).',
+  },
+  Euforia: {
+    icon: 'elation',
+    aeon: 'Aha',
+    role: 'Perícia da Euforia & Piada',
+    desc: 'O 9º Caminho (Planarcadia): acumula pontos de Piada e Mandou Bem para disparar Perícias da Euforia que ignoram DEF e turbinam o esquadrão (Yao Guang).',
   },
 }
 
@@ -143,14 +157,16 @@ export const SKILL_KINDS: Record<HsrSkillKind, string> = {
 }
 
 export const SPEED_BREAKPOINTS = [
-  { spd: 120.0, av: 83.3, cycles: 'Ativa Ornamentos Planares de 120 VEL (Frota, Vonwacq, Lushaka)' },
+  { spd: 120.0, av: 83.3, cycles: 'Ativa Ornamentos Planares de 120 VEL (Vonwacq, Lushaka) e Profeta (1º patamar)' },
   { spd: 133.4, av: 75.0, cycles: '2 ações no Ciclo 0 (150 AV) · 6 ações em 4 ciclos (padrão ouro da Memória do Caos!)' },
-  { spd: 142.9, av: 70.0, cycles: '5 ações nos 3 primeiros ciclos (Ciclo 0, 1 e 2)' },
-  { spd: 160.0, av: 62.5, cycles: '4 ações nos 2 primeiros ciclos (Ciclo 0 e 1) · meta para suportes hipersônicos e Gallagher/Pela' },
+  { spd: 142.9, av: 70.0, cycles: '5 ações nos 3 primeiros ciclos (Ciclos 0, 1 e 2)' },
+  { spd: 160.0, av: 62.5, cycles: '4 ações nos 2 primeiros ciclos · ativa Glamoth e Profeta no máximo (18% Taxa Crít.)' },
+  { spd: 180.0, av: 55.6, cycles: 'Destrava o teto de Árvore Gigante (+20% Cura Realizada) para Hyacine e curandeiros velozes' },
+  { spd: 200.0, av: 50.0, cycles: '3 ações inteiras já no Ciclo 0 (150 AV)! Meta de Hyacine e Vaga-lume em Combustão' },
 ]
 
 export const SOURCE = {
   name: 'Prydwen Institute & StarRailRes',
   url: 'https://www.prydwen.gg/star-rail/',
-  checked: '21/11/2026',
+  checked: '24/11/2026',
 }

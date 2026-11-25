@@ -1937,10 +1937,873 @@ export const CHARACTERS: GiCharacter[] = [
       'A Passiva A1 (-40% de RES) desliga completamente se houver sequer 1 personagem que não seja Pyro ou Electro na equipe',
     ],
     partners: [
+      { slug: 'varesa', why: 'O melhor núcleo de Ataque Imersivo Electro: Varesa + Iansan + Chevreuse + Mavuika somam -40% RES e mais de +1.800 de ATQ!' },
       { slug: 'arlecchino', why: 'Habilita uma das melhores equipes de Arlecchino (Arlecchino + Fischl + Chevreuse + Bennett) com zero dependência de reações amplificadoras.' },
+      { slug: 'clorinde', why: 'Os disparos rápidos da Patrulha Noturna de Clorinde mantêm Sobrecarga e os -40% de RES ativos em 100% da luta.' },
       { slug: 'raiden', why: 'Mantém Sobrecarga ativa a cada 0,9 s com o Olho de Raiden e multiplica o corte Musou no Hitotachi.' },
       { slug: 'fischl', why: 'Os tiros contínuos de Oz e da Passiva A4 garantem 100% de cobertura dos -40% de RES em todos os alvos.' },
       { slug: 'bennett', why: 'Soma Ressonância Pyro (+25% ATQ), +1.200 ATQ Plano e os +40% de ATQ de Chevreuse.' },
+    ],
+  },
+  {
+    slug: 'columbina',
+    name: 'Columbina',
+    epithet: 'Retorno da Lua Nova',
+    rarity: 5,
+    element: 'Hydro',
+    weapon: 'Catalisador',
+    role: 'Sub-DPS Fora de Campo',
+    region: 'Snezhnaya',
+    constellationName: 'Columbina Hyposelenia',
+    stats: { hp: 14695, atk: 96, def: 515, ascension: '+19,2% Taxa Crítica' },
+    energyCost: 60,
+    erTarget: '150–175% (Solo Hydro) · 125–145% (com Cortinas Noturnas ou Duplo Hydro)',
+    mainStats: {
+      sands: 'Vida% ou Recarga de Energia%',
+      goblet: 'Vida% (escala 100% com Vida e Presságio Lunar!)',
+      circlet: 'Dano Crítico ou Taxa Crítica',
+      substats: 'Recarga de Energia (até meta) > Taxa/Dano Crít. > Vida% > Proficiência Elemental',
+    },
+    verdict:
+      'A espinha dorsal de absolutamente todas as equipes de Reações Lunares (Nod-Krai): eleva o Presságio Lunar para Reluzir Cheio, aplica Hydro contínuo em área fora de campo escalando 100% com Vida Máxima e multiplica o dano crítico de Carga Lunar, Florescimento Lunar e Cristalização Lunar.',
+    about:
+      'Donzela da Lua do Saguão da Lua Prateada em Nod-Krai. Seu ATQ Base propositalmente baixíssimo (96 no nv. 90) compensa um escalamento massivo por Vida Máxima e Presságio Lunar.',
+    howTo:
+      'Invoque **Maré Eterna (E)** e **Melancolia Sob o Luar (Q)** no início da rotação e saia de campo: Columbina mantém aplicação Hydro constante, eleva o nível de Presságio Lunar da equipe (destravando os bônus máximos de `Noite da Revelação do Céu` e `Serenata da Lua de Seda`) e amplifica todas as Reações Lunares do seu carregador (Flins, Nefer ou Zibai).',
+    skills: [
+      {
+        kind: 'normal',
+        name: 'Cascata do Orvalho do Luar',
+        text: 'Dispara até 3 ondas de orvalho Hydro; com Presságio Lunar ativo, seu Ataque Carregado especial consome Orvalho Lunar sem gastar Stamina.',
+      },
+      {
+        kind: 'skill',
+        name: 'Maré Eterna',
+        text: 'Cria um campo gravitacional de maré lunar que acompanha o personagem ativo fora de campo, aplicando Hydro em área continuamente e acumulando Gravidade Lunar sempre que aliados desencadeiam Reações Lunares para disparar ondas extras baseadas na Vida Máxima.',
+      },
+      {
+        kind: 'burst',
+        name: 'Melancolia Sob o Luar',
+        text: 'Transforma o campo de batalha em um Domínio Lunar por 18 s: aumenta drasticamente o Bônus de Dano de todas as Reações Lunares (Carga Lunar, Florescimento Lunar e Cristalização Lunar) de todos os membros da equipe.',
+      },
+      {
+        kind: 'a1',
+        name: 'Mania Lunar',
+        text: 'Sempre que a Maré Eterna desencadeia interferência gravitacional lunar, Columbina ganha Taxa Crítica adicional acumulável (até +15% Taxa Crítica gratuita em combate!).',
+      },
+      {
+        kind: 'a4',
+        name: 'Regras Próprias da Lua Nova',
+        text: 'Para cada 1.000 pontos de Vida Máxima de Columbina, aumenta o dano base das Reações Lunares desencadeadas pela equipe (teto máximo em 35.000 de Vida Máxima!), além de converter reações Hydro tradicionais nas variantes Lunares.',
+      },
+    ],
+    rotation: [
+      ['Abra com Ineffa E (escudo + robô Electro) para preparar a nuvem elétrica', 'Garante proteção e já ativa o 1º nível de Presságio Lunar'],
+      ['Entre com Columbina e use Maré Eterna (E) + Melancolia Sob o Luar (Q)', 'Planta Hydro contínuo em área, sobe o Presságio para Reluzir Cheio e ativa +120 PE da Serenata'],
+      ['Aplique redução de Resistência com Kazuha ou Xilonen', 'Corta -36% a -40% de RES Electro e Hydro antes da janela principal'],
+      ['Entre com Flins para descarregar Carga Lunar crítica sob o Domínio Lunar', 'Todos os raios de Carga Lunar escalam com os buffs somados de Columbina e Ineffa'],
+      ['Renove E + Q a cada 18–20 s sem precisar ficar em campo', 'ATQ% é 100% inútil em Columbina — invista apenas em Vida%, Crítico e Recarga!'],
+    ],
+    weaponPicks: [
+      {
+        name: 'Cortinas Noturnas',
+        best: true,
+        why: 'Assinatura absoluta: +88,2% Dano Crítico, até +24% Vida Máx., +60% Dano Crítico nas Reações Lunares e 14 de Energia regenerada fora de campo!',
+      },
+      {
+        name: 'Protótipo Âmbar',
+        why: 'Melhor opção 100% gratuita (R5): entrega +41,3% Vida para bater os 35.000 de Vida, devolve 18 de Energia e cura toda a equipe.',
+      },
+      {
+        name: 'Sinfonia dos Indolentes',
+        why: 'Opção 4★ agressiva pelo substat de +55,1% Dano Crítico (embora a nota de ATQ da passiva seja desperdiçada).',
+      },
+    ],
+    artifactPicks: [
+      {
+        name: 'Serenata da Lua de Seda',
+        best: true,
+        why: 'Melhor conjunto de suporte lunar: +20% Recarga de Energia, +120 de Proficiência Elemental para o time todo fora de campo e +10% Dano de Reações Lunares.',
+      },
+      {
+        name: 'Noite da Revelação do Céu',
+        why: 'Usado apenas quando Columbina assume papel de motorista (driver) em campo para aproveitar os +30% de Taxa Crítica.',
+      },
+    ],
+    constellations: [
+      ['C1 · Resplendor Sobre Flores e Picos', 'Usar Maré Eterna aciona imediatamente um pulso gravitacional lunar extra, gera Energia e concede escudo/conforto adicional ao personagem ativo.'],
+      ['C2 · Esplendor Acompanhado', 'Acelera o acúmulo gravitacional em +34%, aumenta a Vida Máxima de Columbina em +40% e concede buff direto de ATQ/PE/DEF ao personagem ativo conforme a Reação Lunar dominante!'],
+      ['C3 · Brilho Onírico Sobre Águas Tranquilas', 'Nível da Habilidade Elemental Maré Eterna +3.'],
+      ['C4 · Picos Entre Névoas Florais', 'Restaura Energia extra para Columbina e multiplica ainda mais o pulso gravitacional de Reação Lunar.'],
+      ['C5 · Silêncio de uma Canção Solitária', 'Nível do Supremo Melancolia Sob o Luar +3.'],
+      ['C6 · Atravessando a Escuridão com o Luar', 'Dentro do Domínio Lunar, todos os membros da equipe ganham +80% de Dano Crítico correspondente aos elementos envolvidos nas Reações Lunares!'],
+    ],
+    strengths: [
+      'Habilita e eleva todas as três famílias de Reações Lunares (Carga Lunar, Florescimento Lunar e Cristalização Lunar) sozinha',
+      'Escala 100% com Vida Máxima (35.000+ PV), tornando-a extremamente resistente e fácil de equipar com Protótipo Âmbar',
+    ],
+    weaknesses: [
+      'Seu ATQ Base é 96 (o menor do jogo): qualquer buff de ATQ% ou Bennett tem zero valor para o dano pessoal dela',
+    ],
+    partners: [
+      { slug: 'flins', why: 'O par número 1 de Nod-Krai: Columbina garante Reluzir Cheio, Hydro contínuo e amplificação massiva para a Carga Lunar de Flins.' },
+      { slug: 'ineffa', why: 'Fecha o núcleo triplo de Carga Lunar com escudo Electro, 100% de presença fora de campo e bônus cumulativos.' },
+      { slug: 'nahida', why: 'Combina +250 PE e aplicação Dendro intensa para composições híbridas de Florescimento Lunar e Superflorescimento.' },
+      { slug: 'xilonen', why: 'Corta -36% de RES Hydro/Electro e cura a equipe sem atrapalhar as nuvens de Carga Lunar.' },
+    ],
+  },
+  {
+    slug: 'skirk',
+    name: 'Skirk',
+    epithet: 'Astro do Vazio',
+    rarity: 5,
+    element: 'Cryo',
+    weapon: 'Espada',
+    role: 'DPS em Campo',
+    region: 'Snezhnaya',
+    constellationName: 'Crystallina',
+    stats: { hp: 12417, atk: 359, def: 806, ascension: '+38,4% Dano Crítico' },
+    energyCost: 0,
+    erTarget: '0% (não usa Energia Elemental — usa Subtileza da Serpente!)',
+    mainStats: {
+      sands: 'ATQ%',
+      goblet: 'Bônus de Dano Cryo% (ou ATQ% com Furina)',
+      circlet: 'Taxa Crítica ou Dano Crítico',
+      substats: 'Taxa/Dano Crít. > ATQ% (Recarga e PE têm valor zero!)',
+    },
+    verdict:
+      'A mestra abissal que colocou o Congelamento de volta no topo absoluto do meta: possui **0 de Energia Elemental** (começa o Confronto Estígio já pronta!), absorve Fendas do Vazio criadas por reações Hydro+Cryo e ganha multiplicadores independentes de até 170% quando a equipe inteira é Hydro e Cryo.',
+    about:
+      'A enigmática espadachim solitária que treinou Tartaglia no Abismo. Em combate, canaliza o Poder das Sete Transmutações através da barra especial de Subtileza da Serpente.',
+    howTo:
+      'Monte uma equipe **100% Hydro e Cryo** (Skirk + Escoffier + Furina + Yelan/Citlali) com pelo menos 1 Hydro e 1 Cryo para destravar +1 nível de Habilidade para o time todo e o multiplicador máximo de **170%** da Passiva A4! Escolha entre dois estilos: **Combo de Ataques Normais** (toque no E para entrar em Lampejo das Sete Fases e corte continuamente absorvendo Fendas do Vazio com Supremo especial gratuito) ou **Nuke de Supremo** (segure o E para encher Subtileza da Serpente e detone Arte Apodrecida: Obliteração).',
+    skills: [
+      {
+        kind: 'normal',
+        name: 'Devastação: Destruição',
+        text: 'Até 5 cortes ágeis de espada. No modo Lampejo das Sete Fases, converte todos os golpes em Dano Cryo puro com alcance ampliado e resistência a interrupção aumentada.',
+      },
+      {
+        kind: 'skill',
+        name: 'Devastação: Lampejo',
+        text: 'Ganha 45 pontos de Subtileza da Serpente: tocar ativa **Lampejo das Sete Fases** (modo de Ataques Normais Cryo contínuos); segurar avança rapidamente pelo campo absorvendo Fendas do Vazio para preparar uma explosão imediata de Supremo!',
+      },
+      {
+        kind: 'burst',
+        name: 'Arte Apodrecida: Obliteração',
+        text: 'Não usa Energia Elemental! Fora do modo E, consome 50+ de Subtileza da Serpente para desferir uma rajada devastadora de cortes espaciais Cryo; dentro do modo E, vira **Arte Apodrecida: Extinção** (custo 0!), absorvendo Fendas do Vazio próximas para amplificar seus Ataques Normais!',
+      },
+      {
+        kind: 'a1',
+        name: 'Razão Além da Razão',
+        text: 'Quando aliados desencadeiam Congelamento, Supercondutor, Redemoinho Cryo ou Cristalização Cryo contra inimigos (mesmo chefes imunes a congelar!), surge uma **Fenda do Vazio** (máx. 3). Absorver Fendas concede +8 de Subtileza da Serpente cada.',
+      },
+      {
+        kind: 'a4',
+        name: 'Retorno à Desolação',
+        text: 'Cada ataque Hydro ou Cryo de outros aliados Hydro/Cryo concede 1 acúmulo de Travessia da Morte a Skirk (máx. 3), multiplicando diretamente seus Ataques Normais em **110% / 120% / 170%** e seu Supremo em **105% / 115% / 160%**! Além disso, se todo o time for Hydro e Cryo, todos ganham **+1 nível na Habilidade Elemental**!',
+      },
+    ],
+    rotation: [
+      ['Ative Furina E + Q e Yelan E + Q (ou Citlali E + Q)', 'Planta aplicação Hydro contínua para gerar Fendas do Vazio e acumular Fanfarra'],
+      ['Entre com Escoffier E + Q imediatamente antes de Skirk', 'Cura toda a equipe (enchendo a Fanfarra!) e corta -55% de RES Hydro e Cryo automaticamente'],
+      ['Toque no E de Skirk (Devastação: Lampejo) para entrar em Lampejo das Sete Fases', 'Ganha 45 de Subtileza da Serpente e infusão Cryo com multiplicador de 1,70× da Passiva A4'],
+      ['Use o Supremo especial gratuito (Extinção) + Ataques Carregados para puxar as 3 Fendas do Vazio', 'Estende a duração da postura Cryo e multiplica os 10 próximos Ataques Normais'],
+      ['Em janelas curtas de chefe, segure E → Supremo Obliteração para explodir todo o dano em 2 s', 'Ideal para finalizar ondas ou abrir rotações duplas no Confronto Estígio!'],
+    ],
+    weaponPicks: [
+      {
+        name: 'Azul Brilhante',
+        best: true,
+        why: 'Assinatura sob medida: como Skirk tem permanentemente 0 de Energia Elemental, recebe +48% de ATQ e +40% de Dano Crítico em 100% do tempo!',
+      },
+      {
+        name: 'Esplendor das Águas Silenciosas',
+        why: '+88,2% Dano Crítico bruto em equipes com o dreno de Vida de Furina.',
+      },
+      {
+        name: 'Absolvição',
+        why: 'Excelente espada 5★ de +64,1% Dano Crítico total e 674 de ATQ Base.',
+      },
+    ],
+    artifactPicks: [
+      {
+        name: 'Epílogo do Corredor',
+        best: true,
+        why: 'Criado para Skirk: por ter 0 de Energia permanente, concede +15% Dano Cryo e +60% de Bônus de Dano nos Ataques Normais ou no Supremo!',
+      },
+      {
+        name: 'Caçador das Sombras',
+        why: 'Empata muito próximo ao jogar sempre ao lado de Furina (+36% Taxa Crítica e +15% Dano de Ataque Normal/Carregado).',
+      },
+    ],
+    constellations: [
+      ['C1 · Queda Longínqua', 'Para cada Fenda do Vazio absorvida, invoca uma lâmina cristalina extra que causa 500% do ATQ como Dano Cryo de Ataque Carregado!'],
+      ['C2 · Ao Abismo', 'Ganha +10 de Subtileza extra ao usar o E, amplia o teto de corte do Supremo e concede +70% de ATQ após usar Extinção!'],
+      ['C3 · Pecado Fortuito', 'Nível do Supremo Arte Apodrecida: Obliteração +3.'],
+      ['C4 · Fluxo Fraturado', 'Os 3 acúmulos de Travessia da Morte passam a conceder também +10% / +20% / +40% de ATQ a Skirk.'],
+      ['C5 · Portadora de Desejos', 'Nível da Habilidade Elemental Devastação: Lampejo +3.'],
+      ['C6 · Para a Fonte', 'Absorver Fendas do Vazio gera acúmulos que disparam ataques coordenados abissais de 600% a 750% do ATQ e reduzem o dano sofrido em 80%!'],
+    ],
+    strengths: [
+      '0 de Energia Elemental: imune a drenos de energia e já começa o Confronto Estígio com 100% do potencial desde o 1º segundo',
+      'Funciona com 100% de força contra chefes imunes a Congelamento (as Fendas do Vazio e os -55% RES de Escoffier ativam mesmo sem imobilizar o chefe!)',
+    ],
+    weaknesses: [
+      'Perde grande parte do multiplicador independente de 170% (e os -55% RES de Escoffier) se você colocar qualquer aliado fora de Hydro e Cryo',
+    ],
+    partners: [
+      { slug: 'escoffier', why: 'A parceira obrigatória nº 1: corta -55% de RES Cryo/Hydro fora de campo, cura para Furina e soma Ressonância Cryo (+15% Taxa Crít.).' },
+      { slug: 'furina', why: 'Entrega até +75% de Bônus de Dano Universal, aplicação Hydro contínua para Fendas do Vazio e recebe +1 nível no Salão Solitário pela passiva de Skirk!' },
+      { slug: 'yelan', why: 'Dispara dados Hydro sincronizados com cada Ataque Normal de Skirk e soma até +50% de Dano em campo.' },
+      { slug: 'citlali', why: 'Oferece escudo confortável, +48% ATQ de Histórias de Dragões e +40% Dano do Pergaminho do Herói no 4º slot.' },
+    ],
+    avoid: [
+      { slug: 'bennett', why: 'Incluir um personagem Pyro desliga tanto o multiplicador de 170% de Skirk quanto os -55% de redução de RES de Escoffier!' },
+      { slug: 'xilonen', why: 'Por ser Geo, quebra a restrição de equipe pura Hydro+Cryo de Skirk e Escoffier.' },
+    ],
+  },
+  {
+    slug: 'escoffier',
+    name: 'Escoffier',
+    epithet: 'Brilho de Mil Melodias',
+    rarity: 5,
+    element: 'Cryo',
+    weapon: 'Lança',
+    role: 'Sub-DPS Fora de Campo',
+    region: 'Fontaine',
+    constellationName: 'Dulciaria Structura',
+    stats: { hp: 13348, atk: 347, def: 732, ascension: '+19,2% Taxa Crítica' },
+    energyCost: 60,
+    erTarget: '135–160% (Duplo Cryo) · 170–190% (Solo Cryo)',
+    mainStats: {
+      sands: 'ATQ% ou Recarga de Energia%',
+      goblet: 'Bônus de Dano Cryo% ou ATQ%',
+      circlet: 'Dano Crítico ou Taxa Crítica',
+      substats: 'Recarga de Energia (até meta) > Taxa/Dano Crít. > ATQ%',
+    },
+    verdict:
+      'Três personagens comprimidos em um único slot: causa dano Cryo fora de campo no nível de Furina, cura a equipe inteira no Supremo (enchendo 300 de Fanfarra instantaneamente!) e corta automaticamente **-55% da Resistência Hydro e Cryo** quando o quarteto tem apenas aliados Hydro e Cryo!',
+    about:
+      'A exigente ex-chef principal do Hotel Debord em Fontaine e criadora da gastronomia de precisão com Mecas Culinários.',
+    howTo:
+      'Toque na Habilidade Elemental (**Culinária ao Fogo Baixo**) para ativar o Meca Culinário que segue o time disparando Pratos Gelados fora de campo por 20 s, e use o Supremo (**Técnica de Corte Refinado**) para curar toda a equipe de uma vez. Em equipes 100% Hydro + Cryo (com Skirk ou Neuvillette), cada acerto do Meca mantém **-55% de RES Hydro e Cryo** com 100% de presença!',
+    skills: [
+      {
+        kind: 'normal',
+        name: 'Habilidades Culinárias',
+        text: 'Sequência de 3 golpes de lança e faca culinária.',
+      },
+      {
+        kind: 'skill',
+        name: 'Culinária ao Fogo Baixo',
+        text: 'Tocar ativa o Meca Culinário no Modo Armazenamento Frio por 20 s (recarga de 15 s!), disparando Parfaits Gelados contínuos fora de campo com 100% de uptime e alinhamento Ousia.',
+      },
+      {
+        kind: 'burst',
+        name: 'Técnica de Corte Refinado',
+        text: 'Fatia os inimigos com alto Dano Cryo em área e restaura imediatamente uma grande quantidade de Vida de **todos os membros da equipe** com base no ATQ de Escoffier.',
+      },
+      {
+        kind: 'a1',
+        name: 'A Comida é o Melhor Remédio',
+        text: 'Após usar o Supremo, concede Dieta de Reabilitação por 9 s: restaura mais 138,24% do ATQ de Escoffier como Vida para o personagem ativo a cada segundo!',
+      },
+      {
+        kind: 'a4',
+        name: 'Inspiração Temperada',
+        text: 'Quando a equipe possui 1 / 2 / 3 / 4 personagens Hydro ou Cryo, atingir inimigos com E ou Q reduz a **Resistência Hydro e Cryo em -5% / -10% / -15% / -55%** por 12 s! (Se houver 4 membros Hydro/Cryo, salta de -15% para absurdos -55%!)',
+      },
+    ],
+    rotation: [
+      ['Ative Furina E + Q no início da rotação', 'Inicia o dreno de Vida do Salão Solitário'],
+      ['Toque na Habilidade (E) de Escoffier (nunca segure o E em combate!)', 'Invoca o Meca Culinário por 20 s e já aplica os -55% de RES Hydro e Cryo'],
+      ['Ative o Supremo (Q) de Escoffier', 'Cura toda a equipe instantaneamente + cura contínua por 9 s, cravando 300 de Fanfarra em Furina'],
+      ['Passe pelo 4º suporte Hydro/Cryo (Yelan ou Citlali) e entre com Skirk ou Neuvillette', 'Aproveita 100% de uptime de -55% RES, +75% Fanfarra e dano pesado de Trupe Dourada'],
+      ['Recarregue com partículas de Duplo Cryo (Skirk gera partículas Cryo sem precisar delas!)', 'Derruba o requisito de Recarga de Escoffier para apenas ~140%'],
+    ],
+    weaponPicks: [
+      {
+        name: 'Sinfonista de Aromas',
+        best: true,
+        why: 'Assinatura perfeita: +66,2% Dano Crítico, +24% ATQ fora de campo e concede +32% de ATQ para Escoffier e para o DPS ativo ao curá-lo!',
+      },
+      {
+        name: 'Lança de Favonius',
+        why: 'Melhor arma 4★ utilitária: resolve toda a Recarga de Escoffier, Furina e Yelan ao mesmo tempo.',
+      },
+      {
+        name: 'A Fisgada',
+        why: 'Opção 4★ 100% gratuita caso precise de Recarga de Energia e dano no Supremo.',
+      },
+    ],
+    artifactPicks: [
+      {
+        name: 'Trupe Dourada',
+        best: true,
+        why: 'Aumenta em +70% o dano contínuo do Meca Culinário fora de campo (no mesmo domínio de Caçador das Sombras!).',
+      },
+      {
+        name: 'Millelith Firmes',
+        why: 'Alternativa puramente focada em dar +20% de ATQ permanente para hipercarregadores de ATQ como Skirk.',
+      },
+    ],
+    constellations: [
+      ['C1 · Dança de Sabores para o Paladar', 'Com 4 membros Hydro/Cryo na equipe, usar E ou Q concede **+60% de Dano Crítico Cryo** para todos os aliados por 15 s!'],
+      ['C2 · Um Ensopado Fresco e Aromático é uma Arte', 'Concede 5 acúmulos de Iguaria Recém-Preparada: aliados Cryo somam +240% do ATQ de Escoffier aos seus próprios golpes!'],
+      ['C3 · A Magia da Panificação Caramelizada', 'Nível da Habilidade Elemental Culinária ao Fogo Baixo +3.'],
+      ['C4 · Receita Secreta de Alecrim', 'Estende a cura contínua da Passiva A1 por +6 s, permite que a cura crite (dobrando a cura e gerando +2 de Energia por proc!).'],
+      ['C5 · Sinfonia de Mil Molhos', 'Nível do Supremo Técnica de Corte Refinado +3.'],
+      ['C6 · Festas do Chá Multicoloridas', 'Ataques do personagem ativo fazem o Meca disparar Parfaits Arco-Íris extras de 500% do ATQ em área!'],
+    ],
+    strengths: [
+      'Corta -55% de RES Hydro e Cryo automaticamente fora de campo (mais forte que Sombra Verde e sem precisar trocar para renovar!)',
+      'Cura em área explosiva + contínua feita sob medida para maximizar a Fanfarra de Furina',
+    ],
+    weaknesses: [
+      'Incluir apenas 1 personagem fora de Hydro/Cryo derruba o corte de Resistência de -55% para apenas -15%!',
+    ],
+    partners: [
+      { slug: 'skirk', why: 'Forma o núcleo Cryo mais forte da história do jogo (-55% RES + Ressonância Cryo + Fendas do Vazio).' },
+      { slug: 'furina', why: 'Escoffier enche a Fanfarra de Furina em 1 segundo e ainda corta -55% de RES Hydro para os 3 Membros do Salão!' },
+      { slug: 'neuvillette', why: 'Habilita a variante Freeze de Neuvillette C1+ (Neuvillette + Furina + Escoffier + Citlali) com -75% de RES Hydro total!' },
+      { slug: 'yelan', why: 'Aproveita os -55% de RES Hydro fora de campo em times de Skirk ou Duplo Hydro.' },
+    ],
+  },
+  {
+    slug: 'flins',
+    name: 'Flins',
+    epithet: 'Sombra da Luz Ominosa',
+    rarity: 5,
+    element: 'Electro',
+    weapon: 'Lança',
+    role: 'DPS em Campo',
+    region: 'Snezhnaya',
+    constellationName: 'Laterna Vigilis',
+    stats: { hp: 12491, atk: 352, def: 808, ascension: '+38,4% Dano Crítico' },
+    energyCost: 80,
+    erTarget: '115–130% (usa Mini-Supremos de custo reduzido em Chama Manifestada!)',
+    mainStats: {
+      sands: 'ATQ% (converte ATQ em Dano de Carga Lunar!)',
+      goblet: 'ATQ% (Bônus de Dano Electro% NÃO aumenta Carga Lunar!)',
+      circlet: 'Dano Crítico ou Taxa Crítica (teto de 70% Taxa com Noite da Revelação)',
+      substats: 'Taxa/Dano Crít. > ATQ% > Proficiência Elemental > Recarga de Energia',
+    },
+    verdict:
+      'O principal hipercarregador de **Carga Lunar** de Nod-Krai: entra na postura Chama Manifestada para disparar "Mini-Supremos" (*Sinfonia do Trovão*) que ignoram DEF como dano direto de Carga Lunar crítica — escalando com ATQ, Proficiência Elemental e Crítico ao mesmo tempo!',
+    about:
+      'Guardião dos Portadores da Lâmpada (Ratniki) nas terras nebulosas do norte. Carrega uma lanterna espectral que canaliza relâmpagos lunares contra as criaturas do Abismo.',
+    howTo:
+      'Monte Presságio Lunar **Reluzir Cheio** (levando Columbina e/ou Ineffa). Ative o **E (Segredo da Lanterna Solitária)** para entrar em Chama Manifestada, use o E especial (**Tempestade de Lanças do Norte**) para destravar o Mini-Supremo de custo reduzido (**Sinfonia do Trovão**, apenas 30 de Energia!) e repita `E especial → Mini-Supremo` duas vezes por rotação! **Atenção:** use **Cálice de ATQ%** (e não Dano Electro%), pois Carga Lunar ignora Dano Elemental% comum!',
+    skills: [
+      {
+        kind: 'normal',
+        name: 'Lança Demoníaca Pocztowy',
+        text: 'Até 5 golpes rápidos de lança; durante Chama Manifestada, todos os ataques tornam-se Dano Electro imbuído que não pode ser substituído.',
+      },
+      {
+        kind: 'skill',
+        name: 'Lei Antiga: Segredo da Lanterna Solitária',
+        text: 'Entra na postura **Chama Manifestada** por 10 s e substitui o E por **Tempestade de Lanças do Norte** (recarga de 6 s), que invoca lanças espectrais em área e habilita o Mini-Supremo de custo reduzido pelos próximos 6 s.',
+      },
+      {
+        kind: 'burst',
+        name: 'Ritual Antigo: Visita Noturna',
+        text: 'Após usar Tempestade de Lanças do Norte, transforma-se em **Sinfonia do Trovão** (custa apenas 30 de Energia!), desferindo explosões diretas de **Dano de Carga Lunar** (que ignoram DEF e podem critar!) — com golpe adicional sob Reluzir Cheio!',
+      },
+      {
+        kind: 'a1',
+        name: 'Sinfonia do Inverno',
+        text: 'Quando a equipe está em Presságio Lunar: Reluzir Cheio, as reações de Carga Lunar desencadeadas por Flins causam +20% de Dano adicional.',
+      },
+      {
+        kind: 'a4',
+        name: 'Murmúrios Flamejantes',
+        text: 'Converte 8% do ATQ de Flins em Proficiência Elemental (até +160 PE com 2.000 de ATQ) e aumenta o dano base de Carga Lunar da equipe com base no ATQ total de Flins!',
+      },
+    ],
+    rotation: [
+      ['Abra com Ineffa E + Q e Columbina E + Q', 'Ativa escudo, nuvem Hydro+Electro fora de campo e Presságio Lunar: Reluzir Cheio'],
+      ['Reduza a RES Electro com Xilonen ou Kazuha (Sombra Verde)', 'Diferentemente de Dano%, redução de Resistência (-40% RES) multiplica 100% da Carga Lunar!'],
+      ['Entre com Flins e pressione E (Segredo da Lanterna Solitária)', 'Ativa a postura Chama Manifestada e +30% de Taxa Crítica de Noite da Revelação do Céu'],
+      ['Use imediatamente E especial (Tempestade de Lanças) → Mini-Supremo (Sinfonia do Trovão)', '1ª explosão nuclear de Carga Lunar por apenas 30 de Energia'],
+      ['Preencha com Ataques Normais por ~5 s e solte o 2º E especial → 2º Mini-Supremo', 'Fecha 2 Sinfonias do Trovão completas dentro da mesma janela!'],
+    ],
+    weaponPicks: [
+      {
+        name: 'Ruínas Ensanguentadas',
+        best: true,
+        why: 'Assinatura de Flins: +22,1% Taxa Crítica, +36% Dano de Carga Lunar, +28% Dano Crítico e 12 de Energia devolvida!',
+      },
+      {
+        name: 'Semblante da Lua Carmesim',
+        why: 'Ótimo stat-stick 5★ de 674 ATQ Base e +22,1% Taxa Crítica.',
+      },
+      {
+        name: 'Borla Branca',
+        why: 'Opção gratuita acessível pelo +23,4% de Taxa Crítica enquanto farma uma lança 5★.',
+      },
+    ],
+    artifactPicks: [
+      {
+        name: 'Noite da Revelação do Céu',
+        best: true,
+        why: 'Indispensável: +80 PE, +30% de Taxa Crítica em campo sob Reluzir Cheio e +10% de Dano de Reações Lunares.',
+      },
+      {
+        name: 'Sonhos Dourados',
+        why: 'Conjunto transitório sólido de ATQ% + Proficiência Elemental enquanto farma o domínio de Nod-Krai.',
+      },
+    ],
+    constellations: [
+      ['C1 · Abertura da Cortina da Neve', 'Reduz a recarga de Tempestade de Lanças do Norte de 6 s para 4 s (permitindo **3 Mini-Supremos por rotação!**) e regenera +8 de Energia ao acionar Carga Lunar.'],
+      ['C2 · A Parede do Diabo', 'O próximo Ataque Normal após o E especial causa mais uma explosão de 50% do ATQ como Carga Lunar e **corta -25% da Resistência Electro** do inimigo sob Reluzir Cheio!'],
+      ['C3 · Visita Noturna do Forasteiro', 'Nível do Supremo Ritual Antigo: Visita Noturna +3.'],
+      ['C4 · Noite das Montanhas Desertas', '+20% de ATQ e eleva o teto da conversão de ATQ → PE da Passiva A4 para +220 PE.'],
+      ['C5 · Sombra do Exílio', 'Nível da Habilidade Elemental Segredo da Lanterna Solitária +3.'],
+      ['C6 · Canções e Danças da Morte', 'Eleva diretamente todo o Dano de Carga Lunar de Flins em **+35% multiplicativo final** (e +10% para toda a equipe)!'],
+    ],
+    strengths: [
+      'Dano direto de Carga Lunar ignora DEF inimiga e não sofre diluição de Bônus de Dano%',
+      'Seus Mini-Supremos custam apenas 30 de Energia, brilhando até no Confronto Estígio (início com 0 de Energia)',
+    ],
+    weaknesses: [
+      'Cálice de Dano Electro% e buffs comuns de Dano% (como Furina e Pergaminho do Herói) quase não aumentam o dano de Carga Lunar — priorize ATQ, PE, Crítico e corte de RES!',
+    ],
+    partners: [
+      { slug: 'columbina', why: 'Habilita Reluzir Cheio, aplicação Hydro em área e amplificação massiva de todas as Reações Lunares.' },
+      { slug: 'ineffa', why: 'Gera escudo Electro, partículas constantes, +PE no Supremo e nuvens extras de Carga Lunar.' },
+      { slug: 'kazuha', why: 'Corta -40% de RES Electro com Sombra Verde (que multiplica integralmente a Carga Lunar!).' },
+      { slug: 'yelan', why: 'Excelente aplicadora Hydro caso você ainda não tenha Columbina na conta.' },
+    ],
+  },
+  {
+    slug: 'ineffa',
+    name: 'Ineffa',
+    epithet: 'Estrondo Trovejante',
+    rarity: 5,
+    element: 'Electro',
+    weapon: 'Lança',
+    role: 'Sub-DPS Fora de Campo',
+    region: 'Snezhnaya',
+    constellationName: 'Vanilla Planifolia',
+    stats: { hp: 12613, atk: 330, def: 828, ascension: '+19,2% Taxa Crítica' },
+    energyCost: 60,
+    erTarget: '130–150% (com Flins) · 160%+ (Solo Electro)',
+    mainStats: {
+      sands: 'ATQ%',
+      goblet: 'ATQ% (maximiza escudo, buff de PE e Carga Lunar!)',
+      circlet: 'Dano Crítico ou Taxa Crítica',
+      substats: 'Taxa/Dano Crít. > ATQ% (meta 2.000+ ATQ) > Proficiência Elemental > Recarga',
+    },
+    verdict:
+      'A androide multifuncional de Nod-Krai que une **escudo resistente**, **100% de presença Electro fora de campo** (via unidade Birgitta), **conversão automática para Carga Lunar** e compartilhamento de Proficiência Elemental para o carregador ativo!',
+    about:
+      'Robô doméstica e de combate construída na Oficina de Rolinho de Ovo Trilimlim em Nod-Krai a partir de núcleos tecnológicos antigos.',
+    howTo:
+      'Pressione **E (Modo de Limpeza)** para erguer a Barreira Óptica de Escudo (escala com ATQ!) e implantar a robô auxiliar **Birgitta** por 20 s (recarga de 16 s = 100% de uptime!). Use o **Supremo (Q)** para conceder 6% do ATQ de Ineffa como Proficiência Elemental para ela e para o personagem ativo!',
+    skills: [
+      {
+        kind: 'normal',
+        name: 'Lâmina do Redemoinho de Poeira',
+        text: 'Até 4 cortes mecânicos de lança.',
+      },
+      {
+        kind: 'skill',
+        name: 'Modo de Limpeza: Frequência Estável',
+        text: 'Cria um Escudo de Barreira Óptica (com 250% de absorção Electro, escalando com ATQ!) e invoca a unidade **Birgitta** por 20 s (recarga de 16 s), que ataca em área a cada 2 s fora de campo.',
+      },
+      {
+        kind: 'burst',
+        name: 'Ordem Suprema: Exterminador Ciclônico',
+        text: 'Lança Birgitta com propulsores foguete causando alto Dano Electro em área e renovando sua permanência em campo.',
+      },
+      {
+        kind: 'a1',
+        name: 'Sobrecarga de Circuito',
+        text: 'Se houver nuvens de Carga Lunar próximas quando Birgitta atacar, ela dispara um ataque adicional de **65% do ATQ de Ineffa como Dano direto de Carga Lunar** (ignora DEF e pode critar!).',
+      },
+      {
+        kind: 'a4',
+        name: 'Protocolo de Permutação Panorâmica',
+        text: 'Ao usar o Supremo, concede a Ineffa e ao personagem ativo um bônus de **Proficiência Elemental igual a 6% do ATQ de Ineffa** por 20 s (+120 a +150 PE!), além de converter Eletricamente Carregado em Carga Lunar.',
+      },
+    ],
+    rotation: [
+      ['Inicie sempre com Ineffa E (+ Q se carregado)', 'Ergue o escudo por 20 s, invoca Birgitta e passa +120–150 PE ao time'],
+      ['Aplique Hydro com Columbina, Neuvillette, Furina ou Yelan', 'Converte imediatamente o contato Hydro+Electro em nuvens críticas de Carga Lunar'],
+      ['Deixe Birgitta disparando descargas adicionais de Carga Lunar fora de campo', '100% de cobertura sem roubar tempo de tela do DPS'],
+      ['Alcance 2.000+ de ATQ total nos artefatos (Areia + Cálice de ATQ%)', 'Maximiza simultaneamente o escudo, a Passiva A4, o multiplicador Lunar e a Passiva A1'],
+      ['Renove o E a cada 16–20 s no início do próximo giro', 'Sustentação defensiva completa sem precisar de Zhongli'],
+    ],
+    weaponPicks: [
+      {
+        name: 'Resplendor Fragmentado',
+        best: true,
+        why: 'Assinatura absurda: +66,2% Dano Crítico, +24% ATQ e aumenta o Dano de Carga Lunar de **toda a equipe em +40%** ao erguer o escudo!',
+      },
+      {
+        name: 'Lança de Favonius',
+        why: 'Excelente opção 4★ de alto ATQ Base (565) que abastece toda a equipe com partículas claras.',
+      },
+      {
+        name: 'A Fisgada',
+        why: 'Opção gratuita sólida para dano fora de campo e Recarga.',
+      },
+    ],
+    artifactPicks: [
+      {
+        name: 'Serenata da Lua de Seda',
+        best: true,
+        why: 'Concede +120 de Proficiência Elemental para todo o time fora de campo (se Columbina já usar Serenata, troque Ineffa para Sonhos Dourados ou Millelith!).',
+      },
+      {
+        name: 'Millelith Firmes',
+        why: 'Como Birgitta acerta a cada 2 s em área, mantém +20% de ATQ e +30% de Força de Escudo com 100% de presença quando outro aliado já usa Serenata!',
+      },
+    ],
+    constellations: [
+      ['C1 · Processador Retificador', 'Ao ativar o escudo, aumenta o Dano de Carga Lunar de toda a equipe em até **+50%** por 20 s (com 2.000+ de ATQ)!'],
+      ['C2 · Módulo Auxiliar de Limpeza', 'O Supremo marca um inimigo para explodir em **300% do ATQ como Dano de Carga Lunar em área** e também concede escudo aos aliados em coop!'],
+      ['C3 · Emulador Melhorado de Emoções', 'Nível da Habilidade Elemental Modo de Limpeza +3.'],
+      ['C4 · Caminho Sem Éditos', 'Desencadear Carga Lunar restaura +5 de Energia Elemental a cada 4 s.'],
+      ['C5 · Sonho do Espelho Transcendental', 'Nível do Supremo Exterminador Ciclônico +3.'],
+      ['C6 · Uma Manhã Abençoada para Você', 'Quando nuvens de Carga Lunar atingem inimigos próximos, Ineffa dispara mais uma explosão de 135% do ATQ como Carga Lunar em área!'],
+    ],
+    strengths: [
+      'Comprime Escudo + Sub-DPS Electro 100% uptime + Habilitadora de Carga Lunar + Buffer de PE em 1 único espaço',
+      'Encaixa tanto no time dedicado de Flins quanto ao lado de Neuvillette ou Arlecchino (Overvape Lunar!)',
+    ],
+    weaknesses: [
+      'O efeito de 4 peças da Serenata da Lua de Seda não acumula se dois aliados usarem — coordene com Columbina',
+    ],
+    partners: [
+      { slug: 'flins', why: 'Parceira obrigatória de Flins: gera partículas Electro, escudo, +PE e nuvens constantes de Carga Lunar.' },
+      { slug: 'columbina', why: 'Juntas ativam Reluzir Cheio e destroem salas inteiras mesmo fora de campo.' },
+      { slug: 'neuvillette', why: 'Substitui Zhongli/Fischl ao mesmo tempo, dando escudo anti-interrupção + reação Hydro para a Passiva A1 + Carga Lunar!' },
+      { slug: 'xingqiu', why: 'Dupla acessível para disparar Carga Lunar contínua com ataques normais.' },
+    ],
+  },
+  {
+    slug: 'varesa',
+    name: 'Varesa',
+    epithet: 'Ócio Vigoroso',
+    rarity: 5,
+    element: 'Electro',
+    weapon: 'Catalisador',
+    role: 'DPS em Campo',
+    region: 'Natlan',
+    constellationName: 'Mascara Luctatori',
+    stats: { hp: 12699, atk: 356, def: 782, ascension: '+19,2% Taxa Crítica' },
+    energyCost: 70,
+    erTarget: '105–120% (usa Mini-Supremos de 30 Energia no Ápice Ardente!)',
+    mainStats: {
+      sands: 'ATQ%',
+      goblet: 'Bônus de Dano Electro%',
+      circlet: 'Dano Crítico (já sobe com Taxa Crítica na Ascensão ou Códice!)',
+      substats: 'Dano/Taxa Crít. > ATQ% > Recarga de Energia',
+    },
+    verdict:
+      'A lutadora mascarada do Coletivo da Fartura e o maior DPS Electro de Ataque Imersivo do jogo: encadeia saltos supersônicos sem precisar de Xianyun, destrava Mini-Supremos voadores de apenas 30 de Energia e mantém os buffs máximos de Iansan e Chevreuse sem esforço!',
+    about:
+      'Guerreira e fazendeira de bom apetite da tribo Teteocan (Coletivo da Fartura) em Natlan, discípula direta da treinadora Iansan.',
+    howTo:
+      'Execute o combo rítmico **`E → Ataque Normal (salta!) → Imersivo`** duas vezes seguidas! O 2º Ataque Imersivo enche a barra de Espírito da Noite e ativa **Paixão Ardente**, liberando imediatamente um **Mini-Supremo especial (Vulcão Kablam!, custo de apenas 30 de Energia!)** que ignora a recarga normal do Supremo! Repita o ciclo 2 a 3 vezes dentro dos buffs de Iansan + Chevreuse + Mavuika!',
+    skills: [
+      {
+        kind: 'normal',
+        name: 'Chifres Poderosos',
+        text: 'Golpes de luta livre luchadora! Após usar a Habilidade Elemental, tocar no Ataque Normal executa automaticamente uma investida seguida de salto alto pronto para um **Ataque Imersivo Electro** devastador!',
+      },
+      {
+        kind: 'skill',
+        name: 'Cavalgando o Arco-Íris da Noite',
+        text: 'Possui 2 cargas! Avança com velocidade relâmpago concedendo 20 pontos de Espírito da Noite e preparando o salto instantâneo do próximo Ataque Normal. No estado Paixão Ardente, o multiplicador dispara!',
+      },
+      {
+        kind: 'burst',
+        name: 'A Estrela Chegou!',
+        text: 'Após um Ataque Imersivo em Paixão Ardente, Varesa entra em **Impulso Máximo**, permitindo lançar uma voadora meteórica especial (**A Estrela Chegou: Vulcão Kablam!**) por apenas **30 de Energia**, contando integralmente como Dano de Ataque Imersivo!',
+      },
+      {
+        kind: 'a1',
+        name: 'Poder e Salto Triplo!',
+        text: 'Após usar a Habilidade Elemental, a Onda de Impacto do próximo Ataque Imersivo causa **+50% do ATQ adicional** (ou **+180% do ATQ** quando está em Paixão Ardente!).',
+      },
+      {
+        kind: 'a4',
+        name: 'A Heroína Tá de Volta!',
+        text: 'Sempre que um aliado desencadeia uma Explosão do Espírito da Noite, o ATQ de Varesa aumenta em +35% por 12 s (acumula até 2 vezes = **+70% de ATQ gratuito!**).',
+      },
+    ],
+    rotation: [
+      ['Abra com Mavuika E (ou Fischl E) + Chevreuse Q + E segurado', 'Ativa Sobrecarga (-40% RES Electro/Pyro) e +40% ATQ por 30 s'],
+      ['Entre com Iansan E + N1 + Q imediatamente antes de Varesa', 'Passa até +690/+810 ATQ Plano + +40% Dano do Pergaminho do Herói'],
+      ['Com Varesa: faça E → Ataque Normal → Ataque Imersivo (1º salto)', 'Gera 20 de Espírito da Noite e ativa 3 acúmulos de Juramento da Noite Eterna'],
+      ['Faça imediatamente o 2º E → Ataque Normal → Imersivo → Mini-Supremo (Q de 30 Energia!)', 'Entra em Paixão Ardente e desfere o Vulcão Kablam! com +100% de Dano Imersivo'],
+      ['Execute mais um ciclo E → N1 → Imersivo → Mini-Supremo antes de reiniciar', 'O movimento constante dos saltos mantém a barra de Iansan em 100% sem nunca cair!'],
+    ],
+    weaponPicks: [
+      {
+        name: 'Coração Resplandecente',
+        best: true,
+        why: 'Assinatura colossal: +28% ATQ e soma +112,1% de Dano Crítico total nos Ataques Imersivos e Mini-Supremos!',
+      },
+      {
+        name: 'Sinfonia dos Indolentes',
+        why: 'Melhor arma 4★ disparada para Varesa (especialmente em Sobrecarga/Intensificar): +55,1% Dano Crítico e buffs explosivos de ATQ ou Dano Elemental.',
+      },
+      {
+        name: 'Rito do Fluxo Eterno',
+        why: 'Funciona como excelente stat-stick 5★ pelos +88,2% de Dano Crítico.',
+      },
+    ],
+    artifactPicks: [
+      {
+        name: 'Juramento da Noite Eterna',
+        best: true,
+        why: 'Concede até **+100% de Bônus de Dano de Ataque Imersivo** (25% + 75%), multiplicando tanto os mergulhos quanto os Mini-Supremos de Varesa!',
+      },
+      {
+        name: 'Códice de Obsidiana',
+        why: 'Muito próximo em dano (apenas ~2–4% atrás) e facilita demais a montagem por entregar +40% de Taxa Crítica gratuita!',
+      },
+    ],
+    constellations: [
+      ['C1 · Fervor Inextinguível', 'A Passiva A1 passa a aplicar sempre o bônus máximo de +180% do ATQ em todos os Ataques Imersivos (mesmo fora de Paixão Ardente!) e reduz o consumo de Espírito da Noite no mapa em 30%.'],
+      ['C2 · Além da Luz', 'Varesa entra em Impulso Máximo após **qualquer** Ataque Imersivo (não apenas no 2º!), ganha resistência extra a interrupção e recupera +11,5 de Energia a cada mergulho!'],
+      ['C3 · Determinação Inabalável', 'Nível do Supremo A Estrela Chegou! +3.'],
+      ['C4 · Coragem para Enfrentar o Caminho Futuro', 'Usar o Supremo concede até +500% do ATQ (teto 20.000) no 1º mergulho ou **+100% de Dano no Supremo**!'],
+      ['C5 · Pensamentos à Deriva em uma Brisa Suave', 'Nível do Ataque Normal Chifres Poderosos +3 (onde está o escalamento dos Ataques Imersivos!).'],
+      ['C6 · Triunfo da Heroína', 'Recupera +30 de Energia ao entrar em Impulso Máximo e concede **+10% de Taxa Crítica e +100% de Dano Crítico** a todos os Ataques Imersivos e Supremos!'],
+    ],
+    strengths: [
+      'Mobilidade absurda em combate e no mundo aberto; mantém o buff máximo de Iansan em 100% do tempo naturalmente',
+      'Não usa Bennett (se jogar com Iansan + Chevreuse + Mavuika), deixando Bennett, Furina e Xilonen livres!',
+    ],
+    weaknesses: [
+      'Suba o **Talento de Ataque Normal primeiro** (é nele que ficam os multiplicadores de Ataque Imersivo, não no E!)',
+    ],
+    partners: [
+      { slug: 'iansan', why: 'Feitas uma para a outra: os mergulhos de Varesa enchem a barra cinética de Iansan no limite máximo sem esforço.' },
+      { slug: 'chevreuse', why: 'Habilita a melhor equipe de Varesa (Sobrecarga com -40% RES, +40% ATQ e +60% Dano na C6).' },
+      { slug: 'mavuika', why: 'Aplica Pyro fora de campo sem ICD problemático, soma Explosões do Espírito da Noite (A4 de Varesa!) e +40% Dano decadente.' },
+      { slug: 'furina', why: 'Lidera a variante Electro-Charged/Hypercarry de Varesa junto a Xilonen e Iansan.' },
+    ],
+  },
+  {
+    slug: 'clorinde',
+    name: 'Clorinde',
+    epithet: 'Segurando a Vela, Espreitando as Sombras',
+    rarity: 5,
+    element: 'Electro',
+    weapon: 'Espada',
+    role: 'DPS em Campo',
+    region: 'Fontaine',
+    constellationName: 'Rapperia',
+    stats: { hp: 12956, atk: 337, def: 784, ascension: '+19,2% Taxa Crítica' },
+    energyCost: 60,
+    erTarget: '100–115% (gera muitas partículas Electro em campo!)',
+    mainStats: {
+      sands: 'ATQ%',
+      goblet: 'Bônus de Dano Electro%',
+      circlet: 'Dano Crítico (Passiva A4 já concede +20% de Taxa Crítica em combate!)',
+      substats: 'Dano Crít. > Taxa Crít. (teto de 80% na tela por causa da A4!) > ATQ% > Proficiência Elemental',
+    },
+    verdict:
+      'A duelista mais rápida e versátil de Fontaine: combina disparos perfurantes de pistola com estocadas curativas de Contrato de Vida, disparando dezenas de raios Electro para **Intensificar (Nahida + Fischl)**, **Sobrecarga (Chevreuse)** ou **Carga Lunar**!',
+    about:
+      'A invicta Duelista Campeã da Corte de Fontaine e herdeira da tradição dos Caçadores das Sombras.',
+    howTo:
+      'Ative **Patrulha na Escuridão (E)** (duração de 7,5 s) e execute o combo rítmico **`N3E` (3 tiros de pistola + 1 estocada Empalar a Noite)** por 5 a 6 vezes seguidas, finalizando com o **Supremo (Q)**! **Atenção ao teto de Taxa Crítica:** a Passiva A4 de Clorinde concede **+20% de Taxa Crítica** em combate, então nunca passe de `80%` na tela de atributos!',
+    skills: [
+      {
+        kind: 'normal',
+        name: 'Juramento do Marechalato',
+        text: 'Cortes elegantes de rapieira; durante a Patrulha na Escuridão, o botão de Ataque Normal dispara tiros rápidos de mosquete Electro (**Caçada Rápida**).',
+      },
+      {
+        kind: 'skill',
+        name: 'Patrulha na Escuridão',
+        text: 'Entra em postura por 7,5 s: tiros de pistola acumulam Contrato de Vida (abaixo de 100%); quando o Contrato atinge >= 100%, apertar E executa **Empalar a Noite**, limpando o Contrato, curando Clorinde e desferindo 3 cortes perfurantes em área!',
+      },
+      {
+        kind: 'burst',
+        name: 'Queda da Luz',
+        text: 'Concede imediatamente Contrato de Vida (até 120% no nv. 10!) e desfere uma sequência cinematográfica de 5 cortes Electro em área — perfeito para abrir ou fechar a janela!',
+      },
+      {
+        kind: 'a1',
+        name: 'Chama Dispersadora da Escuridão',
+        text: 'Quando aliados desencadeiam qualquer reação Electro, todos os tiros e estocadas de Clorinde ganham dano plano adicional igual a **20% do ATQ de Clorinde por acúmulo (máx. 3 acúmulos = +60% do ATQ até 1.800 planos por acerto!)**.',
+      },
+      {
+        kind: 'a4',
+        name: 'Recompensa Legal',
+        text: 'Quando o Contrato de Vida é >= 100% e aumenta ou diminui, Clorinde ganha +10% de Taxa Crítica por 15 s (máx. 2 acúmulos = **+20% de Taxa Crítica**), e converte toda cura recebida de aliados em mais Contrato de Vida!',
+      },
+    ],
+    rotation: [
+      ['Plante os suportes fora de campo (ex.: Nahida E+Q + Fischl E + Xilonen E+N2, ou Chevreuse + Iansan + Mavuika)', 'Ativa os 3 acúmulos da Passiva A1 (+60% ATQ por golpe) e os cortes de Resistência'],
+      ['Ative Patrulha na Escuridão (E) de Clorinde', 'Inicia a janela explosiva de 7,5 s'],
+      ['Execute 5 a 6 ciclos de N3E (3 tiros → 1 estocada Empalar a Noite)', 'Cada estocada limpa o Contrato de Vida, cura Clorinde sozinha e mantém +54% de Dano de Harmonia Fantasiosa'],
+      ['Finalize a janela com o Supremo Queda da Luz (Q)', 'Aproveita os últimos segundos de buffs com todos os acúmulos de Taxa Crítica e Harmonia ativos'],
+      ['Reinicie os suportes enquanto a recarga restante (~8 s) termina', 'Rotação fluida de 16–18 s com autocura integrada!'],
+    ],
+    weaponPicks: [
+      {
+        name: 'Absolvição',
+        best: true,
+        why: 'Assinatura sob medida: 674 ATQ Base, +64,1% Dano Crítico total e +48% de Bônus de Dano sempre que o Contrato de Vida sobe!',
+      },
+      {
+        name: 'Esplendor das Águas Silenciosas',
+        why: 'Ótimo substat de +88,2% Dano Crítico caso já tenha na conta.',
+      },
+      {
+        name: 'Espinho de Ferro',
+        why: 'Opção 4★ forjável gratuita muito forte em equipes de Intensificar (Aggravate) com Nahida e Fischl.',
+      },
+    ],
+    artifactPicks: [
+      {
+        name: 'Fragmento da Harmonia Fantasiosa',
+        best: true,
+        why: 'Como Clorinde ganha e limpa Contrato de Vida a cada 1,2 s, mantém os +54% de Dano no teto desde o primeiro combo N3E!',
+      },
+      {
+        name: 'Caçador das Sombras',
+        why: 'Alternativa viável apenas em equipes com Furina (cuidado para não ultrapassar 100% de Taxa Crítica somando 36% + 20% da A4!).',
+      },
+    ],
+    constellations: [
+      ['C1 · "De Hoje em Diante, Passo a Vela pelas Sombras"', 'Durante a Patrulha na Escuridão, Ataques Normais invocam 2 sombras noturnas coordenadas de 30% do ATQ cada (muito mais aplicações de Intensificar e Fischl A4!).'],
+      ['C2 · "Até Aqui, Enquanto Enfrentamos os Perigos da Longa Noite"', 'Eleva a Passiva A1 de 60% para **90% do ATQ por golpe (teto 2.700)** e concede **70% de resistência a interrupção** com 3 acúmulos!'],
+      ['C3 · "Jamais Esquecerei o Juramento do Dia"', 'Nível da Habilidade Elemental Patrulha na Escuridão +3 (onde moram 80% do dano de Clorinde!).'],
+      ['C4 · "Lembrarei as Lágrimas, a Vida e o Amor"', 'Aumenta o Dano do Supremo em até +200% conforme a porcentagem atual de Contrato de Vida.'],
+      ['C5 · "Lembrarei da Chegada do Amanhecer"', 'Nível do Supremo Queda da Luz +3.'],
+      ['C6 · "E Assim Nunca me Desesperarei"', '+10% Taxa Crítica, +70% Dano Crítico, -80% de dano recebido durante o E e invoca Sombras da Vela de 200% do ATQ até 6 vezes por postura!'],
+    ],
+    strengths: [
+      'Autocura embutida a cada estocada (E) e converte curas aliadas em mais Contrato de Vida (ao contrário de Arlecchino!)',
+      'A altíssima velocidade de tiros transforma a Passiva A4 de Fischl em uma metralhadora em Intensificar e Sobrecarga',
+    ],
+    weaknesses: [
+      'Em C0 pode ser interrompida por golpes pesados durante os 7,5 s da postura se jogar sem escudo ou desvio atento',
+    ],
+    partners: [
+      { slug: 'fischl', why: 'A melhor dupla de Intensificar: cada tiro rápido de Clorinde dispara a Passiva A4 sem ICD de Fischl!' },
+      { slug: 'nahida', why: 'Mantém a aura Acelerado (Quicken) permanente em todos os inimigos e concede até +250 PE.' },
+      { slug: 'chevreuse', why: 'Lidera a variante de Sobrecarga pura (-40% RES Electro/Pyro + +40% ATQ) junto a Mavuika ou Iansan.' },
+      { slug: 'iansan', why: 'As estocadas velozes de Clorinde mantêm o buff de ATQ de Iansan ativo sem ficar presa a um círculo no chão!' },
+    ],
+  },
+  {
+    slug: 'iansan',
+    name: 'Iansan',
+    epithet: 'Forjada na Pedra Ardente',
+    rarity: 4,
+    element: 'Electro',
+    weapon: 'Lança',
+    role: 'Suporte / Buffer',
+    region: 'Natlan',
+    constellationName: 'Carnotaurus',
+    stats: { hp: 10756, atk: 259, def: 644, ascension: '+24,0% ATQ' },
+    energyCost: 70,
+    erTarget: '165–190% (ou ~150% com C1 e Lança de Favonius)',
+    mainStats: {
+      sands: 'ATQ% ou Recarga de Energia%',
+      goblet: 'ATQ%',
+      circlet: 'ATQ% (ou Taxa Crítica com Lança de Favonius)',
+      substats: 'Recarga de Energia (até meta) > ATQ% (buscar 2.556 a 3.000 ATQ total!) > Taxa Crít.',
+    },
+    verdict:
+      'A única suporte 4★ da história capaz de rivalizar diretamente com Bennett: seu Supremo concede até **+690 (C0) a +810 (C5) de ATQ Plano** sem te prender dentro de um círculo no chão, além de ativar **+40% de Dano Elemental** pelo `Pergaminho do Herói da Cidade de Cinzas`!',
+    about:
+      'Treinadora-chefe de musculação do Coletivo da Fartura (Teteocan) e uma das Seis Heroínas lendárias que salvaram Natlan.',
+    howTo:
+      'Monte **2.556+ de ATQ Total** (3.000 na C5) e `165–185%` de Recarga. Entre com Iansan imediatamente antes do seu DPS móvel, faça **`E → 1 Ataque Normal (Pisada Veloz!) → Q`** e troque para um carregador que se movimente bastante em combate (**Varesa, Mavuika na Flamocicleta, Clorinde ou Arlecchino**) para manter a barra cinética acima de 42 pontos e receber o buff máximo de ATQ + `+40% Dano` do Pergaminho!',
+    skills: [
+      {
+        kind: 'normal',
+        name: 'Espinho Pesado',
+        text: 'Após usar a Habilidade Elemental, tocar 1 vez no Ataque Normal executa instantaneamente a **Pisada Veloz** sem gastar Stamina, aplicando Electro em área.',
+      },
+      {
+        kind: 'skill',
+        name: 'Investida Trovejante',
+        text: 'Avança em alta velocidade restaurando 54 pontos de Espírito da Noite e entrando em Bênção do Espírito da Noite.',
+      },
+      {
+        kind: 'burst',
+        name: 'Os Três Princípios do Poder',
+        text: 'Invoca o Marcador de Escala Cinética por 12 s (15 s na C6!): converte até **27% do ATQ Total de Iansan** (diferente de Bennett, **ATQ% dos artefatos entra na conta!**) em ATQ Plano para o personagem ativo (teto de **+690 ATQ em C0 / +810 ATQ em C5** enquanto o Espírito da Noite de Iansan estiver >= 42)!',
+      },
+      {
+        kind: 'a1',
+        name: 'Treinamento de Resistência Fortalecida',
+        text: 'Atingir a Pisada Veloz concede **+20% de ATQ a Iansan por 15 s** (ajudando a bater o teto de 3.000 de ATQ!) e recupera Espírito da Noite extra sempre que o personagem ativo se move ou consome Espírito da Noite.',
+      },
+      {
+        kind: 'a4',
+        name: 'Teste de Gradiente de Energia Cinética',
+        text: 'Quando um aliado desencadeia Explosão do Espírito da Noite, Iansan ganha Efeito de Aquecimento: sempre que ela recupera Espírito da Noite, restaura uma pequena quantidade de Vida para o personagem ativo.',
+      },
+    ],
+    rotation: [
+      ['Plante primeiro a aura elemental do seu DPS (ex.: Pyro de Mavuika/Chevreuse ou Hydro de Furina)', 'Necessário para Iansan reagir e ativar os +40% de Dano do Pergaminho do Herói'],
+      ['Entre com Iansan e pressione E → 1 toque no Ataque Normal (Pisada Veloz)', 'Ativa os +20% de ATQ da Passiva A1 e os +40% de Dano Elemental do Pergaminho'],
+      ['Ative imediatamente o Supremo Os Três Princípios do Poder (Q)', 'Inicia o Marcador Cinético com barra cheia (+690 a +810 ATQ Plano!)'],
+      ['Troque para um DPS que se mova em combate (Varesa, Mavuika, Clorinde)', 'Os mergulhos, giros de moto e investidas mantêm a barra acima de 42 pontos o tempo todo!'],
+      ['Evite usar com DPS totalmente parados (como Neuvillette ou arqueiros imóveis)', 'Se o personagem ativo ficar parado, a barra cinética cai abaixo de 42 e o buff de ATQ diminui'],
+    ],
+    weaponPicks: [
+      {
+        name: 'Sinfonista de Aromas',
+        best: true,
+        why: 'Teto absoluto de suporte: 608 ATQ Base, +24% ATQ fora de campo e a mini-cura da Passiva A4 de Iansan ativa os **+32% de ATQ extra para o DPS ativo**!',
+      },
+      {
+        name: 'Lança de Favonius',
+        why: 'A melhor escolha 4★ na prática: alto ATQ Base (565), +30,6% Recarga e 3 partículas claras para toda a equipe.',
+      },
+      {
+        name: 'Luz do Cortador de Grama',
+        why: 'Converte toda a Recarga de Energia de Iansan em ATQ%, batendo 3.000 de ATQ e 200% de Recarga simultaneamente!',
+      },
+    ],
+    artifactPicks: [
+      {
+        name: 'Pergaminho do Herói da Cidade de Cinzas',
+        best: true,
+        why: 'Como Iansan é de Natlan, entrega **+40% de Bônus de Dano Elemental** além dos +810 de ATQ Plano (um pacote completo de suporte!).',
+      },
+      {
+        name: 'Antigo Ritual Real',
+        why: 'Usado quando outro suporte de Natlan (como Xilonen ou Citlali) já carrega o Pergaminho na mesma equipe (+20% ATQ extra!).',
+      },
+    ],
+    constellations: [
+      ['C1 · Todo Começo é Difícil', 'A cada 6 pontos de Espírito da Noite consumidos por Iansan em combate, ela recupera **+15 de Energia Elemental** (a cada 18 s — derruba drasticamente a necessidade de Recarga!).'],
+      ['C2 · Proibido Preguiça no Treino!', 'Usar o Supremo ativa automaticamente os +20% de ATQ da Passiva A1 e concede **mais +30% de ATQ para o personagem ativo**!'],
+      ['C3 · Plano Nutricional Científico', 'Nível da Habilidade Elemental Investida Trovejante +3.'],
+      ['C4 · O Segredo é um Passo Atrás do Outro', 'Quando o DPS ativo usa o Supremo, Iansan ganha acúmulos que devolvem Espírito da Noite extra sempre que há transbordo na barra.'],
+      ['C5 · Ainda Não Cheguei ao Limite!', 'Nível do Supremo Os Três Princípios do Poder +3 (eleva o teto do buff de +690 para **+810 de ATQ Plano**!).'],
+      ['C6 · Treinamento do Coletivo da Fartura', 'Aumenta a duração do Supremo para **15 s** e, sempre que Iansan restaura Espírito da Noite além do máximo, o personagem ativo ganha **+25% de Bônus de Dano por 3 s**!'],
+    ],
+    strengths: [
+      'Sem "Circle Impact": o buff acompanha o seu DPS pelo mapa inteiro, perfeito contra chefes móveis do Abismo',
+      'Diferentemente de Bennett, escala com **ATQ Total** (então Relógio/Cálice/Coroa de ATQ% aumentam diretamente o buff!)',
+      'Abastece rapidamente os 200 pontos de Espírito de Luta de Mavuika por consumir muito Espírito da Noite',
+    ],
+    weaknesses: [
+      'Perde metade do buff se o DPS principal ficar parado sem se mover nem consumir Espírito da Noite',
+    ],
+    partners: [
+      { slug: 'varesa', why: 'A dupla mais sinérgica de Natlan: Varesa transborda a barra cinética de Iansan continuamente (ativando até os +25% Dano da C6!).' },
+      { slug: 'mavuika', why: 'Os giros da Flamocicleta de Mavuika mantêm 100% da barra cinética e Iansan carrega o Supremo de Mavuika num piscar de olhos!' },
+      { slug: 'chevreuse', why: 'Forma o trio de Sobrecarga livre de Bennett (Varesa/Clorinde/Mavuika + Iansan + Chevreuse).' },
+      { slug: 'clorinde', why: 'As estocadas constantes de Empalar a Noite sustentam a energia cinética durante toda a janela de 7,5 s.' },
     ],
   },
 ]

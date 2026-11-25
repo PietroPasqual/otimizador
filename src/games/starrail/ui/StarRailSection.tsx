@@ -18,7 +18,7 @@ import {
   SOURCE,
   SPEED_BREAKPOINTS,
 } from '../meta'
-import { analyzeStarRailTeam, calcSpeedMetrics } from '../teamAnalyzer'
+import { analyzeStarRailTeam, calcSpeedMetrics, simulateCycle0Timeline } from '../teamAnalyzer'
 import '../../../hub/motion.css'
 import './starrail.css'
 import './starrail-motion.css'
@@ -46,16 +46,24 @@ const uiAssetOf = (name: string) => `${BASE}starrail/ui/${name}.webp`
 /** Ponto focal fino para os retratos limpos (character_preview) nos bilhetes de embarque. */
 const HSR_CARD_POS: Record<string, string> = {
   acheron: '48% 10%',
+  anaxa: '50% 10%',
   'black-swan': '46% 10%',
   castorice: '52% 10%',
+  cyrene: '50% 10%',
+  fugue: '50% 10%',
   gallagher: '46% 10%',
+  hyacine: '50% 12%',
+  jiaoqiu: '50% 10%',
   kafka: '46% 10%',
+  phainon: '50% 10%',
   robin: '50% 8%',
   'the-herta': '52% 12%',
   tingyun: '50% 10%',
+  tribbie: '50% 14%',
+  'yao-guang': '50% 10%',
 }
 
-const HSR_SPOTLIGHT_SLUGS = ['acheron', 'firefly', 'feixiao', 'castorice', 'the-herta', 'aventurine'] as const
+const HSR_SPOTLIGHT_SLUGS = ['castorice', 'phainon', 'the-herta', 'acheron', 'firefly', 'feixiao', 'cyrene', 'yao-guang'] as const
 
 type Tab = 'inicio' | 'personagens' | 'equipamentos' | 'times' | 'guias'
 
@@ -68,12 +76,13 @@ const TABS: { id: Tab; label: string; to: string }[] = [
 ]
 
 const ELEMENT_ORDER: HsrElement[] = ['Físico', 'Fogo', 'Gelo', 'Raio', 'Vento', 'Quântico', 'Imaginário']
-const PATH_ORDER: HsrPath[] = ['Destruição', 'Caça', 'Erudição', 'Harmonia', 'Inexistência', 'Preservação', 'Abundância', 'Recordação']
+const PATH_ORDER: HsrPath[] = ['Destruição', 'Caça', 'Erudição', 'Harmonia', 'Inexistência', 'Preservação', 'Abundância', 'Recordação', 'Euforia']
 const ARCHETYPES: HsrArchetype[] = [
   'Ataque Extra (FuA)',
   'Super Quebra',
   'Debuff / Acheron',
   'Hypercarry / Invocação',
+  'Euforia / Território',
   'Dano Contínuo (DoT)',
   'Suporte / Sustentação',
 ]
@@ -84,7 +93,7 @@ const ENDGAME_MODES = [
     code: 'SALÃO ESQUECIDO · 12',
     name: 'Memória do Caos',
     focus: 'Ciclo 0 (150 AV) · 2 equipes',
-    desc: 'Vence quem fecha as duas salas em até 10 ciclos. Metas de 133,4 e 160 VEL decidem quantas ações cabem no primeiro ciclo.',
+    desc: 'Vence quem fecha as duas salas em até 10 ciclos. Metas de 133,4, 160 e 180+ VEL decidem quantas ações cabem no primeiro ciclo.',
     to: href(GAME, 'guias', 'combate-e-velocidade'),
     cta: 'Abrir guia de VEL e AV',
   },
@@ -92,19 +101,28 @@ const ENDGAME_MODES = [
     tone: 'pf',
     code: 'PURA FICÇÃO · 04',
     name: 'Pura Ficção',
-    focus: 'Ondas contínuas · Erudição e FuA',
-    desc: 'Recompensa dano em área constante e ataques extras que limpam lacaios sem desperdiçar turnos.',
+    focus: 'Ondas contínuas · Erudição e Memoespíritos',
+    desc: 'Recompensa dano em área constante (A Herta + Anaxa, Tribbie, Castorice) que limpa lacaios e drena o chefe central.',
     to: href(GAME, 'guias', 'arquetipos-de-equipe'),
-    cta: 'Ver arquétipos de equipe',
+    cta: 'Ver os 6 arquétipos',
   },
   {
     tone: 'as',
     code: 'SOMBRA APOCALÍPTICA · 04',
     name: 'Sombra Apocalíptica',
-    focus: 'Quebra de Tenacidade · Super Quebra',
-    desc: 'Chefes recebem dano reduzido até terem a barra de Fraqueza quebrada — e o placar depende direto do Action Value restante.',
+    focus: 'Tenacidade & Exo-Tenacidade',
+    desc: 'Chefes reduzem dano até quebrarem — ao zerar a Tenacidade, toda a sua equipe recupera 100% de Energia e SP!',
     to: href(GAME, 'guias', 'quebra-e-super-quebra'),
     cta: 'Dominar Super Quebra',
+  },
+  {
+    tone: 'aa',
+    code: 'ARBITRAGEM · 3 ESQUADRÕES',
+    name: 'Arbitragem de Anomalia',
+    focus: '3 Cavaleiros + Rei em Xeque',
+    desc: 'Desafio supremo sem FOMO de Jades: exige 3 esquadrões independentes para enfraquecer o Rei e ganhar Dados Variáveis.',
+    to: href(GAME, 'guias', 'endgame-e-saltos'),
+    cta: 'Planejar 3 esquadrões',
   },
 ] as const
 
@@ -565,11 +583,11 @@ function Overview() {
         id="hsr-databank"
         code="II"
         title="Banco de Dados · Caminhos e Fraquezas"
-        intro="Alterne entre os 8 Caminhos dos Aeons (incluindo Recordação) e os 7 Tipos de Combate para conferir funções e efeitos de Quebra."
+        intro={`Alterne entre os ${PATH_ORDER.length} Caminhos dos Aeons (incluindo Recordação e Euforia) e os 7 Tipos de Combate para conferir funções e efeitos de Quebra.`}
       >
         <div className="hsr-bank-switch" role="group" aria-label="Modo do Banco de Dados">
           <button type="button" aria-pressed={bankTab === 'paths'} onClick={() => setBankTab('paths')}>
-            8 Caminhos (Aeons)
+            {PATH_ORDER.length} Caminhos (Aeons)
           </button>
           <button type="button" aria-pressed={bankTab === 'elements'} onClick={() => setBankTab('elements')}>
             7 Tipos de Combate (Quebra)
@@ -674,7 +692,12 @@ function Overview() {
         )}
       </Section>
 
-      <Section id="hsr-endgame-home" code="III" title="Salão Esquecido · Endgame e Guias" intro="Os três modos permanentes do endgame e os seis manuais técnicos do Expresso Astral.">
+      <Section
+        id="hsr-endgame-home"
+        code="III"
+        title="Salão Esquecido · Endgame e Guias"
+        intro={`Os ${ENDGAME_MODES.length} modos permanentes do endgame (incluindo Arbitragem de Anomalia) e os ${GUIDES.length} manuais técnicos do Expresso Astral.`}
+      >
         <div className="hsr-ops-grid">
           {ENDGAME_MODES.map((m) => (
             <a key={m.code} className={`hsr-ops-card is-${m.tone}`} href={m.to}>
@@ -998,6 +1021,23 @@ function CharacterPage({ c }: { c: HsrCharacter }) {
           </div>
         </div>
       </header>
+
+      <nav className="hsr-bookmarks" aria-label="Navegação rápida da ficha">
+        {[
+          ['hsr-sec-stats', 'I', 'Atributos & VEL'],
+          ['hsr-sec-play', 'II', 'Rotação'],
+          ['hsr-sec-skills', 'III', 'Habilidades'],
+          ['hsr-sec-build', 'IV', 'Relíquias & Cones'],
+          ['hsr-sec-team', 'V', 'Equipe'],
+          ['hsr-sec-eidolons', 'VI', 'Eidolons'],
+          ['hsr-sec-about', 'VII', 'Registro'],
+        ].map(([id, code, label]) => (
+          <a key={id} href={`#/star-rail/personagens/${c.slug}`} onClick={(e) => jumpToHsr(e, id)}>
+            <i>{code}</i>
+            <span>{label}</span>
+          </a>
+        ))}
+      </nav>
 
       <Section id="hsr-sec-stats" code="I" title="Atributos de Relíquias e Telemetria de Velocidade" intro={`Meta de Velocidade recomendada: ${c.spdTarget}.`}>
         <div className="hsr-av-strip">
@@ -1365,11 +1405,12 @@ const USERS_BY_CONE = (() => {
 function EquipmentCatalog() {
   const [cat, setCat] = useState<'all' | 'cavern' | 'planar' | 'cones'>('all')
   const [pathFilter, setPathFilter] = useState<HsrPath | null>(null)
+  const [coneRarity, setConeRarity] = useState<4 | 5 | null>(null)
   const [q, setQ] = useState(() => takePrefillSearch('#/star-rail/equipamentos') ?? '')
   const term = normSearch(q)
 
   const cavernRows = useMemo(() => {
-    if (cat === 'planar' || cat === 'cones' || pathFilter) return []
+    if (cat === 'planar' || cat === 'cones' || pathFilter || coneRarity === 4) return []
     return (Object.entries(RELICS) as [string, HsrRelicInfo][]).filter(([name, info]) => {
       if (info.kind !== 'cavern') return false
       if (!term) return true
@@ -1379,22 +1420,23 @@ function EquipmentCatalog() {
         users.some((u) => normSearch(u.name).includes(term))
       )
     })
-  }, [cat, pathFilter, term])
+  }, [cat, pathFilter, coneRarity, term])
 
   const planarRows = useMemo(() => {
-    if (cat === 'cavern' || cat === 'cones' || pathFilter) return []
+    if (cat === 'cavern' || cat === 'cones' || pathFilter || coneRarity === 4) return []
     return (Object.entries(RELICS) as [string, HsrRelicInfo][]).filter(([name, info]) => {
       if (info.kind !== 'planar') return false
       if (!term) return true
       const users = USERS_BY_RELIC.get(name) ?? []
       return normSearch(`${name} ${info.twoPiece}`).includes(term) || users.some((u) => normSearch(u.name).includes(term))
     })
-  }, [cat, pathFilter, term])
+  }, [cat, pathFilter, coneRarity, term])
 
   const coneRows = useMemo(() => {
     if (cat === 'cavern' || cat === 'planar') return []
     return Object.entries(LIGHT_CONES).filter(([name, info]) => {
       if (pathFilter && info.path !== pathFilter) return false
+      if (coneRarity && info.rarity !== coneRarity) return false
       if (!term) return true
       const users = USERS_BY_CONE.get(name) ?? []
       return (
@@ -1402,7 +1444,7 @@ function EquipmentCatalog() {
         users.some((u) => normSearch(u.name).includes(term))
       )
     })
-  }, [cat, pathFilter, term])
+  }, [cat, pathFilter, coneRarity, term])
 
   const total = cavernRows.length + planarRows.length + coneRows.length
 
@@ -1416,7 +1458,7 @@ function EquipmentCatalog() {
         <h1>Relíquias, Ornamentos e Cones de Luz</h1>
         <p className="hsr-lead">
           Os {Object.values(RELICS).filter((r) => r.kind === 'cavern').length} conjuntos de Caverna,{' '}
-          {Object.values(RELICS).filter((r) => r.kind === 'planar').length} Ornamentos Planares e {Object.keys(LIGHT_CONES).length} Cones de Luz recomendados nas fichas.
+          {Object.values(RELICS).filter((r) => r.kind === 'planar').length} Ornamentos Planares e {Object.keys(LIGHT_CONES).length} Cones de Luz recomendados nas fichas (incluindo Recordação e Euforia).
         </p>
       </header>
 
@@ -1438,8 +1480,8 @@ function EquipmentCatalog() {
             {(
               [
                 ['all', `Todos (${Object.keys(RELICS).length + Object.keys(LIGHT_CONES).length})`],
-                ['cavern', 'Relíquias 4p'],
-                ['planar', 'Ornamentos 2p'],
+                ['cavern', `Relíquias 4p (${Object.values(RELICS).filter((r) => r.kind === 'cavern').length})`],
+                ['planar', `Ornamentos 2p (${Object.values(RELICS).filter((r) => r.kind === 'planar').length})`],
                 ['cones', `Cones de Luz (${Object.keys(LIGHT_CONES).length})`],
               ] as const
             ).map(([id, label]) => (
@@ -1449,7 +1491,10 @@ function EquipmentCatalog() {
                 aria-pressed={cat === id}
                 onClick={() => {
                   setCat(id)
-                  if (id === 'cavern' || id === 'planar') setPathFilter(null)
+                  if (id === 'cavern' || id === 'planar') {
+                    setPathFilter(null)
+                    setConeRarity(null)
+                  }
                 }}
               >
                 {label}
@@ -1458,37 +1503,49 @@ function EquipmentCatalog() {
           </div>
         </div>
         {(cat === 'all' || cat === 'cones') && (
-          <div className="hsr-filter-row" role="group" aria-label="Caminho (Cones)">
-            <span className="hsr-filter-label">Caminho (Cones)</span>
-            <div className="hsr-pills">
-              <button type="button" aria-pressed={pathFilter === null} onClick={() => setPathFilter(null)}>
-                Todos
-              </button>
-              {PATH_ORDER.map((p) => (
-                <button
-                  key={p}
-                  type="button"
-                  aria-pressed={pathFilter === p}
-                  onClick={() => setPathFilter(pathFilter === p ? null : p)}
-                >
-                  <img src={pathIconOf(p)} alt="" width={15} height={15} className="hsr-path-ico" />
-                  {p}
+          <>
+            <div className="hsr-filter-row" role="group" aria-label="Caminho (Cones)">
+              <span className="hsr-filter-label">Caminho (Cones)</span>
+              <div className="hsr-pills">
+                <button type="button" aria-pressed={pathFilter === null} onClick={() => setPathFilter(null)}>
+                  Todos
                 </button>
-              ))}
+                {PATH_ORDER.map((p) => (
+                  <button
+                    key={p}
+                    type="button"
+                    aria-pressed={pathFilter === p}
+                    onClick={() => setPathFilter(pathFilter === p ? null : p)}
+                  >
+                    <img src={pathIconOf(p)} alt="" width={15} height={15} className="hsr-path-ico" />
+                    {p}
+                  </button>
+                ))}
+              </div>
             </div>
-          </div>
+            <FilterPills
+              label="Raridade (Cones)"
+              value={coneRarity}
+              options={[
+                [5, '5★ Limitados e Loja da Herta'],
+                [4, '4★ e Salão Esquecido'],
+              ]}
+              onChange={setConeRarity}
+            />
+          </>
         )}
       </div>
 
       <p className="hsr-count" aria-live="polite">
         {total} {total === 1 ? 'item' : 'itens'}
-        {(cat !== 'all' || pathFilter || q.trim()) && (
+        {(cat !== 'all' || pathFilter || coneRarity || q.trim()) && (
           <button
             type="button"
             className="hsr-clear"
             onClick={() => {
               setCat('all')
               setPathFilter(null)
+              setConeRarity(null)
               setQ('')
             }}
           >
@@ -1525,7 +1582,8 @@ function EquipmentCatalog() {
                     <div className="hsr-eq-who">
                       <span>Usado por:</span>
                       {users.map((u) => (
-                        <a key={u.slug} href={href(GAME, 'personagens', u.slug)}>
+                        <a key={u.slug} className="hsr-eq-user" href={href(GAME, 'personagens', u.slug)}>
+                          <img src={avatarOf(u.slug)} alt="" width={18} height={18} loading="lazy" decoding="async" />
                           {u.name}
                         </a>
                       ))}
@@ -1559,7 +1617,8 @@ function EquipmentCatalog() {
                     <div className="hsr-eq-who">
                       <span>Usado por:</span>
                       {users.map((u) => (
-                        <a key={u.slug} href={href(GAME, 'personagens', u.slug)}>
+                        <a key={u.slug} className="hsr-eq-user" href={href(GAME, 'personagens', u.slug)}>
+                          <img src={avatarOf(u.slug)} alt="" width={18} height={18} loading="lazy" decoding="async" />
                           {u.name}
                         </a>
                       ))}
@@ -1596,7 +1655,8 @@ function EquipmentCatalog() {
                     <div className="hsr-eq-who">
                       <span>Recomendado para:</span>
                       {users.map((u) => (
-                        <a key={u.slug} href={href(GAME, 'personagens', u.slug)}>
+                        <a key={u.slug} className="hsr-eq-user" href={href(GAME, 'personagens', u.slug)}>
+                          <img src={avatarOf(u.slug)} alt="" width={18} height={18} loading="lazy" decoding="async" />
                           {u.name}
                         </a>
                       ))}
@@ -1614,18 +1674,30 @@ function EquipmentCatalog() {
   )
 }
 
-/* ------------------------------------------------------------------ planejador de times + calculadora de VEL/AV */
+/* ------------------------------------------------------------------ planejador de times + simuladores de VEL/AV */
 
 const HSR_PRESETS: { label: string; slots: (string | null)[] }[] = [
+  { label: 'Castorice + Hyacine (Recordação)', slots: ['castorice', 'hyacine', 'tribbie', 'cyrene'] },
+  { label: 'Phainon Território (-1 VEL)', slots: ['phainon', 'sunday', 'tingyun', 'gallagher'] },
+  { label: 'A Herta + Anaxa (Erudição)', slots: ['the-herta', 'anaxa', 'tribbie', 'lingsha'] },
+  { label: 'Vaga-lume + Fugue (Exo-Tenacidade)', slots: ['firefly', 'fugue', 'ruan-mei', 'lingsha'] },
   { label: 'Feixiao FuA (Robin)', slots: ['feixiao', 'march-7th-hunt', 'robin', 'aventurine'] },
-  { label: 'Castorice Recordação', slots: ['castorice', 'sunday', 'ruan-mei', 'gallagher'] },
-  { label: 'A Herta Dupla Erudição', slots: ['the-herta', 'herta', 'robin', 'lingsha'] },
-  { label: 'Acheron Inexistência', slots: ['acheron', 'pela', 'black-swan', 'aventurine'] },
-  { label: 'Vaga-lume Super Quebra', slots: ['firefly', 'ruan-mei', 'lingsha', 'gallagher'] },
+  { label: 'Acheron + Jiaoqiu', slots: ['acheron', 'jiaoqiu', 'pela', 'aventurine'] },
+  { label: 'Yao Guang Euforia (Instante Aha)', slots: ['feixiao', 'yao-guang', 'robin', 'hyacine'] },
   { label: 'Kafka + Cisne Negro DoT', slots: ['kafka', 'black-swan', 'ruan-mei', 'aventurine'] },
 ]
 
 const HSR_PLANNER_KEY = 'hsr:team-planner'
+
+function saveAndOpenHsrTeam(teamSlots: string[]) {
+  try {
+    const padded = [teamSlots[0] ?? null, teamSlots[1] ?? null, teamSlots[2] ?? null, teamSlots[3] ?? null]
+    sessionStorage.setItem(HSR_PLANNER_KEY, JSON.stringify(padded))
+  } catch {
+    /* sem armazenamento */
+  }
+  window.location.hash = href(GAME, 'times')
+}
 
 function loadHsrPlanner(): (string | null)[] {
   try {
@@ -1642,8 +1714,221 @@ function loadHsrPlanner(): (string | null)[] {
   return [...HSR_PRESETS[0].slots]
 }
 
+function HsrPickerModal({
+  slotIdx,
+  currentSlug,
+  chosenSet,
+  onPick,
+  onClose,
+}: {
+  slotIdx: number
+  currentSlug: string | null
+  chosenSet: Set<string>
+  onPick: (slug: string) => void
+  onClose: () => void
+}) {
+  const [q, setQ] = useState('')
+  const [el, setEl] = useState<HsrElement | null>(null)
+  const [path, setPath] = useState<HsrPath | null>(null)
+
+  useEffect(() => {
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') onClose()
+    }
+    window.addEventListener('keydown', onKey)
+    return () => window.removeEventListener('keydown', onKey)
+  }, [onClose])
+
+  const filtered = useMemo(() => {
+    const term = normSearch(q)
+    return ORDERED_CHARACTERS.filter(
+      (c) =>
+        (!el || c.element === el) &&
+        (!path || c.path === path) &&
+        (!term || normSearch(`${c.name} ${c.element} ${c.path} ${c.archetype} ${c.spRole}`).includes(term)),
+    )
+  }, [q, el, path])
+
+  return (
+    <div className="hsr-modal-backdrop" role="dialog" aria-modal="true" aria-label={`Selecionar passageiro para Posição 0${slotIdx + 1}`} onClick={onClose}>
+      <div className="hsr-modal" onClick={(e) => e.stopPropagation()}>
+        <div className="hsr-modal-head">
+          <div>
+            <small>MANIFESTO DO EXPRESSO · POSIÇÃO 0{slotIdx + 1}</small>
+            <h3>Selecionar Passageiro ({filtered.length})</h3>
+          </div>
+          <button type="button" className="hsr-tp-rm" onClick={onClose} aria-label="Fechar seletor">
+            ✕
+          </button>
+        </div>
+
+        <div className="hsr-modal-filters">
+          <input
+            className="hsr-input"
+            type="search"
+            placeholder="Buscar por nome, caminho, elemento, arquétipo ou +SP/-SP…"
+            value={q}
+            onChange={(e) => setQ(e.target.value)}
+            autoFocus
+          />
+          <div className="hsr-pills">
+            <button type="button" aria-pressed={path === null} onClick={() => setPath(null)}>
+              Todos os Caminhos
+            </button>
+            {PATH_ORDER.map((p) => (
+              <button key={p} type="button" aria-pressed={path === p} onClick={() => setPath(path === p ? null : p)}>
+                <img src={pathIconOf(p)} alt="" width={14} height={14} className="hsr-path-ico" />
+                {p}
+              </button>
+            ))}
+          </div>
+          <div className="hsr-pills">
+            <button type="button" aria-pressed={el === null} onClick={() => setEl(null)}>
+              Todos os Tipos
+            </button>
+            {ELEMENT_ORDER.map((e) => (
+              <button key={e} type="button" aria-pressed={el === e} onClick={() => setEl(el === e ? null : e)}>
+                <img src={elIconOf(e)} alt="" width={14} height={14} />
+                {e}
+              </button>
+            ))}
+          </div>
+        </div>
+
+        <ul className="hsr-picker-grid">
+          {filtered.map((c) => {
+            const isCurrent = c.slug === currentSlug
+            const inTeam = chosenSet.has(c.slug) && !isCurrent
+            return (
+              <li key={c.slug}>
+                <button
+                  type="button"
+                  className={`hsr-picker-card${isCurrent ? ' is-current' : ''}${inTeam ? ' is-swap' : ''}`}
+                  style={elStyle(c.element)}
+                  onClick={() => {
+                    onPick(c.slug)
+                    onClose()
+                  }}
+                >
+                  <Avatar c={c} size={46} />
+                  <span className="hsr-picker-meta">
+                    <b>{c.name}</b>
+                    <small>
+                      {c.element} · {c.path} · VEL {c.stats.spd}
+                    </small>
+                    <span className="hsr-picker-badges">
+                      <span className={`hsr-sp-chip ${spToneClass(c.spRole)}`}>{c.spRole}</span>
+                      {isCurrent && <em className="hsr-picker-tag">Embarcado</em>}
+                      {inTeam && <em className="hsr-picker-tag is-swap">Trocar vaga</em>}
+                    </span>
+                  </span>
+                </button>
+              </li>
+            )
+          })}
+        </ul>
+      </div>
+    </div>
+  )
+}
+
+/** Simulador interativo da Fila do Ciclo 0 (150 AV) e Sincronia "-1 VEL" (DPS + Sunday/Bronya). */
+function HsrCycle0Widget() {
+  const [dpsSpd, setDpsSpd] = useState(135)
+  const [supSpd, setSupSpd] = useState(134)
+  const [advance100, setAdvance100] = useState(true)
+
+  const events = useMemo(() => simulateCycle0Timeline(dpsSpd, supSpd, advance100), [dpsSpd, supSpd, advance100])
+  const dpsTurns = events.filter((e) => e.actor === 'dps').length
+
+  return (
+    <div className="hsr-c0-widget" aria-label="Simulador da Fila do Ciclo 0 e Sincronia -1 VEL">
+      <div className="hsr-c0-head">
+        <div>
+          <span className="hsr-c0-kicker">TELEMETRIA TÁTICA · CICLO 0 (0 → 150 AV)</span>
+          <h3>Simulador de Sincronia &quot;-1 VEL&quot; vs Suporte Hipersônico</h3>
+        </div>
+        <div className="hsr-c0-presets">
+          <button
+            type="button"
+            onClick={() => {
+              setDpsSpd(135)
+              setSupSpd(134)
+              setAdvance100(true)
+            }}
+          >
+            -1 VEL (135 / 134)
+          </button>
+          <button
+            type="button"
+            onClick={() => {
+              setDpsSpd(95)
+              setSupSpd(161)
+              setAdvance100(true)
+            }}
+          >
+            Castorice + Hipersônico (95 / 161)
+          </button>
+          <button
+            type="button"
+            onClick={() => {
+              setDpsSpd(200)
+              setSupSpd(180)
+              setAdvance100(false)
+            }}
+          >
+            200 VEL Sem Puxão
+          </button>
+        </div>
+      </div>
+
+      <div className="hsr-c0-controls">
+        <label>
+          <span>
+            Velocidade do DPS: <b>{dpsSpd} VEL</b> ({(10000 / dpsSpd).toFixed(1)} AV)
+          </span>
+          <input type="range" min={85} max={215} step={1} value={dpsSpd} onChange={(e) => setDpsSpd(Number(e.target.value))} />
+        </label>
+        <label>
+          <span>
+            Velocidade do Suporte (ex.: Sunday): <b>{supSpd} VEL</b> ({(10000 / supSpd).toFixed(1)} AV)
+          </span>
+          <input type="range" min={110} max={205} step={1} value={supSpd} onChange={(e) => setSupSpd(Number(e.target.value))} />
+        </label>
+        <label className="hsr-c0-check">
+          <input type="checkbox" checked={advance100} onChange={(e) => setAdvance100(e.target.checked)} />
+          <span>Suporte puxa o DPS em 100% a cada turno (Sunday / Bronya)</span>
+        </label>
+      </div>
+
+      <div className="hsr-c0-summary">
+        <span>
+          Ações totais do DPS dentro do Ciclo 0 (150 AV): <strong>{dpsTurns} {dpsTurns === 1 ? 'turno' : 'turnos'}</strong>
+        </span>
+        {advance100 && dpsSpd > supSpd && supSpd >= 134 && (
+          <em className="is-gold">✦ Sincronia &quot;-1 VEL&quot; perfeita! Dobro de turnos no Ciclo 0!</em>
+        )}
+        {advance100 && dpsSpd < supSpd && dpsSpd > 110 && (
+          <em className="is-warn">Atenção: DPS mais lento que o suporte desperdiça o AV natural do DPS! Use {supSpd + 1} VEL ou Bota de ATQ%/Vida%.</em>
+        )}
+      </div>
+
+      <ol className="hsr-c0-track" aria-label="Ordem de ações até 150 AV">
+        {events.map((ev, idx) => (
+          <li key={`${ev.actor}-${ev.av}-${idx}`} className={`is-${ev.actor}`}>
+            <span className="hsr-c0-av">{ev.av.toFixed(1)} AV</span>
+            <b>{ev.actor === 'dps' ? 'DPS Principal' : 'Suporte (100%)'}</b>
+            <small>{ev.label}</small>
+          </li>
+        ))}
+      </ol>
+    </div>
+  )
+}
+
 function TeamPlanner() {
   const [slots, setSlots] = useState<(string | null)[]>(loadHsrPlanner)
+  const [pickerSlot, setPickerSlot] = useState<number | null>(null)
   const [spd, setSpd] = useState<number>(134)
 
   useEffect(() => {
@@ -1682,9 +1967,9 @@ function TeamPlanner() {
           <span className="hsr-dot" aria-hidden />
           FORMAÇÃO DO EXPRESSO · COMBATE E VELOCIDADE
         </p>
-        <h1>Times, Balanço de SP e Velocidade (AV)</h1>
+        <h1>Times, Balanço de SP e Telemetria de Velocidade (AV)</h1>
         <p className="hsr-lead">
-          Monte seu quarteto da Memória do Caos, confira a economia de Pontos de Perícia, os requisitos especiais (Acheron, A Herta, Castorice, Vaga-lume) e calcule seu Action Value em tempo real.
+          Monte seu esquadrão para Memória do Caos, Sombra Apocalíptica e Arbitragem de Anomalia: cheque economia de SP, conflitos de Território, requisitos especiais (Castorice, Phainon, A Herta, Acheron, Vaga-lume) e simule a fila do Ciclo 0.
         </p>
       </header>
 
@@ -1728,27 +2013,44 @@ function TeamPlanner() {
                   </span>
                 </a>
               ) : (
-                <div className="hsr-tp-empty">Espaço vazio</div>
+                <button type="button" className="hsr-tp-empty-btn" onClick={() => setPickerSlot(idx)}>
+                  + Embarcar passageiro
+                </button>
               )}
 
-              <select
-                className="hsr-select"
-                aria-label={`Personagem no slot ${idx + 1}`}
-                value={slug ?? ''}
-                onChange={(e) => setSlot(idx, e.target.value)}
-              >
-                <option value="">Selecionar personagem…</option>
-                {ORDERED_CHARACTERS.map((c) => (
-                  <option key={c.slug} value={c.slug}>
-                    {c.name} · {c.rarity}★ {c.element}
-                    {chosenSet.has(c.slug) && c.slug !== slug ? ' (trocar)' : ''}
-                  </option>
-                ))}
-              </select>
+              <div className="hsr-tp-controls">
+                <button type="button" className="hsr-picker-open" onClick={() => setPickerSlot(idx)}>
+                  {ch ? 'Trocar no catálogo visual' : 'Abrir manifesto visual'}
+                </button>
+                <select
+                  className="hsr-select"
+                  aria-label={`Personagem no slot ${idx + 1}`}
+                  value={slug ?? ''}
+                  onChange={(e) => setSlot(idx, e.target.value)}
+                >
+                  <option value="">Troca rápida por lista…</option>
+                  {ORDERED_CHARACTERS.map((c) => (
+                    <option key={c.slug} value={c.slug}>
+                      {c.name} · {c.rarity}★ {c.element}
+                      {chosenSet.has(c.slug) && c.slug !== slug ? ' (trocar)' : ''}
+                    </option>
+                  ))}
+                </select>
+              </div>
             </div>
           )
         })}
       </div>
+
+      {pickerSlot !== null && (
+        <HsrPickerModal
+          slotIdx={pickerSlot}
+          currentSlug={slots[pickerSlot]}
+          chosenSet={chosenSet}
+          onPick={(slug) => setSlot(pickerSlot, slug)}
+          onClose={() => setPickerSlot(null)}
+        />
+      )}
 
       {analysis.members.length > 0 && (
         <div className="hsr-tp-report">
@@ -1833,8 +2135,8 @@ function TeamPlanner() {
       <Section
         id="hsr-spd-calc"
         code="AV"
-        title="Calculadora de Velocidade e Action Value (Memória do Caos)"
-        intro="Arraste o controle ou clique em um breakpoint para ver exatamente seu AV (10.000 / VEL) e quantas ações o personagem ganha nos primeiros ciclos."
+        title="Calculadora de Velocidade, Breakpoints e Fila do Ciclo 0"
+        intro="Arraste o controle para calcular seu AV (10.000 / VEL) e use o simulador logo abaixo para visualizar a sincronia entre DPS e suporte dentro dos 150 AV do Ciclo 0."
       >
         <div className="hsr-spd-box">
           <div className="hsr-spd-ctrl">
@@ -1851,7 +2153,7 @@ function TeamPlanner() {
               onChange={(e) => setSpd(Number(e.target.value))}
             />
             <div className="hsr-spd-quick">
-              {[95, 120, 134, 143, 160, 210].map((v) => (
+              {[95, 120, 134, 143, 160, 180, 200].map((v) => (
                 <button key={v} type="button" aria-pressed={spd === v} onClick={() => setSpd(v)}>
                   {v} VEL
                 </button>
@@ -1889,6 +2191,8 @@ function TeamPlanner() {
             </li>
           ))}
         </ul>
+
+        <HsrCycle0Widget />
       </Section>
     </>
   )
@@ -1927,7 +2231,7 @@ function GuideList() {
         </p>
         <h1>Guias de Honkai: Star Rail</h1>
         <p className="hsr-lead">
-          Velocidade e Action Value, Super Quebra, Relíquias e Resinas, Caminhos e Recordação, os 5 Arquétipos do meta e estratégias para Memória do Caos, Pura Ficção e Sombra Apocalíptica.
+          Os {GUIDES.length} registros técnicos do Expresso Astral em português: Primeiros Passos e Universo Divergente, Velocidade e Simulador do Ciclo 0, Super Quebra/Exo-Tenacidade e Dano Verdadeiro, Relíquias de Amphoreus, Os 9 Caminhos (Recordação & Euforia), Os 6 Arquétipos e Arbitragem de Anomalia.
         </p>
       </header>
       <GuideGrid />
@@ -1936,12 +2240,25 @@ function GuideList() {
 }
 
 function renderHsrRichNodes(tokens: ReturnType<typeof parseRichTokens>): ReactNode {
-  return tokens.map((tok, i) =>
-    tok.kind === 'link' && tok.href ? (
-      <a key={i} className="hsr-ref" href={tok.href}>
-        {tok.value}
-      </a>
-    ) : tok.kind === 'strong' ? (
+  return tokens.map((tok, i) => {
+    if (tok.kind === 'link' && tok.href) {
+      const charMatch = tok.href.match(/^#\/star-rail\/personagens\/([a-z0-9-]+)$/)
+      const ch = charMatch ? CHARACTER_BY_SLUG[charMatch[1]] : undefined
+      if (ch) {
+        return (
+          <a key={i} className="hsr-ref is-char" href={tok.href} style={elStyle(ch.element)}>
+            <img src={avatarOf(ch.slug)} alt="" width={18} height={18} loading="lazy" decoding="async" />
+            <span>{tok.value}</span>
+          </a>
+        )
+      }
+      return (
+        <a key={i} className="hsr-ref" href={tok.href}>
+          {tok.value}
+        </a>
+      )
+    }
+    return tok.kind === 'strong' ? (
       <strong key={i}>{tok.children ? renderHsrRichNodes(tok.children) : tok.value}</strong>
     ) : tok.kind === 'em' ? (
       <em key={i}>{tok.children ? renderHsrRichNodes(tok.children) : tok.value}</em>
@@ -1951,8 +2268,8 @@ function renderHsrRichNodes(tokens: ReturnType<typeof parseRichTokens>): ReactNo
       </code>
     ) : (
       tok.value
-    ),
-  )
+    )
+  })
 }
 
 function formatHsrRich(text: string): ReactNode {
@@ -2085,6 +2402,87 @@ function GuidePage({ g }: { g: HsrGuide }) {
               </table>
               {b.table.caption && <p className="hsr-table-cap">{formatHsrRich(b.table.caption)}</p>}
             </div>
+          )}
+          {b.widget === 'av-timeline' && <HsrCycle0Widget />}
+          {b.relics && b.relics.length > 0 && (
+            <ul className="hsr-guide-eq-grid" aria-label="Relíquias e Ornamentos em destaque">
+              {b.relics.map((rName) => {
+                const info = RELICS[rName] as HsrRelicInfo | undefined
+                if (!info) return null
+                return (
+                  <li key={rName} className={`hsr-eq-card${info.kind === 'planar' ? ' is-planar' : ''}`}>
+                    <div className="hsr-eq-top">
+                      <span className={`hsr-relic-thumb${info.kind === 'planar' ? ' is-planar' : ''}`} aria-hidden>
+                        <img src={relicIconOf(info.icon)} alt="" width={46} height={46} loading="lazy" decoding="async" />
+                      </span>
+                      <div className="hsr-eq-head">
+                        <b>{rName}</b>
+                        <span className="hsr-tag-pill">{info.kind === 'planar' ? 'Planar 2p' : 'Caverna 4p'}</span>
+                      </div>
+                    </div>
+                    <p className="hsr-eq-line">
+                      <b>2p:</b> {info.twoPiece}
+                    </p>
+                    {info.fourPiece && (
+                      <p className="hsr-eq-line">
+                        <b>4p:</b> {info.fourPiece}
+                      </p>
+                    )}
+                  </li>
+                )
+              })}
+            </ul>
+          )}
+          {b.cones && b.cones.length > 0 && (
+            <ul className="hsr-guide-eq-grid" aria-label="Cones de Luz em destaque">
+              {b.cones.map((cName) => {
+                const info = LIGHT_CONES[cName] as HsrLightConeInfo | undefined
+                if (!info) return null
+                return (
+                  <li key={cName} className={`hsr-eq-card r${info.rarity}`}>
+                    <div className="hsr-eq-top">
+                      <span className={`hsr-cone-thumb r${info.rarity}`} aria-hidden>
+                        <img src={coneIconOf(info.icon)} alt="" width={50} height={64} loading="lazy" decoding="async" />
+                      </span>
+                      <div className="hsr-eq-head">
+                        <b>{cName}</b>
+                        <PathPill path={info.path} />
+                        <p className="hsr-eq-source">{info.rarity}★ · {info.source}</p>
+                      </div>
+                    </div>
+                    <p className="hsr-eq-line">{info.passive}</p>
+                  </li>
+                )
+              })}
+            </ul>
+          )}
+          {b.teams && b.teams.length > 0 && (
+            <ul className="hsr-guide-teams" aria-label="Esquadrões prontos para abrir no Simulador">
+              {b.teams.map((tm) => (
+                <li key={tm.name} className="hsr-guide-team">
+                  <div className="hsr-guide-team-head">
+                    <b>{tm.name}</b>
+                    <span className="hsr-tag-pill">{tm.badge}</span>
+                  </div>
+                  <div className="hsr-guide-team-roster">
+                    {tm.slots.map((slug) => {
+                      const ch = CHARACTER_BY_SLUG[slug]
+                      if (!ch) return null
+                      return (
+                        <a key={slug} className="hsr-guide-member" href={href(GAME, 'personagens', slug)} style={elStyle(ch.element)}>
+                          <Avatar c={ch} size={42} />
+                          <span>{ch.name.split(' ·')[0]}</span>
+                        </a>
+                      )
+                    })}
+                  </div>
+                  <p>{tm.note}</p>
+                  <button type="button" className="hsr-team-load-btn" onClick={() => saveAndOpenHsrTeam(tm.slots)}>
+                    Carregar esquadrão no Simulador →
+                  </button>
+                </li>
+              ))}
+            </ul>
           )}
           {b.compare && (
             <div className="hsr-compare" aria-label={b.compare.title ?? 'Comparação'}>
