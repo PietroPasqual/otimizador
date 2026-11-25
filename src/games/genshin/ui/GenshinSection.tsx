@@ -5,6 +5,7 @@ import { useBoot, usePointerTilt, useReveal, useTuckHeader } from '../../../hub/
 import { href } from '../../../hub/route'
 import { focusMainContent, normSearch, parseRichTokens, scrollToTop, takePrefillSearch } from '../../../hub/text'
 import { CHARACTER_BY_SLUG, CHARACTERS, type GiCharacter, type GiGearPick } from '../characters'
+import { CUTOUT_SLUGS } from '../cutouts'
 import { ARTIFACTS, type GiArtifactInfo, type GiWeaponInfo, WEAPONS } from '../equipment'
 import { GUIDE_BY_SLUG, GUIDES, type GiGuide, type GiGuideCallout } from '../guides'
 import { ROSTER_LINKS } from '../links'
@@ -41,6 +42,10 @@ const avatarOf = (slug: string) => `${BASE}genshin/avatars/${slug}.webp`
 const cardOf = (slug: string) => `${BASE}genshin/cards/${slug}.webp`
 /** O personagem recortado da página oficial de Personagens (scripts/fetch-hoyo-site-backgrounds.py). */
 const cutoutOf = (slug: string) => `${BASE}genshin/cutouts/${slug}.webp`
+const artOf = (slug: string) => `${BASE}genshin/art/${slug}.webp`
+/** Retrato grande de um personagem: recorte oficial quando existe, senão a ilustração. */
+const portraitOf = (slug: string) => (CUTOUT_SLUGS.has(slug) ? cutoutOf(slug) : artOf(slug))
+const portraitKind = (slug: string) => (CUTOUT_SLUGS.has(slug) ? 'is-cutout' : 'is-art')
 const elIconOf = (el: GiElement) => `${BASE}genshin/elements/${ELEMENTS[el].icon}.webp`
 const wpTypeIconOf = (w: GiWeaponType) => `${BASE}genshin/weapon-types/${WEAPON_TYPE_ICONS[w]}.webp`
 const artifactIconOf = (slug: string) => `${BASE}genshin/artifacts/${slug}.webp`
@@ -476,11 +481,11 @@ function Overview() {
           {NATIONS.map((n) => {
             const open = atlas === n.id
             const members = CHARS_BY_NATION[n.id]
-            const cover = members[0]
+            const cover = members.find((m) => CUTOUT_SLUGS.has(m.slug)) ?? members[0]
             return (
               <li key={n.id} className={open ? 'is-open' : undefined} style={{ ...elStyle(n.el), ...nationStyle(n.id) }}>
                 {/* o estandarte é a paisagem da nação; aberto, o primeiro personagem de lá aparece recortado à direita */}
-                {cover && open && <img key={cover.slug} className="gi-atlas-cover" src={cutoutOf(cover.slug)} alt="" loading="lazy" decoding="async" />}
+                {cover && open && <img key={cover.slug} className={`gi-atlas-cover ${portraitKind(cover.slug)}`} src={portraitOf(cover.slug)} alt="" loading="lazy" decoding="async" />}
                 <button type="button" className="gi-atlas-tab" aria-expanded={open} onClick={() => setAtlas(n.id)}>
                   <ElementSigil element={n.el} size={26} />
                   <span className="gi-atlas-name">{n.id}</span>
@@ -600,7 +605,7 @@ function CharacterStage({ spot, onPick }: { spot: GiCharacter; onPick: (slug: st
         <div className="gi-stage-art">
           <img key={`wm-${spot.element}`} className="gi-stage-watermark" src={elIconOf(spot.element)} alt="" width={260} height={260} aria-hidden />
           <span key={`halo-${spot.slug}`} className="gi-stage-halo" aria-hidden />
-          <img key={spot.slug} className="gi-stage-portrait" src={cutoutOf(spot.slug)} alt="" decoding="async" fetchPriority="high" aria-hidden />
+          <img key={spot.slug} className={`gi-stage-portrait ${portraitKind(spot.slug)}`} src={portraitOf(spot.slug)} alt="" decoding="async" fetchPriority="high" aria-hidden />
           <span key={`wish-${spot.slug}`} className="gi-wish-burst" aria-hidden>
             <i />
           </span>
@@ -901,7 +906,7 @@ function CharacterList() {
       <PageHead
         kicker="Arquivo de Desejos"
         title="Personagens de Genshin Impact"
-        lead={`Os ${CHARACTERS.length} personagens centrais do meta atual (incluindo Natlan e Nod-Krai) — abra qualquer carta para consultar atributos de nível 90, metas de Recarga de Energia, artefatos, armas, rotação passo a passo e o mapa de constelações.`}
+        lead={`Todos os ${CHARACTERS.length} personagens de Teyvat, de Mondstadt a Natlan e Snezhnaya — abra qualquer carta para consultar atributos de nível 90, metas de Recarga de Energia, artefatos, armas, rotação passo a passo e o mapa de constelações.`}
       />
 
       <div className="gi-filters" role="group" aria-label="Filtrar personagens">
@@ -1115,7 +1120,7 @@ function CharacterPage({ c }: { c: GiCharacter }) {
           <div className="gi-profile-art" aria-hidden>
             <span className="gi-profile-halo" />
             <img className="gi-profile-watermark" src={elIconOf(c.element)} alt="" width={240} height={240} />
-            <img className="gi-profile-portrait" src={cutoutOf(c.slug)} alt="" decoding="async" fetchPriority="high" />
+            <img className={`gi-profile-portrait ${portraitKind(c.slug)}`} src={portraitOf(c.slug)} alt="" decoding="async" fetchPriority="high" />
           </div>
 
           <div className="gi-profile-tablet">

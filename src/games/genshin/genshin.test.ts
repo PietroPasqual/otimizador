@@ -1,8 +1,9 @@
-import { existsSync } from 'node:fs'
+import { existsSync, readdirSync } from 'node:fs'
 import { resolve } from 'node:path'
 import { describe, expect, it } from 'vitest'
 import { parseRichTokens, walkRichTokens } from '../../hub/text'
 import { CHARACTER_BY_SLUG, CHARACTERS } from './characters'
+import { CUTOUT_SLUGS } from './cutouts'
 import { ARTIFACTS, WEAPONS } from './equipment'
 import { GUIDES } from './guides'
 import { ELEMENTS, WEAPON_TYPE_ICONS } from './meta'
@@ -40,6 +41,14 @@ describe('dados de Genshin Impact', () => {
     for (const name of Object.keys(WEAPONS)) expect(usedWeapons.has(name), `arma sem uso: ${name}`).toBe(true)
   })
 
+  it('a lista de recortes oficiais bate com os arquivos de public/genshin/cutouts', () => {
+    const onDisk = readdirSync(resolve(PUBLIC, 'genshin/cutouts'))
+      .filter((f) => f.endsWith('.webp'))
+      .map((f) => f.replace(/\.webp$/, ''))
+      .sort()
+    expect([...CUTOUT_SLUGS].sort()).toEqual(onDisk)
+  })
+
   it('tem 5 habilidades, 6 constelações, parceiros válidos e todos os .webp oficiais em disco', () => {
     expect(existsSync(resolve(PUBLIC, 'home/banner-genshin.webp'))).toBe(true)
     for (const ui of ['emblem', 'wing-l', 'wing-r', 'primogem', 'fate', 'resin', 'paimon']) {
@@ -61,8 +70,11 @@ describe('dados de Genshin Impact', () => {
       expect(c.skills).toHaveLength(5)
       expect(c.constellations).toHaveLength(6)
       expect(existsSync(resolve(PUBLIC, `genshin/art/${c.slug}.webp`))).toBe(true)
-      // palco e ficha: o recorte do site oficial e a paisagem da nação (scripts/fetch-hoyo-site-backgrounds.py)
-      expect(existsSync(resolve(PUBLIC, `genshin/cutouts/${c.slug}.webp`)), `recorte ${c.slug}`).toBe(true)
+      // palco e ficha: o recorte do site oficial (quando existe; senão a ilustração de art/) e a paisagem da nação
+      expect(
+        CUTOUT_SLUGS.has(c.slug) ? existsSync(resolve(PUBLIC, `genshin/cutouts/${c.slug}.webp`)) : existsSync(resolve(PUBLIC, `genshin/art/${c.slug}.webp`)),
+        `retrato ${c.slug}`,
+      ).toBe(true)
       expect(existsSync(resolve(PUBLIC, `genshin/ui/nations/${c.region.toLowerCase()}.webp`)), `paisagem ${c.region}`).toBe(true)
       expect(existsSync(resolve(PUBLIC, `genshin/cards/${c.slug}.webp`))).toBe(true)
       expect(existsSync(resolve(PUBLIC, `genshin/avatars/${c.slug}.webp`))).toBe(true)
