@@ -204,3 +204,85 @@ export function useTuckHeader(ref: RefObject<HTMLElement | null>, navSelector: s
     }
   }, [ref, navSelector, maxWidth])
 }
+
+/**
+ * Grava `--scroll-y` (px) e `--scroll-p` (0..1) no `:root` durante a rolagem, alimentando efeitos
+ * scroll-driven (paralaxe, barra de progresso e transições contínuas) mesmo sem `animation-timeline: scroll()`.
+ */
+export function useScrollDrive() {
+  useEffect(() => {
+    if (typeof window === 'undefined' || prefersReducedMotion()) return
+    const doc = document.documentElement
+    let raf = 0
+    const update = () => {
+      raf = 0
+      const y = window.scrollY
+      const max = Math.max(doc.scrollHeight - window.innerHeight, 1)
+      const p = Math.min(Math.max(y / max, 0), 1)
+      doc.style.setProperty('--scroll-y', `${y.toFixed(1)}px`)
+      doc.style.setProperty('--scroll-p', p.toFixed(4))
+    }
+    const onScroll = () => {
+      if (!raf) raf = requestAnimationFrame(update)
+    }
+    update()
+    window.addEventListener('scroll', onScroll, { passive: true })
+    window.addEventListener('resize', onScroll, { passive: true })
+    return () => {
+      cancelAnimationFrame(raf)
+      window.removeEventListener('scroll', onScroll)
+      window.removeEventListener('resize', onScroll)
+    }
+  }, [])
+}
+
+/**
+ * Rastreia o cursor dentro dos elementos correspondentes a `selector` dentro de `root` (só ponteiro fino)
+ * e grava `--sx` e `--sy` para o brilho radial (spotlight) inspirado em Scrolltide.
+ */
+export function useSpotlight(root: RefObject<HTMLElement | null>, selector: string) {
+  useEffect(() => {
+    const el = root.current
+    if (!el || prefersReducedMotion() || typeof window.matchMedia !== 'function' || !window.matchMedia('(pointer: fine)').matches) {
+      return
+    }
+    let active: HTMLElement | null = null
+    let raf = 0
+    const onMove = (e: PointerEvent) => {
+      const target = (e.target as Element | null)?.closest<HTMLElement>(selector)
+      if (!target || !el.contains(target)) {
+        if (active) {
+          active.style.removeProperty('--sx')
+          active.style.removeProperty('--sy')
+          active = null
+        }
+        return
+      }
+      active = target
+      const rect = target.getBoundingClientRect()
+      const x = e.clientX - rect.left
+      const y = e.clientY - rect.top
+      cancelAnimationFrame(raf)
+      raf = requestAnimationFrame(() => {
+        target.style.setProperty('--sx', `${x.toFixed(1)}px`)
+        target.style.setProperty('--sy', `${y.toFixed(1)}px`)
+      })
+    }
+    const onLeave = () => {
+      cancelAnimationFrame(raf)
+      if (active) {
+        active.style.removeProperty('--sx')
+        active.style.removeProperty('--sy')
+        active = null
+      }
+    }
+    el.addEventListener('pointermove', onMove, { passive: true })
+    el.addEventListener('pointerleave', onLeave)
+    return () => {
+      cancelAnimationFrame(raf)
+      el.removeEventListener('pointermove', onMove)
+      el.removeEventListener('pointerleave', onLeave)
+    }
+  }, [root, selector])
+}
+

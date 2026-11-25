@@ -1144,3 +1144,123 @@
     transition: none;
   }
 }
+
+/* ==========================================================================
+   Scrolltide: shader WebGL de fundo, spotlight radial do cursor e ticker editorial
+   ========================================================================== */
+
+.scrolltide-shader {
+  position: fixed;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  z-index: 0;
+  pointer-events: none;
+  opacity: 0.55;
+  mix-blend-mode: screen;
+}
+
+.home-aurora {
+  transform: translate3d(0, calc(var(--scroll-y, 0px) * -0.06), 0);
+  will-change: transform;
+}
+
+.home-poster,
+.pull-card {
+  position: relative;
+}
+
+.home-poster::after,
+.pull-card::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity 0.35s var(--mo-ease);
+  background: radial-gradient(
+    320px circle at var(--sx, 50%) var(--sy, 50%),
+    color-mix(in srgb, var(--gc, #dcbb6c) 22%, rgb(255 255 255 / 0.14)),
+    transparent 68%
+  );
+  mix-blend-mode: screen;
+  z-index: 4;
+}
+
+.home-poster:hover::after,
+.pull-card:hover::after {
+  opacity: 1;
+}
+
+.home-ticker {
+  position: relative;
+  overflow: hidden;
+  margin: clamp(18px, 3vw, 32px) auto clamp(8px, 1.5vw, 18px);
+  padding: 10px 0;
+  border-top: 1px solid rgb(255 255 255 / 0.08);
+  border-bottom: 1px solid rgb(255 255 255 / 0.08);
+  background: linear-gradient(90deg, rgb(255 255 255 / 0.015), rgb(255 255 255 / 0.045), rgb(255 255 255 / 0.015));
+  -webkit-mask-image: linear-gradient(90deg, transparent, #000 10%, #000 90%, transparent);
+  mask-image: linear-gradient(90deg, transparent, #000 10%, #000 90%, transparent);
+}
+
+.home-ticker-track {
+  display: flex;
+  width: max-content;
+  animation: home-ticker-scroll 38s linear infinite;
+}
+
+.home-ticker:hover .home-ticker-track {
+  animation-play-state: paused;
+}
+
+.home-ticker-group {
+  display: inline-flex;
+  align-items: center;
+  gap: 18px;
+  padding-right: 18px;
+  font-size: 0.8rem;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: rgb(244 239 226 / 0.72);
+  white-space: nowrap;
+}
+
+.home-ticker-star {
+  font-style: normal;
+  color: #dcbb6c;
+  opacity: 0.85;
+}
+
+@keyframes home-ticker-scroll {
+  from {
+    transform: translateX(0);
+  }
+  to {
+    transform: translateX(-50%);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .scrolltide-shader {
+    display: none;
+  }
+  .home-aurora {
+    transform: none;
+  }
+  .home-poster::after,
+  .pull-card::after {
+    display: none;
+  }
+  .home-ticker-track {
+    animation: none;
+    flex-wrap: wrap;
+    width: auto;
+    justify-content: center;
+  }
+  .home-ticker-group:last-child {
+    display: none;
+  }
+}
+

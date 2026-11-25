@@ -2,9 +2,10 @@ import { type CSSProperties, type RefObject, useEffect, useId, useRef, useState 
 import { GAME_BY_ID, GAMES, type GameEntry } from './games'
 import { openGlobalSearch } from './GlobalSearch'
 import { countdown, daysUntil, longDate, shortDate } from './launch'
-import { prefersReducedMotion, useBoot, useReveal } from './motion'
+import { prefersReducedMotion, useBoot, useReveal, useScrollDrive, useSpotlight } from './motion'
 import { drawPull } from './pull'
 import { ROSTER, type RosterEntry } from './roster'
+import { ScrolltideShader } from './ScrolltideShader'
 import { TOOLS } from './search'
 import { focusMainContent } from './text'
 import './motion.css'
@@ -89,6 +90,8 @@ export function Home({ missing }: { missing?: string }) {
   const mainRef = useRef<HTMLElement>(null)
   // a abertura (título e tiragem) tem a entrada própria; o resto sobe ao entrar na tela
   useReveal(mainRef, 'home', { selector: '.home-main > section:not(.home-hero) > *, .home-games > li' })
+  useScrollDrive()
+  useSpotlight(mainRef, '.home-poster, .pull-card')
   const [boot, skipBoot] = useBoot('home:boot', 2450)
   usePosterTilt(mainRef)
   const rareCount = pull.filter((r) => r.rarity === 5).length
@@ -97,6 +100,7 @@ export function Home({ missing }: { missing?: string }) {
     <div className="home">
       {boot && <HomeBoot onSkip={skipBoot} />}
       <span className="home-sky" aria-hidden />
+      <ScrolltideShader />
       <span className="home-aurora" aria-hidden>
         <i />
         <i />
@@ -174,6 +178,27 @@ export function Home({ missing }: { missing?: string }) {
             {pulls > 0 ? `Nova tiragem: ${pull.map((r) => r.name).join(', ')}.` : ''}
           </p>
         </section>
+
+        <div className="home-ticker" aria-hidden="true">
+          <div className="home-ticker-track">
+            {[0, 1].map((dup) => (
+              <span key={dup} className="home-ticker-group">
+                <span>Genshin Impact · 122 personagens</span>
+                <i className="home-ticker-star">✦</i>
+                <span>Honkai: Star Rail · 93 passageiros</span>
+                <i className="home-ticker-star">✦</i>
+                <span>Zenless Zone Zero · 62 agentes</span>
+                <i className="home-ticker-star">✦</i>
+                <span>Arknights: Endfield · 34 operadores</span>
+                <i className="home-ticker-star">✦</i>
+                <span>Silver Palace · 15 personagens</span>
+                <i className="home-ticker-star">✦</i>
+                <span>Calculadoras de CV, VEL &amp; Ciclo 0</span>
+                <i className="home-ticker-star">✦</i>
+              </span>
+            ))}
+          </div>
+        </div>
 
         <section className="home-games-sec" aria-labelledby="home-games-title">
           <h2 id="home-games-title" className="home-h2">
