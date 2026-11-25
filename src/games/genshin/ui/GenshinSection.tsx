@@ -24,6 +24,7 @@ import { analyzeGenshinTeam } from '../teamAnalyzer'
 import '../../../hub/motion.css'
 import './genshin.css'
 import './genshin-motion.css'
+import './genshin-skin.css'
 
 /*
  * Genshin Impact — "Crônicas de Teyvat".
@@ -38,12 +39,16 @@ const BASE = import.meta.env?.BASE_URL ?? '/'
 
 const avatarOf = (slug: string) => `${BASE}genshin/avatars/${slug}.webp`
 const cardOf = (slug: string) => `${BASE}genshin/cards/${slug}.webp`
-const artOf = (slug: string) => `${BASE}genshin/art/${slug}.webp`
+/** O personagem recortado da página oficial de Personagens (scripts/fetch-hoyo-site-backgrounds.py). */
+const cutoutOf = (slug: string) => `${BASE}genshin/cutouts/${slug}.webp`
 const elIconOf = (el: GiElement) => `${BASE}genshin/elements/${ELEMENTS[el].icon}.webp`
 const wpTypeIconOf = (w: GiWeaponType) => `${BASE}genshin/weapon-types/${WEAPON_TYPE_ICONS[w]}.webp`
 const artifactIconOf = (slug: string) => `${BASE}genshin/artifacts/${slug}.webp`
 const weaponIconOf = (slug: string) => `${BASE}genshin/weapons/${slug}.webp`
 const uiAssetOf = (name: string) => `${BASE}genshin/ui/${name}.webp`
+/** Paisagem da nação na página oficial de Personagens (scripts/fetch-hoyo-site-backgrounds.py). */
+const nationBgOf = (region: GiRegion) => `${BASE}genshin/ui/nations/${region.toLowerCase()}.webp`
+const nationStyle = (region: GiRegion) => ({ '--gi-nation-bg': `url("${nationBgOf(region)}")` }) as CSSProperties
 
 /** Ponto focal fino para os retratos 3:4 nos cartões e para a splash inteira no dossiê. */
 const GI_CARD_POS: Record<string, string> = {
@@ -203,8 +208,8 @@ export default function GenshinSection({ path }: { path: string[] }) {
           <a className="gi-brand" href={href(GAME)} aria-label="Genshin Impact: início">
             <img className="gi-brand-emblem" src={uiAssetOf('emblem')} alt="" width={34} height={24} decoding="async" />
             <span className="gi-brand-text">
-              <b>Genshin Impact</b>
-              <small>Crônicas de Teyvat</small>
+              <b>Genshin</b>
+              <small>Impact</small>
             </span>
           </a>
 
@@ -465,17 +470,9 @@ function Overview() {
             const members = CHARS_BY_NATION[n.id]
             const cover = members[0]
             return (
-              <li key={n.id} className={open ? 'is-open' : undefined} style={elStyle(n.el)}>
-                {cover && (
-                  <img
-                    className="gi-atlas-cover"
-                    src={cardOf(cover.slug)}
-                    alt=""
-                    loading="lazy"
-                    decoding="async"
-                    style={GI_CARD_POS[cover.slug] ? { objectPosition: GI_CARD_POS[cover.slug] } : undefined}
-                  />
-                )}
+              <li key={n.id} className={open ? 'is-open' : undefined} style={{ ...elStyle(n.el), ...nationStyle(n.id) }}>
+                {/* o estandarte é a paisagem da nação; aberto, o primeiro personagem de lá aparece recortado à direita */}
+                {cover && open && <img key={cover.slug} className="gi-atlas-cover" src={cutoutOf(cover.slug)} alt="" loading="lazy" decoding="async" />}
                 <button type="button" className="gi-atlas-tab" aria-expanded={open} onClick={() => setAtlas(n.id)}>
                   <ElementSigil element={n.el} size={26} />
                   <span className="gi-atlas-name">{n.id}</span>
@@ -486,7 +483,7 @@ function Overview() {
                     {n.archon}
                   </p>
                   <h3>
-                    {n.id} <span>· {n.title}</span>
+                    {n.id} <span>{n.title}</span>
                   </h3>
                   <p>{n.blurb}</p>
                   <div className="gi-atlas-chars">
@@ -518,6 +515,17 @@ function Overview() {
   )
 }
 
+/** Divide a frase em duas linhas de tamanho parecido, como as falas em degrau do site ("Wind, / hear me!"). */
+const splitInTwo = (text: string) => {
+  const words = text.split(' ')
+  if (words.length < 2) return [text]
+  const halves = (i: number) => [words.slice(0, i).join(' '), words.slice(i).join(' ')]
+  const gap = (i: number) => Math.abs(halves(i)[0].length - halves(i)[1].length)
+  let best = 1
+  for (let i = 2; i < words.length; i++) if (gap(i) < gap(best)) best = i
+  return halves(best)
+}
+
 /**
  * Palco de personagens inspirado em genshin.hoyoverse.com/character: céu de Celestia tingido pela Visão ativa,
  * nações à esquerda, splash ao centro com clarão de Desejo na troca e carrossel de retratos em losango embaixo.
@@ -544,9 +552,11 @@ function CharacterStage({ spot, onPick }: { spot: GiCharacter; onPick: (slug: st
     <section
       className="gi-stage gi-bleed"
       ref={stageRef}
-      style={{ ...elStyle(spot.element), '--gi-el': ELEMENTS[spot.element].color } as CSSProperties}
+      style={{ ...elStyle(spot.element), ...nationStyle(spot.region), '--gi-el': ELEMENTS[spot.element].color } as CSSProperties}
       aria-labelledby="gi-stage-title"
     >
+      {/* paisagem da nação, como a página oficial de Personagens (troca com um esmaecer ao mudar de nação) */}
+      <span key={`land-${spot.region}`} className="gi-stage-land" aria-hidden />
       <CelestiaSky element={spot.element} />
 
       <div className="gi-stage-crown">
@@ -578,7 +588,7 @@ function CharacterStage({ spot, onPick }: { spot: GiCharacter; onPick: (slug: st
         <div className="gi-stage-art">
           <img key={`wm-${spot.element}`} className="gi-stage-watermark" src={elIconOf(spot.element)} alt="" width={260} height={260} aria-hidden />
           <span key={`halo-${spot.slug}`} className="gi-stage-halo" aria-hidden />
-          <img key={spot.slug} className="gi-stage-portrait" src={artOf(spot.slug)} alt="" decoding="async" fetchPriority="high" aria-hidden />
+          <img key={spot.slug} className="gi-stage-portrait" src={cutoutOf(spot.slug)} alt="" decoding="async" fetchPriority="high" aria-hidden />
           <span key={`wish-${spot.slug}`} className="gi-wish-burst" aria-hidden>
             <i />
           </span>
@@ -589,8 +599,8 @@ function CharacterStage({ spot, onPick }: { spot: GiCharacter; onPick: (slug: st
             <ElementSigil element={nation.el} size={16} />
             {nation.id} · {nation.title}
           </p>
+          <span className="gi-stage-rule" aria-hidden />
           <h2 className="gi-stage-name">{spot.name}</h2>
-          <p className="gi-stage-ep">{spot.epithet}</p>
           <div className="gi-stage-tags">
             <Stars n={spot.rarity} />
             <span className="gi-stage-vision">
@@ -602,21 +612,29 @@ function CharacterStage({ spot, onPick }: { spot: GiCharacter; onPick: (slug: st
               {spot.weapon}
             </span>
           </div>
-          <dl className="gi-stage-facts">
-            <div>
-              <dt>Constelação</dt>
-              <dd>{spot.constellationName}</dd>
-            </div>
-            <div>
-              <dt>Função</dt>
-              <dd>{ROLES[spot.role].short}</dd>
-            </div>
-            <div>
-              <dt>Recarga</dt>
-              <dd>{spot.erTarget.split(/[(;]/)[0].trim()}</dd>
-            </div>
-          </dl>
-          <p className="gi-stage-verdict">{formatGiRich(spot.verdict)}</p>
+          <div className="gi-stage-intro">
+            <dl className="gi-stage-facts">
+              <div>
+                <dt>Constelação</dt>
+                <dd>{spot.constellationName}</dd>
+              </div>
+              <div>
+                <dt>Função</dt>
+                <dd>{ROLES[spot.role].short}</dd>
+              </div>
+              <div>
+                <dt>Recarga</dt>
+                <dd>{spot.erTarget.split(/[(;]/)[0].trim()}</dd>
+              </div>
+            </dl>
+            <p className="gi-stage-verdict">{formatGiRich(spot.verdict)}</p>
+          </div>
+          {/* o título do personagem na caixa de fala entre colchetes, como a frase do personagem no site oficial */}
+          <p className="gi-stage-ep">
+            {splitInTwo(spot.epithet).map((line, i) => (
+              <span key={i}>{line}</span>
+            ))}
+          </p>
           <div className="gi-stage-cta">
             <a className="gi-btn primary" href={href(GAME, 'personagens', spot.slug)}>
               Abrir ficha de {spot.name.split(' ')[0]}
@@ -646,6 +664,9 @@ function CharacterStage({ spot, onPick }: { spot: GiCharacter; onPick: (slug: st
               >
                 <span className="gi-car-diamond">
                   <img src={avatarOf(m.slug)} alt="" width={64} height={64} decoding="async" />
+                </span>
+                <span className="gi-car-name" aria-hidden>
+                  {m.name.split(' ')[0]}
                 </span>
               </button>
             </li>
@@ -1069,7 +1090,8 @@ function CharacterPage({ c }: { c: GiCharacter }) {
 
   return (
     <article className="gi-char" style={elStyle(c.element)}>
-      <header className="gi-profile gi-bleed" ref={profileRef}>
+      <header className="gi-profile gi-bleed" ref={profileRef} style={nationStyle(c.region)}>
+        <span className="gi-stage-land" aria-hidden />
         <CelestiaSky element={c.element} />
         <div className="gi-profile-in">
           <nav className="gi-crumbs" aria-label="Caminho">
@@ -1081,7 +1103,7 @@ function CharacterPage({ c }: { c: GiCharacter }) {
           <div className="gi-profile-art" aria-hidden>
             <span className="gi-profile-halo" />
             <img className="gi-profile-watermark" src={elIconOf(c.element)} alt="" width={240} height={240} />
-            <img className="gi-profile-portrait" src={artOf(c.slug)} alt="" decoding="async" fetchPriority="high" />
+            <img className="gi-profile-portrait" src={cutoutOf(c.slug)} alt="" decoding="async" fetchPriority="high" />
           </div>
 
           <div className="gi-profile-tablet">
@@ -1089,6 +1111,7 @@ function CharacterPage({ c }: { c: GiCharacter }) {
               {nation && <ElementSigil element={nation.el} size={15} />}
               {c.region} · Constelação {c.constellationName}
             </p>
+            <span className="gi-stage-rule" aria-hidden />
             <h1>{c.name}</h1>
             <p className="gi-profile-ep">{c.epithet}</p>
             <div className="gi-profile-tags">

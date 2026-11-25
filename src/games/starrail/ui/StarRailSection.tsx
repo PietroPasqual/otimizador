@@ -22,6 +22,7 @@ import { analyzeStarRailTeam, calcSpeedMetrics } from '../teamAnalyzer'
 import '../../../hub/motion.css'
 import './starrail.css'
 import './starrail-motion.css'
+import './starrail-skin.css'
 
 /*
  * Honkai: Star Rail — "Expresso Astral · Terminal de Embarque".
@@ -185,6 +186,7 @@ export default function StarRailSection({ path }: { path: string[] }) {
         <div className="hsr-top-in">
           <a className="hsr-brand" href={href(GAME)} aria-label="Honkai: Star Rail: Expresso Astral">
             <img className="hsr-brand-pass" src={uiAssetOf('pass')} alt="" width={34} height={34} decoding="async" />
+            <img className="hsr-brand-logo" src={uiAssetOf('logo')} alt="" width={104} height={46} decoding="async" />
             <span className="hsr-brand-text">
               <b>Honkai: Star Rail</b>
               <small>Expresso Astral · Banco de Dados</small>
@@ -231,6 +233,7 @@ export default function StarRailSection({ path }: { path: string[] }) {
       <footer className="hsr-foot">
         <div className="hsr-foot-in">
           <img className="hsr-foot-pass" src={uiAssetOf('pass')} alt="" width={34} height={34} loading="lazy" decoding="async" />
+          <img className="hsr-foot-logo" src={uiAssetOf('logo')} alt="" width={156} height={69} loading="lazy" decoding="async" />
           <p>
             Banco de Dados de Honkai: Star Rail em português, conferido em {SOURCE.checked} com referências de{' '}
             <a href={SOURCE.url} target="_blank" rel="noreferrer">
@@ -381,6 +384,11 @@ function Overview() {
         <CosmicHudBg />
         <img className="hsr-stage-crest" src={uiAssetOf('express-crest')} alt="" width={420} height={210} aria-hidden />
 
+        {/* o rótulo com o colchete, como o "· Characters" em cima do painel do site */}
+        <p className="hsr-stage-label" aria-hidden>
+          Passageiros em destaque
+        </p>
+
         <div className="hsr-stage-in">
           <div className="hsr-ticket">
             <div className="hsr-ticket-head">
@@ -406,6 +414,9 @@ function Overview() {
                 {spot.faction}
               </p>
               <div className="hsr-ticket-char">
+                <span className="hsr-ticket-pathbox" aria-hidden>
+                  <img src={pathIconOf(spot.path)} alt="" width={44} height={44} decoding="async" />
+                </span>
                 <h2>{spot.name}</h2>
                 <Stars n={spot.rarity} />
               </div>
@@ -432,6 +443,9 @@ function Overview() {
                 </div>
               </dl>
 
+              <p className="hsr-story-title" aria-hidden>
+                Perfil
+              </p>
               <p className="hsr-ticket-verdict">{formatHsrRich(spot.verdict)}</p>
 
               <div className="hsr-actions hsr-ticket-cta">
@@ -965,6 +979,9 @@ function CharacterPage({ c }: { c: HsrCharacter }) {
               <PathPill path={c.path} />
               <span className={`hsr-sp-chip ${spToneClass(c.spRole)}`}>{c.spRole}</span>
             </div>
+            <p className="hsr-story-title" aria-hidden>
+              Perfil
+            </p>
             <p className="hsr-verdict">{formatHsrRich(c.verdict)}</p>
 
             <dl className="hsr-stat-grid">

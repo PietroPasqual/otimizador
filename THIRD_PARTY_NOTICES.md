@@ -52,6 +52,13 @@ Os ornamentos em `public/zzz/site/` (a animação "NOW LOADING · BANGBOO N.E.T.
 "Z" do logo) vêm do site oficial do jogo (https://zenless.hoyoverse.com), baixados e convertidos para WebP por
 `scripts/fetch-zzz-site-images.py`. São arte da HoYoverse.
 
+## Fundos de Genshin Impact e Honkai: Star Rail (sites oficiais)
+
+As paisagens das nações em `public/genshin/ui/nations/` (da página de Personagens de https://genshin.hoyoverse.com) e
+o céu estrelado e a nebulosa em `public/starrail/ui/starfield.webp` e `public/starrail/ui/nebula.webp` (de
+https://hsr.hoyoverse.com) vêm dos sites oficiais dos jogos, baixados e convertidos para WebP por
+`scripts/fetch-hoyo-site-backgrounds.py`. São arte da HoYoverse / COGNOSPHERE.
+
 ## Arte dos banners da página inicial
 
 `public/home/banner-*.webp` são recortes (da cabeça à cintura) feitos por `scripts/build-home-banners.py` a partir das
