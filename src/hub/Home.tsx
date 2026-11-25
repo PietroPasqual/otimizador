@@ -121,6 +121,14 @@ export function Home({ missing }: { missing?: string }) {
           <HelperMark />
           <span>Helper</span>
         </a>
+        <nav className="home-quick-nav" aria-label="Acesso rápido aos jogos">
+          {GAMES.map((g) => (
+            <a key={g.id} href={g.href} className="home-quick-pill" style={{ '--gc': g.accent } as CSSProperties}>
+              <img src={g.icon} alt="" width={16} height={16} decoding="async" />
+              <span>{g.short}</span>
+            </a>
+          ))}
+        </nav>
         <button type="button" className="home-search-btn" onClick={openGlobalSearch} aria-label="Buscar personagens, guias e ferramentas (Ctrl+K)">
           <span aria-hidden>⌕</span>
           <span>Buscar</span>
