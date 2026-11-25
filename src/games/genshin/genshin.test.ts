@@ -61,6 +61,9 @@ describe('dados de Genshin Impact', () => {
       expect(c.skills).toHaveLength(5)
       expect(c.constellations).toHaveLength(6)
       expect(existsSync(resolve(PUBLIC, `genshin/art/${c.slug}.webp`))).toBe(true)
+      // palco e ficha: o recorte do site oficial e a paisagem da nação (scripts/fetch-hoyo-site-backgrounds.py)
+      expect(existsSync(resolve(PUBLIC, `genshin/cutouts/${c.slug}.webp`)), `recorte ${c.slug}`).toBe(true)
+      expect(existsSync(resolve(PUBLIC, `genshin/ui/nations/${c.region.toLowerCase()}.webp`)), `paisagem ${c.region}`).toBe(true)
       expect(existsSync(resolve(PUBLIC, `genshin/cards/${c.slug}.webp`))).toBe(true)
       expect(existsSync(resolve(PUBLIC, `genshin/avatars/${c.slug}.webp`))).toBe(true)
       for (const p of c.partners) {

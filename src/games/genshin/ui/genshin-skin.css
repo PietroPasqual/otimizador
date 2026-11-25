@@ -364,8 +364,10 @@ body[data-game='genshin'] {
   box-shadow: none;
 }
 
-/* coluna do texto */
+/* coluna do texto, sempre por cima do personagem (nomes longos e espadas passam por trás) */
 .gi .gi-stage .gi-stage-info {
+  position: relative;
+  z-index: 3;
   grid-area: info;
   margin-top: 30px;
   padding: 0 0 0 4px;
@@ -402,7 +404,7 @@ body[data-game='genshin'] {
 }
 
 .gi .gi-stage-name {
-  font: 700 clamp(46px, 5.2vw, 78px) / 0.98 var(--gi-serif);
+  font: 700 clamp(42px, 4.6vw, 72px) / 0.98 var(--gi-serif);
   letter-spacing: 0.02em;
   text-transform: uppercase;
   color: #fff;

@@ -50,7 +50,7 @@ describe('dados de Honkai: Star Rail', () => {
 
   it('tem 5 habilidades, 6 Eidolons, parceiros válidos e todos os .webp oficiais em disco', () => {
     expect(existsSync(resolve(PUBLIC, 'home/banner-star-rail.webp'))).toBe(true)
-    for (const ui of ['logo', 'express-crest', 'pass', 'jade', 'pompom', 'warp']) {
+    for (const ui of ['logo', 'express-crest', 'pass', 'jade', 'pompom', 'warp', 'starfield', 'nebula']) {
       expect(existsSync(resolve(PUBLIC, `starrail/ui/${ui}.webp`)), `ui ${ui}`).toBe(true)
     }
     for (const el of Object.values(ELEMENTS)) {
