@@ -1,0 +1,1519 @@
+/* ==========================================================================
+   Genshin Impact, segunda camada: o visual de genshin.hoyoverse.com.
+   Vem depois de genshin.css e genshin-motion.css e só sobrepõe. Medido no site oficial (novembro de 2026):
+   - barra do topo rgba(17,17,17,.75), menu em maiúsculas cinza #ccc, item ativo branco com brilho e traço ciano
+     #69e0ff, e o bloco amarelo #ffcf0d na ponta direita ("Download" lá, "Buscar" aqui);
+   - página de Personagens: a paisagem da nação ao fundo com uma faixa escura diagonal, lista de nações com losangos,
+     nome grande com o filete dourado #e3bc8c em cima, faixa dourada #cca574 (a do dublador), caixa escura
+     rgba(1,1,1,.5) com losango, a fala entre colchetes e os cartões de retrato com o nome (o ativo fica claro);
+   - páginas de Notícias: fundo cinza-claro #f0f0f0, cartões brancos, abas retangulares (#393b40 com texto #f4d8a8
+     na ativa, #cecfd0 nas outras) e o rodapé preto.
+   ========================================================================== */
+
+.gi {
+  --gi-bg: #f0f0f0;
+  --gi-paper: #ffffff;
+  --gi-paper-2: #f6f6f6;
+  --gi-ink: #333333;
+  --gi-ink-2: #5a5e63;
+  --gi-ink-3: #8b8f94;
+  --gi-line: #e3e3e3;
+  --gi-line-2: #d2d2d2;
+  --gi-navy: #393b40;
+  --gi-gold: #cca574;
+  --gi-gold-bright: #e3bc8c;
+  --gi-gold-deep: #9a7444;
+  --gi-yellow: #ffcf0d;
+  --gi-yellow-ink: #493b2a;
+  --gi-cyan: #69e0ff;
+  --gi-tab-on: #f4d8a8;
+  --gi-ui: 'Helvetica Neue', Helvetica, Arial, 'Archivo', sans-serif;
+  --mo-accent: var(--gi-yellow);
+  --mo-wipe: linear-gradient(90deg, transparent, var(--gi-cyan) 30%, #fff 50%, var(--gi-cyan) 70%, transparent);
+}
+
+body[data-game='genshin'] {
+  background: #f0f0f0;
+}
+
+:where(.gi) a {
+  color: var(--gi-gold-deep);
+}
+
+/* losango do site (o marcador das nações e das caixas) */
+.gi {
+  --gi-diamond: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 20'%3E%3Cpath d='M10 1 19 10 10 19 1 10Z' fill='none' stroke='%23fff' stroke-width='1.6'/%3E%3Cpath d='M10 6 14 10 10 14 6 10Z' fill='%23fff'/%3E%3C/svg%3E");
+  --gi-diamond-ink: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 20'%3E%3Cpath d='M10 1 19 10 10 19 1 10Z' fill='none' stroke='%2324333c' stroke-width='1.6'/%3E%3Cpath d='M10 6 14 10 10 14 6 10Z' fill='%2324333c'/%3E%3C/svg%3E");
+}
+
+/* ------------------------------------------------------------------ barra do topo */
+
+.gi .gi-top {
+  background: rgb(17 17 17 / 0.75);
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
+  border-bottom: 0;
+  box-shadow: none;
+}
+
+.gi .gi-top-in {
+  max-width: none;
+  height: 66px;
+  padding: 0 0 0 clamp(16px, 4.6vw, 70px);
+  gap: 28px;
+}
+
+/* o logotipo: GENSHIN grande e IMPACT espaçado embaixo, branco, com o brasão de Celestia na frente */
+.gi .gi-brand {
+  gap: 12px;
+}
+
+.gi .gi-brand-emblem {
+  width: 30px;
+  height: 22px;
+  filter: brightness(0) invert(1) drop-shadow(0 0 6px rgb(255 255 255 / 0.35));
+  opacity: 0.85;
+}
+
+.gi .gi-brand-text {
+  align-items: center;
+  line-height: 1;
+}
+
+.gi .gi-brand-text b {
+  font: 700 25px/0.95 var(--gi-serif);
+  letter-spacing: 0.02em;
+  text-transform: uppercase;
+  color: #fff;
+  text-shadow: 0 1px 6px rgb(0 0 0 / 0.35);
+}
+
+.gi .gi-brand-text small {
+  margin-top: 1px;
+  margin-right: -0.62em;
+  font: 700 10px/1 var(--gi-serif);
+  letter-spacing: 0.62em;
+  color: #fff;
+  opacity: 1;
+}
+
+.gi .gi-nav {
+  align-self: stretch;
+  gap: 0;
+  margin-right: auto;
+}
+
+.gi .gi-nav a {
+  display: flex;
+  align-items: center;
+  height: 100%;
+  padding: 0 15px;
+  border-radius: 0;
+  background: none;
+  box-shadow: none;
+  font: 400 14px/1 var(--gi-ui);
+  letter-spacing: 0.02em;
+  text-transform: uppercase;
+  color: #ccc;
+}
+
+.gi .gi-nav a:hover {
+  color: #fff;
+  background: none;
+  text-shadow: 0 0 10px rgb(105 224 255 / 0.9);
+}
+
+.gi .gi-nav a[aria-current='page'] {
+  font-weight: 400;
+  color: #fff;
+  background: none;
+  box-shadow: none;
+  text-shadow: 0 0 10px var(--gi-cyan), 0 0 20px var(--gi-cyan);
+}
+
+/* o traço ciano no alto do item ativo */
+.gi .gi-nav a[aria-current='page']::before {
+  left: 0;
+  right: 0;
+  top: 0;
+  height: 4px;
+  border-radius: 0;
+  background: var(--gi-cyan);
+  box-shadow: 0 0 10px var(--gi-cyan);
+  animation: gi-skin-bar 0.4s var(--mo-ease) backwards;
+}
+
+@keyframes gi-skin-bar {
+  from {
+    transform: scaleX(0);
+  }
+}
+
+.gi .gi-top-actions {
+  align-self: stretch;
+  gap: 0;
+}
+
+/* "Jogos" como o "Log In" do site: texto cinza, sem caixa */
+.gi .gi-top-actions .gi-switch {
+  order: 1;
+  padding: 0 24px;
+  border: 0;
+  border-radius: 0;
+  background: none;
+  font: 400 14px/1 var(--gi-ui);
+  color: #ccc;
+}
+
+.gi .gi-top-actions .gi-switch:hover {
+  color: #fff;
+  background: none;
+}
+
+/* "Buscar" no bloco amarelo do "Download", colado na borda direita */
+.gi .gi-top-actions .gi-search-btn {
+  order: 2;
+  justify-content: center;
+  gap: 10px;
+  width: 200px;
+  height: 100%;
+  padding: 0;
+  border: 0;
+  border-radius: 0;
+  background: var(--gi-yellow);
+  font: 400 20px/1 var(--gi-ui);
+  letter-spacing: 0.12em;
+  color: var(--gi-yellow-ink);
+  transition: background-color 0.25s ease, letter-spacing 0.35s var(--mo-ease);
+}
+
+.gi .gi-top-actions .gi-search-btn:hover {
+  background: #ffd83a;
+  letter-spacing: 0.16em;
+}
+
+.gi .gi-top-actions .gi-search-btn kbd {
+  display: none;
+}
+
+/* ------------------------------------------------------------------ palco: a página oficial de Personagens */
+
+.gi .gi-stage {
+  isolation: isolate;
+  display: flex;
+  flex-direction: column;
+  min-height: min(880px, calc(100svh - 66px));
+  padding: 0;
+  color: #fff;
+  background: #2a2228;
+  border-bottom: 0;
+  box-shadow: none;
+}
+
+.gi .gi-stage::after {
+  height: 190px;
+  background: linear-gradient(180deg, transparent, rgb(0 0 0 / 0.5));
+}
+
+/* a paisagem da nação, com a faixa escura diagonal por cima (como o bg.png do site; o "CHARACTER INTRODUCTION ·
+   <nação>" claro à direita já vem na própria imagem do site) */
+.gi-stage-land {
+  position: absolute;
+  z-index: 0;
+  inset: 0;
+  background: var(--gi-nation-bg) center / cover no-repeat #2a2228;
+  animation: gi-skin-land 1.1s var(--mo-ease) backwards;
+  pointer-events: none;
+}
+
+.gi-stage-land::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background:
+    linear-gradient(115deg, rgb(28 22 30 / 0.58) 0 30%, rgb(28 22 30 / 0.4) 30.1% 47%, transparent 47.1%),
+    linear-gradient(180deg, rgb(0 0 0 / 0.22), transparent 24%);
+}
+
+@keyframes gi-skin-land {
+  from {
+    opacity: 0;
+    transform: scale(1.06);
+  }
+}
+
+/* o céu de Celestia sai: no site é a paisagem; ficam só as pétalas brancas que caem devagar */
+.gi .gi-stage .gi-sky-rays,
+.gi .gi-stage .gi-astrolabe,
+.gi .gi-stage .gi-sky-star,
+.gi .gi-stage .gi-wish-comet,
+.gi .gi-stage .gi-cloud,
+.gi .gi-profile .gi-sky-rays,
+.gi .gi-profile .gi-astrolabe,
+.gi .gi-profile .gi-sky-star,
+.gi .gi-profile .gi-wish-comet,
+.gi .gi-profile .gi-cloud {
+  display: none;
+}
+
+.gi .gi-stage .gi-sky,
+.gi .gi-profile .gi-sky {
+  z-index: 1;
+}
+
+.gi .gi-stage .gi-motes i,
+.gi .gi-profile .gi-motes i {
+  width: calc(var(--s, 5px) * 1.6);
+  height: var(--s, 5px);
+  border-radius: 50% 0;
+  background: rgb(255 255 255 / 0.92);
+  box-shadow: 0 0 6px rgb(255 255 255 / 0.55);
+}
+
+/* o título fica para os leitores de tela: no site, o nome do jogo está só no logotipo */
+.gi .gi-stage-crown {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border: 0;
+}
+
+.gi .gi-stage-grid {
+  flex: 1;
+  width: 100%;
+  max-width: 1440px;
+  grid-template-columns: 310px minmax(0, 560px) minmax(0, 1fr);
+  grid-template-areas: 'nations info art';
+  align-items: start;
+  gap: 0;
+  padding: 58px 0 0;
+}
+
+/* lista de nações: texto branco com losango; a ativa ganha a faixa escura e o losango emoldurado */
+.gi .gi-nations {
+  grid-area: nations;
+  margin-top: 64px;
+  padding: 0;
+  border: 0;
+}
+
+.gi .gi-nations-title {
+  display: none;
+}
+
+.gi .gi-nations ul {
+  gap: 0;
+}
+
+.gi .gi-nations button {
+  height: 54px;
+  padding: 0 16px 0 56px;
+  gap: 0;
+  border: 0;
+  border-radius: 0;
+  background: none;
+  box-shadow: none;
+  font: 400 18px/1 var(--gi-ui);
+  color: #fff;
+  text-shadow: 0 2px 6px rgb(0 0 0 / 0.35);
+  transition: background-color 0.3s ease, padding 0.35s var(--mo-ease);
+}
+
+.gi .gi-nations .gi-sigil {
+  display: none;
+}
+
+.gi .gi-nations button::before {
+  content: '';
+  position: absolute;
+  left: 34px;
+  top: 50%;
+  width: 7px;
+  height: 7px;
+  margin-top: -3.5px;
+  transform: rotate(45deg);
+  background: #fff;
+  box-shadow: 0 0 6px rgb(255 255 255 / 0.6);
+}
+
+.gi .gi-nations button:hover {
+  transform: none;
+  color: #fff;
+  background: linear-gradient(90deg, rgb(0 0 0 / 0.28), transparent 80%);
+}
+
+.gi .gi-nations button[aria-pressed='true'] {
+  padding-left: 70px;
+  font-weight: 400;
+  background: linear-gradient(90deg, rgb(0 0 0 / 0.55), rgb(0 0 0 / 0.4) 64%, transparent);
+  box-shadow: none;
+}
+
+.gi .gi-nations button[aria-pressed='true']::before {
+  left: 30px;
+  width: 22px;
+  height: 22px;
+  margin-top: -11px;
+  transform: none;
+  background: var(--gi-diamond) center / contain no-repeat;
+  box-shadow: none;
+}
+
+/* coluna do texto */
+.gi .gi-stage .gi-stage-info {
+  grid-area: info;
+  margin-top: 30px;
+  padding: 0 0 0 4px;
+  border: 0;
+  border-radius: 0;
+  background: none;
+  backdrop-filter: none;
+  -webkit-backdrop-filter: none;
+  box-shadow: none;
+}
+
+.gi .gi-stage-nation {
+  margin: 0;
+  font: 700 12px/1.2 var(--gi-ui);
+  letter-spacing: 0.2em;
+  color: rgb(255 255 255 / 0.78);
+  text-shadow: 0 1px 4px rgb(0 0 0 / 0.4);
+}
+
+.gi .gi-stage-nation .gi-sigil {
+  width: 18px !important;
+  height: 18px !important;
+}
+
+/* o filete dourado em cima do nome */
+.gi-stage-rule {
+  display: block;
+  width: 180px;
+  height: 4px;
+  margin: 16px 0 26px;
+  background: var(--gi-gold-bright);
+  transform-origin: left;
+  animation: gi-skin-bar 0.6s var(--mo-ease) 0.1s backwards;
+}
+
+.gi .gi-stage-name {
+  font: 700 clamp(46px, 5.2vw, 78px) / 0.98 var(--gi-serif);
+  letter-spacing: 0.02em;
+  text-transform: uppercase;
+  color: #fff;
+  text-shadow: 0 4px 20px rgb(0 0 0 / 0.4);
+}
+
+/* a faixa dourada do dublador: aqui, raridade, Visão e arma */
+.gi .gi-stage-tags {
+  position: relative;
+  width: fit-content;
+  max-width: 100%;
+  min-height: 54px;
+  margin: 26px 0 18px;
+  padding: 6px 82px 6px 56px;
+  gap: 4px 16px;
+  background:
+    repeating-linear-gradient(115deg, rgb(255 255 255 / 0.05) 0 2px, transparent 2px 6px),
+    linear-gradient(90deg, #d2ae80, var(--gi-gold) 60%, #c39c69);
+  color: #24333c;
+  box-shadow: 2px 3px 6px rgb(12 12 12 / 0.2);
+}
+
+.gi .gi-stage-tags::before {
+  content: '';
+  position: absolute;
+  left: 20px;
+  top: 50%;
+  width: 20px;
+  height: 20px;
+  margin-top: -10px;
+  background: var(--gi-diamond-ink) center / contain no-repeat;
+}
+
+/* o "botão do microfone": o quadrado dourado mais escuro que sai da faixa */
+.gi .gi-stage-tags::after {
+  content: '';
+  position: absolute;
+  top: -5px;
+  right: -5px;
+  width: 64px;
+  height: 64px;
+  background:
+    var(--gi-diamond) center / 26px no-repeat,
+    linear-gradient(135deg, #b89466, #8f7049);
+  box-shadow: 2px 3px 8px rgb(12 12 12 / 0.3);
+}
+
+.gi .gi-stage-tags .gi-stars {
+  font-size: 17px;
+  color: #24333c;
+  text-shadow: none;
+}
+
+.gi .gi-stage-vision {
+  padding: 0;
+  border: 0;
+  border-radius: 0;
+  background: none;
+  font: 400 18px/1.2 var(--gi-ui);
+  color: #24333c;
+}
+
+.gi .gi-stage-tags .gi-sigil {
+  filter: drop-shadow(0 0 1px rgb(0 0 0 / 0.4));
+}
+
+.gi .gi-stage-tags .gi-wtype-ico {
+  filter: brightness(0.25);
+}
+
+/* caixa escura com o losango, como a apresentação do personagem */
+.gi-stage-intro {
+  position: relative;
+  padding: 12px 18px 14px 48px;
+  background: rgb(1 1 1 / 0.5);
+}
+
+.gi-stage-intro::before {
+  content: '';
+  position: absolute;
+  left: 16px;
+  top: 16px;
+  width: 20px;
+  height: 20px;
+  background: var(--gi-diamond) center / contain no-repeat;
+}
+
+.gi .gi-stage-facts {
+  margin: 0 0 10px;
+  padding: 0 0 10px;
+  border-top: 0;
+  border-bottom: 1px solid rgb(255 255 255 / 0.16);
+}
+
+.gi .gi-stage-facts dt {
+  font: 700 11px/1.2 var(--gi-ui);
+  letter-spacing: 0.12em;
+  color: rgb(255 255 255 / 0.62);
+}
+
+.gi .gi-stage-facts dd {
+  font: 600 14px/1.3 var(--gi-ui);
+  color: #fff;
+}
+
+.gi .gi-stage-verdict {
+  margin: 0;
+  font: 400 16px/26px var(--gi-ui);
+  color: #fff;
+}
+
+/* a fala entre colchetes 「 」 */
+.gi .gi-stage-ep {
+  position: relative;
+  width: fit-content;
+  margin: 26px 0 0 30%;
+  padding: 0 14px;
+  font: italic 600 23px/1.6 var(--gi-serif);
+  color: #fff;
+}
+
+.gi .gi-stage-ep span {
+  padding: 2px 12px;
+  background: rgb(10 10 12 / 0.55);
+  -webkit-box-decoration-break: clone;
+  box-decoration-break: clone;
+}
+
+.gi .gi-stage-ep::before,
+.gi .gi-stage-ep::after {
+  content: '';
+  position: absolute;
+  width: 12px;
+  height: 12px;
+  border: 0 solid #fff;
+}
+
+.gi .gi-stage-ep::before {
+  left: 0;
+  top: -6px;
+  border-width: 2px 0 0 2px;
+}
+
+.gi .gi-stage-ep::after {
+  right: 0;
+  bottom: -4px;
+  border-width: 0 2px 2px 0;
+}
+
+.gi .gi-stage-cta {
+  margin-top: 28px;
+  gap: 12px;
+}
+
+/* botões do palco: o dourado da faixa e o escuro da caixa */
+.gi .gi-stage .gi-btn,
+.gi .gi-profile .gi-btn {
+  border-radius: 0;
+  padding: 13px 24px;
+  font: 600 15px/1 var(--gi-ui);
+}
+
+.gi .gi-stage .gi-btn.primary {
+  background: var(--gi-gold);
+  color: #24333c;
+  border-color: transparent;
+  box-shadow: 2px 3px 6px rgb(12 12 12 / 0.25);
+}
+
+.gi .gi-stage .gi-btn.primary::before {
+  content: '';
+  width: 14px;
+  height: 14px;
+  background: var(--gi-diamond-ink) center / contain no-repeat;
+}
+
+.gi .gi-stage .gi-btn.primary:hover {
+  background: #d8b585;
+  box-shadow: 0 0 0 2px #fff, 2px 3px 10px rgb(12 12 12 / 0.3);
+}
+
+.gi .gi-stage .gi-btn.ghost {
+  background: rgb(1 1 1 / 0.5);
+  border: 1px solid rgb(255 255 255 / 0.32);
+  color: #fff;
+}
+
+.gi .gi-stage .gi-btn.ghost:hover {
+  border-color: #fff;
+  background: rgb(1 1 1 / 0.62);
+}
+
+/* o personagem grande à direita, sem moldura, cortado embaixo como no site */
+.gi .gi-stage-art {
+  grid-area: art;
+  position: static;
+  min-height: 0;
+}
+
+.gi .gi-stage-halo,
+.gi .gi-stage-watermark,
+.gi .gi-wish-burst {
+  display: none;
+}
+
+.gi .gi-stage-portrait {
+  position: absolute;
+  z-index: 2;
+  right: max(0px, calc((100% - 1440px) / 2));
+  bottom: 150px;
+  width: min(60vw, 900px);
+  max-width: none;
+  height: calc(100% - 150px);
+  max-height: 860px;
+  object-fit: contain;
+  object-position: 70% 100%;
+  -webkit-mask-image: linear-gradient(180deg, #000 82%, transparent);
+  mask-image: linear-gradient(180deg, #000 82%, transparent);
+  filter: drop-shadow(0 12px 30px rgb(0 0 0 / 0.35));
+}
+
+/* os retratos embaixo: cartão escuro com o nome; o ativo fica claro */
+.gi .gi-stage-car {
+  z-index: 3;
+  width: 100%;
+  max-width: 1080px;
+  margin: 0 auto;
+  padding: 8px 16px 22px;
+  gap: 18px;
+}
+
+.gi .gi-car-arrow {
+  width: 44px;
+  height: 64px;
+  border: 0;
+  border-radius: 0;
+  background: none;
+  color: #fff;
+  font: 300 64px/1 var(--gi-ui);
+  text-shadow: 0 2px 10px rgb(0 0 0 / 0.5);
+}
+
+.gi .gi-car-arrow:hover {
+  background: none;
+  transform: scale(1.12);
+  color: #fff;
+}
+
+.gi .gi-car-list {
+  gap: 22px;
+  padding: 8px 4px;
+}
+
+.gi .gi-car-item {
+  width: 104px;
+  height: auto;
+  display: flex;
+  flex-direction: column;
+  padding: 0;
+  background: rgb(24 23 25 / 0.88);
+  box-shadow: 0 4px 14px rgb(0 0 0 / 0.35);
+  transition: transform 0.35s var(--mo-ease), background-color 0.3s ease;
+}
+
+.gi .gi-car-diamond,
+.gi .gi-car-item:hover .gi-car-diamond,
+.gi .gi-car-item[aria-pressed='true'] .gi-car-diamond {
+  width: 100%;
+  height: 104px;
+  transform: none;
+  border: 0;
+  border-radius: 0;
+  box-shadow: none;
+  background: radial-gradient(circle at 50% 30%, color-mix(in srgb, var(--el) 34%, #3a3640), #1c1a1f 78%);
+}
+
+.gi .gi-car-diamond img {
+  width: 100%;
+  height: 100%;
+  margin: 0;
+  transform: none;
+  object-fit: cover;
+}
+
+.gi-car-name {
+  display: block;
+  padding: 9px 4px 10px;
+  font: 400 14px/1 var(--gi-ui);
+  color: #fff;
+  text-align: center;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.gi .gi-car-item:hover {
+  transform: translateY(-4px);
+}
+
+.gi .gi-car-item[aria-pressed='true'] {
+  padding: 4px 4px 0;
+  background: #efefef;
+  transform: translateY(-6px);
+}
+
+.gi .gi-car-item[aria-pressed='true'] .gi-car-diamond {
+  height: 96px;
+}
+
+.gi .gi-car-item[aria-pressed='true'] .gi-car-name {
+  color: #181719;
+}
+
+.gi .gi-car-item[aria-pressed='true']::after {
+  display: none;
+}
+
+.gi .gi-car-count {
+  font: 400 14px/1 var(--gi-ui);
+  color: #fff;
+  text-shadow: 0 1px 4px rgb(0 0 0 / 0.5);
+}
+
+.gi .gi-car-count span {
+  color: rgb(255 255 255 / 0.6);
+}
+
+.gi .gi-stage-stats {
+  z-index: 3;
+  width: 100%;
+  max-width: none;
+  margin: 0;
+  padding: 12px 20px 14px;
+  border-top: 0;
+  background: rgb(17 17 17 / 0.75);
+  gap: 0;
+}
+
+.gi .gi-stage-stats > div + div {
+  border-left: 1px solid rgb(255 255 255 / 0.12);
+}
+
+.gi .gi-stage-stats dt {
+  font: 400 12px/1.2 var(--gi-ui);
+  letter-spacing: 0.08em;
+  color: #ccc;
+}
+
+.gi .gi-stage-stats dd {
+  font: 700 20px/1.2 var(--gi-serif);
+  color: var(--gi-yellow);
+}
+
+/* ------------------------------------------------------------------ ficha: o mesmo palco, com a paisagem da nação */
+
+.gi .gi-profile {
+  isolation: isolate;
+  padding: 26px 24px 40px;
+  background: #2a2228;
+  border-bottom: 0;
+}
+
+.gi .gi-profile .gi-stage-land {
+  animation-duration: 1.3s;
+}
+
+.gi .gi-profile-in {
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  grid-template-areas:
+    'crumbs crumbs'
+    'tablet art';
+  align-items: end;
+}
+
+.gi .gi-profile .gi-crumbs {
+  grid-area: crumbs;
+  color: rgb(255 255 255 / 0.7);
+}
+
+.gi .gi-profile .gi-crumbs a {
+  color: #fff;
+}
+
+.gi .gi-profile-art {
+  grid-area: art;
+  align-self: stretch;
+  min-height: 520px;
+}
+
+.gi .gi-profile-halo,
+.gi .gi-profile-watermark {
+  display: none;
+}
+
+.gi .gi-profile-portrait {
+  position: absolute;
+  inset: -30px -6% -40px -8%;
+  width: 114%;
+  height: calc(100% + 70px);
+  max-width: none;
+  max-height: none;
+  object-position: 50% 100%;
+  -webkit-mask-image: linear-gradient(180deg, #000 80%, transparent);
+  mask-image: linear-gradient(180deg, #000 80%, transparent);
+  filter: drop-shadow(0 12px 30px rgb(0 0 0 / 0.35));
+}
+
+.gi .gi-profile-tablet {
+  grid-area: tablet;
+  padding: 0;
+  border: 0;
+  border-radius: 0;
+  background: none;
+  backdrop-filter: none;
+  -webkit-backdrop-filter: none;
+}
+
+.gi .gi-profile-kicker {
+  font: 700 12px/1.2 var(--gi-ui);
+  letter-spacing: 0.2em;
+  color: rgb(255 255 255 / 0.78);
+}
+
+.gi .gi-profile h1 {
+  font: 700 clamp(44px, 5vw, 72px) / 0.98 var(--gi-serif);
+  letter-spacing: 0.02em;
+  text-transform: uppercase;
+  color: #fff;
+  text-shadow: 0 4px 20px rgb(0 0 0 / 0.4);
+}
+
+.gi .gi-profile-ep {
+  margin: 12px 0 16px;
+  font: italic 600 20px/1.3 var(--gi-serif);
+  color: #fff;
+}
+
+.gi .gi-profile-tags {
+  width: fit-content;
+  max-width: 100%;
+  min-height: 50px;
+  margin-bottom: 16px;
+  padding: 8px 18px;
+  gap: 8px 12px;
+  background: linear-gradient(90deg, #d2ae80, var(--gi-gold) 60%, #c39c69);
+  box-shadow: 2px 3px 6px rgb(12 12 12 / 0.2);
+}
+
+.gi .gi-profile-tags .gi-stars {
+  color: #24333c;
+}
+
+.gi .gi-profile-tags .gi-el-tag,
+.gi .gi-profile-tags .gi-tag-pill {
+  border: 0;
+  background: rgb(255 255 255 / 0.32);
+  color: #24333c;
+}
+
+.gi .gi-profile-tags .gi-wtype-ico {
+  filter: brightness(0.25);
+}
+
+.gi .gi-attr-list,
+.gi .gi-verdict {
+  background: rgb(1 1 1 / 0.5);
+}
+
+.gi .gi-attr-list {
+  margin: 0;
+  padding: 6px 18px;
+  border: 0;
+}
+
+.gi .gi-attr-list > div {
+  border-bottom-color: rgb(255 255 255 / 0.12);
+}
+
+.gi .gi-attr-list dt {
+  color: rgb(255 255 255 / 0.7);
+}
+
+.gi .gi-verdict {
+  padding: 4px 18px 14px;
+  font: 400 15px/1.6 var(--gi-ui);
+  color: #fff;
+}
+
+/* ------------------------------------------------------------------ cabeçalho das páginas: a faixa de paisagem das Notícias */
+
+.gi[data-view='personagens'] {
+  --gi-page-bg: url('/genshin/ui/nations/mondstadt.webp');
+}
+
+.gi[data-view='equipamentos'] {
+  --gi-page-bg: url('/genshin/ui/nations/liyue.webp');
+}
+
+.gi[data-view='times'] {
+  --gi-page-bg: url('/genshin/ui/nations/inazuma.webp');
+}
+
+.gi[data-view='guias'] {
+  --gi-page-bg: url('/genshin/ui/nations/sumeru.webp');
+}
+
+.gi .gi-pagehead {
+  position: relative;
+  isolation: isolate;
+  margin-bottom: 30px;
+  padding-top: 54px;
+  padding-bottom: 46px;
+  border-bottom: 0;
+  color: #fff;
+  background:
+    linear-gradient(180deg, rgb(20 16 22 / 0.5), rgb(20 16 22 / 0.62)),
+    var(--gi-page-bg, url('/genshin/ui/nations/mondstadt.webp')) center 40% / cover no-repeat #2a2228;
+}
+
+/* na lista, a faixa vai de ponta a ponta da tela; dentro do guia, é um quadro */
+.gi .gi-main .hub-page > .gi-pagehead {
+  max-width: none;
+  padding-inline: max(20px, calc((100% - var(--gi-w)) / 2 + 20px));
+}
+
+.gi .gi-guide .gi-pagehead {
+  padding-inline: clamp(18px, 4vw, 44px);
+  border-radius: 2px;
+}
+
+.gi .gi-pagehead h1 {
+  font: 700 clamp(30px, 4.4vw, 50px) / 1.08 var(--gi-serif);
+  color: #fff;
+  text-shadow: 0 3px 16px rgb(0 0 0 / 0.45);
+}
+
+.gi .gi-pagehead .gi-kicker {
+  color: var(--gi-tab-on);
+  text-shadow: 0 1px 4px rgb(0 0 0 / 0.5);
+}
+
+.gi .gi-pagehead .gi-lead {
+  color: rgb(255 255 255 / 0.9);
+  text-shadow: 0 1px 4px rgb(0 0 0 / 0.45);
+}
+
+.gi .gi-pagehead .gi-crest.is-head img {
+  filter: brightness(0) invert(1);
+}
+
+.gi .gi-pagehead .gi-crest.is-head .gi-crest-gem {
+  background: #fff;
+}
+
+.gi .gi-pagehead .gi-crest.is-head .gi-crest-line {
+  background: linear-gradient(90deg, transparent, rgb(255 255 255 / 0.8));
+}
+
+.gi .gi-pagehead .gi-crest.is-head .gi-crest-line.is-r {
+  background: linear-gradient(90deg, rgb(255 255 255 / 0.8), transparent);
+}
+
+.gi .gi-pagehead .gi-highlights li {
+  background: rgb(1 1 1 / 0.45);
+  border-color: rgb(255 255 255 / 0.18);
+  color: #fff;
+}
+
+.gi .gi-pagehead .gi-highlights b {
+  color: var(--gi-yellow);
+}
+
+.gi .gi-pagehead .gi-highlights span,
+.gi .gi-pagehead .gi-highlights small {
+  color: rgb(255 255 255 / 0.82);
+}
+
+/* ------------------------------------------------------------------ corpo claro: as páginas de Notícias */
+
+.gi .gi-h2 {
+  color: var(--gi-navy);
+}
+
+.gi .gi-h2::after {
+  background: linear-gradient(90deg, var(--gi-line-2), transparent);
+}
+
+/* filtros e botões de opção como as abas do site: retângulos cinza, o ativo escuro com o texto dourado */
+.gi .gi-filters {
+  border: 0;
+  border-radius: 2px;
+  background: #fff;
+  box-shadow: 0 1px 3px rgb(0 0 0 / 0.08);
+}
+
+.gi .gi-pills button,
+.gi .gi-weapon-filter button,
+.gi .gi-vf-all,
+.gi .gi-clear {
+  border: 0;
+  border-radius: 2px;
+  background: #cecfd0;
+  color: #333;
+  font: 400 13.5px/1.2 var(--gi-ui);
+  transition: background-color 0.2s ease, color 0.2s ease;
+}
+
+.gi .gi-pills button:hover,
+.gi .gi-weapon-filter button:hover,
+.gi .gi-vf-all:hover,
+.gi .gi-clear:hover {
+  background: #bdbec0;
+}
+
+.gi .gi-pills button[aria-pressed='true'],
+.gi .gi-weapon-filter button[aria-pressed='true'],
+.gi .gi-vf-all[aria-pressed='true'] {
+  background: var(--gi-navy);
+  color: var(--gi-tab-on);
+}
+
+.gi .gi-weapon-filter button[aria-pressed='true'] .gi-wtype-ico {
+  filter: brightness(1.6) sepia(0.4);
+}
+
+.gi .gi-search-field,
+.gi .gi-input,
+.gi .gi-select {
+  border-radius: 2px;
+  border-color: #d6d6d6;
+}
+
+/* cartões brancos com a borda cinza das notícias; ao passar, a borda fica amarela */
+.gi .gi-wish-card,
+.gi .gi-guide-grid a,
+.gi .gi-eq-card,
+.gi .gi-tp-slot,
+.gi .gi-tp-panel {
+  border-radius: 2px;
+  border: 3px solid #e6e6e6;
+  background: #fff;
+  box-shadow: none;
+}
+
+.gi .gi-eq-card.r5,
+.gi .gi-eq-card.r4,
+.gi .gi-tp-slot {
+  border-top-width: 3px;
+}
+
+.gi .gi-eq-card.r5 {
+  border-top-color: var(--gi-r5);
+}
+
+.gi .gi-eq-card.r4 {
+  border-top-color: var(--gi-r4);
+}
+
+.gi .gi-wish-card:hover,
+.gi .gi-guide-grid a:hover {
+  border-color: var(--gi-yellow);
+  box-shadow: 0 10px 24px -14px rgb(0 0 0 / 0.35);
+}
+
+.gi .gi-wish-card {
+  padding: 0;
+}
+
+.gi .gi-wish-frame {
+  border-radius: 0;
+  border: 0;
+}
+
+.gi .gi-wish-plate b,
+.gi .gi-guide-grid b {
+  color: #333;
+}
+
+.gi .gi-guide-go,
+.gi .gi-guide-idx {
+  color: #f7be10;
+}
+
+.gi .gi-guide-grid a {
+  border-top-width: 3px;
+}
+
+.gi .gi-bookmarks a {
+  border: 0;
+  border-radius: 2px;
+  background: #cecfd0;
+  color: #333;
+  font-family: var(--gi-ui);
+  font-weight: 400;
+}
+
+.gi .gi-bookmarks a:hover {
+  background: var(--gi-navy);
+  color: var(--gi-tab-on);
+}
+
+.gi .gi-bookmarks a i {
+  color: inherit;
+}
+
+/* painéis grandes (Roda das Visões) e botões de equipe pronta no mesmo padrão claro */
+.gi .gi-vision {
+  border-radius: 2px;
+  border: 3px solid #e6e6e6;
+  background: #fff;
+  box-shadow: none;
+}
+
+.gi .gi-preset-btn {
+  border: 0;
+  border-radius: 2px;
+  background: #cecfd0;
+  color: #333;
+  font: 400 13px/1.2 var(--gi-ui);
+}
+
+.gi .gi-preset-btn:hover {
+  border: 0;
+  background: var(--gi-navy);
+  color: var(--gi-tab-on);
+}
+
+.gi .gi-select {
+  border-radius: 2px;
+  border: 1px solid #d6d6d6;
+  background-color: #fff;
+}
+
+.gi .gi-wish-card.r5,
+.gi .gi-wish-card.r4 {
+  border-color: #e6e6e6;
+}
+
+.gi .gi-wish-card.r5:hover,
+.gi .gi-wish-card.r4:hover {
+  border-color: var(--gi-yellow);
+}
+
+/* ------------------------------------------------------------------ rodapé preto do site */
+
+.gi .gi-foot {
+  border-top: 0;
+  background: #000;
+  color: #999;
+}
+
+.gi .gi-foot::before {
+  content: '';
+  display: block;
+  height: 52px;
+  background:
+    var(--gi-diamond) center / 18px no-repeat,
+    #1b1b1b;
+  opacity: 0.9;
+}
+
+.gi .gi-foot-in {
+  flex-direction: column;
+  justify-content: center;
+  text-align: center;
+  padding: 30px 20px 38px;
+}
+
+.gi .gi-foot-crest {
+  width: 190px;
+}
+
+.gi .gi-foot-crest img {
+  filter: brightness(0) invert(1);
+}
+
+.gi .gi-foot .gi-crest-line {
+  background: linear-gradient(90deg, transparent, #666);
+}
+
+.gi .gi-foot .gi-crest-line.is-r {
+  background: linear-gradient(90deg, #666, transparent);
+}
+
+.gi .gi-foot .gi-crest-gem {
+  background: #999;
+  box-shadow: none;
+}
+
+.gi .gi-foot a {
+  color: #ccc;
+}
+
+/* ------------------------------------------------------------------ tablet e celular */
+
+@media (max-width: 1020px) {
+  .gi .gi-stage {
+    min-height: 0;
+  }
+
+  .gi .gi-stage-grid {
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-areas:
+      'nations'
+      'art'
+      'info';
+    padding: 0;
+  }
+
+  .gi-stage-land::after {
+    background:
+      linear-gradient(180deg, rgb(28 22 30 / 0.3), transparent 18%, transparent 36%, rgb(28 22 30 / 0.72) 58%, rgb(28 22 30 / 0.88));
+  }
+
+  .gi .gi-nations {
+    margin: 0;
+    background: rgb(17 17 17 / 0.55);
+    border: 0;
+  }
+
+  .gi .gi-nations ul {
+    padding: 0 4px;
+  }
+
+  .gi .gi-nations button {
+    height: 46px;
+    padding: 0 16px 0 30px;
+    font-size: 15px;
+  }
+
+  .gi .gi-nations button::before {
+    left: 14px;
+  }
+
+  .gi .gi-nations button[aria-pressed='true'] {
+    padding-left: 40px;
+    background: rgb(0 0 0 / 0.5);
+    box-shadow: inset 0 -3px 0 var(--gi-cyan);
+  }
+
+  .gi .gi-nations button[aria-pressed='true']::before {
+    display: block;
+    left: 12px;
+    width: 20px;
+    height: 20px;
+    margin-top: -10px;
+  }
+
+  .gi .gi-stage-art {
+    position: relative;
+    height: 380px;
+  }
+
+  .gi .gi-stage-portrait {
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    max-height: none;
+    object-position: 60% 100%;
+  }
+
+  .gi .gi-stage .gi-stage-info {
+    position: relative;
+    z-index: 3;
+    margin: -96px 0 0;
+    padding: 0 20px;
+  }
+
+  .gi .gi-stage-ep {
+    margin-left: auto;
+    margin-right: 6%;
+  }
+
+  .gi .gi-stage-car {
+    margin-top: 22px;
+  }
+
+  .gi .gi-profile-in {
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-areas:
+      'crumbs'
+      'art'
+      'tablet';
+  }
+
+  .gi .gi-profile-art {
+    min-height: 340px;
+    margin-bottom: -90px;
+  }
+
+  .gi .gi-profile-tablet {
+    position: relative;
+    z-index: 3;
+  }
+}
+
+@media (max-width: 960px) {
+  /* topo no celular: o logotipo e o bloco amarelo do "Buscar"; as abas na linha de baixo */
+  .gi .gi-top-in {
+    height: 56px;
+    padding-left: 16px;
+  }
+
+  .gi .gi-top-actions {
+    display: flex;
+  }
+
+  .gi .gi-top-actions .gi-switch {
+    display: none;
+  }
+
+  .gi .gi-top-actions .gi-search-btn {
+    width: auto;
+    padding: 0 22px;
+    font-size: 15px;
+  }
+
+  .gi .gi-mnav .gi-search-btn {
+    display: none;
+  }
+
+  .gi .gi-mnav {
+    gap: 0;
+    padding: 0 18px 0 0;
+    border-top: 1px solid rgb(255 255 255 / 0.08);
+  }
+
+  .gi .gi-mnav a,
+  .gi .gi-mnav button {
+    position: relative;
+    padding: 13px 14px;
+    border-radius: 0;
+    background: none;
+    box-shadow: none;
+    font: 400 13px/1 var(--gi-ui);
+    text-transform: uppercase;
+    color: #ccc;
+  }
+
+  .gi .gi-mnav .gi-switch {
+    border: 0;
+    text-transform: none;
+  }
+
+  .gi .gi-mnav a[aria-current='page'] {
+    background: none;
+    box-shadow: none;
+    color: #fff;
+    text-shadow: 0 0 10px var(--gi-cyan), 0 0 20px var(--gi-cyan);
+  }
+
+  .gi .gi-mnav a[aria-current='page']::before {
+    content: '';
+    position: absolute;
+    left: 8px;
+    right: 8px;
+    top: 0;
+    height: 3px;
+    background: var(--gi-cyan);
+    box-shadow: 0 0 8px var(--gi-cyan);
+  }
+}
+
+@media (max-width: 640px) {
+  .gi .gi-brand-text b {
+    font-size: 22px;
+  }
+
+  .gi .gi-stage-art {
+    height: 330px;
+  }
+
+  .gi .gi-stage .gi-stage-info {
+    margin-top: -84px;
+    padding: 0 14px;
+  }
+
+  .gi-stage-rule {
+    width: 120px;
+    height: 3px;
+    margin: 10px 0 14px;
+  }
+
+  .gi .gi-stage-name {
+    font-size: clamp(38px, 12vw, 52px);
+  }
+
+  .gi .gi-stage-tags {
+    width: 100%;
+    min-height: 46px;
+    margin: 16px 0 12px;
+    padding: 6px 64px 6px 44px;
+    gap: 2px 12px;
+  }
+
+  .gi .gi-stage-tags::before {
+    left: 14px;
+    width: 18px;
+    height: 18px;
+    margin-top: -9px;
+  }
+
+  .gi .gi-stage-tags::after {
+    width: 52px;
+    height: 54px;
+    top: -4px;
+    right: -4px;
+    background-size: 22px, auto;
+  }
+
+  .gi .gi-stage-tags .gi-stars {
+    font-size: 14px;
+  }
+
+  .gi .gi-stage-vision {
+    font-size: 15px;
+  }
+
+  .gi-stage-intro {
+    padding: 10px 14px 12px 40px;
+  }
+
+  .gi-stage-intro::before {
+    left: 12px;
+    top: 13px;
+    width: 18px;
+    height: 18px;
+  }
+
+  .gi .gi-stage-verdict {
+    font-size: 14.5px;
+    line-height: 23px;
+  }
+
+  .gi .gi-stage-ep {
+    margin-top: 18px;
+    font-size: 19px;
+  }
+
+  .gi .gi-stage-cta {
+    margin-top: 20px;
+  }
+
+  .gi .gi-stage .gi-btn {
+    flex: 1;
+    justify-content: center;
+  }
+
+  .gi .gi-stage-car {
+    gap: 6px;
+    padding: 6px 4px 16px;
+  }
+
+  .gi .gi-car-arrow {
+    width: 26px;
+    font-size: 44px;
+  }
+
+  .gi .gi-car-list {
+    gap: 8px;
+  }
+
+  .gi .gi-car-item {
+    width: 66px;
+  }
+
+  .gi .gi-car-diamond,
+  .gi .gi-car-item:hover .gi-car-diamond,
+  .gi .gi-car-item[aria-pressed='true'] .gi-car-diamond {
+    height: 66px;
+  }
+
+  .gi .gi-car-item[aria-pressed='true'] {
+    padding: 3px 3px 0;
+  }
+
+  .gi .gi-car-item[aria-pressed='true'] .gi-car-diamond {
+    height: 60px;
+  }
+
+  .gi-car-name {
+    padding: 6px 2px 7px;
+    font-size: 11px;
+  }
+
+  .gi .gi-car-count {
+    display: none;
+  }
+
+  .gi .gi-stage-stats dd {
+    font-size: 17px;
+  }
+
+  .gi .gi-pagehead {
+    padding-top: 34px;
+    padding-bottom: 30px;
+  }
+
+  .gi .gi-profile {
+    padding: 14px 14px 26px;
+  }
+
+  .gi .gi-profile-art {
+    min-height: 300px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .gi-stage-land,
+  .gi-stage-rule,
+  .gi .gi-nav a[aria-current='page']::before {
+    animation: none;
+  }
+}
