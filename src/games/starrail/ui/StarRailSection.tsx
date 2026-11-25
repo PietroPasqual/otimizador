@@ -384,6 +384,11 @@ function Overview() {
         <CosmicHudBg />
         <img className="hsr-stage-crest" src={uiAssetOf('express-crest')} alt="" width={420} height={210} aria-hidden />
 
+        {/* o rótulo com o colchete, como o "· Characters" em cima do painel do site */}
+        <p className="hsr-stage-label" aria-hidden>
+          Passageiros em destaque
+        </p>
+
         <div className="hsr-stage-in">
           <div className="hsr-ticket">
             <div className="hsr-ticket-head">
@@ -409,6 +414,9 @@ function Overview() {
                 {spot.faction}
               </p>
               <div className="hsr-ticket-char">
+                <span className="hsr-ticket-pathbox" aria-hidden>
+                  <img src={pathIconOf(spot.path)} alt="" width={44} height={44} decoding="async" />
+                </span>
                 <h2>{spot.name}</h2>
                 <Stars n={spot.rarity} />
               </div>

@@ -470,17 +470,9 @@ function Overview() {
             const members = CHARS_BY_NATION[n.id]
             const cover = members[0]
             return (
-              <li key={n.id} className={open ? 'is-open' : undefined} style={elStyle(n.el)}>
-                {cover && (
-                  <img
-                    className="gi-atlas-cover"
-                    src={cardOf(cover.slug)}
-                    alt=""
-                    loading="lazy"
-                    decoding="async"
-                    style={GI_CARD_POS[cover.slug] ? { objectPosition: GI_CARD_POS[cover.slug] } : undefined}
-                  />
-                )}
+              <li key={n.id} className={open ? 'is-open' : undefined} style={{ ...elStyle(n.el), ...nationStyle(n.id) }}>
+                {/* o estandarte é a paisagem da nação; aberto, o primeiro personagem de lá aparece recortado à direita */}
+                {cover && open && <img key={cover.slug} className="gi-atlas-cover" src={cutoutOf(cover.slug)} alt="" loading="lazy" decoding="async" />}
                 <button type="button" className="gi-atlas-tab" aria-expanded={open} onClick={() => setAtlas(n.id)}>
                   <ElementSigil element={n.el} size={26} />
                   <span className="gi-atlas-name">{n.id}</span>
@@ -491,7 +483,7 @@ function Overview() {
                     {n.archon}
                   </p>
                   <h3>
-                    {n.id} <span>· {n.title}</span>
+                    {n.id} <span>{n.title}</span>
                   </h3>
                   <p>{n.blurb}</p>
                   <div className="gi-atlas-chars">
@@ -521,6 +513,17 @@ function Overview() {
       </Section>
     </>
   )
+}
+
+/** Divide a frase em duas linhas de tamanho parecido, como as falas em degrau do site ("Wind, / hear me!"). */
+const splitInTwo = (text: string) => {
+  const words = text.split(' ')
+  if (words.length < 2) return [text]
+  const halves = (i: number) => [words.slice(0, i).join(' '), words.slice(i).join(' ')]
+  const gap = (i: number) => Math.abs(halves(i)[0].length - halves(i)[1].length)
+  let best = 1
+  for (let i = 2; i < words.length; i++) if (gap(i) < gap(best)) best = i
+  return halves(best)
 }
 
 /**
@@ -628,7 +631,9 @@ function CharacterStage({ spot, onPick }: { spot: GiCharacter; onPick: (slug: st
           </div>
           {/* o título do personagem na caixa de fala entre colchetes, como a frase do personagem no site oficial */}
           <p className="gi-stage-ep">
-            <span>{spot.epithet}</span>
+            {splitInTwo(spot.epithet).map((line, i) => (
+              <span key={i}>{line}</span>
+            ))}
           </p>
           <div className="gi-stage-cta">
             <a className="gi-btn primary" href={href(GAME, 'personagens', spot.slug)}>

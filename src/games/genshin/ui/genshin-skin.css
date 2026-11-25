@@ -237,7 +237,7 @@ body[data-game='genshin'] {
 
 @keyframes gi-skin-land {
   from {
-    opacity: 0;
+    opacity: 0.25;
     transform: scale(1.06);
   }
 }
@@ -1198,6 +1198,368 @@ body[data-game='genshin'] {
   color: #ccc;
 }
 
+/* ------------------------------------------------------------------ refinamentos: mais perto da página de Personagens */
+
+/* o brasão claro e enorme atrás do nome (no site, o emblema da nação; aqui, o selo da Visão) */
+.gi .gi-stage .gi-stage-watermark {
+  display: block;
+  position: absolute;
+  z-index: 1;
+  left: 250px;
+  top: 6px;
+  width: 330px;
+  height: 330px;
+  opacity: 0.11;
+  filter: brightness(0) invert(1);
+  pointer-events: none;
+  animation:
+    gi-wm-in 0.9s var(--mo-ease) backwards,
+    gi-skin-float 9s ease-in-out 0.9s infinite alternate;
+}
+
+@keyframes gi-skin-float {
+  to {
+    transform: translateY(-10px) rotate(4deg);
+  }
+}
+
+/* o texto entra em cascata a cada troca: nome revelado da esquerda, faixa dourada deslizando, caixa subindo */
+.gi .gi-stage-info > :not(.gi-stage-rule) {
+  animation: gi-skin-rise 0.62s var(--mo-ease) backwards;
+}
+
+.gi .gi-stage-info > .gi-stage-name {
+  animation: gi-skin-unveil 0.8s var(--mo-ease) 0.08s backwards;
+}
+
+.gi .gi-stage-info > .gi-stage-tags {
+  animation: gi-skin-slide 0.7s var(--mo-ease) 0.16s backwards;
+}
+
+.gi .gi-stage-info > .gi-stage-intro {
+  animation-delay: 0.24s;
+}
+
+.gi .gi-stage-info > .gi-stage-ep {
+  animation-delay: 0.34s;
+}
+
+.gi .gi-stage-info > .gi-stage-cta {
+  animation-delay: 0.42s;
+}
+
+@keyframes gi-skin-rise {
+  from {
+    opacity: 0;
+    transform: translateY(14px);
+  }
+}
+
+@keyframes gi-skin-unveil {
+  from {
+    opacity: 0;
+    clip-path: inset(0 100% 0 0);
+    transform: translateX(-18px);
+  }
+  to {
+    clip-path: inset(0 -20% 0 0);
+  }
+}
+
+@keyframes gi-skin-slide {
+  from {
+    opacity: 0;
+    clip-path: inset(0 100% 0 0);
+  }
+  to {
+    clip-path: inset(-12px -12px -12px 0);
+  }
+}
+
+/* a fala em degrau: duas faixas escuras, a segunda mais à direita */
+.gi .gi-stage-ep {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 4px;
+  padding: 6px 16px 6px 8px;
+  line-height: 1.35;
+}
+
+.gi .gi-stage-ep span {
+  display: block;
+  padding: 2px 14px;
+}
+
+.gi .gi-stage-ep span + span {
+  margin-left: 34px;
+}
+
+.gi .gi-stage-ep::before {
+  top: 0;
+}
+
+.gi .gi-stage-ep::after {
+  bottom: 0;
+}
+
+/* a faixa translúcida de ponta a ponta atrás dos retratos */
+.gi .gi-stage-car {
+  margin-top: 16px;
+  padding-top: 14px;
+  border-image: linear-gradient(180deg, rgb(12 10 14 / 0.2), rgb(12 10 14 / 0.42)) fill 0 / / 0 100vw;
+}
+
+/* as setas do site: divisa branca grossa com o losango no vão */
+.gi .gi-car-arrow {
+  position: relative;
+  width: 52px;
+  height: 72px;
+  font-size: 0;
+  filter: drop-shadow(0 2px 6px rgb(0 0 0 / 0.45));
+}
+
+.gi .gi-car-arrow::before {
+  content: '';
+  position: absolute;
+  inset: 8px 10px;
+  background: #fff;
+  clip-path: polygon(100% 0, 66% 0, 0 50%, 66% 100%, 100% 100%, 36% 50%);
+}
+
+.gi .gi-car-arrow::after {
+  content: '';
+  position: absolute;
+  left: 58%;
+  top: 50%;
+  width: 10px;
+  height: 10px;
+  margin: -6px 0 0 -6px;
+  border: 2px solid #fff;
+  transform: rotate(45deg);
+}
+
+.gi .gi-car-arrow:last-of-type {
+  transform: scaleX(-1);
+}
+
+.gi .gi-car-arrow:hover {
+  transform: translateX(-3px);
+}
+
+.gi .gi-car-arrow:last-of-type:hover {
+  transform: scaleX(-1) translateX(-3px);
+}
+
+/* retratos: brilho branco ao passar, como os cartões do site */
+.gi .gi-car-item:hover:not([aria-pressed='true']) {
+  background: rgb(46 44 50 / 0.92);
+  box-shadow: 0 0 0 1px rgb(255 255 255 / 0.55), 0 8px 18px rgb(0 0 0 / 0.4);
+}
+
+.gi .gi-car-item[aria-pressed='true'] {
+  box-shadow: 0 0 0 1px #fff, 0 0 18px rgb(255 255 255 / 0.35);
+}
+
+/* os sete estandartes: a paisagem de cada nação; o aberto mostra o personagem recortado à direita */
+.gi .gi-atlas {
+  gap: 8px;
+  min-height: 380px;
+}
+
+.gi .gi-atlas > li {
+  border: 0;
+  border-radius: 2px;
+  background: var(--gi-nation-bg) 50% 50% / cover no-repeat #2a2228;
+  box-shadow: 0 8px 20px -12px rgb(0 0 0 / 0.55);
+  transition:
+    flex-grow 0.5s var(--mo-ease),
+    box-shadow 0.3s ease,
+    background-position 0.8s var(--mo-ease);
+}
+
+.gi .gi-atlas > li:not(.is-open):hover {
+  background-position: 50% 40%;
+  box-shadow: 0 0 0 2px rgb(255 255 255 / 0.7), 0 10px 24px -12px rgb(0 0 0 / 0.6);
+}
+
+.gi .gi-atlas > li::after {
+  background: linear-gradient(180deg, rgb(20 16 22 / 0.3), rgb(20 16 22 / 0.8) 78%);
+  transition: background-color 0.3s ease;
+}
+
+.gi .gi-atlas > li.is-open {
+  outline: 2px solid var(--gi-gold-bright);
+  outline-offset: -2px;
+  box-shadow: 0 18px 36px -20px rgb(0 0 0 / 0.65);
+}
+
+.gi .gi-atlas > li.is-open::after {
+  background:
+    linear-gradient(90deg, rgb(20 16 22 / 0.9) 0, rgb(20 16 22 / 0.72) 46%, rgb(20 16 22 / 0.1) 78%),
+    linear-gradient(0deg, rgb(20 16 22 / 0.4), transparent 40%);
+}
+
+.gi .gi-atlas-cover,
+.gi .gi-atlas > li.is-open .gi-atlas-cover {
+  z-index: 1;
+  inset: auto -2% 0 auto;
+  width: auto;
+  max-width: 48%;
+  height: 108%;
+  object-fit: contain;
+  object-position: 100% 100%;
+  opacity: 1;
+  filter: drop-shadow(0 10px 22px rgb(0 0 0 / 0.5));
+  -webkit-mask-image: linear-gradient(180deg, #000 80%, transparent);
+  mask-image: linear-gradient(180deg, #000 80%, transparent);
+  transform: none;
+  animation: gi-skin-cover 0.7s var(--mo-ease) 0.12s backwards;
+}
+
+@keyframes gi-skin-cover {
+  from {
+    opacity: 0;
+    transform: translateX(30px);
+  }
+}
+
+.gi .gi-atlas-body {
+  padding-right: 32%;
+  animation: gi-skin-rise 0.55s var(--mo-ease) 0.1s backwards;
+}
+
+.gi .gi-atlas-name {
+  font-size: 17px;
+  letter-spacing: 0.1em;
+  text-shadow: 0 2px 8px rgb(0 0 0 / 0.5);
+}
+
+.gi .gi-atlas-tab small {
+  border-radius: 2px;
+  background: rgb(0 0 0 / 0.45);
+  border-color: rgb(255 255 255 / 0.5);
+  color: #fff;
+}
+
+.gi .gi-atlas-kicker {
+  color: var(--gi-tab-on);
+}
+
+.gi .gi-atlas-body h3 {
+  text-transform: uppercase;
+  letter-spacing: 0.03em;
+}
+
+.gi .gi-atlas-chars button {
+  border-radius: 2px;
+  border-color: rgb(255 255 255 / 0.22);
+  background: rgb(1 1 1 / 0.5);
+}
+
+.gi .gi-atlas-chars button:hover {
+  border-color: var(--gi-gold-bright);
+  background: rgb(1 1 1 / 0.7);
+}
+
+/* cantos retos em todo o corpo, como as caixas do site (avatares e selos continuam redondos) */
+.gi :is(
+    .gi-el-resonance,
+    .gi-el-reacts li,
+    .gi-empty,
+    .gi-wish-wt,
+    .gi-mainstats > div,
+    .gi-consts li,
+    .gi-steps li,
+    .gi-constmap,
+    .gi-skills li,
+    .gi-gear-col li,
+    .gi-item-thumb,
+    .gi-pros > div,
+    .gi-pairs a,
+    .gi-about,
+    .gi-tp-empty,
+    .gi-res-list li,
+    .gi-checks li,
+    .gi-tp-reacts li,
+    .gi-tp-pairs li,
+    .gi-highlights li,
+    .gi-toc,
+    .gi-table-wrap,
+    .gi-compare,
+    .gi-compare-col,
+    .gi-compare-verdict,
+    .gi-callout,
+    .gi-qa details,
+    .gi-ext-links a,
+    .gi-pager a,
+    .gi-chip-char,
+    .gi-el-tag,
+    .gi-tag-pill,
+    .gi-cat-pill,
+    .gi-eq-who a,
+    .gi-gear-head em,
+    .gi-compare-verdict span
+  ) {
+  border-radius: 2px;
+}
+
+/* "Ler guia" e os números em dourado escuro: o amarelo puro some no branco */
+.gi .gi-guide-go,
+.gi .gi-guide-idx {
+  color: #a8791f;
+}
+
+.gi .gi-guide-grid a:hover .gi-guide-go {
+  color: #7a5512;
+}
+
+
+/* palco mais compacto: o carrossel cabe na primeira tela */
+.gi .gi-stage-grid {
+  padding-top: 34px;
+}
+
+.gi .gi-stage .gi-stage-info {
+  margin-top: 8px;
+}
+
+.gi .gi-stage-tags {
+  margin-top: 22px;
+}
+
+.gi .gi-stage-ep {
+  margin-top: 16px;
+}
+
+.gi .gi-stage-cta {
+  margin-top: 20px;
+}
+
+/* o subtítulo da nação aberta embaixo do nome */
+.gi .gi-atlas-body h3 span {
+  display: block;
+  margin-top: 6px;
+  text-transform: none;
+  letter-spacing: 0;
+}
+
+@media (min-width: 1021px) {
+  .gi .gi-atlas-body {
+    padding-right: 36%;
+  }
+
+  /* a roda acompanha a leitura da lista de reações */
+  .gi .gi-vision {
+    align-items: start;
+  }
+
+  .gi .gi-wheel {
+    position: sticky;
+    top: 96px;
+  }
+}
+
 /* ------------------------------------------------------------------ tablet e celular */
 
 @media (max-width: 1020px) {
@@ -1512,7 +1874,57 @@ body[data-game='genshin'] {
   }
 }
 
+@media (max-width: 1020px) {
+  .gi .gi-atlas > li.is-open::after {
+    background: linear-gradient(180deg, rgb(20 16 22 / 0.55), rgb(20 16 22 / 0.86) 60%);
+  }
+
+  .gi .gi-atlas-cover,
+  .gi .gi-atlas > li.is-open .gi-atlas-cover {
+    max-width: 46%;
+    height: 82%;
+    opacity: 0.55;
+  }
+
+  .gi .gi-atlas-body {
+    padding-right: 16px;
+  }
+
+  .gi .gi-stage .gi-stage-watermark {
+    left: auto;
+    right: 4%;
+    top: 40px;
+    width: 220px;
+    height: 220px;
+  }
+}
+
+@media (max-width: 640px) {
+  .gi .gi-car-arrow {
+    width: 28px;
+    height: 56px;
+  }
+
+  .gi .gi-car-arrow::before {
+    inset: 8px 3px;
+  }
+
+  .gi .gi-car-arrow::after {
+    width: 7px;
+    height: 7px;
+    margin: -5px 0 0 -4px;
+  }
+
+  .gi .gi-stage-ep span + span {
+    margin-left: 22px;
+  }
+}
+
 @media (prefers-reduced-motion: reduce) {
+  .gi .gi-stage .gi-stage-watermark,
+  .gi .gi-stage-info > *,
+  .gi .gi-atlas-cover,
+  .gi .gi-atlas-body,
   .gi-stage-land,
   .gi-stage-rule,
   .gi .gi-nav a[aria-current='page']::before {
