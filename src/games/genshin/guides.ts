@@ -1,3 +1,5 @@
+import type { GiArtifactName, GiWeaponName } from './equipment'
+
 /**
  * Guias completos de sistemas de Genshin Impact, em português.
  */
@@ -44,6 +46,15 @@ export interface GiGuideLink {
   note?: string
 }
 
+export interface GiGuideTeamCard {
+  name: string
+  badge: string
+  slots: string[]
+  note: string
+}
+
+export type GiGuideWidget = 'cv-calc' | 'er-calc'
+
 export interface GiGuideBlock {
   h?: string
   p?: string[]
@@ -54,6 +65,14 @@ export interface GiGuideBlock {
   callouts?: GiGuideCallout[]
   qa?: GiGuideQa[]
   links?: GiGuideLink[]
+  /** Cartões visuais de Conjuntos de Artefatos (4p) renderizados direto do catálogo. */
+  artifacts?: GiArtifactName[]
+  /** Cartões visuais de Armas renderizados direto do catálogo. */
+  weapons?: GiWeaponName[]
+  /** Cartões clicáveis de equipes que carregam direto no Simulador de Times (#/genshin/times). */
+  teams?: GiGuideTeamCard[]
+  /** Calculadora interativa embutida no próprio guia. */
+  widget?: GiGuideWidget
 }
 
 export interface GiGuide {
@@ -69,24 +88,176 @@ export interface GiGuide {
 
 export const GUIDES: GiGuide[] = [
   {
-    slug: 'reacoes-elementais',
-    title: 'Reações Elementais, ICD e Teoria de Auras',
-    summary: 'Como funcionam Reações Amplificadoras, Catalisadoras e Transformativas, a regra de ICD (2,5 s / 3 golpes), consumo de auras (1U / 1,5U / 2U) e por que o Nível 90 aumenta o Superflorescimento em +34%.',
-    tag: 'Combate',
-    minutes: 10,
-    source: '/misc/elemental-gauge-theory',
+    slug: 'primeiros-passos-e-rotina',
+    title: 'Primeiros Passos, Rank de Aventura (AR 1 → 55+) e Rotina de 10 Minutos',
+    summary: 'Como evoluir sua conta sem desperdiçar Resina Frágil antes do AR 45, usar Pontos de Encontro para pular Missões Diárias em segundos e quais personagens 4★ carregam toda a campanha até o endgame.',
+    tag: 'Iniciantes e Rotina',
+    minutes: 8,
+    source: '/misc/new-player-guide',
     highlights: [
-      { value: '2,0× / 1,5×', label: 'Fusão e Vaporizar', note: 'Multiplicam diretamente o golpe original e podem critar' },
-      { value: '+34%', label: 'Ganho do Nv. 80 → 90', note: 'Em Superflorescimento, Germinação, Redemoinho e Intensificar' },
-      { value: '2,5 s / 3 hits', label: 'ICD padrão', note: 'Tempo de Recarga Interno de aplicação elemental na maioria dos kits' },
-      { value: '1.446,85', label: 'Multiplicador Nv. 90', note: 'Base matemática das reações transformativas e catalisadoras' },
+      { value: 'AR 45', label: 'Marco dos Artefatos 5★', note: 'Guarde 100% das Resinas Frágeis até destravar os domínios Nv. 90!' },
+      { value: '120 Resina', label: 'Pontos de Encontro', note: 'Gastar Resina completa as 4 Missões Diárias instantaneamente' },
+      { value: '7 Pilares 4★', label: 'Investimento Seguro', note: 'Bennett, Iansan, Chevreuse, Xingqiu, Fischl, Kuki e Xiangling' },
+      { value: '3 Chefes', label: 'Meia-Resina Semanal', note: 'Os 3 primeiros Chefes Semanais custam apenas 30 de Resina cada' },
     ],
     blocks: [
       {
-        h: 'As três famílias de reações elementais',
+        h: 'A linha do tempo do Rank de Aventura (AR 1 ao AR 55+)',
         p: [
-          'Todo o combate de Genshin Impact gira em torno de aplicar uma **Aura** elemental no inimigo e detoná-la com um **Gatilho** (o segundo elemento a acertar). Os atributos do personagem que aplica a Aura inicial não importam para o cálculo da reação: **apenas os atributos do personagem que dispara o Gatilho** são usados na fórmula.',
-          'Para montar equipes e artefatos sem errar, você precisa distinguir as três famílias matemáticas de reações: **Amplificadoras**, **Catalisadoras (Aditivas)** e **Transformativas**.',
+          'O erro mais caro em Genshin Impact é tratar uma conta iniciante como uma conta de endgame — derretendo dezenas de **Resinas Frágeis** em domínios de artefatos roxos que serão descartados duas semanas depois. Respeite as quatro fases naturais do **Rank de Aventura (AR)**:',
+        ],
+        table: {
+          head: ['Faixa de AR', 'Onde gastar a Resina diária', 'Artefatos recomendados', 'Regra de Ouro'],
+          rows: [
+            [
+              '**AR 1 – 29** (Início)',
+              'Linhas Ley (Mora e Livros de EXP) + Chefes de Mundo para ascender 1 DPS e 1 Curandeiro',
+              'Peças azuis/roxas de baús: `Berserker` (+12% Taxa Crít.), `Instrutor` (+80 PE) e `O Exilado` (+Recarga)',
+              '**Não pise em domínios de artefatos!** Suba apenas a Pluma da Morte para ganhar ATQ fácil.',
+            ],
+            [
+              '**AR 30 – 44** (Transição)',
+              'Materiais de Arma Nv. 70–80, Talentos Nv. 6 dos titulares e Chefes de Ascensão',
+              'Continue com `Instrutor` (nos suportes) e `Gladiador / Berserker` (no DPS)',
+              '**Tranque todas as Resinas Frágeis** recebidas da Katheryne e do Passe de Batalha!',
+            ],
+            [
+              '**AR 45** (O Grande Salto)',
+              'Domínios de Artefatos Nível IV (Nv. 90) — **100% de garantia de 1 peça 5★ a cada 20 de Resina**',
+              'Transição para conjuntos 5★ modernos (`Códice`, `Pergaminho`, `Caçador`, `Noite da Revelação`)',
+              'Se o domínio Nv. 90 estiver difícil solo, clique em **"Combinar" (Co-op)** para farmar em grupo!',
+            ],
+            [
+              '**AR 50 – 55+** (Endgame)',
+              'Armas 90/90 → Gatilhos de Reação 90/90 → Talentos 9–10 → Refinamento de Artefatos e Teatro Imaginário',
+              'Conjuntos fechados de 4 peças + reciclagem no Relicário Místico e Elixir Santificador',
+              'No **AR 55** (Mundo Nv. 8), Chefes de Mundo passam a garantir 1 artefato 5★ por coleta (e Nv. 9 no AR 58 melhora drops de chefes!).',
+            ],
+          ],
+        },
+        callouts: [
+          {
+            kind: 'warn',
+            title: 'Tranque estas armas 3★ de baú antes de usar "Auto-Adicionar"!',
+            p: [
+              'Algumas armas 3★ vêm **exclusivamente de baús de exploração** (não existem no gacha!) ou são insubstituíveis para suportes. Abra sua mochila agora e clique no cadeado para trancar pelo menos **1 cópia R5** de:',
+            ],
+            list: [
+              '**Histórias Extraordinárias de Caçadores de Dragões (Catalisador 3★ · Gacha):** concede `+48% de ATQ` ao próximo aliado que entra em campo — arma titular de [[Citlali|#/genshin/personagens/citlali]]!',
+              '**Borla Branca (Lança 3★ · Baús de Liyue e Despenhadeiro):** `+23,4% Taxa Crítica` e `+48% Dano de Ataque Normal` — se você derreter todas, **nunca mais** conseguirá outra na conta!',
+              '**Prenúncio do Alvorecer (Espada 3★ · Gacha):** `+28% Taxa Crítica` e `+46,9% Dano Crítico` com Vida acima de 90% — insana no início do jogo com escudo.',
+              '**Borla Preta (Lança 3★ · Gacha):** `+46,9% Vida` — a arma mais simples para fechar `50.000+` de Vida no escudo de [[Zhongli|#/genshin/personagens/zhongli]].',
+            ],
+          },
+        ],
+      },
+      {
+        h: 'Rotina Diária em 5 minutos: o sistema de Pontos de Encontro',
+        p: [
+          'Você **não precisa mais perseguir balões ou missões chatas pelo mapa** todos os dias! Tudo o que você faz em Teyvat — abrir baús, pegar Oculus, fazer missões de história ou eventos — acumula **Pontos de Encontro de Longo Prazo**.',
+        ],
+        steps: [
+          {
+            title: '1. Converta Resina direto em 4 Missões Diárias concluídas',
+            text: 'Sempre que você tiver Pontos de Encontro acumulados, **cada `30 de Resina Original` gastos** (inclusive fabricando **Resina Condensada** na mesa de alquimia!) libera automaticamente 1 das 4 recompensas diárias. Gastou `120 de Resina` (ou condensou 3 pedras)? Suas 4 diárias estão 100% prontas no Guia de Aventureiro!',
+          },
+          {
+            title: '2. Fale com a Katheryne para sacar as +20 Gemas bônus e Expedições',
+            text: 'Depois de reivindicar os 4 selos no livro (`F1` / ícone da bússola), teleporte para qualquer Guilda de Aventureiros (Natlan e Fontaine têm a mesa de alquimia ao lado!) para resgatar as `+20 Gemas` finais e reenviar as Expedições em 1 clique.',
+          },
+          {
+            title: '3. Checklist Semanal (Toda segunda-feira)',
+            text: 'Derrote os **3 Chefes Semanais com desconto** (`30 de Resina` cada = `90` no total), alimente o **Transformador Paramétrico** a cada 7 dias, compre as **5 Resinas Transientes / Elixir / Mora** do Bule de Relachá e faça a **Reputação Tribal/Cidade**.',
+          },
+        ],
+      },
+      {
+        h: 'Os 7 personagens 4★ que valem como 5★ (nunca envelhecem)',
+        p: [
+          'Mesmo nas contas mais avançadas do Confronto Estígio e do Piso 12, estes **sete personagens 4★** disputam vaga de igual para igual com limitados 5★:',
+        ],
+        table: {
+          head: ['Personagem 4★', 'Por que investir sem medo', 'Constelação-Chave', 'Melhor Parceria'],
+          rows: [
+            ['[[Bennett|#/genshin/personagens/bennett]]', 'Soma `+1.000 a +1.200 ATQ Plano` e cura massiva em um único Supremo', 'C1 (remove restrição de Vida)', '[[Mavuika|#/genshin/personagens/mavuika]], [[Arlecchino|#/genshin/personagens/arlecchino]], [[Navia|#/genshin/personagens/navia]]'],
+            ['[[Iansan|#/genshin/personagens/iansan]]', 'A "Bennett Electro móvel": até `+690–810 ATQ`, cura e `+40% Dano` do Pergaminho **sem círculo no chão!**', 'C0 já completa · C2/C6 insanas', '[[Varesa|#/genshin/personagens/varesa]], [[Mavuika|#/genshin/personagens/mavuika]], [[Clorinde|#/genshin/personagens/clorinde]]'],
+            ['[[Chevreuse|#/genshin/personagens/chevreuse]]', 'Corta `-40% RES Pyro e Electro` e dá `+40% ATQ` já em C0 em times puros de Sobrecarga', 'C0 já funciona 100% · C6 dá `+60% Dano`', '[[Varesa|#/genshin/personagens/varesa]], [[Arlecchino|#/genshin/personagens/arlecchino]], [[Clorinde|#/genshin/personagens/clorinde]]'],
+            ['[[Xingqiu|#/genshin/personagens/xingqiu]]', 'Maior aplicação Hydro fora de campo + redução de dano + resistência a interrupção', 'C2 e C6 (Loja da Paimon: mar/set)', '[[Arlecchino|#/genshin/personagens/arlecchino]], [[Nahida|#/genshin/personagens/nahida]], [[Flins|#/genshin/personagens/flins]]'],
+            ['[[Kuki Shinobu|#/genshin/personagens/kuki-shinobu]]', 'Cura móvel sem precisar de Energia e detona Superflorescimento de 32k+ por semente com pura PE', 'C0 já funciona · C2 dá 100% uptime', '[[Nahida|#/genshin/personagens/nahida]], [[Xingqiu|#/genshin/personagens/xingqiu]], [[Yelan|#/genshin/personagens/yelan]]'],
+            ['[[Fischl|#/genshin/personagens/fischl]]', 'Oz ataca sem parar fora de campo e a Passiva A4 dispara raios **sem ICD** em Intensificar/Sobrecarga', 'C0 ótima · C6 (jan/jul)', '[[Clorinde|#/genshin/personagens/clorinde]], [[Chevreuse|#/genshin/personagens/chevreuse]], [[Nahida|#/genshin/personagens/nahida]]'],
+            ['[[Xiangling|#/genshin/personagens/xiangling]]', 'Gratuita no Piso 3 do Abismo! Pyronado **sem ICD** que faz Vaporizar ou Fusão em todo giro', 'C4 (`+40%` duração — jan/jul)', '[[Bennett|#/genshin/personagens/bennett]], [[Shogun Raiden|#/genshin/personagens/raiden]], [[Navia|#/genshin/personagens/navia]]'],
+          ],
+        },
+        teams: [
+          {
+            name: 'Superflorescimento Acessível',
+            badge: 'Piso Altíssimo · Baixo Custo',
+            slots: ['nahida', 'xingqiu', 'fischl', 'kuki-shinobu'],
+            note: 'Basta colocar Nível 90 e 3 peças de Proficiência Elemental em Kuki Shinobu para derreter qualquer chefe.',
+          },
+          {
+            name: 'Sobrecarga Móvel de Natlan',
+            badge: 'Zero Círculo no Chão',
+            slots: ['varesa', 'iansan', 'chevreuse', 'xiangling'],
+            note: 'Iansan + Chevreuse entregam ATQ massivo, +40% Dano Elemental e -40% RES acompanhando toda a mobilidade de Varesa.',
+          },
+        ],
+        compare: {
+          title: 'Gastar Resina Frágil antes do AR 45 vs Guardar até o AR 45+',
+          left: {
+            label: 'Antes do AR 45 (Erro Clássico)',
+            badge: 'Apenas Artefatos 4★ Roxos',
+            points: [
+              'Domínios abaixo do Nível IV **não garantem nenhum artefato 5★ dourado**.',
+              'Toda peça 4★ tem teto no `+16` (perdendo 1 upgrade inteiro e ~25% dos atributos principais!).',
+            ],
+          },
+          right: {
+            label: 'A partir do AR 45 (Domínios Nv. 90)',
+            badge: '100% de Garantia de 5★!',
+            points: [
+              'Cada `20 de Resina` (ou `40` na Condensada = 2 a 3 peças douradas!) garante artefatos 5★ definitivos.',
+              '40 Resinas Frágeis guardadas vestem imediatamente suas **2 primeiras equipes inteiras** de endgame!',
+            ],
+          },
+          verdict:
+            'Use apenas a **Resina Original diária** em Chefes, Armas e Livros até bater o **AR 45**, e só então estoure suas Resinas Frágeis em domínios duplos!',
+        },
+        qa: [
+          {
+            q: 'Devo atrasar minha Missão de Ascensão de Mundo por medo de os inimigos ficarem fortes demais?',
+            a: '**Não atrase!** Subir o Nível do Mundo aumenta imediatamente as recompensas de Chefes, Linhas Ley e missões sem exigir artefatos perfeitos — e se algum chefe específico der trabalho, o jogo permite **reduzir temporariamente o Nível do Mundo em `-1`** no menu da Paimon a cada 24 horas!',
+          },
+          {
+            q: 'Qual personagem 5★ gratuito devo escolher no Seletor Anual do Mochileiro?',
+            a: 'Se você busca força imediata para exploração e Teatro Imaginário, **Jean** (cura instantânea de equipe inteira para [[Furina|#/genshin/personagens/furina]] + `Sombra Verde`) e **Tighnari** (excelente DPS Dendro de troca rápida com [[Fischl|#/genshin/personagens/fischl]] e [[Nahida|#/genshin/personagens/nahida]]) são as duas escolhas mais duradouras do elenco padrão.',
+          },
+        ],
+        links: [
+          { label: 'Dominar Reações Elementais e Reações Lunares', to: '#/genshin/guias/reacoes-elementais', note: 'Próximo passo essencial para entender o combate' },
+          { label: 'Planejar Equipe no Simulador', to: '#/genshin/times', note: 'Monte um time com os personagens que você já tirou' },
+        ],
+      },
+    ],
+  },
+  {
+    slug: 'reacoes-elementais',
+    title: 'Reações Elementais, Reações Lunares (Nod-Krai), ICD e Teoria de Auras',
+    summary: 'Como funcionam Reações Amplificadoras, Catalisadoras, Transformativas e as novas Reações Lunares de Nod-Krai (Carga Lunar, Florescimento Lunar e Presságio Lunar), além de ICD (2,5 s / 3 hits) e consumo de auras.',
+    tag: 'Combate',
+    minutes: 12,
+    source: '/misc/elemental-gauge-theory',
+    highlights: [
+      { value: '4 Famílias', label: 'Incluindo Reações Lunares', note: 'Amplificadoras, Catalisadoras, Transformativas e Lunares (Nod-Krai)' },
+      { value: 'Ignora DEF + Crít.', label: 'Carga Lunar (6.x)', note: 'Diferente de Eletricamente Carregado, Carga Lunar ignora DEF e CRITA!' },
+      { value: '+34%', label: 'Ganho do Nv. 80 → 90', note: 'Em Superflorescimento, Germinação, Redemoinho e Intensificar' },
+      { value: '2,5 s / 3 hits', label: 'ICD padrão', note: 'Tempo de Recarga Interno de aplicação elemental na maioria dos kits' },
+    ],
+    blocks: [
+      {
+        h: 'As quatro famílias de reações elementais (incluindo Nod-Krai)',
+        p: [
+          'Todo o combate de Genshin Impact gira em torno de aplicar uma **Aura** elemental no inimigo e detoná-la com um **Gatilho** (o segundo elemento a acertar). Nas três famílias clássicas, apenas os atributos de quem dispara o Gatilho importam — mas com a chegada de **Nod-Krai**, as novas **Reações Lunares** criaram uma quarta família híbrida revolucionária!',
         ],
         table: {
           head: ['Família', 'Reações incluídas', 'O que entra na fórmula', 'Pode critar?'],
@@ -100,14 +271,20 @@ export const GUIDES: GiGuide[] = [
             [
               '**Catalisadora (Aditiva)**',
               'Intensificar (Electro em Acelerado) e Propagação (Dendro em Acelerado)',
-              'Soma `+1,15×` (Intensificar) ou `+1,25×` (Propagação) × `1.446,85` (nv. 90) × `(1 + Bônus de PE)` ao dano base do golpe',
+              'Soma `+1,15×` (Intensificar) ou `+1,25×` (Propagação) × `1.446,85` (nv. 90) × `(1 + Bônus de PE)` ao dano base',
               '**Sim** (o valor somado é multiplicado por Dano Elemental% e Dano Crítico!)',
             ],
             [
               '**Transformativa**',
               'Superflorescimento, Germinação, Florescimento, Sobrecarga, Eletricamente Carregado, Redemoinho, Estilhaçar',
-              'Dano separado: `Multiplicador da Reação` × `1.446,85` (nv. 90) × `(1 + Bônus de PE + Bônus de Set)`',
+              'Dano separado (ignora DEF!): `Multiplicador` × `1.446,85` (nv. 90) × `(1 + Bônus de PE + Bônus de Set)`',
               '**Não** (ignora ATQ, Vida, Dano% e Crítico; exceção: [[Nahida|#/genshin/personagens/nahida]] C2)',
+            ],
+            [
+              '**Lunar (Nod-Krai)**',
+              '**Carga Lunar**, **Florescimento Lunar** e **Cristalização Lunar** (com [[Columbina|#/genshin/personagens/columbina]], [[Flins|#/genshin/personagens/flins]] ou [[Ineffa|#/genshin/personagens/ineffa]])',
+              '**Ignora 100% da DEF**, soma contribuição ponderada dos participantes (ou escala direto com ATQ/Vida nos golpes de Carga Lunar Direta!) × `(1 + Bônus PE Lunar + Dano de Reação Lunar%)`',
+              '**SIM!** Usa a Taxa Crítica e o Dano Crítico reais dos personagens — mas **ignora Bônus de Dano Elemental% comum!**',
             ],
           ],
           caption: 'No nível 90, o Multiplicador de Nível base é 1.446,85 (no nível 80 é apenas 1.077,44 — uma diferença de 34,3%!).',
@@ -133,48 +310,51 @@ export const GUIDES: GiGuide[] = [
             ],
           },
           verdict:
-            'Use **Fusão Direta (`2,0×`)** com [[Mavuika|#/genshin/personagens/mavuika]] + [[Citlali|#/genshin/personagens/citlali]] (cujo ritmo de golpes na Flamocicleta casa com a reaplicação Cryo) e **Vaporizar Reverso (`1,5×`)** quando tiver ataques rápidos contínuos sobre a chuva de [[Xingqiu|#/genshin/personagens/xingqiu]] ou [[Yelan|#/genshin/personagens/yelan]].',
+            'Use **Fusão Direta (`2,0×`)** com [[Mavuika|#/genshin/personagens/mavuika]] + [[Citlali|#/genshin/personagens/citlali]] e **Vaporizar Reverso (`1,5×`)** quando tiver ataques rápidos contínuos sobre a chuva de [[Xingqiu|#/genshin/personagens/xingqiu]] ou [[Yelan|#/genshin/personagens/yelan]].',
         },
+      },
+      {
+        h: 'Reações Lunares e Presságio Lunar (Reluzir Inicial vs Reluzir Cheio)',
+        p: [
+          'Quando pelo menos 1 personagem com **Bênção do Presságio Lunar** (como [[Columbina|#/genshin/personagens/columbina]], [[Flins|#/genshin/personagens/flins]] ou [[Ineffa|#/genshin/personagens/ineffa]]) está no grupo, as reações comuns de Hydro se convertem automaticamente em **Reações Lunares**! Além disso, o nível do **Presságio Lunar** da equipe muda de acordo com quantos aliados Lunares estão presentes:',
+        ],
+        steps: [
+          {
+            title: '1. Carga Lunar (Lunar-Charged): Nuvem de Trovão + Carga Lunar Direta',
+            text: 'Com [[Flins|#/genshin/personagens/flins]], [[Ineffa|#/genshin/personagens/ineffa]] ou [[Columbina|#/genshin/personagens/columbina]], **Hydro + Electro** invoca uma **Nuvem de Trovão** que dispara raios em área a cada 2 s. Esses raios **ignoram 100% da DEF**, **podem causar Acerto Crítico** e somam `100%` do maior contribuinte + `50%` do 2º maior! Melhor ainda: talentos como a **Sinfonia Trovejante** de [[Flins|#/genshin/personagens/flins]] e a passiva de [[Ineffa|#/genshin/personagens/ineffa]] causam **Dano de Carga Lunar Direto** (escalando com o ATQ deles, ignorando DEF e critando!).',
+          },
+          {
+            title: '2. Presságio Lunar: Reluzir Inicial (1 Lunar) vs Reluzir Cheio (2+ Lunares)',
+            text: 'Ter **1 personagem Lunar** ativa **Reluzir Inicial**; juntar **2 ou mais personagens Lunares** (ex.: [[Flins|#/genshin/personagens/flins]] + [[Ineffa|#/genshin/personagens/ineffa]] ou [[Columbina|#/genshin/personagens/columbina]]) eleva a equipe para **Reluzir Cheio (Ascendant Gleam)**! Isso dobra o efeito dos artefatos de Nod-Krai: `Noite da Revelação do Céu` salta de `+15%` para **`+30% de Taxa Crítica`**, e `Serenata da Lua de Seda` salta de `+60` para **`+120 de Proficiência Elemental`** para o time inteiro!',
+          },
+          {
+            title: '3. Atenção aos Cálices: Dano Elemental% NÃO aumenta Carga Lunar!',
+            text: 'Como o Dano de Reação Lunar ignora DEF e usa seu próprio balde de multiplicador, **Bônus de Dano Electro%, Hydro%, Fanfarra de [[Furina|#/genshin/personagens/furina]] e Pergaminho de [[Xilonen|#/genshin/personagens/xilonen]] NÃO aumentam o dano de Carga Lunar!** Por isso [[Flins|#/genshin/personagens/flins]] e [[Ineffa|#/genshin/personagens/ineffa]] usam **Cálice de ATQ%** (nunca Electro%!) e [[Columbina|#/genshin/personagens/columbina]] usa **Cálice de Vida%** — enquanto **Redução de Resistência (`-40%` Sombra Verde)** continua multiplicando 100% do dano Lunar!',
+          },
+        ],
+        artifacts: ['Noite da Revelação do Céu', 'Serenata da Lua de Seda'],
       },
       {
         h: 'Tempo de Recarga Interno (ICD): a regra de 2,5 s ou 3 golpes',
         p: [
           'Nem todo número colorido que aparece na tela aplica elemento! Para impedir que ataques ultrarrápidos consumam todas as auras instantaneamente, a maioria dos talentos segue o **ICD padrão**: só aplica elemento no **1º golpe**, e depois precisa esperar **2,5 segundos** OU acertar mais **3 golpes** (o **4º golpe** aplica elemento novamente e reinicia a contagem).',
-          'As habilidades mais poderosas do meta são justamente aquelas que **burlam ou não possuem ICD**:',
         ],
         list: [
           '**Zero ICD (100% dos golpes aplicam elemento):** o Pyronado de [[Xiangling|#/genshin/personagens/xiangling]], a Purificação Tricármica da Semente de [[Nahida|#/genshin/personagens/nahida]], a Passiva A4 ("Retribuição Trovejante") de [[Fischl|#/genshin/personagens/fischl]] e os Ataques Carregados de lança.',
-          '**ICD Independente por Alvo:** a contagem de 3 golpes / 2,5 s é separada para cada inimigo na sala e para cada habilidade diferente (seu Ataque Normal, sua Habilidade Elemental e seu Supremo têm contadores de ICD independentes).',
-          '**Por que [[Arlecchino|#/genshin/personagens/arlecchino]] não vaporiza todo golpe, e tudo bem:** como o bônus massivo do Contrato de Vida (`238%`) está concentrado em todos os Ataques Normais e o 1º e o 4º golpe do combo N3D pegam o ICD de Vaporizar, o dano médio continua altíssimo mesmo nos golpes intermediários.',
-        ],
-        callouts: [
-          {
-            kind: 'tip',
-            title: 'O segredo do "Overvape" (Eletricamente Carregado + Pyro)',
-            p: [
-              'Quando **Hydro** e **Electro** se encontram (Eletricamente Carregado), nenhuma das duas auras apaga a outra imediatamente: **ambas coexistem no inimigo ao mesmo tempo**!',
-              'Se um golpe **Pyro** (como o Pyronado de [[Xiangling|#/genshin/personagens/xiangling]] no time de [[Shogun Raiden|#/genshin/personagens/raiden]] + [[Xingqiu|#/genshin/personagens/xingqiu]]) atinge um inimigo com Hydro + Electro coexistindo, esse único golpe Pyro desencadeia **Vaporizar (`1,5×`) E Sobrecarga simultaneamente**!',
-            ],
-          },
+          '**Congelamento Moderno (Escoffier + Skirk):** mesmo contra chefes imunes a ficarem paralisados no gelo, acionar a reação de Congelamento cria **Fendas do Vazio** no chão para [[Skirk|#/genshin/personagens/skirk]] absorver — enquanto [[Escoffier|#/genshin/personagens/escoffier]] corta **`-55% de RES Hydro e Cryo`** sem depender que o chefe congele de verdade!',
+          '**O segredo do "Overvape" (Hydro + Electro + Pyro):** em Eletricamente Carregado ou Carga Lunar, as auras **Hydro** e **Electro** coexistem no alvo simultaneamente; um golpe **Pyro** por cima desencadeia **Vaporizar (`1,5×`) + Sobrecarga** no mesmo frame!',
         ],
       },
       {
         h: 'Aceleração (Quicken) e Superflorescimento (Hyperbloom)',
-        p: [
-          'As reações de **Dendro** seguem duas rotas distintas que nunca exigem escolher entre segurança e teto de dano:',
-        ],
         steps: [
           {
             title: 'Rota 1 · Aceleração → Intensificar e Propagação',
-            text: 'Basta acertar **Dendro + Electro** uma vez para criar a aura **Acelerado (Quicken)** por ~8–11 s. Enquanto o alvo estiver com raios verdes pelo corpo, **todos os golpes Electro** que aplicarem elemento disparam **Intensificar** e **todos os golpes Dendro** disparam **Propagação** sem consumir a aura Acelerada!',
+            text: 'Basta acertar **Dendro + Electro** uma vez para criar a aura **Acelerado (Quicken)** por ~8–11 s. Enquanto o alvo estiver com raios verdes pelo corpo, **todos os golpes Electro** que aplicarem elemento (como a rajada ultrarrápida de [[Clorinde|#/genshin/personagens/clorinde]] + [[Fischl|#/genshin/personagens/fischl]]!) disparam **Intensificar** sem consumir a aura Acelerada!',
           },
           {
-            title: 'Rota 2 · Florescimento → Superflorescimento',
-            text: '**Dendro + Hydro** gera um **Núcleo Dendro** no chão (máximo de 5 sementes no chão; cada inimigo pode sofrer dano de até **2 sementes a cada 0,5 s**). Quando o pulso Electro de [[Kuki Shinobu|#/genshin/personagens/kuki-shinobu]] ou [[Shogun Raiden|#/genshin/personagens/raiden]] toca as sementes, elas disparam como mísseis teleguiados de multiplicador `3,0×`.',
-          },
-          {
-            title: 'Nível 90 obrigatório nos gatilhos de Dendro',
-            text: 'Subir [[Kuki Shinobu|#/genshin/personagens/kuki-shinobu]], [[Nahida|#/genshin/personagens/nahida]], [[Kaedehara Kazuha|#/genshin/personagens/kazuha]] ou [[Fischl|#/genshin/personagens/fischl]] do nível 80 para o 90 aumenta o dano base da reação de `1.077,44` para `1.446,85` (**`+34,3%` de ganho final garantido**, sem depender de sorte em artefatos!).',
+            title: 'Rota 2 · Florescimento → Superflorescimento (ou Florescimento Lunar)',
+            text: '**Dendro + Hydro** gera um **Núcleo Dendro** no chão (máximo de 5 sementes; até 2 hits por 0,5 s). Quando o pulso Electro de [[Kuki Shinobu|#/genshin/personagens/kuki-shinobu]] toca as sementes, elas viram mísseis teleguiados de `3,0×` — ou, junto a [[Columbina|#/genshin/personagens/columbina]], convertem a reação em **Florescimento Lunar** gerando Orvalho Verdejante!',
           },
         ],
       },
@@ -182,137 +362,133 @@ export const GUIDES: GiGuide[] = [
         h: 'Dúvidas frequentes sobre reações',
         qa: [
           {
-            q: 'Proficiência Elemental vale a pena em quem não dispara a reação?',
-            a: 'Não! A fórmula da reação lê **exclusivamente a Proficiência Elemental de quem dá o golpe final (o Gatilho)**. Em uma equipe de Superflorescimento com [[Nahida|#/genshin/personagens/nahida]], [[Xingqiu|#/genshin/personagens/xingqiu]] e [[Kuki Shinobu|#/genshin/personagens/kuki-shinobu]], 100% dos projéteis de Superflorescimento usam o nível 90 e a PE de **[[Kuki Shinobu|#/genshin/personagens/kuki-shinobu]]** (a PE de [[Xingqiu|#/genshin/personagens/xingqiu]] é irrelevante para as sementes).',
+            q: 'Por que Furina não é a parceira ideal de Flins e Ineffa em Carga Lunar?',
+            a: 'Porque o grande trunfo da Suprema de [[Furina|#/genshin/personagens/furina]] (`+75%` de Bônus de Dano via Fanfarra) entra no balde de **Dano Comum%**, que é **100% ignorado pela fórmula de Carga Lunar**! Em vez dela, [[Columbina|#/genshin/personagens/columbina]] entrega aplicação Hydro fora de campo, eleva o Presságio Lunar para **Reluzir Cheio** e amplifica diretamente o **Dano de Reação Lunar** e a **Elevação Lunar**!',
           },
           {
-            q: 'Por que a redução de Resistência (-40% Sombra Verde / -36% Xilonen) aumenta tanto o dano?',
-            a: 'Quase todos os inimigos do jogo têm `10%` de Resistência base. Quando você corta `-40%` com [[Kaedehara Kazuha|#/genshin/personagens/kazuha]] ou `-36%` com [[Xilonen|#/genshin/personagens/xilonen]], a Resistência fica negativa (`-30%`), mas **abaixo de 0% toda redução de Resistência vale metade (`-15%` reais)**. Mesmo com essa divisão por dois abaixo de zero, sair de `10%` de RES (multiplicador `0,90`) para `-30%` nominal (multiplicador `1,15`) representa um ganho direto de **`+27,8%` de dano final**; e contra inimigos com `40% a 70%` de RES no Abismo, o ganho passa de **`+65% a +110%`**!',
+            q: 'Por que a redução de Resistência (-40% Sombra Verde / -55% Escoffier / -36% Xilonen) aumenta tanto o dano?',
+            a: 'Quase todos os inimigos do jogo têm `10%` de Resistência base. Abaixo de `0%`, toda redução vale metade, mas sair de `10%` de RES para `-30%` nominal já dá **`+27,8%` de dano final** (inclusive em Reações Lunares!). E contra chefes de `50% a 70%` de RES no Confronto Estígio, os `-55%` automáticos de [[Escoffier|#/genshin/personagens/escoffier]] dobram literalmente o dano de [[Skirk|#/genshin/personagens/skirk]] e [[Furina|#/genshin/personagens/furina]]!',
           },
         ],
         links: [
-          { label: 'Simulador de Times e Matriz de Reações', to: '#/genshin/times', note: 'Teste combinações de 4 personagens e veja as reações ativas' },
-          { label: 'Artefatos, Valor Crítico e Substats', to: '#/genshin/guias/artefatos-e-atributos', note: 'Como equilibrar PE, ATQ/Vida e Crítico' },
+          { label: 'Simulador de Times e Matriz de Reações', to: '#/genshin/times', note: 'Teste combinações de 4 personagens e cheque Presságio Lunar e Ressonâncias' },
+          { label: 'Artefatos, Valor Crítico e Pó da Iluminação', to: '#/genshin/guias/artefatos-e-atributos', note: 'Como equilibrar PE, ATQ/Vida e os novos tetos de Taxa Crítica' },
         ],
       },
     ],
   },
   {
     slug: 'artefatos-e-atributos',
-    title: 'Artefatos, Valor Crítico (CV), Relicário e Elixir Santificador',
-    summary: 'Atributos principais por slot, tetos de Taxa Crítica (64% com Caçador das Sombras e 60% com Códice de Obsidiana), quando Cálice de Vida/ATQ empata com Dano Elemental e como usar o Relicário e o Elixir.',
+    title: 'Artefatos, Valor Crítico (CV), Pó da Iluminação e Elixir Santificador',
+    summary: 'Atributos principais por arquétipo, tetos ocultos de Taxa Crítica (Códice 60%, Caçador 64%, Noite da Revelação 70%, Clorinde 80%), calculadora interativa de CV e como usar o Pó da Iluminação para re-rolar peças +20.',
     tag: 'Builds',
-    minutes: 9,
+    minutes: 10,
     source: '/misc/artifacts',
     highlights: [
-      { value: '60% / 64%', label: 'Teto de Taxa Crítica', note: 'Fora de combate com Códice de Obsidiana (+40%) ou Caçador (+36%)' },
+      { value: '60% / 64% / 70%', label: 'Tetos de Taxa Crítica', note: 'Códice (+40%), Caçador (+36%) e Noite da Revelação (+30% em Reluzir Cheio)' },
+      { value: 'Pó da Iluminação', label: 'Reroll de Peças +20', note: 'Redistribui os rolls de um artefato +20 garantindo upgrades nos 2 substats marcados!' },
       { value: '1 : 2', label: 'Proporção Crítica', note: 'Ex.: 75% Taxa Crítica para 150% Dano Crítico (ou 100% : 220%+)' },
-      { value: '4 Custos', label: 'Cálice no Transmutador', note: 'Priorize Cálice de Dano Elemental com Taxa + Dano Crítico no Elixir' },
-      { value: '45 AR', label: 'Início do Farm 5★', note: 'Domínios nível 90 garantem pelo menos 1 artefato 5★ por 20 de Resina' },
+      { value: '4 Custos', label: 'Cálice no Transmutador', note: 'Priorize Cálice ou Areia dentro do set com Taxa + Dano Crítico' },
     ],
     blocks: [
       {
-        h: 'Atributos principais possíveis em cada peça',
+        h: 'Atributos principais possíveis em cada peça (incluindo Reações Lunares)',
         p: [
-          'Entre os cinco espaços de artefato, a **Flor da Vida** (sempre `+4.780 Vida Plana` no nv. 20) e a **Pluma da Morte** (sempre `+311 ATQ Plano` no nv. 20) têm atributo principal fixo. Toda a personalização da sua build acontece na **Areia do Tempo (Relógio)**, no **Cálice de Eonothem** e na **Tiara de Logos (Coroa)**:',
+          'Entre os cinco espaços de artefato, a **Flor da Vida** (`+4.780 Vida`) e a **Pluma da Morte** (`+311 ATQ`) têm atributo fixo. Toda a personalização acontece na **Areia do Tempo**, no **Cálice de Eonothem** e na **Tiara de Logos** — prestando atenção especial aos novos carregadores de **Carga Lunar** e **0 Energia**:',
         ],
         table: {
           head: ['Arquétipo do Personagem', 'Areia (Relógio)', 'Cálice', 'Tiara (Coroa)', 'Exemplos no elenco'],
           rows: [
             [
-              '**DPS Crítico de ATQ**',
-              'ATQ% ou Proficiência Elemental (em Fusão/Vaporizar)',
+              '**DPS Crítico de ATQ / Imersivo / 0 Energia**',
+              'ATQ% (ou PE em Fusão/Vaporizar)',
               'Bônus de Dano Elemental%',
               'Taxa Crítica ou Dano Crítico',
-              '[[Mavuika|#/genshin/personagens/mavuika]], [[Arlecchino|#/genshin/personagens/arlecchino]], [[Navia|#/genshin/personagens/navia]]',
+              '[[Mavuika|#/genshin/personagens/mavuika]], [[Skirk|#/genshin/personagens/skirk]], [[Varesa|#/genshin/personagens/varesa]], [[Arlecchino|#/genshin/personagens/arlecchino]], [[Clorinde|#/genshin/personagens/clorinde]]',
             ],
             [
-              '**DPS / Sub-DPS de Vida**',
+              '**DPS / Sub-DPS de Carga Lunar (Nod-Krai)**',
+              '**ATQ%** (Flins/Ineffa) ou **Vida% / Recarga%** (Columbina)',
+              '**ATQ%** ou **Vida%** (**NUNCA Dano Elemental%!**)',
+              'Taxa Crítica ou Dano Crítico',
+              '[[Flins|#/genshin/personagens/flins]], [[Ineffa|#/genshin/personagens/ineffa]], [[Columbina|#/genshin/personagens/columbina]]',
+            ],
+            [
+              '**DPS / Sub-DPS de Vida (Fontaine)**',
               'Vida% ou Recarga de Energia%',
               'Bônus de Dano Hydro% ou Vida%',
               'Taxa Crítica ou Dano Crítico',
               '[[Neuvillette|#/genshin/personagens/neuvillette]], [[Furina|#/genshin/personagens/furina]], [[Yelan|#/genshin/personagens/yelan]]',
             ],
             [
-              '**DPS / Sub-DPS de Recarga (Selo 4p)**',
-              'Recarga de Energia% ou ATQ%',
-              'Bônus de Dano Elemental%',
-              'Taxa Crítica ou Dano Crítico',
-              '[[Shogun Raiden|#/genshin/personagens/raiden]], [[Xiangling|#/genshin/personagens/xiangling]], [[Xingqiu|#/genshin/personagens/xingqiu]]',
+              '**Sub-DPS Curandeira de ATQ / Buff**',
+              'ATQ% ou Recarga de Energia%',
+              'Bônus de Dano Cryo% ou **ATQ%**',
+              'Taxa Crítica, Dano Crítico ou ATQ%',
+              '[[Escoffier|#/genshin/personagens/escoffier]], [[Iansan|#/genshin/personagens/iansan]] (3× ATQ%!)',
             ],
             [
-              '**Gatilho / Suporte de Proficiência**',
-              'Proficiência Elemental (ou Recarga%)',
-              'Proficiência Elemental',
-              'Proficiência Elemental',
-              '[[Kuki Shinobu|#/genshin/personagens/kuki-shinobu]], [[Kaedehara Kazuha|#/genshin/personagens/kazuha]], [[Citlali|#/genshin/personagens/citlali]], [[Nahida|#/genshin/personagens/nahida]]',
-            ],
-            [
-              '**Suporte de Escudo / Cura / Buff**',
-              'Recarga de Energia%, Vida% ou DEF%',
-              'Vida% ou DEF%',
-              'Bônus de Cura%, Vida%, DEF% ou Taxa Crít. (Favonius)',
-              '[[Xilonen|#/genshin/personagens/xilonen]], [[Bennett|#/genshin/personagens/bennett]], [[Zhongli|#/genshin/personagens/zhongli]], [[Chevreuse|#/genshin/personagens/chevreuse]]',
+              '**Gatilho / Suporte de Proficiência ou Escudo**',
+              'Proficiência Elemental, Recarga%, Vida% ou DEF%',
+              'Proficiência Elemental, Vida% ou DEF%',
+              'PE, Cura%, Vida%, DEF% ou Taxa Crít. (Favonius)',
+              '[[Kuki Shinobu|#/genshin/personagens/kuki-shinobu]], [[Xilonen|#/genshin/personagens/xilonen]], [[Citlali|#/genshin/personagens/citlali]], [[Bennett|#/genshin/personagens/bennett]]',
             ],
           ],
         },
+        artifacts: [
+          'Códice de Obsidiana',
+          'Pergaminho do Herói da Cidade de Cinzas',
+          'Caçador das Sombras',
+          'Trupe Dourada',
+          'Epílogo do Corredor',
+          'Juramento da Noite Eterna',
+          'Noite da Revelação do Céu',
+          'Serenata da Lua de Seda',
+        ],
       },
       {
-        h: 'Tetos de Taxa Crítica nos conjuntos de Fontaine e Natlan',
+        h: 'Tetos de Taxa Crítica e Calculadora Interativa de Valor Crítico (CV)',
         p: [
-          'Os dois conjuntos de DPS mais fortes do jogo entregam uma quantidade massiva de Taxa Crítica que **só aparece quando você entra em combate**. Se você montar `85%` de Taxa Crítica na tela de status com esses sets, ficará com `121% a 125%` em luta, desperdiçando de 6 a 8 rolls de substat!',
+          'Conjuntos modernos e passivas como a **A4 de [[Clorinde|#/genshin/personagens/clorinde]] (`+20% Taxa`)** entregam até `+40%` de Taxa Crítica que **só aparece dentro do combate**. Use a calculadora abaixo para medir o **Valor Crítico (`CV = 2 × Taxa + Dano Crítico`)** da sua peça e checar na hora se você está estourando `100%` de Taxa em luta!',
         ],
+        widget: 'cv-calc',
         compare: {
-          title: 'Caçador das Sombras (+36% Taxa) vs Códice de Obsidiana (+40% Taxa)',
+          title: 'Códice (+40%) & Caçador (+36%) vs Noite da Revelação (+30%) & Epílogo do Corredor',
           left: {
-            label: 'Caçador das Sombras (4p)',
-            badge: 'Teto na tela: 64,0% Taxa Crít.',
+            label: 'Códice (60%) · Caçador (64%)',
+            badge: 'Fontaine & Natlan',
             points: [
-              'Concede `+12%` de Taxa Crítica por variação de Vida (3 acúmulos = **`+36%` de Taxa Crítica**).',
-              'Com **`64%` de Taxa Crítica fora de combate**, você atinge exatamente **`100%` de Taxa Crítica** no 1º segundo do feixe de [[Neuvillette|#/genshin/personagens/neuvillette]] ou sob o dreno de [[Furina|#/genshin/personagens/furina]].',
-              'Permite usar **Tiara de Dano Crítico (`+62,2%`)** em quase todas as builds.',
+              '**Códice de Obsidiana:** `+40% Taxa Crítica` ao gastar Espírito da Noite ([[Mavuika|#/genshin/personagens/mavuika]], [[Varesa|#/genshin/personagens/varesa]]). **Teto no menu: `60,0%`**.',
+              '**Caçador das Sombras:** `+36% Taxa Crítica` com variação de Vida ([[Neuvillette|#/genshin/personagens/neuvillette]], [[Skirk|#/genshin/personagens/skirk]] com [[Furina|#/genshin/personagens/furina]]). **Teto no menu: `64,0%`**.',
             ],
           },
           right: {
-            label: 'Códice de Obsidiana (4p)',
-            badge: 'Teto na tela: 60,0% Taxa Crít.',
+            label: 'Noite da Revelação (70%) · Clorinde (80%)',
+            badge: 'Nod-Krai & Contrato de Vida',
             points: [
-              'Concede **`+40%` de Taxa Crítica** por 6 s ao consumir 1 ponto de Espírito da Noite em campo.',
-              'Com **`60%` de Taxa Crítica fora de combate**, [[Mavuika|#/genshin/personagens/mavuika]] crava **`100%` de Taxa Crítica** no Corte do Sol Poente e em toda a sequência da Flamocicleta.',
-              'Qualquer ponto acima de `60,0%` na tela de personagem tem valor zero em combate.',
+              '**Noite da Revelação do Céu:** entrega **`+30% Taxa Crítica`** sob **Reluzir Cheio** (2+ personagens Lunares como [[Flins|#/genshin/personagens/flins]] + [[Ineffa|#/genshin/personagens/ineffa]] / [[Columbina|#/genshin/personagens/columbina]]). **Teto no menu: `70,0%`**.',
+              '**[[Clorinde|#/genshin/personagens/clorinde]] (`Harmonia Fantasiosa`):** a Passiva A4 soma **`+20% Taxa Crítica`** em combate. **Teto no menu: `80,0%`**. Já **[[Skirk|#/genshin/personagens/skirk]]** com `Epílogo do Corredor` tem teto de **`85,0%`** considerando Ressonância Cryo (`+15%`)!',
             ],
           },
           verdict:
-            'Sempre some o bônus do conjunto de 4 peças ao seu menu de atributos antes de escolher entre Tiara de Taxa Crítica e Tiara de Dano Crítico!',
+            'Nunca julgue a Taxa Crítica apenas pelo número parado na tela de atributos: some sempre o bônus oculto do set 4p + passiva + Ressonância Cryo!',
         },
-        callouts: [
-          {
-            kind: 'example',
-            title: 'Quando um Cálice de Vida% ou ATQ% supera o Cálice de Dano Elemental%?',
-            p: [
-              'Na fórmula de dano de Genshin Impact, todos os **Bônus de Dano%** se somam no mesmo balde: `1 + Dano Elemental% + Dano de Habilidade/Ataque% + Fanfarra de Furina (+75%) + Pergaminho de Xilonen (+40%) + Passiva de Kazuha (+40%)`.',
-              'Quando [[Neuvillette|#/genshin/personagens/neuvillette]] joga com [[Furina|#/genshin/personagens/furina]] + [[Xilonen|#/genshin/personagens/xilonen]] + [[Kaedehara Kazuha|#/genshin/personagens/kazuha]], ele já recebe mais de `+185%` de Bônus de Dano% externo! Nesse cenário, um **Cálice de Vida%** com ótimos substats críticos empata ou supera o Cálice de Dano Hydro%.',
-            ],
-          },
-        ],
       },
       {
-        h: 'Eficiência de Domínios, Relicário e Transmutador de Artefatos',
-        p: [
-          'Nunca gaste Resina em um domínio onde apenas 1 dos 2 conjuntos é útil para a sua conta se o conjunto desejado já estiver disponível no **Relicário Místico (Strongbox)** da mesa de síntese:',
-        ],
+        h: 'Relicário Místico, Elixir Santificador e Pó da Iluminação (Reroll +20)',
         steps: [
           {
-            title: 'Farme apenas domínios duplamente eficientes',
-            text: 'Os dois melhores domínios para gastar Resina diária são **Santuário dos Espíritos Arco-Íris (Natlan)** (`Códice de Obsidiana` + `Pergaminho do Herói da Cidade de Cinzas`) e **Fim do Pecado (Fontaine)** (`Caçador das Sombras` + `Trupe Dourada`). Ambos vestem DPS e Suportes de ponta ao mesmo tempo.',
+            title: '1. Farme domínios duplos e recicle sobras no Relicário Místico (3 por 1)',
+            text: 'Concentre sua Resina diária em **Santuário da Geada Lunar** (`Noite da Revelação` + `Serenata da Lua`), **Santuário dos Espíritos Arco-Íris** (`Códice` + `Pergaminho`), **Galeria Abandonada** (`Epílogo` + `Juramento`) ou **Fim do Pecado** (`Caçador` + `Trupe Dourada`). Conjuntos clássicos (`Sombra Verde`, `Selo da Insulação`, `Ritual Real`, `Memórias da Floresta`) vêm 100% do Relicário!',
           },
           {
-            title: 'Recicle as sobras 5★ no Relicário Místico (3 por 1)',
-            text: 'Conjuntos clássicos obrigatórios como **Sombra Verde** ([[Kaedehara Kazuha|#/genshin/personagens/kazuha]]), **Selo da Insulação** ([[Shogun Raiden|#/genshin/personagens/raiden]], [[Xiangling|#/genshin/personagens/xiangling]], [[Xingqiu|#/genshin/personagens/xingqiu]], [[Yelan|#/genshin/personagens/yelan]]), **Antigo Ritual Real** ([[Bennett|#/genshin/personagens/bennett]]) e **Memórias da Floresta** ([[Nahida|#/genshin/personagens/nahida]]) devem ser obtidos reciclando peças ruins no Relicário.',
+            title: '2. Elixir Santificador (Transmutador): crie Cálices ou Areias dentro do conjunto',
+            text: 'O Transmutador garante **no mínimo 2 upgrades somados** nos 2 substats escolhidos ao subir até o `+20`. Use em **Areias (custo 2)** ou **Cálices (custo 4)** do conjunto do seu Hypercarry para liberar o slot de off-piece para sua melhor peça de 40+ CV.',
           },
           {
-            title: 'Guarde o Elixir Santificador para Cálices ou Areias com Crítico duplo',
-            text: 'O Transmutador de Artefatos garante ao menos **2 rolls** nos dois substats escolhidos. O melhor retorno por Elixir são **Areias (custo 2)** de PE/ATQ%/Vida% ou **Cálices (custo 4)** de Dano Elemental dentro do conjunto (liberando a Coroa ou outra peça para ser o seu off-piece de 40+ CV!).',
+            title: '3. Pó da Iluminação (Dust of Enlightenment): quando vale re-rolar um artefato +20?',
+            text: 'Obtido no **Confronto Estígio** e eventos, o **Pó da Iluminação** redistribui todos os upgrades de um artefato já no `+20` garantindo pelo menos **2 rolls nos substats marcados** (e até **3 ou 4 rolls garantidos** conforme avança a consagração!). **Regra de ouro:** só gaste Pó da Iluminação em peças que **nasceram com 4 substats no `+0`** (5 rolls totais!) e têm 3 atributos úteis!',
           },
         ],
       },
@@ -320,115 +496,116 @@ export const GUIDES: GiGuide[] = [
         h: 'Dúvidas frequentes sobre artefatos',
         qa: [
           {
-            q: 'O que é Valor Crítico (CV) e qual número indica uma peça boa?',
-            a: 'O **Valor Crítico (Crit Value)** de uma peça é calculado como `(Taxa Crítica × 2) + Dano Crítico` (apenas nos substats, sem contar o atributo principal da Tiara). Em Flores e Plumas, **30+ CV** é ótimo e **40+ CV** é nível endgame; em Areias, Cálices e Tiaras (muito mais raros), **20 a 25+ CV** com um substat útil (Recarga, PE, Vida% ou ATQ%) já é excelente! Lembre-se: um roll de `ATQ%`, `Vida%` ou `Proficiência Elemental` vale quase tanto quanto um roll crítico se o seu personagem estiver com pouco daquele atributo.',
+            q: 'Dois personagens na mesma equipe podem usar Pergaminho, Serenata da Lua de Seda ou Antigo Ritual Real?',
+            a: 'Os buffs de equipe de 4 peças de **`Pergaminho do Herói da Cidade de Cinzas` (`+40% Dano`)**, **`Serenata da Lua de Seda` (`+60/+120 PE`)**, **`Antigo Ritual Real` (`+20% ATQ`)** e **`Millelith Firmes` (`+20% ATQ`)** **NÃO acumulam** com outra cópia igual! Porém, os bônus de `+10% Dano de Reação Lunar` de um portador de **`Noite da Revelação`** + um portador de **`Serenata da Lua de Seda`** têm nomes distintos ("Lua Nascente" + "Lua Brilhante") e **acumulam perfeitamente para `+20%`!**',
           },
           {
-            q: 'Dois personagens na mesma equipe podem usar Pergaminho do Herói da Cidade de Cinzas ou Antigo Ritual Real?',
-            a: 'Os efeitos de 4 peças de **Pergaminho do Herói da Cidade de Cinzas (`+40% Dano`)**, **Antigo Ritual Real (`+20% ATQ`)**, **Millelith Firmes (`+20% ATQ`)** e **Memórias da Floresta (`-30% RES Dendro`)** **NÃO acumulam** consigo mesmos! Se [[Xilonen|#/genshin/personagens/xilonen]] e [[Citlali|#/genshin/personagens/citlali]] estiverem juntas no time de [[Mavuika|#/genshin/personagens/mavuika]], deixe o `Pergaminho` em uma delas e coloque `Millelith Firmes` (ou `Antigo Ritual Real` se não houver [[Bennett|#/genshin/personagens/bennett]]) na outra.',
+            q: 'Para Varesa, vale mais farmar Juramento da Noite Eterna ou Códice de Obsidiana?',
+            a: '**`Juramento da Noite Eterna` (`+100%` Dano Imersivo)** é cerca de `3% a 5%` superior como teto absoluto, especialmente se você usa arma de Taxa Crítica (onde o `Códice` estoura 100% fácil!). Porém, se você tem **[[Coração Resplandecente|#/genshin/equipamentos]]** ou **[[Sinfonia dos Indolentes|#/genshin/equipamentos]]** (ambos de Dano Crítico!) e não possui [[Skirk|#/genshin/personagens/skirk]] para aproveitar o outro lado da Galeria Abandonada, `Códice de Obsidiana` empata na prática sendo muito mais eficiente em Resina.',
           },
         ],
         links: [
-          { label: 'Catálogo de Artefatos e Armas', to: '#/genshin/equipamentos', note: 'Veja todos os 13 conjuntos de artefatos e quem usa cada um' },
-          { label: 'Armas, Partículas e Recarga de Energia', to: '#/genshin/guias/armas-e-recarga', note: 'Como atingir a meta de Recarga sem perder dano' },
+          { label: 'Catálogo Completo (17 Artefatos e 31 Armas)', to: '#/genshin/equipamentos', note: 'Filtre por domínio, arma, raridade e portadores' },
+          { label: 'Armas, Partículas e Calculadora de Recarga', to: '#/genshin/guias/armas-e-recarga', note: 'Calcule exatamente quanta Recarga sua equipe precisa' },
         ],
       },
     ],
   },
   {
     slug: 'armas-e-recarga',
-    title: 'Armas, Funil de Partículas e Matemática de Recarga de Energia',
-    summary: 'Tabela de energia por partícula (mesmo elemento vs outro, em campo vs fora de campo), técnica de funilamento (funneling), por que Favonius domina o endgame e as melhores armas 100% gratuitas.',
+    title: 'Armas, Funil de Partículas, Supremos de 0 Energia e Calculadora de Recarga',
+    summary: 'Tabela real de partículas elementais, calculadora interativa de Recarga de Energia, como funcionam os Supremos especiais (0 Energia em Mavuika/Skirk e 30 Energia em Flins/Varesa) e as melhores armas gratuitas.',
     tag: 'Equipamentos',
-    minutes: 8,
+    minutes: 9,
     source: '/misc/energy-recharge',
     highlights: [
       { value: '3,0 / 1,8', label: 'Partícula do Mesmo Elemento', note: '3,0 de Energia coletada em campo vs 1,8 fora de campo (time de 4)' },
       { value: '+6 Energia', label: 'Proc de Favonius', note: '3 partículas claras que abastecem todos os 4 membros da equipe' },
-      { value: 'R5 Grátis', label: 'A Fisgada e Fleuve Cendre', note: 'Armas de pesca de Inazuma e Fontaine no nível de armas de gacha' },
-      { value: '0 Energia', label: 'Supremo de Mavuika', note: 'Única personagem que usa Espírito de Luta em vez de Energia' },
+      { value: '0 Energia', label: 'Mavuika e Skirk', note: 'Usam Espírito de Luta e Astúcia da Serpente — brilham no Confronto Estígio!' },
+      { value: '30 Energia', label: 'Mini-Supremos (Varesa/Flins)', note: 'Supremos especiais de baixo custo que ignoram o Supremo pesado padrão' },
     ],
     blocks: [
       {
-        h: 'Quanto vale cada partícula elemental?',
+        h: 'Quanto vale cada partícula elemental e Calculadora de Recarga',
         p: [
-          'A falha número um em rotações do Abismo Espiral não é falta de Dano Crítico: é **gastar 5 a 8 segundos extras batendo sem buffs porque o Supremo de um suporte não carregou**. Para evitar isso, entenda exatamente quanta Energia Base uma única partícula entrega em uma equipe de 4 personagens (antes de multiplicar pela `% de Recarga de Energia` de cada um):',
+          'A falha número um em rotações do Abismo e principalmente do **Confronto Estígio (onde você começa com `0 de Energia`!)** é perder 6 segundos batendo sem buffs esperando um Supremo encher. Confira os valores exatos de cada partícula e simule o requisito de **Recarga de Energia (ER%)** abaixo:',
         ],
         table: {
           head: ['Tipo de Partícula / Orbe', 'Coletada pelo personagem EM CAMPO', 'Recebida pelos 3 colegas FORA DE CAMPO'],
           rows: [
             ['**Partícula do MESMO Elemento** (ex.: Pyro para Xiangling)', '**`3,0` de Energia** × Recarga%', '**`1,8` de Energia** × Recarga% (`60%` do valor)'],
             ['**Partícula de ELEMENTO DIFERENTE** (ex.: Hydro para Xiangling)', '**`1,0` de Energia** × Recarga%', '**`0,6` de Energia** × Recarga% (`60%` do valor)'],
-            ['**Partícula CLARA / Neutra** (Armas de Favonius / inimigos perdendo HP)', '**`2,0` de Energia** × Recarga%', '**`1,2` de Energia** × Recarga% (`60%` do valor)'],
+            ['**Partícula CLARA / Neutra** (Armas de Favonius / HP de chefes)', '**`2,0` de Energia** × Recarga%', '**`1,2` de Energia** × Recarga% (`60%` do valor)'],
             ['**Orbe Elemental Grande** (Mesmo / Clara / Diferente)', '**`9,0` / `6,0` / `3,0` de Energia** × Recarga%', '**`5,4` / `3,6` / `1,8` de Energia** × Recarga%'],
           ],
-          caption: 'Energia Plana (como os ~25 de Energia da Shogun Raiden ou os 18 do Protótipo Âmbar) vai direto para a barra sem ser multiplicada pela Recarga do receptor.',
+          caption: 'Energia Plana (como Shogun Raiden, Protótipo Âmbar R5 [+18], Cortinas Noturnas [+14] ou Ruínas Ensanguentadas [+12]) é subtraída direto do custo antes de dividir pela Recarga%!',
         },
+        widget: 'er-calc',
         callouts: [
           {
             kind: 'tip',
-            title: 'A técnica do Funilamento (Funneling) em 1 segundo',
+            title: 'Supremos de 0 Energia (Mavuika & Skirk) vs Mini-Supremos de 30 Energia (Flins & Varesa)',
             p: [
-              'As partículas levam cerca de `1,2 segundo` voando do inimigo até o seu personagem, e o jogo decide quem estava "em campo" **no exato instante em que a partícula encosta no seu corpo** (e não quando a habilidade foi usada!).',
-              'Por isso, ao tocar no `E` de [[Bennett|#/genshin/personagens/bennett]] e trocar imediatamente para [[Xiangling|#/genshin/personagens/xiangling]], ela recebe **`3,0` de Energia base por partícula** em vez de `1,8` — um ganho de **`+67%` de Energia** a cada toque!',
+              '**[[Mavuika|#/genshin/personagens/mavuika]] (`Espírito de Luta`)** e **[[Skirk|#/genshin/personagens/skirk]] (`Astúcia da Serpente`)** possuem **permanentemente `0` de Energia Elemental**: atributos de Recarga de Energia valem literalmente zero nelas, e [[Skirk|#/genshin/personagens/skirk]] aproveita esse `0` permanente para manter `+60%` de Dano do set `Epílogo do Corredor` e `+48% ATQ / +40% Dano Crít.` da espada `Azul Brilhante` 100% do tempo!',
+              'Já **[[Varesa|#/genshin/personagens/varesa]]** e **[[Flins|#/genshin/personagens/flins]]** possuem um Supremo grande tradicional (70–80 de Energia) que você **quase nunca aperta**: na rotação real, ambos usam **2 a 3 Mini-Supremos especiais de `30 de Energia`** por rotação (`Sinfonia Trovejante` em Flins e `Impacto do Vulcão Kaboom!` em Varesa), precisando apenas de `120%–135%` de Recarga!',
             ],
           },
         ],
       },
       {
         h: 'Armas de Assinatura 5★ vs Série de Favonius vs Armas Gratuitas',
-        p: [
-          'Em Genshin Impact, uma arma 4★ de suporte ou reação muitas vezes supera armas 5★ caras se ela resolver a Recarga de Energia da equipe inteira:',
-        ],
         compare: {
-          title: 'Série de Favonius vs Armas de Assinatura em Suportes (Xilonen, Kazuha, Zhongli, Yelan)',
+          title: 'Série de Favonius vs Armas de Assinatura em Suportes (Xilonen, Kazuha, Escoffier, Iansan)',
           left: {
             label: 'Série de Favonius (R3–R5)',
             badge: '+6 Energia Clara / 6 s',
             points: [
-              'Gera **3 partículas claras** sempre que o portador acerta um golpe crítico em campo.',
-              'Reduz o requisito de Recarga de Energia de **todos os 4 personagens da equipe em `15% a 25%`**.',
-              'Permite que o seu DPS ou Sub-DPS ([[Furina|#/genshin/personagens/furina]], [[Yelan|#/genshin/personagens/yelan]], [[Xiangling|#/genshin/personagens/xiangling]]) troque 3 a 4 rolls de Recarga por rolls puros de Crítico ou Vida/ATQ.',
+              'Gera **3 partículas claras** sempre que o portador acerta um golpe crítico **em campo**.',
+              'Reduz o requisito de Recarga de Energia de **todos os 4 personagens em `15% a 25%`** — essencial na 1ª rotação de `0 Energia` do Confronto Estígio!',
+              'Basta `35% a 50%` de Taxa Crítica nos substats do suporte.',
             ],
           },
           right: {
             label: 'Armas de Assinatura 5★ de Suporte',
             badge: 'Teto máximo de Buff',
             points: [
-              '**Canção da Patrulha do Pico** ([[Xilonen|#/genshin/personagens/xilonen]]) entrega `+25,6%` de Dano Elemental para o time todo.',
-              '**Vigília do Chamador de Estrelas** ([[Citlali|#/genshin/personagens/citlali]]) entrega `365 PE` e `+28%` de Dano ao personagem ativo.',
-              'Valem muito a pena **desde que a Recarga de Energia da equipe já esteja resolvida** (ou em equipes com [[Mavuika|#/genshin/personagens/mavuika]], cujo Supremo custa 0 de Energia!).',
+              '**Sinfonista de Aromas** ([[Escoffier|#/genshin/personagens/escoffier]] / [[Iansan|#/genshin/personagens/iansan]]) concede **`+32% de ATQ`** ao curar fora de campo!',
+              '**Canção da Patrulha do Pico** ([[Xilonen|#/genshin/personagens/xilonen]]) dá `+25,6% Dano` e **Resplendor Fragmentado** ([[Ineffa|#/genshin/personagens/ineffa]]) dá **`+40% Dano de Carga Lunar`** para o time!',
+              'Ideais quando a Recarga da equipe já fecha sem atraso.',
             ],
           },
           verdict:
-            'Se a sua rotação atrasa sequer 2 segundos esperando energia, **Espada/Lança de Favonius** dá mais DPS real por segundo do que qualquer arma de dano; quando a rotação já roda lisa, as assinaturas destravam o teto de speedrun.',
+            'No **Confronto Estígio (início com 0 Energia)**, colocar 1 ou 2 armas de **Favonius** nos suportes ganha mais segundos reais na 1ª rotação do que qualquer arma de dano; no Abismo (início com 100% Energia), as assinaturas dominam.',
         },
+        weapons: [
+          'Espada de Favonius',
+          'Lança de Favonius',
+          'A Fisgada',
+          'Cruzamento de Fleuve Cendre',
+          'Sinfonia dos Indolentes',
+          'Protótipo Âmbar',
+          'Azul Brilhante',
+          'Sinfonista de Aromas',
+        ],
       },
       {
-        h: 'As 5 melhores armas 100% gratuitas (Pesca, Forja e Baús)',
-        p: [
-          'Você nunca precisa atirar no banner de armas para fechar os 36★ do Abismo Espiral. Estas cinco armas gratuitas competem de igual para igual com o gacha:',
-        ],
+        h: 'As 6 melhores armas acessíveis (Pesca, Forja, 4★ Chave e Baús)',
         steps: [
           {
-            title: 'A Fisgada (Lança 4★ · Pesca de Inazuma R5)',
-            text: '`+45,9% Recarga de Energia`, `+32% Dano do Supremo` e `+12% Taxa Crítica do Supremo`. É a melhor lança 4★ absoluta para [[Xiangling|#/genshin/personagens/xiangling]] e [[Shogun Raiden|#/genshin/personagens/raiden]].',
+            title: '1. A Fisgada & Cruzamento de Fleuve Cendre (Pesca R5 · 100% Grátis)',
+            text: '**A Fisgada** (`+45,9% Recarga`, `+32% Dano Supremo`, `+12% Taxa`) reina em [[Xiangling|#/genshin/personagens/xiangling]], [[Shogun Raiden|#/genshin/personagens/raiden]] e [[Iansan|#/genshin/personagens/iansan]]; **Fleuve Cendre** (`+45,9%` + `+32% Recarga` e `+16% Taxa no E`) é perfeita para [[Furina|#/genshin/personagens/furina]] e [[Xingqiu|#/genshin/personagens/xingqiu]].',
           },
           {
-            title: 'Cruzamento de Fleuve Cendre (Espada 4★ · Pesca de Fontaine R5)',
-            text: 'O famoso "cano" de Fontaine: `+45,9% Recarga`, `+32% Recarga extra por 5 s após o E` e `+16% Taxa Crítica na Habilidade Elemental`. Perfeito para [[Furina|#/genshin/personagens/furina]] e [[Xingqiu|#/genshin/personagens/xingqiu]].',
+            title: '2. Sinfonia dos Indolentes (Catalisador 4★ · Gacha)',
+            text: '`+55,1% Dano Crítico` e uma nota musical que concede até `+120% ATQ`, `+96% Dano Elemental` ou `+480 PE` por 10 s — a melhor arma 4★ de [[Varesa|#/genshin/personagens/varesa]]!',
           },
           {
-            title: 'Histórias Extraordinárias de Caçadores de Dragões (Catalisador 3★ · R5)',
-            text: 'Guarde sempre pelo menos 2 cópias R5 trancadas no inventário! Passa **`+48% de ATQ`** para o próximo personagem que entra em campo — arma de elite em [[Citlali|#/genshin/personagens/citlali]] para buffar [[Mavuika|#/genshin/personagens/mavuika]] ou [[Arlecchino|#/genshin/personagens/arlecchino]].',
+            title: '3. Histórias Extraordinárias de Caçadores de Dragões & Borla Branca (3★ R5)',
+            text: '**Histórias de Dragões** entrega `+48% ATQ` grátis nas mãos de [[Citlali|#/genshin/personagens/citlali]]; **Borla Branca** entrega `+23,4% Taxa Crítica` e `+48% Dano de Ataque Normal` para [[Arlecchino|#/genshin/personagens/arlecchino]] (e quebra um galho sólido em [[Flins|#/genshin/personagens/flins]]/[[Escoffier|#/genshin/personagens/escoffier]] no início!).',
           },
           {
-            title: 'Borla Branca (Lança 3★ · Baús de Liyue R5)',
-            text: '`+23,4% Taxa Crítica` e **`+48% de Dano de Ataque Normal`**. Nas mãos de [[Arlecchino|#/genshin/personagens/arlecchino]] junto a [[Bennett|#/genshin/personagens/bennett]], supera quase todas as lanças 4★ do jogo (cuidado para não derretê-la como EXP: ela só vem em baús de Liyue e do Despenhadeiro!).',
-          },
-          {
-            title: 'Espinho de Ferro e Protótipo Âmbar (Forja 4★)',
-            text: '**Espinho de Ferro** (`+165 PE` já no R1) veste [[Kuki Shinobu|#/genshin/personagens/kuki-shinobu]] e [[Kaedehara Kazuha|#/genshin/personagens/kazuha]]; **Protótipo Âmbar** (`+41,3% Vida`, `18 de Energia` e `18% de cura em área` no R5) veste [[Neuvillette|#/genshin/personagens/neuvillette]] e [[Nahida|#/genshin/personagens/nahida]].',
+            title: '4. Espinho de Ferro & Protótipo Âmbar (Forja 4★ · Bilhetes)',
+            text: '**Espinho de Ferro** veste [[Kuki Shinobu|#/genshin/personagens/kuki-shinobu]], [[Kaedehara Kazuha|#/genshin/personagens/kazuha]] e [[Clorinde|#/genshin/personagens/clorinde]] F2P (ou Finale das Profundezas em Fontaine!); **Protótipo Âmbar R5** resolve a Energia e a cura de [[Columbina|#/genshin/personagens/columbina]], [[Neuvillette|#/genshin/personagens/neuvillette]] e [[Nahida|#/genshin/personagens/nahida]].',
           },
         ],
       },
@@ -436,123 +613,154 @@ export const GUIDES: GiGuide[] = [
         h: 'Dúvidas frequentes sobre armas e energia',
         qa: [
           {
-            q: 'O efeito da arma de Favonius funciona com o portador fora de campo?',
-            a: 'Não! A passiva das armas de **Favonius** (assim como a **Espada do Sacrifício** e o efeito de 4 peças do **Sombra Verde**) **só pode ser ativada enquanto o portador está ativo em campo**. Sempre aguarde o clarão branco das 3 partículas de Favonius saltar do inimigo antes de trocar de personagem (e lembre-se de colocar `35% a 50%` de Taxa Crítica no suporte que usa Favonius).',
+            q: 'Por que o ATQ% nos artefatos aumenta o buff de Iansan, mas NÃO aumenta o buff de Bennett?',
+            a: 'Essa é uma diferença fundamental! O Supremo de **[[Bennett|#/genshin/personagens/bennett]]** lê **apenas o ATQ Base branco** (nível + espada, ignorando artefatos de ATQ%). Já a Balança Cinética de **[[Iansan|#/genshin/personagens/iansan]]** lê o **ATQ Total dela (branco + verde!)**, exigindo cerca de **`2.556 a 3.000 de ATQ Total`** em combate para atingir o teto de `+690` (C0) / `+810` (C5) de ATQ! Por isso [[Iansan|#/genshin/personagens/iansan]] usa **Areia, Cálice e Tiara de ATQ%**!',
           },
           {
-            q: 'Por que o ATQ% nos artefatos de Bennett não aumenta o buff do Supremo dele?',
-            a: 'O Supremo de [[Bennett|#/genshin/personagens/bennett]] escala exclusivamente com o **ATQ Base** (o número branco na tela de detalhes dos atributos, que é a soma apenas do ATQ natural do personagem no nível 90 + o ATQ Base da Espada equipada). Todo ATQ de Pluma, Relógio de ATQ% ou substats entra no número verde (ATQ Bônus) e é 100% ignorado pelo buff. Por isso [[Bennett|#/genshin/personagens/bennett]] quer apenas a espada de maior ATQ Base (**Falcão `674`**) e artefatos de Recarga de Energia + Vida/Cura.',
+            q: 'O efeito da arma de Favonius funciona com o portador fora de campo?',
+            a: 'Não! Tanto as armas de **Favonius** quanto o conjunto **Sombra Verde (4p)** só ativam enquanto o portador está **em campo**. Espere sempre ver as 3 partículas brancas saltarem antes de trocar de personagem!',
           },
         ],
         links: [
-          { label: 'Abrir Catálogo de Armas e Artefatos', to: '#/genshin/equipamentos', note: 'Compare status base, passivas e portadores' },
-          { label: 'Arquétipos de Equipe e Rotações', to: '#/genshin/guias/montagem-de-equipes', note: 'Como encaixar os tempos de recarga de 4 personagens' },
+          { label: 'Abrir Catálogo Completo de Armas e Artefatos', to: '#/genshin/equipamentos', note: 'Compare status base, passivas e portadores' },
+          { label: 'Arquétipos de Equipe e Rotações', to: '#/genshin/guias/montagem-de-equipes', note: 'Os 7 arquétipos dominantes do meta atual' },
         ],
       },
     ],
   },
   {
     slug: 'montagem-de-equipes',
-    title: 'Montagem de Equipes, Ressonâncias e Janelas de Rotação',
-    summary: 'Os 5 grandes arquétipos do meta de Teyvat, a diferença entre Snapshot e Buff Dinâmico e como estruturar uma rotação de 18 a 20 segundos sem tempos mortos.',
+    title: 'Montagem de Equipes: Os 7 Arquétipos Dominantes, Bennett vs Iansan e Rotações',
+    summary: 'Os 7 grandes arquétipos do meta de Teyvat (incluindo Congelamento Escoffier + Skirk e Carga Lunar Flins + Columbina + Ineffa), quando usar Iansan no lugar de Bennett e cartões clicáveis para abrir direto no Simulador.',
     tag: 'Equipes',
-    minutes: 9,
+    minutes: 11,
     source: '/misc/team-building',
     highlights: [
-      { value: '18 – 21 s', label: 'Duração da Rotação', note: 'Alinhada à maior recarga de Supremo do quarteto' },
-      { value: 'Snapshot', label: 'Pyronado e Oz', note: 'Congelam ATQ e PE no instante em que são conjurados' },
-      { value: 'Dinâmico', label: 'Fanfarra e Yelan A4', note: 'Atualizam em tempo real para todos em campo e fora de campo' },
-      { value: '2× Elemento', label: 'Ressonância Elemental', note: 'Pyro (+25% ATQ), Hydro (+25% Vida), Dendro (+100 PE), Geo (+15% Dano)' },
+      { value: '7 Arquétipos', label: 'Meta Teyvat 6.x', note: 'Fusão, Congelamento, Carga Lunar, Hydro, Imersivo/Sobrecarga, Dendro e Geo' },
+      { value: '-55% RES', label: 'Regra de Escoffier', note: 'Exige 4 membros exclusivamente Hydro + Cryo (sem Anemo nem Xilonen!)' },
+      { value: 'Reluzir Cheio', label: '2+ Aliados Lunares', note: 'Flins + Ineffa/Columbina destravam +30% Taxa e +120 PE nos sets de Nod-Krai' },
+      { value: 'Sem Círculo', label: 'Iansan vs Bennett', note: 'Iansan buffa hipercarries móveis (Varesa, Mavuika, Clorinde) pelo mapa todo!' },
     ],
     blocks: [
       {
-        h: 'Os 5 arquétipos dominantes do meta atual',
+        h: 'Os 7 arquétipos dominantes do meta atual',
         p: [
-          'Uma equipe de 4 personagens em Genshin Impact nunca deve ter 2 ou 3 carregadores egoístas disputando tempo de campo. As melhores composições do jogo seguem um de cinco arquétipos bem definidos:',
+          'Uma equipe de elite em Genshin Impact concentra todos os 4 slots em multiplicar um único motor de dano. Clique em qualquer um dos cartões abaixo da tabela para **carregar o quarteto direto no Simulador de Times**:',
         ],
         table: {
           head: ['Arquétipo', 'Formação de Referência', 'Motor de Dano', 'Ponto Forte Principal'],
           rows: [
             [
-              '**1. Fusão / Vaporizar de Frontload**',
-              '[[Mavuika|#/genshin/personagens/mavuika]] (ou [[Arlecchino|#/genshin/personagens/arlecchino]]) + [[Citlali|#/genshin/personagens/citlali]] + [[Xilonen|#/genshin/personagens/xilonen]] + [[Bennett|#/genshin/personagens/bennett]]',
-              'Fusão Direta `2,0×` + `-56% RES Pyro` + `+40% Dano (Pergaminho)` + `+1.200 ATQ`',
-              'O maior teto de dano explosivo do jogo; Mavuika não usa Energia Elemental',
+              '**1. Fusão de Frontload (Natlan)**',
+              '[[Mavuika|#/genshin/personagens/mavuika]] + [[Citlali|#/genshin/personagens/citlali]] + [[Xilonen|#/genshin/personagens/xilonen]] (ou [[Iansan|#/genshin/personagens/iansan]]) + [[Bennett|#/genshin/personagens/bennett]]',
+              'Fusão Direta `2,0×` + `-56% RES Pyro` + `+40% Pergaminho` + `+1.200 ATQ`',
+              'Maior explosão inicial do jogo e 0 dependência de Energia em Mavuika',
             ],
             [
-              '**2. Hypercarry Soberano Hydro**',
+              '**2. Congelamento Puro (Hydro + Cryo)**',
+              '[[Skirk|#/genshin/personagens/skirk]] + [[Escoffier|#/genshin/personagens/escoffier]] + [[Furina|#/genshin/personagens/furina]] + [[Yelan|#/genshin/personagens/yelan]] (ou [[Citlali|#/genshin/personagens/citlali]])',
+              '`-55% RES Cryo/Hydro` (Escoffier) + `+75% Fanfarra` + `170% Multiplicador Base` de Skirk',
+              'Funciona a 100% de força mesmo contra chefes imunes a congelar; Skirk usa 0 Energia!',
+            ],
+            [
+              '**3. Carga Lunar (Nod-Krai)**',
+              '[[Flins|#/genshin/personagens/flins]] + [[Ineffa|#/genshin/personagens/ineffa]] + [[Columbina|#/genshin/personagens/columbina]] + [[Kaedehara Kazuha|#/genshin/personagens/kazuha]]',
+              'Carga Lunar Direta (ignora 100% DEF e crita!) + **Reluzir Cheio** + `-40% RES Electro`',
+              'Deixa Bennett, Furina, Xilonen e Citlali 100% livres para as outras equipes!',
+            ],
+            [
+              '**4. Imersivo & Sobrecarga Chevreuse**',
+              '[[Varesa|#/genshin/personagens/varesa]] (ou [[Clorinde|#/genshin/personagens/clorinde]] / [[Arlecchino|#/genshin/personagens/arlecchino]]) + [[Iansan|#/genshin/personagens/iansan]] + [[Chevreuse|#/genshin/personagens/chevreuse]] + [[Mavuika|#/genshin/personagens/mavuika]] / [[Xiangling|#/genshin/personagens/xiangling]]',
+              '`-40% RES Pyro/Electro` + `+40% ATQ` (Chevreuse) + `+810 ATQ & +40% Dano` (Iansan)',
+              'Mobilidade total pelo mapa sem ficar preso a círculos no chão',
+            ],
+            [
+              '**5. Hypercarry Soberano Hydro**',
               '[[Neuvillette|#/genshin/personagens/neuvillette]] + [[Furina|#/genshin/personagens/furina]] + [[Kaedehara Kazuha|#/genshin/personagens/kazuha]] + [[Xilonen|#/genshin/personagens/xilonen]]',
               '`+75% Fanfarra` + `+80% Dano Hydro` + `-76% RES Hydro` + `1,6× Passiva A1`',
-              'Dano contínuo em área de 360°, 40.000+ de Vida e autocura constante',
+              'Alcance de 360°, 40.000+ Vida e autocura autossuficiente',
             ],
             [
-              '**3. Superflorescimento (Hyperbloom)**',
-              '[[Nahida|#/genshin/personagens/nahida]] + [[Xingqiu|#/genshin/personagens/xingqiu]] + [[Yelan|#/genshin/personagens/yelan]] + [[Kuki Shinobu|#/genshin/personagens/kuki-shinobu]]',
-              'Mísseis Dendro (`3,0×` nv. 90 com `1.000 PE` em Kuki) + `-30% RES Dendro` + Duplo Hydro',
-              'Altíssimo piso de dano com investimento mínimo de artefatos; destrói chefes',
+              '**6. Superflorescimento / Intensificar**',
+              '[[Clorinde|#/genshin/personagens/clorinde]] + [[Nahida|#/genshin/personagens/nahida]] + [[Fischl|#/genshin/personagens/fischl]] + [[Xilonen|#/genshin/personagens/xilonen]] (ou Hyperbloom com [[Kuki Shinobu|#/genshin/personagens/kuki-shinobu]])',
+              'Dezenas de procs de Intensificar sem ICD (Clorinde + Fischl A4) ou mísseis Dendro `3,0×`',
+              'Destrói escudos elementais rápidos e chefes de múltiplas fases',
             ],
             [
-              '**4. Sobrecarga de Chevreuse**',
-              '[[Arlecchino|#/genshin/personagens/arlecchino]] (ou [[Shogun Raiden|#/genshin/personagens/raiden]]) + [[Fischl|#/genshin/personagens/fischl]] + [[Chevreuse|#/genshin/personagens/chevreuse]] + [[Bennett|#/genshin/personagens/bennett]]',
-              '`-40% RES Pyro e Electro` automático + `+65% ATQ` (Chevreuse + Ressonância Pyro)',
-              'Não usa Furina, Xilonen, Kazuha nem Citlali, deixando-os livres para a outra metade do Abismo!',
-            ],
-            [
-              '**5. Artilharia de Cristalização Geo**',
-              '[[Navia|#/genshin/personagens/navia]] + [[Xilonen|#/genshin/personagens/xilonen]] (ou [[Zhongli|#/genshin/personagens/zhongli]]) + [[Furina|#/genshin/personagens/furina]] (ou [[Xiangling|#/genshin/personagens/xiangling]]) + [[Bennett|#/genshin/personagens/bennett]]',
-              'Tiros de Gunbrella com 6 cargas (`200% + 45%`) + Ressonância Geo (`+15% Dano / -20% RES`)',
-              'Duas explosões instantâneas por rotação que quebram escudos Geo e derretem janelas curtas',
+              '**7. Artilharia de Cristalização Geo**',
+              '[[Navia|#/genshin/personagens/navia]] + [[Xilonen|#/genshin/personagens/xilonen]] + [[Furina|#/genshin/personagens/furina]] + [[Bennett|#/genshin/personagens/bennett]]',
+              '2 tiros de Gunbrella de 6 cargas + `-56% RES Geo` + Ressonância Geo',
+              'Janelas flexíveis de quickswap e destruição imediata de escudos Geo',
             ],
           ],
         },
+        teams: [
+          {
+            name: 'Fusão Solar de Natlan',
+            badge: 'Teto Explosivo · 0 Energia',
+            slots: ['mavuika', 'citlali', 'xilonen', 'bennett'],
+            note: 'Corte do Sol Poente em Fusão Direta 2,0× com -56% RES Pyro, +48% ATQ (TTDS) e +40% Pergaminho.',
+          },
+          {
+            name: 'Congelamento Abissal Skirk',
+            badge: '-55% RES · Hydro + Cryo Puro',
+            slots: ['skirk', 'escoffier', 'furina', 'yelan'],
+            note: 'Escoffier cura a equipe inteira para encher a Fanfarra de Furina e corta -55% RES para Skirk, Furina e Yelan.',
+          },
+          {
+            name: 'Tempestade de Carga Lunar',
+            badge: 'Nod-Krai · Reluzir Cheio',
+            slots: ['flins', 'ineffa', 'columbina', 'kazuha'],
+            note: 'Ignora 100% da DEF dos chefes com Carga Lunar crítica, escudo de Ineffa e Elevação Lunar de Columbina.',
+          },
+          {
+            name: 'Sobrecarga Imersiva Varesa',
+            badge: 'Mobilidade Máxima',
+            slots: ['varesa', 'iansan', 'chevreuse', 'mavuika'],
+            note: 'Cada mergulho de Varesa abastece a barra de Iansan e o Espírito de Luta de Mavuika com -40% RES de Chevreuse.',
+          },
+        ],
       },
       {
-        h: 'Snapshot vs Buff Dinâmico: a ordem de conjuração que muda tudo',
-        p: [
-          'Ao empilhar buffs de [[Bennett|#/genshin/personagens/bennett]], [[Furina|#/genshin/personagens/furina]], [[Kaedehara Kazuha|#/genshin/personagens/kazuha]] e **Histórias Extraordinárias de Caçadores de Dragões (`+48% ATQ`)**, você precisa saber se a habilidade do seu atacante **faz Snapshot** ou é **Dinâmica**:',
-        ],
+        h: 'Bennett vs Iansan: qual buffer de ATQ escolher para cada equipe?',
         compare: {
-          title: 'Habilidades com Snapshot vs Habilidades Dinâmicas',
+          title: 'Bennett (Círculo Solar Pyro) vs Iansan (Balança Cinética Electro)',
           left: {
-            label: 'Fazem Snapshot ("Tiram Foto")',
-            badge: 'Pyronado (Xiangling) · Oz (Fischl)',
+            label: 'Bennett (Pyro · Espada)',
+            badge: 'Até +1.202 ATQ · Cura Massiva',
             points: [
-              'No exato instante em que a habilidade é conjurada, ela **grava para sempre o ATQ, Crítico e PE** que o personagem tinha naquele frame.',
-              'Se você soltar o **Pyronado** de [[Xiangling|#/genshin/personagens/xiangling]] **antes** de entrar no círculo de [[Bennett|#/genshin/personagens/bennett]], o Pyronado dará dano baixo pelos 14 s inteiros mesmo que você pise no círculo depois!',
-              'Inversamente, se você conjurar o Pyronado **dentro** do círculo de [[Bennett|#/genshin/personagens/bennett]], pode sair correndo pelo mapa que os `+1.200 de ATQ` continuam valendo até o 14º segundo.',
+              'Entrega o maior valor numérico bruto de ATQ Plano e uma cura quase imortal, além de habilitar **Ressonância Pyro (`+25% ATQ`)**.',
+              '**Limitação:** você perde o buff se o chefe pular para o outro lado da arena ("Circle Impact"), e o Supremo aplica Pyro no seu próprio corpo (risco contra inimigos Hydro/Cryo!).',
+              '**Melhor com:** [[Arlecchino|#/genshin/personagens/arlecchino]], [[Navia|#/genshin/personagens/navia]], [[Xiangling|#/genshin/personagens/xiangling]] e [[Mavuika|#/genshin/personagens/mavuika]] (ou os dois juntos!).',
             ],
           },
           right: {
-            label: 'Escalam Dinamicamente (Tempo Real)',
-            badge: 'Furina · Yelan · Xingqiu · Nahida · Raiden',
+            label: 'Iansan (Electro · Lança · Natlan)',
+            badge: 'Até +810 ATQ + 40% Pergaminho · 100% Móvel!',
             points: [
-              'Lêem os atributos do personagem **a cada golpe individual** em tempo real.',
-              'Bônus que não aparecem na folha de atributos do personagem (como a **Fanfarra de [[Furina|#/genshin/personagens/furina]] (`+75%`)** e o **Dado de [[Yelan|#/genshin/personagens/yelan]] (`até +50%`)**) são **sempre dinâmicos**: mesmo o Pyronado recebe o aumento da Fanfarra em tempo real conforme ela sobe!',
-              'Para invocadores dinâmicos (como o Salão de [[Furina|#/genshin/personagens/furina]]), você pode invocar no segundo 0 sem medo: assim que os buffs entrarem depois, o dano sobe imediatamente.',
+              '**Zero círculo no chão!** A Balança Cinética acompanha o personagem ativo por toda a sala — e se mantém cheia **quanto mais o seu DPS se movimenta, corre ou mergulha**!',
+              'Por ser de Natlan, equipa **`Pergaminho do Herói da Cidade de Cinzas` (`+40% Dano Elemental`)** e ainda gera Espírito de Luta para [[Mavuika|#/genshin/personagens/mavuika]]!',
+              '**Melhor com:** [[Varesa|#/genshin/personagens/varesa]], [[Clorinde|#/genshin/personagens/clorinde]], [[Mavuika|#/genshin/personagens/mavuika]] e qualquer equipe quando [[Bennett|#/genshin/personagens/bennett]] está ocupado na outra sala!',
             ],
           },
           verdict:
-            'Ative **habilidades dinâmicas longas primeiro** ([[Furina|#/genshin/personagens/furina]] E/Q, [[Shogun Raiden|#/genshin/personagens/raiden]] E, [[Nahida|#/genshin/personagens/nahida]] E/Q, [[Arlecchino|#/genshin/personagens/arlecchino]] E) e deixe **[[Bennett|#/genshin/personagens/bennett]] Q e Histórias de Dragões por último**, imediatamente antes de [[Xiangling|#/genshin/personagens/xiangling]] ou do seu Hypercarry.',
+            'Ter **[[Bennett|#/genshin/personagens/bennett]] E [[Iansan|#/genshin/personagens/iansan]]** upados é o maior salto estratégico para fechar as **3 equipes independentes do Confronto Estígio** sem faltar buffer de ATQ em nenhuma sala!',
         },
       },
       {
-        h: 'Anatomia de uma rotação limpa em 4 passos',
+        h: 'Snapshot vs Buff Dinâmico e Ordem de Troca',
         steps: [
           {
             title: '1. Plantio de longa duração (20–30 s)',
-            text: 'Comece pelas habilidades que duram mais de 20 s ou precisam amadurecer: a Dívida de Sangue de [[Arlecchino|#/genshin/personagens/arlecchino]] (E), o Olho da [[Shogun Raiden|#/genshin/personagens/raiden]] (E), a Semente de [[Nahida|#/genshin/personagens/nahida]] (E), o Escudo de [[Zhongli|#/genshin/personagens/zhongli]] (E) ou o Salão de [[Furina|#/genshin/personagens/furina]] (E + Q).',
+            text: 'Comece pelas habilidades que duram mais de 20 s e escalam **dinamicamente**: [[Furina|#/genshin/personagens/furina]] (`E + Q`), [[Columbina|#/genshin/personagens/columbina]] (`E + Q`), [[Ineffa|#/genshin/personagens/ineffa]] (`E + Q`), [[Nahida|#/genshin/personagens/nahida]] (`E + Q`) ou a Dívida de Sangue de [[Arlecchino|#/genshin/personagens/arlecchino]] (`E`).',
           },
           {
-            title: '2. Redução de Resistência e Pergaminho (10–20 s)',
-            text: 'Entre com [[Xilonen|#/genshin/personagens/xilonen]] (`E + N2 + Q`) e/ou [[Kaedehara Kazuha|#/genshin/personagens/kazuha]] (`E + Imersivo`) para reagir com a aura plantada no passo 1, ativando `-36% / -40% de RES` e `+40% de Dano Elemental`.',
+            title: '2. Redução de Resistência e Cura de Equipe (12–20 s)',
+            text: 'Entre com [[Escoffier|#/genshin/personagens/escoffier]] (`E + Q`, `-55% RES` + cura em área), [[Xilonen|#/genshin/personagens/xilonen]] (`E + N2`) ou [[Chevreuse|#/genshin/personagens/chevreuse]] (`Q + Segurar E` com Bala Sobrecarregada!).',
           },
           {
-            title: '3. Buffs de janela curta e Aplicação Final (10–12 s)',
-            text: 'Ative o círculo de [[Bennett|#/genshin/personagens/bennett]] (`Q + E`, 12 s) e o suporte portador de **Histórias Extraordinárias de Caçadores de Dragões** (como [[Citlali|#/genshin/personagens/citlali]] `E + Q`, 10 s de buff para o próximo a entrar!).',
-          },
-          {
-            title: '4. Janela do DPS Principal (8–12 s)',
-            text: 'Entre com o seu carregador ([[Mavuika|#/genshin/personagens/mavuika]], [[Arlecchino|#/genshin/personagens/arlecchino]], [[Neuvillette|#/genshin/personagens/neuvillette]], [[Navia|#/genshin/personagens/navia]]) enquanto todos os buffs e debuffs se sobrepõem simultaneamente.',
+            title: '3. Buffs de janela curta e TTDS (10–12 s)',
+            text: 'Ative [[Bennett|#/genshin/personagens/bennett]] (`Q`) ou [[Iansan|#/genshin/personagens/iansan]] (`E + N1 + Q`) e deixe a portadora de **Histórias de Caçadores de Dragões** ([[Citlali|#/genshin/personagens/citlali]] `E + Q`) **imediatamente antes** do seu DPS para não desperdiçar os `+48% de ATQ`!',
           },
         ],
       },
@@ -560,149 +768,155 @@ export const GUIDES: GiGuide[] = [
         h: 'Dúvidas frequentes sobre montagem de equipes',
         qa: [
           {
-            q: 'Por que a ordem exata da troca antes do DPS importa com Histórias de Caçadores de Dragões (TTDS)?',
-            a: 'A passiva do catalisador **Histórias Extraordinárias de Caçadores de Dragões (`+48% de ATQ`)** ativa **automaticamente no primeiro personagem para o qual você trocar** depois da portadora (e entra em recarga de `20 segundos`!). Se [[Citlali|#/genshin/personagens/citlali]] estiver com esse livro e você trocar dela para [[Bennett|#/genshin/personagens/bennett]] em vez de trocar direto para [[Mavuika|#/genshin/personagens/mavuika]] ou [[Arlecchino|#/genshin/personagens/arlecchino]], [[Bennett|#/genshin/personagens/bennett]] roubará os `+48% de ATQ` à toa. Sempre faça `Bennett Q → Citlali E + Q → DPS Pyro`!',
+            q: 'Por que NUNCA devo colocar Kazuha ou Xilonen no time de Skirk + Escoffier?',
+            a: 'Porque tanto [[Escoffier|#/genshin/personagens/escoffier]] quanto [[Skirk|#/genshin/personagens/skirk]] têm passivas com **queda abismal fora de Hydro + Cryo**: com 4 membros Hydro/Cryo, [[Escoffier|#/genshin/personagens/escoffier]] reduz **`-55% de RES`** (contra apenas `-15%` se entrar 1 Anemo/Geo!), e [[Skirk|#/genshin/personagens/skirk]] multiplica seus Ataques Normais em **`170%`** (caindo para `120%` com apenas 1 intruso e perdendo `+1` nível de Habilidade Elemental!). Sempre use 4 membros puramente Hydro/Cryo com elas!',
           },
           {
-            q: 'Posso usar Xilonen e Kazuha juntos na mesma equipe?',
-            a: 'Sim, e é uma das combinações mais fortes do jogo para Hypercarries como [[Neuvillette|#/genshin/personagens/neuvillette]] e [[Arlecchino|#/genshin/personagens/arlecchino]]! Como os bônus de conjuntos diferentes acumulam (`Sombra Verde` em [[Kaedehara Kazuha|#/genshin/personagens/kazuha]] + `Pergaminho` em [[Xilonen|#/genshin/personagens/xilonen]]), ambos entregam juntos **`-76% de Resistência Elemental`** e **`+80% de Bônus de Dano Elemental`**!',
+            q: 'Iansan funciona bem com personagens parados (como Neuvillette ou arqueiros)?',
+            a: '[[Neuvillette|#/genshin/personagens/neuvillette]] escala com **Vida Máxima** (então ATQ não serve para ele de qualquer forma!), e carregadores que ficam 100% imóveis deixam os Pontos de Espírito da Noite de [[Iansan|#/genshin/personagens/iansan]] caírem abaixo de `42`, derrubando o buff dela. [[Iansan|#/genshin/personagens/iansan]] brilha em quem **se move naturalmente no combo**: mergulhos de [[Varesa|#/genshin/personagens/varesa]], giros/arrancadas da Flamocicleta de [[Mavuika|#/genshin/personagens/mavuika]] e estocadas de `E` de [[Clorinde|#/genshin/personagens/clorinde]]!',
           },
         ],
         links: [
-          { label: 'Abrir Simulador de Times e Reações', to: '#/genshin/times', note: 'Monte seu quarteto e cheque Ressonâncias e alertas' },
-          { label: 'Estratégias para Abismo Espiral e Teatro Imaginário', to: '#/genshin/guias/abismo-e-teatro', note: 'Como adaptar equipes para o endgame' },
+          { label: 'Abrir Simulador de Times e Rotações', to: '#/genshin/times', note: 'Monte seu quarteto e veja o passo a passo da rotação gerada' },
+          { label: 'Guia de Abismo, Teatro (12 Atos) e Confronto Estígio', to: '#/genshin/guias/abismo-e-teatro', note: 'Como distribuir 3 equipes completas no endgame' },
         ],
       },
     ],
   },
   {
     slug: 'abismo-e-teatro',
-    title: 'Abismo Espiral (Piso 12) e Teatro Imaginário',
-    summary: 'Como manipular a IA dos inimigos para agrupá-los sem Anemo, como quebrar escudos elementais por Unidades de Aura (Gauge) e como planejar seu elenco para o Modo Visionário do Teatro Imaginário.',
+    title: 'Abismo Espiral, Teatro Imaginário (Modo Lunar · 12 Atos) e Confronto Estígio',
+    summary: 'Domine os 3 pilares do endgame atual: IA e quebra de escudos no Piso 12, planejamento de 28+ personagens no Modo Lunar do Teatro Imaginário e a largada com 0 de Energia e 3 equipes do Confronto Estígio.',
     tag: 'Endgame',
-    minutes: 8,
+    minutes: 10,
     source: '/misc/endgame',
     highlights: [
-      { value: '7:00 min', label: 'Meta 3★ no Piso 12', note: 'Máximo de 3 minutos somando Primeira e Segunda Metade' },
-      { value: '22 a 26', label: 'Elenco no Visionário', note: 'Personagens nível 70+ dos 3 elementos da temporada no Teatro' },
-      { value: 'Unidades (U)', label: 'Quebra de Escudos', note: 'Escudos do Abismo quebram por frequência elemental, não por ATQ bruto' },
-      { value: '800 + 800', label: 'Gemas por Ciclo', note: '800 Gemas no Abismo Espiral + até 800 Gemas no Teatro Imaginário' },
+      { value: '3 Modos', label: 'Ciclo Mensal Completo', note: 'Abismo Espiral + Teatro Imaginário + Confronto Estígio (Stygian Onslaught)' },
+      { value: '0 Energia!', label: 'Regra do Confronto Estígio', note: 'As 3 equipes começam com 0 de Energia — Favonius, Mavuika e Skirk brilham!' },
+      { value: '12 Atos', label: 'Modo Lunar (Teatro)', note: 'Novo patamar acima do Visionário com Desafios Arcanos e até 1.000 Gemas' },
+      { value: 'Pó + Penas', label: 'Recompensa Exclusiva', note: 'Confronto Estígio entrega Pó da Iluminação para re-rolar artefatos +20' },
     ],
     blocks: [
       {
-        h: 'Abismo Espiral (Piso 12): posicionamento, IA e quebra de escudos',
+        h: 'Comparativo dos 3 modos endgame de Genshin Impact',
         p: [
-          'Conquistar as 36 estrelas do Abismo Espiral exige fechar cada câmara do Piso 12 com pelo menos **7:00 restantes no relógio** (180 segundos para as duas metades somadas). Muitas vezes você ganha 20 a 30 segundos apenas dominando duas mecânicas invisíveis: **manipulação de IA por parede** e **quebra de escudos por Unidades de Aura (U)**.',
+          'Genshin Impact agora possui **três modos permanentes de fim de jogo** que testam dimensões completamente diferentes da sua conta: **2 equipes no Abismo Espiral**, **elenco amplo de 22 a 32 personagens no Teatro Imaginário** e **3 equipes independentes começando com 0 de Energia no Confronto Estígio (Stygian Onslaught)**!',
         ],
         table: {
-          head: ['Escudo Elemental Inimigo', 'Melhor Elemento Quebrador (2,0×)', 'Alternativa Eficiente (1,0×)', 'Melhores Quebradores no Elenco'],
+          head: ['Modo Endgame', 'Formato de Equipes', 'Regra Especial de Combate', 'Recompensas Principais'],
           rows: [
-            ['**Escudo Pyro** (Feiticeiro / Lector do Abismo)', '**Hydro (`2,0×`)**', 'Electro / Cryo (`1,0×`)', '[[Xingqiu|#/genshin/personagens/xingqiu]], [[Neuvillette|#/genshin/personagens/neuvillette]], [[Yelan|#/genshin/personagens/yelan]], [[Furina|#/genshin/personagens/furina]]'],
-            ['**Escudo Hydro** (Arauto do Abismo)', '**Dendro (`2,0×`)**', 'Cryo (congela!) / Electro (`1,0×`)', '[[Nahida|#/genshin/personagens/nahida]] (E + ataques normais), [[Citlali|#/genshin/personagens/citlali]]'],
-            ['**Escudo Electro** (Lector do Trovão)', '**Pyro ou Cryo (`1,0×` sem ICD)** / **Dendro (`1,0×`)**', 'Anemo (Redemoinho em cadeia)', '[[Bennett|#/genshin/personagens/bennett]] (E de 2 s dentro do Q!), [[Xiangling|#/genshin/personagens/xiangling]], [[Nahida|#/genshin/personagens/nahida]]'],
-            ['**Escudo Cryo** (Feiticeiro / Batista)', '**Pyro (`2,0×`)**', 'Electro (`1,0×`) / Ataque Contundente (Espadão/Geo)', '[[Bennett|#/genshin/personagens/bennett]], [[Xiangling|#/genshin/personagens/xiangling]], [[Mavuika|#/genshin/personagens/mavuika]], [[Arlecchino|#/genshin/personagens/arlecchino]]'],
-            ['**Escudo Geo / Rochoso** (Legado / Golem)', '**Ataques Contundentes (Geo + Espadão + Sobrecarga)**', 'Ataques Imersivos', '[[Zhongli|#/genshin/personagens/zhongli]] (Segurar E!), [[Navia|#/genshin/personagens/navia]], [[Xilonen|#/genshin/personagens/xilonen]], [[Chevreuse|#/genshin/personagens/chevreuse]]'],
-          ],
-          caption: 'Dano numérico quase não afeta escudos de Lectors e Arautos do Abismo: o que drena a barra é a quantidade de Unidades Elementais (1U/2U) aplicadas sem ICD!',
-        },
-        callouts: [
-          {
-            kind: 'tip',
-            title: 'Como agrupar arqueiros e inimigos distantes sem personagem Anemo',
-            p: [
-              'Inimigos corpo a corpo sempre correm até você, enquanto atiradores ficam parados onde nasceram. Se você correr para o meio da sala, os inimigos se espalham em círculo.',
-              'Em vez disso, **corra imediatamente para trás do arqueiro mais distante (encostando na parede da borda da arena)**: os inimigos corpo a corpo correrão em linha reta até você e pararão exatamente em cima do arqueiro, agrupando a sala inteira de graça!',
+            [
+              '**Abismo Espiral (Piso 12)**',
+              '**2 equipes** fixas (8 personagens)',
+              'Começa com **100% de Energia**; meta de `>= 7:00` no relógio por câmara (3 min somando os dois lados)',
+              '`800 Gemas Essenciais` + Mora + Relicários a cada ciclo mensal',
             ],
+            [
+              '**Teatro Imaginário (Visionário 10 Atos / Lunar 12 Atos)**',
+              '**22–26** (Visionário) ou **28–32 personagens Nv. 70+** (Modo Lunar)',
+              'Restrito a **3 Elementos da temporada**; cada personagem tem apenas **2 pontos de Vigor** + 2 Desafios Arcanos no Modo Lunar',
+              '`800 a 1.000 Gemas Essenciais` + **Elixir Santificador** + Arcanos Lunares',
+            ],
+            [
+              '**Confronto Estígio (Stygian Onslaught)**',
+              '**3 equipes completas (12 personagens sem repetição** no Difícil V/VI!)',
+              '3 chefes colossais com mecânicas dedicadas e **INÍCIO COM `0` DE ENERGIA ELEMENTAL** em todas as salas!',
+              '`450 Gemas` (Dif. I–III) + **Pó da Iluminação** (Dif. IV–V) + Skins temporárias de Armas (Dif. VI Dire)',
+            ],
+          ],
+        },
+      },
+      {
+        h: 'Confronto Estígio (Stygian Onslaught): como vencer começando com 0 de Energia',
+        p: [
+          'Nas Dificuldades V (**Destemido / Fearless**) e VI (**Cruel / Dire**) do Confronto Estígio, cada chefe tem apenas **120 segundos** no relógio, você precisa montar **3 equipes sem repetir nenhum personagem**, e **todos os 12 membros entram na arena com a barra de Energia completamente zerada (`0%`)**!',
+        ],
+        steps: [
+          {
+            title: '1. Carregadores de 0 Energia e de Habilidade Elemental largam na frente',
+            text: 'Enquanto personagens dependentes de Supremos de 80 de custo perdem os primeiros 10 segundos gerando energia, **[[Mavuika|#/genshin/personagens/mavuika]]**, **[[Skirk|#/genshin/personagens/skirk]]**, **[[Arlecchino|#/genshin/personagens/arlecchino]]**, **[[Clorinde|#/genshin/personagens/clorinde]]**, **[[Neuvillette|#/genshin/personagens/neuvillette]]**, **[[Varesa|#/genshin/personagens/varesa]]** e **[[Flins|#/genshin/personagens/flins]]** entram causando 100% do seu dano já no **segundo 1** da luta!',
+          },
+          {
+            title: '2. Equipe 1 ou 2 armas de Favonius por sala e faça Funilamento na abertura',
+            text: 'No Confronto Estígio, começar com `Xilonen E N2 (Favonius) → Bennett E` (capturando as partículas claras + Pyro em campo!) enche o Supremo de [[Bennett|#/genshin/personagens/bennett]] em 3 segundos. Suportes cuja utilidade principal está no `E` — como **[[Escoffier|#/genshin/personagens/escoffier]] (`E`)**, **[[Citlali|#/genshin/personagens/citlali]] (`E`)**, **[[Ineffa|#/genshin/personagens/ineffa]] (`E`)**, **[[Chevreuse|#/genshin/personagens/chevreuse]] (`E`)** e **[[Nahida|#/genshin/personagens/nahida]] (`E`)** — são reis absolutos desse modo!',
+          },
+          {
+            title: '3. Aproveite o surto de farm de Artefatos nos 10 primeiros dias do Confronto Estígio',
+            text: 'Durante os primeiros 10 dias de cada versão, gastar Resina nas Dificuldades III+ do Confronto Estígio rende artefatos de **qualquer domínio que você escolher** + **`+1 artefato 5★ bônus garantido` a cada 120 de Resina** + **1 Pó da Iluminação extra** ao fechar a barra de Ardência!',
           },
         ],
       },
       {
-        h: 'Teatro Imaginário: investimento vertical vs horizontal',
-        p: [
-          'Enquanto o Abismo Espiral testa o teto vertical de **2 equipes fixas (8 personagens)**, o **Teatro Imaginário** restringe a temporada a **3 Elementos específicos** e cada personagem possui apenas **2 pontos de Vigor** (só pode participar de 2 batalhas!).',
-        ],
+        h: 'Abismo Espiral (Quebra de Escudos) e Teatro Imaginário (10 e 12 Atos)',
+        table: {
+          head: ['Escudo / Mecânica de Chefe', 'Elemento / Mecânica Ideal', 'Melhores Respostas no Elenco'],
+          rows: [
+            ['**Escudo Pyro** (Lector / Dragão)', '**Hydro (`2,0×`)** contínuo', '[[Xingqiu|#/genshin/personagens/xingqiu]], [[Yelan|#/genshin/personagens/yelan]], [[Furina|#/genshin/personagens/furina]], [[Neuvillette|#/genshin/personagens/neuvillette]], [[Columbina|#/genshin/personagens/columbina]]'],
+            ['**Escudo Cryo / Máquina Supervisora**', '**Pyro (`2,0×`)** ou **Cryo rápido contínuo** (Autômato Fonte Secreta!)', '[[Mavuika|#/genshin/personagens/mavuika]] / [[Bennett|#/genshin/personagens/bennett]] (escudo Cryo) · [[Escoffier|#/genshin/personagens/escoffier]] + [[Skirk|#/genshin/personagens/skirk]] (Autômato Cryo!)'],
+            ['**Papilla Tenebrosa (Escudo do Vazio)**', '**Altíssima frequência de hits elementais** ou **Ataques de Espírito da Noite (3×)**', '[[Clorinde|#/genshin/personagens/clorinde]] + [[Fischl|#/genshin/personagens/fischl]], [[Mavuika|#/genshin/personagens/mavuika]], [[Varesa|#/genshin/personagens/varesa]], Hiperflorescer'],
+            ['**Chefes de Carga Lunar (Nod-Krai)**', '**Carga Lunar / Presságio Lunar**', '[[Flins|#/genshin/personagens/flins]], [[Ineffa|#/genshin/personagens/ineffa]], [[Columbina|#/genshin/personagens/columbina]]'],
+          ],
+          caption: 'No Modo Lunar (12 Atos) do Teatro Imaginário, guarde pelo menos 1 Hypercarry forte com 1 de Vigor sobrando para os 2 Desafios Arcanos antes do Ato 10!',
+        },
         compare: {
-          title: 'Abismo Espiral (Piso 12) vs Teatro Imaginário (Modo Visionário · 10 Atos)',
+          title: 'Abismo Espiral & Confronto Estígio (Teto Vertical) vs Teatro Imaginário (Elenco Horizontal)',
           left: {
-            label: 'Abismo Espiral (Piso 12)',
-            badge: '8 Personagens · Teto Vertical',
+            label: 'Abismo Espiral (2 times) & Confronto Estígio (3 times)',
+            badge: '8 a 12 Personagens Hiper-Investidos',
             points: [
-              'Exige **2 quartetos completos e sinérgicos** sem limite de vigor entre as 3 câmaras.',
-              'Você pode repetir suas 8 melhores builds em todas as salas.',
-              'Premia hiper-investimento em armas, talentos nv. 10 e artefatos de 35+ CV nos seus 2 DPS principais.',
+              'Exigem sinergia máxima de quarteto, armas nível 90, talentos 9–10 e artefatos bem ajustados.',
+              'No **Confronto Estígio**, a largada com **`0 de Energia`** premia kits de Habilidade Elemental, Supremos de 0 Energia e armas de Favonius.',
             ],
           },
           right: {
-            label: 'Teatro Imaginário (10 Atos)',
-            badge: '22 a 26 Personagens Nv. 70+',
+            label: 'Teatro Imaginário (Visionário 10 Atos / Lunar 12 Atos)',
+            badge: '22 a 32 Personagens Nv. 70+',
             points: [
-              'Exige de **22 a 26 personagens no Nível 70+** dentro dos 3 Elementos permitidos na temporada (mais os Convidados Especiais).',
-              'Todo participante recebe o bônus de temporada e as **Bênçãos Brilhantes** (que causam ondas de choque e buffs massivos ao desencadear reações dos 3 elementos!).',
-              'Você pode pegar emprestado **1 personagem C6 ou hiper-investido da sua lista de amigos** para carregar os chefes dos Atos 8 e 10!',
+              'Restringe a corrida a **3 Elementos da temporada**, com limite de **2 pontos de Vigor** por unidade.',
+              'Suportes 4★ no **Nível 70/70** com conjuntos funcionais (`Pergaminho`, `Sombra Verde`, `Ritual Real`, `Favonius`) e **1 Hypercarry C6 emprestado de amigo** carregam a corrida inteira!',
             ],
           },
           verdict:
-            'Depois de fechar suas 2 equipes principais do Abismo no nível 90, suba seus suportes e aplicadores 4★ reservas até o **Nível 70/70** com armas e conjuntos básicos (Favonius, Pergaminho, Ritual Real, Sombra Verde) para garantir sempre o Modo Visionário do Teatro.',
+            'Construa primeiro seus **12 titulares de Abismo/Confronto Estígio no Nv. 90**, e depois suba gradualmente aplicadores e suportes reservas até o **Nv. 70/70** para destravar o Modo Lunar do Teatro.',
         },
-      },
-      {
-        h: 'As 4 regras de ouro para vencer os 10 Atos do Teatro Imaginário',
-        steps: [
-          {
-            title: '1. Economize seus melhores Hypercarries para os Atos de Chefe (3, 6, 8 e 10)',
-            text: 'Cada personagem só tem **2 usos de Vigor**. Nunca gaste os 2 usos de [[Mavuika|#/genshin/personagens/mavuika]], [[Neuvillette|#/genshin/personagens/neuvillette]], [[Arlecchino|#/genshin/personagens/arlecchino]] ou do personagem emprestado do amigo nos Atos 1, 2, 4 ou 5! Use o elenco inicial obrigatório nas salas comuns e guarde os titulares para os chefes.',
-          },
-          {
-            title: '2. Compre Eventos de Companheiro nos Atos 1 a 5',
-            text: 'Nos primeiros atos, priorize cartas de **Recrutamento de Companheiro** para tirar seus melhores DPS e suportes da reserva antes dos chefes dos Atos 6, 8 e 10.',
-          },
-          {
-            title: '3. Suba as Bênçãos Brilhantes para o nível 2+',
-            text: 'A partir do meio da corrida, investir Flores Fantásticas nas **Bênçãos Brilhantes** das reações que você mais usa adiciona explosões automáticas e buffs de status que permitem até personagens nível 70 vencerem salas com Estrela.',
-          },
-          {
-            title: '4. No Ato 4 (Defesa de Monolito), escolha a formação com congelamento, provocação ou alcance',
-            text: 'No Ato 4 você não precisa matar rápido: basta impedir que os inimigos destruam o monolito até o tempo acabar. Escolha a carta de batalha com apenas 1 ou 2 inimigos grandes de elite (muito mais fáceis de distrair do que 15 arqueiros espalhados).',
-          },
-        ],
       },
       {
         h: 'Dúvidas frequentes sobre o endgame',
         qa: [
           {
-            q: 'Posso trocar de equipe para pegar 3★ em uma câmara específica do Piso 12 do Abismo?',
-            a: 'Sim! O Abismo Espiral **salva o maior número de estrelas que você já conquistou em cada câmara separadamente**. Se a sua equipe é ótima para a Câmara 1 e 2, mas sofre contra um escudo específico na Câmara 3, você pode pegar 3★ nas Câmaras 1 e 2, sair, montar uma equipe feita só para destruir a Câmara 3 e passar devagar pelas Câmaras 1 e 2 só para chegar na 3 com todos os Supremos cheios!',
+            q: 'As Gemas Essenciais do Confronto Estígio exigem fechar as Dificuldades V ou VI?',
+            a: '**Não!** As **`450 Gemas Essenciais`** do Confronto Estígio ficam inteiramente nas **Dificuldades I, II e III** (que podem até ser feitas em modo Cooperativo!). As Dificuldades IV e V premiam com **Pó da Iluminação** (para re-rolar artefatos `+20`), e a Dificuldade VI é um desafio de prestígio puro para cosméticos brilhantes de armas.',
           },
           {
-            q: 'As estrelas (Flores) do Teatro Imaginário são obrigatórias para ganhar as 800 Gemas?',
-            a: 'Na última atualização do Teatro Imaginário, tanto concluir os Atos quanto conquistar as Estrelas (Estelas) concedem recompensas de Gemas e Elixir Santificador! Porém, você pode **Voltar a Performance (Rewind)** para o ponto de verificação do chefe anterior a qualquer momento se perceber que ficou sem um elemento necessário para o Ato 8 ou 10.',
+            q: 'Como dividir meus suportes sem repetir entre 3 equipes no Confronto Estígio?',
+            a: 'Use arquétipos que **não disputam os mesmos suportes**: **Sala 1 (Fusão)** = `Mavuika + Citlali + Xilonen + Bennett`; **Sala 2 (Congelamento)** = `Skirk + Escoffier + Furina + Yelan`; **Sala 3 (Carga Lunar ou Sobrecarga)** = `Flins + Ineffa + Columbina + Kazuha` (ou `Varesa + Iansan + Chevreuse + Xiangling`). Zero sobreposição nos 12 slots!',
           },
         ],
         links: [
-          { label: 'Economia de Resina, Pity e Resplendor Capturado', to: '#/genshin/guias/resina-e-destinos', note: 'Como planejar suas Gemas e o farm da conta' },
-          { label: 'Explorar Fichas dos 18 Personagens', to: '#/genshin/personagens', note: 'Builds, armas e rotações para cada chefe' },
+          { label: 'Economia de Resina, Pity e Fortuna Estelar (Nv. 100)', to: '#/genshin/guias/resina-e-destinos', note: 'Como planejar suas Gemas e investimentos de conta' },
+          { label: 'Explorar Fichas dos 26 Personagens', to: '#/genshin/personagens', note: 'Builds, armas e rotações completas' },
         ],
       },
     ],
   },
   {
     slug: 'resina-e-destinos',
-    title: 'Economia de Resina, Sistema de Pity e Resplendor Capturado',
-    summary: 'Como funcionam o Soft Pity (74), o Resplendor Capturado (55/45 e garantia após 50/50 perdidos), o Banner de Armas com apenas 1 Ponto de Destino e a ordem matemática ideal para gastar sua Resina.',
+    title: 'Economia de Resina, Resplendor Capturado, Caminho Divino e Nível 100',
+    summary: 'Matemática real do Soft Pity (74), Resplendor Capturado (55/45), Banner de Armas de 1 Ponto, como funciona a Fortuna Estelar Sem Mestre (Nível 95 e 100) e a escada de retorno garantido de Resina.',
     tag: 'Conta e Gacha',
     minutes: 8,
     source: '/misc/wish-and-resin',
     highlights: [
       { value: '74 → 90', label: 'Soft e Hard Pity', note: 'A chance de 5★ sobe ~6% por tiro a partir do desejo 74 (média 77–80)' },
-      { value: '55% / 45%', label: 'Resplendor Capturado', note: 'Nova taxa efetiva no 50/50 e garantia após derrotas seguidas' },
-      { value: '1 Ponto', label: 'Caminho Divino (Armas)', note: 'Banner de Armas agora garante a arma escolhida com apenas 1 Ponto!' },
+      { value: '55% / 45%', label: 'Resplendor Capturado', note: 'Taxa consolidada no 50/50 e trava contra derrotas consecutivas' },
+      { value: '1 Ponto', label: 'Caminho Divino (Armas)', note: 'Banner de Armas garante a arma escolhida com apenas 1 Ponto de Destino!' },
       { value: '200 / 200', label: 'Teto de Resina Original', note: 'Regenera 180 por dia (1 a cada 8 min); acumula até 5 Condensadas' },
     ],
     blocks: [
       {
-        h: 'Regras de Pity e o sistema de Resplendor Capturado',
+        h: 'Regras de Pity, Resplendor Capturado e Caminho Divino (1 Ponto)',
         p: [
-          'Em Genshin Impact, o histórico de pity (**Oração de Evento de Personagem**) é **100% compartilhado entre os dois banners de personagens limitados simultâneos** e **nunca reseta quando a versão muda**.',
+          'Em Genshin Impact, o contador de pity da **Oração de Evento de Personagem** é **100% compartilhado entre os dois banners limitados simultâneos** e **nunca expira na troca de versão**:',
         ],
         table: {
           head: ['Banner de Oração', 'Taxa Base 5★', 'Início do Soft Pity', 'Hard Pity (Teto)', 'Regra de Garantia'],
@@ -719,61 +933,57 @@ export const GUIDES: GiGuide[] = [
               '`0,7%`',
               '**Desejo `63`** (quase sempre vem entre `65 e 71`)',
               '`80` desejos',
-              '`75%` de ser uma das 2 armas em destaque; o **Caminho Divino agora exige apenas `1 Ponto de Destino`** (teto real caiu de 240 para ~130–140 tiros!)',
+              '`75%` de ser uma das 2 armas em destaque; o **Caminho Divino exige apenas `1 Ponto de Destino`** (teto real de ~130–140 tiros!)',
             ],
             [
               '**Oração Crônica / Mochileiro**',
               '`0,6%`',
               'Desejo `74`',
               '`90` desejos',
-              'Nunca gaste Gemas Essenciais no Banner Padrão (Mochileiro): use apenas os Destinos Familiares azuis ganhos gratuitamente!',
+              'Nunca converta Gemas Essenciais em Destinos Familiares azuis: guarde 100% das Gemas para Destinos Entrelaçados rosa!',
             ],
           ],
-          caption: 'Atenção: os Pontos de Destino do Caminho Divino (Banner de Armas) NÃO passam para o próximo banner quando o cronômetro acaba — só atire em armas se tiver ~130 tiros guardados!',
+          caption: 'Atenção: o Ponto de Destino do Caminho Divino (Armas) e da Oração Crônica NÃO passa para o próximo banner quando o tempo acaba — só atire em armas com ~130 tiros guardados!',
         },
         compare: {
-          title: 'Constelação C1/C2 vs Arma de Assinatura vs Novo Personagem',
+          title: 'Novo Suporte de Meta vs Constelação C1/C2 vs Arma de Assinatura',
           left: {
-            label: 'Novo Suporte / Sub-DPS de Meta',
-            badge: 'Maior valor para a conta',
+            label: 'Novo Suporte / Habilitador (C0)',
+            badge: 'Maior valor horizontal e vertical',
             points: [
-              'Garantir [[Furina|#/genshin/personagens/furina]], [[Xilonen|#/genshin/personagens/xilonen]], [[Citlali|#/genshin/personagens/citlali]], [[Nahida|#/genshin/personagens/nahida]] ou [[Kaedehara Kazuha|#/genshin/personagens/kazuha]] destrava dezenas de equipes novas e facilita o Teatro Imaginário.',
-              'O pity de personagem (`55/45` + garantia) passa integralmente para o próximo banner caso você não consiga a tempo.',
+              'Garantir [[Escoffier|#/genshin/personagens/escoffier]] para [[Skirk|#/genshin/personagens/skirk]], [[Citlali|#/genshin/personagens/citlali]] para [[Mavuika|#/genshin/personagens/mavuika]], [[Ineffa|#/genshin/personagens/ineffa]] / [[Columbina|#/genshin/personagens/columbina]] para [[Flins|#/genshin/personagens/flins]] ou universais como [[Furina|#/genshin/personagens/furina]] e [[Xilonen|#/genshin/personagens/xilonen]] aumenta o DPS da equipe em `+35% a +60%` **e** soma +1 corpo para o Teatro e Confronto Estígio!',
             ],
           },
           right: {
             label: 'Arma de Assinatura 5★ ou Constelação (C1/C2)',
-            badge: 'Investimento Vertical',
+            badge: 'Refino do seu favorito',
             points: [
-              'Com a redução do Caminho Divino para **apenas 1 Ponto de Destino**, armas de DPS como **Rito do Fluxo Eterno** ([[Neuvillette|#/genshin/personagens/neuvillette]]) e **Mil Sóis Ardentes** ([[Mavuika|#/genshin/personagens/mavuika]]) ficaram muito mais acessíveis (`+25% a +30%` de dano).',
-              'Porém, para personagens cuja C1 traz conforto mecânico enorme (como a resistência a interrupção de [[Neuvillette|#/genshin/personagens/neuvillette]] C1 ou [[Arlecchino|#/genshin/personagens/arlecchino]] C1, ou a C2 de [[Nahida|#/genshin/personagens/nahida]] e [[Furina|#/genshin/personagens/furina]]), a constelação ainda costuma empatar ou vencer a arma.',
+              'Com o Caminho Divino custando apenas **1 Ponto**, assinaturas como **Azul Brilhante** ([[Skirk|#/genshin/personagens/skirk]]), **Mil Sóis Ardentes** ([[Mavuika|#/genshin/personagens/mavuika]]) e **Ruínas Ensanguentadas** ([[Flins|#/genshin/personagens/flins]]) entregam `+25% a +32%` de dano pessoal.',
+              'Já constelações como [[Furina|#/genshin/personagens/furina]] C2, [[Citlali|#/genshin/personagens/citlali]] C2, [[Flins|#/genshin/personagens/flins]] C1 e [[Neuvillette|#/genshin/personagens/neuvillette]] C1 transformam a fluidez inteira da equipe.',
             ],
           },
           verdict:
-            'Priorize primeiro fechar os **suportes universais em C0**; depois, escolha entre a **C1/C2 ou a Arma de Assinatura** do seu Hypercarry favorito (e só entre no banner de armas se tiver ~130 Destinos Entrelaçados para não desperdiçar o Ponto de Destino!).',
+            'Feche sempre o **quarteto sinérgico em C0** antes de buscar Armas ou Constelações: nenhum item 5★ supera ter o suporte certo ao lado do seu Hypercarry!',
         },
       },
       {
-        h: 'Ordem matemática de gasto de Resina (O que garante retorno 100% vs RNG)',
-        p: [
-          'Sua conta regenera **180 de Resina Original a cada 24 horas** (com teto de armazenamento de **200**, suficiente para logar apenas 1 vez por dia sem perder nada!). Antes de passar semanas na loteria de artefatos, siga sempre a escada de retorno garantido:',
-        ],
+        h: 'Escada de gasto de Resina e Fortuna Estelar Sem Mestre (Nível 95 e 100)',
         steps: [
           {
-            title: '1. Arma principal até o Nível 90/90 (Retorno 100% garantido e barato)',
-            text: 'Levar a arma do seu DPS/Suporte ao nível 90 custa pouca Resina e aumenta permanentemente todo o ATQ Base ou substat do personagem.',
+            title: '1. Arma Principal até o Nível 90/90 (Retorno 100% garantido)',
+            text: 'É o upgrade mais barato em Resina de todo o jogo e multiplica permanentemente toda a base da build.',
           },
           {
-            title: '2. Nível do Personagem: 90/90 para Reações, Vida e DEF · 80/90 para ATQ',
-            text: 'Personagens que escalam com **Reações Transformativas/Catalisadoras** ([[Kuki Shinobu|#/genshin/personagens/kuki-shinobu]], [[Nahida|#/genshin/personagens/nahida]], [[Kaedehara Kazuha|#/genshin/personagens/kazuha]], [[Fischl|#/genshin/personagens/fischl]], [[Citlali|#/genshin/personagens/citlali]]), **Vida Máxima** ([[Neuvillette|#/genshin/personagens/neuvillette]], [[Furina|#/genshin/personagens/furina]], [[Yelan|#/genshin/personagens/yelan]], [[Zhongli|#/genshin/personagens/zhongli]], [[Chevreuse|#/genshin/personagens/chevreuse]]) ou **DEF** ([[Xilonen|#/genshin/personagens/xilonen]]) ganham muito subindo até o **Nível 90/90**. Carregadores puros de ATQ ganham o maior salto ao fazer a **6ª Ascensão (`80/90`)**.',
+            title: '2. Nível 90/90 obrigatório em Reações, Vida, DEF e Lunares · 80/90 em ATQ',
+            text: 'Leve ao **90/90** todos os gatilhos de Dendro/Anemo ([[Kuki Shinobu|#/genshin/personagens/kuki-shinobu]], [[Nahida|#/genshin/personagens/nahida]], [[Kaedehara Kazuha|#/genshin/personagens/kazuha]]), escaladores de Vida/DEF ([[Neuvillette|#/genshin/personagens/neuvillette]], [[Furina|#/genshin/personagens/furina]], [[Columbina|#/genshin/personagens/columbina]], [[Xilonen|#/genshin/personagens/xilonen]]) e unidades Lunares.',
           },
           {
-            title: '3. Talentos relevantes para o Nível 8 → 9 ou 10 (Coroa)',
-            text: 'Suba apenas os talentos que o personagem realmente usa! Ex.: [[Furina|#/genshin/personagens/furina]] (`E` e `Q`, deixe o Ataque Normal no nv. 1), [[Neuvillette|#/genshin/personagens/neuvillette]] (`Ataque Normal` nv. 10 primeiro!), [[Xilonen|#/genshin/personagens/xilonen]] (`E` nv. 10 para `-36% RES`!), [[Bennett|#/genshin/personagens/bennett]] e [[Xiangling|#/genshin/personagens/xiangling]] (`Q` nv. 9–10, Normal nv. 1). Já [[Kuki Shinobu|#/genshin/personagens/kuki-shinobu]] em Superflorescimento causa 100% do dano das sementes mesmo com talentos `1/8/1`!',
+            title: '3. Fortuna Estelar Sem Mestre (Nível 95 e Nível 100 — Bônus de Veterano)',
+            text: 'Introduzida na era Nod-Krai, a **Fortuna Estelar Sem Mestre** (obtida apenas quando você puxa uma cópia excedente `C7+` de um personagem 5★ já C6, ou via evento anual de Constelações Gratuitas!) permite elevar qualquer personagem do **90 para o 95 (1 Fortuna)** e do **95 para o 100 (2 Fortunas)** sem gastar Mora nem Livros! **Não se preocupe se não tiver nenhuma:** o endgame é 100% balanceado para o Nível 90, e caso ganhe uma, os maiores beneficiados são gatilhos de **Superflorescimento/Transformativas (`~+40%` base no Nv. 100!)** ou seu Hypercarry favorito.',
           },
           {
-            title: '4. Artefatos 5★: primeiro o Conjunto + Atributo Principal, depois os Substats',
-            text: 'Feche primeiro o conjunto de 4 peças correto com os atributos principais certos (ex.: `Sombra Verde` com PE, `Pergaminho` em [[Xilonen|#/genshin/personagens/xilonen]], `Flor do Paraíso / Sonhos` com 3× PE em [[Kuki Shinobu|#/genshin/personagens/kuki-shinobu]]) antes de caçar perfeição de substats no seu Hypercarry.',
+            title: '4. Talentos Certos (Nv. 9–10) antes da loteria infinita de substats',
+            text: 'Suba sempre o talento principal (ex.: `E` de [[Skirk|#/genshin/personagens/skirk]] e [[Xilonen|#/genshin/personagens/xilonen]], `Q` de [[Mavuika|#/genshin/personagens/mavuika]], [[Flins|#/genshin/personagens/flins]], [[Bennett|#/genshin/personagens/bennett]] e [[Iansan|#/genshin/personagens/iansan]], `Ataque Normal` de [[Neuvillette|#/genshin/personagens/neuvillette]], [[Varesa|#/genshin/personagens/varesa]] e [[Arlecchino|#/genshin/personagens/arlecchino]]) antes de gastar meses perseguindo 1 roll extra de crítico.',
           },
         ],
       },
@@ -781,17 +991,17 @@ export const GUIDES: GiGuide[] = [
         h: 'Dúvidas frequentes sobre Resina e Oração',
         qa: [
           {
-            q: 'Como funciona exatamente o Resplendor Capturado (Capturing Radiance)?',
-            a: 'Sempre que você tira um personagem 5★ no banner limitado e **não** está no garantido (ou seja, está disputando o 50/50), existe uma chance de disparar a animação especial rosada/dourada do **Resplendor Capturado**, que converte uma derrota em vitória para o personagem limitado! Na prática, a chance consolidada a longo prazo subiu de `50/50` para **`55/45`**, e o sistema possui um contador oculto que **impede que você perca vários 50/50 consecutivos** (após perder 2 ou 3 vezes seguidas no 50/50, o Resplendor Capturado é garantido!).',
+            q: 'Como funciona a Resina Condensada hoje e vale usá-la em Chefes?',
+            a: 'Você pode guardar até **5 Resinas Condensadas** no inventário para dobrar as recompensas de Domínios de Artefatos, Livros de Talento, Materiais de Arma e Linhas Ley gastando metade do tempo! Já Chefes de Mundo e Chefes Semanais cobram Resina Original diretamente na flor.',
           },
           {
-            q: 'O que devo comprar todo mês na Loja da Paimon (Barganhas da Paimon)?',
-            a: 'Com **Poeira Estelar**, compre sempre os **5 Destinos Entrelaçados + 5 Destinos Familiares** na virada de todo mês (`750 Poeiras`). Com **Brilho Estelar**, guarde para emergências de Destinos Entrelaçados ou para comprar as constelações-chave na rotação mensal da loja: **[[Bennett|#/genshin/personagens/bennett]] C1** (maio e novembro), **[[Xiangling|#/genshin/personagens/xiangling]] C4** (janeiro e julho), **[[Xingqiu|#/genshin/personagens/xingqiu]] C2/C6** (março e setembro) e **[[Fischl|#/genshin/personagens/fischl]] C6** (janeiro e julho).',
+            q: 'O que comprar todo mês nas Barganhas da Paimon?',
+            a: 'Com **Poeira Estelar**, compre sempre os **5 Destinos Entrelaçados + 5 Destinos Familiares** todo dia 1º (`750 Poeiras`). Com **Brilho Estelar**, priorize Destinos Entrelaçados ou garanta **[[Bennett|#/genshin/personagens/bennett]] C1** (maio/nov), **[[Xiangling|#/genshin/personagens/xiangling]] C4** (jan/jul), **[[Xingqiu|#/genshin/personagens/xingqiu]] C2/C6** (mar/set) e **[[Fischl|#/genshin/personagens/fischl]] C6** (jan/jul).',
           },
         ],
         links: [
-          { label: 'Voltar para a Visão Geral de Genshin Impact', to: '#/genshin', note: 'Resumo dos 7 elementos, personagens e atalhos' },
-          { label: 'Planejar Equipe e Reações', to: '#/genshin/times', note: 'Monte seu time com os personagens da sua conta' },
+          { label: 'Voltar para a Visão Geral de Genshin Impact', to: '#/genshin', note: 'Resumo das 7 Nações, Visões, Reações e Elenco' },
+          { label: 'Planejar Equipe e Reações no Simulador', to: '#/genshin/times', note: 'Monte seu time com os 26 personagens do catálogo' },
         ],
       },
     ],

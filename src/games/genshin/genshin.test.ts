@@ -11,10 +11,10 @@ import { analyzeGenshinTeam } from './teamAnalyzer'
 const PUBLIC = resolve(__dirname, '../../../public')
 
 describe('dados de Genshin Impact', () => {
-  it('tem 18 personagens e 6 guias com slugs únicos', () => {
-    expect(CHARACTERS).toHaveLength(18)
+  it('tem 122 personagens e 7 guias com slugs únicos', () => {
+    expect(CHARACTERS).toHaveLength(122)
     expect(new Set(CHARACTERS.map((c) => c.slug)).size).toBe(CHARACTERS.length)
-    expect(GUIDES).toHaveLength(6)
+    expect(GUIDES).toHaveLength(7)
     expect(new Set(GUIDES.map((g) => g.slug)).size).toBe(GUIDES.length)
   })
 
@@ -77,7 +77,7 @@ describe('dados de Genshin Impact', () => {
     }
   })
 
-  it('valida todos os 6 guias com links inline válidos e zero marcação vazada', () => {
+  it('valida todos os 7 guias, vitrines visuais e links inline com zero marcação vazada', () => {
     const slugSet = new Set(GUIDES.map((g) => g.slug))
     const staticRoutes = new Set(['#/genshin', '#/genshin/personagens', '#/genshin/equipamentos', '#/genshin/times', '#/genshin/guias'])
     const checkHref = (href: string, label: string) => {
@@ -139,15 +139,22 @@ describe('dados de Genshin Impact', () => {
         }
         for (const c of b.callouts ?? []) {
           for (const cp of c.p) checkInline(cp, g.slug)
+          for (const cl of c.list ?? []) checkInline(cl, g.slug)
         }
         for (const q of b.qa ?? []) {
           qas++
           checkInline(q.a, g.slug)
         }
         for (const lk of b.links ?? []) checkHref(lk.to, g.slug)
+        for (const aName of b.artifacts ?? []) expect(ARTIFACTS).toHaveProperty([aName])
+        for (const wName of b.weapons ?? []) expect(WEAPONS).toHaveProperty([wName])
+        for (const tm of b.teams ?? []) {
+          expect(tm.slots).toHaveLength(4)
+          for (const slug of tm.slots) expect(CHARACTER_BY_SLUG[slug], `${g.slug} team ${tm.name} -> ${slug}`).toBeDefined()
+        }
       }
-      expect(compares).toBeGreaterThanOrEqual(1)
-      expect(qas).toBeGreaterThanOrEqual(2)
+      expect(compares, `compare em ${g.slug}`).toBeGreaterThanOrEqual(1)
+      expect(qas, `qa em ${g.slug}`).toBeGreaterThanOrEqual(2)
     }
 
     for (const c of CHARACTERS) {
@@ -166,11 +173,24 @@ describe('dados de Genshin Impact', () => {
     }
   })
 
-  it('analisa ressonâncias, reações e restrições de equipe corretamente', () => {
+  it('analisa ressonâncias, Reações Lunares, Escoffier/Skirk e rotação sugerida corretamente', () => {
     const mavuikaMelt = analyzeGenshinTeam(['mavuika', 'citlali', 'xilonen', 'bennett'])
     expect(mavuikaMelt.resonances.some((r) => r.element === 'Pyro')).toBe(true)
     expect(mavuikaMelt.activeReactions.some((r) => r.id === 'fusao')).toBe(true)
     expect(mavuikaMelt.checks.some((c) => c.kind === 'ok' && c.title.includes('Espírito de Luta'))).toBe(true)
+    expect(mavuikaMelt.suggestedRotation).toHaveLength(4)
+    expect(mavuikaMelt.suggestedRotation[3].who.slug).toBe('mavuika')
+
+    const skirkFreeze = analyzeGenshinTeam(['skirk', 'escoffier', 'furina', 'yelan'])
+    expect(skirkFreeze.checks.some((c) => c.kind === 'ok' && c.title.includes('-55% RES'))).toBe(true)
+
+    const skirkBroken = analyzeGenshinTeam(['skirk', 'escoffier', 'furina', 'kazuha'])
+    expect(skirkBroken.checks.some((c) => c.kind === 'warn' && c.title.includes('Restrição Hydro + Cryo'))).toBe(true)
+
+    const lunarTeam = analyzeGenshinTeam(['flins', 'ineffa', 'columbina', 'kazuha'])
+    expect(lunarTeam.activeReactions.some((r) => r.id === 'carga-lunar')).toBe(true)
+    expect(lunarTeam.activeReactions.some((r) => r.id === 'eletricamente-carregado')).toBe(false)
+    expect(lunarTeam.checks.some((c) => c.kind === 'ok' && c.title.includes('Reluzir Cheio'))).toBe(true)
 
     const brokenChev = analyzeGenshinTeam(['arlecchino', 'fischl', 'chevreuse', 'kazuha'])
     expect(brokenChev.checks.some((c) => c.kind === 'warn' && c.title.includes('Chevreuse'))).toBe(true)

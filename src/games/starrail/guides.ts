@@ -1,3 +1,5 @@
+import type { HsrLightConeName, HsrRelicName } from './equipment'
+
 /**
  * Guias completos de sistemas de Honkai: Star Rail, em português.
  */
@@ -44,6 +46,15 @@ export interface HsrGuideLink {
   note?: string
 }
 
+export interface HsrGuideTeamCard {
+  name: string
+  badge: string
+  slots: string[]
+  note: string
+}
+
+export type HsrGuideWidget = 'av-timeline'
+
 export interface HsrGuideBlock {
   h?: string
   p?: string[]
@@ -54,6 +65,14 @@ export interface HsrGuideBlock {
   callouts?: HsrGuideCallout[]
   qa?: HsrGuideQa[]
   links?: HsrGuideLink[]
+  /** Cartões visuais de Relíquias/Planares renderizados direto do Banco de Dados. */
+  relics?: HsrRelicName[]
+  /** Cartões visuais de Cones de Luz renderizados direto do Banco de Dados. */
+  cones?: HsrLightConeName[]
+  /** Cartões clicáveis de esquadrões que carregam direto no Simulador (#/star-rail/times). */
+  teams?: HsrGuideTeamCard[]
+  /** Simulador interativo embutido no guia. */
+  widget?: HsrGuideWidget
 }
 
 export interface HsrGuide {
@@ -69,77 +88,207 @@ export interface HsrGuide {
 
 export const GUIDES: HsrGuide[] = [
   {
+    slug: 'primeiros-passos-e-rotina',
+    title: 'Primeiros Passos, Nível de Equilíbrio, Universo Divergente e Rotina Diária',
+    summary: 'Como evoluir do Nível de Desbravamento 1 ao 65+ sem desperdiçar Combustível, extrair Ornamentos Planares em 30 segundos com Arquivos de Salvamento e quais personagens gratuitos/4★ valem ouro.',
+    tag: 'Iniciantes e Rotina',
+    minutes: 8,
+    source: 'guides/new-player-and-routine',
+    highlights: [
+      { value: 'NV 60 (EQ 5)', label: '2 Relíquias 5★ Garantidas', note: 'Guarde seus tubos de Combustível até liberar 2 drops dourados por corrida!' },
+      { value: '2.400 Reserva', label: 'Poder Acumulado', note: 'Se o Poder de Desbravamento encher (300/300), o excedente guarda sozinho!' },
+      { value: '30 Segundos', label: 'Extração Planar', note: 'Salve 1 corrida semanal no Universo Divergente para farmar chefes direto' },
+      { value: '100% Grátis', label: '7 de Março Caça & Herta', note: 'Eidolons gratuitos que brilham até na Memória do Caos 12 e Pura Ficção 4' },
+    ],
+    blocks: [
+      {
+        h: 'A escada do Nível de Desbravamento (TB 1 ao TB 65+)',
+        p: [
+          'Honkai: Star Rail é extremamente generoso com o seu tempo, mas respeitar os marcos do **Nível de Equilíbrio (EQ)** economiza semanas inteiras de Poder de Desbravamento:',
+        ],
+        table: {
+          head: ['Nível de Desbravamento', 'Onde investir Poder de Desbravamento', 'Relíquias recomendadas', 'Regra de Ouro'],
+          rows: [
+            [
+              '**TB 1 – 39** (EQ 0–2)',
+              'Cálices Dourados (EXP e Créditos), Sombras Estagnadas (Ascensão) e Cálices Carmesim (Traços básicos)',
+              'Peças grátis de baús e missões (`Mosqueteira do Trigo Selvagem` e `Ladrão`)',
+              '**Guarde 100% dos tubos de Combustível!** Não farme Cavernas da Corrosão ainda.',
+            ],
+            [
+              '**TB 40 – 59** (EQ 3–4)',
+              'Cones de Luz Nv. 70, Traços Maiores (`A2`/`A4`) e materiais da sua equipe titular',
+              'Pegue apenas o atributo principal certo (Bota de VEL, Corda de Energia) sem caçar substats',
+              'Use as fichas de Imersor gratuitas da semana no Universo Divergente.',
+            ],
+            [
+              '**TB 60 – 64** (EQ 5)',
+              'Personagens e Cones **80/80** → **Traços `A6`** → Cavernas da Corrosão (`2 relíquias 5★ garantidas` por 40 de Poder!)',
+              'Transição para sets 5★ de fim de jogo (`Sacerdos`, `Erudita`, `Poetisa`, `Deusa Guerreira`, `Cavalaria`)',
+              'Aqui já é 100% seguro gastar **Combustível** para fechar suas 2 primeiras equipes.',
+            ],
+            [
+              '**TB 65+** (EQ 6 · Teto)',
+              'Talentos Nv. 8–10 + chance extra de **3ª relíquia 5★** por corrida nas Cavernas e Extração Planar',
+              'Refino de breakpoints (`133,4` / `160` / `180` VEL) com Resina Automodeladora e Dados Variáveis',
+              'Construa um 3º esquadrão gradualmente para a **Arbitragem de Anomalia**!',
+            ],
+          ],
+        },
+      },
+      {
+        h: 'Rotina Diária de 4 minutos e o segredo do Universo Divergente',
+        steps: [
+          {
+            title: '1. Treinamento Diário sem missões manuais (500 Pontos em 3 min)',
+            text: 'Apenas entrar no jogo com **Suporte de Amigo** selecionado em um Cálice ou Caverna no modo automático (`240 de Poder de Desbravamento`) e reenviar as Atribuições já completa os **500 pontos do Treinamento Diário** (`60 Jades Estelares`) sem nenhuma tarefa extra! E se você viajar ou ficar sem jogar alguns dias, o **Poder de Desbravamento Reserva** acumula automaticamente até **2.400 pontos** (1 a cada 18 min após bater o teto de 300).',
+          },
+          {
+            title: '2. Universo Divergente → Arquivo de Salvamento → Extração Planar Instantânea',
+            text: 'Você **nunca mais** precisa percorrer 13 salas do Universo Simulado toda vez que quiser farmar Ornamentos Planares! Faça **1 única corrida semanal** no **Universo Divergente** (que já nivela seus personagens automaticamente caso ainda estejam baixos!), salve suas Equações/Bênçãos em um **Arquivo de Salvamento** no fim e depois use **Extração de Ornamentos** para pular direto para o chefe final (podendo até emprestar um DPS E6 de amigo!).',
+          },
+          {
+            title: '3. Checklist Semanal (Toda segunda-feira)',
+            text: 'Faça os **3 Ecos da Guerra** semanais (`30 de Poder` cada para materiais de Traços Superiores e Cones 4★ gratuitos), complete a pontuação semanal do **Universo Divergente** (`225 Jades + 1 Título da Herta`) e cheque o modo endgame que rotacionou na quinzena.',
+          },
+        ],
+      },
+      {
+        h: 'Os melhores 4★ e unidades acessíveis para investir sem arrependimento',
+        p: [
+          'Enquanto você monta seu elenco 5★ limitado, estes **seis personagens 4★** entregam desempenho de elite no endgame sem custar um único Salto Limitado obrigatório:',
+        ],
+        table: {
+          head: ['Personagem 4★', 'Função no Esquadrão', 'Por que continua relevante no Endgame', 'Parceiros Ideais'],
+          rows: [
+            ['[[Gallagher|#/star-rail/personagens/gallagher]]', 'Abundância · `+SP` Hipersônico', 'Gera oceanos de SP e Energia (`Troca Equivalente`), quebra Tenacidade Fogo e cura em área para [[Castorice|#/star-rail/personagens/castorice]]', '[[Vaga-lume|#/star-rail/personagens/firefly]], [[Castorice|#/star-rail/personagens/castorice]], [[A Herta|#/star-rail/personagens/the-herta]], [[Acheron|#/star-rail/personagens/acheron]]'],
+            ['[[Pela|#/star-rail/personagens/pela]]', 'Inexistência · `-42% DEF` em Área', 'Suprema de 2 turnos com `-42% DEF` para todos os inimigos consumindo zero SP', '[[Acheron|#/star-rail/personagens/acheron]], [[Castorice|#/star-rail/personagens/castorice]], [[A Herta|#/star-rail/personagens/the-herta]]'],
+            ['[[Herta|#/star-rail/personagens/herta]]', 'Erudição · Sub-DPS AoE (E6 Grátis)', 'Giros automáticos fora de turno que limpam Pura Ficção e carregam 42 marcas de [[A Herta|#/star-rail/personagens/the-herta]]', '[[A Herta|#/star-rail/personagens/the-herta]], [[Tribbie|#/star-rail/personagens/tribbie]], [[Robin|#/star-rail/personagens/robin]]'],
+            ['[[7 de Março · Caça|#/star-rail/personagens/march-7th-hunt]]', 'Caça · Sub-DPS `+SP` (E6 Grátis)', '100% gratuita pela história! Dá `+10,8% VEL`, `+60% Dano Crít.` e Ataques Extras constantes', '[[Feixiao|#/star-rail/personagens/feixiao]], [[Robin|#/star-rail/personagens/robin]], [[Aventurine|#/star-rail/personagens/aventurine]]'],
+            ['[[Tingyun|#/star-rail/personagens/tingyun]]', 'Harmonia · `+50–60 Energia`', 'Injeta Energia plana direto no Hypercarry e acumula **Chama Divina** para [[Phainon|#/star-rail/personagens/phainon]]!', '[[Phainon|#/star-rail/personagens/phainon]], [[A Herta|#/star-rail/personagens/the-herta]], [[Yao Guang|#/star-rail/personagens/yao-guang]]'],
+            ['[[Moze|#/star-rail/personagens/moze]]', 'Caça · Sub-DPS Alvo Único', 'Sai da linha de tempo (imune a golpes!) disparando Ataques Extras e `+25%` Vulnerabilidade de FuA', '[[Feixiao|#/star-rail/personagens/feixiao]], [[Robin|#/star-rail/personagens/robin]], [[Aventurine|#/star-rail/personagens/aventurine]]'],
+          ],
+        },
+        teams: [
+          {
+            name: 'Dupla Herta Acessível',
+            badge: 'Rei de Pura Ficção · Baixo Custo',
+            slots: ['the-herta', 'herta', 'pela', 'gallagher'],
+            note: 'Apenas 1 limitado 5★ (A Herta) acompanhada de 3 unidades 4★ gratuitas/acessíveis que geram SP e Energia infinitos!',
+          },
+          {
+            name: 'Caça Veloz com 7 de Março',
+            badge: '+SP Positivo · E6 Grátis',
+            slots: ['feixiao', 'march-7th-hunt', 'robin', 'gallagher'],
+            note: '7 de Março (Caça) e Gallagher imprimem Pontos de Perícia e dezenas de ataques para Feixiao e Robin.',
+          },
+        ],
+        compare: {
+          title: 'Gastar Combustível cedo (TB < 60) vs Guardar para o Nível de Equilíbrio 5 (TB 60+)',
+          left: {
+            label: 'Antes do TB 60 (EQ 0–4)',
+            badge: '0 a 1 Relíquia 5★ por corrida',
+            points: [
+              'Cavernas da Corrosão abaixo do EQ 5 entregam apenas 1 peça dourada (ou só roxas nos níveis iniciais).',
+              'Você gasta o dobro de energia para vestir metade de um personagem.',
+            ],
+          },
+          right: {
+            label: 'No TB 60+ (EQ 5 e EQ 6)',
+            badge: '2 a 3 Relíquias 5★ por corrida!',
+            points: [
+              'Cada `40 de Poder` garante **2 relíquias 5★ douradas** (com chance de **3ª peça** no TB 65!).',
+              'Enquanto estiver abaixo do TB 60, o próprio **Universo Divergente nivela sua equipe automaticamente**, permitindo curtir o conteúdo sem pressa!',
+            ],
+          },
+          verdict:
+            'Invista seu Poder diário em **Níveis, Cones e Traços garantidos** até o TB 60, guardando os tubos de **Combustível** para os domínios duplos de fim de jogo!',
+        },
+        qa: [
+          {
+            q: 'Qual caminho do Desbravador (Protagonista) devo usar hoje?',
+            a: 'Você pode alternar livremente a qualquer momento! Os dois caminhos de nível T0 são **Desbravador da Recordação (Gelo)** — que invoca Mem para conceder **Avanço de 100% + Dano Verdadeiro** gratuito para [[Castorice|#/star-rail/personagens/castorice]], [[A Herta|#/star-rail/personagens/the-herta]] ou [[Phainon|#/star-rail/personagens/phainon]] — e **Desbravador da Harmonia (Imaginário)** para equipes acessíveis de **Super Quebra** caso ainda não tenha [[Fugue|#/star-rail/personagens/fugue]].',
+          },
+          {
+            q: 'Vale ativar as Técnicas dos 4 personagens antes de atacar o chefe no Salão Esquecido?',
+            a: '**Sempre!** Você começa com **5 Pontos de Técnica**: use primeiro todas as **Técnicas de Buff/Campo que não iniciam luta** (como [[Ruan Mei|#/star-rail/personagens/ruan-mei]], [[Robin|#/star-rail/personagens/robin]], [[Sunday|#/star-rail/personagens/sunday]], [[Tribbie|#/star-rail/personagens/tribbie]], [[Hyacine|#/star-rail/personagens/hyacine]], [[Jiaoqiu|#/star-rail/personagens/jiaoqiu]]) e finalize batendo no chefe com a **Técnica de Ataque** do seu carregador ([[Castorice|#/star-rail/personagens/castorice]], [[Phainon|#/star-rail/personagens/phainon]], [[Vaga-lume|#/star-rail/personagens/firefly]], [[Acheron|#/star-rail/personagens/acheron]])!',
+          },
+        ],
+        links: [
+          { label: 'Dominar Velocidade (VEL), Action Value e Simulador do Ciclo 0', to: '#/star-rail/guias/combate-e-velocidade', note: 'Próximo passo essencial para multiplicar seus turnos' },
+          { label: 'Testar Equipe no Simulador de Times e VEL', to: '#/star-rail/times', note: 'Verifique SP, sinergias e ordem de ação' },
+        ],
+      },
+    ],
+  },
+  {
     slug: 'combate-e-velocidade',
-    title: 'Velocidade (VEL), Valor de Ação (AV) e Economia de Pontos de Perícia',
-    summary: 'A fórmula real do Valor de Ação (10.000 / VEL), os breakpoints exatos da Memória do Caos (133,4 e 160), a técnica "-1 VEL" com Sunday e como manter Pontos de Perícia positivos.',
+    title: 'Velocidade (VEL), Valor de Ação (AV), Sincronia "-1 VEL" e Simulador do Ciclo 0',
+    summary: 'A fórmula real do Valor de Ação (10.000 / VEL), todos os breakpoints modernos (133,4, 160, 180 para Hyacine/Cyrene e 200 VEL), Águia 4p + DDD S5 e um simulador interativo da fila do Ciclo 0.',
     tag: 'Combate',
-    minutes: 10,
+    minutes: 11,
     source: 'guides/speed-and-action-value',
     highlights: [
-      { value: '10.000 / VEL', label: 'Fórmula de Action Value', note: 'Menor AV significa agir mais vezes no mesmo ciclo' },
+      { value: '10.000 / VEL', label: 'Fórmula de Action Value', note: 'Menor AV significa agir mais vezes dentro do mesmo ciclo' },
       { value: '133,4 VEL', label: 'Padrão Ouro MoC', note: 'Garante 2 ações dentro do Ciclo 0 (150 AV) e 6 ações em 4 ciclos' },
-      { value: '160,0 VEL', label: 'Meta Hipersônica', note: '4 ações nos 2 primeiros ciclos (Gallagher, Pela, Kafka, Tingyun)' },
+      { value: '180 / 200 VEL', label: 'Era Amphoreus', note: '180 VEL ativa Árvore Gigante/Cyrene; 200 VEL garante 3 ações no Ciclo 0!' },
       { value: '150 / 100 AV', label: 'Relógio da Memória do Caos', note: 'Ciclo 0 dura 150 AV; cada ciclo seguinte dura exatamente 100 AV' },
     ],
     blocks: [
       {
-        h: 'Como funciona o Valor de Ação (Action Value — AV)',
+        h: 'Como funciona o Valor de Ação (Action Value — AV) e os Breakpoints até 200 VEL',
         p: [
-          'Em Honkai: Star Rail, não existem "rodadas fixas" onde todos agem 1 vez: a fila à esquerda da tela funciona como uma corrida de **10.000 metros**. O tempo que cada personagem leva para dar uma volta completa é o seu **Valor de Ação (AV)**, calculado como `AV = 10.000 / Velocidade`.',
-          'Ative imediatamente nas configurações do jogo a opção **"Exibir Valor de Ação do Personagem em Batalha"**! Na Memória do Caos, o **Ciclo 0** tem duração especial de **`150 AV`**, enquanto todos os ciclos seguintes (Ciclo 1, 2, 3...) duram exatamente **`100 AV`** cada.',
+          'Em Honkai: Star Rail, a fila à esquerda da tela funciona como uma pista de corrida de **10.000 metros**: o tempo que cada unidade leva para agir é o seu **Valor de Ação (`AV = 10.000 / Velocidade`)**. Ative imediatamente nas configurações a opção **"Exibir Valor de Ação do Personagem em Batalha"**!',
+          'Na Memória do Caos, o **Ciclo 0** dura **`150 AV`**, enquanto todos os ciclos seguintes duram **`100 AV`**. Com a chegada de Amphoreus e da Euforia, além dos clássicos `133,4` e `160`, os patamares de **`180,0`** e **`200,0 VEL`** tornaram-se metas reais de build:',
         ],
         table: {
-          head: ['Breakpoint de Velocidade', 'AV por Turno', 'Ações no Ciclo 0 (150 AV)', 'Ações em 2 / 4 Ciclos', 'Para quem usar'],
+          head: ['Breakpoint de Velocidade', 'AV por Turno', 'Ações no Ciclo 0 (150 AV)', 'Ações em 2 / 4 Ciclos', 'Quem mira nesse patamar'],
           rows: [
-            ['**`120,0 VEL`**', '`83,3 AV`', '1 ação', '3 / 5 ações', 'Ativa Ornamentos Planares como `Vonwacq Vivaz` e `Lushaka` (ex.: [[Robin|#/star-rail/personagens/robin]])'],
-            ['**`133,4 VEL`** (mostra `134`)', '`75,0 AV`', '**2 ações**', '3 / **6 ações**', 'O padrão ouro da Memória do Caos para [[Feixiao|#/star-rail/personagens/feixiao]], [[A Herta|#/star-rail/personagens/the-herta]], [[Sunday|#/star-rail/personagens/sunday]] e [[Aventurine|#/star-rail/personagens/aventurine]]'],
-            ['**`142,9 VEL`** (mostra `143`)', '`70,0 AV`', '2 ações', '3 / 6 ações (5 em 3 ciclos!)', 'Ótimo patamar intermediário para [[7 de Março · Caça|#/star-rail/personagens/march-7th-hunt]] e [[Ruan Mei|#/star-rail/personagens/ruan-mei]]'],
-            ['**`160,0 VEL`**', '`62,5 AV`', '2 ações', '**4** / 7 ações', 'Suportes e geradores de SP hipersônicos: [[Gallagher|#/star-rail/personagens/gallagher]], [[Pela|#/star-rail/personagens/pela]], [[Tingyun|#/star-rail/personagens/tingyun]], [[Kafka|#/star-rail/personagens/kafka]]'],
-            ['**`200,0+ VEL`** (em combate)', '`50,0 AV`', '**3 ações!**', '**5** / 9 ações', '[[Vaga-lume|#/star-rail/personagens/firefly]] em Combustão Completa (`154 VEL` fora → `214 VEL` em combate = 4 ações dentro da Suprema!)'],
+            ['**`< 95,0 VEL`** (antes da luta!)', '`> 105 AV`', 'Puxado por suporte / Memoespírito', 'Variável', '**Obrigatório** para `Poetisa do Colapso` (`+32% Taxa Crít.`) em [[Castorice|#/star-rail/personagens/castorice]] e [[Tribbie|#/star-rail/personagens/tribbie]]!'],
+            ['**`133,4 VEL`** (mostra `134`)', '`75,0 AV`', '**2 ações**', '3 / **6 ações**', 'Padrão ouro para [[Phainon|#/star-rail/personagens/phainon]] + [[Sunday|#/star-rail/personagens/sunday]] (`135 / 134`), [[Feixiao|#/star-rail/personagens/feixiao]], [[Anaxa|#/star-rail/personagens/anaxa]] e [[Aventurine|#/star-rail/personagens/aventurine]]'],
+            ['**`160,0 VEL`**', '`62,5 AV`', '2 ações', '**4** / 7 ações', 'Suportes hipersônicos + `Profeta 4p` (`+18% Taxa`): [[Sunday|#/star-rail/personagens/sunday]] (com DPS base), [[Jiaoqiu|#/star-rail/personagens/jiaoqiu]], [[Fugue|#/star-rail/personagens/fugue]], [[Gallagher|#/star-rail/personagens/gallagher]], [[Yao Guang|#/star-rail/personagens/yao-guang]]'],
+            ['**`180,0 VEL`**', '`55,6 AV`', '2 ações', '4 / **8 ações**', 'Ativa o teto máximo do planar **`Árvore Gigante`** (`+20% Cura`) e os Traços de **[[Cyrene|#/star-rail/personagens/cyrene]] (`+20% Dano` time + Pen. RES!)** e [[Hyacine|#/star-rail/personagens/hyacine]]!'],
+            ['**`200,0+ VEL`** (em combate)', '`50,0 AV`', '**3 ações naturais!**', '**5** / 9 ações', '[[Hyacine|#/star-rail/personagens/hyacine]] (Traço converte cada `1 VEL > 200` em Vida e Cura!), [[Yao Guang|#/star-rail/personagens/yao-guang]] e [[Vaga-lume|#/star-rail/personagens/firefly]] em Combustão (`210+ VEL`)'],
           ],
-          caption: 'Atenção às casas decimais ocultas: o jogo esconde decimais na tela de status, então 133 exibido pode ser 133,1 (falhando o breakpoint de 133,4!). Sempre mire em 134 exibidos na tela para garantir!',
+          caption: 'Como o jogo esconde casas decimais na tela de atributos, 133 exibido pode ser 133,1 (falhando 133,4!). Mire sempre em 134 na tela.',
         },
+        widget: 'av-timeline',
         compare: {
-          title: 'Setup "-1 VEL" (135 DPS / 134 Sunday) vs Suporte Hipersônico (160+ VEL / DPS Lento)',
+          title: 'Sincronia "-1 VEL" (135 DPS / 134 Sunday) vs Suporte Hipersônico (160–180+ VEL)',
           left: {
             label: 'Sincronia "-1 VEL" (DPS 135 · Sunday 134)',
-            badge: 'Dobro de turnos no Ciclo 0!',
+            badge: '4 turnos do DPS no Ciclo 0!',
             points: [
-              'O seu DPS age primeiro (1º turno) → imediatamente depois [[Sunday|#/star-rail/personagens/sunday]] puxa o DPS em `100%` → o DPS age de novo (2º turno)!',
-              'No Ciclo 0 (`150 AV`), o seu carregador age **4 vezes completas** (`DPS → Sunday → DPS` duas vezes seguidas!).',
-              'É o formato ideal para carregadores de `134+ VEL` como [[A Herta|#/star-rail/personagens/the-herta]] e [[Acheron|#/star-rail/personagens/acheron]] E2.',
+              'O DPS age primeiro (`74,07 AV`) → [[Sunday|#/star-rail/personagens/sunday]] age milissegundos depois (`74,63 AV`) e puxa o DPS em `100%` → o DPS age de novo imediatamente!',
+              'Dentro dos `150 AV` do Ciclo 0, essa sequência repete **duas vezes inteiras** = **4 ações completas do seu carregador** (dobrando também as **Chamas Divinas** de [[Phainon|#/star-rail/personagens/phainon]]!).',
             ],
           },
           right: {
             label: 'Suporte Hipersônico (160+ VEL) + DPS Base',
-            badge: 'Zero VEL no DPS · Bota de ATQ%/Vida%',
+            badge: 'Bota de Vida% ou ATQ% no DPS',
             points: [
-              'O DPS fica na velocidade base (usando Bota de **Vida%** ou **ATQ%**) e age exatamente na velocidade do suporte (`160+ VEL`), toda vez que [[Sunday|#/star-rail/personagens/sunday]] o puxar.',
-              '**Obrigatório para [[Castorice|#/star-rail/personagens/castorice]]**, pois o conjunto `Poetisa do Colapso do Luto` exige velocidade abaixo de `95` antes da luta para dar `+32% de Taxa Crítica`!',
-              'Também facilita muito a montagem de relíquias do DPS (zero substats de Velocidade necessários).',
+              'O DPS ignora 100% de Velocidade nos substats (usando Bota de **Vida%** ou **ATQ%**) e herda na prática a Velocidade de `160+` do suporte que o puxa!',
+              '**Indispensável para [[Castorice|#/star-rail/personagens/castorice]]** (`< 95 VEL` com `Poetisa`) e excelente para [[Acheron|#/star-rail/personagens/acheron]] E0.',
             ],
           },
           verdict:
-            'Use **"-1 VEL" (`135 / 134`)** quando o DPS pode usar Bota de Velocidade para dobrar seus turnos; use **Suporte Hipersônico (`160+ VEL`)** quando o DPS precisa ficar lento ([[Castorice|#/star-rail/personagens/castorice]] com `Poetisa`) ou usa Bota de ATQ% ([[Acheron|#/star-rail/personagens/acheron]]).',
+            'Use o simulador interativo acima para testar na prática a diferença entre `135 / 134` (4 ações do DPS no Ciclo 0!) e `95 / 160` (2 ações super concentradas com Bota de ATQ%/Vida%).',
         },
       },
       {
-        h: 'Economia de Pontos de Perícia (SP) e Avanço de Ação',
-        p: [
-          'A equipe inteira compartilha um banco de até **5 Pontos de Perícia (SP)** (começando a batalha com `3 SP`). Usar uma **Perícia (E)** consome `-1 SP`; usar um **Ataque Básico** gera `+1 SP`. Se o seu DPS principal ficar sem SP no turno dele e for obrigado a dar um Ataque Básico fraco, você perde de `30% a 45%` do DPS daquela rodada!',
-        ],
+        h: 'O motor secreto dos 0-Ciclos: Águia 4p (+25%) e Dança! Dança! Dança! (+24%)',
         steps: [
           {
-            title: 'Classifique os 4 espaços do seu quarteto',
-            text: 'Equilibre sempre **Consumidores (`-1 SP/turno`)** como [[Vaga-lume|#/star-rail/personagens/firefly]] E0, [[Acheron|#/star-rail/personagens/acheron]], [[A Herta|#/star-rail/personagens/the-herta]] e [[Kafka|#/star-rail/personagens/kafka]] com **Geradores (`+1 SP/turno`)** como [[Gallagher|#/star-rail/personagens/gallagher]], [[Aventurine|#/star-rail/personagens/aventurine]], [[Pela|#/star-rail/personagens/pela]], [[Ruan Mei|#/star-rail/personagens/ruan-mei]] e [[7 de Março · Caça|#/star-rail/personagens/march-7th-hunt]].',
+            title: '1. Como funcionam os Avanços de Ação em porcentagem',
+            text: 'Efeitos como `Águia da Linha do Crepúsculo 4p (+25%)` e `Dança! Dança! Dança! S5 (+24%)` descontam diretamente uma fatia do **AV Base (`10.000 / VEL`)**. Se você precisa de 3 ações dentro dos `150 AV` do Ciclo 0, normalmente exigiria `200,0 VEL` — mas com **1 ativação de `DDD S5` (`+24%`)**, a Velocidade necessária cai para **`184,0 VEL`**; e com **`Águia 4p` + 1 Suprema**, cai para **`183,4 VEL`** (ou apenas **`157,4 VEL`** somando `Águia 4p + DDD S5`!).',
           },
           {
-            title: 'Entenda a matemática do Avanço de Ação',
-            text: 'Efeitos como `Dança! Dança! Dança! S5 (+24%)` ou `Águia da Linha do Crepúsculo (+25%)` subtraem `24%` ou `25%` do **AV base completo** do personagem (`AV_restante - 0,25 × (10.000 / VEL)`). Por isso, **nunca** ative `Dança! Dança! Dança!` quando um aliado já está em `5 AV` (você desperdiçaria `20 AV` de avanço!): espere ele agir e ir para o fim da fila antes de apertar a Suprema!',
+            title: '2. Por que Tribbie com Dança! Dança! Dança! é uma máquina de turnos',
+            text: '[[Tribbie|#/star-rail/personagens/tribbie]] tem Suprema de apenas `120 de Energia` e regenera Energia toda vez que aliados acertam múltiplos inimigos; equipada com `Dança! Dança! Dança! S5`, ela puxa o esquadrão inteiro em `+24%` repetidas vezes na mesma luta!',
           },
           {
-            title: 'A regra de ouro da Perícia Suprema de Robin',
-            text: 'O Concerto de [[Robin|#/star-rail/personagens/robin]] puxa os outros 3 aliados em `100%` (colocando todos instantaneamente em `0 AV`). Sempre espere o último dos seus 3 colegas terminar o turno antes de apertar a Suprema de [[Robin|#/star-rail/personagens/robin]] para ganhar 3 turnos inteiros gratuitos no mesmo Ciclo 0!',
+            title: '3. Nunca desperdice avanço com aliado próximo de 0 AV',
+            text: 'Se um aliado já está em `4 AV` na fila e você aperta `Dança! Dança! Dança!` ou a Suprema de [[Robin|#/star-rail/personagens/robin]], o avanço trava em `0 AV` e o resto é jogado fora. **Espere sempre o aliado terminar o turno dele** (voltando para `70+ AV`) antes de apertar a Suprema de avanço!',
           },
         ],
       },
@@ -147,266 +296,250 @@ export const GUIDES: HsrGuide[] = [
         h: 'Dúvidas frequentes sobre Velocidade e SP',
         qa: [
           {
-            q: 'Se dois personagens chegam em 0 AV no mesmo instante (ex.: após a Suprema de Robin), quem age primeiro?',
-            a: 'Quando vários aliados são puxados para `0 AV` ao mesmo tempo, o jogo desempata pela **ordem de formação da equipe (da esquerda para a direita: Slot 1 → Slot 2 → Slot 3 → Slot 4)** — ou pela maior Velocidade caso tenham chegado naturalmente no mesmo décimo. Por isso, em equipes com `Lushaka, os Mares Submersos` (`+12% ATQ` para o Slot 1), coloque sempre o seu **DPS Principal no Slot 1** e o **Escudeiro/Curandeiro ([[Aventurine|#/star-rail/personagens/aventurine]]) no Slot 2 ou 3** para absorver golpes de Explosão (Blast) e gerar mais cargas de Aposta Cega!',
+            q: 'Como funciona o relógio enquanto o Território de Phainon (Khaslana) está ativo?',
+            a: 'Quando [[Phainon|#/star-rail/personagens/phainon]] consome `12 Chamas Divinas` e abre seu **Território**, todos os outros 3 aliados **saem temporariamente do campo** (preservando os buffs ativos nele!) e `8 turnos extras` de Khaslana são distribuídos em velocidade fixa baseada na **Velocidade Base** dele (por isso a assinatura **`Assim Arde a Alvorada`** dá **`+12 de Velocidade Base`**, reduzindo o AV gasto entre cada um dos 8 golpes colossais!).',
           },
           {
-            q: 'Por que 154 de Velocidade fora de combate é o número mágico de Vaga-lume?',
-            a: 'A Combustão Completa de [[Vaga-lume|#/star-rail/personagens/firefly]] cria um cronômetro na barra de ação com **`70 VEL`** (`10.000 / 70 = 142,86 AV` de duração). Para que [[Vaga-lume|#/star-rail/personagens/firefly]] consiga agir **4 vezes inteiras** antes desse cronômetro expirar (além do turno instantâneo ao transformar), ela precisa de **`210+ VEL` em combate** (`3 × (10.000 / 210) = 142,85 AV`). Como a Suprema já dá `+60 VEL`, basta ter **`150 a 154 VEL`** fora de combate — ou apenas **`140 VEL`** fora de combate quando acompanhada dos `+10% VEL` passivos de [[Ruan Mei|#/star-rail/personagens/ruan-mei]]!',
+            q: 'Por que 154 de Velocidade (ou 140 com Ruan Mei) é o número mágico de Vaga-lume?',
+            a: 'O cronômetro da Combustão Completa tem `70 VEL` (`142,86 AV`). Para caberem **4 ações completas** antes de a Combustão acabar, [[Vaga-lume|#/star-rail/personagens/firefly]] precisa atingir **`210,0+ VEL` dentro da luta** (`+60 VEL` da Suprema + `10,4 VEL` de [[Ruan Mei|#/star-rail/personagens/ruan-mei]] = basta `140 VEL` na tela, ou `150–154` sem Ruan Mei!).',
           },
         ],
         links: [
-          { label: 'Calculadora de Velocidade, AV e Times', to: '#/star-rail/times', note: 'Simule seu quarteto, balanço de SP e breakpoints de Velocidade' },
-          { label: 'Quebra de Fraqueza e Super Quebra', to: '#/star-rail/guias/quebra-e-super-quebra', note: 'Como funciona a barra branca de Tenacidade' },
+          { label: 'Abrir Simulador Completo de Times, SP e VEL', to: '#/star-rail/times', note: 'Monte seu quarteto e veja alertas automáticos e fila de AV' },
+          { label: 'Super Quebra, Exo-Tenacidade e Dano Verdadeiro', to: '#/star-rail/guias/quebra-e-super-quebra', note: 'Os multiplicadores mais fortes do jogo explicados' },
         ],
       },
     ],
   },
   {
     slug: 'quebra-e-super-quebra',
-    title: 'Quebra de Fraqueza, Eficiência de Quebra e Super Quebra',
-    summary: 'O que realmente entra na fórmula de Super Quebra (Nível 80, Tenacidade, Eficiência de Quebra, DEF e RES), por que Dano% e Crítico valem zero em Vaga-lume e como multiplicar o dano de Quebra.',
+    title: 'Super Quebra, Exo-Tenacidade (Fugue), Redução de DEF e Dano Verdadeiro (True DMG)',
+    summary: 'A matemática real da Super Quebra, como a Exo-Tenacidade de Fugue permite quebrar chefes 2× seguidas, a curva exponencial de 100% de Redução de DEF e por que o Dano Verdadeiro (Cyrene & Tribbie E1) não dilui com nada!',
     tag: 'Mecânicas',
-    minutes: 8,
+    minutes: 9,
     source: 'guides/break-and-super-break',
     highlights: [
-      { value: '3.767,55', label: 'Base do Nível 80', note: 'Multiplicador de nível da Quebra e Super Quebra (Nv. 80 obrigatório!)' },
-      { value: '+50% Eficiência', label: 'Ruan Mei + Vaga-lume', note: 'Cada +50% de Eficiência aumenta diretamente a Super Quebra em +50%!' },
-      { value: '0% Crít / Dano%', label: 'Ignorados na Fórmula', note: 'Bônus de Dano Elemental%, ATQ direto e Crítico NÃO entram na Super Quebra' },
-      { value: 'DEF e RES', label: 'Multiplicadores Reais', note: 'Redução de DEF (Cavalaria, Pela) e Penetração de RES (Ruan Mei) multiplicam tudo' },
+      { value: 'Exo-Tenacidade', label: 'Mecânica de Fugue', note: 'Cria uma 2ª barra de Tenacidade (40%) para quebrar o mesmo chefe 2× seguidas!' },
+      { value: 'Dano Verdadeiro', label: 'Cyrene & Desbravador', note: 'Multiplicador final independente que ignora DEF, RES e nunca dilui!' },
+      { value: '+50% Eficiência', label: 'Ruan Mei + Vaga-lume', note: 'Multiplica diretamente a velocidade da quebra e o número final da Super Quebra' },
+      { value: '100% DEF Shred', label: 'Dobro de Dano (2,15×)', note: 'Ignorar/Reduzir DEF escala de forma exponencial até o teto rígido de 100%' },
     ],
     blocks: [
       {
-        h: 'A matemática real da Quebra e da Super Quebra (Super Break)',
+        h: 'Super Quebra (Super Break) e a revolução da Exo-Tenacidade (Fugue)',
         p: [
-          'Todo inimigo possui uma barra branca de **Tenacidade** acima da barra vermelha de Vida. Enquanto a barra branca estiver intacta, o inimigo sofre **10% menos dano global (`0,9×`)**. Ao zerá-la, você dispara o **Dano de Quebra de Fraqueza**, atrasa a ação do inimigo em `25%` e remove a redução de `10%` de dano.',
-          'Porém, o grande salto do meta moderno é a **Super Quebra (Super Break)** — ativada por [[Vaga-lume|#/star-rail/personagens/firefly]], Desbravador da Harmonia ou Fugue sempre que **qualquer ataque atinge um inimigo cuja Tenacidade já está zerada**:',
+          'Enquanto a barra branca de **Tenacidade** estiver intacta, todo chefe sofre **10% menos dano (`0,9×`)**. Ao zerá-la, unidades como **[[Vaga-lume|#/star-rail/personagens/firefly]]** e **[[Fugue|#/star-rail/personagens/fugue]]** convertem **todos os golpes seguintes** em explosões de **Super Quebra**!',
+          'Com **[[Fugue|#/star-rail/personagens/fugue]]**, o arquétipo ganhou a **Exo-Tenacidade (Nuvem Flamejante)**: assim que a Tenacidade original zera, todo inimigo recebe uma **segunda barra de Tenacidade fantasma (`40%` da original)** — permitindo causar um **2º Dano de Quebra Inicial + 2º atraso de ação** enquanto já recebe **100% de Super Quebra** ao mesmo tempo!',
         ],
         table: {
-          head: ['Atributo / Buff', 'Entra no Dano de Super Quebra?', 'Por quê?'],
+          head: ['Atributo / Buff', 'Afeta Super Quebra?', 'Explicação Prática'],
           rows: [
-            ['**Nível do Personagem (`80/80`)**', '**SIM (Essencial)**', 'A base sobe de `2.659` (nv. 70) para `3.767,55` (nv. 80) — um ganho imediato de **`+41,7%`**!'],
-            ['**Redução de Tenacidade do Golpe**', '**SIM (Multiplicador direto)**', 'Golpes que quebram mais Tenacidade (ex.: Perícia de [[Vaga-lume|#/star-rail/personagens/firefly]], Básico Aprimorado de [[Gallagher|#/star-rail/personagens/gallagher]]) dão mais Super Quebra'],
-            ['**Eficiência de Quebra de Fraqueza%**', '**SIM (Multiplicador direto)**', 'Os `+50%` de [[Ruan Mei|#/star-rail/personagens/ruan-mei]] e os `+50%` da Suprema de [[Vaga-lume|#/star-rail/personagens/firefly]] aumentam a Tenacidade reduzida e multiplicam diretamente a Super Quebra!'],
-            ['**Efeito de Quebra% (Break Effect)**', '**SIM (`1 + Efeito de Quebra`)**', 'Atributo principal das relíquias e da Corda de Quebra'],
-            ['**Redução / Ignorar DEF% e Penetração de RES%**', '**SIM (Multiplicam no fim)**', '`Cavalaria de Ferro` (`25% DEF`), [[Ruan Mei|#/star-rail/personagens/ruan-mei]] (`+25% Pen. RES`), [[Pela|#/star-rail/personagens/pela]] (`-42% DEF`) e Vulnerabilidade de Quebra ([[Lingsha|#/star-rail/personagens/lingsha]], [[Gallagher|#/star-rail/personagens/gallagher]])'],
-            ['**Bônus de Dano Elemental%, Taxa Crítica e Dano Crítico**', '**NÃO (`0%` de efeito!)**', 'Por isso [[Vaga-lume|#/star-rail/personagens/firefly]] usa Esfera de **ATQ%** (para converter no Traço em Efeito de Quebra) e nunca Esfera de Dano Fogo% ou Crítico!'],
+            ['**Nível `80/80` do Personagem**', '**SIM (`+41,7%` do 70→80!)**', 'Base sobe para `3.767,55` no nível 80 — nunca deixe personagem de Quebra no 70!'],
+            ['**Redução de Tenacidade × Eficiência de Quebra%**', '**SIM (Multiplicador direto)**', 'Os `+50%` de [[Ruan Mei|#/star-rail/personagens/ruan-mei]] aumentam a barra quebrada e multiplicam a Super Quebra em `1,5×`!'],
+            ['**Múltiplas instâncias de Super Quebra**', '**SIM (Somam juntas!)**', 'A Super Quebra nativa de [[Vaga-lume|#/star-rail/personagens/firefly]] + os `100%` da Nuvem Flamejante de [[Fugue|#/star-rail/personagens/fugue]] disparam **juntas no mesmo golpe**!'],
+            ['**Redução de DEF%, Penetração de RES% e Vulnerabilidade**', '**SIM**', '`Cavalaria 4p` (`25% DEF`), [[Fugue|#/star-rail/personagens/fugue]] (`-18% DEF`), [[Ruan Mei|#/star-rail/personagens/ruan-mei]] (`+25% Pen. RES`) e [[Lingsha|#/star-rail/personagens/lingsha]] (`+25% Dano Quebra`)'],
+            ['**Dano Elemental%, Taxa Crítica e Dano Crítico**', '**NÃO (`0%`!)**', 'Por isso [[Vaga-lume|#/star-rail/personagens/firefly]] usa Corpo e Esfera de **ATQ%** (convertidos em Quebra pelo Traço!)'],
           ],
         },
+      },
+      {
+        h: 'Os 3 Multiplicadores Nobres: Redução de DEF vs Penetração de RES vs Dano Verdadeiro',
+        p: [
+          'Em equipes críticas e de Memoespíritos ([[Castorice|#/star-rail/personagens/castorice]], [[Phainon|#/star-rail/personagens/phainon]], [[A Herta|#/star-rail/personagens/the-herta]]), acumular `300%` de ATQ ou Dano% sofre forte diluição. Por isso os suportes mais disputados de Amphoreus entregam os **três multiplicadores raros do fim da equação**:',
+        ],
         compare: {
-          title: 'Dano de Quebra Inicial vs Dano de Super Quebra',
+          title: 'Redução / Ignorar DEF (até 100%) vs Dano Verdadeiro (True DMG — Cyrene & Tribbie E1)',
           left: {
-            label: 'Quebra Inicial (ao zerar a barra branca)',
-            badge: 'Escala com Tenacidade Máxima do Chefe',
+            label: 'Redução / Ignorar DEF% (Curva Crescente)',
+            badge: 'Pela · Anaxa · Fugue · Cavalaria · Assinaturas',
             points: [
-              'Dispara apenas **1 vez** no golpe exato que zera a barra de Tenacidade do chefe.',
-              'Escala com o tamanho da barra branca do chefe e com o multiplicador do elemento (**Físico e Fogo = `2,0×`**, Vento `1,5×`, Gelo/Raio `1,0×`, Imaginário/Quântico `0,5×`).',
+              'É o **único atributo do jogo com retorno crescente**: sair de `0% → 20%` dá `+12,4%` de dano; mas sair de **`80% → 100%` salta de `+77%` para `+115%` (`2,15×` de dano total!)**.',
+              '**Teto rígido em `100%`:** qualquer ponto acima de `100%` vale zero.',
             ],
           },
           right: {
-            label: 'Super Quebra (golpes sobre o chefe já quebrado)',
-            badge: 'Dispara em TODO golpe · Independe do Elemento',
+            label: 'Dano Verdadeiro (True DMG · Multiplicador Puro)',
+            badge: 'Cyrene (+24% Zona!) · Desbravador Recordação · Tribbie E1',
             points: [
-              'Dispara **em absolutamente todo ataque** (inclusive Básicos, Ataques Extras de [[Lingsha|#/star-rail/personagens/lingsha]] e Supremas) enquanto o chefe estiver quebrado no chão!',
-              'Tem o **mesmo multiplicador para todos os 7 elementos**, dependendo apenas da Redução de Tenacidade daquele golpe × Eficiência de Quebra × Efeito de Quebra!',
-              'Duas fontes diferentes de Super Quebra (ex.: Traço nativo de [[Vaga-lume|#/star-rail/personagens/firefly]] + Desbravador da Harmonia) **somam e disparam juntas no mesmo golpe**!',
+              'Após o jogo calcular todo o seu dano final (já com Crítico, DEF, RES e Vulnerabilidade!), o **Dano Verdadeiro replica uma porcentagem exata desse resultado** como um número branco/cristalino adicional que **ignora 100% de qualquer defesa ou mitigação**!',
+              'Na Zona de **[[Cyrene|#/star-rail/personagens/cyrene]] (`+24% Dano Verdadeiro` para a equipe inteira!)**, todo golpe de `500.000` gera instantaneamente mais `120.000` reais — inclusive em **Super Quebra e DoT**!',
             ],
           },
           verdict:
-            'Em equipes de Super Quebra, concentre **100% do investimento em Velocidade, Efeito de Quebra, Eficiência de Quebra ([[Ruan Mei|#/star-rail/personagens/ruan-mei]]) e Vulnerabilidade de Quebra ([[Lingsha|#/star-rail/personagens/lingsha]] / [[Gallagher|#/star-rail/personagens/gallagher]])**, pois até os suportes causam 80.000–150.000 de dano por ataque!',
+            'Combine **Penetração de RES** ([[Tribbie|#/star-rail/personagens/tribbie]] `+24%`, [[Ruan Mei|#/star-rail/personagens/ruan-mei]] `+25%`) + **Vulnerabilidade** ([[Jiaoqiu|#/star-rail/personagens/jiaoqiu]], [[Hyacine|#/star-rail/personagens/hyacine]] S1, [[Tribbie|#/star-rail/personagens/tribbie]]) + **Dano Verdadeiro** ([[Cyrene|#/star-rail/personagens/cyrene]]) para multiplicar diferentes baldes da fórmula ao mesmo tempo!',
         },
       },
       {
-        h: 'Por que Redução de DEF empilha de forma crescente (e nunca tem retorno decrescente até 100%)',
-        p: [
-          'Diferentemente de ATQ% ou Dano% (que diluem quando você acumula demais), **Redução de DEF e Ignorar DEF ficam matematicamente MAIS fortes quanto mais perto de 100% você chega!**',
-        ],
-        callouts: [
-          {
-            kind: 'example',
-            title: 'A curva explosiva de Ignorar/Reduzir DEF (até o teto de 100%)',
-            p: [
-              'Contra um chefe nível 95 na Memória do Caos: `20%` de redução de DEF aumenta seu dano em `+12,4%`; `50%` aumenta em `+37,8%`; `80%` aumenta em `+77,4%`; e **`100%` de Redução de DEF (teto máximo) dobra o seu dano para `+115%` (2,15×)!**',
-              'É exatamente por isso que combinar `Cavalaria de Ferro` (`25%`) + [[Vaga-lume|#/star-rail/personagens/firefly]] E1 (`15%`) + [[Ruan Mei|#/star-rail/personagens/ruan-mei]] E1 (`20%`) + [[Lingsha|#/star-rail/personagens/lingsha]] E1 (`20%`) — ou [[Pela|#/star-rail/personagens/pela]] (`-42%`) + `Gotas de Suor` (`-16%`) + `Prisioneiro` (`18%`) — multiplica o dano muito acima do que os números isolados sugerem.',
-            ],
-          },
-        ],
-      },
-      {
-        h: 'Dúvidas frequentes sobre Quebra',
+        h: 'Dúvidas frequentes sobre Quebra, DEF e Dano Verdadeiro',
         qa: [
           {
-            q: 'O bônus de +68% de Dano da Perícia de Ruan Mei funciona na Super Quebra de Vaga-lume?',
-            a: 'Não! Os `+68% de Dano` da Perícia de [[Ruan Mei|#/star-rail/personagens/ruan-mei]] não entram na fórmula de Super Quebra. O que torna [[Ruan Mei|#/star-rail/personagens/ruan-mei]] **insubstituível** para [[Vaga-lume|#/star-rail/personagens/firefly]] são os outros quatro efeitos do kit dela: **`+50% de Eficiência de Quebra de Fraqueza`** (que aumenta diretamente a Super Quebra e quebra os chefes 50% mais rápido!), **`+25% de Penetração de RES`** (que multiplica a Super Quebra!), **`+10% de Velocidade`** e o **atraso duplo** da Suprema que impede o chefe de levantar!',
+            q: 'Em quem devo colocar a Perícia (Oração da Raposa) de Fugue: em Vaga-lume ou em Lingsha?',
+            a: 'Depende dos alvos! Contra **chefes sem Fraqueza a Fogo**, colocar a Oração da Raposa em **[[Lingsha|#/star-rail/personagens/lingsha]]** permite que os ataques em área constantes dela e do coelho Fuyuan ignorem `50%` do tipo de Fraqueza de **todos os 5 inimigos** (enquanto [[Vaga-lume|#/star-rail/personagens/firefly]] já implanta Fogo nos alvos principais sozinha!). Contra 1–3 chefes já fracos a Fogo, colocar em [[Vaga-lume|#/star-rail/personagens/firefly]] maximiza os `+30%` de Efeito de Quebra nela.',
           },
           {
-            q: 'Dano de Quebra pode passar do teto de 100% de redução de DEF?',
-            a: 'Não — em Honkai: Star Rail, toda redução/ignorar DEF somada tem **teto rígido de `100%`**. Se você já soma `100%`, qualquer porcentagem extra é desperdiçada (por isso vale sempre somar as fontes do seu quarteto antes de escolher um Eidolon ou Cone de DEF!).',
+            q: 'Como funciona a implantação das 7 Fraquezas de Anaxa?',
+            a: '[[Anaxa|#/star-rail/personagens/anaxa]] implanta aleatoriamente as Fraquezas que faltam no inimigo a cada acerto; quando um inimigo atinge **5 ou mais Tipos de Fraqueza**, [[Anaxa|#/star-rail/personagens/anaxa]] dispara uma **Perícia inteira extra de graça (0 SP!)** e ganha `+30% Dano` + `28% DEF ignorada`! Nota importante: implantar uma Fraqueza permite quebrar a Tenacidade com aquele elemento, mas só reduz os `20%` naturais de RES elemental se o kit também tiver redução explícita de RES.',
           },
         ],
         links: [
-          { label: 'Ficha completa da Vaga-lume', to: '#/star-rail/personagens/firefly', note: 'Build de 154 VEL e 360% Efeito de Quebra' },
-          { label: 'Relíquias, Ornamentos e Dados Variáveis', to: '#/star-rail/guias/reliquias-e-ornamentos', note: 'Como farmar Cavalaria de Ferro e Forja Kalpagni' },
+          { label: 'Ficha completa de Fugue e Vaga-lume', to: '#/star-rail/personagens/fugue', note: 'Veja a rotação completa de Exo-Tenacidade' },
+          { label: 'Relíquias, Ornamentos de Amphoreus e Dados Variáveis', to: '#/star-rail/guias/reliquias-e-ornamentos', note: 'Onde farmar cada conjunto com eficiência máxima' },
         ],
       },
     ],
   },
   {
     slug: 'reliquias-e-ornamentos',
-    title: 'Relíquias de Caverna, Ornamentos Planares e Síntese',
-    summary: 'Atributos principais dos 6 espaços (4 Caverna + 2 Planares), por que NÃO existe "peça fora do conjunto" (off-piece) em Star Rail, e como otimizar Resina Automodeladora, Resina dos Desejos e Dados Variáveis.',
+    title: 'Relíquias de Caverna, Ornamentos Planares de Amphoreus e Síntese',
+    summary: 'Atributos principais dos 6 espaços, vitrine visual dos novos conjuntos de Amphoreus e da Euforia (Deusa Guerreira, Capitão, Portador, Profeta, Árvore Gigante, Arcádia) e como usar Dados Variáveis e Resina dos Desejos.',
     tag: 'Builds',
-    minutes: 8,
+    minutes: 9,
     source: 'guides/relics-and-planars',
     highlights: [
       { value: '4p + 2p', label: 'Sem Off-Piece', note: 'Os 6 espaços formam exatamente 1 set de Caverna (4) + 1 Planar (2)' },
-      { value: '+19,4%', label: 'Corda de Regeneração', note: 'O atributo principal mais raro do jogo (~5% de chance no drop!)' },
-      { value: '30% RES Efeito', label: 'Meta Quilha Quebrada', note: 'Concede +10% de Dano Crítico cumulativo para toda a equipe' },
-      { value: '240 / dia', label: 'Poder de Desbravamento', note: 'Regenera 1 a cada 6 min (240/dia) + reserva automática até 2.400!' },
+      { value: '+19,4%', label: 'Corda de Regeneração', note: 'O atributo principal mais raro do jogo (~5,4% de chance no drop!)' },
+      { value: 'Arcádia 2p', label: 'Solo ou 5+ Unidades', note: 'Até +36% Dano para Phainon solo no Território ou esquadrões de Memoespíritos!' },
+      { value: '180+ VEL', label: 'Árvore Gigante & Deusa', note: 'O combo que transforma Hyacine em curandeira, buffer crítica e Sub-DPS' },
     ],
     blocks: [
       {
-        h: 'Os 6 espaços de equipamento e os atributos principais raros',
+        h: 'Os 6 espaços de equipamento por arquétipo (incluindo Território e Euforia)',
         p: [
-          'Diferentemente de Genshin Impact (onde você tem 5 peças para fechar 4, sobrando 1 espaço livre de off-piece), Honkai: Star Rail possui **4 espaços de Relíquias de Caverna** (`Cabeça` = Vida fixa, `Mãos` = ATQ fixo, `Corpo` e `Pés`) e **2 espaços de Ornamentos Planares** (`Esfera Planar` e `Corda de Conexão`) — exigindo o conjunto fechado sem espaço livre!',
+          'Como Honkai: Star Rail divide seus 6 espaços em **4 Relíquias de Caverna** (`Cabeça`, `Mãos`, `Corpo`, `Pés`) + **2 Ornamentos Planares** (`Esfera`, `Corda`), **não existe espaço livre fora do conjunto (off-piece)**. Confira os atributos principais ideais de cada papel:',
         ],
         table: {
           head: ['Arquétipo', 'Corpo', 'Pés', 'Esfera Planar', 'Corda de Conexão'],
           rows: [
-            ['**DPS Crítico Padrão** ([[Feixiao|#/star-rail/personagens/feixiao]], [[A Herta|#/star-rail/personagens/the-herta]], [[Acheron|#/star-rail/personagens/acheron]])', 'Taxa Crítica ou Dano Crítico', 'Velocidade (134) ou ATQ%', 'Dano Elemental% ou ATQ%', 'ATQ%'],
-            ['**Recordação / Vida** ([[Castorice|#/star-rail/personagens/castorice]])', 'Dano Crítico ou Taxa Crítica', '**Vida%** (`< 95 VEL` para Poetisa!)', 'Vida% ou Dano Quântico%', 'Vida%'],
-            ['**Super Quebra** ([[Vaga-lume|#/star-rail/personagens/firefly]])', 'ATQ%', 'Velocidade (`154+`)', '**ATQ%** (nunca Dano Fogo%!)', '**Efeito de Quebra%**'],
-            ['**Dano Contínuo (DoT)** ([[Kafka|#/star-rail/personagens/kafka]], [[Cisne Negro|#/star-rail/personagens/black-swan]])', 'ATQ% (Kafka) / **TAE%** (Cisne Negro)', 'Velocidade', 'Dano Elemental% ou ATQ%', 'ATQ%'],
-            ['**Suportes / Sustentação** ([[Sunday|#/star-rail/personagens/sunday]], [[Robin|#/star-rail/personagens/robin]], [[Ruan Mei|#/star-rail/personagens/ruan-mei]], [[Gallagher|#/star-rail/personagens/gallagher]])', 'Dano Crít. / ATQ% / Cura% / TAE% / DEF%', 'Velocidade (`134–160+`)', 'Vida% / DEF% / ATQ%', '**Taxa de Regeneração de Energia%**'],
+            ['**DPS Crítico / Território** ([[Phainon|#/star-rail/personagens/phainon]], [[Feixiao|#/star-rail/personagens/feixiao]], [[A Herta|#/star-rail/personagens/the-herta]], [[Anaxa|#/star-rail/personagens/anaxa]], [[Acheron|#/star-rail/personagens/acheron]])', 'Taxa Crítica ou Dano Crítico', 'Velocidade (`134+`) ou ATQ%', 'Dano Elemental% ou ATQ%', '**ATQ%** (Phainon usa ATQ%, nunca Energia!)'],
+            ['**Recordação / Aura de PV** ([[Castorice|#/star-rail/personagens/castorice]], [[Tribbie|#/star-rail/personagens/tribbie]])', 'Dano Crítico ou Taxa Crítica', '**Vida%** (`< 95 VEL` na Poetisa!)', '**Vida%** ou Dano Quântico%', 'Vida% (Castorice) / **Regen. Energia%** (Tribbie)'],
+            ['**Curandeira / Buffer Recordação** ([[Hyacine|#/star-rail/personagens/hyacine]], [[Cyrene|#/star-rail/personagens/cyrene]])', 'Bônus de Cura% (Hyacine) / Dano Crít. ou PV% (Cyrene)', '**Velocidade (`180–200+`)**', 'Vida%', 'Regen. Energia% ou Vida%'],
+            ['**Euforia Hipersônica** ([[Yao Guang|#/star-rail/personagens/yao-guang]])', 'Taxa Crítica ou Dano Crítico', '**Velocidade (`160+` para Profeta!)**', 'ATQ% ou Dano Físico%', '**Taxa de Regeneração de Energia%**'],
+            ['**Super Quebra / Debuff** ([[Vaga-lume|#/star-rail/personagens/firefly]], [[Fugue|#/star-rail/personagens/fugue]], [[Jiaoqiu|#/star-rail/personagens/jiaoqiu]])', 'ATQ% (Vaga-lume) / **TAE%** (Jiaoqiu/Fugue)', 'Velocidade (`154–160+`)', 'ATQ% / Vida% / Fogo%', 'Efeito de Quebra% ou **Regen. Energia%**'],
           ],
-          caption: 'Atenção: uma Corda de Taxa de Regeneração de Energia% tem apenas ~5,4% de chance de cair no farm! Use Resina Automodeladora nela sem hesitar.',
         },
+        relics: [
+          'Poetisa do Colapso do Luto',
+          'Deusa Guerreira do Sol e do Trovão',
+          'Capitão Navegante de Ondas',
+          'Portador da Reconstrução do Mundo',
+          'Profeta de Alcance Distante',
+          'Revivendo o Sofrimento de Sacerdos',
+          'Árvore Gigante da Reflexão Arrebatadora',
+          'Arcádia dos Sonhos Tecidos',
+        ],
+      },
+      {
+        h: 'Onde investir Resina Automodeladora, Resina dos Desejos e Dados Variáveis',
         compare: {
-          title: 'Onde investir Resina Automodeladora + Resina dos Desejos vs Dados Variáveis',
+          title: 'Síntese Sob Medida (Automodeladora + Desejos) vs Dado Variável (Reroll +15)',
           left: {
             label: 'Resina Automodeladora + Resina dos Desejos',
-            badge: 'Criar peça nova sob medida',
+            badge: 'Destrava peças raras na hora',
             points: [
-              '**Resina Automodeladora sozinha (sem escolher substats):** ideal para criar **Cordas de Regeneração de Energia%** em `Lushaka` / `Vonwacq` ou **Botas de Velocidade** para suportes!',
-              '**Com Resina dos Desejos (fixando 2 substats):** invista em **Esferas de Dano Elemental% / Vida%** ou **Corpos Críticos** com `Taxa Crít. + Dano Crít.` (ou `Velocidade + Efeito de Quebra`).',
+              '**Resina Automodeladora pura (1 custo):** crie **Cordas de Regeneração de Energia%** em `Lushaka`, `Árvore Gigante`, `Domínio dos Ossos` ou `Amphoreus` (apenas ~5,4% de drop natural!).',
+              '**Com Resina dos Desejos (fixando 2 substats):** use em **Esferas de Dano Elemental%/Vida%** ou **Botas de Velocidade** do seu Hypercarry principal.',
             ],
           },
           right: {
-            label: 'Dado Variável (Reroll de Substats no Nv. +15)',
-            badge: 'Re-rolar peças naturais de 4 linhas!',
+            label: 'Dado Variável (Reroll de Substats no +15)',
+            badge: 'Salva relíquias naturais de 4 linhas!',
             points: [
-              'Só vale a pena usar um **Dado Variável** em uma peça de **Corpo, Pés, Esfera ou Corda** que já **nasceu com 4 substats no nível 0** (ganhando 5 upgrades em vez de 4!) e possui pelo menos **3 substats úteis** (ex.: `Taxa Crít. + Dano Crít. + VEL/ATQ%`) mas caiu 3–4 vezes no único substat ruim.',
-              'Nunca gaste Dado Variável em Cabeça ou Mãos (muito mais fáceis de farmar naturalmente!).',
+              'Use **exclusivamente** em peças de Corpo, Pés, Esfera ou Corda que **nasceram com 4 substats no `+0`** (5 upgrades totais!) e possuem `Taxa Crítica + Dano Crítico + ATQ%/PV%/VEL`, mas rolaram mal.',
+              'Você também pode usar itens de bloqueio de substat junto ao Dado para impedir que caia em DEF Plana!',
             ],
           },
           verdict:
-            'Use **Resina Automodeladora** para destravar Cordas de Regeneração (`+19,4%`) nos suportes imediatamente, e guarde **Resina dos Desejos e Dados Variáveis** exclusivamente para peças difíceis de 4 linhas iniciais dos seus Hypercarries!',
+            'Feche primeiro os **domínios duplamente eficientes**: `Sacerdos + Erudita`, `Deusa Guerreira + Capitão Navegante` (veste [[Hyacine|#/star-rail/personagens/hyacine]] + [[Phainon|#/star-rail/personagens/phainon]] no mesmo lugar!) e `Cavalaria + O Valente`.',
         },
       },
       {
-        h: 'Os melhores domínios de Caverna e Extração Planar para farmar',
-        steps: [
-          {
-            title: '1. Caminho da Incerteza (Sacerdos + Erudita)',
-            text: 'O domínio de Caverna mais eficiente de todo o jogo! Um lado veste **[[Sunday|#/star-rail/personagens/sunday]]**, **[[Tingyun|#/star-rail/personagens/tingyun]]** e qualquer suporte de `+6% VEL` (`Sacerdos`); o outro lado veste **[[A Herta|#/star-rail/personagens/the-herta]]** e vários DPS de Perícia/Suprema (`Erudita Perdida na Erudição`).',
-          },
-          {
-            title: '2. Caminho da Cavalaria (Cavalaria de Ferro + O Valente)',
-            text: 'Veste simultaneamente os dois maiores arquétipos do jogo: **Super Quebra** ([[Vaga-lume|#/star-rail/personagens/firefly]], [[Lingsha|#/star-rail/personagens/lingsha]], [[Gallagher|#/star-rail/personagens/gallagher]]) e **Ataque Extra** ([[Feixiao|#/star-rail/personagens/feixiao]], [[Moze|#/star-rail/personagens/moze]], [[7 de Março · Caça|#/star-rail/personagens/march-7th-hunt]]).',
-          },
-          {
-            title: '3. Extração Planar no Universo Divergente (Duran + Forja Kalpagni / Lushaka)',
-            text: 'Salve um arquivo de salvamento rápido no Universo Divergente toda semana para extrair **Ornamentos Planares em 30 segundos**! A dupla `Duran + Forja Kalpagni` atende FuA + Super Quebra no mesmo chefe, e `Lushaka` é o melhor suporte de Energia/ATQ do jogo.',
-          },
-        ],
-      },
-      {
-        h: 'Dúvidas frequentes sobre relíquias',
+        h: 'Dúvidas frequentes sobre relíquias e planares',
         qa: [
           {
-            q: 'O bônus de +10% de Dano Crítico de Quilha Quebrada ou +12% de ATQ de Lushaka acumula se 2 suportes usarem?',
-            a: '**SIM!** Tanto **`Quilha Quebrada`** (`+10% Dano Crítico` para o time) quanto **`Lushaka, os Mares Submersos`** (`+12% ATQ` para o Slot 1) **acumulam livremente** quando equipados em 2 ou 3 suportes ao mesmo tempo! Se [[Sunday|#/star-rail/personagens/sunday]], [[Pela|#/star-rail/personagens/pela]] e [[Gallagher|#/star-rail/personagens/gallagher]] equiparem `Lushaka`, o seu DPS no Slot 1 ganha **`+36% de ATQ`** passivo o tempo todo!',
+            q: 'Por que Arcádia dos Sonhos Tecidos funciona ao mesmo tempo para Phainon E para Castorice?',
+            a: 'Porque `Arcádia dos Sonhos Tecidos` concede bônus sempre que o número de unidades aliadas em campo **for diferente de 4**! Quando **[[Phainon|#/star-rail/personagens/phainon]]** abre seu Território, os 3 colegas saem do campo e ele fica **sozinho (`1 aliado` = 3 ausentes → `+36% Dano`!)**. Inversamente, numa equipe de Recordação com **[[Castorice|#/star-rail/personagens/castorice]] + [[Hyacine|#/star-rail/personagens/hyacine]] + [[Cyrene|#/star-rail/personagens/cyrene]]**, os Memoespíritos entram como **5ª, 6ª e 7ª unidades em campo**, ativando o mesmo planar pelo lado oposto!',
           },
           {
-            q: 'Por que a Taxa de Acerto de Efeito (TAE) tem metas diferentes entre Pela (67%) e Cisne Negro (120%)?',
-            a: 'Chefes de nível 95 na Memória do Caos possuem até **`40%` de Resistência a Efeitos**. A fórmula de acerto é `Chance Base × (1 + TAE) × (1 - RES Inimiga)`. Como a Suprema de [[Pela|#/star-rail/personagens/pela]] tem `100%` de chance base, basta `67%` de TAE (`1,0 × 1,67 × 0,60 = 100,2%`) — sendo que o próprio Traço de Pela já dá `+10%` em combate (então `57%` na tela bastam!). Já [[Cisne Negro|#/star-rail/personagens/black-swan]] tem chance base de `65%` nas aplicações secundárias de Arcana **e** um Traço que converte até **`120%` de TAE em `+72% de Bônus de Dano`**!',
+            q: 'Qual é a meta real de Taxa de Acerto de Efeito (TAE) para Jiaoqiu (140%) e Fugue (67%)?',
+            a: '[[Fugue|#/star-rail/personagens/fugue]] tem `100%` de chance base na redução de DEF, então **`67% de TAE`** já garante `100%` de acerto contra chefes de `40% RES` na MoC 12. Já **[[Jiaoqiu|#/star-rail/personagens/jiaoqiu]]** possui um Traço colossal que converte cada `15%` de TAE acima de `80%` em **`+60%` até `+240% de ATQ`** quando atinge **`140% de TAE`** (e garante que Assado Cinzento nunca falhe quando os inimigos agem no turno deles para carregar [[Acheron|#/star-rail/personagens/acheron]]!).',
           },
         ],
         links: [
-          { label: 'Catálogo de Relíquias, Ornamentos e Cones', to: '#/star-rail/equipamentos', note: 'Filtre todos os sets de 4p, 2p e quem usa cada um' },
-          { label: 'Cones de Luz, Caminhos e Loja da Herta', to: '#/star-rail/guias/cones-de-luz-e-caminhos', note: 'Quais Cones gratuitos pegar primeiro' },
+          { label: 'Catálogo Completo (28 Relíquias/Planares e 35 Cones)', to: '#/star-rail/equipamentos', note: 'Filtre por Caverna, Planar, Caminho e Raridade' },
+          { label: 'Os 9 Caminhos (Recordação & Euforia) e Cones de Luz', to: '#/star-rail/guias/cones-de-luz-e-caminhos', note: 'Entenda Memoespíritos, Territórios e Instante Aha' },
         ],
       },
     ],
   },
   {
     slug: 'cones-de-luz-e-caminhos',
-    title: 'Cones de Luz, Os 8 Caminhos (incluindo Recordação) e Loja da Herta',
-    summary: 'Como funcionam os 8 Caminhos e os Memosprites da Recordação, a diferença de passiva de Cones de Luz fora do Caminho e a ordem ideal de compra na Loja da Herta e no Salão Esquecido.',
+    title: 'Cones de Luz, Os 9 Caminhos (Recordação & Euforia), Territórios e Loja da Herta',
+    summary: 'Domine todos os 9 Caminhos de Honkai: Star Rail — incluindo Memoespíritos da Recordação, Territórios não sobreponíveis e o novo 9º Caminho A Euforia (Piada, Instante Aha e Mandou Bem) — mais todos os 5 Cones 5★ gratuitos da Loja da Herta.',
     tag: 'Equipamentos',
-    minutes: 7,
+    minutes: 9,
     source: 'guides/light-cones-and-paths',
     highlights: [
-      { value: '8 Caminhos', label: 'Incluindo Recordação', note: 'Recordação introduziu os Memosprites independentes na barra de ação' },
-      { value: '75% / 25%', label: 'Salto de Cone de Luz', note: 'Banner de Cone tem Soft Pity 65 e 75% de chance de vir o destaque!' },
-      { value: 'Loja da Herta', label: 'Cones 5★ S5 Grátis', note: 'Na Queda de um Aeon, Mar Estelar e Cálculo Incessante sem gastar Jades' },
-      { value: 'S5 Salão', label: 'Troca Equivalente', note: 'Cones 4★ gratuitos de nível endgame para Abundância e Recordação' },
+      { value: '9 Caminhos', label: 'Recordação & Euforia', note: 'Os dois novos Caminhos que redefiniram a barra de ação e as Zonas' },
+      { value: '1 Território', label: 'Regra de Conflito', note: 'Apenas 1 Território pode existir por vez (nunca junte Castorice + Phainon!)' },
+      { value: '5 Cones 5★', label: 'Loja da Herta (S5 Grátis)', note: 'Agora inclui Recordação (Cortinas da Memória) e Euforia (Euforia Repleta)!' },
+      { value: '75% / 25%', label: 'Salto de Cone de Luz', note: 'Soft Pity 65 e ~78% de chance real de vir o Cone em destaque!' },
     ],
     blocks: [
       {
-        h: 'Os 8 Caminhos e a mecânica de Recordação (Memosprites)',
+        h: 'Os 9 Caminhos: Recordação (Memoespíritos), Territórios e A Euforia (Aha)',
         p: [
-          'Em Honkai: Star Rail, o **Caminho** de um personagem determina **qual Cone de Luz tem sua passiva ativada** nele (equipar um Cone de outro Caminho entrega apenas os stats base de HP/ATQ/DEF e **desliga 100% da passiva**!).',
-          'Com a chegada de Amphoreus, o 8º Caminho — **A Recordação (Remembrance)** — trouxe os **Memosprites** (como o Dragão Infernal de [[Castorice|#/star-rail/personagens/castorice]]): diferentemente de invocações antigas presas à barra de ação (como o coelho Fuyuan de [[Lingsha|#/star-rail/personagens/lingsha]]), um **Memosprite é uma 5ª unidade viva em campo**, com barra de Vida própria, Velocidade própria, habilidades próprias e capaz de receber buffs individuais ou absorver golpes inimigos!',
+          'O **Caminho** define qual Cone de Luz ativa sua passiva no personagem (um Cone de outro Caminho entrega zero passiva!). Nas versões 3.x e 4.x, o Expresso Astral expandiu os 7 Caminhos originais para **9 Caminhos jogáveis**, introduzindo três mecânicas que você precisa conhecer antes de montar equipes:',
         ],
         compare: {
-          title: 'Invocação Clássica (Fuyuan / Lightning Lord) vs Memosprite da Recordação (Dragão Infernal)',
+          title: '8º Caminho: A Recordação (Memoespíritos) vs 9º Caminho: A Euforia (Instante Aha)',
           left: {
-            label: 'Invocação Clássica',
-            badge: 'Lingsha · Jing Yuan · Topaz',
+            label: 'A Recordação (Fuli · Memoespíritos)',
+            badge: 'Castorice · Hyacine · Cyrene',
             points: [
-              'Fica apenas na barra de ação à esquerda (não tem barra de Vida própria nem pode ser alvejada pelos inimigos).',
-              'Herda 100% dos stats do invocador e conta normalmente como **Ataque Extra**.',
-              '[[Sunday|#/star-rail/personagens/sunday]] adianta tanto o invocador quanto a invocação em `100%` com `+80%` de Dano!',
+              'Invoca um **Memoespírito vivo em campo** (5ª/6ª unidade com PV, Velocidade e Perícias próprias): Pólux ([[Castorice|#/star-rail/personagens/castorice]]), Ica ([[Hyacine|#/star-rail/personagens/hyacine]]) e Demiurgo ([[Cyrene|#/star-rail/personagens/cyrene]]).',
+              'Cobre papéis variados: [[Castorice|#/star-rail/personagens/castorice]] é Hypercarry de PV, [[Hyacine|#/star-rail/personagens/hyacine]] é a **melhor curandeira do jogo** e [[Cyrene|#/star-rail/personagens/cyrene]] é amplificadora de **Dano Verdadeiro**!',
             ],
           },
           right: {
-            label: 'Memosprite (Caminho da Recordação)',
-            badge: 'Castorice · Aglaea · Desbravador Recordação',
+            label: 'A Euforia (Aha · Piada & Mandou Bem)',
+            badge: 'Yao Guang · 9º Caminho',
             points: [
-              'Entra fisicamente como o **5º membro do campo** com Vida própria, Velocidade própria e talentos independentes.',
-              'Buffs de alvo único comuns aplicados no mestre **nem sempre copiam** para o Memosprite se ele for invocado depois — por isso buffs de **aura/zona** ([[Ruan Mei|#/star-rail/personagens/ruan-mei]], [[Pela|#/star-rail/personagens/pela]]) e o kit especial de **[[Sunday|#/star-rail/personagens/sunday]]** (que explicitamente inclui Memosprites!) são tão valiosos!',
+              'Acumula pontos compartilhados de **Piada (Punchline)** para toda a equipe.',
+              'Dispara o **Instante Aha** na barra de ação: uma rodada extra espetacular em que os personagens executam **Perícias da Euforia** sob o estado **Mandou Bem (Certified Banger)**, causando **Dano de Euforia** que escala diretamente com o atributo **Euforia%** e ignora DEF com [[Yao Guang|#/star-rail/personagens/yao-guang]]!',
             ],
           },
           verdict:
-            'Se você joga com personagens da **Recordação** (como [[Castorice|#/star-rail/personagens/castorice]]), priorize suportes cujos buffs afetam toda a equipe ou especificamente invocações/Memosprites ([[Sunday|#/star-rail/personagens/sunday]], [[Ruan Mei|#/star-rail/personagens/ruan-mei]], [[Pela|#/star-rail/personagens/pela]]) e relíquias que mencionem explicitamente o Memosprite (`Poetisa`, `Domínio dos Ossos`).',
+            'Atenção à diferença entre **Zonas** e **Territórios**: Zonas (como [[Tribbie|#/star-rail/personagens/tribbie]], [[Ruan Mei|#/star-rail/personagens/ruan-mei]], [[Jiaoqiu|#/star-rail/personagens/jiaoqiu]], [[Cyrene|#/star-rail/personagens/cyrene]] e [[Yao Guang|#/star-rail/personagens/yao-guang]]) **coexistem livremente**; já **Territórios** ([[Castorice|#/star-rail/personagens/castorice]] e [[Phainon|#/star-rail/personagens/phainon]]) são **mutuamente exclusivos (apenas 1 ativo por vez!)**.',
         },
+        cones: [
+          'Na Queda de um Aeon',
+          'Percorrendo o Mar Estelar',
+          'Cálculo Incessante',
+          'As Cortinas da Memória Nunca Caem',
+          'Euforia Repleta de Bênçãos',
+          'Dança! Dança! Dança!',
+          'Que o Arco-Íris Permaneça no Céu',
+          'Assim Arde a Alvorada',
+        ],
       },
       {
-        h: 'Prioridade de compras gratuitas (Loja da Herta e Salão Esquecido)',
-        p: [
-          'Antes de gastar um único Passe Especial em Saltos de Cones de Luz, garanta estes 5 Cones S5 gratuitos que resolvem quase todas as contas:',
-        ],
+        h: 'Os 5 Cones 5★ S5 gratuitos da Loja da Herta (e os melhores 4★ do Salão)',
         steps: [
           {
-            title: '1. Na Queda de um Aeon (Destruição 5★ · Loja da Herta)',
-            text: 'S5 gratuito com `+64% ATQ` (que se transforma em `~60% Efeito de Quebra` em [[Vaga-lume|#/star-rail/personagens/firefly]]!) e `+24% Dano` após quebra. É o melhor cone gratuito da Loja da Herta.',
+            title: '1. As Cortinas da Memória Nunca Caem (Recordação 5★ · Loja da Herta)',
+            text: '`+12% Velocidade` e `+16% Dano` para toda a equipe por 3 turnos após usar a Perícia! É o melhor Cone gratuito para fechar os `180–200 VEL` de **[[Hyacine|#/star-rail/personagens/hyacine]]** e **[[Cyrene|#/star-rail/personagens/cyrene]]**.',
           },
           {
-            title: '2. Percorrendo o Mar Estelar (Caça 5★ · Loja da Herta)',
-            text: '`+16%` a `+32% Taxa Crítica` e `+40% ATQ` em S5. Veste perfeitamente [[Feixiao|#/star-rail/personagens/feixiao]], [[7 de Março · Caça|#/star-rail/personagens/march-7th-hunt]] e [[Moze|#/star-rail/personagens/moze]].',
+            title: '2. Na Queda de um Aeon & Percorrendo o Mar Estelar (Destruição e Caça 5★)',
+            text: '**Na Queda de um Aeon (`+64% ATQ` + `+24% Dano`)** veste [[Phainon|#/star-rail/personagens/phainon]] e [[Vaga-lume|#/star-rail/personagens/firefly]] F2P com excelência; **Mar Estelar (`+16–32% Taxa Crítica`)** veste [[Feixiao|#/star-rail/personagens/feixiao]], [[7 de Março · Caça|#/star-rail/personagens/march-7th-hunt]] e [[Moze|#/star-rail/personagens/moze]].',
           },
           {
-            title: '3. Cálculo Incessante (Erudição 5★ · Loja da Herta)',
-            text: 'Até `+52% ATQ` e `+16% Velocidade` contra 5 inimigos — perfeito para [[A Herta|#/star-rail/personagens/the-herta]] e [[Herta|#/star-rail/personagens/herta]] em Pura Ficção.',
+            title: '3. Cálculo Incessante & Euforia Repleta de Bênçãos (Erudição e Euforia 5★)',
+            text: '**Cálculo Incessante** dá `+52% ATQ` e `+16% VEL` para [[A Herta|#/star-rail/personagens/the-herta]] e [[Anaxa|#/star-rail/personagens/anaxa]]; **Euforia Repleta de Bênçãos** é a opção 5★ S5 gratuita imediata da Loja da Herta para o 9º Caminho (**[[Yao Guang|#/star-rail/personagens/yao-guang]]**)!',
           },
           {
-            title: '4. Troca Equivalente & O Que É Real? (Abundância 4★ · Salão Esquecido)',
-            text: '**Troca Equivalente (S5)** em [[Gallagher|#/star-rail/personagens/gallagher]] (`160 VEL`) injeta `+16` de Energia para abastecer [[Robin|#/star-rail/personagens/robin]] e [[A Herta|#/star-rail/personagens/the-herta]]; **O Que É Real? (S5)** entrega `+48%` de Efeito de Quebra fácil para [[Lingsha|#/star-rail/personagens/lingsha]] e [[Gallagher|#/star-rail/personagens/gallagher]].',
-          },
-          {
-            title: '5. Para a Jornada do Amanhã & Vitória em um Piscar de Olhos',
-            text: '**Para a Jornada do Amanhã (S5)** veste [[Robin|#/star-rail/personagens/robin]] com `+32% ATQ` e `+30% Dano`; **Vitória em um Piscar de Olhos (S5)** no Salão Esquecido é a melhor opção gratuita para Recordação ([[Castorice|#/star-rail/personagens/castorice]]).',
+            title: '4. Troca Equivalente, Vitória em um Piscar de Olhos & Dança! Dança! Dança!',
+            text: 'No Salão Esquecido, compre **Troca Equivalente S5** (`+16 Energia` por turno de [[Gallagher|#/star-rail/personagens/gallagher]]) e **Vitória em um Piscar de Olhos S5** (`+24% Dano Crítico` + `+16% Dano` na Recordação). E tranque toda cópia de **`Dança! Dança! Dança!`** para [[Tribbie|#/star-rail/personagens/tribbie]]!',
           },
         ],
       },
@@ -414,210 +547,249 @@ export const GUIDES: HsrGuide[] = [
         h: 'Dúvidas frequentes sobre Cones de Luz',
         qa: [
           {
-            q: 'Quais Cones de Luz 5★ limitados trazem a maior diferença mecânica (não apenas dano bruto)?',
-            a: 'Três assinaturas mudam literalmente a rotação da equipe: **1. Ao Longo da Margem Transitória ([[Acheron|#/star-rail/personagens/acheron]])**, pois dobra a geração de cargas na Perícia dela; **2. Uma Ascensão Aterrada ([[Sunday|#/star-rail/personagens/sunday]])**, pois transforma [[Sunday|#/star-rail/personagens/sunday]] em gerador líquido de `+1 SP` e garante Suprema de 3 turnos fixa; e **3. Em Direção ao Inalcançável ([[A Herta|#/star-rail/personagens/the-herta]])**, pois devolve `+1 SP` toda vez que ela ativa a Suprema de `220` de Energia!',
+            q: 'Quais Cones de Luz 5★ de assinatura mudam mecanicamente o personagem (além de números)?',
+            a: 'Cinco assinaturas mudam o funcionamento prático da equipe: **1. `Que o Arco-Íris Permaneça no Céu` ([[Hyacine|#/star-rail/personagens/hyacine]])** drena `1% PV` da equipe toda ação (turbina [[Castorice|#/star-rail/personagens/castorice]]!) e aplica `+18% Vulnerabilidade`; **2. `Assim Arde a Alvorada` ([[Phainon|#/star-rail/personagens/phainon]])** concede **`+12 Velocidade Base`**, encurtando o AV do Território; **3. `Ao Longo da Margem Transitória` ([[Acheron|#/star-rail/personagens/acheron]])** dá `+2` cargas por Perícia; **4. `Uma Ascensão Aterrada` ([[Sunday|#/star-rail/personagens/sunday]])** torna Sunday positivo em SP; e **5. `Em Direção ao Inalcançável` ([[A Herta|#/star-rail/personagens/the-herta]])** reembolsa `+1 SP` na Suprema.',
           },
           {
-            q: 'Vale a pena superpor (juntar cópias) do cone 4★ Dança! Dança! Dança! logo de cara?',
-            a: 'Se você só tem 2 cópias de **`Dança! Dança! Dança!`**, vale frequentemente **manter 2 cópias separadas** (uma para cada lado da Memória do Caos ou para setups de dupla Harmonia!) até tirar mais exemplares para fechar um `S5 (+24% avanço)` sem ficar sem nenhum para a segunda equipe.',
+            q: 'Castorice tem boa opção gratuita de Cone de Luz se eu não tiver a assinatura?',
+            a: 'Como [[Castorice|#/star-rail/personagens/castorice]] escala `100%` com **Vida Máxima** (ignorando ATQ!), `Vitória em um Piscar de Olhos (S5)` funciona como quebra-galho gratuito pelo Dano Crítico, ou você pode até equipar um Cone 5★ de outro Caminho que tenha **altíssimo PV Base (`1.270 PV`)** caso os stats brutos de PV superem um 4★ de PV baixo — razão pela qual a assinatura dela (`+30% PV`, `30% DEF ignorada` e `+12% avanço`) é um dos saltos verticais mais fortes do jogo!',
           },
         ],
         links: [
-          { label: 'Explorar Catálogo de Cones e Relíquias', to: '#/star-rail/equipamentos', note: 'Filtre todos os 25 Cones de Luz por Caminho e raridade' },
-          { label: 'Os 5 Arquétipos de Equipe do Meta', to: '#/star-rail/guias/arquetipos-de-equipe', note: 'Como montar times coesos para cada modo' },
+          { label: 'Explorar Catálogo de 35 Cones e 28 Relíquias', to: '#/star-rail/equipamentos', note: 'Filtre todos os 9 Caminhos, incluindo Recordação e Euforia' },
+          { label: 'Os 6 Grandes Arquétipos de Equipe', to: '#/star-rail/guias/arquetipos-de-equipe', note: 'Esquadrões prontos para abrir no Simulador' },
         ],
       },
     ],
   },
   {
     slug: 'arquetipos-de-equipe',
-    title: 'Os 5 Grandes Arquétipos de Equipe de Honkai: Star Rail',
-    summary: 'Como construir e pilotar os cinco pilares do endgame: Ataque Extra (FuA), Super Quebra, Recordação / Invocação, Dupla Erudição (A Herta) e Debuff / DoT (Acheron & Kafka).',
+    title: 'Os 6 Grandes Arquétipos de Equipe de Honkai: Star Rail',
+    summary: 'Como construir e pilotar os seis pilares do meta atual: Recordação (Castorice + Hyacine + Cyrene/Tribbie), Território Solo (Phainon), Dupla Erudição (A Herta + Anaxa), Super Quebra (Exo-Tenacidade), Ataque Extra e Debuff/Euforia.',
     tag: 'Equipes',
-    minutes: 9,
+    minutes: 10,
     source: 'guides/team-archetypes',
     highlights: [
-      { value: '1 Sustain', label: 'Regra do Endgame', note: 'Apenas 1 Preservação ou Abundância por quarteto (nunca 2!)' },
-      { value: 'Slot 1 / 2-3', label: 'Posicionamento Tático', note: 'DPS no Slot 1 (Lushaka); Aventurine no Slot 2/3 para golpes Blast' },
-      { value: '5 Pilares', label: 'Diversidade do Meta', note: 'Ter 2 arquétipos distintos cobre qualquer buff de temporada' },
-      { value: '0-Ciclo', label: 'Robin + Sunday', note: 'A dupla de avanço de ação de 100% que domina a barra de AV' },
+      { value: '6 Pilares', label: 'Meta Amphoreus & Euforia', note: 'Recordação, Território, Dupla Erudição, Super Quebra, FuA e Debuff/Euforia' },
+      { value: '1 Sustain', label: 'Regra do Endgame', note: 'Hyacine (Recordação), Aventurine, Lingsha ou Gallagher cobrem o time sozinhos!' },
+      { value: 'Slot 1 / 2-3', label: 'Posicionamento Tático', note: 'DPS de ATQ no Slot 1 (Lushaka); Tanque/Robin nos Slots 2–3 para Energia de Blast' },
+      { value: '1 Clique', label: 'Carregar no Simulador', note: 'Clique em qualquer esquadrão abaixo para testar SP e AV ao vivo!' },
     ],
     blocks: [
       {
-        h: 'Visão geral dos 5 arquétipos do meta',
+        h: 'Os 6 arquétipos dominantes (clique para abrir no Simulador)',
         p: [
-          'Os modos endgame de Honkai: Star Rail alternam bênçãos de temporada (Turbulência da Memória, Capricho de Pura Ficção e Bênçãos da Sombra Apocalíptica) que favorecem arquétipos específicos. Ter **2 equipes de arquétipos diferentes** garante 100% das recompensas em qualquer rotação!',
+          'Com o **Modo de 3 Esquadrões (Arbitragem de Anomalia)** se juntando à Memória do Caos, Pura Ficção e Sombra Apocalíptica, dominar arquétipos que **não roubam os mesmos suportes uns dos outros** é o segredo de uma conta imbatível:',
         ],
         table: {
-          head: ['Arquétipo', 'Quarteto de Referência', 'Melhor Modo Endgame', 'Segredo de Operação'],
+          head: ['Arquétipo', 'Quarteto de Referência', 'Modos Onde Domina', 'Motor Principal'],
           rows: [
             [
-              '**1. Ataque Extra (FuA)**',
-              '[[Feixiao|#/star-rail/personagens/feixiao]] + [[7 de Março · Caça|#/star-rail/personagens/march-7th-hunt]] (ou [[Moze|#/star-rail/personagens/moze]]) + [[Robin|#/star-rail/personagens/robin]] + [[Aventurine|#/star-rail/personagens/aventurine]]',
-              'Memória do Caos & Sombra Apocalíptica',
-              'Sinergia circular: ataques rápidos carregam [[Feixiao|#/star-rail/personagens/feixiao]], [[Robin|#/star-rail/personagens/robin]] e as fichas de [[Aventurine|#/star-rail/personagens/aventurine]] ao mesmo tempo!',
+              '**1. Recordação PV & Memoespíritos**',
+              '[[Castorice|#/star-rail/personagens/castorice]] + [[Hyacine|#/star-rail/personagens/hyacine]] + [[Tribbie|#/star-rail/personagens/tribbie]] + [[Cyrene|#/star-rail/personagens/cyrene]] (ou [[Sunday|#/star-rail/personagens/sunday]])',
+              'MoC 12, Pura Ficção 4, Sombra Apocalíptica & Arbitragem',
+              'Dreno/cura hipersônica de Ica (`200 VEL`) invoca Pólux sem parar sob `+24% Pen. RES` (Tribbie) e `+24% Dano Verdadeiro` (Cyrene)!',
             ],
             [
-              '**2. Super Quebra**',
-              '[[Vaga-lume|#/star-rail/personagens/firefly]] + [[Ruan Mei|#/star-rail/personagens/ruan-mei]] + [[Lingsha|#/star-rail/personagens/lingsha]] (ou [[Gallagher|#/star-rail/personagens/gallagher]]) + Suporte de Super Quebra',
+              '**2. Território Khaslana (Chama Divina)**',
+              '[[Phainon|#/star-rail/personagens/phainon]] + [[Sunday|#/star-rail/personagens/sunday]] + [[Cyrene|#/star-rail/personagens/cyrene]] (ou [[Robin|#/star-rail/personagens/robin]] / [[Tingyun|#/star-rail/personagens/tingyun]]) + [[Hyacine|#/star-rail/personagens/hyacine]] (ou Sustainless!)',
+              'Memória do Caos, Sombra Apocalíptica & Arbitragem',
+              'Suportes alvejam Phainon para encher `12 Chamas Divinas`; ele abre o Território (implantando Físico!) e executa 8 turnos devastadores solo!',
+            ],
+            [
+              '**3. Dupla Erudição & 7 Fraquezas**',
+              '[[A Herta|#/star-rail/personagens/the-herta]] + [[Anaxa|#/star-rail/personagens/anaxa]] (ou [[Herta|#/star-rail/personagens/herta]]) + [[Tribbie|#/star-rail/personagens/tribbie]] + [[Lingsha|#/star-rail/personagens/lingsha]] (ou [[Hyacine|#/star-rail/personagens/hyacine]])',
+              'Pura Ficção (`40.000 pts` automáticos!) & todos os chefes',
+              'Anaxa dá `+50% Dano` para toda a equipe, implanta 7 Fraquezas para Sombra Apocalíptica e carrega 42 marcas de Interpretação!',
+            ],
+            [
+              '**4. Super Quebra + Exo-Tenacidade**',
+              '[[Vaga-lume|#/star-rail/personagens/firefly]] + [[Fugue|#/star-rail/personagens/fugue]] + [[Ruan Mei|#/star-rail/personagens/ruan-mei]] + [[Lingsha|#/star-rail/personagens/lingsha]] (ou [[Gallagher|#/star-rail/personagens/gallagher]])',
               'Sombra Apocalíptica & Memória do Caos',
-              'Implanta Fraqueza a Fogo, derrete a Tenacidade e mantém o chefe quebrado com o atraso duplo de [[Ruan Mei|#/star-rail/personagens/ruan-mei]].',
+              'Dupla barra de quebra (Exo-Tenacidade), dupla instância de Super Quebra e zero disputa por Sunday/Tribbie/Robin!',
             ],
             [
-              '**3. Recordação (Vida & Memosprite)**',
-              '[[Castorice|#/star-rail/personagens/castorice]] + [[Sunday|#/star-rail/personagens/sunday]] + [[Ruan Mei|#/star-rail/personagens/ruan-mei]] (ou [[Pela|#/star-rail/personagens/pela]]) + [[Gallagher|#/star-rail/personagens/gallagher]] (ou [[Lingsha|#/star-rail/personagens/lingsha]])',
-              'Todos os 3 modos!',
-              '0 SP em [[Castorice|#/star-rail/personagens/castorice]]; cura em área explosiva para invocar o Dragão Infernal sem parar.',
+              '**5. Ataque Extra (FuA) & Euforia**',
+              '[[Feixiao|#/star-rail/personagens/feixiao]] + [[7 de Março · Caça|#/star-rail/personagens/march-7th-hunt]] (ou [[Moze|#/star-rail/personagens/moze]] / [[Yao Guang|#/star-rail/personagens/yao-guang]]) + [[Robin|#/star-rail/personagens/robin]] + [[Aventurine|#/star-rail/personagens/aventurine]]',
+              'Memória do Caos & Sombra Apocalíptica',
+              'Metralhadora de ações fora de turno — ou motor de **Instante Aha** com [[Yao Guang|#/star-rail/personagens/yao-guang]] (`+20% Pen. RES` + Mandou Bem)!',
             ],
             [
-              '**4. Dupla Erudição (AoE)**',
-              '[[A Herta|#/star-rail/personagens/the-herta]] + [[Herta|#/star-rail/personagens/herta]] + [[Robin|#/star-rail/personagens/robin]] (ou [[Sunday|#/star-rail/personagens/sunday]]) + [[Lingsha|#/star-rail/personagens/lingsha]] (ou [[Aventurine|#/star-rail/personagens/aventurine]])',
-              'Pura Ficção (40.000 pts!) & Memória do Caos',
-              'Os giros de [[Herta|#/star-rail/personagens/herta]] e [[Lingsha|#/star-rail/personagens/lingsha]] enchem 42 marcas de Interpretação e 220 de Energia de [[A Herta|#/star-rail/personagens/the-herta]] em 1 turno.',
-            ],
-            [
-              '**5. Debuff (Acheron) & DoT (Kafka)**',
-              '[[Acheron|#/star-rail/personagens/acheron]] + [[Pela|#/star-rail/personagens/pela]] + [[Cisne Negro|#/star-rail/personagens/black-swan]] (ou [[Kafka|#/star-rail/personagens/kafka]]) + [[Aventurine|#/star-rail/personagens/aventurine]] / [[Gallagher|#/star-rail/personagens/gallagher]]',
+              '**6. Debuff (Acheron + Jiaoqiu) & DoT**',
+              '[[Acheron|#/star-rail/personagens/acheron]] + [[Jiaoqiu|#/star-rail/personagens/jiaoqiu]] + [[Pela|#/star-rail/personagens/pela]] (ou [[Sunday|#/star-rail/personagens/sunday]] em E2) + [[Aventurine|#/star-rail/personagens/aventurine]]',
               'Memória do Caos & Pura Ficção',
-              'Em E0 de [[Acheron|#/star-rail/personagens/acheron]], mantenha 2 aliados de Inexistência (`160%` de O Abismo); em DoT puro, [[Kafka|#/star-rail/personagens/kafka]] + [[Cisne Negro|#/star-rail/personagens/black-swan]] + [[Ruan Mei|#/star-rail/personagens/ruan-mei]]/[[Robin|#/star-rail/personagens/robin]].',
+              'O campo Assado Cinzento de Jiaoqiu gera cargas de Sonho Retalhado **toda vez que um inimigo age**, transformando Acheron até em Pura Ficção!',
             ],
           ],
         },
+        teams: [
+          {
+            name: 'Corte dos Herdeiros de Chrysos',
+            badge: 'Recordação · PV & True DMG',
+            slots: ['castorice', 'hyacine', 'tribbie', 'cyrene'],
+            note: 'Quarteto de sinergia máxima de PV: Hyacine e Ica drenam/curam a 200 VEL enquanto Tribbie e Cyrene multiplicam cada sopro do Dragão.',
+          },
+          {
+            name: 'Território de Khaslana',
+            badge: '12 Chamas Divinas · -1 VEL',
+            slots: ['phainon', 'sunday', 'tingyun', 'gallagher'],
+            note: 'Sunday (134 VEL) e Tingyun alvejam Phainon (135 VEL) sem parar para disparar a transformação instantânea de Khaslana no Ciclo 0!',
+          },
+          {
+            name: 'Sociedade de Gênios & Anaxa',
+            badge: 'Dupla Erudição · 7 Fraquezas',
+            slots: ['the-herta', 'anaxa', 'tribbie', 'lingsha'],
+            note: 'Destrói tanto ondas de 5 inimigos em Pura Ficção quanto chefes de alvo único com implante das 7 Fraquezas.',
+          },
+          {
+            name: 'Super Quebra Exo-Tenacidade',
+            badge: 'Quebra Dupla · Zero Crítico',
+            slots: ['firefly', 'fugue', 'ruan-mei', 'lingsha'],
+            note: 'Fugue cria uma segunda barra de Tenacidade para Vaga-lume e Lingsha explodirem duas vezes seguidas!',
+          },
+        ],
+      },
+      {
+        h: 'A geometria invisível da formação (Slots 1, 2, 3 e 4)',
         compare: {
-          title: 'Por que a ordem dos 4 espaços da equipe (Slot 1 a 4) muda o resultado da luta?',
+          title: 'Slots das Pontas (Slot 1 e Slot 4) vs Slots Centrais (Slot 2 e Slot 3)',
           left: {
             label: 'Slot 1 (Esquerda) e Slot 4 (Direita)',
-            badge: 'Menos chance de levar Splash/Blast',
+            badge: 'Lushaka & Proteção contra Explosão',
             points: [
-              '**Slot 1:** obrigatório para o seu **DPS Principal** sempre que algum suporte estiver equipando `Lushaka, os Mares Submersos` (`+12% ATQ` exclusivamente para o Slot 1!).',
-              '**Slot 4:** ideal para suportes frágeis (como [[Tingyun|#/star-rail/personagens/tingyun]] ou [[Pela|#/star-rail/personagens/pela]]), pois ataques de Explosão (3 alvos) raramente alcançam a ponta.',
+              '**Slot 1:** coloque sempre seu **Hypercarry que escala com ATQ** ([[Phainon|#/star-rail/personagens/phainon]], [[A Herta|#/star-rail/personagens/the-herta]], [[Feixiao|#/star-rail/personagens/feixiao]], [[Acheron|#/star-rail/personagens/acheron]]) quando houver um suporte usando `Lushaka, os Mares Submersos` (`+12% ATQ` exclusivo para o Slot 1!).',
+              '**Slot 4:** proteja suportes de papel ([[Tingyun|#/star-rail/personagens/tingyun]], [[Pela|#/star-rail/personagens/pela]]) longe dos golpes de 3 alvos.',
             ],
           },
           right: {
             label: 'Slots 2 e 3 (Centro da Formação)',
-            badge: 'Alvos favoritos de ataques em Explosão',
+            badge: 'Fazenda gratuita de Energia e Cargas!',
             points: [
-              '**Coloque [[Aventurine|#/star-rail/personagens/aventurine]] no Slot 2 ou 3!** Ele tem maior valor de provocação natural (`Preservação = 150` vs `Caça = 75`) e, ao ser atingido por golpes de 3 alvos no centro, ganha **`+2` cargas de Aposta Cega** em vez de `+1` (e ativa `Tendência do Mercado Universal` mais vezes!).',
-              'Coloque também suportes sedentos por Energia (como [[Robin|#/star-rail/personagens/robin]]) ao lado de [[Aventurine|#/star-rail/personagens/aventurine]] para receberem `+5` a `+15` de Energia grátis ao absorverem respingos no escudo!',
+              'Coloque **[[Aventurine|#/star-rail/personagens/aventurine]]** ou **[[Hyacine|#/star-rail/personagens/hyacine]]** no centro: golpes inimigos de Explosão (Blast) acertam 3 unidades (o centro + os 2 vizinhos), gerando `+2` cargas de Aposta Cega para Aventurine, mais Energia para [[Robin|#/star-rail/personagens/robin]] / [[Tribbie|#/star-rail/personagens/tribbie]] e mais perda de PV para [[Castorice|#/star-rail/personagens/castorice]]!',
             ],
           },
           verdict:
-            'Regra prática de formação: **Slot 1 = Hypercarry (`Lushaka`) · Slot 2 = [[Robin|#/star-rail/personagens/robin]] / [[Sunday|#/star-rail/personagens/sunday]] (Energia de respingo) · Slot 3 = [[Aventurine|#/star-rail/personagens/aventurine]] / Tanque · Slot 4 = Sub-DPS ou Suporte Frágil**.',
+            'Pequenos ajustes de slot geram facilmente **1 Suprema extra por luta** sem mudar uma única relíquia!',
         },
       },
       {
         h: 'Dúvidas frequentes sobre montagem de equipes',
         qa: [
           {
-            q: 'Por que devo usar apenas 1 personagem de Sustentação (Abundância ou Preservação) no quarteto?',
-            a: 'Porque todos os modos endgame de Honkai: Star Rail são corridas contra o relógio (10 ciclos na Memória do Caos, 4 ciclos em Pura Ficção e 6.600 pontos na Sombra Apocalíptica). Um único sustentador bem montado ([[Aventurine|#/star-rail/personagens/aventurine]], [[Lingsha|#/star-rail/personagens/lingsha]] ou [[Gallagher|#/star-rail/personagens/gallagher]]) segura 100% do dano dos chefes sozinho; colocar 2 sustentadores corta entre `35% e 50%` do DPS total da equipe!',
+            q: 'Por que Phainon às vezes é jogado "sem curandeiro" (Sustainless com 3 suportes)?',
+            a: 'Porque no instante em que [[Phainon|#/star-rail/personagens/phainon]] entra no estado **Khaslana**, **os outros 3 aliados são removidos do campo (ficando 100% imunes a qualquer dano inimigo!)**, enquanto o próprio Khaslana ganha Vida colossal, redução de dano e se cura a cada ataque! Se seus 3 suportes (ex.: [[Sunday|#/star-rail/personagens/sunday]] + [[Tingyun|#/star-rail/personagens/tingyun]] + [[Robin|#/star-rail/personagens/robin]] / [[Cyrene|#/star-rail/personagens/cyrene]]) encherem as `12 Chamas Divinas` logo nos primeiros segundos, o chefe morre antes mesmo de tocar nos suportes! Para jogo confortável e automático, [[Hyacine|#/star-rail/personagens/hyacine]], [[Aventurine|#/star-rail/personagens/aventurine]] ou [[Gallagher|#/star-rail/personagens/gallagher]] garantem segurança total.',
           },
           {
-            q: 'Qual é a diferença prática entre usar 7 de Março Caça ou Moze ao lado de Feixiao?',
-            a: '**[[7 de Março · Caça|#/star-rail/personagens/march-7th-hunt]]** é 100% gratuita até E6, gera muito mais Pontos de Perícia (`+SP`), dá `+10,8% VEL` para [[Feixiao|#/star-rail/personagens/feixiao]] e muda de alvo sem custo quando um inimigo morre (melhor em lutas com múltiplas ondas ou alvos que trocam). Já **[[Moze|#/star-rail/personagens/moze]] E2+** entrega teto maior contra um único chefe gigante (`+25%` Vulnerabilidade de Ataque Extra + `+40%` Dano Crítico na Presa) e ainda ajuda contra inimigos com Fraqueza a Raio.',
+            q: 'Por que Hyacine é considerada um personagem de Sustentação mesmo sendo da Recordação (e não da Abundância)?',
+            a: 'Na arquitetura moderna de Amphoreus, [[Hyacine|#/star-rail/personagens/hyacine]] pertence ao Caminho da **Recordação** para invocar o Memoespírito **Pequena Ica** e equipar Cones de Recordação — mas o kit inteiro dela entrega **cura contínua reativa, purificação de debuffs em área e `+30% + 600` de Vida Máxima para toda a equipe**, exercendo 100% o papel de única curandeira do esquadrão!',
           },
         ],
         links: [
-          { label: 'Testar composições no Simulador de Times', to: '#/star-rail/times', note: 'Verifique balanço de SP, sinergias e alertas automáticos' },
-          { label: 'Guia de Memória do Caos, Pura Ficção e Sombra Apocalíptica', to: '#/star-rail/guias/endgame-e-saltos', note: 'Regras e estratégias dos 3 modos endgame' },
+          { label: 'Testar composições no Simulador de Times e VEL', to: '#/star-rail/times', note: 'Cheque conflitos de Território, SP e sincronia de AV' },
+          { label: 'Endgame (MoC, PF, AS e Arbitragem de Anomalia) e Saltos', to: '#/star-rail/guias/endgame-e-saltos', note: 'Como vencer todos os 4 modos de fim de jogo' },
         ],
       },
     ],
   },
   {
     slug: 'endgame-e-saltos',
-    title: 'Memória do Caos, Pura Ficção, Sombra Apocalíptica e Saltos (Warp)',
-    summary: 'As metas de pontuação dos 3 modos endgame (2.400 Jades por ciclo!), como economizar ciclos no reset de ondas e a matemática real dos Saltos de Personagem (56/44 efetivo) e Cones de Luz (75/25).',
+    title: 'Memória do Caos, Pura Ficção, Sombra Apocalíptica, Arbitragem de Anomalia e Saltos',
+    summary: 'Estratégias para os 3 modos rotativos (2.400 Jades por ciclo!) + o novo desafio supremo de 3 esquadrões (Arbitragem de Anomalia), além da matemática dos Saltos, Novaflare e Espíritos Companheiros Dourados.',
     tag: 'Endgame e Gacha',
-    minutes: 8,
+    minutes: 9,
     source: 'guides/endgame-and-warp',
     highlights: [
-      { value: '2.400 Jades', label: 'Por Rotação Completa', note: '800 na Memória do Caos + 800 em Pura Ficção + 800 na Sombra Apocalíptica' },
-      { value: '20 Ciclos', label: 'Meta 3★ na MoC 12', note: 'Máximo de 10 ciclos somando Lado 1 e Lado 2 (reset de ciclo por onda!)' },
-      { value: '60k / 6.600', label: 'Metas PF e AS', note: '60.000 pontos em Pura Ficção · 6.600 pontos na Sombra Apocalíptica' },
-      { value: '75% / 25%', label: 'Salto de Cones de Luz', note: 'Pity separado de 80 (Soft Pity 65) e 75% de chance no destaque!' },
+      { value: '2.400 Jades', label: 'Trio Rotativo (6 sem.)', note: '800 na Memória do Caos + 800 em Pura Ficção + 800 na Sombra Apocalíptica' },
+      { value: '3 Esquadrões', label: 'Arbitragem de Anomalia', note: '3 Cavaleiros sem repetir unidades + Rei em Xeque final para Dados Variáveis!' },
+      { value: 'Novaflare', label: 'Buff Oficial de Veteranos', note: 'Sistema oficial que modernizou kits clássicos (como Kafka!) gratuitamente' },
+      { value: '75% / 25%', label: 'Salto de Cones de Luz', note: 'Soft Pity 65, Hard Pity 80 e ~78% de chance real no Cone em destaque!' },
     ],
     blocks: [
       {
-        h: 'Os 3 modos endgame rotativos e o que cada um exige',
+        h: 'Os 4 desafios endgame: o Trio de Jades + Arbitragem de Anomalia',
         p: [
-          'A cada duas semanas, um dos três modos endgame rotaciona (cada um fica ativo por 6 semanas pagando **800 Jades Estelares** por fechamento total — ou **2.400 Jades** somando o trio!). Cada modo premia uma habilidade diferente do seu elenco:',
+          'A cada duas semanas, um dos três modos rotativos de Jades Estelares atualiza (**800 Jades** cada = **2.400 Jades** no ciclo completo!). E para contas veteranas que já têm 12 estrelas em todos os três, abre-se o modo pináculo da versão: a **Arbitragem de Anomalia (Anomaly Arbitration)**!',
         ],
         table: {
-          head: ['Modo Endgame', 'Meta para 100% das Jades', 'O que mais importa', 'Destaques do Elenco'],
+          head: ['Modo Endgame', 'Equipes Exigidas', 'Meta Principal', 'Segredo de Execução'],
           rows: [
             [
               '**Memória do Caos (MoC · Piso 12)**',
-              'Terminar ambos os lados com **`>= 20` ciclos restantes** (10 ciclos no total)',
-              'Dano equilibrado em 1–3 alvos, sincronia de Velocidade (`133,4 VEL`) e aproveitar o **reset do Ciclo 0 ao matar a Onda 1**!',
-              '[[Castorice|#/star-rail/personagens/castorice]], [[A Herta|#/star-rail/personagens/the-herta]], [[Feixiao|#/star-rail/personagens/feixiao]], [[Vaga-lume|#/star-rail/personagens/firefly]], [[Acheron|#/star-rail/personagens/acheron]]',
+              '**2 esquadrões** (8 unidades)',
+              '`>= 20` ciclos restantes (máx. 10 ciclos somados)',
+              'Mate o último inimigo da Onda 1 antes de virar o ciclo para ganhar **um Ciclo 0 inteiro novo de `150 AV` na Onda 2**!',
             ],
             [
               '**Pura Ficção (PF · Fase 4)**',
-              'Somar **`60.000` pontos** entre Lado 1 e Lado 2 (teto `80.000`)',
-              'Dano em área constante (5 alvos) e ataques fora de turno para limpar ondas infinitas em apenas 4 ciclos; o Chefe toma dano extra ao matar seus lacaios!',
-              '[[A Herta|#/star-rail/personagens/the-herta]] + [[Herta|#/star-rail/personagens/herta]], [[Castorice|#/star-rail/personagens/castorice]], [[Lingsha|#/star-rail/personagens/lingsha]], [[Acheron|#/star-rail/personagens/acheron]]',
+              '**2 esquadrões** (8 unidades)',
+              '`60.000` pontos somados (teto `80.000`)',
+              'Use dano em área contínuo ([[A Herta|#/star-rail/personagens/the-herta]], [[Tribbie|#/star-rail/personagens/tribbie]], [[Castorice|#/star-rail/personagens/castorice]]); matar os lacaios drena diretamente o PV do Chefe central!',
             ],
             [
               '**Sombra Apocalíptica (AS · Dif. 4)**',
-              'Somar **`6.600` pontos** (escala direta do AV restante, teto `8.000`)',
-              '**Quebrar a barra de Tenacidade do Chefe o mais rápido possível!** Enquanto intacto, o Chefe reduz 50% do dano; ao quebrar, ele sofre **`+100%` de dano**, limpa seus debuffs e **restaura 100% da Energia e dos SP da sua equipe**!',
-              '[[Vaga-lume|#/star-rail/personagens/firefly]] + [[Ruan Mei|#/star-rail/personagens/ruan-mei]], [[Feixiao|#/star-rail/personagens/feixiao]], [[A Herta|#/star-rail/personagens/the-herta]], [[Castorice|#/star-rail/personagens/castorice]]',
+              '**2 esquadrões** (8 unidades)',
+              '`6.600` pontos somados de AV restante',
+              '**Zere a Tenacidade primeiro!** Quebrar o chefe dobra o dano recebido, limpa debuffs e **enche 100% da Energia e SP da equipe** ([[Anaxa|#/star-rail/personagens/anaxa]], [[Vaga-lume|#/star-rail/personagens/firefly]], [[Phainon|#/star-rail/personagens/phainon]]).',
+            ],
+            [
+              '**Arbitragem de Anomalia (Pináculo)**',
+              '**3 esquadrões** nos 3 Cavaleiros → **1 esquadrão** no Rei em Xeque',
+              'Vencer os 3 Cavaleiros destrava/enfraquece o Rei em Xeque',
+              '**Zero Jades trancadas** (sem FOMO!): premia **Dados Variáveis**, Resina Automodeladora, Poeira Solitária e Molduras de Avatar!',
             ],
           ],
         },
         callouts: [
           {
             kind: 'tip',
-            title: 'O truque do "Reset de Ciclo" na Memória do Caos',
+            title: 'Como dividir 3 esquadrões para os 3 Cavaleiros da Arbitragem de Anomalia',
             p: [
-              'Na Memória do Caos, cada metade tem **2 ondas** (Onda 1 de Elites → Onda 2 do Chefe). Sempre que você derrota o último inimigo da Onda 1 **antes do relógio virar para o próximo ciclo**, o relógio da Onda 2 **reinicia do zero com um Ciclo 0 inteiro novo de `150 AV`** — e todas as suas habilidades ativas (como o Concerto de [[Robin|#/star-rail/personagens/robin]] ou Combustão de [[Vaga-lume|#/star-rail/personagens/firefly]]) continuam ativas!',
-              'Por isso, economizar 10 AV para fechar a Onda 1 ainda dentro do Ciclo 0 economiza na prática **1 ciclo inteiro** no relógio final!',
+              'Assim como no Confronto Estígio de Genshin, o segredo é escolher **3 motores que não disputam as mesmas peças**:',
+              '**Cavaleiro 1 (PV Recordação):** [[Castorice|#/star-rail/personagens/castorice]] + [[Hyacine|#/star-rail/personagens/hyacine]] + [[Tribbie|#/star-rail/personagens/tribbie]] + [[Cyrene|#/star-rail/personagens/cyrene]] · **Cavaleiro 2 (ATQ / Território):** [[Phainon|#/star-rail/personagens/phainon]] + [[Sunday|#/star-rail/personagens/sunday]] + [[Robin|#/star-rail/personagens/robin]] + [[Aventurine|#/star-rail/personagens/aventurine]] · **Cavaleiro 3 (Super Quebra ou Debuff):** [[Vaga-lume|#/star-rail/personagens/firefly]] + [[Fugue|#/star-rail/personagens/fugue]] + [[Ruan Mei|#/star-rail/personagens/ruan-mei]] + [[Lingsha|#/star-rail/personagens/lingsha]] (ou [[Acheron|#/star-rail/personagens/acheron]] + [[Jiaoqiu|#/star-rail/personagens/jiaoqiu]] + [[Pela|#/star-rail/personagens/pela]] + [[Gallagher|#/star-rail/personagens/gallagher]])!',
             ],
           },
         ],
       },
       {
-        h: 'Sistema de Saltos (Warp): Personagens vs Cones de Luz',
+        h: 'Sistema de Saltos (Warp), Lista Personalizada de 50/50 e Novaflare',
         compare: {
-          title: 'Salto de Evento de Personagem vs Salto de Cone de Luz',
+          title: 'Salto de Evento de Personagem (Lista Customizável) vs Salto de Cone de Luz (75/25)',
           left: {
             label: 'Salto de Personagem (5★ Limitado)',
-            badge: 'Soft Pity 74 · Hard 90',
+            badge: 'Soft Pity 74 · Hard 90 · ~56,25% Real',
             points: [
-              'Taxa base `0,6%`, subindo `+6%` por tiro a partir do **salto 74** (média real de ~77 saltos por 5★).',
-              'Regra oficial `50/50`, mas como o personagem limitado também entra no pool de desempate da "derrota", a chance real estatística de vitória é de aproximadamente **`56,25%`**, com **100% de garantia** no próximo 5★ caso perca!',
-              'Pity é 100% compartilhado entre banners simultâneos e nunca expira.',
+              'Taxa base `0,6%`, subindo a partir do **salto 74** (média real de ~77 saltos).',
+              'Você pode **personalizar sua lista de 7 personagens do pool de derrota do 50/50** (incluindo veteranos selecionados!).',
+              'Cópias `E7+` de qualquer 5★ rendem **Espíritos Companheiros Prateados/Dourados**, trocáveis na loja permanente por 5★ selecionados (como [[Ruan Mei|#/star-rail/personagens/ruan-mei]] ou Luocha!) e Dados Variáveis.',
             ],
           },
           right: {
-            label: 'Salto de Cone de Luz (5★ Assinatura)',
-            badge: 'Soft Pity 65 · Hard 80 · 75/25!',
+            label: 'Salto de Cone de Luz + Sistema Novaflare',
+            badge: 'Soft Pity 65 · Hard 80 · ~78% Real!',
             points: [
-              'Taxa base maior (`0,8%`), Soft Pity mais cedo (**salto 65**) e Hard Pity em `80`.',
-              '**`75%` de chance (quase `78%` real!)** de vir o Cone em destaque logo na 1ª tentativa — e se perder os `25%`, a garantia passa para qualquer banner futuro de Cone de Luz!',
-              'Muito mais seguro do que armas em outros gachas; vale muito a pena para Cones que mudam a mecânica ([[Acheron|#/star-rail/personagens/acheron]], [[Sunday|#/star-rail/personagens/sunday]], [[A Herta|#/star-rail/personagens/the-herta]]).',
+              'O Banner de Cone de Luz tem **pity individual** (sem dividir caminho com outro Cone!) e quase `78%` de chance real de vitória logo no primeiro 5★.',
+              '**Aprimoramento de Personagem (Novaflare):** personagens veteranos (como [[Kafka|#/star-rail/personagens/kafka]], Loba Prateada, Blade e Jingliu) receberam **kits remasterizados gratuitos** que você alterna com 1 clique na tela do personagem!',
             ],
           },
           verdict:
-            'Priorize primeiro os **suportes da Harmonia ([[Sunday|#/star-rail/personagens/sunday]], [[Robin|#/star-rail/personagens/robin]], [[Ruan Mei|#/star-rail/personagens/ruan-mei]])** e **2 sustentadores de elite** ([[Aventurine|#/star-rail/personagens/aventurine]] / [[Lingsha|#/star-rail/personagens/lingsha]] / [[Gallagher|#/star-rail/personagens/gallagher]]) antes de investir em Eidolons ou Cones de Luz!',
+            'Garanta primeiro os **amplificadores universais** ([[Tribbie|#/star-rail/personagens/tribbie]], [[Sunday|#/star-rail/personagens/sunday]], [[Robin|#/star-rail/personagens/robin]], [[Cyrene|#/star-rail/personagens/cyrene]], [[Ruan Mei|#/star-rail/personagens/ruan-mei]]) e **sustentadores modernos** ([[Hyacine|#/star-rail/personagens/hyacine]], [[Aventurine|#/star-rail/personagens/aventurine]], [[Lingsha|#/star-rail/personagens/lingsha]]) antes de perseguir Eidolons altos!',
         },
       },
       {
         h: 'Dúvidas frequentes sobre o endgame e Saltos',
         qa: [
           {
-            q: 'O que priorizar nos 2.400 pontos de Poder de Desbravamento Reserva?',
-            a: 'Assim como em Genshin, siga sempre os upgrades **100% garantidos sem RNG** primeiro: **1.** Nível `80/80` do personagem e do Cone de Luz; **2.** Desbloquear todos os **3 Traços Maiores (`A2`, `A4`, `A6`)** e os nós menores de Crítico/Velocidade/Quebra; **3.** Subir os Talentos-chave até o **Nível 8–10** (deixando Ataque Básico no nv. 1 em quem só usa Perícia!); **4.** Só então farmar Relíquias de Caverna e Ornamentos Planares.',
+            q: 'Preciso vencer os 3 Cavaleiros antes de enfrentar o Rei em Xeque na Arbitragem de Anomalia?',
+            a: 'Você tecnicamente pode desafiar o Rei direto no modo extremo, mas **derrotar cada um dos 3 Cavaleiros remove camadas brutais de proteção/buffs do Rei em Xeque** — tornando a vitória sobre os 3 Cavaleiros o caminho padrão para conquistar os Dados Variáveis e a moldura da temporada.',
           },
           {
-            q: 'Na Sombra Apocalíptica, devo focar os lacaios do chefe ou bater direto no chefe?',
-            a: 'Sempre leia a descrição dos traços do chefe antes de começar! Em quase todos os encontros da Sombra Apocalíptica, **derrotar ou quebrar os lacaios drena diretamente uma fatia enorme da barra de Tenacidade do Chefe** (e remove escudos de redução de dano!). Assim que o chefe quebrar, toda a sua equipe recebe **100% de Energia e SP de volta** para descarregar todas as Supremas juntas na janela de `+100%` de dano!',
+            q: 'O que comprar todo mês na Loja de Brasas (Troca de Brasas)?',
+            a: 'Reserve sempre **`900 Brasas Indelével`** na virada do mês para comprar os **5 Passes Especiais de Star Rail + 5 Passes de Star Rail** com desconto! Nunca deixe zerar seu estoque de Brasas no fim do mês.',
           },
         ],
         links: [
-          { label: 'Voltar para a Visão Geral de Honkai: Star Rail', to: '#/star-rail', note: 'Explore os 8 Caminhos, 7 Tipos e elenco principal' },
-          { label: 'Abrir Simulador de Times e Velocidade', to: '#/star-rail/times', note: 'Calcule seu Action Value e balanço de SP' },
+          { label: 'Voltar para o Terminal do Expresso Astral', to: '#/star-rail', note: 'Explore os 9 Caminhos, 7 Elementos e os 26 personagens' },
+          { label: 'Abrir Simulador de Times, SP e Velocidade', to: '#/star-rail/times', note: 'Planeje seus 3 esquadrões para o endgame' },
         ],
       },
     ],

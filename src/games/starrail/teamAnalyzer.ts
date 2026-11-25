@@ -55,6 +55,48 @@ export function calcSpeedMetrics(spd: number): {
   }
 }
 
+export interface HsrTurnEvent {
+  av: number
+  actor: 'dps' | 'support'
+  label: string
+  pulled?: boolean
+}
+
+/**
+ * Simula a fila de ações do Ciclo 0 (0 a 150 AV) entre um DPS e um suporte de Avanço de Ação 100% (ex.: Sunday).
+ * Quando o suporte age, puxa imediatamente o DPS para o mesmo AV!
+ */
+export function simulateCycle0Timeline(dpsSpd: number, supportSpd: number, advance100: boolean): HsrTurnEvent[] {
+  const dSpd = Math.max(80, Math.min(260, dpsSpd))
+  const sSpd = Math.max(80, Math.min(260, supportSpd))
+  const dBase = 10000 / dSpd
+  const sBase = 10000 / sSpd
+
+  let dNext = dBase
+  let sNext = sBase
+  const events: HsrTurnEvent[] = []
+  let guard = 0
+
+  while (Math.min(dNext, sNext) <= 150.0001 && guard < 24) {
+    guard++
+    // Se empatar no mesmo AV, DPS age primeiro (Slot 1 antes do suporte)
+    if (dNext <= sNext + 0.001) {
+      const t = Math.round(dNext * 10) / 10
+      events.push({ av: t, actor: 'dps', label: 'Turno do DPS' })
+      dNext += dBase
+    } else {
+      const t = Math.round(sNext * 10) / 10
+      events.push({ av: t, actor: 'support', label: advance100 ? 'Suporte (Puxa 100%!)' : 'Turno do Suporte' })
+      sNext += sBase
+      if (advance100) {
+        events.push({ av: t, actor: 'dps', label: 'DPS (Ação Puxada!)', pulled: true })
+        dNext = t + dBase
+      }
+    }
+  }
+  return events
+}
+
 export function analyzeStarRailTeam(slots: (string | null)[]): HsrTeamAnalysis {
   const members: HsrCharacter[] = []
   const seen = new Set<string>()
@@ -77,7 +119,7 @@ export function analyzeStarRailTeam(slots: (string | null)[]): HsrTeamAnalysis {
       ? 'Economia sobrando (+SP): o quarteto gera Pontos de Perícia com folga para o DPS usar Perícia em 100% dos turnos.'
       : spBalance === 0
         ? 'Economia equilibrada (0 SP): mantenha os geradores usando Ataque Básico para sustentar o DPS.'
-        : 'Economia apertada (-SP): faltam geradores de SP — inclua Gallagher, Aventurine, Pela, Ruan Mei ou 7 de Março Caça.'
+        : 'Economia apertada (-SP): faltam geradores de SP — inclua Gallagher, Aventurine, Tribbie, Fugue, Jiaoqiu, Pela ou 7 de Março Caça.'
 
   const elements = [...new Set(members.map((m) => m.element))]
   const pathCounts = new Map<HsrPath, number>()
@@ -116,7 +158,7 @@ export function analyzeStarRailTeam(slots: (string | null)[]): HsrTeamAnalysis {
 
   const checks: HsrTeamCheck[] = []
   if (members.length > 0) {
-    // Acheron E0 Nihility check
+    // Acheron E0 Nihility + Jiaoqiu check
     if (seen.has('acheron')) {
       const otherNihility = members.filter((m) => m.slug !== 'acheron' && m.path === 'Inexistência')
       if (otherNihility.length >= 2) {
@@ -129,13 +171,13 @@ export function analyzeStarRailTeam(slots: (string | null)[]): HsrTeamAnalysis {
         checks.push({
           kind: 'info',
           title: `Acheron com 1 aliado de Inexistência (${otherNihility[0].name})`,
-          detail: 'Ideal para Acheron E2+ (com Sunday/Robin). Em E0, considere um 2º personagem de Inexistência (ex.: Pela + Cisne Negro) para os 160%.',
+          detail: 'Perfeito para Acheron E2+ (com Sunday/Tribbie/Robin). Em E0, considere um 2º Inexistência (ex.: Jiaoqiu + Pela) para os 160%.',
         })
       } else {
         checks.push({
           kind: 'warn',
           title: 'Acheron sem nenhum aliado de Inexistência!',
-          detail: 'Adicione Pela e/ou Cisne Negro/Kafka para gerar cargas de Sonho Retalhado e ativar o Traço O Abismo.',
+          detail: 'Adicione Jiaoqiu, Pela e/ou Cisne Negro para gerar cargas de Sonho Retalhado e ativar o Traço O Abismo.',
         })
       }
     }
@@ -153,65 +195,96 @@ export function analyzeStarRailTeam(slots: (string | null)[]): HsrTeamAnalysis {
         checks.push({
           kind: 'warn',
           title: 'A Herta sem parceiro da Erudição',
-          detail: 'Inclua Herta 4★ (gratuita) para destravar +80% de Dano Crítico coletivo e carregar a Suprema de 220 de Energia rapidamente.',
+          detail: 'Inclua Anaxa ou Herta 4★ para destravar +80% de Dano Crítico coletivo e carregar a Suprema de 220 de Energia rapidamente.',
         })
       }
     }
 
-    // Castorice healer check
+    // Castorice healer check (includes Hyacine on Remembrance!)
     if (seen.has('castorice')) {
-      const healers = members.filter((m) => m.path === 'Abundância')
+      const healers = members.filter((m) => m.path === 'Abundância' || m.slug === 'hyacine')
       if (healers.length >= 1) {
         checks.push({
           kind: 'ok',
           title: `Motor de Novo Broto ativo (${healers.map((m) => m.name).join(', ')})`,
-          detail: 'A cura em área restaura a Vida drenada por Castorice e acelera a invocação do Dragão Infernal.',
+          detail: 'A cura em área restaura os PV drenados por Castorice e acelera a invocação do Dragão Infernal.',
         })
       } else {
         checks.push({
           kind: 'warn',
-          title: 'Castorice sem curandeiro de Abundância',
-          detail: 'Escudos não carregam Novo Broto — use Gallagher ou Lingsha para recarregar o Dragão Infernal rápido.',
+          title: 'Castorice sem curandeiro (Hyacine, Lingsha ou Gallagher)',
+          detail: 'Escudos não carregam Novo Broto — use Hyacine, Gallagher ou Lingsha para recarregar o Dragão Infernal rápido.',
         })
       }
     }
 
-    // Firefly + Ruan Mei check
-    if (seen.has('firefly')) {
-      if (seen.has('ruan-mei')) {
+    // Phainon Coreflame check
+    if (seen.has('phainon')) {
+      const targetBuffers = members.filter((m) => m.slug === 'sunday' || m.slug === 'tingyun' || m.slug === 'robin' || m.slug === 'cyrene')
+      if (seen.has('castorice')) {
+        checks.push({
+          kind: 'warn',
+          title: 'Conflito de Território (Phainon + Castorice)',
+          detail: 'Apenas 1 Território dimensional pode existir por vez — separe Phainon e Castorice em lados diferentes do endgame!',
+        })
+      } else if (targetBuffers.length >= 2) {
         checks.push({
           kind: 'ok',
-          title: 'Núcleo Super Quebra completo (Vaga-lume + Ruan Mei)',
-          detail: '+50% Eficiência de Quebra, +10% Velocidade e atraso duplo na barra de Tenacidade dos chefes.',
+          title: `Forja de Chamas Primordiais ativa (${targetBuffers.map((m) => m.name).join(' + ')})`,
+          detail: 'Suportes direcionados acumulam rapidamente as 12 Chamas Primordiais e congelam todos os buffs dentro do Território de Khaslana!',
         })
       } else {
         checks.push({
           kind: 'info',
-          title: 'Vaga-lume sem Ruan Mei',
-          detail: 'Incluir Ruan Mei soma +50% de Eficiência de Quebra (aumentando diretamente o dano de Super Quebra em +50%!) e facilita o breakpoint de 154 VEL.',
+          title: 'Adicione suportes de alvo único para Phainon',
+          detail: 'Sunday e Tingyun aplicam Perícia + Suprema diretamente em Phainon, gerando Chamas Primordiais e acúmulos de Capitão Navegante.',
         })
       }
     }
 
-    // Sustain check
-    const sustains = members.filter((m) => m.path === 'Preservação' || m.path === 'Abundância')
+    // Firefly + Super Break core check
+    if (seen.has('firefly')) {
+      const sbPartners = members.filter((m) => m.slug === 'ruan-mei' || m.slug === 'fugue')
+      if (sbPartners.length >= 2) {
+        checks.push({
+          kind: 'ok',
+          title: 'Núcleo Supremo de Super Quebra + Exo-Tenacidade (Ruan Mei + Fugue)',
+          detail: '+50% Eficiência de Quebra, dupla quebra por Exo-Tenacidade e Super Quebra acumulada em todos os golpes!',
+        })
+      } else if (sbPartners.length === 1) {
+        checks.push({
+          kind: 'ok',
+          title: `Núcleo de Super Quebra ativo (${sbPartners[0].name})`,
+          detail: 'Para elevar ainda mais o teto, combine Ruan Mei + Fugue juntas ao lado de Vaga-lume e Lingsha/Gallagher.',
+        })
+      } else {
+        checks.push({
+          kind: 'info',
+          title: 'Vaga-lume sem Ruan Mei ou Fugue',
+          detail: 'Incluir Ruan Mei (+50% Eficiência de Quebra) e/ou Fugue (Exo-Tenacidade + Super Quebra extra) multiplica drasticamente o dano.',
+        })
+      }
+    }
+
+    // Sustain check (includes Hyacine!)
+    const sustains = members.filter((m) => m.path === 'Preservação' || m.path === 'Abundância' || m.slug === 'hyacine')
     if (sustains.length === 0 && members.length >= 3) {
       checks.push({
         kind: 'info',
         title: 'Time sem Sustentação (Modo 0-Ciclo)',
-        detail: 'Sem Aventurine, Lingsha ou Gallagher — excelente para speedrun de 0-ciclos, mas arriscado em lutas longas.',
+        detail: 'Sem Hyacine, Aventurine, Lingsha ou Gallagher — excelente para speedrun de 0-ciclos (especialmente com Phainon!), mas arriscado em lutas longas.',
       })
     } else if (sustains.length >= 2) {
       checks.push({
         kind: 'warn',
         title: `${sustains.length} personagens de Sustentação na mesma equipe`,
-        detail: 'Em Honkai: Star Rail, 1 único personagem de Preservação ou Abundância já protege o time todo; troque o 2º por um suporte da Harmonia ou Inexistência.',
+        detail: 'Em Honkai: Star Rail, 1 único sustentador (Hyacine, Aventurine, Lingsha ou Gallagher) já protege o time todo; troque o 2º por Harmonia/Recordação/Inexistência.',
       })
     } else if (sustains.length === 1) {
       checks.push({
         kind: 'ok',
         title: `Sustentação solo definida: ${sustains[0].name}`,
-        detail: `${sustains[0].path} mantém o esquadrão vivo deixando 3 espaços livres para dano e buffs.`,
+        detail: `${sustains[0].name} mantém o esquadrão vivo deixando 3 espaços livres para dano e amplificação.`,
       })
     }
 

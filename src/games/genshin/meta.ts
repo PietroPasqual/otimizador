@@ -46,7 +46,7 @@ export const ELEMENTS: Record<GiElement, ElementInfo> = {
     soft: 'rgb(56 182 255 / 0.16)',
     resonanceName: 'Água Calmante (2× Hydro)',
     resonanceEffect: 'Aumenta a Vida Máxima de toda a equipe em +25% e reduz a duração de Pyro recebido em 40%.',
-    summary: 'O pivô universal de Teyvat: alimenta Vaporizar, Florescimento/Superflorescimento, Congelamento e Eletricamente Carregado.',
+    summary: 'O pivô universal de Teyvat: alimenta Vaporizar, Superflorescimento, Congelamento com Escoffier e as Reações Lunares com Columbina.',
   },
   Anemo: {
     icon: 'anemo',
@@ -65,8 +65,8 @@ export const ELEMENTS: Record<GiElement, ElementInfo> = {
     color: '#c474ff',
     soft: 'rgb(196 116 255 / 0.16)',
     resonanceName: 'Alta Voltagem (2× Electro)',
-    resonanceEffect: 'Supercondutor, Sobrecarga, Eletricamente Carregado, Aceleração, Intensificar e Superflorescimento geram 1 partícula Electro (recarga de 5 s).',
-    summary: 'Geração de energia e reações rápidas: brilha em Intensificar (Aggravate), Superflorescimento (Hyperbloom) e Sobrecarga.',
+    resonanceEffect: 'Supercondutor, Sobrecarga, Eletricamente Carregado, Carga Lunar, Aceleração, Intensificar e Superflorescimento geram 1 partícula Electro (recarga de 5 s).',
+    summary: 'Reações rápidas e alto teto moderno: brilha em Carga Lunar (Flins/Ineffa), Imersivo/Sobrecarga (Varesa/Clorinde), Intensificar e Superflorescimento.',
   },
   Dendro: {
     icon: 'dendro',
@@ -76,7 +76,7 @@ export const ELEMENTS: Record<GiElement, ElementInfo> = {
     soft: 'rgb(140 227 72 / 0.16)',
     resonanceName: 'Verdura Esparramada (2× Dendro)',
     resonanceEffect: '+50 de Proficiência Elemental para o time; causar Queimadura, Aceleração ou Florescimento dá +30 PE, e Intensificar/Propagação/Superflorescimento/Germinação dão +20 PE por 6 s (até +100 PE).',
-    summary: 'Escalamento por Proficiência Elemental e Nível 90: cria Núcleos Dendro com Hydro e estado Acelerado (Quicken) com Electro.',
+    summary: 'Escalamento por Proficiência Elemental e Nível 90: cria Núcleos Dendro com Hydro (incluindo Florescimento Lunar) e estado Acelerado com Electro.',
   },
   Cryo: {
     icon: 'cryo',
@@ -86,7 +86,7 @@ export const ELEMENTS: Record<GiElement, ElementInfo> = {
     soft: 'rgb(127 229 255 / 0.16)',
     resonanceName: 'Gelo Fragmentado (2× Cryo)',
     resonanceEffect: 'Aumenta a Taxa Crítica em +15% contra inimigos afetados por Cryo ou Congelados e reduz a duração de Electro em 40%.',
-    summary: 'Controle via Congelamento, amplificação de Fusão (1,5× para Cryo ou aura para Fusão Pyro 2,0×) e Supercondutor.',
+    summary: 'Fusão Direta 2,0× para Pyro (Citlali) e o novo teto de Congelamento puro Hydro+Cryo com Escoffier (-55% RES) e Skirk.',
   },
   Geo: {
     icon: 'geo',
@@ -96,7 +96,7 @@ export const ELEMENTS: Record<GiElement, ElementInfo> = {
     soft: 'rgb(245 185 58 / 0.16)',
     resonanceName: 'Rocha Resistente (2× Geo)',
     resonanceEffect: 'Aumenta a Força do Escudo em +15%; sob escudo, o personagem causa +15% de Dano e ataques Geo reduzem a RES Geo do alvo em 20% por 15 s.',
-    summary: 'Estabilidade, escudos elementais por Cristalização e buffs universais modernos com Pergaminho do Herói da Cidade de Cinzas.',
+    summary: 'Estabilidade, escudos elementais por Cristalização (e Cristalização Lunar) e buffs universais com Pergaminho do Herói da Cidade de Cinzas.',
   },
 }
 
@@ -134,7 +134,7 @@ export const SKILL_KINDS: Record<GiSkillKind, string> = {
 export interface GiReactionInfo {
   id: string
   name: string
-  category: 'Amplificadora' | 'Catalisadora' | 'Transformativa' | 'Utilitária'
+  category: 'Amplificadora' | 'Catalisadora' | 'Transformativa' | 'Lunar' | 'Utilitária'
   elements: [GiElement, GiElement] | [GiElement, GiElement, GiElement]
   formula: string
   canCrit: string
@@ -149,7 +149,7 @@ export const REACTIONS: GiReactionInfo[] = [
     elements: ['Hydro', 'Pyro'],
     formula: '2,0× (Hydro em Pyro) · 1,5× (Pyro em Hydro) × bônus de Proficiência Elemental',
     canCrit: 'Sim (multiplica o golpe original)',
-    effect: 'Multiplica diretamente o dano do golpe que desencadeia a reação. Pyro sobre aura Hydro (1,5×, "Reverse Vape") é o padrão de Arlecchino, Hu Tao e Xiangling porque consome apenas metade da aura Hydro.',
+    effect: 'Multiplica diretamente o dano do golpe que desencadeia a reação. Pyro sobre aura Hydro (1,5×, "Reverse Vape") é o padrão de Arlecchino e Xiangling porque consome apenas metade da aura Hydro.',
   },
   {
     id: 'fusao',
@@ -161,13 +161,22 @@ export const REACTIONS: GiReactionInfo[] = [
     effect: 'O maior multiplicador direto de Teyvat: Mavuika ou Arlecchino acertando Pyro sobre aura Cryo (sustentada por Citlali) dobram o dano base do golpe antes do bônus de PE.',
   },
   {
+    id: 'carga-lunar',
+    name: 'Carga Lunar (Lunar-Charged)',
+    category: 'Lunar',
+    elements: ['Hydro', 'Electro'],
+    formula: 'Converte Eletricamente Carregado em nuvem de Carga Lunar que ignora DEF e escala com PE + Taxa/Dano Crítico dos participantes',
+    canCrit: 'Sim! (usa a Taxa/Dano Crítico dos colaboradores)',
+    effect: 'Mecânica de Nod-Krai (habilitada por Columbina, Flins ou Ineffa): substitui Eletricamente Carregado por raios lunares que causam Acerto Crítico real, somam contribuições dos membros Hydro/Electro e escalam com Presságio Lunar (Reluzir Cheio).',
+  },
+  {
     id: 'intensificar',
     name: 'Aceleração → Intensificar (Aggravate)',
     category: 'Catalisadora',
     elements: ['Dendro', 'Electro'],
     formula: '+1,15 × Multiplicador de Nível (1.446,85 no nv. 90) × (1 + bônus de PE) somado à base do golpe Electro',
     canCrit: 'Sim (usa Dano Electro% e Crítico do atacante)',
-    effect: 'Dendro + Electro cria a aura Acelerado (Quicken). Golpes Electro com aplicação elemental no alvo Acelerado somam dano plano que passa pelos multiplicadores de Dano Electro% e Dano Crítico (Clorinde, Fischl, Raiden).',
+    effect: 'Dendro + Electro cria a aura Acelerado (Quicken). Golpes Electro com aplicação elemental no alvo Acelerado somam dano plano que passa pelos multiplicadores de Dano Electro% e Dano Crítico (Clorinde, Fischl, Varesa, Raiden).',
   },
   {
     id: 'propagacao',
@@ -203,7 +212,7 @@ export const REACTIONS: GiReactionInfo[] = [
     elements: ['Pyro', 'Electro'],
     formula: '2,75 × Multiplicador de Nível × (1 + bônus de PE) em dano Pyro de área',
     canCrit: 'Não',
-    effect: 'Explosão Pyro que quebra escudos Geo/rochosos. Com Chevreuse na equipe (apenas Pyro + Electro), disparar uma Sobrecarga reduz a RES Pyro e Electro do inimigo em -40% e concede até +40% de ATQ!',
+    effect: 'Explosão Pyro que quebra escudos Geo/rochosos. Com Chevreuse na equipe (apenas Pyro + Electro), disparar uma Sobrecarga reduz a RES Pyro e Electro do inimigo em -40% e concede até +40% de ATQ para Varesa, Arlecchino, Clorinde e Mavuika!',
   },
   {
     id: 'eletricamente-carregado',
@@ -211,8 +220,8 @@ export const REACTIONS: GiReactionInfo[] = [
     category: 'Transformativa',
     elements: ['Hydro', 'Electro'],
     formula: '2,0 × Multiplicador de Nível × (1 + bônus de PE) por pulso Electro',
-    canCrit: 'Não',
-    effect: 'Mantém as auras Hydro e Electro coexistindo no alvo simultaneamente! Isso permite que um golpe Pyro subsequente dispare Vaporizar e Sobrecarga no mesmo acerto ("Overvape", clássico do Raiden National).',
+    canCrit: 'Não (vira Carga Lunar crítica com Columbina/Flins/Ineffa)',
+    effect: 'Mantém as auras Hydro e Electro coexistindo no alvo simultaneamente! Isso permite Overvape (Vaporizar + Sobrecarga juntos) ou conversão direta para Carga Lunar com aliados de Nod-Krai.',
   },
   {
     id: 'redemoinho',
@@ -228,23 +237,23 @@ export const REACTIONS: GiReactionInfo[] = [
     name: 'Congelamento (Freeze)',
     category: 'Utilitária',
     elements: ['Hydro', 'Cryo'],
-    formula: 'Imobiliza o alvo + ativa Herói Invernal (+40% Taxa Crít.) e Ressonância Cryo (+15% Taxa Crít.)',
-    canCrit: 'Utilitária (Ataque Pesado/Geo causa Estilhaçar)',
-    effect: 'Paralisa inimigos comuns e de elite. Contra chefes imunes à imobilização, tome cuidado: a reação ainda consome as auras se o chefe não puder ser congelado.',
+    formula: 'Imobiliza alvos congeláveis + ativa Fendas do Vazio de Skirk e os -55% RES de Escoffier (em time Hydro+Cryo)',
+    canCrit: 'Utilitária (habilita Ressonância Cryo +15% Taxa Crít.)',
+    effect: 'Com Escoffier + Furina + Skirk, mesmo chefes imunes à imobilização sofrem -55% de corte de RES Hydro/Cryo e geram Fendas do Vazio para alimentar Skirk sem depender de congelar fisicamente o chefe!',
   },
   {
     id: 'cristalizacao',
     name: 'Cristalização (Crystallize)',
     category: 'Utilitária',
     elements: ['Geo', 'Pyro'],
-    formula: 'Gera fragmento de escudo elemental + munição de Metralha Cristalina para Navia',
-    canCrit: 'Utilitária',
-    effect: 'Geo sobre Pyro/Hydro/Electro/Cryo derruba um cristal elemental. Além do escudo, cada cristal coletado alimenta até 6 cargas do disparo de Navia (+105% de dano) e ativa os +40% de Dano Elemental do Pergaminho do Herói da Cidade de Cinzas em Xilonen.',
+    formula: 'Gera fragmento de escudo elemental + munição de Metralha Cristalina para Navia (ou Cristalização Lunar com Columbina)',
+    canCrit: 'Utilitária (Cristalização Lunar pode critar!)',
+    effect: 'Geo sobre Pyro/Hydro/Electro/Cryo derruba um cristal elemental. Além do escudo, cada cristal coletado alimenta até 6 cargas do disparo de Navia (+105% de dano) e ativa os +40% de Dano Elemental do Pergaminho do Herói em Xilonen.',
   },
 ]
 
 export const SOURCE = {
-  name: 'KQM (KeqingMains) & Enka.Network',
+  name: 'KQM (KeqingMains), Project Amber & Enka.Network',
   url: 'https://keqingmains.com',
-  checked: '21/11/2026',
+  checked: '24/11/2026',
 }
