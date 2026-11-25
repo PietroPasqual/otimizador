@@ -11,8 +11,8 @@ import { analyzeStarRailTeam, calcSpeedMetrics, simulateCycle0Timeline } from '.
 const PUBLIC = resolve(__dirname, '../../../public')
 
 describe('dados de Honkai: Star Rail', () => {
-  it('tem 26 personagens, 9 Caminhos e 7 guias com slugs únicos', () => {
-    expect(CHARACTERS).toHaveLength(26)
+  it('tem 93 personagens, 9 Caminhos e 7 guias com slugs únicos', () => {
+    expect(CHARACTERS).toHaveLength(93)
     expect(new Set(CHARACTERS.map((c) => c.slug)).size).toBe(CHARACTERS.length)
     expect(Object.keys(PATHS)).toHaveLength(9)
     expect(GUIDES).toHaveLength(7)

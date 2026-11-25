@@ -11,8 +11,8 @@ import { analyzeGenshinTeam } from './teamAnalyzer'
 const PUBLIC = resolve(__dirname, '../../../public')
 
 describe('dados de Genshin Impact', () => {
-  it('tem 26 personagens e 7 guias com slugs únicos', () => {
-    expect(CHARACTERS).toHaveLength(26)
+  it('tem 122 personagens e 7 guias com slugs únicos', () => {
+    expect(CHARACTERS).toHaveLength(122)
     expect(new Set(CHARACTERS.map((c) => c.slug)).size).toBe(CHARACTERS.length)
     expect(GUIDES).toHaveLength(7)
     expect(new Set(GUIDES.map((g) => g.slug)).size).toBe(GUIDES.length)

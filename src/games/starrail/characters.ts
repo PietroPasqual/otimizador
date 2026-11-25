@@ -1,5 +1,6 @@
 import type { HsrLightConeName, HsrRelicName } from './equipment'
 import type { HsrArchetype, HsrElement, HsrPath, HsrSkillKind, HsrSpRole } from './meta'
+import { EXTRA_CHARACTERS } from './characters.extra'
 
 /**
  * Fichas completas dos 18 personagens centrais do meta de Honkai: Star Rail, em português.
@@ -1975,6 +1976,7 @@ export const CHARACTERS: HsrCharacter[] = [
       { slug: 'aventurine', why: 'Sustentação SP-Positiva cujos contra-ataques frequentes disparam os tiros adicionais da Zona de Yao Guang.' },
     ],
   },
+  ...EXTRA_CHARACTERS,
 ]
 
 export const CHARACTER_BY_SLUG: Record<string, HsrCharacter> = Object.fromEntries(CHARACTERS.map((c) => [c.slug, c]))

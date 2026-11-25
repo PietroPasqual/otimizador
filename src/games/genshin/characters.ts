@@ -1,5 +1,6 @@
 import type { GiArtifactName, GiWeaponName } from './equipment'
 import type { GiElement, GiRegion, GiRole, GiSkillKind, GiWeaponType } from './meta'
+import { EXTRA_CHARACTERS } from './characters.extra'
 
 /**
  * Fichas completas dos 18 personagens centrais do meta de Genshin Impact, em português.
@@ -2806,6 +2807,7 @@ export const CHARACTERS: GiCharacter[] = [
       { slug: 'clorinde', why: 'As estocadas constantes de Empalar a Noite sustentam a energia cinética durante toda a janela de 7,5 s.' },
     ],
   },
+  ...EXTRA_CHARACTERS,
 ]
 
 export const CHARACTER_BY_SLUG: Record<string, GiCharacter> = Object.fromEntries(CHARACTERS.map((c) => [c.slug, c]))
