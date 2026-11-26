@@ -3,6 +3,16 @@ import { GameSwitcher } from '../../../hub/GameSwitcher'
 import { openGlobalSearch } from '../../../hub/GlobalSearch'
 import { useBoot, usePointerTilt, useReveal, useTuckHeader } from '../../../hub/motion'
 import { href } from '../../../hub/route'
+import {
+  BackToTop,
+  jumpToSection,
+  useActiveStrip,
+  useArrowNav,
+  useHeadOffset,
+  useResultsReturn,
+  useScrollSpy,
+  useSlashFocus,
+} from '../../../hub/usability'
 import { focusMainContent, normSearch, parseRichTokens, scrollToTop, takePrefillSearch } from '../../../hub/text'
 import { CHARACTER_BY_SLUG, CHARACTERS, type HsrCharacter, type HsrGearPick } from '../characters'
 import { type HsrLightConeInfo, type HsrRelicInfo, LIGHT_CONES, RELICS } from '../equipment'
@@ -23,6 +33,7 @@ import '../../../hub/motion.css'
 import './starrail.css'
 import './starrail-motion.css'
 import './starrail-skin.css'
+import './starrail-ux.css'
 
 /*
  * Honkai: Star Rail — "Expresso Astral · Terminal de Embarque".
@@ -178,14 +189,16 @@ export default function StarRailSection({ path }: { path: string[] }) {
     document.querySelector('.hsr-mnav a[aria-current="page"]')?.scrollIntoView({ inline: 'center', block: 'nearest' })
   }, [pathKey])
 
+  const rootRef = useRef<HTMLDivElement>(null)
   const mainRef = useRef<HTMLElement>(null)
   const topRef = useRef<HTMLElement>(null)
   useReveal(mainRef, pathKey, { skip: '.hsr-stage, .hsr-stage *, .hsr-pagehead, .hsr-pagehead *, .hsr-terminal, .hsr-terminal *' })
   useTuckHeader(topRef, '.hsr-mnav')
+  useHeadOffset(rootRef, topRef)
   const [boot, skipBoot] = useBoot('hsr:boot', 2250)
 
   return (
-    <div className="hsr" data-view={tab}>
+    <div className="hsr" data-view={tab} ref={rootRef}>
       {boot && <WarpBoot onSkip={skipBoot} />}
       <span className="hub-progress" aria-hidden />
       <span key={pathKey} className="hub-wipe" aria-hidden />
@@ -247,6 +260,8 @@ export default function StarRailSection({ path }: { path: string[] }) {
           {page}
         </div>
       </main>
+
+      <BackToTop className="hsr-totop" />
 
       <footer className="hsr-foot">
         <div className="hsr-foot-in">
@@ -810,6 +825,13 @@ function CharacterList() {
   }, [f])
 
   const hasFilter = Boolean(f.el || f.path || f.archetype || f.rarity || f.q.trim())
+  const activeCount = [f.el, f.path, f.archetype, f.rarity].filter((v) => v !== null).length
+  const [drawer, setDrawer] = useState(false)
+  const searchRef = useRef<HTMLInputElement>(null)
+  const barRef = useRef<HTMLDivElement>(null)
+  const gridRef = useRef<HTMLParagraphElement>(null)
+  useSlashFocus(searchRef)
+  useResultsReturn(gridRef, barRef, JSON.stringify(f))
 
   return (
     <>
@@ -824,18 +846,44 @@ function CharacterList() {
         </p>
       </header>
 
-      <div className="hsr-filters" role="group" aria-label="Filtrar personagens">
-        <div className="hsr-filter-row">
+      <div className="hsr-filters" role="group" aria-label="Filtrar personagens" ref={barRef} data-open={drawer ? 'on' : 'off'}>
+        <div className="hsr-filter-row hsr-filters-head">
           <span className="hsr-filter-label">Busca</span>
-          <input
-            className="hsr-input"
-            type="search"
-            placeholder="Nome, caminho, tipo, arquétipo ou facção…"
-            value={f.q}
-            onChange={(e) => setF({ ...f, q: e.target.value })}
-            aria-label="Buscar personagem de Honkai: Star Rail"
-          />
+          <div className="hsr-search-wrap">
+            <input
+              ref={searchRef}
+              className="hsr-input"
+              type="search"
+              placeholder="Nome, caminho, tipo, arquétipo ou facção…"
+              value={f.q}
+              onChange={(e) => setF({ ...f, q: e.target.value })}
+              onKeyDown={(e) => {
+                if (e.key === 'Escape' && f.q) setF({ ...f, q: '' })
+              }}
+              aria-label="Buscar personagem de Honkai: Star Rail"
+              enterKeyHint="search"
+            />
+            <kbd className="hsr-kbd" aria-hidden>
+              /
+            </kbd>
+          </div>
+          <button
+            type="button"
+            className="hsr-filters-toggle"
+            aria-expanded={drawer}
+            aria-controls="hsr-filters-body"
+            onClick={() => setDrawer((v) => !v)}
+          >
+            <svg viewBox="0 0 20 20" width="16" height="16" aria-hidden>
+              <path d="M3 5h14M6 10h8M8.5 15h3" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" />
+            </svg>
+            Filtros
+            {activeCount > 0 && <b className="hsr-filters-badge">{activeCount}</b>}
+          </button>
         </div>
+
+        <div className="hsr-filters-body" id="hsr-filters-body">
+          <div className="hsr-filters-inner">
 
         <div className="hsr-filter-row" role="group" aria-label="Tipo de Combate">
           <span className="hsr-filter-label">Tipo</span>
@@ -888,9 +936,14 @@ function CharacterList() {
           ]}
           onChange={(rarity) => setF({ ...f, rarity })}
         />
+            <button type="button" className="hsr-filters-done" onClick={() => setDrawer(false)}>
+              Ver {list.length} {list.length === 1 ? 'personagem' : 'personagens'}
+            </button>
+          </div>
+        </div>
       </div>
 
-      <p className="hsr-count" aria-live="polite">
+      <p className="hsr-count" aria-live="polite" ref={gridRef}>
         {list.length} {list.length === 1 ? 'personagem' : 'personagens'}
         {hasFilter && (
           <button type="button" className="hsr-clear" onClick={() => setF(EMPTY_FILTER)}>
@@ -968,12 +1021,27 @@ function FilterPills<T extends string | number>({
 
 /* ------------------------------------------------------------------ ficha do personagem: Dossiê do Expresso */
 
+const PROFILE_TABS = [
+  ['hsr-sec-stats', 'I', 'Atributos & VEL'],
+  ['hsr-sec-play', 'II', 'Rotação'],
+  ['hsr-sec-skills', 'III', 'Habilidades'],
+  ['hsr-sec-build', 'IV', 'Relíquias & Cones'],
+  ['hsr-sec-team', 'V', 'Equipe'],
+  ['hsr-sec-eidolons', 'VI', 'Eidolons'],
+  ['hsr-sec-about', 'VII', 'Registro'],
+] as const
+const PROFILE_SECTION_IDS = PROFILE_TABS.map(([id]) => id)
+
 function CharacterPage({ c }: { c: HsrCharacter }) {
   const idx = ORDERED_CHARACTERS.indexOf(c)
   const prev = ORDERED_CHARACTERS[(idx - 1 + ORDERED_CHARACTERS.length) % ORDERED_CHARACTERS.length]
   const next = ORDERED_CHARACTERS[(idx + 1) % ORDERED_CHARACTERS.length]
   const termRef = useRef<HTMLElement>(null)
   usePointerTilt(termRef)
+  const marksRef = useRef<HTMLElement>(null)
+  const activeSec = useScrollSpy(PROFILE_SECTION_IDS, marksRef)
+  useActiveStrip(marksRef, activeSec)
+  useArrowNav(href(GAME, 'personagens', prev.slug), href(GAME, 'personagens', next.slug))
   const baseAv = calcSpeedMetrics(c.stats.spd)
   const sigConePick = c.conePicks.find((p) => p.best) ?? c.conePicks[0]
   const sigConeInfo = sigConePick ? (LIGHT_CONES[sigConePick.name as keyof typeof LIGHT_CONES] as HsrLightConeInfo | undefined) : undefined
@@ -1039,17 +1107,16 @@ function CharacterPage({ c }: { c: HsrCharacter }) {
         </div>
       </header>
 
-      <nav className="hsr-bookmarks" aria-label="Navegação rápida da ficha">
-        {[
-          ['hsr-sec-stats', 'I', 'Atributos & VEL'],
-          ['hsr-sec-play', 'II', 'Rotação'],
-          ['hsr-sec-skills', 'III', 'Habilidades'],
-          ['hsr-sec-build', 'IV', 'Relíquias & Cones'],
-          ['hsr-sec-team', 'V', 'Equipe'],
-          ['hsr-sec-eidolons', 'VI', 'Eidolons'],
-          ['hsr-sec-about', 'VII', 'Registro'],
-        ].map(([id, code, label]) => (
-          <a key={id} href={`#/star-rail/personagens/${c.slug}`} onClick={(e) => jumpToHsr(e, id)}>
+      <nav className="hsr-bookmarks" aria-label="Navegação rápida da ficha" ref={marksRef}>
+        <span className="hsr-bookmarks-ind" aria-hidden />
+        {PROFILE_TABS.map(([id, code, label]) => (
+          <a
+            key={id}
+            href={href(GAME, 'personagens', c.slug)}
+            data-target={id}
+            aria-current={activeSec === id ? 'location' : undefined}
+            onClick={(e) => jumpToSection(e, id, marksRef.current)}
+          >
             <i>{code}</i>
             <span>{label}</span>
           </a>
@@ -1304,13 +1371,17 @@ function CharacterPage({ c }: { c: HsrCharacter }) {
         <a href={href(GAME, 'personagens', prev.slug)}>
           <Avatar c={prev} size={44} />
           <span>
-            <small>Anterior</small>
+            <small>
+              Anterior <kbd className="hsr-kbd" aria-hidden>←</kbd>
+            </small>
             <b>{prev.name}</b>
           </span>
         </a>
         <a href={href(GAME, 'personagens', next.slug)}>
           <span>
-            <small>Próximo</small>
+            <small>
+              Próximo <kbd className="hsr-kbd" aria-hidden>→</kbd>
+            </small>
             <b>{next.name}</b>
           </span>
           <Avatar c={next} size={44} />
@@ -1993,11 +2064,22 @@ function TeamPlanner() {
       <div className="hsr-presets" role="group" aria-label="Equipes de referência">
         <span className="hsr-presets-label">Arquétipos prontos:</span>
         {HSR_PRESETS.map((p) => (
-          <button key={p.label} type="button" className="hsr-preset-btn" onClick={() => setSlots([...p.slots])}>
+          <button
+            key={p.label}
+            type="button"
+            className="hsr-preset-btn"
+            aria-pressed={p.slots.every((slug, i) => slug === slots[i])}
+            onClick={() => setSlots([...p.slots])}
+          >
             {p.label}
           </button>
         ))}
-        <button type="button" className="hsr-clear" onClick={() => setSlots([null, null, null, null])}>
+        <button
+          type="button"
+          className="hsr-clear"
+          disabled={slots.every((slug) => !slug)}
+          onClick={() => setSlots([null, null, null, null])}
+        >
           Limpar
         </button>
       </div>

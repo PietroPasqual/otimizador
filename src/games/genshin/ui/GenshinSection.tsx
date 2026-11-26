@@ -3,6 +3,16 @@ import { GameSwitcher } from '../../../hub/GameSwitcher'
 import { openGlobalSearch } from '../../../hub/GlobalSearch'
 import { useBoot, usePointerTilt, useReveal, useTuckHeader } from '../../../hub/motion'
 import { href } from '../../../hub/route'
+import {
+  BackToTop,
+  jumpToSection,
+  useActiveStrip,
+  useArrowNav,
+  useHeadOffset,
+  useResultsReturn,
+  useScrollSpy,
+  useSlashFocus,
+} from '../../../hub/usability'
 import { focusMainContent, normSearch, parseRichTokens, scrollToTop, takePrefillSearch } from '../../../hub/text'
 import { CHARACTER_BY_SLUG, CHARACTERS, type GiCharacter, type GiGearPick } from '../characters'
 import { CUTOUT_SLUGS } from '../cutouts'
@@ -26,6 +36,7 @@ import '../../../hub/motion.css'
 import './genshin.css'
 import './genshin-motion.css'
 import './genshin-skin.css'
+import './genshin-ux.css'
 
 /*
  * Genshin Impact — "Crônicas de Teyvat".
@@ -194,14 +205,16 @@ export default function GenshinSection({ path }: { path: string[] }) {
     document.querySelector('.gi-mnav a[aria-current="page"]')?.scrollIntoView({ inline: 'center', block: 'nearest' })
   }, [pathKey])
 
+  const rootRef = useRef<HTMLDivElement>(null)
   const mainRef = useRef<HTMLElement>(null)
   const topRef = useRef<HTMLElement>(null)
   useReveal(mainRef, pathKey, { skip: '.gi-stage, .gi-stage *, .gi-pagehead, .gi-pagehead *, .gi-profile, .gi-profile *' })
   useTuckHeader(topRef, '.gi-mnav')
+  useHeadOffset(rootRef, topRef)
   const [boot, skipBoot] = useBoot('gi:boot', 2250)
 
   return (
-    <div className="gi" data-view={tab}>
+    <div className="gi" data-view={tab} ref={rootRef}>
       {boot && <GenshinBoot onSkip={skipBoot} />}
       <span className="hub-progress" aria-hidden />
       <span key={pathKey} className="hub-wipe" aria-hidden />
@@ -262,6 +275,8 @@ export default function GenshinSection({ path }: { path: string[] }) {
           {page}
         </div>
       </main>
+
+      <BackToTop className="gi-totop" />
 
       <footer className="gi-foot">
         <div className="gi-foot-in">
@@ -900,6 +915,13 @@ function CharacterList() {
   }, [f])
 
   const hasFilter = Boolean(f.el || f.weapon || f.role || f.region || f.rarity || f.q.trim())
+  const activeCount = [f.el, f.weapon, f.role, f.region, f.rarity].filter((v) => v !== null).length
+  const [drawer, setDrawer] = useState(false)
+  const searchRef = useRef<HTMLInputElement>(null)
+  const barRef = useRef<HTMLDivElement>(null)
+  const gridRef = useRef<HTMLParagraphElement>(null)
+  useSlashFocus(searchRef)
+  useResultsReturn(gridRef, barRef, JSON.stringify(f))
 
   return (
     <>
@@ -909,18 +931,44 @@ function CharacterList() {
         lead={`Todos os ${CHARACTERS.length} personagens de Teyvat, de Mondstadt a Natlan e Snezhnaya — abra qualquer carta para consultar atributos de nível 90, metas de Recarga de Energia, artefatos, armas, rotação passo a passo e o mapa de constelações.`}
       />
 
-      <div className="gi-filters" role="group" aria-label="Filtrar personagens">
-        <label className="gi-search-field">
-          <span aria-hidden>⌕</span>
-          <input
-            className="gi-input"
-            type="search"
-            placeholder="Nome, elemento, região, arma ou papel…"
-            value={f.q}
-            onChange={(e) => setF({ ...f, q: e.target.value })}
-            aria-label="Buscar personagem de Genshin Impact"
-          />
-        </label>
+      <div className="gi-filters" role="group" aria-label="Filtrar personagens" ref={barRef} data-open={drawer ? 'on' : 'off'}>
+        <div className="gi-filters-head">
+          <label className="gi-search-field">
+            <span aria-hidden>⌕</span>
+            <input
+              ref={searchRef}
+              className="gi-input"
+              type="search"
+              placeholder="Nome, elemento, região, arma ou papel…"
+              value={f.q}
+              onChange={(e) => setF({ ...f, q: e.target.value })}
+              onKeyDown={(e) => {
+                if (e.key === 'Escape' && f.q) setF({ ...f, q: '' })
+              }}
+              aria-label="Buscar personagem de Genshin Impact"
+              enterKeyHint="search"
+            />
+            <kbd className="gi-kbd" aria-hidden>
+              /
+            </kbd>
+          </label>
+          <button
+            type="button"
+            className="gi-filters-toggle"
+            aria-expanded={drawer}
+            aria-controls="gi-filters-body"
+            onClick={() => setDrawer((v) => !v)}
+          >
+            <svg viewBox="0 0 20 20" width="16" height="16" aria-hidden>
+              <path d="M3 5h14M6 10h8M8.5 15h3" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" />
+            </svg>
+            Filtros
+            {activeCount > 0 && <b className="gi-filters-badge">{activeCount}</b>}
+          </button>
+        </div>
+
+        <div className="gi-filters-body" id="gi-filters-body">
+          <div className="gi-filters-inner">
 
         <div className="gi-vision-filter" role="group" aria-label="Elemento">
           <button type="button" className="gi-vf-all" aria-pressed={f.el === null} onClick={() => setF({ ...f, el: null })}>
@@ -972,9 +1020,14 @@ function CharacterList() {
           ]}
           onChange={(rarity) => setF({ ...f, rarity })}
         />
+            <button type="button" className="gi-filters-done" onClick={() => setDrawer(false)}>
+              Ver {list.length} {list.length === 1 ? 'personagem' : 'personagens'}
+            </button>
+          </div>
+        </div>
       </div>
 
-      <p className="gi-count" aria-live="polite">
+      <p className="gi-count" aria-live="polite" ref={gridRef}>
         {list.length} {list.length === 1 ? 'personagem' : 'personagens'}
         {hasFilter && (
           <button type="button" className="gi-clear" onClick={() => setF(EMPTY_FILTER)}>
@@ -1086,6 +1139,7 @@ const PROFILE_TABS = [
   { id: 'gi-sec-const', label: 'Constelação' },
   { id: 'gi-sec-about', label: 'Perfil' },
 ] as const
+const PROFILE_SECTION_IDS = PROFILE_TABS.map((t) => t.id)
 
 /** Posições (em uma tela 600×260) das seis estrelas do mapa de Constelação. */
 const CONST_POINTS = [
@@ -1104,6 +1158,10 @@ function CharacterPage({ c }: { c: GiCharacter }) {
   const profileRef = useRef<HTMLElement>(null)
   usePointerTilt(profileRef)
   const nation = NATIONS.find((n) => n.id === c.region)
+  const marksRef = useRef<HTMLElement>(null)
+  const activeSec = useScrollSpy(PROFILE_SECTION_IDS, marksRef)
+  useActiveStrip(marksRef, activeSec)
+  useArrowNav(href(GAME, 'personagens', prev.slug), href(GAME, 'personagens', next.slug))
 
   return (
     <article className="gi-char" style={elStyle(c.element)}>
@@ -1168,9 +1226,16 @@ function CharacterPage({ c }: { c: GiCharacter }) {
         </div>
       </header>
 
-      <nav className="gi-bookmarks" aria-label="Seções da ficha">
+      <nav className="gi-bookmarks" aria-label="Seções da ficha" ref={marksRef}>
+        <span className="gi-bookmarks-ind" aria-hidden />
         {PROFILE_TABS.map((t) => (
-          <a key={t.id} href={`#${t.id}`} onClick={(e) => jumpToGi(e, t.id)}>
+          <a
+            key={t.id}
+            href={href(GAME, 'personagens', c.slug)}
+            data-target={t.id}
+            aria-current={activeSec === t.id ? 'location' : undefined}
+            onClick={(e) => jumpToSection(e, t.id, marksRef.current)}
+          >
             <i aria-hidden>✦</i>
             {t.label}
           </a>
@@ -1354,13 +1419,17 @@ function CharacterPage({ c }: { c: GiCharacter }) {
         <a href={href(GAME, 'personagens', prev.slug)}>
           <Avatar c={prev} size={44} />
           <span>
-            <small>Anterior</small>
+            <small>
+              Anterior <kbd className="gi-kbd" aria-hidden>←</kbd>
+            </small>
             <b>{prev.name}</b>
           </span>
         </a>
         <a href={href(GAME, 'personagens', next.slug)}>
           <span>
-            <small>Próximo</small>
+            <small>
+              Próximo <kbd className="gi-kbd" aria-hidden>→</kbd>
+            </small>
             <b>{next.name}</b>
           </span>
           <Avatar c={next} size={44} />
@@ -1904,11 +1973,22 @@ function TeamPlanner() {
       <div className="gi-presets" role="group" aria-label="Equipes prontas">
         <span className="gi-presets-label">Equipes de referência:</span>
         {GI_PRESETS.map((p) => (
-          <button key={p.label} type="button" className="gi-preset-btn" onClick={() => setSlots([...p.slots])}>
+          <button
+            key={p.label}
+            type="button"
+            className="gi-preset-btn"
+            aria-pressed={p.slots.every((slug, i) => slug === slots[i])}
+            onClick={() => setSlots([...p.slots])}
+          >
             {p.label}
           </button>
         ))}
-        <button type="button" className="gi-clear" onClick={() => setSlots([null, null, null, null])}>
+        <button
+          type="button"
+          className="gi-clear"
+          disabled={slots.every((slug) => !slug)}
+          onClick={() => setSlots([null, null, null, null])}
+        >
           Limpar
         </button>
       </div>

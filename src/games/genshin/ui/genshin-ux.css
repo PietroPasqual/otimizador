@@ -1,0 +1,520 @@
+/* ==========================================================================
+   Usabilidade de Genshin Impact (src/hub/usability.tsx): marcadores da ficha presos abaixo do cabeçalho com a seção
+   atual marcada, filtros da lista que recolhem no celular, botão de voltar ao topo, atalhos de teclado e as
+   microinterações dos botões. Carregado depois da pele (genshin-skin.css), por isso ganha dela onde se sobrepõe.
+   ========================================================================== */
+
+.gi {
+  --gi-ux-ease: cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+/* ---------- tecla de atalho (/, ←, →) */
+.gi .gi-kbd {
+  display: inline-grid;
+  place-items: center;
+  min-width: 20px;
+  height: 20px;
+  padding: 0 5px;
+  border: 1px solid currentColor;
+  border-radius: 3px;
+  font: 600 11px/1 var(--gi-ui);
+  opacity: 0.55;
+}
+
+@media (hover: none) {
+  .gi .gi-kbd {
+    display: none;
+  }
+}
+
+/* ---------- marcadores da ficha: faixa presa abaixo do cabeçalho, com bloco azul-noite que desliza até a seção atual */
+.gi .gi-char > .gi-bookmarks {
+  position: sticky;
+  top: var(--head-vis, 66px);
+  z-index: 30;
+  max-width: none;
+  flex-wrap: nowrap;
+  justify-content: flex-start;
+  gap: 4px;
+  margin: 0 0 6px;
+  padding: 10px max(16px, calc((100% - var(--gi-w)) / 2 + 20px));
+  overflow-x: auto;
+  overscroll-behavior-x: contain;
+  scrollbar-width: none;
+  background: rgb(245 245 245 / 0.86);
+  backdrop-filter: blur(16px) saturate(1.3);
+  -webkit-backdrop-filter: blur(16px) saturate(1.3);
+  border-bottom: 1px solid rgb(0 0 0 / 0.08);
+  box-shadow: 0 10px 24px -20px rgb(20 26 44 / 0.55);
+}
+
+.gi .gi-bookmarks::-webkit-scrollbar {
+  display: none;
+}
+
+/* centraliza quando cabe, rola quando não cabe (as margens automáticas somem sozinhas no estouro) */
+.gi .gi-bookmarks a:first-of-type {
+  margin-left: auto;
+}
+
+.gi .gi-bookmarks a:last-of-type {
+  margin-right: auto;
+}
+
+.gi .gi-bookmarks a {
+  position: relative;
+  z-index: 1;
+  flex: none;
+  padding: 8px 14px;
+  background: transparent;
+  color: #3a3a3a;
+  white-space: nowrap;
+  transition:
+    color 0.3s var(--gi-ux-ease),
+    background-color 0.3s var(--gi-ux-ease),
+    transform 0.2s var(--gi-ux-ease);
+}
+
+.gi .gi-bookmarks a:hover {
+  background: rgb(22 29 49 / 0.08);
+  color: var(--gi-navy);
+  transform: none;
+}
+
+.gi .gi-bookmarks a[aria-current='location'] {
+  color: var(--gi-tab-on);
+  background: transparent;
+}
+
+.gi .gi-bookmarks a[aria-current='location'] i {
+  color: var(--gi-gold-bright);
+}
+
+.gi .gi-bookmarks a:active {
+  transform: scale(0.96);
+}
+
+.gi-bookmarks-ind {
+  position: absolute;
+  z-index: 0;
+  top: 10px;
+  bottom: 10px;
+  left: 0;
+  width: var(--ind-w, 0);
+  border-radius: 2px;
+  background: var(--gi-navy);
+  box-shadow:
+    inset 0 -2px 0 var(--gi-gold),
+    0 6px 14px -8px rgb(22 29 49 / 0.7);
+  transform: translateX(var(--ind-x, 0));
+  transition:
+    transform 0.5s var(--gi-ux-ease),
+    width 0.5s var(--gi-ux-ease),
+    opacity 0.3s ease;
+  pointer-events: none;
+}
+
+.gi-bookmarks[data-ind='off'] .gi-bookmarks-ind,
+.gi-bookmarks:not([data-ind]) .gi-bookmarks-ind {
+  opacity: 0;
+}
+
+/* realce curto da seção escolhida num marcador */
+.gi .gi-psec.is-jumped > .gi-h2 {
+  animation: gi-ux-jumped 1.1s var(--gi-ux-ease);
+}
+
+@keyframes gi-ux-jumped {
+  0% {
+    background-color: rgb(235 208 141 / 0);
+  }
+  25% {
+    background-color: rgb(235 208 141 / 0.38);
+  }
+  100% {
+    background-color: rgb(235 208 141 / 0);
+  }
+}
+
+/* ---------- filtros da lista: busca e botão "Filtros" em cima, o resto numa gaveta que recolhe no celular */
+.gi-filters-head {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.gi-filters-head .gi-search-field {
+  flex: 1;
+  min-width: 0;
+}
+
+.gi .gi-search-field:focus-within {
+  border-color: var(--gi-gold);
+  box-shadow: 0 0 0 3px rgb(198 150 65 / 0.18);
+}
+
+.gi-filters-body {
+  display: grid;
+  grid-template-rows: 1fr;
+}
+
+.gi-filters-inner {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  min-height: 0;
+}
+
+.gi .gi-filters {
+  gap: 12px;
+}
+
+.gi-filters-toggle,
+.gi-filters-done {
+  display: none;
+}
+
+.gi-filters-toggle {
+  flex: none;
+  align-items: center;
+  gap: 7px;
+  height: 40px;
+  padding: 0 14px;
+  border: 0;
+  border-radius: 2px;
+  background: #cecfd0;
+  color: #333;
+  font: 600 13px/1 var(--gi-ui);
+  cursor: pointer;
+  transition:
+    background-color 0.25s var(--gi-ux-ease),
+    color 0.25s var(--gi-ux-ease),
+    transform 0.15s var(--gi-ux-ease);
+}
+
+.gi-filters-toggle[aria-expanded='true'] {
+  background: var(--gi-navy);
+  color: var(--gi-tab-on);
+}
+
+.gi-filters-toggle svg {
+  transition: transform 0.35s var(--gi-ux-ease);
+}
+
+.gi-filters-toggle[aria-expanded='true'] svg {
+  transform: rotate(180deg);
+}
+
+.gi-filters-toggle:active {
+  transform: scale(0.96);
+}
+
+.gi-filters-badge {
+  display: inline-grid;
+  place-items: center;
+  min-width: 18px;
+  height: 18px;
+  padding: 0 5px;
+  border-radius: 999px;
+  background: var(--gi-gold);
+  color: #fff;
+  font-size: 11px;
+  animation: gi-ux-pop 0.4s var(--gi-ux-ease);
+}
+
+@keyframes gi-ux-pop {
+  0% {
+    transform: scale(0.4);
+  }
+  60% {
+    transform: scale(1.18);
+  }
+}
+
+.gi-filters-done {
+  width: 100%;
+  min-height: 44px;
+  border: 0;
+  border-radius: 2px;
+  background: var(--gi-navy);
+  color: var(--gi-tab-on);
+  font: 600 14px/1 var(--gi-ui);
+  cursor: pointer;
+}
+
+/* botões de filtro: resposta ao toque e transição do estado ligado */
+.gi .gi-pills button,
+.gi .gi-weapon-filter button,
+.gi .gi-vf-all,
+.gi .gi-vf-el {
+  transition:
+    background-color 0.25s var(--gi-ux-ease),
+    color 0.25s var(--gi-ux-ease),
+    box-shadow 0.25s var(--gi-ux-ease),
+    transform 0.15s var(--gi-ux-ease);
+}
+
+.gi .gi-pills button:active,
+.gi .gi-weapon-filter button:active,
+.gi .gi-vf-all:active,
+.gi .gi-vf-el:active,
+.gi .gi-clear:active {
+  transform: scale(0.95);
+}
+
+.gi .gi-vf-el[aria-pressed='true'] {
+  animation: gi-ux-pop 0.4s var(--gi-ux-ease);
+}
+
+.gi .gi-count {
+  scroll-margin-top: calc(var(--head-vis, 66px) + 16px);
+}
+
+@media (max-width: 720px) {
+  .gi .gi-filters {
+    position: sticky;
+    top: var(--head-vis, 96px);
+    z-index: 25;
+    gap: 0;
+    padding: 10px 12px;
+    transition:
+      box-shadow 0.3s var(--gi-ux-ease),
+      top 0.2s linear;
+  }
+
+  .gi .gi-filters[data-open='on'] {
+    box-shadow:
+      inset 0 0 0 3px #fdfaf3,
+      inset 0 0 0 4px rgb(214 194 151 / 0.5),
+      0 22px 40px -18px rgb(42 32 14 / 0.45);
+  }
+
+  .gi-filters-toggle {
+    display: inline-flex;
+  }
+
+  .gi-filters-done {
+    display: block;
+  }
+
+  .gi .gi-filters-head .gi-search-field .gi-input {
+    padding-block: 10px;
+  }
+
+  .gi-filters-body {
+    transition:
+      grid-template-rows 0.42s var(--gi-ux-ease),
+      visibility 0s linear 0s;
+  }
+
+  .gi-filters[data-open='off'] .gi-filters-body {
+    grid-template-rows: 0fr;
+    visibility: hidden;
+    transition:
+      grid-template-rows 0.36s var(--gi-ux-ease),
+      visibility 0s linear 0.36s;
+  }
+
+  .gi-filters-inner {
+    padding-top: 12px;
+    overflow: hidden;
+  }
+
+  .gi-filters[data-open='on'] .gi-filters-inner {
+    max-height: min(64vh, 560px);
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    animation: gi-ux-drawer 0.42s var(--gi-ux-ease);
+  }
+
+  @keyframes gi-ux-drawer {
+    from {
+      opacity: 0;
+      translate: 0 -8px;
+    }
+  }
+
+  /* com a gaveta fechada no celular, o nome dos personagens já aparece logo abaixo da busca */
+  .gi .gi-count {
+    margin-top: 14px;
+  }
+
+  .gi .gi-char > .gi-bookmarks {
+    padding: 8px 12px;
+  }
+
+  .gi .gi-bookmarks a {
+    padding: 7px 11px;
+    font-size: 12.5px;
+  }
+
+  .gi-bookmarks-ind {
+    top: 8px;
+    bottom: 8px;
+  }
+
+  /* bordas esmaecidas: deixa claro que a faixa rola para os lados */
+  .gi .gi-char > .gi-bookmarks {
+    -webkit-mask-image: linear-gradient(90deg, transparent 0, #000 18px, #000 calc(100% - 28px), transparent 100%);
+    mask-image: linear-gradient(90deg, transparent 0, #000 18px, #000 calc(100% - 28px), transparent 100%);
+  }
+
+  .gi .gi-kbd {
+    display: none;
+  }
+}
+
+/* ---------- simulador de times: equipe pronta em uso marcada; no celular as equipes rolam numa fileira só */
+.gi .gi-preset-btn {
+  transition:
+    background-color 0.25s var(--gi-ux-ease),
+    color 0.25s var(--gi-ux-ease),
+    transform 0.15s var(--gi-ux-ease);
+}
+
+.gi .gi-preset-btn[aria-pressed='true'] {
+  background: var(--gi-navy);
+  color: var(--gi-tab-on);
+  box-shadow: inset 0 -2px 0 var(--gi-gold);
+}
+
+.gi .gi-preset-btn:active {
+  transform: scale(0.96);
+}
+
+.gi .gi-presets .gi-clear:disabled {
+  opacity: 0.45;
+  cursor: default;
+}
+
+@media (max-width: 720px) {
+  .gi .gi-presets {
+    flex-wrap: nowrap;
+    margin-inline: -14px;
+    padding: 2px 14px 8px;
+    overflow-x: auto;
+    scroll-snap-type: x proximity;
+    scroll-padding-inline: 14px;
+    scrollbar-width: none;
+    -webkit-mask-image: linear-gradient(90deg, #000 0, #000 calc(100% - 32px), transparent 100%);
+    mask-image: linear-gradient(90deg, #000 0, #000 calc(100% - 32px), transparent 100%);
+  }
+
+  .gi .gi-presets::-webkit-scrollbar {
+    display: none;
+  }
+
+  .gi .gi-presets > * {
+    flex: none;
+    scroll-snap-align: start;
+    white-space: nowrap;
+  }
+
+  .gi .gi-preset-btn {
+    padding: 9px 13px;
+  }
+}
+
+/* ---------- ficha: subtítulo e título legíveis mesmo quando a arte do personagem passa por trás (celular) */
+@media (max-width: 720px) {
+  .gi .gi-profile-kicker {
+    padding: 5px 9px;
+    border-radius: 2px;
+    background: rgb(12 16 28 / 0.62);
+    backdrop-filter: blur(6px);
+    -webkit-backdrop-filter: blur(6px);
+    color: var(--gi-tab-on);
+  }
+
+  .gi .gi-profile-ep {
+    text-shadow:
+      0 1px 2px rgb(10 14 26 / 0.85),
+      0 0 14px rgb(10 14 26 / 0.65);
+  }
+
+  .gi .gi-profile h1 {
+    text-shadow:
+      0 2px 4px rgb(10 14 26 / 0.55),
+      0 0 26px rgb(10 14 26 / 0.45);
+  }
+}
+
+/* ---------- paginação da ficha: dica das setas do teclado */
+.gi .gi-pager .gi-kbd {
+  margin-left: 4px;
+  height: 17px;
+  min-width: 17px;
+  font-size: 10px;
+  vertical-align: 1px;
+}
+
+/* ---------- voltar ao topo: losango azul-noite com filete dourado, como os botões do jogo */
+.gi-totop {
+  position: fixed;
+  z-index: 45;
+  right: max(18px, env(safe-area-inset-right));
+  bottom: max(18px, env(safe-area-inset-bottom));
+  display: grid;
+  place-items: center;
+  width: 46px;
+  height: 46px;
+  border: 1px solid rgb(235 208 141 / 0.7);
+  border-radius: 50%;
+  background: rgb(22 29 49 / 0.92);
+  color: var(--gi-gold-bright);
+  box-shadow:
+    inset 0 0 0 3px rgb(22 29 49 / 0.92),
+    inset 0 0 0 4px rgb(235 208 141 / 0.35),
+    0 12px 26px -10px rgb(10 14 26 / 0.7);
+  cursor: pointer;
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
+  transition:
+    opacity 0.35s var(--gi-ux-ease),
+    transform 0.45s var(--gi-ux-ease),
+    background-color 0.25s ease,
+    color 0.25s ease;
+}
+
+.gi-totop[data-show='off'] {
+  opacity: 0;
+  transform: translateY(14px) scale(0.85);
+  pointer-events: none;
+}
+
+.gi-totop:hover {
+  background: var(--gi-navy-2);
+  color: #fff;
+  transform: translateY(-2px);
+}
+
+.gi-totop:hover svg {
+  animation: gi-ux-nudge 0.7s var(--gi-ux-ease) infinite alternate;
+}
+
+.gi-totop:active {
+  transform: scale(0.92);
+}
+
+@keyframes gi-ux-nudge {
+  to {
+    translate: 0 -3px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .gi-bookmarks-ind,
+  .gi-filters-body,
+  .gi-totop,
+  .gi .gi-bookmarks a {
+    transition: none !important;
+  }
+
+  .gi-filters-badge,
+  .gi .gi-vf-el[aria-pressed='true'],
+  .gi .gi-psec.is-jumped > .gi-h2,
+  .gi-totop:hover svg,
+  .gi-filters[data-open='on'] .gi-filters-inner {
+    animation: none !important;
+  }
+}
