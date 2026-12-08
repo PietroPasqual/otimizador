@@ -1,9 +1,9 @@
 import type { InitialStats } from './calc'
-import { WENGINE_BY_KEY } from './data'
+import { AGENT_BY_KEY, WENGINE_BY_KEY } from './data'
 import { recommendedFor, secondarySets } from './kit'
 import raw from './data/prydwenBuilds.json'
 import { BENCH_USEFUL_ROLLS, BUILD_GRADES, type BuildScore, type Grade, gradeOf, setsOf } from './score'
-import type { Disc, DiscMainKey } from './types'
+import type { Disc, DiscMainKey, Specialty } from './types'
 
 /**
  * Nota composta da build. A HoYoverse não tem nota oficial; os sites usam Crit Value, contagem de rolls úteis e, só no
@@ -67,7 +67,13 @@ export interface TargetsReport {
   items: TargetItem[]
 }
 
-const itemWeight = (t: PrydwenTarget) => (t.optional ? 0.5 : t.stat === 'hp' || t.stat === 'def' ? 0.5 : 1)
+/** Armorer escala com DEF; Ruptura e suportes de HP (meta ≥ 18.000, como Robin/Zhao/Lucia) escalam com HP — esses stats recebem peso 1. */
+const itemWeight = (t: PrydwenTarget, specialty?: Specialty) => {
+  if (t.optional) return 0.5
+  if (t.stat === 'def') return specialty === 'armorer' ? 1 : 0.5
+  if (t.stat === 'hp') return specialty === 'rupture' || t.min >= 18000 ? 1 : 0.5
+  return 1
+}
 
 /** Sobra tolerada acima de um teto (fração da meta): bônus do combate e arredondamento não são erro de build. */
 export const CAP_TOLERANCE = 0.1
@@ -94,12 +100,14 @@ export function scoreTargets(agentKey: string, stats: InitialStats): TargetsRepo
   const e = prydwenEntry(agentKey)
   const targets = [...(e?.targets ?? []), ...(FUNCTIONAL_TARGETS[agentKey] ?? [])]
   if (targets.length === 0) return null
+  const specialty = AGENT_BY_KEY[agentKey]?.specialty
   const alts = e?.alternatives ?? []
   const altOf = (s: TargetStat) => alts.findIndex((g) => g.includes(s))
   const items: TargetItem[] = targets.map((t) => {
-    const current = stats[t.stat]
+    // Armorer (Sunbringer, Claret): o núcleo converte 35% do Dano Crít. inicial em Taxa Crít. inicial (a meta 128%+ já conta essa conversão)
+    const current = specialty === 'armorer' && t.stat === 'crit_' ? stats.crit_ + 0.35 * stats.crit_dmg_ : stats[t.stat]
     const progress = progressOf(t, current)
-    return { target: t, current, progress, met: progress >= 0.999, over: t.cap && current > t.min * (1 + CAP_TOLERANCE), weight: itemWeight(t), alt: altOf(t.stat) >= 0 ? altOf(t.stat) : null }
+    return { target: t, current, progress, met: progress >= 0.999, over: t.cap && current > t.min * (1 + CAP_TOLERANCE), weight: itemWeight(t, specialty), alt: altOf(t.stat) >= 0 ? altOf(t.stat) : null }
   })
   const mean = (xs: TargetItem[]) => {
     const w = xs.reduce((a, x) => a + x.weight, 0)

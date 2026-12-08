@@ -1400,7 +1400,8 @@
   "Norma": {
    "four": [
     "KingOfTheSummit",
-    "AstralVoice"
+    "AstralVoice",
+    "BloodwingNocturne"
    ],
    "two": [
     "WoodpeckerElectro"
@@ -1508,7 +1509,8 @@
   "Roxy": {
    "four": [
     "KingOfTheSummit",
-    "AstralVoice"
+    "AstralVoice",
+    "BloodwingNocturne"
    ],
    "two": [
     "MoonlightLullaby",
@@ -1545,7 +1547,8 @@
   "Trigger": {
    "four": [
     "KingOfTheSummit",
-    "AstralVoice"
+    "AstralVoice",
+    "BloodwingNocturne"
    ],
    "two": [
     "ShockstarDisco"
@@ -2254,6 +2257,10 @@
     ]
    },
    "teams": [
+    [
+     "Robin",
+     "Roxy"
+    ],
     [
      "Roxy",
      "Rina"
