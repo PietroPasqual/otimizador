@@ -130,4 +130,37 @@ describe('Armorer: Dano Afiado e Laceração', () => {
     expect(sb).toBeTruthy()
     expect(sb!.gainBench).toBeGreaterThan(0)
   })
+
+  it('avaliação melhorada de Sunbringer e Robin: metas com peso 1 para DEF/HP, conversão de Dano Crít. na meta da Sunbringer e HP% com peso 1 na Robin', async () => {
+    const { evaluateAgent } = await import('../../app/evaluate')
+    const { scoreTargets } = await import('./prydwenScore')
+    const { demoBuild } = await import('./sampleBuilds')
+
+    // Sunbringer: DEF tem peso 1 e Taxa Crít. conta +0,35 × Dano Crít. inicial na meta de 128%
+    const sbTargets = scoreTargets('Sunbringer', { atk: 1200, hp: 9000, def: 2600, crit_: 0.9, crit_dmg_: 1.1, pen_: 0, pen: 0, anomProf: 80, anomMas: 80, impact: 93, enerRegen: 0 })!
+    const defItem = sbTargets.items.find((i) => i.target.stat === 'def')!
+    const critItem = sbTargets.items.find((i) => i.target.stat === 'crit_')!
+    expect(defItem.weight).toBe(1)
+    expect(critItem.current).toBeCloseTo(0.9 + 0.35 * 1.1, 6)
+    expect(critItem.met).toBe(true)
+
+    // Robin: HP (26.000) tem peso 1, não penaliza acima de 28.600 e HP% tem peso 1 na avaliação de peças
+    const robTargets = scoreTargets('Robin', { atk: 1900, hp: 30000, def: 1200, crit_: 0.3, crit_dmg_: 0.5, pen_: 0, pen: 0, anomProf: 96, anomMas: 93, impact: 93, enerRegen: 1.2 })!
+    const hpItem = robTargets.items.find((i) => i.target.stat === 'hp')!
+    expect(hpItem.weight).toBe(1)
+    expect(hpItem.over).toBe(false)
+    expect(hpItem.progress).toBe(1)
+
+    const base = useStore.getState()
+    const robDiscs = demoBuild('Robin', 0.7, 11).map((d) => ({ ...d, location: 'Robin' }))
+    const evRob = evaluateAgent({ ...base, discs: robDiscs }, 'Robin')
+    expect(evRob.error).toBeNull()
+    expect(evRob.score!.weights.hp_).toBe(1)
+    expect(evRob.composite!.overall).toBeGreaterThan(0.8)
+
+    const sbDiscs = demoBuild('Sunbringer', 0.7, 11).map((d) => ({ ...d, location: 'Sunbringer' }))
+    const evSb = evaluateAgent({ ...base, discs: sbDiscs }, 'Sunbringer')
+    expect(evSb.error).toBeNull()
+    expect(evSb.composite!.overall).toBeGreaterThan(0.9)
+  })
 })
