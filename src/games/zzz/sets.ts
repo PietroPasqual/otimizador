@@ -5,7 +5,7 @@ import type { Attribute, Specialty } from './types'
 export interface SetEffect {
   stat?: StatKey
   value?: number
-  special?: 'bbs' | 'thorned' | 'kots'
+  special?: 'bbs' | 'thorned' | 'kots' | 'bloodwing'
   scope: 'self' | 'team'
   control: string | null
   gateSpecialty?: Specialty
@@ -44,6 +44,17 @@ const RAW: Raw[] = [
     four: [{ stat: 'dmg_', value: 0.08, scope: 'team', control: 'AstralVoice.astral' }],
     controls: [stacks('AstralVoice.astral', 'Stacks de Astral (Dano +8% cada, time)', 3)],
     fourSummary: 'Time: Dano +8% por stack de Astral (máx. 3).',
+  },
+  {
+    key: 'BloodwingNocturne',
+    two: { enerRegen_: 0.2 },
+    four: [
+      { stat: 'c_crit_dmg_', value: 0.3, scope: 'self', control: null },
+      { stat: 'dazeInc_', value: 0.05, scope: 'self', control: null },
+      { special: 'bloodwing', scope: 'team', control: 'BloodwingNocturne.exChain', gateSpecialty: 'stun' },
+    ],
+    controls: [toggle('BloodwingNocturne.exChain', 'Após EX/Cadeia (time: Dano Afiado +8% se usuário Atordoamento com Taxa Crít. ≥ 50%)')],
+    fourSummary: 'Dano Crít. +30% e Daze +5%; time: Dano Afiado +8% após EX/Cadeia se usuário Atordoamento com Taxa Crít. ≥ 50%.',
   },
   {
     key: 'BranchBladeSong',
@@ -138,6 +149,16 @@ const RAW: Raw[] = [
     four: [{ special: 'kots', scope: 'team', control: 'KingOfTheSummit.exChain', gateSpecialty: 'stun' }],
     controls: [toggle('KingOfTheSummit.exChain', 'Após EX/Cadeia (time: Dano Crít. +15%, +15% se Taxa Crít. ≥ 50%)')],
     fourSummary: 'Time: Dano Crít. +15% (+15% se a Taxa Crít. do usuário ≥ 50%) — usuário Atordoamento.',
+  },
+  {
+    key: 'MonumentOfTheStar',
+    two: { def_: 0.16 },
+    four: [
+      { stat: 'c_crit_', value: 0.12, scope: 'self', control: null },
+      { stat: 'defIgn_', value: 0.2, scope: 'self', control: null, gateAttribute: 'fire', gateSpecialty: 'armorer' },
+    ],
+    controls: [],
+    fourSummary: 'Taxa Crít. +12%; Dano Afiado de Fogo ignora 20% da DEF inimiga.',
   },
   {
     key: 'MoonlightLullaby',

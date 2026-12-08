@@ -247,8 +247,8 @@ export const ZZZ_GUIDES: ZzzGuide[] = [
 
   {
     slug: 'discos-e-sets',
-    title: 'Drive Discs, breakpoints e catálogo dos 30 sets',
-    lead: 'Valores exatos no +15, a matemática dos 54 rolls, a cola completa de metas de suportes/kits, como escolher o Disco 5, estratégia de domínios + Bardic Needle e os 30 conjuntos.',
+    title: 'Drive Discs, breakpoints e catálogo dos 32 sets',
+    lead: 'Valores exatos no +15, a matemática dos 54 rolls, a cola completa de metas de suportes/kits, como escolher o Disco 5, estratégia de domínios + Bardic Needle (incluindo direcionamento de substats da 3.4) e os 32 conjuntos.',
     tag: 'Equipamentos',
     minutes: 14,
     highlights: [
@@ -407,9 +407,9 @@ export const ZZZ_GUIDES: ZzzGuide[] = [
         sets: ['FreedomBlues', 'ChaosJazz', 'FangedMetal', 'PhaethonsMelody', 'FeatheredFate', 'NotesFromTheChained', 'ShiningAria', 'WutheringSalon'],
       },
       {
-        title: 'Sets para Suporte, Atordoamento, Ruptura e Defesa (10 conjuntos)',
+        title: 'Sets para Suporte, Atordoamento, Ruptura, Defesa e Armeiro (12 conjuntos)',
         body: [
-          'Conjuntos de **buff coletivo** (efeitos de mesmo nome não acumulam entre aliados), **Daze/Impacto**, **HP/Sheer** e **DEF**:',
+          'Conjuntos de **buff coletivo** (efeitos de mesmo nome não acumulam entre aliados), **Daze/Impacto**, **HP/Sheer** e **DEF/Armeiro** (incluindo **Monument of the Star** e **Bloodwing Nocturne** da 3.4, além do direcionamento de até 2 substats na Bardic Needle com **Resonating Cores** e **One-Tap Sweep** com Ether Batteries):',
         ],
         sets: [
           'AstralVoice',
@@ -417,9 +417,11 @@ export const ZZZ_GUIDES: ZzzGuide[] = [
           'SwingJazz',
           'ProtoPunk',
           'KingOfTheSummit',
+          'BloodwingNocturne',
           'ShockstarDisco',
           'YunkuiTales',
           'BunnyInWonderland',
+          'MonumentOfTheStar',
           'ThornedRose',
           'SoulRock',
         ],

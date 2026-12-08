@@ -360,6 +360,16 @@
   "secondValue": 0.15
  },
  {
+  "key": "DragonfireMirage",
+  "name": "Dragonfire Mirage",
+  "rarity": "S",
+  "type": "armorer",
+  "baseStat": "def",
+  "baseValue": 446,
+  "secondStat": "def_",
+  "secondValue": 0.48
+ },
+ {
   "key": "DreamlitHearth",
   "name": "Dreamlit Hearth",
   "rarity": "S",
@@ -528,6 +538,16 @@
   "baseValue": 713.76,
   "secondStat": "crit_",
   "secondValue": 0.24
+ },
+ {
+  "key": "IridescentStarsong",
+  "name": "Iridescent Starsong",
+  "rarity": "S",
+  "type": "defense",
+  "baseStat": "atk",
+  "baseValue": 713.76,
+  "secondStat": "hp_",
+  "secondValue": 0.3
  },
  {
   "key": "JoyauDore",
@@ -718,6 +738,16 @@
   "baseValue": 594.8,
   "secondStat": "impact_",
   "secondValue": 0.15
+ },
+ {
+  "key": "RequiemAraneae",
+  "name": "Requiem Araneae",
+  "rarity": "S",
+  "type": "anomaly",
+  "baseStat": "atk",
+  "baseValue": 713.76,
+  "secondStat": "enerRegen_",
+  "secondValue": 0.6
  },
  {
   "key": "RiotSuppressorMarkVI",

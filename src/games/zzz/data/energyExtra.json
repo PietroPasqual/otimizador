@@ -306,6 +306,28 @@
    "dazeEx": 3.184,
    "dazeDodge": 2.685,
    "dazeAssist": 3.984
+  },
+  "Sunbringer": {
+   "exCost": 30,
+   "resource": "sharpness",
+   "flags": [
+    "sharpness_not_energy"
+   ],
+   "note": "Armorer (3.4): usa Sharpness (+60 ao entrar), não energia; Daze da IRMINSUL.GG.",
+   "dazeBasic": 6.727,
+   "dazeEx": 5.728,
+   "dazeDodge": 2.952,
+   "dazeAssist": 8.819
+  },
+  "Robin": {
+   "exCost": 40,
+   "resource": "energy",
+   "flags": [],
+   "note": "Defesa fora de campo (3.4): EX Aftershock custa 40 de energia; restaura 15 de energia por Maim do time.",
+   "dazeBasic": 3.389,
+   "dazeEx": 4.5,
+   "dazeDodge": 3.389,
+   "dazeAssist": 7.2
   }
  }
 }

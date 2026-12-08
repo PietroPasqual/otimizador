@@ -541,6 +541,7 @@ export function rowDamage(
   if (kind <= 1) {
     if (r.sharp) {
       crit = sharpCrit(f[F.crit_] + r.crit, LACERATION_BASE + v[I.laceration_dmg_], critMode === 'avg')
+      other *= 1 + v[I.sharp_dmg_]
     } else {
       const cr = clamp01(f[F.crit_] + r.crit)
       const cdr = f[F.crit_dmg_] + r.critDmg + (r.afterIdx >= 0 ? f[F.aftershockCritDmg] : 0)
@@ -817,6 +818,7 @@ function makeLinearBound(config: ZzzEvalConfig, act: Int32Array, kAct: Float64Ar
         // Dano Afiado: o crítico só cresce com Taxa Crít. e Laceração, que no canto máximo dão um teto constante
         b += Math.log(sharpCrit(fHi[F.crit_] + r.crit, LACERATION_BASE + hi[I.laceration_dmg_], critMode === 'avg'))
         addLog(1, [I.direct_dmg_, 1])
+        addLog(1, [I.sharp_dmg_, 1])
       } else if (kind <= 1) {
         const extraCdHi = r.afterIdx >= 0 ? fHi[F.aftershockCritDmg] : 0
         const extraCdLo = r.afterIdx >= 0 ? fLo[F.aftershockCritDmg] : 0

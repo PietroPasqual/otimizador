@@ -53,8 +53,8 @@ function assertBalancedInline(text: string, label: string, validateLinks = false
 }
 
 describe('guias e playbooks de Zenless Zone Zero', () => {
-  it('cobre todos os 62 agentes com textos completos, sem marcações quebradas e selo provisório exato', () => {
-    expect(AGENTS).toHaveLength(62)
+  it('cobre todos os 64 agentes com textos completos, sem marcações quebradas e selo provisório exato', () => {
+    expect(AGENTS).toHaveLength(64)
     expect(AGENT_GUIDES).toHaveLength(AGENTS.length)
     expect(new Set(AGENT_GUIDES.map((g) => g.key)).size).toBe(AGENTS.length)
 

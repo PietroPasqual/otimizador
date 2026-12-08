@@ -142,7 +142,7 @@ function relevantKeys(rows: ResolvedRow[], constraints: MinConstraint[], rupture
     if (t) add(t)
     if (r.aftershock) add('dmg_aftershock')
     if (r.kind === 'standard') {
-      if (r.sharp) add('laceration_dmg_')
+      if (r.sharp) add('laceration_dmg_', 'sharp_dmg_')
       crit()
       pen()
       add('direct_dmg_')

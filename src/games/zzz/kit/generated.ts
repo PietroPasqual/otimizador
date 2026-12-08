@@ -262,6 +262,8 @@ export function mapBuff(b: RawBuff, recipient: AgentData, role: 'self' | 'teamma
       return { kind: 'stat', key: 'direct_dmg_' }
     case 'laceration_dmg_':
       return { kind: 'stat', key: 'laceration_dmg_' }
+    case 'sharp_dmg_':
+      return otherAttr ? { kind: 'ignore', reason: 'outro atributo' } : { kind: 'stat', key: 'sharp_dmg_' }
     default:
       return { kind: 'ignore', reason: 'fora do modelo' }
   }

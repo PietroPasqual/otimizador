@@ -22672,5 +22672,141 @@
   },
   "freeBest": 2533295.8355500037,
   "guideVsFree": 0.9721
+ },
+ "Sunbringer": {
+  "name": "Sunbringer",
+  "specialty": "armorer",
+  "attribute": "fire",
+  "wengine": "Dragonfire Mirage",
+  "team": [
+   "Robin",
+   "Roxy"
+  ],
+  "guideVsFree": 1,
+  "free": {
+   "sets": [
+    {
+     "four": "MonumentOfTheStar",
+     "rel": 1,
+     "twos": [
+      {
+       "two": "WoodpeckerElectro",
+       "rel": 1
+      },
+      {
+       "two": "InfernoMetal",
+       "rel": 0.985
+      },
+      {
+       "two": "ThornedRose",
+       "rel": 0.98
+      }
+     ]
+    },
+    {
+     "four": "ThornedRose",
+     "rel": 0.9534,
+     "twos": [
+      {
+       "two": "WoodpeckerElectro",
+       "rel": 0.9534
+      },
+      {
+       "two": "InfernoMetal",
+       "rel": 0.94
+      }
+     ]
+    }
+   ],
+   "mains": {
+    "4": [
+     {
+      "main": "crit_",
+      "rel": 1
+     },
+     {
+      "main": "crit_dmg_",
+      "rel": 0.94
+     }
+    ],
+    "5": [
+     {
+      "main": "fire_dmg_",
+      "rel": 1
+     },
+     {
+      "main": "def_",
+      "rel": 0.97
+     },
+     {
+      "main": "pen_",
+      "rel": 0.95
+     }
+    ],
+    "6": [
+     {
+      "main": "def_",
+      "rel": 1
+     }
+    ]
+   }
+  }
+ },
+ "Robin": {
+  "name": "Robin",
+  "specialty": "defense",
+  "attribute": "ether",
+  "wengine": "Iridescent Starsong",
+  "team": [
+   "Sunbringer",
+   "Roxy"
+  ],
+  "guideVsFree": 1,
+  "free": {
+   "sets": [
+    {
+     "four": "BunnyInWonderland",
+     "rel": 1,
+     "twos": [
+      {
+       "two": "YunkuiTales",
+       "rel": 1
+      },
+      {
+       "two": "SwingJazz",
+       "rel": 0.97
+      },
+      {
+       "two": "BloodwingNocturne",
+       "rel": 0.97
+      }
+     ]
+    }
+   ],
+   "mains": {
+    "4": [
+     {
+      "main": "hp_",
+      "rel": 1
+     }
+    ],
+    "5": [
+     {
+      "main": "hp_",
+      "rel": 1
+     }
+    ],
+    "6": [
+     {
+      "main": "hp_",
+      "rel": 1
+     },
+     {
+      "main": "enerRegen_",
+      "rel": 0.94
+     }
+    ]
+   }
+  }
  }
 }

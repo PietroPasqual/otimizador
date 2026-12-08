@@ -311,6 +311,7 @@ export const SYLLABLES: Record<string, string> = {
   Snowshine: 'Snow-shine',
   Starlight: 'Star-light',
   Summeretto: 'Summe-retto',
+  Sunbringer: 'Sun-brin-ger',
   Tangtang: 'Tang-tang',
   Tartaglia: 'Tar-taglia',
   Tighnari: 'Tigh-nari',

@@ -526,6 +526,18 @@ export const AGENT_GUIDES: AgentPlaybook[] = [
       'Como o buff de PEN Ratio ao time escala diretamente com o **PEN Ratio final dela**, o **Disco 5 DEVE ser PEN Ratio%** e o 2p deve ser **Puffer Electro** (mira 38–72% PEN). Disco 6 em Regen. de Energia%.',
   },
   {
+    key: 'Robin',
+    provisional: false,
+    role: 'Defensora Éter fora de campo (escudo, +20% Dano, até +1.000 DEF ao time e Aftershock)',
+    abilityCondition: 'Ativa com colega Armeiro (Sunbringer/Claret) ou Atordoador (dá 3.000 Decibéis na entrada e até +800 ATK para Atordoadores).',
+    coreMechanic:
+      'Entra em **Backstage Concerto** por 80 s e dispara Aftershocks automáticos a cada 10 s: escudos aplicam **Rousing Aria (+20% Dano)** e o estado entrega **Guardian Aria (+80 DEF a cada 1.000 HP acima de 16.000, teto +800 DEF em 26.000 HP; +25% até +1.000 DEF com Accent Beat)**.',
+    howToPlay:
+      'Abra a luta com a Ultimate (já entra com 3.000 Decibéis no time certo) e saia no Quick Assist para consumir Accent Beat e ativar Backstage Concerto. Retorne ao acumular 120 Starglow para disparar Moment of Starglow e renovar o ciclo.',
+    buildWhy:
+      '**Bunny in Wonderland 4p** + **Yunkui Tales 2p** (ou Swing Jazz/Bloodwing Nocturne 2p). **HP% nos Discos 4, 5 e 6** até bater o **teto de 26.000 HP inicial**; só troque o Disco 6 por Regen. de Energia se já fechar os 26k de HP.',
+  },
+  {
     key: 'Roxy',
     provisional: false,
     role: 'Atordoadora de Vento para times de Crítico / Armeiro com buff de Dano Crít. e Windswept',
@@ -632,6 +644,18 @@ export const AGENT_GUIDES: AgentPlaybook[] = [
       'Junte 2 stacks de Starlight com o combo Full-Throttle e Drive Suppression, então despeje a sequência de EX Rocking Footwork, Chain Knight’s Swagger e Ultimate Flying Kick.',
     buildWhy:
       'Yunkui Tales 4p (+12% Taxa Crít. e +10% Sheer Force com 3 stacks!) + Woodpecker 2p. Como já tem +90% de Dano Crít. do núcleo, priorize **Taxa Crítica próxima de 90–100%** com HP% nos Discos 5/6 (meta ~18.000 HP).',
+  },
+  {
+    key: 'Sunbringer',
+    provisional: false,
+    role: 'Hypercarry Armeira de Fogo (Genesis Flare) — escala DEF, Taxa Crít. até 200% e Emberburst',
+    abilityCondition: 'Ativa com colega Atordoador, Defesa ou Armeiro (+25% Dano de Laceração para todos os Armeiros do time por 45 s).',
+    coreMechanic:
+      'Três combatentes num único slot (Eldreda, Lindverne e Dracaene). Todo golpe é **Dano Afiado** escalando com **DEF**; **Eternal Day** dá até +40% Taxa Crít. e +20% Ignorar DEF, Dano Crít. inicial vira Taxa Crít. (0,35×) e habilidades gravam **Embermark** para detonar em **Emberburst**.',
+    howToPlay:
+      'Acumule Gash e dispare Maim para juntar 120 **Wishfire**, segure Básico para **Flagbearer - Gathering Blades** (gera Chain Teeth e Flag Order) e despeje EX/Ultimates coordenados na janela de Stun detonando Emberburst.',
+    buildWhy:
+      '**Monument of the Star 4p** (+16% DEF, +12% Taxa Crít. e 20% Ignorar DEF em Dano Afiado de Fogo; Thorned Rose 4p é alternativa) + **Woodpecker Electro 2p**. Disco 4 em **Taxa Crítica**, Disco 5 em **Dano de Fogo%** (ou DEF%/PEN) e Disco 6 em **DEF%** (meta ≥ 2.600 DEF).',
   },
   {
     key: 'Sunna',
