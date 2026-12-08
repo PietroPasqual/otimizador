@@ -118,4 +118,17 @@ describe('set 4p de equipe repetido no time', () => {
     expect(dup).toHaveLength(1)
     expect(dup[0]).toMatchObject({ setKey: 'FreedomBlues', members: ['Jane', 'Piper'] })
   })
+
+  it('Bloodwing Nocturne 4p: entrega +8% Dano Afiado ao time só quando o Atordoador tem Taxa Crít. >= 50%', () => {
+    const st = useStore.getState()
+    const low = teamBuffs(AGENT_BY_KEY.Sunbringer, [info('Roxy', ['BloodwingNocturne'], { crit_: 0.45 })], st.setControls, st.kitControls, false)
+    expect(low.lines.find((l) => l.stat === 'sharp_dmg_')).toBeUndefined()
+
+    const high = teamBuffs(AGENT_BY_KEY.Sunbringer, [info('Roxy', ['BloodwingNocturne'], { crit_: 0.55 })], st.setControls, st.kitControls, false)
+    expect(high.lines.find((l) => l.stat === 'sharp_dmg_')?.value).toBeCloseTo(0.08, 9)
+
+    // não-atordoador não dispara o buff de time
+    const nonStun = teamBuffs(AGENT_BY_KEY.Sunbringer, [info('Robin', ['BloodwingNocturne'], { crit_: 0.8 })], st.setControls, st.kitControls, false)
+    expect(nonStun.lines.find((l) => l.stat === 'sharp_dmg_')).toBeUndefined()
+  })
 })

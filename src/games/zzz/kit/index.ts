@@ -162,6 +162,8 @@ const REFERENCE_FOUR: Record<string, string[]> = {
   Hugo: ['HormonePunk', 'PufferElectro'],
   Piper: ['FangedMetal'],
   Sigrid: ['HormonePunk', 'PufferElectro', 'DawnsBloom'],
+  Sunbringer: ['MonumentOfTheStar', 'ThornedRose'],
+  Robin: ['BunnyInWonderland'],
   Yanagi: ['ChaosJazz', 'FeatheredFate', 'FreedomBlues'],
 }
 

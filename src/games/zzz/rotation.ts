@@ -44,7 +44,7 @@ export const ROLE_ROTATION: Record<RotationRole, Rotation> = {
 const BURST = new Set(['ZhuYuan', 'Corin', 'Harumasa', 'Hugo'])
 const SUB = new Set(['Burnice', 'Vivian', 'OrphieMagus', 'Remielle'])
 const STUN_OFF = new Set(['Trigger', 'JuFufu', 'Pulchra'])
-const BUFFER = new Set(['AstraYao', 'Nicole', 'Lucy', 'Yuzuha', 'Lucia', 'Zhao', 'Caesar'])
+const BUFFER = new Set(['AstraYao', 'Nicole', 'Lucy', 'Yuzuha', 'Lucia', 'Zhao', 'Caesar', 'Robin'])
 
 /** Exceções por agente sobre o papel (custo de EX alto, Burst Mode, Engine Spin). */
 const EXCEPTIONS: Record<string, Partial<Rotation>> = {

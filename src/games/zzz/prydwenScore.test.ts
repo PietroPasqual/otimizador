@@ -33,8 +33,8 @@ const disc = (slot: DiscSlot, setKey: string, main: DiscMainKey): Disc => ({ id:
 const wengine = (name: string) => WENGINES.find((w) => w.name === name)!.key
 
 describe('dados do Prydwen (aba Build, 12/11/2026)', () => {
-  it('os 62 agentes têm W-Engines, sets e metas, e todos os mains são válidos no slot', () => {
-    expect(AGENTS).toHaveLength(62)
+  it('os 64 agentes têm W-Engines, sets e metas, e todos os mains são válidos no slot', () => {
+    expect(AGENTS).toHaveLength(64)
     for (const a of AGENTS) {
       const e = prydwenEntry(a.key)
       expect(e, a.key).toBeTruthy()

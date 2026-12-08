@@ -95,4 +95,39 @@ describe('Armorer: Dano Afiado e Laceração', () => {
     // a Laceração do core da Roxy (até +20% por Taxa Crít.) e o DEF Shred do time somam ao dano da Claret
     expect(claret!.gainBench).toBeGreaterThan(0)
   })
+
+  it('sharp_dmg_ multiplica o Dano Afiado e não afeta golpes comuns', () => {
+    const { v, f } = blank()
+    f[F.def] = 3000
+    f[F.crit_] = 1.0
+    const row = sharpRow()
+    const d0 = rowDamage(v, f, row, enemy, 'avg')
+    v[IDX.sharp_dmg_] = 0.25
+    expect(rowDamage(v, f, row, enemy, 'avg')).toBeCloseTo(d0 * 1.25, 9)
+    const plain = compileRow({ id: 'y', label: 'y', kind: 'standard', damageType: 'basic', attribute: 'fire', scaling: 'def', multiplier: 100, count: 1 })
+    const w = blank()
+    w.f[F.def] = 3000
+    const p0 = rowDamage(w.v, w.f, plain, enemy, 'avg')
+    w.v[IDX.sharp_dmg_] = 0.5
+    expect(rowDamage(w.v, w.f, plain, enemy, 'avg')).toBeCloseTo(p0, 9)
+  })
+
+  it('3.4 Sunbringer + Monument of the Star + Robin: todos os golpes são afiados, benchmark usa MonumentOfTheStar e Robin gera valor no time', () => {
+    const prep = prepOf('Sunbringer')
+    expect(prep.config.rows.every((r) => r.sharp)).toBe(true)
+    const { ideal, full } = benchmarkReference(prep, recommendedFor('Sunbringer'))
+    expect(ideal.sets.four).toBe('MonumentOfTheStar')
+    expect(ideal.mains['4']).toBe('crit_')
+    expect(ideal.mains['6']).toBe('def_')
+    // Monument of the Star 4p (+20% Ignorar DEF) + Eternal Day (+20% Ignorar DEF) = 40%+ defIgn_
+    expect(full[IDX.defIgn_]).toBeGreaterThanOrEqual(0.4)
+    // Dragonfire Mirage aplica sharp_dmg_ (+10% R1)
+    expect(full[IDX.sharp_dmg_]).toBeGreaterThanOrEqual(0.1)
+
+    const discs = sampleDiscs(60, 7).slice(0, 6).map((d) => ({ ...d, location: 'Robin' }))
+    const list = teamValueByCarry({ ...useStore.getState(), discs }, 'Robin', discs, guiaFor('Robin')!.teams)
+    const sb = list.find((v) => v.carryKey === 'Sunbringer')
+    expect(sb).toBeTruthy()
+    expect(sb!.gainBench).toBeGreaterThan(0)
+  })
 })

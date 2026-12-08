@@ -233,9 +233,13 @@ export function teamBuffs(
         providedSets.add(setKey)
         const line: BuffLine | null = e.special === 'kots'
           ? { source: src, label: `${set.name} 4p`, stat: 'c_crit_dmg_', value: info.stats.crit_ >= 0.5 ? 0.3 : 0.15 }
-          : e.stat
-            ? { source: src, label: `${set.name} 4p`, stat: e.stat, value: (e.value ?? 0) * m }
-            : null
+          : e.special === 'bloodwing'
+            ? info.stats.crit_ >= 0.5
+              ? { source: src, label: `${set.name} 4p`, stat: 'sharp_dmg_', value: 0.08 }
+              : null
+            : e.stat
+              ? { source: src, label: `${set.name} 4p`, stat: e.stat, value: (e.value ?? 0) * m }
+              : null
         if (!line) continue
         // efeitos de mesmo nome não acumulam: dois colegas com o mesmo 4p de equipe dão o bônus uma vez só (o maior, como no Rei do Cume)
         const key = `${setKey}|${e.special ?? e.stat}`

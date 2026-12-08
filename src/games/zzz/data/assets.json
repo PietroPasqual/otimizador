@@ -210,6 +210,11 @@
    "accent2": "#ee404f",
    "signature": "WeepingCradle"
   },
+  "Robin": {
+   "accent": "#e8e7ea",
+   "accent2": "#6e96fd",
+   "signature": "IridescentStarsong"
+  },
   "Roxy": {
    "accent": "#e8e7ea",
    "accent2": "#e5214a",
@@ -254,6 +259,11 @@
    "accent": "#c94b3d",
    "accent2": "#ff263b",
    "signature": "StarlightRiderFaceplate"
+  },
+  "Sunbringer": {
+   "accent": "#e8e7ea",
+   "accent2": "#4263d2",
+   "signature": "DragonfireMirage"
   },
   "Sunna": {
    "accent": "#57ddca",
@@ -333,6 +343,7 @@
   "CrimsonThirst",
   "DeepSeaVisitor",
   "DemaraBatteryMarkII",
+  "DragonfireMirage",
   "DreamlitHearth",
   "DrillRigRedAxis",
   "ElectroLipGloss",
@@ -352,6 +363,7 @@
   "IdentityBase",
   "IdentityInflection",
   "IncarceratingGrip",
+  "IridescentStarsong",
   "JoyauDore",
   "KaboomTheCannon",
   "KnightsExtolment",
@@ -378,6 +390,7 @@
   "RadiowaveJourney",
   "RainforestGourmet",
   "ReelProjector",
+  "RequiemAraneae",
   "ReverbMarkI",
   "ReverbMarkII",
   "ReverbMarkIII",
@@ -418,6 +431,7 @@
  ],
  "discs": [
   "AstralVoice",
+  "BloodwingNocturne",
   "BranchBladeSong",
   "BunnyInWonderland",
   "ChaosJazz",
@@ -429,6 +443,7 @@
   "HormonePunk",
   "InfernoMetal",
   "KingOfTheSummit",
+  "MonumentOfTheStar",
   "MoonlightLullaby",
   "NotesFromTheChained",
   "PhaethonsMelody",
@@ -548,10 +563,13 @@
   "14157": "ChiefSidekick",
   "14158": "OdeOfResurrectedWings",
   "14159": "KnightsExtolment",
+  "14160": "DragonfireMirage",
   "14161": "CrimsonThirst",
   "14162": "CrimsonMoonCasket",
   "14163": "IncarceratingGrip",
-  "14164": "PlumeOfRebirth"
+  "14164": "PlumeOfRebirth",
+  "14165": "RequiemAraneae",
+  "14166": "IridescentStarsong"
  },
  "suitIds": {
   "31000": "WoodpeckerElectro",
@@ -583,7 +601,9 @@
   "33900": "WutheringSalon",
   "34000": "TheSkyAblaze",
   "34100": "FeatheredFate",
-  "34200": "ThornedRose"
+  "34200": "ThornedRose",
+  "34300": "MonumentOfTheStar",
+  "34400": "BloodwingNocturne"
  },
  "pfps": [
   "3200000",
@@ -622,6 +642,7 @@
   "3201018",
   "3201019",
   "3201020",
+  "3201022",
   "3202001",
   "3202003",
   "3202004",
@@ -640,6 +661,10 @@
   "3202017",
   "3202018",
   "3202019",
+  "3202021",
+  "3202022",
+  "3202023",
+  "3202024",
   "3203001",
   "3204001",
   "3205001",
@@ -705,9 +730,14 @@
   "3231571",
   "3231581",
   "3231591",
+  "3231601",
+  "3231602",
+  "3231603",
   "3231611",
   "3231621",
   "3231631",
-  "3231641"
+  "3231641",
+  "3231651",
+  "3231661"
  ]
 }

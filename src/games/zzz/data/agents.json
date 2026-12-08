@@ -923,6 +923,28 @@
   }
  },
  {
+  "key": "Robin",
+  "id": "1661",
+  "name": "Robin",
+  "rarity": "S",
+  "attribute": "ether",
+  "specialty": "defense",
+  "faction": "UnknownRealm",
+  "base": {
+   "hp": 8754,
+   "atk": 690,
+   "def": 706,
+   "impact": 93,
+   "anomMas": 93,
+   "anomProf": 96,
+   "enerRegen": 1.2
+  },
+  "core": {
+   "hp_": 0.18,
+   "atk": 75
+  }
+ },
+ {
   "key": "Roxy",
   "id": "1621",
   "name": "Roxy",
@@ -1118,6 +1140,27 @@
   "core": {
    "atk": 75,
    "crit_": 0.144
+  }
+ },
+ {
+  "key": "Sunbringer",
+  "id": "1601",
+  "name": "Sunbringer",
+  "rarity": "S",
+  "attribute": "fire",
+  "specialty": "armorer",
+  "faction": "Roscaelifer",
+  "base": {
+   "hp": 5736,
+   "atk": 626,
+   "def": 441,
+   "impact": 93,
+   "anomMas": 78,
+   "anomProf": 77,
+   "enerRegen": 0
+  },
+  "core": {
+   "crit_": 0.288
   }
  },
  {

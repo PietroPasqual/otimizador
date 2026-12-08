@@ -1755,5 +1755,71 @@
     "url": "https://genshin-builds.com/en/zenless/characters/zhu_yuan"
    }
   ]
+ },
+ "Sunbringer": {
+  "four": [
+   "MonumentOfTheStar",
+   "ThornedRose"
+  ],
+  "two": [
+   "WoodpeckerElectro",
+   "InfernoMetal"
+  ],
+  "mains": {
+   "4": [
+    "crit_"
+   ],
+   "5": [
+    "fire_dmg_",
+    "def_",
+    "pen_"
+   ],
+   "6": [
+    "def_"
+   ]
+  },
+  "subs": [
+   "crit_",
+   "def_",
+   "crit_dmg_"
+  ],
+  "sources": [
+   {
+    "label": "Prydwen 3.4: Sunbringer",
+    "url": "https://www.prydwen.gg/zenless/characters/sunbringer"
+   }
+  ]
+ },
+ "Robin": {
+  "four": [
+   "BunnyInWonderland"
+  ],
+  "two": [
+   "YunkuiTales",
+   "SwingJazz"
+  ],
+  "mains": {
+   "4": [
+    "hp_"
+   ],
+   "5": [
+    "hp_"
+   ],
+   "6": [
+    "hp_",
+    "enerRegen_"
+   ]
+  },
+  "subs": [
+   "hp_",
+   "hp",
+   "crit_"
+  ],
+  "sources": [
+   {
+    "label": "Prydwen 3.4: Robin",
+    "url": "https://www.prydwen.gg/zenless/characters/robin"
+   }
+  ]
  }
 }

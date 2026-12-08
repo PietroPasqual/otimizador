@@ -2267,6 +2267,82 @@
      "Norma"
     ]
    ]
+  },
+  "Sunbringer": {
+   "four": [
+    "MonumentOfTheStar",
+    "ThornedRose"
+   ],
+   "two": [
+    "WoodpeckerElectro",
+    "InfernoMetal",
+    "ThornedRose",
+    "SoulRock"
+   ],
+   "mains": {
+    "4": [
+     "crit_",
+     "crit_dmg_"
+    ],
+    "5": [
+     "fire_dmg_",
+     "def_",
+     "pen_"
+    ],
+    "6": [
+     "def_"
+    ]
+   },
+   "teams": [
+    [
+     "Robin",
+     "Roxy"
+    ],
+    [
+     "Robin",
+     "Norma"
+    ],
+    [
+     "Robin",
+     "Trigger"
+    ]
+   ]
+  },
+  "Robin": {
+   "four": [
+    "BunnyInWonderland"
+   ],
+   "two": [
+    "YunkuiTales",
+    "SwingJazz",
+    "BloodwingNocturne"
+   ],
+   "mains": {
+    "4": [
+     "hp_"
+    ],
+    "5": [
+     "hp_"
+    ],
+    "6": [
+     "hp_",
+     "enerRegen_"
+    ]
+   },
+   "teams": [
+    [
+     "Sunbringer",
+     "Roxy"
+    ],
+    [
+     "Sunbringer",
+     "Norma"
+    ],
+    [
+     "Claret",
+     "Roxy"
+    ]
+   ]
   }
  }
 }
